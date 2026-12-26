@@ -18,9 +18,7 @@ export interface EventEmitter<Name extends string = GameEventName> {
   emit(eventName: Name, payload?: unknown): void
 }
 
-export class EventBus<
-  Name extends string = GameEventName,
-> implements EventEmitter<Name> {
+export class EventBus<Name extends string = GameEventName> implements EventEmitter<Name> {
   #listeners = new Map<Name, Set<ListenerRecord>>()
 
   /**
@@ -37,10 +35,7 @@ export class EventBus<
    *
    * @returns Unsubscribe function for this subscription.
    */
-  once<P = unknown>(
-    eventName: Name,
-    listener: (payload: P) => void,
-  ): () => void {
+  once<P = unknown>(eventName: Name, listener: (payload: P) => void): () => void {
     return this.#subscribe(eventName, listener as Listener, true)
   }
 
@@ -51,6 +46,7 @@ export class EventBus<
    */
   off<P = unknown>(eventName: Name, listener: (payload: P) => void): boolean {
     const records = this.#listeners.get(eventName)
+
     if (!records) return false
 
     for (const record of records) {
@@ -71,6 +67,7 @@ export class EventBus<
    */
   emit(eventName: Name, payload?: unknown) {
     const records = this.#listeners.get(eventName)
+
     if (!records) return
 
     for (const record of [...records]) {
@@ -119,7 +116,9 @@ export class EventBus<
 
   #removeRecord(eventName: Name, record: ListenerRecord) {
     const records = this.#listeners.get(eventName)
+
     if (!records || !records.delete(record)) return
+
     if (records.size === 0) this.#listeners.delete(eventName)
   }
 }

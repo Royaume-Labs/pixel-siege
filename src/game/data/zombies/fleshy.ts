@@ -9,7 +9,6 @@ export const FLESHY_ZOMBIE: ZombieSpec = {
   height: 1.9,
   score: 120,
   col: 0x6a8a5a,
-  col2: 0x3a3a44,
   eye: 0xff3c2c,
   lore: {
     description: 'La chair à vif, il avance sans rien sentir.',
@@ -20,10 +19,7 @@ export const FLESHY_ZOMBIE: ZombieSpec = {
     blows: {
       attack_flesh_bite: ['Morsure vorace', 'Une morsure.'],
       attack_raw_claws: ['Griffes à vif', 'Une série de coups rapides.'],
-      attack_sinew_whip: [
-        'Fouet de tendons',
-        'Frappe plus loin qu’on ne le croit.',
-      ],
+      attack_sinew_whip: ['Fouet de tendons', 'Frappe plus loin qu’on ne le croit.'],
     },
   },
   modelHeight: 2.06,

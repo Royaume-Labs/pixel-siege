@@ -9,7 +9,6 @@ export const AQUATIC_ZOMBIE: ZombieSpec = {
   height: 1.94,
   score: 160,
   col: 0x5a7a8a,
-  col2: 0x3a3a44,
   eye: 0xff3c2c,
   lore: {
     description: 'Remonté des douves, couvert d’algues.',
@@ -19,10 +18,7 @@ export const AQUATIC_ZOMBIE: ZombieSpec = {
     spawn: 'Sort de terre.',
     blows: {
       attack_water_jet: ['Jet d’eau', 'Un jet continu à courte distance.'],
-      attack_weed_lash: [
-        'Fouet d’algues',
-        'Frappe plus loin qu’on ne le croit.',
-      ],
+      attack_weed_lash: ['Fouet d’algues', 'Frappe plus loin qu’on ne le croit.'],
       attack_water_orb: ['Orbe d’eau', 'Un projectile, à quelques pas.'],
     },
   },

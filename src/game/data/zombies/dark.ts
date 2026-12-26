@@ -9,7 +9,6 @@ export const DARK_ZOMBIE: ZombieSpec = {
   height: 2.15,
   score: 480,
   col: 0x8a4a52,
-  col2: 0x3a3a44,
   eye: 0xff3c2c,
   lore: {
     description: 'Il se confond avec la nuit du royaume.',
@@ -19,14 +18,8 @@ export const DARK_ZOMBIE: ZombieSpec = {
     spawn: 'Sort de terre.',
     blows: {
       attack_shadow_step: ['Pas d’ombre', 'Il se jette sur vous.'],
-      attack_shadow_lash: [
-        'Fouet d’ombre',
-        'Frappe plus loin qu’on ne le croit.',
-      ],
-      attack_darkness: [
-        'Ténèbres',
-        'Une invocation qui vous atteint à distance.',
-      ],
+      attack_shadow_lash: ['Fouet d’ombre', 'Frappe plus loin qu’on ne le croit.'],
+      attack_darkness: ['Ténèbres', 'Une invocation qui vous atteint à distance.'],
     },
   },
   modelHeight: 2.34,

@@ -11,26 +11,6 @@
   color: var(--color-text);
 }
 
-.bui-reset {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  font: inherit;
-}
-
-.bui-stack {
-  display: flex;
-  flex-direction: column;
-  gap: calc(8 * var(--ui-unit));
-}
-
-.bui-inline {
-  display: flex;
-  align-items: flex-start;
-  flex-wrap: wrap;
-  gap: calc(8 * var(--ui-unit));
-}
-
 /* Fields and triggers share the button height. */
 .bui-control {
   width: 100%;
@@ -43,65 +23,18 @@
   text-align: left;
 }
 
-.bui-control--number,
-.bui-control--digit {
-  text-align: center;
-}
-
-.bui-control--number {
-  width: calc(96 * var(--ui-unit));
-}
-
-.bui-control--digit {
-  width: calc(44 * var(--ui-unit));
-  padding: 0;
-  text-transform: uppercase;
-}
-
-.bui-field {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: calc(4 * var(--ui-unit));
-  color: var(--color-hud-muted);
-}
-
-.bui-error {
-  color: #ff6a6a;
-}
-
-.bui-fieldset {
-  margin: 0;
-  padding: calc(12 * var(--ui-unit));
-}
-
-.bui-legend {
-  margin-bottom: calc(8 * var(--ui-unit));
-  color: var(--color-hud-yellow);
-}
-
-.bui-row,
 .bui-tab,
-.bui-item,
-.bui-dropzone {
+.bui-item {
   font-family: var(--font-hud);
   font-size: calc(20 * var(--ui-unit));
   color: var(--color-text);
   cursor: pointer;
 }
 
-.bui-row,
 .bui-tab,
 .bui-item {
   background: none;
   border: 0;
-}
-
-.bui-row {
-  width: 100%;
-  min-height: calc(48 * var(--ui-unit));
-  padding: 0 calc(12 * var(--ui-unit));
-  text-align: left;
 }
 
 .bui-disclosure {
@@ -131,12 +64,7 @@
   padding: 0 calc(14 * var(--ui-unit));
 }
 
-.bui-toggle {
-  min-height: calc(48 * var(--ui-unit));
-}
-
-.bui-tab:hover,
-.bui-row:hover {
+.bui-tab:hover {
   background: var(--color-ui-button-shadow);
 }
 
@@ -160,11 +88,6 @@
   background: #120e22;
 }
 
-.bui-popup--text {
-  max-width: calc(300 * var(--ui-unit));
-  padding: calc(12 * var(--ui-unit));
-}
-
 .bui-item {
   display: flex;
   justify-content: space-between;
@@ -175,86 +98,11 @@
   outline: none;
 }
 
-.bui-empty:not(:empty) {
-  padding: calc(8 * var(--ui-unit)) calc(12 * var(--ui-unit));
-  color: var(--color-hud-muted);
-}
-
-.bui-backdrop {
-  position: fixed;
-  inset: 0;
-  background: rgb(5 4 10 / 0.75);
-}
-
-.bui-modal {
-  position: fixed;
-  top: 50%;
-  left: 50%;
-  width: min(calc(520 * var(--ui-unit)), calc(100vw * 0.92));
-  padding: calc(22 * var(--ui-unit)) calc(26 * var(--ui-unit));
-  background: #120e22;
-  transform: translate(-50%, -50%);
-}
-
-.bui-drawer-viewport {
-  position: fixed;
-  inset: 0;
-  display: flex;
-  justify-content: flex-end;
-}
-
-.bui-drawer {
-  width: min(calc(400 * var(--ui-unit)), calc(100vw * 0.92));
-  height: 100%;
-  padding: calc(22 * var(--ui-unit)) calc(26 * var(--ui-unit));
-  overflow: auto;
-  background: #120e22;
-}
-
-.bui-title {
-  margin: 0 0 calc(10 * var(--ui-unit));
-  font-size: calc(40 * var(--ui-unit));
-  font-weight: 400;
-}
-
-.bui-subtitle {
-  margin: 0;
-  font-size: calc(22 * var(--ui-unit));
-  font-weight: 400;
-  color: var(--color-hud-yellow);
-}
-
-.bui-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: calc(10 * var(--ui-unit));
-}
-
 .bui-choice {
   display: flex;
   align-items: center;
   gap: calc(10 * var(--ui-unit));
   cursor: pointer;
-}
-
-.bui-box {
-  display: flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: calc(22 * var(--ui-unit));
-  height: calc(22 * var(--ui-unit));
-  padding: 0;
-}
-
-.bui-box[data-checked] {
-  border-color: var(--color-hud-yellow);
-}
-
-.bui-mark {
-  width: calc(10 * var(--ui-unit));
-  height: calc(10 * var(--ui-unit));
-  background: var(--color-hud-yellow);
 }
 
 .bui-switch {
@@ -316,70 +164,4 @@
 
 .bui-slider__thumb:has(:focus-visible) {
   outline: calc(2 * var(--ui-unit)) solid var(--color-hud-cyan);
-}
-
-.bui-avatar {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: calc(48 * var(--ui-unit));
-  height: calc(48 * var(--ui-unit));
-  color: var(--color-hud-yellow);
-}
-
-.bui-link {
-  color: var(--color-hud-cyan);
-}
-
-.bui-dropzone {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: calc(64 * var(--ui-unit));
-}
-
-.bui-scroll {
-  height: calc(96 * var(--ui-unit));
-}
-
-.bui-scroll__viewport {
-  height: 100%;
-}
-
-.bui-scroll__bar {
-  width: calc(8 * var(--ui-unit));
-  background: var(--color-hud-shadow);
-}
-
-.bui-scroll__thumb {
-  background: var(--color-hud-border);
-}
-
-.bui-separator {
-  height: calc(2 * var(--ui-unit));
-  background: var(--color-hud-border);
-}
-
-.bui-toasts {
-  position: fixed;
-  right: calc(20 * var(--ui-unit));
-  bottom: calc(20 * var(--ui-unit));
-  z-index: 20;
-  display: flex;
-  flex-direction: column;
-  gap: calc(8 * var(--ui-unit));
-  width: calc(320 * var(--ui-unit));
-}
-
-.bui-toast {
-  padding: calc(10 * var(--ui-unit)) calc(14 * var(--ui-unit));
-  border-left-color: var(--color-hud-yellow);
-}
-
-.bui-field p {
-  margin: 0;
-}
-
-.bui-toggle.ui-panel {
-  border: calc(2 * var(--ui-unit)) solid var(--color-hud-border);
 }

@@ -9,7 +9,6 @@ export const MAGNETIC_ZOMBIE: ZombieSpec = {
   height: 1.89,
   score: 230,
   col: 0x6a5a8a,
-  col2: 0x3a3a44,
   eye: 0xff3c2c,
   lore: {
     description: 'Le métal des rues vient se coller à lui.',
@@ -18,18 +17,9 @@ export const MAGNETIC_ZOMBIE: ZombieSpec = {
     resistances: [],
     spawn: 'Sort de terre.',
     blows: {
-      attack_magnet_hurl: [
-        'Projection de ferraille',
-        'Un projectile, à quelques pas.',
-      ],
-      attack_magnetic_pull: [
-        'Attraction',
-        'Une invocation qui vous atteint à distance.',
-      ],
-      attack_polarity_blast: [
-        'Onde de polarité',
-        'Une explosion tout autour de lui.',
-      ],
+      attack_magnet_hurl: ['Projection de ferraille', 'Un projectile, à quelques pas.'],
+      attack_magnetic_pull: ['Attraction', 'Une invocation qui vous atteint à distance.'],
+      attack_polarity_blast: ['Onde de polarité', 'Une explosion tout autour de lui.'],
     },
   },
   modelHeight: 2.05,

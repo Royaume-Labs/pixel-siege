@@ -16,18 +16,8 @@ export interface GaugeProps {
  */
 export function Gauge({ label, current, max, className }: GaugeProps) {
   return (
-    <Panel
-      className={classNames('ui-gauge', className)}
-      role="meter"
-      aria-label={label}
-      aria-valuemin={0}
-      aria-valuemax={max}
-      aria-valuenow={current}
-    >
-      <span
-        className="ui-gauge__fill"
-        style={{ width: `${toPercent(current, max)}%` }}
-      />
+    <Panel className={classNames('ui-gauge', className)} role="meter" aria-label={label} aria-valuemin={0} aria-valuemax={max} aria-valuenow={current}>
+      <span className="ui-gauge__fill" style={{ width: `${toPercent(current, max)}%` }} />
     </Panel>
   )
 }

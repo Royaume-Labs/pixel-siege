@@ -1,0 +1,33 @@
+import { zoneAt } from '../game/world/royaume/zones.ts'
+import type { HudSnapshot, HudUpdate } from '../ui/screens/hud-types.ts'
+
+// A run without waves has nothing to show.
+export const NO_RUN = { wave: 0, waveCount: 0, score: 0, kills: 0, difficulty: '', seed: '' }
+
+/** The HUD of a run: only what the game publishes, nothing made up. */
+export function hudSnapshot(live: HudUpdate, standing?: string): HudSnapshot {
+  const { heading, position, health, guard, hurt, dead, weapons, pickup, minimap, run, chestInReach, swaps, credits, supplies, station, life, scope } = live
+  return {
+    scope,
+    heading,
+    position,
+    zone: zoneAt(position.x, position.z),
+    dead,
+    weapons,
+    pickup,
+    run: run ?? undefined,
+    boss: run?.boss,
+    announcement: run?.announcement && { ...run.announcement, standing },
+    notice: run?.notice ?? null,
+    chestInReach,
+    swaps,
+    credits,
+    supplies,
+    station,
+    life,
+    vitals: { health, guard },
+    hurt,
+    minimap: { ...minimap, chests: run?.chests ?? [], enemies: run?.enemies ?? [] },
+    crosshair: { spread: 0.2 },
+  }
+}

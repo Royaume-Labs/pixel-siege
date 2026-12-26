@@ -1,10 +1,9 @@
 import { composeWave } from './zombie-spawner.ts'
 import { WAVES } from '../../data/waves.ts'
 import { BOSS } from '../../data/boss.ts'
-import { MEGA_BOSS_TUNING } from '../../data/mega-bosses.ts'
 import { MOD_TIMERS } from '../../data/loot.ts'
 import { MODS, type ModDefinition } from '../../data/mods.ts'
-import { MOD_EFFECTS, magazineSize } from '../../weapons/weapon-modifiers.ts'
+import { MOD_EFFECTS } from '../../weapons/weapon-modifiers.ts'
 import { ENEMY_EVENTS, type EnemySystem } from '../enemies/enemy-system.ts'
 import type { DifficultyDefinition } from '../../data/difficulties.ts'
 import type { EventBus } from '../../core/event-bus.ts'
@@ -22,10 +21,7 @@ export const PROGRESSION_EVENTS = Object.freeze({
 
 export type WavePhase = 'idle' | 'fighting' | 'choosing' | 'break' | 'completed'
 
-export type MirroredRun = Pick<
-  ProgressionSystem,
-  'wave' | 'score' | 'phase' | 'breakLeft' | 'pending'
->
+export type MirroredRun = Pick<ProgressionSystem, 'wave' | 'score' | 'phase' | 'breakLeft' | 'pending'>
 
 /** Everything needed to go on with a run in the middle of a wave. */
 export interface SavedProgression {
@@ -40,10 +36,7 @@ export interface SavedProgression {
   victoryLeft: number
 }
 
-export type ProgressionWorld = Pick<
-  World,
-  'rayWorld' | 'heightAt' | 'spawnManager'
->
+export type ProgressionWorld = Pick<World, 'rayWorld' | 'heightAt' | 'spawnManager'>
 
 export interface ProgressionSystemOptions {
   events: EventBus
@@ -61,41 +54,21 @@ export interface ProgressionSystemOptions {
   random: Draw
 }
 
-const playerFactor = (players: number) =>
-  1 + (players - 1) * WAVES.countPerExtraPlayer
+const playerFactor = (players: number) => 1 + (players - 1) * WAVES.countPerExtraPlayer
 
 /** Rolled enemies of a wave; never shrinks as waves go by. */
 function waveSize(wave: number, factor: number) {
-  const size =
-    WAVES.countBase +
-    (Math.min(wave, WAVES.earlyWaves) - 1) * WAVES.countPerWave +
-    Math.max(0, wave - WAVES.earlyWaves) * WAVES.lateCountPerWave
+  const size = WAVES.countBase + (Math.min(wave, WAVES.earlyWaves) - 1) * WAVES.countPerWave + Math.max(0, wave - WAVES.earlyWaves) * WAVES.lateCountPerWave
   return Math.min(WAVES.maxCount, Math.round(size * factor))
 }
 
-/** Kind of the mega boss of a wave, `null` on a normal wave. */
-export function megaBossOf(wave: number) {
-  const kinds = WAVES.bosses
-  if (!kinds.length || wave % MEGA_BOSS_TUNING.every !== 0) return null
-  return kinds[(wave / MEGA_BOSS_TUNING.every - 1) % kinds.length]
-}
-
-/** Kinds of one wave, in spawn order. A mega boss leads its wave. */
-export function waveQueue(
-  wave: number,
-  countFactor: number,
-  random: Draw,
-  players = 1,
-  previous?: ReadonlySet<string>,
-) {
+/** Kinds of one wave, in spawn order. */
+export function waveQueue(wave: number, countFactor: number, random: Draw, players = 1, previous?: ReadonlySet<string>) {
   // The last wave is the king and his tiger alone.
   if (wave >= WAVES.total) return [BOSS.king, BOSS.tiger]
-  const boss = megaBossOf(wave)
+
   const size = waveSize(wave, countFactor * playerFactor(players))
-  const total = boss ? Math.round(size * MEGA_BOSS_TUNING.escortShare) : size
-  const queue = composeWave(wave, total, random, previous)
-  if (boss) queue.unshift(boss)
-  return queue
+  return composeWave(wave, size, random, previous)
 }
 
 /** Waves, score, mods and shield timers of a run. */
@@ -121,10 +94,7 @@ export class ProgressionSystem {
 
   constructor(options: ProgressionSystemOptions) {
     this.#options = options
-    this.#unsubscribe = options.events.on(
-      ENEMY_EVENTS.KILLED,
-      ({ score }: { score: number }) => this.addScore(score),
-    )
+    this.#unsubscribe = options.events.on(ENEMY_EVENTS.KILLED, ({ score }: { score: number }) => this.addScore(score))
   }
 
   /** Enemies of the wave still to spawn. */
@@ -142,21 +112,16 @@ export class ProgressionSystem {
     this.phase = phase
     this.breakLeft = breakLeft
     this.#mirroredPending = pending
+
     if (started) {
       this.offer = []
-      events.emit(PROGRESSION_EVENTS.WAVE_STARTED, {
-        wave,
-        total: WAVES.total,
-        enemies: pending,
-      })
+      events.emit(PROGRESSION_EVENTS.WAVE_STARTED, { wave, total: WAVES.total, enemies: pending })
     } else if (cleared && phase !== 'completed') {
       // Each player is offered their own mods.
       this.offer = this.#rollOffer(random)
+
       if (this.offer.length) {
-        events.emit(PROGRESSION_EVENTS.WAVE_CLEARED, {
-          wave,
-          offer: this.offer,
-        })
+        events.emit(PROGRESSION_EVENTS.WAVE_CLEARED, { wave, offer: this.offer })
       }
     }
   }
@@ -192,12 +157,12 @@ export class ProgressionSystem {
   /** Between two waves, offer mods again to who has not chosen. */
   reoffer() {
     if (this.phase !== 'choosing' || this.offer.length) return
+
     this.offer = this.#rollOffer(this.#options.random)
+
     if (!this.offer.length) return this.#startBreak()
-    this.#options.events.emit(PROGRESSION_EVENTS.WAVE_CLEARED, {
-      wave: this.wave,
-      offer: this.offer,
-    })
+
+    this.#options.events.emit(PROGRESSION_EVENTS.WAVE_CLEARED, { wave: this.wave, offer: this.offer })
   }
 
   /** The waves go on without waiting for a mod to be chosen. */
@@ -209,11 +174,20 @@ export class ProgressionSystem {
    * Bring in at once, where given, up to as many zombies of the wave as there
    * are spots: they were already standing there.
    */
-  surge(spots: readonly { x: number; z: number; yaw: number }[]) {
+  surge(
+    spots: readonly {
+      x: number
+      z: number
+      yaw: number
+    }[],
+  ) {
     if (this.phase !== 'fighting' || this.wave >= WAVES.total) return
+
     for (const { x, z, yaw } of spots.slice(0, WAVES.liveCap)) {
       const kind = this.#queue.shift()
+
       if (!kind) return
+
       const enemy = this.#options.enemies.spawn(kind, { x, z }, this.wave)
       enemy.spawnT = 0
       enemy.yaw = yaw
@@ -227,16 +201,17 @@ export class ProgressionSystem {
 
   addScore(points: number) {
     this.score += Math.round(points * this.#options.difficulty.scoreMul)
-    this.#options.events.emit(PROGRESSION_EVENTS.SCORE_CHANGED, {
-      score: this.score,
-    })
+    this.#options.events.emit(PROGRESSION_EVENTS.SCORE_CHANGED, { score: this.score })
   }
 
   update(dt: number) {
     const player = this.#options.getPlayer()
+
     if (!player) return
+
     this.tickShield(player, dt)
     const target = player.alive ? player : this.#options.getTarget?.()
+
     if (!target?.alive) return
     if (this.phase === 'break') {
       this.breakLeft -= dt
@@ -244,6 +219,7 @@ export class ProgressionSystem {
       return
     }
     if (this.phase !== 'fighting') return
+
     if (this.wave >= WAVES.total) this.#fightTheKing(dt)
     else if (this.#queue.length > 0) this.#spawnNext(target, dt)
     else if (!this.#options.enemies.enemies.some((enemy) => enemy.alive)) {
@@ -254,9 +230,11 @@ export class ProgressionSystem {
   /** Take one of the offered mods; the break starts. */
   chooseMod(id: string) {
     const player = this.#options.getPlayer()
+
     if (!player || !this.offer.some((mod) => mod.id === id)) {
       throw new RangeError(`Mod "${id}" is not on offer`)
     }
+
     this.applyMod(id)
     this.offer = []
     this.#startBreak()
@@ -264,15 +242,19 @@ export class ProgressionSystem {
 
   applyMod(id: string) {
     const player = this.#options.getPlayer()
+
     if (!player || player.mods.includes(id)) return
     if (!MODS.some((mod) => mod.id === id)) {
       throw new RangeError(`Unknown mod: "${id}"`)
     }
+
     player.mods.push(id)
     if (id === 'bigmag') this.#growMagazines(player)
+
     if (id === 'dashplus') {
       player.movement.dashCooldown = MOD_TIMERS.dashCooldown
     }
+
     this.#options.events.emit(PROGRESSION_EVENTS.MOD_APPLIED, { id })
   }
 
@@ -284,10 +266,12 @@ export class ProgressionSystem {
   #growMagazines(player: Player) {
     for (const weapon of player.weaponry.weapons) {
       if (!weapon) continue
+
       if (weapon.magSize !== Infinity) {
         weapon.magSize = weapon.magazine(player.mods)
         weapon.mag = weapon.magSize
       }
+
       if (weapon.ammo !== Infinity) {
         weapon.ammo = Math.round(weapon.ammo * MOD_EFFECTS.BIG_MAG_MULTIPLIER)
       }
@@ -297,15 +281,11 @@ export class ProgressionSystem {
   tickShield(player: Player, dt: number) {
     if (player.shieldT > 0) {
       player.shieldT -= dt
+
       if (player.shieldT > 0) return
-      const cooldown = Math.max(
-        MOD_TIMERS.shieldCooldownMin,
-        MOD_TIMERS.shieldCooldownBase -
-          MOD_TIMERS.shieldCooldownPerWave * this.wave,
-      )
-      player.shieldCd = player.mods.includes('shieldplus')
-        ? cooldown * MOD_TIMERS.shieldCooldownFactor
-        : cooldown
+
+      const cooldown = Math.max(MOD_TIMERS.shieldCooldownMin, MOD_TIMERS.shieldCooldownBase - MOD_TIMERS.shieldCooldownPerWave * this.wave)
+      player.shieldCd = player.mods.includes('shieldplus') ? cooldown * MOD_TIMERS.shieldCooldownFactor : cooldown
     } else if (player.shieldCd > 0) {
       player.shieldCd = Math.max(0, player.shieldCd - dt)
     }
@@ -314,10 +294,12 @@ export class ProgressionSystem {
   #rollOffer(random: Draw) {
     const owned = this.#options.getPlayer()?.mods ?? []
     const pool = MODS.filter((mod) => !owned.includes(mod.id))
+
     for (let i = pool.length - 1; i > 0; i--) {
       const j = Math.floor(random() * (i + 1))
       ;[pool[i], pool[j]] = [pool[j], pool[i]]
     }
+
     return pool.slice(0, WAVES.modChoices)
   }
 
@@ -330,39 +312,30 @@ export class ProgressionSystem {
     const { difficulty, random, events } = this.#options
     this.wave = wave
     this.phase = 'fighting'
-    this.#queue = waveQueue(
-      wave,
-      difficulty.count,
-      random,
-      this.#options.playerCount?.(),
-      this.#previous,
-    )
+    this.#queue = waveQueue(wave, difficulty.count, random, this.#options.playerCount?.(), this.#previous)
     this.#previous = new Set(this.#queue)
     if (wave >= WAVES.total) this.#enthrone()
     this.#victoryLeft = BOSS.victoryDelay
     this.#timer = WAVES.firstSpawnDelay
     this.#pace = WAVES.spawnSeconds / this.#queue.length
-    events.emit(PROGRESSION_EVENTS.WAVE_STARTED, {
-      wave,
-      total: WAVES.total,
-      enemies: this.#queue.length,
-    })
+    events.emit(PROGRESSION_EVENTS.WAVE_STARTED, { wave, total: WAVES.total, enemies: this.#queue.length })
   }
 
   #spawnNext(player: Player, dt: number) {
     this.#timer -= dt
+
     if (this.#timer > 0) return
+
     const alive = this.#options.enemies.enemies.filter((enemy) => enemy.alive)
+
     if (alive.length >= WAVES.liveCap) return
     // With others, each zombie comes up around one of them, not all on one.
-    const squad =
-      this.#options.getPlayers?.().filter(({ alive }) => alive) ?? []
-    const around =
-      squad.length > 1
-        ? squad[Math.floor(this.#options.random() * squad.length)]!
-        : player
+    const squad = this.#options.getPlayers?.().filter(({ alive }) => alive) ?? []
+    const around = squad.length > 1 ? squad[Math.floor(this.#options.random() * squad.length)]! : player
     const spot = this.#spawnSpot(around)
+
     if (!spot) return
+
     const { enemies, random } = this.#options
     const kind = this.#queue.shift()!
     enemies.spawn(kind, spot, this.wave)
@@ -377,6 +350,7 @@ export class ProgressionSystem {
     const extra = Math.max(0, (playerCount?.() ?? 1) - 1)
     const health = 1 + extra * BOSS.healthPerExtraPlayer
     const { throne, tigerOffset } = BOSS
+
     for (const [kind, x, z] of [
       [BOSS.king, throne.x, throne.z],
       [BOSS.tiger, throne.x + tigerOffset.x, throne.z + tigerOffset.z],
@@ -392,11 +366,11 @@ export class ProgressionSystem {
   /** The run is won a moment after the king falls, and all fall with him. */
   #fightTheKing(dt: number) {
     const { enemies } = this.#options
-    if (
-      enemies.enemies.some((enemy) => enemy.alive && enemy.kind === BOSS.king)
-    )
-      return
+
+    if (enemies.enemies.some((enemy) => enemy.alive && enemy.kind === BOSS.king)) return
+
     for (const enemy of enemies.enemies) if (enemy.alive) enemy.die()
+
     this.#victoryLeft -= dt
     if (this.#victoryLeft <= 0) this.#clearWave()
   }
@@ -405,52 +379,47 @@ export class ProgressionSystem {
   #spawnSpot(player: Player) {
     const { world, random } = this.#options
     const { min, max } = WAVES.spawnDistance
-    let spot: { x: number; z: number } | null = null
+    let spot: {
+      x: number
+      z: number
+    } | null = null
+
     for (let attempt = 0; attempt < WAVES.sightAttempts; attempt++) {
-      const candidate = world.spawnManager.randomFreeSpot(
-        random,
-        player.position,
-        min,
-        max,
-      )
+      const candidate = world.spawnManager.randomFreeSpot(random, player.position, min, max)
+
       if (!candidate) continue
+
       spot = candidate
       const fromY = world.heightAt(candidate.x, candidate.z) + 1.2
       const x = player.position.x - candidate.x
       const y = player.position.y + 1.3 - fromY
       const z = player.position.z - candidate.z
       const length = Math.hypot(x, y, z) || 1
-      const blocked = world.rayWorld(
-        candidate.x,
-        fromY,
-        candidate.z,
-        x / length,
-        y / length,
-        z / length,
-        length,
-      )
+      const blocked = world.rayWorld(candidate.x, fromY, candidate.z, x / length, y / length, z / length, length)
+
       if (!blocked) break
     }
+
     return spot
   }
 
   #clearWave() {
     const { events, random } = this.#options
     const wave = this.wave
+
     if (wave >= WAVES.total) {
       this.phase = 'completed'
-      events.emit(PROGRESSION_EVENTS.RUN_COMPLETED, {
-        score: this.score,
-        kills: this.#options.enemies.kills,
-      })
+      events.emit(PROGRESSION_EVENTS.RUN_COMPLETED, { score: this.score, kills: this.#options.enemies.kills })
       return
     }
+
     this.offer = this.#rollOffer(random)
     // Every mod is owned: nothing to choose between waves.
     if (this.offer.length === 0) {
       this.#startBreak()
       return
     }
+
     this.phase = 'choosing'
     events.emit(PROGRESSION_EVENTS.WAVE_CLEARED, { wave, offer: this.offer })
   }

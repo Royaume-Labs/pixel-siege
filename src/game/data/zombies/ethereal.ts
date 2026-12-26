@@ -9,7 +9,6 @@ export const ETHEREAL_ZOMBIE: ZombieSpec = {
   height: 2.15,
   score: 480,
   col: 0x8a4a52,
-  col2: 0x3a3a44,
   eye: 0xff3c2c,
   lore: {
     description: 'À peine là, et pourtant bien réel.',

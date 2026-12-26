@@ -1,13 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import { DEFAULT_BINDINGS } from '../../shared/constants/controls.ts'
-import type {
-  BindableAction,
-  Bindings,
-} from '../../shared/constants/controls.ts'
-import {
-  DEFAULT_SETTINGS,
-  SETTING_RANGES,
-} from '../../shared/constants/settings.ts'
+import type { BindableAction, Bindings } from '../../shared/constants/controls.ts'
+import { DEFAULT_SETTINGS, SETTING_RANGES } from '../../shared/constants/settings.ts'
 import type { Settings } from '../../shared/types/settings.ts'
 
 const KEY = 'pixel-siege:settings'
@@ -15,7 +9,10 @@ const listeners = new Set<() => void>()
 
 /** Kept when the browser refuses to store. */
 let text: string | null = null
-let cache: { text: string; settings: Settings } | null = null
+let cache: {
+  text: string
+  settings: Settings
+} | null = null
 
 function read() {
   try {
@@ -25,7 +22,10 @@ function read() {
   }
 }
 
-type Range = { min: number; max: number }
+type Range = {
+  min: number
+  max: number
+}
 
 /** Numbers that must stay within a range, by setting name. */
 const RANGES: Readonly<Record<string, Range>> = {
@@ -57,29 +57,25 @@ function pick(name: string, stored: unknown, fallback: unknown) {
   if (typeof stored !== typeof fallback) return fallback
   if (typeof stored === 'number') {
     const range = RANGES[name]
+
     if (!Number.isFinite(stored)) return fallback
+
     return range ? Math.min(range.max, Math.max(range.min, stored)) : stored
   }
-  if (
-    typeof stored === 'string' &&
-    !FREE_TEXT.has(name) &&
-    !CHOICES[name]?.includes(stored)
-  ) {
+  if (typeof stored === 'string' && !FREE_TEXT.has(name) && !CHOICES[name]?.includes(stored)) {
     return fallback
   }
+
   return stored
 }
 
 function parseBindings(stored: unknown): Bindings {
   const saved = (stored ?? {}) as Record<string, unknown>
-  const taken = new Set(
-    Object.values(saved).flatMap((codes) =>
-      Array.isArray(codes) ? codes : [],
-    ),
-  )
+  const taken = new Set(Object.values(saved).flatMap((codes) => (Array.isArray(codes) ? codes : [])))
   return Object.fromEntries(
     Object.entries(DEFAULT_BINDINGS).map(([action, codes]) => {
       const list = saved[action]
+
       if (action !== 'pause' && Array.isArray(list)) {
         return [action, list.filter((code) => typeof code === 'string')]
       }
@@ -91,11 +87,13 @@ function parseBindings(stored: unknown): Bindings {
 
 export function parseSettings(source: string): Settings {
   let stored: Record<string, Record<string, unknown> | undefined> = {}
+
   try {
     stored = (JSON.parse(source) as typeof stored | null) ?? {}
   } catch {
     // Nothing saved yet, or unreadable: the defaults.
   }
+
   const settings = Object.fromEntries(
     Object.entries(DEFAULT_SETTINGS).map(([section, defaults]) => [
       section,
@@ -114,19 +112,23 @@ export function parseSettings(source: string): Settings {
 
 function snapshot() {
   const current = read()
+
   if (cache?.text !== current) {
     cache = { text: current, settings: parseSettings(current) }
   }
+
   return cache.settings
 }
 
 export function saveSettings(settings: Readonly<Settings>) {
   text = JSON.stringify(settings)
+
   try {
     window.localStorage.setItem(KEY, text)
   } catch {
     // Storage refused: the settings last as long as the page.
   }
+
   for (const listener of listeners) listener()
 }
 

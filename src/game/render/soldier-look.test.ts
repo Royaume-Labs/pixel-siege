@@ -6,11 +6,13 @@ import type { ModelSource } from './model-factory.ts'
 
 function collection() {
   const object = new THREE.Group()
+
   for (const name of ['casque_01__head', 'casque_02__head']) {
     const node = new THREE.Object3D()
     node.name = name
     object.add(node)
   }
+
   return object
 }
 

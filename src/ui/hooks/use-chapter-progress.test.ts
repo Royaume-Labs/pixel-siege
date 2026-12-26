@@ -1,13 +1,9 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it } from 'vitest'
 
-import {
-  parseChapterProgress,
-  saveChapterProgress,
-} from './use-chapter-progress.ts'
+import { parseChapterProgress, saveChapterProgress } from './use-chapter-progress.ts'
 
-const saved = () =>
-  parseChapterProgress(window.localStorage.getItem('pixel-siege:chapter-1')!)
+const saved = () => parseChapterProgress(window.localStorage.getItem('pixel-siege:chapter-1')!)
 
 describe('chapter progress', () => {
   beforeEach(() => window.localStorage.clear())

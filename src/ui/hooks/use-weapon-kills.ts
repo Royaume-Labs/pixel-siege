@@ -16,10 +16,10 @@ function read() {
 export function parseWeaponKills(text: string): Record<string, number> {
   try {
     const kills: unknown = JSON.parse(text)
+
     if (!kills || typeof kills !== 'object') return {}
-    return Object.fromEntries(
-      Object.entries(kills).filter(([, count]) => Number.isFinite(count)),
-    ) as Record<string, number>
+
+    return Object.fromEntries(Object.entries(kills).filter(([, count]) => Number.isFinite(count))) as Record<string, number>
   } catch {
     return {}
   }
@@ -28,11 +28,13 @@ export function parseWeaponKills(text: string): Record<string, number> {
 export function saveWeaponKill(weaponId: string) {
   const kills = parseWeaponKills(read())
   kills[weaponId] = (kills[weaponId] ?? 0) + 1
+
   try {
     window.localStorage.setItem(KEY, JSON.stringify(kills))
   } catch {
     return
   }
+
   for (const listener of listeners) listener()
 }
 

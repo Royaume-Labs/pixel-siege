@@ -5,16 +5,7 @@
 import { DROP, type DropMode } from '../../data/drop.ts'
 
 export type DropLight = 'red' | 'orange' | 'green'
-export type DropStage =
-  | 'seated'
-  | 'standing'
-  | 'queued'
-  | 'running'
-  | 'exiting'
-  | 'freefall'
-  | 'canopy'
-  | 'landing'
-  | 'landed'
+export type DropStage = 'seated' | 'standing' | 'queued' | 'running' | 'exiting' | 'freefall' | 'canopy' | 'landing' | 'landed'
 
 export interface Jumper {
   id: number
@@ -52,14 +43,17 @@ const DRIFT = 0.25
 
 function seatOrder(seed: string): number[] {
   let state = 2166136261
-  for (const char of seed)
-    state = Math.imul(state ^ char.charCodeAt(0), 16777619)
+
+  for (const char of seed) state = Math.imul(state ^ char.charCodeAt(0), 16777619)
+
   const seats = Array.from({ length: SEATS }, (_, index) => index)
+
   for (let index = SEATS - 1; index > 0; index--) {
     state = Math.imul(state ^ (state >>> 15), 2246822519) + index
     const other = (state >>> 0) % (index + 1)
     ;[seats[index], seats[other]] = [seats[other]!, seats[index]!]
   }
+
   return seats
 }
 
@@ -81,14 +75,7 @@ export class DropSystem {
   readonly steer = { x: 0, z: 0 }
   #seats: number[]
 
-  constructor({
-    mode,
-    seed,
-    localId,
-    skippable,
-    zone,
-    authoritative = true,
-  }: DropOptions) {
+  constructor({ mode, seed, localId, skippable, zone, authoritative = true }: DropOptions) {
     this.mode = mode
     this.localId = localId
     this.skippable = skippable
@@ -101,11 +88,13 @@ export class DropSystem {
 
   add(id: number): Jumper {
     let jumper = this.jumpers.get(id)
+
     if (!jumper) {
       const seat = this.mode === 'solo' ? 0 : this.#seats[id % SEATS]!
       jumper = { id, seat, stoodAt: null, jumpedAt: null }
       this.jumpers.set(id, jumper)
     }
+
     return jumper
   }
 
@@ -121,7 +110,9 @@ export class DropSystem {
   get light(): DropLight {
     const t = this.cabinTime
     const times = DROP[this.mode]
+
     if (t >= times.green) return 'green'
+
     const ready = this.mode === 'online' ? DROP.online.orange : DROP.solo.door
     return t >= ready ? 'orange' : 'red'
   }
@@ -134,23 +125,26 @@ export class DropSystem {
   /** Place in the line: the order players stood up in. */
   lineIndex(id: number): number {
     const jumper = this.jumpers.get(id)
+
     if (!jumper || jumper.stoodAt === null) return this.jumpers.size - 1
+
     let index = 0
+
     for (const other of this.jumpers.values()) {
       if (other === jumper || other.stoodAt === null) continue
-      if (
-        other.stoodAt < jumper.stoodAt ||
-        (other.stoodAt === jumper.stoodAt && other.id < jumper.id)
-      ) {
+
+      if (other.stoodAt < jumper.stoodAt || (other.stoodAt === jumper.stoodAt && other.id < jumper.id)) {
         index++
       }
     }
+
     return index
   }
 
   /** Metres from the spot of a player to the edge. */
   runSeconds(id: number): number {
     if (this.mode === 'solo') return 0.8
+
     const spot = DROP.line.front - DROP.line.gap * this.lineIndex(id)
     return (128 - spot) / 16 / DROP.run
   }
@@ -158,21 +152,21 @@ export class DropSystem {
   /** Whether the player in front has left the door. */
   #doorFree(id: number): boolean {
     const index = this.lineIndex(id)
+
     for (const other of this.jumpers.values()) {
       if (other.id === id || this.lineIndex(other.id) >= index) continue
       if (other.jumpedAt === null) return false
-      if (
-        this.cabinTime <
-        other.jumpedAt + this.runSeconds(other.id) + DROP.doorClear
-      ) {
+      if (this.cabinTime < other.jumpedAt + this.runSeconds(other.id) + DROP.doorClear) {
         return false
       }
     }
+
     return true
   }
 
   prompt(id: number): 'stand' | 'jump' | null {
     const jumper = this.jumpers.get(id)
+
     if (!jumper || jumper.jumpedAt !== null || this.cabinTime < 0) return null
     if (this.mode === 'solo') {
       return this.light === 'green' ? 'jump' : null
@@ -180,20 +174,21 @@ export class DropSystem {
     if (jumper.stoodAt === null) {
       return this.light === 'red' ? null : 'stand'
     }
+
     const walking = this.cabinTime < jumper.stoodAt + DROP.standUp
-    return this.light === 'green' && !walking && this.#doorFree(id)
-      ? 'jump'
-      : null
+    return this.light === 'green' && !walking && this.#doorFree(id) ? 'jump' : null
   }
 
   stand(id: number): boolean {
     if (this.prompt(id) !== 'stand') return false
+
     this.jumpers.get(id)!.stoodAt = this.cabinTime
     return true
   }
 
   jump(id: number): boolean {
     if (this.prompt(id) !== 'jump') return false
+
     this.#jumpNow(this.jumpers.get(id)!, this.cabinTime)
     return true
   }
@@ -210,23 +205,29 @@ export class DropSystem {
 
   update(dt: number) {
     this.time += dt
+
     if (!this.authoritative) return
+
     const t = this.cabinTime
+
     if (this.mode === 'online' && t >= DROP.online.green) {
       for (const jumper of this.jumpers.values()) {
         jumper.stoodAt ??= DROP.online.green
       }
     }
+
     if (t < DROP[this.mode].autoJump) return
-    const line = [...this.jumpers.values()].sort(
-      (a, b) => this.lineIndex(a.id) - this.lineIndex(b.id),
-    )
+
+    const line = [...this.jumpers.values()].sort((a, b) => this.lineIndex(a.id) - this.lineIndex(b.id))
     let last = -Infinity
+
     for (const jumper of line) {
       if (jumper.jumpedAt === null && t >= last + DROP.autoGap) {
         this.#jumpNow(jumper, t)
       }
+
       if (jumper.jumpedAt === null) return
+
       last = jumper.jumpedAt
     }
   }
@@ -234,14 +235,13 @@ export class DropSystem {
   mirror(): DropMirror {
     return {
       time: this.time,
-      players: Object.fromEntries(
-        [...this.jumpers.values()].map((j) => [j.id, [j.stoodAt, j.jumpedAt]]),
-      ),
+      players: Object.fromEntries([...this.jumpers.values()].map((j) => [j.id, [j.stoodAt, j.jumpedAt]])),
     }
   }
 
   apply({ time, players }: DropMirror) {
     if (Math.abs(time - this.time) > DRIFT) this.time = time
+
     for (const [id, [stoodAt, jumpedAt]] of Object.entries(players)) {
       const jumper = this.add(Number(id))
       jumper.stoodAt = stoodAt
@@ -252,28 +252,37 @@ export class DropSystem {
   /** Cabin time at which a player is out of the aircraft. */
   exitAt(id: number): number | null {
     const jumper = this.jumpers.get(id)
+
     if (!jumper || jumper.jumpedAt === null) return null
+
     const rise = this.mode === 'solo' ? DROP.standUp : 0
     return jumper.jumpedAt + rise + this.runSeconds(id) + DROP.jumpExit
   }
 
   /** What a player is doing, and for how long. */
-  stage(id: number): { stage: DropStage; t: number } {
+  stage(id: number): {
+    stage: DropStage
+    t: number
+  } {
     if (this.skipped) return { stage: 'landed', t: 0 }
+
     const jumper = this.jumpers.get(id)
     const now = this.cabinTime
+
     if (!jumper || jumper.stoodAt === null) return { stage: 'seated', t: now }
     if (jumper.jumpedAt === null) {
       const t = now - jumper.stoodAt
-      return t < DROP.standUp
-        ? { stage: 'standing', t }
-        : { stage: 'queued', t: t - DROP.standUp }
+      return t < DROP.standUp ? { stage: 'standing', t } : { stage: 'queued', t: t - DROP.standUp }
     }
+
     let t = now - jumper.jumpedAt
+
     if (this.mode === 'solo') {
       if (t < DROP.standUp) return { stage: 'standing', t }
+
       t -= DROP.standUp
     }
+
     const steps: [DropStage, number][] = [
       ['running', this.runSeconds(id)],
       ['exiting', DROP.jumpExit],
@@ -281,10 +290,13 @@ export class DropSystem {
       ['canopy', DROP.canopy],
       ['landing', DROP.touchdown],
     ]
+
     for (const [stage, duration] of steps) {
       if (t < duration) return { stage, t }
+
       t -= duration
     }
+
     return { stage: 'landed', t }
   }
 
@@ -296,12 +308,17 @@ export class DropSystem {
   /** Cabin time the last player lands, once everyone has jumped. */
   get lastLanding(): number | null {
     if (this.skipped) return this.cabinTime
+
     let last = -Infinity
+
     for (const { id } of this.jumpers.values()) {
       const exit = this.exitAt(id)
+
       if (exit === null) return null
+
       last = Math.max(last, exit + DROP.freefall + DROP.canopy)
     }
+
     return last
   }
 
@@ -325,6 +342,7 @@ export class DropSystem {
     steer.x += x * DROP.steerSpeed * dt
     steer.z += z * DROP.steerSpeed * dt
     const far = Math.hypot(steer.x, steer.z)
+
     if (far > DROP.steerRadius) {
       steer.x *= DROP.steerRadius / far
       steer.z *= DROP.steerRadius / far
@@ -346,7 +364,9 @@ export class DropSystem {
   /** Position of the local player once out of the aircraft. */
   airPosition(ground: number): Point | null {
     const exit = this.exitAt(this.localId)
+
     if (exit === null || this.cabinTime < exit) return null
+
     const from = this.aircraft(exit)
     const to = this.target()
     const t = this.cabinTime - exit
@@ -356,10 +376,7 @@ export class DropSystem {
     const fallEnd = from.y - DROP.freefallDrop
     const fall = clamp01(t / DROP.freefall)
     const y =
-      t < DROP.freefall
-        ? from.y - DROP.freefallDrop * fall * (0.4 + 0.6 * fall)
-        : fallEnd +
-          (ground - fallEnd) * clamp01((t - DROP.freefall) / DROP.canopy)
+      t < DROP.freefall ? from.y - DROP.freefallDrop * fall * (0.4 + 0.6 * fall) : fallEnd + (ground - fallEnd) * clamp01((t - DROP.freefall) / DROP.canopy)
     return {
       x: from.x + (to.x - from.x) * eased,
       y,

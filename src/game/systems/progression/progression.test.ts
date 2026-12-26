@@ -9,21 +9,12 @@ import { Player } from '../../entities/player/player.ts'
 import { createWeaponRegistry } from '../../weapons/weapon-arsenal.ts'
 import { EnemySystem } from '../enemies/enemy-system.ts'
 import { createBoxWorld } from '../player/player-test-world.ts'
-import {
-  pickWeaponId,
-  rollChestContent,
-  rollEnemyDrop,
-  rollRarity,
-} from './loot-rolls.ts'
+import { pickWeaponId, rollChestContent, rollEnemyDrop, rollRarity } from './loot-rolls.ts'
 import { LootSystem } from './loot-system.ts'
-import {
-  PROGRESSION_EVENTS,
-  ProgressionSystem,
-  megaBossOf,
-  waveQueue,
-} from './progression-system.ts'
+import { PROGRESSION_EVENTS, ProgressionSystem, waveQueue } from './progression-system.ts'
 
 const DT = 0.05
+
 const stream = (seed: string) => {
   const rng = new SeededRandom(hashSeed(seed))
   return () => rng.next()
@@ -33,7 +24,10 @@ function setup() {
   const events = new EventBus()
   const world = createBoxWorld()
   const weapons = createWeaponRegistry()
-  const player = new Player({ events, position: { x: 0, y: 0, z: 0 } })
+  const player = new Player({
+    events,
+    position: { x: 0, y: 0, z: 0 },
+  })
   player.weaponry.pushStartingWeapon(weapons.createInstance('pistol'))
   const difficulty = DIFFICULTIES.normal
   const enemies = new EnemySystem({
@@ -66,18 +60,24 @@ function setup() {
   /** Spawn the whole wave, killing as it goes. */
   const clearWave = () => {
     const wave = progression.wave
+
     for (let i = 0; i < 5000; i++) {
       progression.update(DT)
+
       if (progression.wave !== wave || progression.phase !== 'fighting') return
       if (i % 20 !== 19) continue
+
       for (let j = 0; j < 12; j++) enemies.update(DT)
+
       for (const enemy of [...enemies.enemies]) enemy.isAttacked(1e6)
+
       enemies.update(DT)
     }
   }
   const finishBreak = () => {
     for (let i = 0; i <= WAVES.breakTime / DT; i++) {
       if (progression.phase !== 'break') return
+
       progression.update(DT)
     }
   }
@@ -96,9 +96,7 @@ describe('waves', () => {
   it('caps a wave and only draws unlocked kinds', () => {
     expect(waveQueue(499, 1, stream('a'))).toHaveLength(WAVES.maxCount)
     expect(waveQueue(1, 1, stream('a'), 4)).toHaveLength(150)
-    expect(new Set(waveQueue(1, 1, stream('a')))).toEqual(
-      new Set(['zombie-standard', 'zombie-runner']),
-    )
+    expect(new Set(waveQueue(1, 1, stream('a')))).toEqual(new Set(['zombie-standard', 'zombie-runner']))
   })
 
   it('is deterministic for a seed', () => {
@@ -108,8 +106,8 @@ describe('waves', () => {
   it('never shrinks between normal waves, up to wave 500', () => {
     for (const factor of [0.7, 1, 1.5]) {
       let previous = 0
+
       for (let wave = 1; wave < WAVES.total; wave++) {
-        if (megaBossOf(wave)) continue
         const { length } = waveQueue(wave, factor, stream('m'))
         expect(length).toBeGreaterThanOrEqual(previous)
         previous = length
@@ -118,8 +116,7 @@ describe('waves', () => {
   })
 
   it('grows with the number of players', () => {
-    const size = (players: number) =>
-      waveQueue(21, 1, stream('b'), players).length
+    const size = (players: number) => waveQueue(21, 1, stream('b'), players).length
     expect(size(2)).toBeGreaterThan(size(1))
   })
 
@@ -138,17 +135,17 @@ describe('waves', () => {
   })
 
   it('offers three mods, then chains waves once all are owned', () => {
-    const { progression, events, clearWave, finishBreak, player } = setup()
+    const { progression, clearWave, finishBreak, player } = setup()
     progression.start()
+
     for (let wave = 1; wave <= MODS.length; wave++) {
       expect(progression.wave).toBe(wave)
       clearWave()
-      expect(progression.offer).toHaveLength(
-        Math.min(3, MODS.length - wave + 1),
-      )
+      expect(progression.offer).toHaveLength(Math.min(3, MODS.length - wave + 1))
       progression.chooseMod(progression.offer[0].id)
       finishBreak()
     }
+
     clearWave()
     finishBreak()
     expect(progression.wave).toBe(MODS.length + 2)
@@ -162,11 +159,15 @@ describe('waves', () => {
     progression.start()
     clearWave()
     progression.chooseMod(progression.offer[0].id)
+
     for (let i = 0; i < (WAVES.breakTime - 1) / DT; i++) progression.update(DT)
+
     expect(progression.phase).toBe('break')
     expect(progression.wave).toBe(1)
     expect(enemies.enemies.filter((enemy) => enemy.alive)).toHaveLength(0)
+
     for (let i = 0; i < 2 / DT; i++) progression.update(DT)
+
     expect(progression.phase).toBe('fighting')
     expect(progression.wave).toBe(2)
   })
@@ -174,7 +175,9 @@ describe('waves', () => {
   it('keeps at most the live cap of enemies alive', () => {
     const { progression, enemies } = setup()
     progression.start(100)
+
     for (let i = 0; i < 5000; i++) progression.update(DT)
+
     expect(enemies.enemies).toHaveLength(WAVES.liveCap)
   })
 
@@ -212,18 +215,16 @@ describe('mods and shield', () => {
 })
 
 describe('loot rolls', () => {
-  it('follows the legacy thresholds', () => {
-    expect(
-      [0.01, 0.1, 0.3, 0.5, 0.9].map((r) => rollRarity(() => r, 1)),
-    ).toEqual([4, 3, 2, 1, 0])
-    expect(
-      [0.1, 0.35, 0.44, 0.5].map((r) => rollEnemyDrop(() => r, 1)),
-    ).toEqual(['ammo', 'apple', 'health', null])
-    expect(
-      [0.6, 0.8, 0.9, 0.95, 0.99].map(
-        (r) => rollChestContent(() => r, { loot: 1, wave: 1 }).type,
-      ),
-    ).toEqual(['ammo', 'health', 'shield', 'points', 'maxhp'])
+  it('follows the thresholds of the table', () => {
+    expect([0.01, 0.1, 0.3, 0.5, 0.9].map((r) => rollRarity(() => r, 1))).toEqual([4, 3, 2, 1, 0])
+    expect([0.1, 0.35, 0.44, 0.5].map((r) => rollEnemyDrop(() => r, 1))).toEqual(['ammo', 'apple', 'health', null])
+    expect([0.6, 0.8, 0.9, 0.95, 0.99].map((r) => rollChestContent(() => r, { loot: 1, wave: 1 }).type)).toEqual([
+      'ammo',
+      'health',
+      'shield',
+      'points',
+      'maxhp',
+    ])
     expect(pickWeaponId(() => 0, 1)).toBe('pistol')
   })
 })
@@ -233,7 +234,9 @@ describe('LootSystem', () => {
     const { loot, player } = setup()
     player.isAttacked(50)
     loot.spawnPickup('health', 0, 0)
+
     for (let i = 0; i < 40; i++) loot.update(DT)
+
     expect(player.hp).toBe(player.maxHp - 50 + 28)
     expect(loot.pickups).toHaveLength(0)
   })
@@ -241,7 +244,9 @@ describe('LootSystem', () => {
   it('expires a pickup left alone', () => {
     const { loot } = setup()
     loot.spawnPickup('ammo', 20, 20)
+
     for (let i = 0; i < 36 / DT; i++) loot.update(DT)
+
     expect(loot.pickups).toHaveLength(0)
   })
 
@@ -264,16 +269,17 @@ describe('LootSystem', () => {
     const { loot } = setup()
     loot.registerReward('pickup', 'coin', ({ addScore }) => addScore(1))
     expect(() => loot.spawnPickup('coin', 9, 9)).not.toThrow()
-    expect(() => loot.registerReward('chest', 'ammo', () => {})).toThrow(
-      RangeError,
-    )
+    expect(() => loot.registerReward('chest', 'ammo', () => {})).toThrow(RangeError)
   })
 
-  it('leaves the two heavy drops of a brute', () => {
+  it('leaves the two heavy drops of a heavy zombie', () => {
     const { loot, enemies } = setup()
-    const brute = enemies.spawn('brute', { x: 20, z: 0 })
-    for (let i = 0; i < 12; i++) enemies.update(DT)
-    brute.isAttacked(1e6)
+    const heavy = enemies.spawn('zombie-armored', { x: 20, z: 0 })
+
+    for (let i = 0; i < 40; i++) enemies.update(DT)
+
+    heavy.isAttacked(1e6)
+    heavy.isAttacked(1e6)
     expect(loot.pickups.length).toBeGreaterThanOrEqual(2)
   })
 })

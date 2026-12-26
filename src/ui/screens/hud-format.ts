@@ -8,37 +8,14 @@ export function formatNumber(value: number): string {
 }
 
 /**
- * Formats the ammunition counter as `current / reserve`. A zero reserve is
- * shown as `0`, never hidden.
- *
- * @param magazine Rounds left in the magazine.
- * @param reserve Rounds left in reserve.
- */
-export function formatAmmo(magazine: number, reserve: number): string {
-  return `${formatNumber(magazine)} / ${formatNumber(reserve)}`
-}
-
-/**
  * Returns `current / max` as a percentage between 0 and 100, for bar widths.
  * A non-positive max yields 0 instead of dividing by zero.
  */
 export function toPercent(current: number, max: number): number {
   if (max <= 0) return 0
+
   const ratio = Math.min(Math.max(current / max, 0), 1)
   return ratio * 100
-}
-
-/**
- * Health bar colour tone, with the legacy HUD thresholds.
- */
-export function getHealthTone(
-  current: number,
-  max: number,
-): 'low' | 'mid' | 'high' {
-  const percent = toPercent(current, max)
-  if (percent < 30) return 'low'
-  if (percent < 60) return 'mid'
-  return 'high'
 }
 
 /** Seconds as `m:ss`. */

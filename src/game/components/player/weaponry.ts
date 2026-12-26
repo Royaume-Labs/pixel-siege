@@ -1,5 +1,5 @@
 import { SIDEARMS } from '../../data/sidearms.ts'
-import { LEGACY_COMBAT_TUNING } from '../../data/weapon-profiles.ts'
+import { COMBAT_TUNING } from '../../data/weapon-profiles.ts'
 import type { WeaponRegistry } from '../../weapons/weapon-registry.ts'
 import type { WeaponRuntime } from '../../weapons/weapon-runtime.ts'
 
@@ -33,20 +33,11 @@ export interface ReloadOutcome {
 }
 
 /**
- * Weapon inventory and firing state owned by the player.
+ * Weapons carried by the player, and their firing state.
  *
- * Mirrors the legacy per-player weapon fields (`P.weapons`, `P.curW`,
- * `P.fireCd`, `P.reloadT`, `P.reloadDur`, `P.swapT`, `P.swingT`,
- * `P.swingDur`) and the inventory rules of `giveWeapon`, `switchWeapon`,
- * `cycleWeapon`, `beginReload` and `finishReload`.
- *
- * Unlike the legacy unlimited list, the loadout is fixed: `weapons` always has
- * two entries (`null` when empty), a big weapon and a small one, and `curW` is
- * a slot index.
- *
- * The component holds state and rules local to the capability. It never
- * reads input, never fires a weapon and never emits events: `CombatSystem`
- * drives it and publishes the resulting facts.
+ * The loadout has two slots, a big weapon and a small one, `null` when empty;
+ * `curW` is a slot index. The component never reads input, fires a weapon nor
+ * emits events: `CombatSystem` drives it and publishes the facts.
  */
 export class Weaponry {
   declare curW: number
@@ -60,9 +51,12 @@ export class Weaponry {
   declare weapons: (WeaponRuntime | null)[]
   declare switchFireCooldown: number
   constructor({
-    switchDelay = LEGACY_COMBAT_TUNING.switchDelay,
-    switchFireCooldown = LEGACY_COMBAT_TUNING.switchFireCooldown,
-  }: { switchDelay?: number; switchFireCooldown?: number } = {}) {
+    switchDelay = COMBAT_TUNING.switchDelay,
+    switchFireCooldown = COMBAT_TUNING.switchFireCooldown,
+  }: {
+    switchDelay?: number
+    switchFireCooldown?: number
+  } = {}) {
     this.switchDelay = switchDelay
     this.switchFireCooldown = switchFireCooldown
     this.reset()
@@ -95,71 +89,40 @@ export class Weaponry {
   }
 
   /**
-   * Create a runtime from the registry and add it to the inventory, applying
-   * the legacy `giveWeapon` rules: upgrade when the rarity is higher, refill
-   * reserve ammo for a duplicate, otherwise add and auto-equip when it is the
-   * best tier. A taken slot gives its weapon back as `dropped`, for the caller
-   * to put on the ground.
+   * Add a weapon to the inventory: raise the rarity of one already carried,
+   * refill its reserve when it is no better, otherwise take it and equip it when
+   * it is of the best tier. A taken slot gives its weapon back as `dropped`, for
+   * the caller to put on the ground.
    */
-  giveWeapon(
-    registry: WeaponRegistry,
-    definitionId: string,
-    { rarityIdx = 0, ammoFactor = 1, mods = [] }: GiveWeaponOptions = {},
-  ): GiveWeaponOutcome {
+  giveWeapon(registry: WeaponRegistry, definitionId: string, { rarityIdx = 0, ammoFactor = 1, mods = [] }: GiveWeaponOptions = {}): GiveWeaponOutcome {
     const existing = this.weapons.find((weapon) => weapon?.id === definitionId)
+
     if (existing) {
       if (existing.upgradeRarity(rarityIdx)) {
-        return {
-          added: false,
-          upgraded: true,
-          ammoAdded: 0,
-          equipped: false,
-          weapon: existing,
-          dropped: null,
-        }
+        return { added: false, upgraded: true, ammoAdded: 0, equipped: false, weapon: existing, dropped: null }
       }
+
       const ammoAdded = existing.refillDuplicateAmmo()
-      return {
-        added: false,
-        upgraded: false,
-        ammoAdded,
-        equipped: false,
-        weapon: existing,
-        dropped: null,
-      }
+      return { added: false, upgraded: false, ammoAdded, equipped: false, weapon: existing, dropped: null }
     }
 
-    const runtime = registry.createInstance(definitionId, {
-      rarityIdx,
-      ammoFactor,
-      mods,
-    })
+    const runtime = registry.createInstance(definitionId, { rarityIdx, ammoFactor, mods })
     const slot = slotOf(definitionId)
     const dropped = this.weapons[slot]
     const hadCurrent = this.current !== null
     this.weapons[slot] = runtime
 
-    const bestTier = this.weapons.every(
-      (other) =>
-        !other ||
-        other === runtime ||
-        runtime.definition.stats.tier! > other.definition.stats.tier!,
-    )
+    const bestTier = this.weapons.every((other) => !other || other === runtime || runtime.definition.stats.tier! > other.definition.stats.tier!)
     let equipped = false
+
     if (!hadCurrent) {
       this.curW = slot
     } else if (slot === this.curW || bestTier) {
       this.select(slot, { silent: true })
       equipped = true
     }
-    return {
-      added: true,
-      upgraded: false,
-      ammoAdded: 0,
-      equipped,
-      weapon: runtime,
-      dropped,
-    }
+
+    return { added: true, upgraded: false, ammoAdded: 0, equipped, weapon: runtime, dropped }
   }
 
   /**
@@ -173,16 +136,19 @@ export class Weaponry {
     taken: boolean
     dropped: WeaponRuntime | null
   } {
-    const slotOfSame = this.weapons.findIndex(
-      (weapon) => weapon?.id === runtime.id,
-    )
+    const slotOfSame = this.weapons.findIndex((weapon) => weapon?.id === runtime.id)
     const same = this.weapons[slotOfSame]
+
     if (same) {
       const upgraded = same.upgradeRarity(runtime.rarityIdx)
       const rounds = runtime.ammo + runtime.mag
       const added = Number.isFinite(rounds) ? same.addAmmo(rounds) : 0
-      return { taken: upgraded || added > 0, dropped: null }
+      return {
+        taken: upgraded || added > 0,
+        dropped: null,
+      }
     }
+
     const slot = slotOf(runtime.id)
     const dropped = this.weapons[slot]
     this.weapons[slot] = runtime
@@ -193,7 +159,9 @@ export class Weaponry {
   /** Let go of the weapon in hand and hold the next one, if any. */
   drop(): WeaponRuntime | null {
     const dropped = this.current
+
     if (!dropped) return null
+
     this.weapons[this.curW] = null
     this.reloadT = 0
     const next = this.weapons.findIndex(Boolean)
@@ -207,27 +175,19 @@ export class Weaponry {
    *
    * @returns `false` when its slot is taken.
    */
-  pushStartingWeapon(
-    runtime: WeaponRuntime,
-    slot = slotOf(runtime.id),
-  ): boolean {
+  pushStartingWeapon(runtime: WeaponRuntime, slot = slotOf(runtime.id)): boolean {
     if (this.weapons[slot]) return false
+
     this.weapons[slot] = runtime
     if (!this.current) this.curW = slot
     return true
   }
 
-  /**
-   * Legacy `switchWeapon(i, silent)`.
-   *
-   * @returns Whether the current weapon changed.
-   */
-  select(
-    index: number,
-    { silent = false }: { silent?: boolean } = {},
-  ): boolean {
+  /** @returns Whether the current weapon changed. */
+  select(index: number, { silent = false }: { silent?: boolean } = {}): boolean {
     if (!this.weapons[index]) return false
     if (index === this.curW && !silent) return false
+
     this.curW = index
     this.reloadT = 0
     this.swapT = this.switchDelay
@@ -236,25 +196,29 @@ export class Weaponry {
   }
 
   /**
-   * Legacy `cycleWeapon(d)`: move to the next filled slot.
+   * Move to the next filled slot.
    *
    * @param direction `+1` next, `-1` previous.
    */
   cycle(direction: number): boolean {
     const count = this.weapons.length
+
     for (let step = 1; step < count; step++) {
       const next = (this.curW + direction * step + count) % count
+
       if (this.weapons[next]) return this.select(next)
     }
+
     return false
   }
 
   /**
-   * Legacy `beginReload()`. Returns an outcome descriptor so the combat
-   * system can emit the matching fact and sound request.
+   * Start a reload. The outcome tells the combat system which fact and sound go
+   * with it.
    */
   beginReload(mods: readonly string[] = []): ReloadOutcome {
     const weapon = this.current
+
     if (!weapon) return { started: false, empty: false, instant: false }
     if (this.reloadT > 0 || weapon.mag >= weapon.magSize) {
       return { started: false, empty: false, instant: false }
@@ -266,19 +230,18 @@ export class Weaponry {
       weapon.mag = weapon.magSize
       return { started: false, empty: false, instant: true }
     }
+
     this.reloadDur = weapon.reloadDuration(mods)
     this.reloadT = this.reloadDur
     return { started: true, empty: false, instant: false }
   }
 
-  /**
-   * Legacy `finishReload()`.
-   *
-   * @returns Whether a weapon was reloaded.
-   */
+  /** @returns Whether a weapon was reloaded. */
   finishReload(): boolean {
     const weapon = this.current
+
     if (!weapon) return false
+
     const need = weapon.magSize - weapon.mag
     const take = Math.min(need, weapon.ammo)
     weapon.mag += take
@@ -295,14 +258,17 @@ export class Weaponry {
     if (this.swapT > 0) this.swapT = Math.max(0, this.swapT - dt)
     if (this.swingT > 0) this.swingT = Math.max(0, this.swingT - dt)
     let reloadFinished = false
+
     if (this.reloadT > 0) {
       this.reloadT -= dt
+
       if (this.reloadT <= 0) {
         this.reloadT = 0
         this.finishReload()
         reloadFinished = true
       }
     }
+
     return { reloadFinished }
   }
 
@@ -313,7 +279,9 @@ export class Weaponry {
    */
   consumeShot(cooldown: number) {
     const weapon = this.current
+
     if (!weapon) return
+
     weapon.consumeRound()
     this.fireCd = cooldown
   }

@@ -29,9 +29,11 @@ export class SceneManager {
    */
   add(object: THREE.Object3D): THREE.Object3D {
     this.#assertNotDisposed()
+
     if (!object || typeof object !== 'object') {
       throw new TypeError('SceneManager.add requires a Three.js object')
     }
+
     this.scene.add(object)
     return object
   }
@@ -44,9 +46,11 @@ export class SceneManager {
    */
   remove(object: THREE.Object3D): THREE.Object3D {
     this.#assertNotDisposed()
+
     if (!object || typeof object !== 'object') {
       throw new TypeError('SceneManager.remove requires a Three.js object')
     }
+
     this.scene.remove(object)
     return object
   }
@@ -74,6 +78,7 @@ export class SceneManager {
    */
   clear() {
     this.#assertNotDisposed()
+
     for (const child of [...this.scene.children]) {
       this.scene.remove(child)
     }
@@ -84,9 +89,11 @@ export class SceneManager {
    */
   dispose() {
     if (this.disposed) return
+
     for (const child of [...this.scene.children]) {
       this.scene.remove(child)
     }
+
     this.disposed = true
   }
 

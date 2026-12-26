@@ -6,15 +6,7 @@ import { WeaponRuntime } from './weapon-runtime.ts'
 function createDefinition(overrides = {}) {
   return defineWeapon({
     id: 'test-gun',
-    stats: {
-      damage: 26,
-      cooldown: 0.26,
-      mag: 12,
-      ammoMax: 96,
-      reload: 0.95,
-      spread: 0.007,
-      pellets: 1,
-    },
+    stats: { damage: 26, cooldown: 0.26, mag: 12, ammoMax: 96, reload: 0.95, spread: 0.007, pellets: 1 },
     trigger: { type: 'tap' },
     delivery: { type: 'hitscan' },
     ...overrides,
@@ -26,25 +18,9 @@ describe('WeaponRuntime', () => {
     const definition = createDefinition()
 
     expect(() => new WeaponRuntime({})).toThrow(TypeError)
-    expect(() => new WeaponRuntime({ definition, rarityIdx: 99 })).toThrow(
-      RangeError,
-    )
-    expect(() => new WeaponRuntime({ definition, ammoFactor: -1 })).toThrow(
-      RangeError,
-    )
-    expect(
-      () => new WeaponRuntime({ definition, ammoFactor: Number.NaN }),
-    ).toThrow(RangeError)
-  })
-
-  it('finds a pack whole in the clip and adds one per duplicate', () => {
-    const definition = createDefinition({
-      stats: { ...createDefinition().stats, mag: 16, ammoMax: 64, pack: 16 },
-    })
-    const runtime = new WeaponRuntime({ definition, rarityIdx: 3 })
-
-    expect([runtime.mag, runtime.ammo]).toEqual([16, 0])
-    expect(runtime.refillDuplicateAmmo()).toBe(16)
+    expect(() => new WeaponRuntime({ definition, rarityIdx: 99 })).toThrow(RangeError)
+    expect(() => new WeaponRuntime({ definition, ammoFactor: -1 })).toThrow(RangeError)
+    expect(() => new WeaponRuntime({ definition, ammoFactor: Number.NaN })).toThrow(RangeError)
   })
 
   it('derives its multipliers and capacity from the rarity', () => {
@@ -87,7 +63,10 @@ describe('WeaponRuntime', () => {
     const definition = createDefinition({
       stats: { damage: 95, cooldown: 0.5, mag: Infinity, ammoMax: Infinity },
     })
-    const runtime = new WeaponRuntime({ definition, mods: ['bigmag'] })
+    const runtime = new WeaponRuntime({
+      definition,
+      mods: ['bigmag'],
+    })
 
     expect(runtime.magSize).toBe(Infinity)
     expect(runtime.mag).toBe(Infinity)
@@ -106,10 +85,7 @@ describe('WeaponRuntime', () => {
   })
 
   it('only raises the rarity on upgrade', () => {
-    const runtime = new WeaponRuntime({
-      definition: createDefinition(),
-      rarityIdx: 2,
-    })
+    const runtime = new WeaponRuntime({ definition: createDefinition(), rarityIdx: 2 })
 
     expect(runtime.upgradeRarity(1)).toBe(false)
     expect(runtime.rarity.id).toBe('rare')
@@ -117,7 +93,7 @@ describe('WeaponRuntime', () => {
     expect(runtime.upgradeRarity(4)).toBe(true)
     expect(runtime.rarity.id).toBe('legendary')
     expect(runtime.damageMul).toBe(RARITIES[4].mul)
-    // Legacy giveWeapon only raises the multiplier, not the magazine.
+    // Only the multiplier, not the magazine.
     expect(runtime.magSize).toBe(14)
     expect(runtime.mag).toBe(14)
     expect(() => runtime.upgradeRarity(9)).toThrow(RangeError)

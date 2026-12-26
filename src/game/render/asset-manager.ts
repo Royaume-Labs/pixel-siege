@@ -43,10 +43,7 @@ const ABSOLUTE_PATH = /^[a-z][a-z0-9+.-]*:/i
  *
  * @param path Relative or absolute asset path.
  */
-export function resolveAssetPath(
-  path: string,
-  basePath: string = DEFAULT_ASSET_BASE_PATH,
-): string {
+export function resolveAssetPath(path: string, basePath: string = DEFAULT_ASSET_BASE_PATH): string {
   if (typeof path !== 'string' || path.length === 0) {
     throw new TypeError('Asset path must be a non-empty string')
   }
@@ -78,10 +75,7 @@ export class AssetManager {
   declare cache: Map<string, unknown>
   declare basePath: string
   declare registry: Map<string, AssetEntry>
-  constructor({
-    basePath = DEFAULT_ASSET_BASE_PATH,
-    loaders = {},
-  }: AssetManagerOptions = {}) {
+  constructor({ basePath = DEFAULT_ASSET_BASE_PATH, loaders = {} }: AssetManagerOptions = {}) {
     this.basePath = basePath
     this.loaders = new Map(Object.entries(loaders))
     this.registry = new Map()
@@ -98,12 +92,9 @@ export class AssetManager {
    * @param [options.type] One of `ASSET_TYPES`.
    * @returns The identifier.
    */
-  register(
-    id: string,
-    path: string,
-    { type = ASSET_TYPES.MODEL }: { type?: string } = {},
-  ): string {
+  register(id: string, path: string, { type = ASSET_TYPES.MODEL }: { type?: string } = {}): string {
     this.#assertNotDisposed()
+
     if (typeof id !== 'string' || id.length === 0) {
       throw new TypeError('Asset identifier must be a non-empty string')
     }
@@ -123,7 +114,9 @@ export class AssetManager {
    */
   unregister(id: string): boolean {
     this.#assertNotDisposed()
+
     if (!this.registry.has(id)) return false
+
     this.unload(id)
     this.registry.delete(id)
     return true
@@ -137,15 +130,11 @@ export class AssetManager {
    */
   setLoader(type: string, loader: AssetLoader) {
     this.#assertNotDisposed()
-    if (
-      !loader ||
-      (typeof loader.load !== 'function' &&
-        typeof loader.loadAsync !== 'function')
-    ) {
-      throw new TypeError(
-        `Loader for asset type "${type}" must expose load(url) or loadAsync(url)`,
-      )
+
+    if (!loader || (typeof loader.load !== 'function' && typeof loader.loadAsync !== 'function')) {
+      throw new TypeError(`Loader for asset type "${type}" must expose load(url) or loadAsync(url)`)
     }
+
     this.loaders.set(type, loader)
   }
 
@@ -168,9 +157,11 @@ export class AssetManager {
    */
   getPath(id: string): string {
     const entry = this.registry.get(id)
+
     if (!entry) {
       throw new Error(`Unknown asset id: "${id}"`)
     }
+
     return entry.path
   }
 
@@ -213,7 +204,9 @@ export class AssetManager {
     if (this.disposed) {
       return Promise.reject(new Error('Cannot use a disposed asset manager'))
     }
+
     const entry = this.registry.get(id)
+
     if (!entry) {
       return Promise.reject(new Error(`Unknown asset id: "${id}"`))
     }
@@ -227,10 +220,12 @@ export class AssetManager {
     const pending = this.#loadEntry(entry).then(
       (asset) => {
         this.pending.delete(id)
+
         if (this.disposed) {
           disposeResource(asset)
           return asset
         }
+
         this.cache.set(id, asset)
         return asset
       },
@@ -257,6 +252,7 @@ export class AssetManager {
    */
   unload(id: string): boolean {
     if (!this.cache.has(id)) return false
+
     const asset = this.cache.get(id)
     this.cache.delete(id)
     disposeResource(asset)
@@ -269,9 +265,11 @@ export class AssetManager {
    */
   dispose() {
     if (this.disposed) return
+
     for (const asset of this.cache.values()) {
       disposeResource(asset)
     }
+
     this.cache.clear()
     this.pending.clear()
     this.registry.clear()
@@ -281,10 +279,9 @@ export class AssetManager {
 
   async #loadEntry(entry: AssetEntry) {
     const loader = this.loaders.get(entry.type)
+
     if (!loader) {
-      throw new Error(
-        `No loader registered for asset type "${entry.type}" (asset "${entry.id}")`,
-      )
+      throw new Error(`No loader registered for asset type "${entry.type}" (asset "${entry.id}")`)
     }
 
     try {
@@ -297,15 +294,11 @@ export class AssetManager {
       if (typeof loader.load === 'function') {
         return await loader.load(entry.path)
       }
-      throw new Error(
-        `Loader for asset type "${entry.type}" has no load method`,
-      )
+
+      throw new Error(`Loader for asset type "${entry.type}" has no load method`)
     } catch (cause) {
       const detail = (cause as Error | undefined)?.message ?? String(cause)
-      throw new Error(
-        `Failed to load asset "${entry.id}" from "${entry.path}": ${detail}`,
-        { cause },
-      )
+      throw new Error(`Failed to load asset "${entry.id}" from "${entry.path}": ${detail}`, { cause })
     }
   }
 
@@ -318,6 +311,7 @@ export class AssetManager {
 
 function disposeResource(resource: unknown) {
   const asset = resource as ReleasableAsset | null | undefined
+
   if (!asset || typeof asset !== 'object') return
   if (typeof asset.dispose === 'function') {
     asset.dispose()
@@ -327,14 +321,15 @@ function disposeResource(resource: unknown) {
   // the geometries, materials and textures it owns, once every instance that
   // shares them is gone.
   if (typeof asset.scene?.traverse !== 'function') return
+
   const materials = new Set<ResourceMaterial>()
   asset.scene.traverse((node) => {
     node.geometry?.dispose()
     const material = node.material
-    if (Array.isArray(material))
-      material.forEach((entry) => materials.add(entry))
+    if (Array.isArray(material)) material.forEach((entry) => materials.add(entry))
     else if (material) materials.add(material)
   })
+
   for (const material of materials) {
     for (const value of Object.values(material)) {
       const texture = value as {
@@ -343,6 +338,7 @@ function disposeResource(resource: unknown) {
       } | null
       if (texture?.isTexture) texture.dispose()
     }
+
     material.dispose()
   }
 }

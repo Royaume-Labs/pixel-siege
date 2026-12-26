@@ -1,14 +1,32 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vitest/config'
-import { pruneBuild } from './server/vite-prune-build.ts'
-import { mapApi } from './server/vite-map-api.ts'
+import { gameApi } from './server/vite-game-api.ts'
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), mapApi(), pruneBuild()],
+  plugins: [
+    react(),
+    gameApi(),
+  ],
+  build: {
+    // three.js and the map are over the default limit alone.
+    chunkSizeWarningLimit: 1000,
+    rolldownOptions: {
+      output: {
+        // The libraries and the map change less often than the game: they stay in cache.
+        codeSplitting: {
+          groups: [
+            { name: 'kingdom-map', test: /game[\\/]data[\\/]kingdom-map/ },
+            { name: 'three', test: /node_modules[\\/]three/ },
+            { name: 'react', test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/ },
+          ],
+        },
+      },
+    },
+  },
   test: {
     environment: 'node',
-    include: ['src/**/*.test.{ts,tsx}', 'server/**/*.test.ts'],
+    include: ['src/**/*.test.{ts,tsx}', 'server/**/*.test.ts', 'scripts/**/*.test.ts'],
     passWithNoTests: true,
   },
 })

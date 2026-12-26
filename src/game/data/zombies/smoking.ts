@@ -9,7 +9,6 @@ export const SMOKING_ZOMBIE: ZombieSpec = {
   height: 2.15,
   score: 480,
   col: 0x8a4a52,
-  col2: 0x3a3a44,
   eye: 0xff3c2c,
   lore: {
     description: 'Une fumée grasse s’échappe de ses fentes.',
@@ -18,18 +17,9 @@ export const SMOKING_ZOMBIE: ZombieSpec = {
     resistances: [],
     spawn: 'Sort de terre.',
     blows: {
-      attack_smoke_screen: [
-        'Rideau de fumée',
-        'Un jet continu à courte distance.',
-      ],
-      attack_cinder_throw: [
-        'Lancer de cendres',
-        'Un projectile, à quelques pas.',
-      ],
-      attack_backdraft: [
-        'Retour de flamme',
-        'Une explosion tout autour de lui.',
-      ],
+      attack_smoke_screen: ['Rideau de fumée', 'Un jet continu à courte distance.'],
+      attack_cinder_throw: ['Lancer de cendres', 'Un projectile, à quelques pas.'],
+      attack_backdraft: ['Retour de flamme', 'Une explosion tout autour de lui.'],
     },
   },
   modelHeight: 2.34,

@@ -4,18 +4,14 @@
     "lib": ["ES2023", "DOM"],
     "module": "NodeNext",
     "strict": true,
+    "resolveJsonModule": true,
     "noEmit": true,
     "allowImportingTsExtensions": true,
     "erasableSyntaxOnly": true,
     "verbatimModuleSyntax": true,
     "skipLibCheck": true,
     "types": ["node"],
-    "paths": {
-      "/node_modules/.vite/deps/three.js": [
-        "./node_modules/@types/three/index.d.ts"
-      ],
-      "/src/*": ["./src/*"]
-    }
+    "paths": { "/node_modules/.vite/deps/three.js": ["./node_modules/@types/three/index.d.ts"], "/src/*": ["./src/*"] }
   },
   "include": ["scripts", "server", "tools", "vite.config.ts"]
 }

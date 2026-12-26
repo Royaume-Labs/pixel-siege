@@ -29,15 +29,9 @@ export interface PlayerInteractionSystemOptions {
 }
 
 /**
- * Player interaction entry point.
+ * Offers the interact key to the handlers registered on it (chest, station,
+ * teammate to revive), in order: the first one that handles the press keeps it.
  *
- * Future systems (chests, pickups, world objects) register a handler here
- * instead of modifying `PlayerMovementSystem`. On the `interact` input edge
- * (legacy `F`) the handlers are tried in registration order; the first one
- * that reports the interaction as handled consumes the press. No chest
- * opening, pickup collection or inventory logic lives in this system.
- *
- * Handler shape:
  * ```js
  * interaction.register('chest', {
  *   enabled: ({ player, world }) => true,
@@ -65,6 +59,7 @@ export class PlayerInteractionSystem {
     if (!input) {
       throw new TypeError('PlayerInteractionSystem requires an input system')
     }
+
     this.input = input
     this.events = events
     this.world = world
@@ -90,17 +85,15 @@ export class PlayerInteractionSystem {
       throw new Error(`Interaction "${id}" is already registered`)
     }
     if (!handler || typeof handler.interact !== 'function') {
-      throw new TypeError(
-        `Interaction "${id}" must expose an interact(context) function`,
-      )
+      throw new TypeError(`Interaction "${id}" must expose an interact(context) function`)
     }
+
     this.handlers.set(id, handler)
     return () => this.unregister(id)
   }
 
   /**
    * Remove a registered handler.
-   *
    */
   unregister(id: string): boolean {
     return this.handlers.delete(id)
@@ -115,28 +108,29 @@ export class PlayerInteractionSystem {
   update(_dt: number, player: Player): Interaction | null {
     if (this.disposed || !player || !player.alive) return null
     if (!this.input!.wasPressed(INPUT_ACTIONS.INTERACT)) return null
+
     return this.interact(player)
   }
 
   /**
    * Try every registered handler once for `player`. Emits `player-interacted`
    * with `{ player, interaction }` when a handler handles the press.
-   *
    */
   interact(player: Player): Interaction | null {
     if (this.disposed || !player) return null
+
     const context = { player, world: this.world, events: this.events }
 
     for (const [id, handler] of this.handlers) {
       if (typeof handler.enabled === 'function' && !handler.enabled(context)) {
         continue
       }
+
       const result = handler.interact(context)
+
       if (!result) continue
-      this.events?.emit(PLAYER_EVENTS.INTERACTED, {
-        player,
-        interaction: id,
-      })
+
+      this.events?.emit(PLAYER_EVENTS.INTERACTED, { player, interaction: id })
       return { id, result }
     }
 
@@ -148,6 +142,7 @@ export class PlayerInteractionSystem {
    */
   dispose() {
     if (this.disposed) return
+
     this.handlers.clear()
     this.input = null
     this.events = null

@@ -9,16 +9,12 @@ export const MUTANT_ZOMBIE: ZombieSpec = {
   height: 2.9,
   score: 420,
   col: 0xc08a76,
-  col2: 0x3a343a,
   eye: 0xff3c2c,
   heavy: true,
   lore: {
-    description:
-      'La mutation a triplé sa masse. Chacun de ses pas fait trembler le pavé.',
+    description: 'La mutation a triplé sa masse. Chacun de ses pas fait trembler le pavé.',
     behaviour: 'Charge en galop et frappe de tout son poids.',
-    abilities: [
-      'Sous la moitié de sa vie, il ne porte plus que les coups qui projettent.',
-    ],
+    abilities: ['Sous la moitié de sa vie, il ne porte plus que les coups qui projettent.'],
     resistances: ['Très grande réserve de vie.'],
     spawn: 'Sort de terre, rarement.',
     blows: {
@@ -26,10 +22,7 @@ export const MUTANT_ZOMBIE: ZombieSpec = {
       punch_left: ['Poing gauche', 'Un direct qui repousse.'],
       backhand: ['Revers', 'Vous balaie loin de lui.'],
       uppercut: ['Uppercut', 'Vous projette à plus de deux mètres de haut.'],
-      ground_slam: [
-        'Choc au sol',
-        'Une onde de choc à large portée qui soulève.',
-      ],
+      ground_slam: ['Choc au sol', 'Une onde de choc à large portée qui soulève.'],
       stomp: ['Piétinement', 'Le sol se dérobe sous vous.'],
     },
   },

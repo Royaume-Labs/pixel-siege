@@ -2,10 +2,7 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { parseBestScores, saveBestScore } from './use-best-scores.ts'
 
-const stored = () =>
-  parseBestScores(
-    window.localStorage.getItem('pixel-siege:best-scores') ?? '[]',
-  )
+const stored = () => parseBestScores(window.localStorage.getItem('pixel-siege:best-scores') ?? '[]')
 
 describe('best scores', () => {
   afterEach(() => window.localStorage.clear())

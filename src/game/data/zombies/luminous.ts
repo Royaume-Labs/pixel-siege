@@ -9,7 +9,6 @@ export const LUMINOUS_ZOMBIE: ZombieSpec = {
   height: 1.99,
   score: 480,
   col: 0x8a4a52,
-  col2: 0x3a3a44,
   eye: 0xff3c2c,
   lore: {
     description: 'Sa lumière aveugle avant qu’il frappe.',
@@ -19,14 +18,8 @@ export const LUMINOUS_ZOMBIE: ZombieSpec = {
     spawn: 'Sort de terre.',
     blows: {
       attack_light_orb: ['Orbe de lumière', 'Un projectile, à quelques pas.'],
-      attack_blinding_flash: [
-        'Éclair aveuglant',
-        'Une explosion tout autour de lui.',
-      ],
-      attack_light_beam: [
-        'Rayon de lumière',
-        'Un jet continu à courte distance.',
-      ],
+      attack_blinding_flash: ['Éclair aveuglant', 'Une explosion tout autour de lui.'],
+      attack_light_beam: ['Rayon de lumière', 'Un jet continu à courte distance.'],
     },
   },
   modelHeight: 2.16,

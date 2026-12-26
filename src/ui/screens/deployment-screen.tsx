@@ -28,9 +28,7 @@ const STATS: {
   { key: 'score', label: 'Score' },
 ]
 
-const multiplier = new Intl.NumberFormat('fr-FR', {
-  maximumFractionDigits: 2,
-})
+const multiplier = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 2 })
 
 /** Stats are multipliers of the normal difficulty. */
 export interface MenuDifficulty {
@@ -58,32 +56,18 @@ export interface DeploymentScreenProps {
  *
  * `difficulties`: see `menu-screen.tsx`.
  */
-export function DeploymentScreen({
-  difficulties,
-  difficulty,
-  onDifficultyChange,
-  bestScores,
-  onBack,
-  onDeploy,
-}: DeploymentScreenProps) {
+export function DeploymentScreen({ difficulties, difficulty, onDifficultyChange, bestScores, onBack, onDeploy }: DeploymentScreenProps) {
   const formRef = useRef<HTMLFormElement>(null)
   const picked = difficulties.find((entry) => entry.id === difficulty)!
   const best = bestScores.find((entry) => entry.difficulty === difficulty)
 
-  useEffect(
-    () =>
-      formRef.current!.querySelector<HTMLElement>('[data-checked]')!.focus(),
-    [],
-  )
+  useEffect(() => formRef.current!.querySelector<HTMLElement>('[data-checked]')!.focus(), [])
   useEscape(onBack)
 
   // A radio tile is not a native field: Enter has to submit by hand.
   function handleKeyDown(event: KeyboardEvent<HTMLFormElement>) {
-    if (
-      event.key !== 'Enter' ||
-      (event.target as HTMLElement & { role: string }).role !== 'radio'
-    )
-      return
+    if (event.key !== 'Enter' || (event.target as HTMLElement & { role: string }).role !== 'radio') return
+
     event.preventDefault()
     formRef.current!.requestSubmit()
   }
@@ -107,11 +91,7 @@ export function DeploymentScreen({
         <Heading title="DÉPLOIEMENT" subtitle="Préparez la mission" />
         <OptionGroup
           legend="Difficulté"
-          options={difficulties.map((entry) => ({
-            value: entry.id,
-            label: entry.label,
-            image: difficultyImage(entry.id),
-          }))}
+          options={difficulties.map((entry) => ({ value: entry.id, label: entry.label, image: difficultyImage(entry.id) }))}
           value={difficulty}
           onChange={onDifficultyChange}
         />

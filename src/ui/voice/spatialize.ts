@@ -11,13 +11,14 @@ export interface Heard {
   pan: number
 }
 
-export function spatialize(
-  listener: VoiceScene['listener'],
-  speaker: VoicePosition | undefined,
-  range: number,
-): Heard {
+export function spatialize(listener: VoiceScene['listener'], speaker: VoicePosition | undefined, range: number): Heard {
   // Outside a run, or before the speaker is known to the game.
-  if (!listener || !speaker) return { gain: listener ? 0 : 1, pan: 0 }
+  if (!listener || !speaker)
+    return {
+      gain: listener ? 0 : 1,
+      pan: 0,
+    }
+
   const x = speaker.x - listener.x
   const z = speaker.z - listener.z
   const distance = Math.hypot(x, speaker.y - listener.y, z)

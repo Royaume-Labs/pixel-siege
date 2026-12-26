@@ -34,6 +34,7 @@ function createLoopHarness() {
       const callbacks = [...pendingFrames.values()]
       pendingFrames.clear()
       currentTime = timestamp
+
       for (const callback of callbacks) callback(timestamp)
     },
     takePendingCallback() {
@@ -76,9 +77,7 @@ describe('GameLoop', () => {
     expect(harness.game.update).toHaveBeenCalledTimes(1)
     expect(harness.game.update).toHaveBeenCalledWith(0.016)
     expect(harness.game.render).toHaveBeenCalledTimes(1)
-    expect(harness.game.update.mock.invocationCallOrder[0]).toBeLessThan(
-      harness.game.render.mock.invocationCallOrder[0],
-    )
+    expect(harness.game.update.mock.invocationCallOrder[0]).toBeLessThan(harness.game.render.mock.invocationCallOrder[0])
   })
 
   it('chains frames with the elapsed time between animation frames', () => {
@@ -89,7 +88,11 @@ describe('GameLoop', () => {
     harness.runFrame(32)
     harness.runFrame(48)
 
-    expect(harness.game.update.mock.calls).toEqual([[0.016], [0.016], [0.016]])
+    expect(harness.game.update.mock.calls).toEqual([
+      [0.016],
+      [0.016],
+      [0.016],
+    ])
     expect(harness.game.render).toHaveBeenCalledTimes(3)
     expect(harness.pendingFrames.size).toBe(1)
   })
@@ -121,7 +124,10 @@ describe('GameLoop', () => {
     harness.runFrame(100)
     harness.runFrame(40)
 
-    expect(harness.game.update.mock.calls).toEqual([[0.05], [0.016]])
+    expect(harness.game.update.mock.calls).toEqual([
+      [0.05],
+      [0.016],
+    ])
   })
 
   it('does not start a second loop when start() is called twice', () => {
@@ -186,7 +192,10 @@ describe('GameLoop', () => {
     harness.runFrame(5016)
 
     expect(harness.loop.running).toBe(true)
-    expect(harness.game.update.mock.calls).toEqual([[0.016], [0.016]])
+    expect(harness.game.update.mock.calls).toEqual([
+      [0.016],
+      [0.016],
+    ])
     expect(harness.game.render).toHaveBeenCalledTimes(2)
     expect(harness.pendingFrames.size).toBe(1)
   })

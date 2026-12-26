@@ -45,14 +45,8 @@ describe('StatisticsScreen', () => {
 
 describe('standingLine', () => {
   it('words the share of the player', () => {
-    expect(standingLine(stats, 500, true)).toBe(
-      'Vous êtes le seul joueur à avoir terminé ce chapitre',
-    )
-    expect(standingLine(stats, 4)).toBe(
-      'Vous êtes le seul joueur à avoir atteint cette vague',
-    )
-    expect(standingLine(stats, 2)).toBe(
-      'Vous faites partie des 100\u00a0% de joueurs à avoir atteint cette vague',
-    )
+    expect(standingLine(stats, 500, true)).toBe('Vous êtes le seul joueur à avoir terminé ce chapitre')
+    expect(standingLine(stats, 4)).toBe('Vous êtes le seul joueur à avoir atteint cette vague')
+    expect(standingLine(stats, 2)).toBe('Vous faites partie des 100\u00a0% de joueurs à avoir atteint cette vague')
   })
 })

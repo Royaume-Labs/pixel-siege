@@ -19,6 +19,7 @@ export class GrenadeHand {
   /** The grenade key: take it out, or put it away. */
   toggle(carried: number) {
     if (this.phase === 'thrown') return
+
     if (this.phase) this.stow()
     else if (carried > 0) this.#enter('held')
   }
@@ -28,8 +29,15 @@ export class GrenadeHand {
   }
 
   /** Returns `true` on the frame the grenade leaves the hand. */
-  update(dt: number, trigger: { pressed: boolean; held: boolean }): boolean {
+  update(
+    dt: number,
+    trigger: {
+      pressed: boolean
+      held: boolean
+    },
+  ): boolean {
     this.#time += dt
+
     if (this.phase === 'held') {
       if (trigger.pressed) this.#enter('aiming')
       return false
@@ -39,8 +47,10 @@ export class GrenadeHand {
       return false
     }
     if (this.phase !== 'thrown') return false
+
     if (this.#time >= THROW_SECONDS) this.phase = null
     if (this.#released || this.#time < RELEASE_SECONDS) return false
+
     this.#released = true
     return true
   }

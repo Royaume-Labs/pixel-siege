@@ -20,7 +20,7 @@ describe('the kit of another player', () => {
     registry.dispose()
   })
 
-  it('is kept by a save with the ruins', () => {
+  it('is kept by a save with its guests', () => {
     const game = {
       seed: 'A',
       difficulty: 'normal',
@@ -30,11 +30,15 @@ describe('the kit of another player', () => {
       weapons: [],
       mods: [],
       guard: 0,
-      guests: [{ weapons: [], mods: [], guard: 5 }],
-      blasts: [[1, 0, 2, 8, 0]],
+      guests: [
+        {
+          weapons: [],
+          mods: [],
+          guard: 5,
+        },
+      ],
     }
 
     expect(parseSavedGame(game)).toEqual(game)
-    expect(parseSavedGame({ ...game, blasts: [[1]] })).toBeNull()
   })
 })

@@ -9,7 +9,6 @@ export const BLOOMING_ZOMBIE: ZombieSpec = {
   height: 2.07,
   score: 160,
   col: 0x5a7a8a,
-  col2: 0x3a3a44,
   eye: 0xff3c2c,
   lore: {
     description: 'Des fleurs éclosent sur sa peau morte.',
@@ -18,15 +17,9 @@ export const BLOOMING_ZOMBIE: ZombieSpec = {
     resistances: [],
     spawn: 'Sort de terre.',
     blows: {
-      attack_pollen_burst: [
-        'Explosion de pollen',
-        'Une explosion tout autour de lui.',
-      ],
+      attack_pollen_burst: ['Explosion de pollen', 'Une explosion tout autour de lui.'],
       attack_petal_bomb: ['Bombe de pétales', 'Un projectile, à quelques pas.'],
-      attack_stem_lash: [
-        'Fouet de tige',
-        'Frappe plus loin qu’on ne le croit.',
-      ],
+      attack_stem_lash: ['Fouet de tige', 'Frappe plus loin qu’on ne le croit.'],
     },
   },
   modelHeight: 2.25,

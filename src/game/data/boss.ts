@@ -21,6 +21,8 @@ export const BOSS = deepFreeze({
     { damageTaken: 0.6, speed: 1.15, damage: 1.2, blows: 5 },
     { damageTaken: 0.35, speed: 1.3, damage: 1.45, blows: 6 },
   ],
+  /** Zombies he called alive at once. */
+  maxSummoned: 24,
   /** Share of his health which, lost, brings the king to his knees. */
   kneelShare: 0.12,
   /** Extra health of the king and his tiger per player past the first. */

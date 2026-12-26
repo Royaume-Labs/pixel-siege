@@ -9,24 +9,17 @@ export const CRACKED_ZOMBIE: ZombieSpec = {
   height: 1.93,
   score: 160,
   col: 0x5a7a8a,
-  col2: 0x3a3a44,
   eye: 0xff3c2c,
   lore: {
     description: 'Sa peau de roche se fend à chaque coup.',
     behaviour: 'Fonce sur le joueur et varie ses trois coups.',
-    abilities: [
-      'Certains coups portent au-delà du corps à corps.',
-      'Certains coups vous projettent en l’air.',
-    ],
+    abilities: ['Certains coups portent au-delà du corps à corps.', 'Certains coups vous projettent en l’air.'],
     resistances: [],
     spawn: 'Sort de terre.',
     blows: {
       attack_quake: ['Séisme', 'Frappe le sol : l’onde vous soulève.'],
       attack_rock_throw: ['Jet de roc', 'Un projectile, à quelques pas.'],
-      attack_stone_headbutt: [
-        'Coup de crâne de pierre',
-        'Un coup de tête sec.',
-      ],
+      attack_stone_headbutt: ['Coup de crâne de pierre', 'Un coup de tête sec.'],
     },
   },
   modelHeight: 2.1,

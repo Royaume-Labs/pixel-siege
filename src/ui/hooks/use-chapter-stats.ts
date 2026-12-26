@@ -36,6 +36,7 @@ export function useProgressReport(wave = 0, completed = false) {
 
   useEffect(() => {
     if (!wave) return
+
     void request({
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -43,7 +44,5 @@ export function useProgressReport(wave = 0, completed = false) {
     }).then((stats) => setAnswer(stats && { wave, completed, stats }))
   }, [wave, completed])
 
-  return answer?.wave === wave && answer.completed === completed
-    ? answer.stats
-    : null
+  return answer?.wave === wave && answer.completed === completed ? answer.stats : null
 }

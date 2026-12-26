@@ -9,7 +9,6 @@ export const KING_ZOMBIE: ZombieSpec = {
   height: 5.47,
   score: 20000,
   col: 0x6a3a44,
-  col2: 0x2a2a30,
   eye: 0xff3c2c,
   heavy: true,
   lore: {
@@ -50,12 +49,7 @@ export const KING_ZOMBIE: ZombieSpec = {
       reach: 8,
       dash: [0.7, 1.75],
     }),
-    blow('attack_tyrant_grab', 4, 3.1, {
-      damage: 1.8,
-      push: 6,
-      launch: 9,
-      reach: 0.6,
-    }),
+    blow('attack_tyrant_grab', 4, 3.1, { damage: 1.8, push: 6, launch: 9, reach: 0.6 }),
   ],
   clips: {
     idle: ['idle', 'idle_menace'],

@@ -26,11 +26,7 @@ export interface VoiceState {
  * Proximity voice chat of a session, open while `settings.enabled`. `session`
  * is `null` alone.
  */
-export function useVoice(
-  game: VoiceSource | null,
-  session: Session | null,
-  settings: Readonly<VoiceSettings>,
-): VoiceState {
+export function useVoice(game: VoiceSource | null, session: Session | null, settings: Readonly<VoiceSettings>): VoiceState {
   const [status, setStatus] = useState<VoiceState['status']>('off')
   const [talking, setTalking] = useState(false)
   const latest = useRef(settings)
@@ -41,6 +37,7 @@ export function useVoice(
   const { enabled: active, microphone } = settings
   useEffect(() => {
     if (!active || !game || !session) return undefined
+
     let closed = false
     let audio: BrowserAudio | null = null
     let chat: VoiceChat | null = null
@@ -60,7 +57,10 @@ export function useVoice(
       chat!.hear((id) => {
         const speaker = speakers.find((speaker) => speaker.id === id)
         const { gain, pan } = spatialize(listener, speaker, range)
-        return { gain: (gain * volume) / 100, pan }
+        return {
+          gain: (gain * volume) / 100,
+          pan,
+        }
       })
     }
 
@@ -68,6 +68,7 @@ export function useVoice(
     openBrowserAudio(microphone)
       .then((opened) => {
         if (closed) return opened.close()
+
         audio = opened
         chat = new VoiceChat({ session, ...opened })
         timer = window.setInterval(update, UPDATE_MS)
@@ -87,6 +88,7 @@ export function useVoice(
       } catch (error) {
         console.error('Cannot leave the voice chat', error)
       }
+
       audio?.close()
       setStatus('off')
       setTalking(false)

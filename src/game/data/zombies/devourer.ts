@@ -9,7 +9,6 @@ export const DEVOURER_ZOMBIE: ZombieSpec = {
   height: 2.08,
   score: 230,
   col: 0x6a5a8a,
-  col2: 0x3a3a44,
   eye: 0xff3c2c,
   lore: {
     description: 'Son ventre est une seconde gueule.',
@@ -20,10 +19,7 @@ export const DEVOURER_ZOMBIE: ZombieSpec = {
     blows: {
       attack_belly_chomp: ['Gueule du ventre', 'Une morsure.'],
       attack_devour_lunge: ['Ruée vorace', 'Il se jette sur vous.'],
-      attack_shovel_claws: [
-        'Pelletées de griffes',
-        'Une série de coups rapides.',
-      ],
+      attack_shovel_claws: ['Pelletées de griffes', 'Une série de coups rapides.'],
     },
   },
   modelHeight: 2.26,

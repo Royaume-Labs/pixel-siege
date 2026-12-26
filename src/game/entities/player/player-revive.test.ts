@@ -23,10 +23,12 @@ describe('Player second winds', () => {
 
   it('is out once they are spent', () => {
     const player = fallen()
+
     for (let used = 0; used < SECOND_WINDS; used++) {
       player.revive()
       player.die()
     }
+
     expect(player.out).toBe(true)
     expect(player.revive()).toBe(false)
   })

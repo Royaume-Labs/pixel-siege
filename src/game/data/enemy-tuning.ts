@@ -1,0 +1,52 @@
+import { deepFreeze } from '../../shared/utils/deep-freeze.ts'
+
+/** Tuning shared by every enemy behaviour. */
+export const ENEMY_TUNING = deepFreeze({
+  /** Spawn animation time; the enemy does not act meanwhile. */
+  spawnTime: 1.8,
+  /** Damage is ignored while the remaining spawn time is above this. */
+  spawnProtection: 0.25,
+  hpPerWave: 0.07,
+  speedPerWave: 0.012,
+  /** Waves of growth after which health and speed stop rising. */
+  maxHpSteps: 39,
+  maxSpeedSteps: 14,
+  /** Turn rate towards the player, in radians per second. */
+  turnRate: 6,
+  /** Melee reach beyond the enemy radius. */
+  meleeReach: 0.9,
+  /**
+   * Closest a body and a player stand, beyond the body radius. Nearer, it fills
+   * the view. Under `meleeReach`, so its blows still land.
+   */
+  playerGap: 0.8,
+  /** How far past its reach a blow already swung still catches a runner. */
+  strikeGrace: 0.6,
+  /**
+   * Running into a melee body costs this share of its blow, when it has not
+   * landed one for `touchCooldown` seconds.
+   */
+  touchShare: 0.5,
+  touchCooldown: 1.2,
+  meleeCooldown: 1.15,
+  heavyMeleeCooldown: 1.6,
+  meleePush: 1.2,
+  heavyMeleePush: 3.2,
+  /** Sight distance. */
+  sightDistance: 60,
+  /** Height of the eyes above the feet, as a fraction of the body height. */
+  eyeRatio: 0.62,
+  /** Height aimed at above the player's feet. */
+  aimHeight: 1.2,
+  separationMargin: 0.15,
+  separationForce: 6,
+  avoidTime: 1.3,
+  stuckTime: 0.18,
+  worldMargin: 1.5,
+  /** How long a corpse stays visible, for the presentation layer. */
+  corpseTime: 1.6,
+  playerInvulnerability: 0.25,
+  playerHurtTime: 0.45,
+  hardenedDamageFactor: 0.75,
+  vampireHeal: 8,
+})

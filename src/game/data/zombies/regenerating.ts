@@ -9,7 +9,6 @@ export const REGENERATING_ZOMBIE: ZombieSpec = {
   height: 1.95,
   score: 230,
   col: 0x6a5a8a,
-  col2: 0x3a3a44,
   eye: 0xff3c2c,
   lore: {
     description: 'Sa chair se referme sous vos yeux.',
@@ -18,14 +17,8 @@ export const REGENERATING_ZOMBIE: ZombieSpec = {
     resistances: [],
     spawn: 'Sort de terre.',
     blows: {
-      attack_tendril_lash: [
-        'Fouet de filaments',
-        'Frappe plus loin qu’on ne le croit.',
-      ],
-      attack_frenzied_claws: [
-        'Griffes frénétiques',
-        'Une série de coups rapides.',
-      ],
+      attack_tendril_lash: ['Fouet de filaments', 'Frappe plus loin qu’on ne le croit.'],
+      attack_frenzied_claws: ['Griffes frénétiques', 'Une série de coups rapides.'],
       attack_leech_grab: ['Saisie sangsue', 'Il vous agrippe.'],
     },
   },

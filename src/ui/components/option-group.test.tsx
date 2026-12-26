@@ -19,16 +19,8 @@ describe('OptionGroup', () => {
 
   it('checks the current value and reports the picked one', () => {
     const onChange = vi.fn()
-    rendered = renderElement(
-      <OptionGroup
-        legend="Difficulté"
-        options={OPTIONS}
-        value="easy"
-        onChange={onChange}
-      />,
-    )
-    const radios =
-      rendered.container.querySelectorAll<HTMLElement>('[role="radio"]')
+    rendered = renderElement(<OptionGroup legend="Difficulté" options={OPTIONS} value="easy" onChange={onChange} />)
+    const radios = rendered.container.querySelectorAll<HTMLElement>('[role="radio"]')
 
     expect(radios[0].getAttribute('aria-checked')).toBe('true')
 

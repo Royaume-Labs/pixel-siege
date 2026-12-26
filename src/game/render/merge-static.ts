@@ -5,22 +5,15 @@
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 
-export function mergeStatic(
-  root: THREE.Object3D,
-  clips: readonly THREE.AnimationClip[],
-): THREE.BufferGeometry[] {
-  const animated = new Set(
-    clips.flatMap((clip) =>
-      clip.tracks.map(
-        (track) => THREE.PropertyBinding.parseTrackName(track.name).nodeName,
-      ),
-    ),
-  )
+export function mergeStatic(root: THREE.Object3D, clips: readonly THREE.AnimationClip[]): THREE.BufferGeometry[] {
+  const animated = new Set(clips.flatMap((clip) => clip.tracks.map((track) => THREE.PropertyBinding.parseTrackName(track.name).nodeName)))
   const merged: THREE.BufferGeometry[] = []
   const groups: THREE.Object3D[] = []
   root.traverse((node) => groups.push(node))
+
   for (const group of groups) {
     const byMaterial = new Map<THREE.Material, THREE.Mesh[]>()
+
     for (const child of group.children) {
       if (
         !(child instanceof THREE.Mesh) ||
@@ -32,19 +25,26 @@ export function mergeStatic(
       ) {
         continue
       }
+
       const list = byMaterial.get(child.material) ?? []
       list.push(child)
       byMaterial.set(child.material, list)
     }
+
     for (const [material, meshes] of byMaterial) {
       if (meshes.length < 2) continue
+
       const parts = meshes.map((mesh) => {
         mesh.updateMatrix()
         return mesh.geometry.clone().applyMatrix4(mesh.matrix)
       })
+
       const geometry = mergeGeometries(parts)
+
       for (const part of parts) part.dispose()
+
       if (!geometry) continue
+
       merged.push(geometry)
       const mesh = new THREE.Mesh(geometry, material)
       mesh.name = `${group.name}-merged`
@@ -54,5 +54,6 @@ export function mergeStatic(
       group.remove(...meshes)
     }
   }
+
   return merged
 }

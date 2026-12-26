@@ -1,14 +1,10 @@
-import { StatusEffects } from '../components/status-effects.ts'
 import type { EventEmitter } from '../core/event-bus.ts'
 import { Entity, type EntityOptions } from './entity.ts'
 
 /**
  * Facts emitted by every actor on the injected event bus.
  */
-export const ACTOR_EVENTS = Object.freeze({
-  HIT: 'actor-hit',
-  KILLED: 'actor-killed',
-})
+export const ACTOR_EVENTS = Object.freeze({ HIT: 'actor-hit', KILLED: 'actor-killed' })
 
 /** Push applied to an actor for `t` seconds, in metres per second. */
 export interface Knockback {
@@ -45,7 +41,7 @@ export interface ActorOptions extends EntityOptions {
 
 /**
  * Anything that lives in the world, can be hit and can die: the player,
- * enemies and any future actor.
+ * enemies and any other actor.
  *
  * `isAttacked()` is the single damage pipeline of the game. Hitscan rays,
  * melee arcs, flamethrower rays, Tesla chains, rockets, explosions, enemy orbs,
@@ -57,9 +53,8 @@ export interface ActorOptions extends EntityOptions {
 export class Actor extends Entity {
   declare maxHp: number
   declare hp: number
-  /** Legacy knockback record, written by the combat layer for enemies. */
+  /** Knockback in progress, written by the combat layer for enemies. */
   declare knock: Knockback | null
-  declare statusEffects: StatusEffects
   declare events: EventEmitter
   declare height: number
   declare radius: number
@@ -77,15 +72,7 @@ export class Actor extends Entity {
     this.hp = maxHp
     this.events = events
     /** Status effects applied to the actor (bindings, slows, stuns…). */
-    this.statusEffects = new StatusEffects()
     this.knock = null
-  }
-
-  /**
-   * Movement multiplier imposed by active status effects (`1` when free).
-   */
-  get movementScale(): number {
-    return this.statusEffects ? this.statusEffects.movementScale : 1
   }
 
   /**
@@ -157,6 +144,7 @@ export class Actor extends Entity {
    */
   die() {
     if (!this.alive) return
+
     this.alive = false
   }
 }

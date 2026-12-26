@@ -8,9 +8,11 @@ import { GroundWeaponSystem } from './ground-weapon-system.ts'
 function setup(...carried: string[]) {
   const registry = createWeaponRegistry()
   const player = new Player({ id: 1, events: new EventBus() })
+
   for (const id of carried) {
     player.weaponry.pushStartingWeapon(registry.createInstance(id))
   }
+
   const system = new GroundWeaponSystem(new World())
   const lay = (id: string, x = 0) => {
     const runtime = registry.createInstance(id)

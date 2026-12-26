@@ -20,27 +20,18 @@ const rarityStyle = (color: string) => ({ '--rarity': color }) as CSSProperties
 const unique = (values: string[]) => [...new Set(values)]
 
 /** Zombies met so far, and the sheet of each one. */
-export function BestiaryScreen({
-  zombies,
-  initialId,
-  veil,
-  onBack,
-}: BestiaryScreenProps) {
+export function BestiaryScreen({ zombies, initialId, veil, onBack }: BestiaryScreenProps) {
   const [openId, setOpenId] = useState(initialId)
   const [search, setSearch] = useState('')
   const [category, setCategory] = useState('')
   const [rarity, setRarity] = useState('')
 
   const known = zombies.filter((zombie) => zombie.discovered)
+
   const open = known.find(({ id }) => id === openId)
+
   if (open) {
-    return (
-      <ZombieSheet
-        zombie={open}
-        veil={veil}
-        onBack={() => setOpenId(undefined)}
-      />
-    )
+    return <ZombieSheet zombie={open} veil={veil} onBack={() => setOpenId(undefined)} />
   }
 
   const filtered = Boolean(search || category || rarity)
@@ -48,68 +39,29 @@ export function BestiaryScreen({
   const shown = filtered
     ? known.filter(
         (zombie) =>
-          zombie.name.toLocaleLowerCase('fr').includes(wanted) &&
-          (!category || zombie.category === category) &&
-          (!rarity || zombie.rarity === rarity),
+          zombie.name.toLocaleLowerCase('fr').includes(wanted) && (!category || zombie.category === category) && (!rarity || zombie.rarity === rarity),
       )
     : zombies
 
   return (
-    <PageScreen
-      title="BESTIAIRE"
-      subtitle={`Zombies découverts : ${known.length} / ${zombies.length}`}
-      veil={veil}
-      wide
-      onBack={onBack}
-    >
+    <PageScreen title="BESTIAIRE" subtitle={`Zombies découverts : ${known.length} / ${zombies.length}`} veil={veil} wide onBack={onBack}>
       <div className="bestiary__filters">
-        <TextField
-          label="Rechercher"
-          value={search}
-          onChange={(event) => setSearch(event.currentTarget.value)}
-        />
-        <Filter
-          label="Catégorie"
-          value={category}
-          options={unique(known.map((zombie) => zombie.category))}
-          onChange={setCategory}
-        />
-        <Filter
-          label="Rareté"
-          value={rarity}
-          options={unique(known.map((zombie) => zombie.rarity))}
-          onChange={setRarity}
-        />
+        <TextField label="Rechercher" value={search} onChange={(event) => setSearch(event.currentTarget.value)} />
+        <Filter label="Catégorie" value={category} options={unique(known.map((zombie) => zombie.category))} onChange={setCategory} />
+        <Filter label="Rareté" value={rarity} options={unique(known.map((zombie) => zombie.rarity))} onChange={setRarity} />
       </div>
       <div className="bestiary__grid">
         {shown.map((zombie) =>
           zombie.discovered ? (
-            <Panel
-              key={zombie.id}
-              as="button"
-              type="button"
-              className="bestiary__card"
-              style={rarityStyle(zombie.color)}
-              onClick={() => setOpenId(zombie.id)}
-            >
+            <Panel key={zombie.id} as="button" type="button" className="bestiary__card" style={rarityStyle(zombie.color)} onClick={() => setOpenId(zombie.id)}>
               <ZombiePortrait image={zombie.image} name={zombie.name} />
               <span className="bestiary__name">{zombie.name}</span>
               <span className="bestiary__rarity">{zombie.rarity}</span>
-              <span className="bestiary__kills">
-                {formatNumber(zombie.kills)} tués
-              </span>
+              <span className="bestiary__kills">{formatNumber(zombie.kills)} tués</span>
             </Panel>
           ) : (
-            <Panel
-              key={zombie.id}
-              className="bestiary__card bestiary__card--locked"
-              aria-label={`${zombie.name}, non découvert`}
-            >
-              <svg
-                className="bestiary__silhouette"
-                viewBox="0 0 12 16"
-                aria-hidden="true"
-              >
+            <Panel key={zombie.id} className="bestiary__card bestiary__card--locked" aria-label={`${zombie.name}, non découvert`}>
+              <svg className="bestiary__silhouette" viewBox="0 0 12 16" aria-hidden="true">
                 <path d="M4 0h4v4H4zM2 5h8v6H9V8H8v8H6.5v-4h-1v4H4V8H3v3H2z" />
               </svg>
               <span className="bestiary__name">{zombie.name}</span>
@@ -121,25 +73,11 @@ export function BestiaryScreen({
   )
 }
 
-function Filter({
-  label,
-  value,
-  options,
-  onChange,
-}: {
-  label: string
-  value: string
-  options: readonly string[]
-  onChange: (value: string) => void
-}) {
+function Filter({ label, value, options, onChange }: { label: string; value: string; options: readonly string[]; onChange: (value: string) => void }) {
   return (
     <label className="ui-field">
       {label}
-      <select
-        className="ui-field__input ui-panel"
-        value={value}
-        onChange={(event) => onChange(event.currentTarget.value)}
-      >
+      <select className="ui-field__input ui-panel" value={value} onChange={(event) => onChange(event.currentTarget.value)}>
         <option value="">Tout</option>
         {options.map((option) => (
           <option key={option}>{option}</option>
@@ -153,39 +91,19 @@ function Lines({ title, lines }: { title: string; lines: readonly string[] }) {
   return (
     <section>
       <h3>{title}</h3>
-      {lines.length ? (
-        lines.map((line) => <p key={line}>{line}</p>)
-      ) : (
-        <p>Aucune</p>
-      )}
+      {lines.length ? lines.map((line) => <p key={line}>{line}</p>) : <p>Aucune</p>}
     </section>
   )
 }
 
-function ZombieSheet({
-  zombie,
-  veil,
-  onBack,
-}: {
-  zombie: DiscoveredZombie
-  veil?: ScreenVeil
-  onBack: () => void
-}) {
+function ZombieSheet({ zombie, veil, onBack }: { zombie: DiscoveredZombie; veil?: ScreenVeil; onBack: () => void }) {
   return (
-    <PageScreen
-      title={zombie.name.toLocaleUpperCase('fr')}
-      subtitle={`${zombie.rarity} · ${zombie.category}`}
-      veil={veil}
-      wide
-      onBack={onBack}
-    >
+    <PageScreen title={zombie.name.toLocaleUpperCase('fr')} subtitle={`${zombie.rarity} · ${zombie.category}`} veil={veil} wide onBack={onBack}>
       <div className="sheet" style={rarityStyle(zombie.color)}>
         <Panel className="sheet__identity">
           <ZombiePortrait image={zombie.image} name={zombie.name} turning />
           <p>{zombie.description}</p>
-          <p className="bestiary__kills">
-            Éliminés : {formatNumber(zombie.kills)}
-          </p>
+          <p className="bestiary__kills">Éliminés : {formatNumber(zombie.kills)}</p>
         </Panel>
         <Panel className="sheet__stats">
           <h3>Combat</h3>

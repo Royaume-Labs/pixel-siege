@@ -18,8 +18,4 @@ export const WEAPON_EVENTS = Object.freeze({
   PROJECTILE_IMPACTED: 'weapon-projectile-impacted',
   /** An explosion ran. `{ x, y, z, radius, source, hits, playerHit }` */
   EXPLOSION: 'explosion',
-  /** A status effect was applied. `{ target, statusId, state }` */
-  STATUS_APPLIED: 'status-applied',
-  /** A status effect expired or was removed. `{ target, statusId }` */
-  STATUS_REMOVED: 'status-removed',
 })

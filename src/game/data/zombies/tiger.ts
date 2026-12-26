@@ -9,7 +9,6 @@ export const TIGER_ZOMBIE: ZombieSpec = {
   height: 2.54,
   score: 5000,
   col: 0x8a5a2a,
-  col2: 0x2a2a30,
   eye: 0xff3c2c,
   heavy: true,
   lore: {
@@ -27,7 +26,10 @@ export const TIGER_ZOMBIE: ZombieSpec = {
   modelHeight: 2.54,
   attacks: [
     blow('attack_bite', 1.3, 0.68, { damage: 1.3 }),
-    blow('attack_claw_combo', 1.7, 0.48, { damage: 0.7, hits: [0.48, 0.95] }),
+    blow('attack_claw_combo', 1.7, 0.48, {
+      damage: 0.7,
+      hits: [0.48, 0.95],
+    }),
     blow('attack_pounce', 2.2, 1.42, {
       damage: 1.5,
       launch: 5,

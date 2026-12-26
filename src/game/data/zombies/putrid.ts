@@ -9,7 +9,6 @@ export const PUTRID_ZOMBIE: ZombieSpec = {
   height: 1.94,
   score: 120,
   col: 0x6a8a5a,
-  col2: 0x3a3a44,
   eye: 0xff3c2c,
   lore: {
     description: 'Il pourrit sur pied et l’air se gâte autour de lui.',
@@ -18,14 +17,8 @@ export const PUTRID_ZOMBIE: ZombieSpec = {
     resistances: [],
     spawn: 'Sort de terre.',
     blows: {
-      attack_rot_vomit: [
-        'Vomi de pourriture',
-        'Un jet continu à courte distance.',
-      ],
-      attack_stench_burst: [
-        'Bouffée fétide',
-        'Une explosion tout autour de lui.',
-      ],
+      attack_rot_vomit: ['Vomi de pourriture', 'Un jet continu à courte distance.'],
+      attack_stench_burst: ['Bouffée fétide', 'Une explosion tout autour de lui.'],
       attack_putrid_bite: ['Morsure putride', 'Une morsure.'],
     },
   },

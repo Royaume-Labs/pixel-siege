@@ -9,7 +9,6 @@ export const HEMATIC_ZOMBIE: ZombieSpec = {
   height: 2.01,
   score: 340,
   col: 0x8a6a3a,
-  col2: 0x3a3a44,
   eye: 0xff3c2c,
   lore: {
     description: 'Il manie son propre sang comme une arme.',
@@ -18,15 +17,9 @@ export const HEMATIC_ZOMBIE: ZombieSpec = {
     resistances: [],
     spawn: 'Sort de terre.',
     blows: {
-      attack_blood_spray: [
-        'Gerbe de sang',
-        'Un jet continu à courte distance.',
-      ],
+      attack_blood_spray: ['Gerbe de sang', 'Un jet continu à courte distance.'],
       attack_blood_orb: ['Orbe de sang', 'Un projectile, à quelques pas.'],
-      attack_blood_lash: [
-        'Fouet de sang',
-        'Frappe plus loin qu’on ne le croit.',
-      ],
+      attack_blood_lash: ['Fouet de sang', 'Frappe plus loin qu’on ne le croit.'],
     },
   },
   modelHeight: 2.19,

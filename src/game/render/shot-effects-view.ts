@@ -34,7 +34,14 @@ const HIT_COLOURS = new Set([0xffd9a0, 0xffe066])
 
 /** What leaves a struck surface: sparks, then debris. */
 const IMPACTS: Readonly<
-  Record<Material | 'flesh', { sparks: number; debris: number; colour: number }>
+  Record<
+    Material | 'flesh',
+    {
+      sparks: number
+      debris: number
+      colour: number
+    }
+  >
 > = {
   metal: { sparks: 14, debris: 0, colour: 0x9aa0a8 },
   stone: { sparks: 3, debris: 12, colour: 0xa7a29a },
@@ -112,6 +119,7 @@ const glow = (colour = 0xffffff) =>
 function dotTexture() {
   const size = 16
   const pixels = new Uint8Array(size * size * 4)
+
   for (let y = 0; y < size; y++) {
     for (let x = 0; x < size; x++) {
       const away = Math.hypot(x - 7.5, y - 7.5) / 8
@@ -120,6 +128,7 @@ function dotTexture() {
       pixels[at + 3] = 255 * Math.max(0, Math.min(1, (1 - away) * 2))
     }
   }
+
   const texture = new THREE.DataTexture(pixels, size, size)
   texture.needsUpdate = true
   return texture
@@ -128,13 +137,7 @@ function dotTexture() {
 /** A blade of flame: a diamond along +Y, one unit long. */
 function petalGeometry() {
   const geometry = new THREE.BufferGeometry()
-  geometry.setAttribute(
-    'position',
-    new THREE.Float32BufferAttribute(
-      [0, 0, 0, 0.18, 0.35, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, -0.18, 0.35, 0],
-      3,
-    ),
-  )
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0, 0.18, 0.35, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, -0.18, 0.35, 0], 3))
   return geometry
 }
 
@@ -184,6 +187,7 @@ export class ShotEffectsView {
 
     this.#heart = new THREE.Mesh(heart, this.#core)
     this.#flash.add(this.#heart)
+
     for (let i = 0; i < PETALS; i++) {
       const mesh = new THREE.Mesh(petal, this.#outer)
       this.#petals.push(mesh)
@@ -196,6 +200,7 @@ export class ShotEffectsView {
       this.#tongues.push(mesh)
       this.#flash.add(mesh)
     }
+
     this.#flash.visible = false
     this.group.add(this.#flash, this.#light)
 
@@ -223,19 +228,14 @@ export class ShotEffectsView {
     const brass = new THREE.MeshLambertMaterial({ color: 0xd9a441 })
     const shell = new THREE.MeshLambertMaterial({ color: 0xb3261e })
     this.#materials.push(brass, shell)
+
     for (let i = 0; i < CASINGS; i++) {
       const mesh = new THREE.Mesh(box, brass)
       mesh.scale.set(0.009, 0.009, 0.024)
       mesh.visible = false
       mesh.userData = { brass, shell }
       this.group.add(mesh)
-      this.#casings.push({
-        mesh,
-        velocity: new THREE.Vector3(),
-        spin: 0,
-        left: 0,
-        floor: 0,
-      })
+      this.#casings.push({ mesh, velocity: new THREE.Vector3(), spin: 0, left: 0, floor: 0 })
     }
 
     this.#sparks = this.#pool({ capacity: 500, size: 0.07 }, true)
@@ -248,10 +248,12 @@ export class ShotEffectsView {
     const pool = new ParticlePool(options)
     const material = pool.points.material as THREE.PointsMaterial
     material.map = this.#dot
+
     if (glowing) {
       material.blending = THREE.AdditiveBlending
       material.toneMapped = false
     }
+
     this.group.add(pool.points)
     return pool
   }
@@ -262,11 +264,7 @@ export class ShotEffectsView {
   }
 
   /** @param held The weapon in view: where its barrel ends and ejects. */
-  update(
-    dt: number,
-    held: HeldWeapon | null,
-    projectiles: readonly Flying[] = [],
-  ) {
+  update(dt: number, held: HeldWeapon | null, projectiles: readonly Flying[] = []) {
     const muzzle = held?.locate('muzzle', this.#muzzle) ?? null
     const ejector = held?.locate('bolt', this.#ejector) ?? null
     this.#flashLeft -= dt
@@ -277,10 +275,14 @@ export class ShotEffectsView {
       this.#flash.position.copy(muzzle).addScaledVector(this.#aim, FLASH_AHEAD)
     }
     this.#moveTracers(dt)
+
     for (const shot of this.#pending) this.#draw(shot, muzzle, ejector)
+
     this.#pending.length = 0
     this.#moveCasings(dt)
+
     for (const round of projectiles) this.#trail(round)
+
     this.#fire.update(dt)
     this.#sparks.update(dt)
     this.#debris.update(dt)
@@ -289,9 +291,11 @@ export class ShotEffectsView {
 
   dispose() {
     this.group.removeFromParent()
+
     for (const owned of [...this.#geometries, ...this.#materials]) {
       owned.dispose()
     }
+
     this.#fire.dispose()
     this.#dot.dispose()
     this.#sparks.dispose()
@@ -304,9 +308,12 @@ export class ShotEffectsView {
     const { effects, beams, particles, aim } = shot
     // Without a weapon model the shot leaves from the gameplay muzzle.
     const from = muzzle ?? beams[0]?.from ?? particles[0]
+
     if (!from) return
+
     this.#aim.copy(aim)
     if (effects.flash) this.#muzzleFlash(effects.flash, from)
+
     if (effects.tracer) {
       if (effects.tracer.arc) this.#discharge(effects, from, beams)
       else for (const beam of beams) this.#launch(effects, from, beam.to)
@@ -316,29 +323,17 @@ export class ShotEffectsView {
         if (surface) this.#impact(beam.to, surface, from)
       }
     }
-    if (effects.flame) {
-      for (let i = 0; i < 6; i++) {
-        const colour = i % 3 ? 0xff7a1e : 0xffd45a
-        this.#spray(this.#fire, from, this.#aim, 14, 0.13, 0.5, colour, -2)
-      }
-    }
+
     if (effects.casing !== null && ejector) {
       this.#eject(effects.casing, ejector)
     }
-    // Flames and coloured bursts; the muzzle one and the plain hits are ours.
+    // Coloured bursts; the muzzle one and the plain hits are ours.
     for (let i = 1; i < particles.length; i++) {
       const p = particles[i]!
+
       if (HIT_COLOURS.has(p.color)) continue
-      this.#debris.burst(
-        p.x,
-        p.y,
-        p.z,
-        p.count,
-        p.color,
-        p.speed,
-        p.life,
-        p.gravity,
-      )
+
+      this.#debris.burst(p.x, p.y, p.z, p.count, p.color, p.speed, p.life, p.gravity)
     }
   }
 
@@ -356,7 +351,9 @@ export class ShotEffectsView {
     this.#heart.scale.setScalar(look.width * 0.3 * swell)
     this.#petals.forEach((petal, i) => {
       petal.visible = i < look.petals
+
       if (!petal.visible) return
+
       const angle = (i / look.petals) * Math.PI * 2 + random() * 0.5
       const reach = look.width * (0.6 + random() * 0.8)
       petal.rotation.set(0, 0, angle)
@@ -375,6 +372,7 @@ export class ShotEffectsView {
     for (let i = 0; i < look.sparks; i++) {
       this.#spray(this.#sparks, at, this.#aim, 7, 0.6, 0.09, look.outer, 6)
     }
+
     for (let i = 0; i < look.smoke; i++) {
       this.#spray(this.#smoke, at, this.#aim, 0.9, 0.7, 0.45, 0x8d8a85, -0.6)
     }
@@ -382,23 +380,16 @@ export class ShotEffectsView {
 
   #trail({ x, y, z, vx, vy, vz }: Flying) {
     const speed = Math.hypot(vx, vy, vz)
+
     if (speed < TRAIL_SPEED) return
+
     const back = this.#point.set(-vx, -vy, -vz).divideScalar(speed)
     this.#spray(this.#smoke, { x, y, z }, back, 1.5, 0.3, 0.7, 0x9a968f, -0.4)
     this.#spray(this.#fire, { x, y, z }, back, 3, 0.2, 0.1, 0xff9a2a, 0)
   }
 
   /** One particle thrown around `direction`. */
-  #spray(
-    pool: ParticlePool,
-    at: Vec3,
-    direction: Vec3,
-    speed: number,
-    spread: number,
-    life: number,
-    colour: number,
-    gravity: number,
-  ) {
+  #spray(pool: ParticlePool, at: Vec3, direction: Vec3, speed: number, spread: number, life: number, colour: number, gravity: number) {
     const random = this.#random
     const jitter = () => (random() - 0.5) * 2 * spread
     const pace = speed * (0.4 + random() * 0.8)
@@ -423,15 +414,15 @@ export class ShotEffectsView {
     tracer.from.copy(from)
     tracer.direction.copy(to).sub(from)
     tracer.distance = tracer.direction.length()
+
     if (!tracer.distance) return
+
     tracer.direction.divideScalar(tracer.distance)
     const whole = look.speed === Infinity
     tracer.length = whole ? tracer.distance : look.length
     tracer.speed = whole ? 0 : look.speed
     // Already out of the barrel on its first frame.
-    tracer.travelled = whole
-      ? tracer.distance
-      : Math.min(tracer.distance, look.length * 0.6)
+    tracer.travelled = whole ? tracer.distance : Math.min(tracer.distance, look.length * 0.6)
     tracer.left = 0.12
     tracer.surface = strikes ? this.#surface(from, to) : null
     tracer.alive = true
@@ -454,25 +445,28 @@ export class ShotEffectsView {
       this.#bolt(effects, muzzle, end.add(muzzle), false)
       return
     }
-    beams.forEach((beam, index) =>
-      this.#bolt(effects, index ? beam.from : muzzle, beam.to),
-    )
+
+    beams.forEach((beam, index) => this.#bolt(effects, index ? beam.from : muzzle, beam.to))
   }
 
   // Two ragged strands between two points that stay put.
   #bolt(effects: ShotEffects, from: Vec3, to: Vec3, strikes = true) {
     const length = Math.hypot(to.x - from.x, to.y - from.y, to.z - from.z)
     const steps = Math.max(2, Math.min(ARC_STEPS, Math.round(length / 0.7)))
+
     for (let strand = 0; strand < 2; strand++) {
       const start = this.#start.copy(from)
+
       for (let i = 1; i <= steps; i++) {
         const next = this.#next.copy(from).lerp(to, i / steps)
+
         if (i < steps) {
           const spread = ARC_SPREAD * (strand ? 1.6 : 1)
           next.x += (this.#random() - 0.5) * spread
           next.y += (this.#random() - 0.5) * spread
           next.z += (this.#random() - 0.5) * spread
         }
+
         this.#launch(effects, start, next, strikes && !strand && i === steps)
         start.copy(next)
       }
@@ -485,9 +479,8 @@ export class ShotEffectsView {
     const length = head - tail
     tracer.mesh.visible = length > 0.01
     tracer.mesh.scale.z = Math.max(0.01, length)
-    tracer.mesh.position
-      .copy(tracer.from)
-      .addScaledVector(tracer.direction, tail + length / 2)
+    tracer.mesh.position.copy(tracer.from).addScaledVector(tracer.direction, tail + length / 2)
+
     if (tracer.surface && tracer.travelled >= tracer.distance) {
       this.#point.copy(tracer.from).addScaledVector(tracer.direction, head)
       this.#impact(this.#point, tracer.surface, tracer.from)
@@ -498,6 +491,7 @@ export class ShotEffectsView {
   #moveTracers(dt: number) {
     for (const tracer of this.#tracers) {
       if (!tracer.alive) continue
+
       if (tracer.speed) {
         tracer.travelled += tracer.speed * dt
         tracer.alive = tracer.travelled - tracer.length < tracer.distance
@@ -506,14 +500,13 @@ export class ShotEffectsView {
         tracer.alive = tracer.left > 0
         tracer.mesh.material.opacity = Math.max(0, tracer.left / 0.12)
       }
+
       if (tracer.alive) this.#placeTracer(tracer)
       else {
         tracer.mesh.visible = false
         // The last step jumped past the wall: it was still struck.
         if (tracer.surface) {
-          this.#point
-            .copy(tracer.from)
-            .addScaledVector(tracer.direction, tracer.distance)
+          this.#point.copy(tracer.from).addScaledVector(tracer.direction, tracer.distance)
           this.#impact(this.#point, tracer.surface, tracer.from)
           tracer.surface = null
         }
@@ -523,6 +516,7 @@ export class ShotEffectsView {
 
   #surface(from: Vec3, to: Vec3): Material | 'flesh' | null {
     const reach = Math.hypot(to.x - from.x, to.y - from.y, to.z - from.z)
+
     if (reach > OPEN_AIR) return null
     // A round that stopped short of any scenery stopped in a monster.
     return this.#options.surfaceAt?.(from, to) ?? 'flesh'
@@ -532,21 +526,15 @@ export class ShotEffectsView {
     const { sparks, debris, colour } = IMPACTS[surface]
     // Thrown back towards the shooter.
     const back = this.#back.copy(from).sub(at).normalize()
+
     for (let i = 0; i < sparks; i++) {
-      this.#spray(
-        this.#sparks,
-        at,
-        back,
-        6,
-        0.9,
-        0.28,
-        i % 3 ? 0xffc34d : 0xfff3c4,
-        14,
-      )
+      this.#spray(this.#sparks, at, back, 6, 0.9, 0.28, i % 3 ? 0xffc34d : 0xfff3c4, 14)
     }
+
     for (let i = 0; i < debris; i++) {
       this.#spray(this.#debris, at, back, 3, 0.9, 0.5, colour, 9)
     }
+
     if (debris && surface !== 'flesh') {
       for (let i = 0; i < 3; i++) {
         this.#spray(this.#smoke, at, back, 0.8, 0.8, 0.6, colour, -0.3)
@@ -559,8 +547,7 @@ export class ShotEffectsView {
     this.#nextCasing = (this.#nextCasing + 1) % CASINGS
     const { mesh, velocity } = casing
     const random = this.#random
-    mesh.material =
-      colour === 0xd9a441 ? mesh.userData.brass : mesh.userData.shell
+    mesh.material = colour === 0xd9a441 ? mesh.userData.brass : mesh.userData.shell
     mesh.position.copy(at)
     mesh.visible = true
     // To the right of the barrel and up.
@@ -574,10 +561,14 @@ export class ShotEffectsView {
   #moveCasings(dt: number) {
     for (const casing of this.#casings) {
       const { mesh, velocity } = casing
+
       if (!mesh.visible) continue
+
       casing.left -= dt
       mesh.visible = casing.left > 0
+
       if (mesh.position.y <= casing.floor + 0.02 && velocity.y <= 0) continue
+
       velocity.y -= 9.8 * dt
       mesh.position.addScaledVector(velocity, dt)
       mesh.position.y = Math.max(mesh.position.y, casing.floor + 0.02)

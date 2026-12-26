@@ -23,6 +23,7 @@ export class ExplosionView {
 
   constructor() {
     if (typeof document === 'undefined') return
+
     new GLTFLoader().loadAsync(MODEL).then(
       (model) => {
         this.#model = model
@@ -33,7 +34,9 @@ export class ExplosionView {
 
   boom(x: number, y: number, z: number, radius: number) {
     const clip = this.#model?.animations[0]
+
     if (!clip || radius <= SMALLEST) return
+
     const root = this.#model!.scene.clone(true)
     root.position.set(x, y, z)
     root.scale.setScalar(radius / MODEL_RADIUS)
@@ -65,6 +68,7 @@ export class ExplosionView {
     this.#blasts.length = 0
     this.#model?.scene.traverse((node) => {
       if (!(node instanceof THREE.Mesh)) return
+
       node.geometry.dispose()
       const material = node.material as THREE.MeshStandardMaterial
       material.map?.dispose()

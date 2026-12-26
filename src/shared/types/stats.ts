@@ -17,10 +17,7 @@ export interface ProgressReport {
 
 /** Players whose best wave is `wave` or later. */
 export function playersAtWave(stats: ChapterStats, wave: number) {
-  return stats.waves.reduce(
-    (total, [best, count]) => (best >= wave ? total + count : total),
-    0,
-  )
+  return stats.waves.reduce((total, [best, count]) => (best >= wave ? total + count : total), 0)
 }
 
 /**
@@ -29,5 +26,6 @@ export function playersAtWave(stats: ChapterStats, wave: number) {
  */
 export function shareOfPlayers(stats: ChapterStats, count: number) {
   if (!stats.players || !count) return 0
+
   return Math.max(1, Math.round((100 * count) / stats.players))
 }

@@ -1,0 +1,115 @@
+import type { Game } from '../core/game.ts'
+import { KINGDOM_ARMS } from '../data/kingdom-arms.ts'
+import { WEAPONS } from '../data/weapons.ts'
+import type { Player } from '../entities/player/player.ts'
+import { reloadSteps } from '../render/arm-clips.ts'
+import { PlayerTag, TAG_HEIGHT } from '../render/player-tag.ts'
+import { SoldierView } from '../render/soldier-view.ts'
+
+/** The players of the other machines, as this one draws them. */
+export class Teammates {
+  readonly #game: Game
+  readonly #views = new Map<Player, SoldierView>()
+  readonly #tags = new Map<Player, PlayerTag>()
+  /** Shots and reloads already shown of each of them. */
+  readonly #handled = new WeakMap<
+    Player,
+    {
+      shots: number
+      reloads: number
+    }
+  >()
+
+  constructor(game: Game) {
+    this.#game = game
+  }
+
+  /** Characters of the players on the other machines. */
+  update(dt: number) {
+    const others = this.#game.link?.others ?? []
+
+    for (const [other, view] of this.#views) {
+      if (others.includes(other)) continue
+
+      view.dispose()
+      this.#views.delete(other)
+      this.#tags.get(other)?.dispose()
+      this.#tags.delete(other)
+    }
+
+    if (!this.#game.modelFactory || !this.#game.sceneManager) return
+
+    for (const other of others) {
+      let view = this.#views.get(other)
+
+      if (!view) {
+        view = new SoldierView({ modelFactory: this.#game.modelFactory })
+        this.#game.sceneManager.add(view.group)
+        void view.load().catch((error: unknown) => {
+          this.#game.views.characterLoadError = error
+        })
+        this.#views.set(other, view)
+      }
+      // A player's number is their seat plus one.
+      view.skins = this.#game.session?.skinsOf(other.id - 1) ?? {}
+      this.#showHandling(view, other)
+      view.update(dt, other)
+      // A fallen player stays on the ground until they spectate.
+      view.group.visible = other.alive || !other.out
+      this.#tag(view, other)
+    }
+  }
+
+  /** Who a teammate is and how they are doing, over their head. */
+  #tag(view: SoldierView, other: Player) {
+    if (typeof document === 'undefined') return
+
+    let tag = this.#tags.get(other)
+
+    if (!tag) {
+      tag = new PlayerTag(`JOUEUR ${other.id}`)
+      this.#tags.set(other, tag)
+      view.group.add(tag.sprite)
+    }
+
+    tag.update(other.alive ? other.hp / other.maxHp : 0)
+    const { x, y, z } = other.position
+    tag.sprite.position.set(x, y + TAG_HEIGHT, z)
+  }
+
+  /** A teammate shoots, strikes and reloads where the others can see it. */
+  #showHandling(view: SoldierView, other: Player) {
+    const { shots, reloads, reloadSeconds } = other.handling
+    const seen = this.#handled.get(other)
+    this.#handled.set(other, { shots, reloads })
+    const id = other.weaponry.current?.id
+    // Nothing of what happened before they were first seen.
+    if (!seen || !id) return
+
+    if (reloads > seen.reloads) {
+      view.arms.act(reloadSteps(reloadSeconds, null))
+    } else if (shots > seen.shots) {
+      const arm = KINGDOM_ARMS[id]
+
+      if (WEAPONS.find((weapon) => weapon.id === id)?.melee) {
+        view.arms.swing('stab')
+      } else {
+        view.arms.shoot(!!arm?.shells)
+      }
+    }
+  }
+
+  hide() {
+    for (const view of this.#views.values()) view.group.visible = false
+  }
+
+  clear() {
+    for (const view of this.#views.values()) view.dispose()
+
+    this.#views.clear()
+
+    for (const tag of this.#tags.values()) tag.dispose()
+
+    this.#tags.clear()
+  }
+}

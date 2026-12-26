@@ -1,25 +1,14 @@
+import type { InputAction } from '../input/input-bindings.ts'
 import { describe, expect, it, vi } from 'vitest'
 import { EventBus } from '../../core/event-bus.ts'
 import { PlayerMovement } from '../../components/player/player-movement.ts'
 import { Player } from '../../entities/player/player.ts'
-import {
-  PLAYER_EVENTS,
-  PLAYER_LOOK,
-  PLAYER_MOVEMENT,
-  PLAYER_VIEWS,
-} from '../../entities/player/player-state.ts'
-import {
-  WORLD_HALF_EXTENT,
-  STRUCTURE_CATEGORIES,
-} from '../../world/world-constants.ts'
+import { PLAYER_EVENTS, PLAYER_LOOK, PLAYER_MOVEMENT, PLAYER_VIEWS } from '../../entities/player/player-state.ts'
+import { WORLD_HALF_EXTENT } from '../../world/world-constants.ts'
 import { INPUT_ACTIONS } from '../input/input-bindings.ts'
 import { PlayerMovementSystem, type Body } from './player-movement-system.ts'
 import { PlayerPhysicsSystem } from './player-physics-system.ts'
-import {
-  createBox,
-  createBoxWorld,
-  createStubInput,
-} from './player-test-world.ts'
+import { createBox, createBoxWorld, createStubInput } from './player-test-world.ts'
 import type { PlayerOptions } from '../../entities/player/player.ts'
 import type { Collider } from '../../world/collision/collider.ts'
 import type { PlayerMovementConfig } from '../../components/player/player-movement.ts'
@@ -27,40 +16,23 @@ import type { PlayerMovementConfig } from '../../components/player/player-moveme
 interface SetupOptions {
   bodies?: () => Body[]
   box?: Collider | null
-  category?: 'building' | 'prop'
   player?: Partial<PlayerOptions>
   movement?: Partial<PlayerMovementConfig>
 }
 
-function setup({
-  box = null,
-  category,
-  player = {},
-  movement,
-  bodies,
-}: SetupOptions = {}) {
+function setup({ box = null, player = {}, movement, bodies }: SetupOptions = {}) {
   const events = new EventBus()
-  const world = createBoxWorld({ box, category })
+  const world = createBoxWorld({ box })
   const instance = new Player({
     id: 1,
     events,
     ...player,
     // Instant speed, so that each step can be checked against its formula.
-    movement: new PlayerMovement({
-      acceleration: Infinity,
-      deceleration: Infinity,
-      ...movement,
-    }),
+    movement: new PlayerMovement({ acceleration: Infinity, deceleration: Infinity, ...movement }),
   })
   const input = createStubInput()
   const physics = new PlayerPhysicsSystem({ world, events })
-  const system = new PlayerMovementSystem({
-    player: instance,
-    input,
-    physics,
-    events,
-    bodies,
-  })
+  const system = new PlayerMovementSystem({ player: instance, input, physics, events, bodies })
   return { events, world, player: instance, input, physics, system }
 }
 
@@ -69,33 +41,22 @@ describe('PlayerMovementSystem', () => {
     const events = new EventBus()
     const player = new Player({ id: 1, events })
     const input = createStubInput()
-    const physics = new PlayerPhysicsSystem({
-      world: createBoxWorld(),
-      events,
-    })
+    const physics = new PlayerPhysicsSystem({ world: createBoxWorld(), events })
 
     expect(() => new PlayerMovementSystem()).toThrow(TypeError)
     // @ts-expect-error missing dependency on purpose
-    expect(() => new PlayerMovementSystem({ input, physics, events })).toThrow(
-      /player/,
-    )
+    expect(() => new PlayerMovementSystem({ input, physics, events })).toThrow(/player/)
     // @ts-expect-error missing dependency on purpose
-    expect(() => new PlayerMovementSystem({ player, physics, events })).toThrow(
-      /input/,
-    )
+    expect(() => new PlayerMovementSystem({ player, physics, events })).toThrow(/input/)
     // @ts-expect-error invalid dependencies on purpose
-    expect(() => new PlayerMovementSystem({ player, input, events })).toThrow(
-      /physics/,
-    )
+    expect(() => new PlayerMovementSystem({ player, input, events })).toThrow(/physics/)
     // @ts-expect-error invalid dependencies on purpose
-    expect(() => new PlayerMovementSystem({ player, input, physics })).toThrow(
-      /event bus/,
-    )
+    expect(() => new PlayerMovementSystem({ player, input, physics })).toThrow(/event bus/)
   })
 
-  it('moves forward along the yaw direction at the legacy speed', () => {
+  it('moves forward along the yaw direction at the running speed', () => {
     const { player, input, system } = setup()
-    // Legacy default yaw is Math.PI: forward = (-sin yaw, -cos yaw) = +Z.
+    // The default yaw is Math.PI: forward = (-sin yaw, -cos yaw) = +Z.
     input.down.add(INPUT_ACTIONS.FORWARD)
 
     system.update(0.1)
@@ -103,12 +64,8 @@ describe('PlayerMovementSystem', () => {
     expect(player.position.x).toBeCloseTo(0)
     expect(player.position.z).toBeCloseTo(PLAYER_MOVEMENT.baseSpeed * 0.1)
     expect(player.moving).toBe(true)
-    expect(player.walkPhase).toBeCloseTo(
-      0.1 * PLAYER_MOVEMENT.baseSpeed * PLAYER_MOVEMENT.walkPhaseRate,
-    )
-    expect(player.bobTime).toBeCloseTo(
-      0.1 * PLAYER_MOVEMENT.baseSpeed * PLAYER_MOVEMENT.walkPhaseRate,
-    )
+    expect(player.walkPhase).toBeCloseTo(0.1 * PLAYER_MOVEMENT.baseSpeed * PLAYER_MOVEMENT.walkPhaseRate)
+    expect(player.bobTime).toBeCloseTo(0.1 * PLAYER_MOVEMENT.baseSpeed * PLAYER_MOVEMENT.walkPhaseRate)
     expect(player.grounded).toBe(true)
   })
 
@@ -174,6 +131,7 @@ describe('PlayerMovementSystem', () => {
 
     single.input.down.add(INPUT_ACTIONS.RIGHT)
     single.system.update(0.1)
+
     for (let i = 0; i < 10; i++) stepped.system.update(0.01)
 
     expect(stepped.player.position.x).toBeCloseTo(single.player.position.x, 6)
@@ -189,13 +147,8 @@ describe('PlayerMovementSystem', () => {
 
     system.update(0.05)
 
-    expect(player.position.z).toBeCloseTo(
-      PLAYER_MOVEMENT.baseSpeed * PLAYER_MOVEMENT.airMoveFactor * 0.05,
-      6,
-    )
-    expect(player.walkPhase).toBeCloseTo(
-      1 - 0.05 * PLAYER_MOVEMENT.walkPhaseDecay,
-    )
+    expect(player.position.z).toBeCloseTo(PLAYER_MOVEMENT.baseSpeed * PLAYER_MOVEMENT.airMoveFactor * 0.05, 6)
+    expect(player.walkPhase).toBeCloseTo(1 - 0.05 * PLAYER_MOVEMENT.walkPhaseDecay)
     expect(player.grounded).toBe(false)
 
     input.down.clear()
@@ -211,10 +164,7 @@ describe('PlayerMovementSystem', () => {
 
     system.update(0.05)
 
-    expect(player.position.z).toBeCloseTo(
-      PLAYER_MOVEMENT.baseSpeed * 1.5 * 0.05,
-      6,
-    )
+    expect(player.position.z).toBeCloseTo(PLAYER_MOVEMENT.baseSpeed * 1.5 * 0.05, 6)
   })
 
   it('does not move a dead player and ignores look and view edges', () => {
@@ -235,7 +185,7 @@ describe('PlayerMovementSystem', () => {
     expect(input.look.x).toBe(100)
   })
 
-  it('applies the accumulated mouse look with the legacy sensitivity and pitch clamp', () => {
+  it('applies the accumulated mouse look and clamps the pitch', () => {
     const { player, input, system } = setup()
     player.yaw = 1
 
@@ -297,9 +247,7 @@ describe('PlayerMovementSystem', () => {
     expect(dashed.mock.calls[0][0].direction.z).toBeCloseTo(1)
     expect(player.movement.dashT).toBeCloseTo(0.15)
     expect(player.movement.dashCd).toBeCloseTo(2.75)
-    expect(player.invuln).toBeCloseTo(
-      PLAYER_MOVEMENT.dashInvulnerability - 0.05,
-    )
+    expect(player.invuln).toBeCloseTo(PLAYER_MOVEMENT.dashInvulnerability - 0.05)
     expect(player.dashing).toBe(true)
     expect(player.position.x).toBeCloseTo(0, 6)
     expect(player.position.z).toBeCloseTo(PLAYER_MOVEMENT.dashSpeed * 0.05)
@@ -320,7 +268,7 @@ describe('PlayerMovementSystem', () => {
     expect(dashDir.z).toBeCloseTo(Math.SQRT1_2)
   })
 
-  it('bypasses the speed multiplier while dashing, like the legacy formula', () => {
+  it('bypasses the speed multiplier while dashing', () => {
     const { player, input, system } = setup()
     player.movement.speedMultiplier = 1.5
     input.down.add(INPUT_ACTIONS.FORWARD)
@@ -328,11 +276,8 @@ describe('PlayerMovementSystem', () => {
 
     system.update(0.05)
 
-    // Legacy: baseSpeed = 6.4 * (dashT > 0 ? 1 : moveMul()), plus 13 along dashDir.
-    expect(player.position.z).toBeCloseTo(
-      (PLAYER_MOVEMENT.baseSpeed + PLAYER_MOVEMENT.dashSpeed) * 0.05,
-      6,
-    )
+    // The base speed without its multiplier, plus 13 along dashDir.
+    expect(player.position.z).toBeCloseTo((PLAYER_MOVEMENT.baseSpeed + PLAYER_MOVEMENT.dashSpeed) * 0.05, 6)
   })
 
   it('prevents a new dash during the dash and its cooldown, then allows it again', () => {
@@ -351,7 +296,9 @@ describe('PlayerMovementSystem', () => {
     expect(player.movement.dashCd).toBeCloseTo(2.7)
 
     input.endFrame()
+
     for (let i = 0; i < 60; i++) system.update(0.05)
+
     expect(player.movement.dashCd).toBe(0)
     expect(player.movement.canDash).toBe(true)
 
@@ -386,9 +333,7 @@ describe('PlayerMovementSystem', () => {
     expect(player.grounded).toBe(false)
     expect(player.movement.jumps).toBe(1)
     expect(player.movement.superUsed).toBe(false)
-    expect(player.vy).toBeCloseTo(
-      PLAYER_MOVEMENT.jumpImpulse - PLAYER_MOVEMENT.gravity * 0.05,
-    )
+    expect(player.vy).toBeCloseTo(PLAYER_MOVEMENT.jumpImpulse - PLAYER_MOVEMENT.gravity * 0.05)
     expect(player.feetY).toBeGreaterThan(0)
 
     input.endFrame()
@@ -399,13 +344,8 @@ describe('PlayerMovementSystem', () => {
     expect(player.movement.jumps).toBe(2)
     expect(player.movement.superUsed).toBe(true)
     expect(player.slamming).toBe(true)
-    expect(player.movement.forwardBoost).toBeCloseTo(
-      PLAYER_MOVEMENT.superJumpForwardSpeed -
-        0.05 * PLAYER_MOVEMENT.superJumpForwardDecay,
-    )
-    expect(player.vy).toBeCloseTo(
-      PLAYER_MOVEMENT.superJumpImpulse - PLAYER_MOVEMENT.gravity * 0.05,
-    )
+    expect(player.movement.forwardBoost).toBeCloseTo(PLAYER_MOVEMENT.superJumpForwardSpeed - 0.05 * PLAYER_MOVEMENT.superJumpForwardDecay)
+    expect(player.vy).toBeCloseTo(PLAYER_MOVEMENT.superJumpImpulse - PLAYER_MOVEMENT.gravity * 0.05)
     expect(player.feetY).toBeGreaterThan(beforeSuper)
 
     input.endFrame()
@@ -431,9 +371,7 @@ describe('PlayerMovementSystem', () => {
     input.endFrame()
     system.update(0.016)
     expect(player.position.z).toBeLessThan(zAfterSuper)
-    expect(player.movement.forwardBoost).toBeLessThan(
-      PLAYER_MOVEMENT.superJumpForwardSpeed,
-    )
+    expect(player.movement.forwardBoost).toBeLessThan(PLAYER_MOVEMENT.superJumpForwardSpeed)
     expect(player.movement.forwardBoost).toBeGreaterThan(0)
   })
 
@@ -459,6 +397,7 @@ describe('PlayerMovementSystem', () => {
     input.endFrame()
 
     let steps = 0
+
     while (!player.grounded && steps < 400) {
       system.update(0.016)
       steps += 1
@@ -490,14 +429,7 @@ describe('PlayerMovementSystem', () => {
   })
 
   it('stops against a building wall without entering the collider', () => {
-    const wall = createBox({
-      minx: 1,
-      maxx: 3,
-      miny: 0,
-      maxy: 3,
-      minz: -3,
-      maxz: 3,
-    })
+    const wall = createBox({ minx: 1, maxx: 3, miny: 0, maxy: 3, minz: -3, maxz: 3 })
     const { player, input, system } = setup({ box: wall })
     player.yaw = -Math.PI / 2
     input.down.add(INPUT_ACTIONS.FORWARD)
@@ -505,22 +437,13 @@ describe('PlayerMovementSystem', () => {
     for (let i = 0; i < 40; i++) system.update(0.05)
 
     expect(player.position.x).toBeCloseTo(wall.minx - player.radius, 6)
-    expect(player.position.x).toBeLessThanOrEqual(
-      wall.minx - player.radius + 1e-9,
-    )
+    expect(player.position.x).toBeLessThanOrEqual(wall.minx - player.radius + 1e-9)
     expect(player.position.z).toBeCloseTo(0, 6)
     expect(player.position.y).toBe(0)
   })
 
   it('slides along a wall instead of getting stuck when moving diagonally', () => {
-    const wall = createBox({
-      minx: 1,
-      maxx: 3,
-      miny: 0,
-      maxy: 3,
-      minz: -3,
-      maxz: 3,
-    })
+    const wall = createBox({ minx: 1, maxx: 3, miny: 0, maxy: 3, minz: -3, maxz: 3 })
     const { player, input, system } = setup({ box: wall })
     player.yaw = -Math.PI / 2
     input.down.add(INPUT_ACTIONS.FORWARD)
@@ -534,18 +457,8 @@ describe('PlayerMovementSystem', () => {
   })
 
   it('collides with prop colliders as well as buildings', () => {
-    const crate = createBox({
-      minx: -0.5,
-      maxx: 0.5,
-      miny: 0,
-      maxy: 1,
-      minz: -2,
-      maxz: -1,
-    })
-    const { player, input, system } = setup({
-      box: crate,
-      category: STRUCTURE_CATEGORIES.PROP,
-    })
+    const crate = createBox({ minx: -0.5, maxx: 0.5, miny: 0, maxy: 1, minz: -2, maxz: -1 })
+    const { player, input, system } = setup({ box: crate })
     player.yaw = 0
     input.down.add(INPUT_ACTIONS.FORWARD)
 
@@ -555,29 +468,37 @@ describe('PlayerMovementSystem', () => {
     expect(player.position.x).toBeCloseTo(0, 6)
   })
 
-  it('clamps the player inside the legacy world bounds on both axes', () => {
+  it('clamps the player inside the world bounds on both axes', () => {
     const limit = WORLD_HALF_EXTENT - PLAYER_MOVEMENT.worldBoundMargin
     const { player, input, system } = setup()
 
     player.position.x = limit - 0.1
     player.yaw = -Math.PI / 2
     input.down.add(INPUT_ACTIONS.FORWARD)
+
     for (let i = 0; i < 10; i++) system.update(0.05)
+
     expect(player.position.x).toBe(limit)
 
     player.position.x = -limit + 0.1
     player.yaw = Math.PI / 2
+
     for (let i = 0; i < 10; i++) system.update(0.05)
+
     expect(player.position.x).toBe(-limit)
 
     player.position.z = limit - 0.1
     player.yaw = Math.PI
+
     for (let i = 0; i < 10; i++) system.update(0.05)
+
     expect(player.position.z).toBe(limit)
 
     player.position.z = -limit + 0.1
     player.yaw = 0
+
     for (let i = 0; i < 10; i++) system.update(0.05)
+
     expect(player.position.z).toBe(-limit)
   })
 
@@ -595,85 +516,35 @@ describe('PlayerMovementSystem', () => {
   })
 })
 
-describe('sprinting into a door', () => {
+describe('sprinting', () => {
   const { sprintMultiplier, baseSpeed } = PLAYER_MOVEMENT
   const DT = 1 / 60
 
-  function charge(
-    keys: ('move-backward' | 'dash')[] | ('move-forward' | 'dash' | 'aim')[],
-    { seconds = 1.5 } = {},
-  ) {
-    const door = createBox({
-      kind: 'door',
-      minx: -0.7,
-      maxx: 0.7,
-      miny: 0,
-      maxy: 2.4,
-      minz: 8,
-      maxz: 8.1,
-    })
-    const context = setup({ box: door })
-    const breaches: unknown[] = []
-    context.events.on(PLAYER_EVENTS.DOOR_BREACHED, (payload) =>
-      breaches.push(payload),
-    )
-    for (const key of keys) context.input.down.add(key)
-    for (let t = 0; t < seconds; t += DT) context.system.update(DT)
-    return { ...context, door, breaches }
+  function sprint(keys: InputAction[]) {
+    const { player, input, system } = setup()
+
+    for (const key of keys) input.down.add(key)
+
+    system.update(DT / 2)
+    return player
   }
 
   it('runs faster while Shift is held going forward', () => {
-    const { player } = charge([INPUT_ACTIONS.FORWARD, INPUT_ACTIONS.DASH], {
-      seconds: DT / 2,
-    })
+    const player = sprint([INPUT_ACTIONS.FORWARD, INPUT_ACTIONS.DASH])
     expect(player.movement.sprinting).toBe(true)
-    expect(player.position.z).toBeCloseTo(baseSpeed * sprintMultiplier * DT)
+    expect(player.position.z).toBeCloseTo(baseSpeed * sprintMultiplier * (DT / 2))
   })
 
   it('does not sprint backwards or while aiming', () => {
     const { BACKWARD, FORWARD, DASH, AIM } = INPUT_ACTIONS
+
     for (const keys of [
       [BACKWARD, DASH],
       [FORWARD, DASH, AIM],
     ]) {
-      const { player } = charge(keys, { seconds: DT / 2 })
+      const player = sprint(keys)
       expect(player.movement.sprinting).toBe(false)
     }
-  })
-
-  it('breaks the door open and lets the player through', () => {
-    const { player, door, breaches } = charge([
-      INPUT_ACTIONS.FORWARD,
-      INPUT_ACTIONS.DASH,
-    ])
-    expect(door.alive).toBe(false)
-    expect(breaches).toHaveLength(1)
-    expect(player.position.z).toBeGreaterThan(door.maxz)
-    expect(player.movement.breach).toBeNull()
-  })
-
-  it('lands the shoulder about when the player reaches the door', () => {
-    const context = charge([INPUT_ACTIONS.FORWARD, INPUT_ACTIONS.DASH], {
-      seconds: 0,
-    })
-    const { player, door, system } = context
-    while (door.alive) system.update(DT)
-    expect(player.movement.breach).not.toBeNull()
-    expect(door.minz - player.position.z).toBeLessThan(player.radius + 0.3)
-  })
-
-  it('stops a player who only walks', () => {
-    const { player, door, breaches } = charge([INPUT_ACTIONS.FORWARD])
-    expect(door.alive).toBe(true)
-    expect(breaches).toHaveLength(0)
-    expect(player.position.z).toBeCloseTo(door.minz - player.radius)
-  })
-
-  it('needs a run-up: pushing from against the door is not enough', () => {
-    const context = charge([INPUT_ACTIONS.FORWARD])
-    context.input.down.add(INPUT_ACTIONS.DASH)
-    for (let t = 0; t < 1; t += DT) context.system.update(DT)
-    expect(context.door.alive).toBe(true)
   })
 })
 
@@ -687,10 +558,14 @@ describe('PlayerMovementSystem against bodies', () => {
   })
 
   function walk(bodies: Body[], dt = 1 / 30, steps = 30) {
-    const { player, input, system } = setup({ bodies: () => bodies })
+    const { player, input, system } = setup({
+      bodies: () => bodies,
+    })
     player.position.x = player.position.z = 0
     input.down.add(INPUT_ACTIONS.FORWARD)
+
     for (let i = 0; i < steps; i++) system.update(dt)
+
     return player.position
   }
 

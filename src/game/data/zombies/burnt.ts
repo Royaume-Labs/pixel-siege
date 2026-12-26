@@ -9,7 +9,6 @@ export const BURNT_ZOMBIE: ZombieSpec = {
   height: 1.89,
   score: 160,
   col: 0x5a7a8a,
-  col2: 0x3a3a44,
   eye: 0xff3c2c,
   lore: {
     description: 'Rescapé des bûchers, il fume encore.',
@@ -19,10 +18,7 @@ export const BURNT_ZOMBIE: ZombieSpec = {
     spawn: 'Sort de terre.',
     blows: {
       attack_ember_throw: ['Jet de braises', 'Un projectile, à quelques pas.'],
-      attack_ash_breath: [
-        'Souffle de cendres',
-        'Un jet continu à courte distance.',
-      ],
+      attack_ash_breath: ['Souffle de cendres', 'Un jet continu à courte distance.'],
       attack_scorch_dash: ['Charge brûlante', 'Il se jette sur vous.'],
     },
   },

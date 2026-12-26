@@ -10,27 +10,31 @@ export const MAX_CHECKPOINT_BYTES = 512 * 1024
 export const MAX_CHAT_LENGTH = 200
 
 /** Opens a connection: host a new session or join one. */
-export type Hello =
-  | { type: 'host'; player?: string }
-  | { type: 'join'; code: string; player?: string }
+export type Hello = {
+  type: 'host'
+  player?: string
+} | {
+  type: 'join'
+  code: string
+  player?: string
+}
 
-export type Welcome =
-  | {
-      type: 'welcome'
-      code: string
-      id: number
-      host: boolean
-      underway: boolean
-      checkpoint?: unknown
-    }
-  | { type: 'error'; reason: string }
+export type Welcome = {
+  type: 'welcome'
+  code: string
+  id: number
+  host: boolean
+  underway: boolean
+  checkpoint?: unknown
+} | {
+  type: 'error'
+  reason: string
+}
 
 function parseObject(text: string): Record<string, unknown> | null {
   try {
     const value: unknown = JSON.parse(text)
-    return value !== null && typeof value === 'object'
-      ? (value as Record<string, unknown>)
-      : null
+    return value !== null && typeof value === 'object' ? (value as Record<string, unknown>) : null
   } catch {
     return null
   }
@@ -39,14 +43,13 @@ function parseObject(text: string): Record<string, unknown> | null {
 export function parseHello(text: string): Hello | null {
   const value = parseObject(text)
   // What lets a player find their seat again.
-  const player =
-    typeof value?.player === 'string' && /^[0-9a-f]{32}$/.test(value.player)
-      ? value.player
-      : undefined
+  const player = typeof value?.player === 'string' && /^[0-9a-f]{32}$/.test(value.player) ? value.player : undefined
+
   if (value?.type === 'host') return { type: 'host', player }
   if (value?.type === 'join' && typeof value.code === 'string') {
     return { type: 'join', code: value.code, player }
   }
+
   return null
 }
 
@@ -60,18 +63,12 @@ function chatText(text: string) {
 
 export function parsePlayerMessage(text: string): PlayerMessage | null {
   const value = parseObject(text)
-  if (
-    value?.type === 'start-run' &&
-    typeof value.seed === 'string' &&
-    typeof value.difficulty === 'string'
-  ) {
+
+  if (value?.type === 'start-run' && typeof value.seed === 'string' && typeof value.difficulty === 'string') {
     const { seed, difficulty } = value
     return { type: 'start-run', seed, difficulty }
   }
-  if (
-    (value?.type === 'snapshot' || value?.type === 'input') &&
-    'data' in value
-  ) {
+  if ((value?.type === 'snapshot' || value?.type === 'input') && 'data' in value) {
     return { type: value.type, data: value.data }
   }
   if (value?.type === 'checkpoint' && 'data' in value) {
@@ -83,8 +80,11 @@ export function parsePlayerMessage(text: string): PlayerMessage | null {
   }
   if (value?.type === 'signal' && 'data' in value) {
     const { to, data } = value
+
     if (to === undefined) return { type: 'signal', data }
+
     return typeof to === 'number' ? { type: 'signal', to, data } : null
   }
+
   return null
 }

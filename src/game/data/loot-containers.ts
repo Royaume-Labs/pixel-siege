@@ -7,12 +7,14 @@ export interface LootContainerDefinition {
   /** Time the items stay in sight before they are taken. */
   revealSeconds: number
   /** Where items lie, relative to the container. */
-  slots: readonly { x: number; y: number; z: number }[]
+  slots: readonly {
+    x: number
+    y: number
+    z: number
+  }[]
 }
 
-export const LOOT_CONTAINERS: Readonly<
-  Record<'chest', LootContainerDefinition>
-> = deepFreeze({
+export const LOOT_CONTAINERS: Readonly<Record<'chest', LootContainerDefinition>> = deepFreeze({
   chest: {
     openAnimation: 'open',
     openSeconds: 0.6,

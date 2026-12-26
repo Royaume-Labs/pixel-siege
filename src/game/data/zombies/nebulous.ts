@@ -9,7 +9,6 @@ export const NEBULOUS_ZOMBIE: ZombieSpec = {
   height: 2.25,
   score: 340,
   col: 0x8a6a3a,
-  col2: 0x3a3a44,
   eye: 0xff3c2c,
   heavy: true,
   lore: {
@@ -19,10 +18,7 @@ export const NEBULOUS_ZOMBIE: ZombieSpec = {
     resistances: [],
     spawn: 'Sort de terre.',
     blows: {
-      attack_nebula_breath: [
-        'Souffle nébuleux',
-        'Un jet continu à courte distance.',
-      ],
+      attack_nebula_breath: ['Souffle nébuleux', 'Un jet continu à courte distance.'],
       attack_void_orb: ['Orbe du vide', 'Un projectile, à quelques pas.'],
       attack_mist_step: ['Pas de brume', 'Il se jette sur vous.'],
     },

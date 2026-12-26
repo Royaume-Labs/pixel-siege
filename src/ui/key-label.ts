@@ -29,8 +29,12 @@ export function keyLabel(code: string, layout?: KeyLayout) {
   if (NAMES[code]) return NAMES[code]
   // Digit rows print symbols on some layouts: name them by their number.
   const digit = /^Digit(\d)$/.exec(code)
+
   if (digit) return digit[1]
+
   const printed = layout?.get(code)
+
   if (printed) return printed.toUpperCase()
+
   return code.replace(/^Key/, '').replace(/^Numpad/, 'Pavé ')
 }

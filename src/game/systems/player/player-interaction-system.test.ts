@@ -4,10 +4,7 @@ import { Player } from '../../entities/player/player.ts'
 import { PLAYER_EVENTS } from '../../entities/player/player-state.ts'
 import { INPUT_ACTIONS } from '../input/input-bindings.ts'
 import { PlayerInteractionSystem } from './player-interaction-system.ts'
-import type {
-  InteractionContext,
-  PlayerInteractionSystemOptions,
-} from './player-interaction-system.ts'
+import type { InteractionContext, PlayerInteractionSystemOptions } from './player-interaction-system.ts'
 import type { World } from '../../world/world.ts'
 import { createStubInput } from './player-test-world.ts'
 
@@ -17,12 +14,7 @@ function setup(options: Partial<PlayerInteractionSystemOptions> = {}) {
   const input = createStubInput()
   // An opaque marker: the system only forwards the world to the handlers.
   const world = { marker: true } as unknown as World
-  const system = new PlayerInteractionSystem({
-    input,
-    events,
-    world,
-    ...options,
-  })
+  const system = new PlayerInteractionSystem({ input, events, world, ...options })
   return { events, player, input, world, system }
 }
 
@@ -57,9 +49,7 @@ describe('PlayerInteractionSystem', () => {
     // @ts-expect-error invalid input on purpose
     expect(() => system.register('chest', {})).toThrow(/interact/)
     system.register('chest', { interact() {} })
-    expect(() => system.register('chest', { interact() {} })).toThrow(
-      /already registered/,
-    )
+    expect(() => system.register('chest', { interact() {} })).toThrow(/already registered/)
   })
 
   it('dispatches the interact edge to the first handler that handles it', () => {
@@ -85,10 +75,7 @@ describe('PlayerInteractionSystem', () => {
     expect(chest).toHaveBeenCalledTimes(1)
     expect(pickup).not.toHaveBeenCalled()
     expect(interacted).toHaveBeenCalledTimes(1)
-    expect(interacted.mock.calls[0][0]).toEqual({
-      player,
-      interaction: 'chest',
-    })
+    expect(interacted.mock.calls[0][0]).toEqual({ player, interaction: 'chest' })
   })
 
   it('skips disabled handlers and handlers that report no interaction', () => {
@@ -118,7 +105,9 @@ describe('PlayerInteractionSystem', () => {
     const { events, player, system } = setup()
     const interacted = vi.fn()
     events.on(PLAYER_EVENTS.INTERACTED, interacted)
-    system.register('chest', { interact: () => false })
+    system.register('chest', {
+      interact: () => false,
+    })
 
     expect(system.interact(player)).toBeNull()
     expect(interacted).not.toHaveBeenCalled()
@@ -192,8 +181,6 @@ describe('PlayerInteractionSystem', () => {
     expect(system.input).toBeNull()
     expect(system.events).toBeNull()
     expect(system.world).toBeNull()
-    expect(() => system.register('pickup', { interact() {} })).toThrow(
-      /disposed/,
-    )
+    expect(() => system.register('pickup', { interact() {} })).toThrow(/disposed/)
   })
 })

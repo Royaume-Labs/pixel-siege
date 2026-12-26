@@ -13,6 +13,7 @@ function stream(seed: string) {
 describe('zombie spawner', () => {
   it('keeps four zombies out of five on the base one, on every wave', () => {
     const random = stream('share')
+
     for (let wave = 1; wave <= WAVES.total; wave++) {
       for (const total of [8, 46, 100]) {
         const queue = composeWave(wave, total, random)
@@ -25,11 +26,7 @@ describe('zombie spawner', () => {
 
   it('only spawns what is unlocked and modelled', () => {
     expect(unlockedVariants(1).map(({ id }) => id)).toEqual(['zombie-runner'])
-    expect(unlockedVariants(10).map(({ id }) => id)).toEqual([
-      'zombie-runner',
-      'zombie-screamer',
-      'zombie-fleshy',
-    ])
+    expect(unlockedVariants(10).map(({ id }) => id)).toEqual(['zombie-runner', 'zombie-screamer', 'zombie-fleshy'])
     expect(unlockedVariants(WAVES.total)).toHaveLength(ZOMBIE_ROSTER.length - 1)
   })
 
@@ -41,8 +38,6 @@ describe('zombie spawner', () => {
   })
 
   it('is deterministic for a seed', () => {
-    expect(composeWave(320, 100, stream('s'))).toEqual(
-      composeWave(320, 100, stream('s')),
-    )
+    expect(composeWave(320, 100, stream('s'))).toEqual(composeWave(320, 100, stream('s')))
   })
 })

@@ -9,15 +9,11 @@ export const HYBRID_ZOMBIE: ZombieSpec = {
   height: 2.13,
   score: 230,
   col: 0x6a5a8a,
-  col2: 0x3a3a44,
   eye: 0xff3c2c,
   lore: {
     description: 'Mi-homme, mi-bête : la mutation n’a pas choisi.',
     behaviour: 'Fonce sur le joueur et varie ses trois coups.',
-    abilities: [
-      'Certains coups portent au-delà du corps à corps.',
-      'Certains coups vous projettent en l’air.',
-    ],
+    abilities: ['Certains coups portent au-delà du corps à corps.', 'Certains coups vous projettent en l’air.'],
     resistances: [],
     spawn: 'Sort de terre.',
     blows: {

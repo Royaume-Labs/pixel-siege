@@ -9,8 +9,11 @@ const AT_FEET = 1
  */
 export function isFacing(yaw: number | undefined, dx: number, dz: number) {
   if (yaw === undefined) return true
+
   const distance = Math.hypot(dx, dz)
+
   if (distance <= AT_FEET) return true
+
   const cos = (-Math.sin(yaw) * dx - Math.cos(yaw) * dz) / distance
   return cos >= Math.cos(HALF_CONE)
 }

@@ -8,11 +8,7 @@ export interface InteractPromptProps {
 }
 
 /** The key and its action, beside the crosshair, small enough to aim past. */
-export function InteractPrompt({
-  keyName,
-  label,
-  detail,
-}: InteractPromptProps) {
+export function InteractPrompt({ keyName, label, detail }: InteractPromptProps) {
   return (
     <p className="interact-prompt" role="status">
       {keyName && <kbd className="interact-prompt__key">{keyName}</kbd>}

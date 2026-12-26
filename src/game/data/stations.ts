@@ -12,7 +12,14 @@ export type TuneStat = 'damage' | 'accuracy' | 'magazine' | 'rate' | 'reload'
 
 /** Footprint in metres of each model, front towards -Z. */
 export const STATIONS: Readonly<
-  Record<StationKind, { width: number; depth: number; height: number }>
+  Record<
+    StationKind,
+    {
+      width: number
+      depth: number
+      height: number
+    }
+  >
 > = deepFreeze({
   supply: { width: 3.43, depth: 1.54, height: 3.25 },
   workbench: { width: 4.31, depth: 1.25, height: 3.58 },
@@ -32,22 +39,18 @@ export const STATION = deepFreeze({
 })
 
 export const SUPPLIES: Readonly<
-  Record<SupplyKind, { name: string; price: number; carried?: number }>
+  Record<
+    SupplyKind,
+    {
+      name: string
+      price: number
+      carried?: number
+    }
+  >
 > = deepFreeze({
-  ammo: {
-    name: 'MUNITIONS',
-    price: 250,
-  },
-  medkit: {
-    name: 'SOINS',
-    price: 500,
-    carried: 2,
-  },
-  grenade: {
-    name: 'GRENADES',
-    price: 350,
-    carried: 4,
-  },
+  ammo: { name: 'MUNITIONS', price: 250 },
+  medkit: { name: 'SOINS', price: 500, carried: 2 },
+  grenade: { name: 'GRENADES', price: 350, carried: 4 },
 })
 
 /** Share of the maximum health a medkit gives back. */
@@ -58,7 +61,14 @@ export const TUNE_LEVELS = 5
 
 /** What each level of the workbench adds, as a share of the base value. */
 export const TUNES: Readonly<
-  Record<TuneStat, { name: string; step: number; price: number }>
+  Record<
+    TuneStat,
+    {
+      name: string
+      step: number
+      price: number
+    }
+  >
 > = deepFreeze({
   damage: { name: 'DÉGÂTS', step: 0.12, price: 2500 },
   accuracy: { name: 'PRÉCISION', step: 0.08, price: 2000 },

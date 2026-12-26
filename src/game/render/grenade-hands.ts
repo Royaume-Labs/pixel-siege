@@ -6,12 +6,7 @@
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 
-import {
-  PIN_SECONDS,
-  THROW_SECONDS,
-  RELEASE_SECONDS,
-  type GrenadePhase,
-} from '../systems/combat/grenade-hand.ts'
+import { PIN_SECONDS, THROW_SECONDS, RELEASE_SECONDS, type GrenadePhase } from '../systems/combat/grenade-hand.ts'
 import type { ArmStep } from './arm-clips.ts'
 
 const MODEL = '/assets/models/items/grenade.gltf'
@@ -27,13 +22,12 @@ const PULL_SECONDS = 0.28
 const GRIP = 'glock17__hold'
 const EQUIP_SECONDS = 0.35
 
-export const GRENADE_STEPS: Record<'equip' | GrenadePhase, readonly ArmStep[]> =
-  {
-    equip: [{ action: 'equip', seconds: EQUIP_SECONDS }],
-    held: [],
-    aiming: [{ action: 'pin', seconds: PIN_SECONDS }],
-    thrown: [{ action: 'throw', seconds: THROW_SECONDS }],
-  }
+export const GRENADE_STEPS: Record<'equip' | GrenadePhase, readonly ArmStep[]> = {
+  equip: [{ action: 'equip', seconds: EQUIP_SECONDS }],
+  held: [],
+  aiming: [{ action: 'pin', seconds: PIN_SECONDS }],
+  thrown: [{ action: 'throw', seconds: THROW_SECONDS }],
+}
 
 type Point = [number, number, number]
 /** Where a hand is, seen from the eye, which way its arm points and bends. */
@@ -44,11 +38,7 @@ interface Hand {
 }
 type Key = [time: number, right: Hand, left: Hand]
 
-const hand = (at: Point, toward: Point, bend = 0): Hand => ({
-  at,
-  toward,
-  bend,
-})
+const hand = (at: Point, toward: Point, bend = 0): Hand => ({ at, toward, bend })
 
 const HELD = hand([0.24, -0.3, -0.84], [-0.3, 0.45, -0.85])
 const LOW = hand([0.3, -0.85, -0.7], [-0.2, 0.2, -0.95])
@@ -101,17 +91,12 @@ const ELBOW_AXIS = new THREE.Vector3(1, 0, 0)
 /** Turn and place one arm so that its hand is where `to` says. */
 function pose(arms: THREE.Object3D, arm: Arm, to: Hand) {
   const { shoulder, forearm, grip } = arm
-  forearm.quaternion
-    .setFromAxisAngle(ELBOW_AXIS, to.bend ?? 0)
-    .premultiply(arm.elbow)
+  forearm.quaternion.setFromAxisAngle(ELBOW_AXIS, to.bend ?? 0).premultiply(arm.elbow)
   shoulder.position.set(0, 0, 0)
   shoulder.quaternion.copy(arm.turn)
   arms.updateWorldMatrix(true, true)
   const reach = arms.worldToLocal(grip.getWorldPosition(new THREE.Vector3()))
-  const swing = new THREE.Quaternion().setFromUnitVectors(
-    reach.clone().normalize(),
-    new THREE.Vector3(...to.toward).normalize(),
-  )
+  const swing = new THREE.Quaternion().setFromUnitVectors(reach.clone().normalize(), new THREE.Vector3(...to.toward).normalize())
   shoulder.quaternion.premultiply(swing)
   shoulder.position.set(...to.at).sub(reach.applyQuaternion(swing))
 }
@@ -120,63 +105,54 @@ function pose(arms: THREE.Object3D, arm: Arm, to: Hand) {
  * The clips of the arms holding a grenade, by action, and the turn that keeps
  * the grenade upright in the hand while it is held.
  */
-export function grenadeClips(
-  arms: THREE.Object3D,
-  clips: ReadonlyMap<string, THREE.AnimationClip>,
-) {
+export function grenadeClips(arms: THREE.Object3D, clips: ReadonlyMap<string, THREE.AnimationClip>) {
   const grip = clips.get(GRIP)
   const made = new Map<string, THREE.AnimationClip>()
   const upright = new THREE.Quaternion()
+
   if (!grip) return { clips: made, upright }
 
   // Read the grip on the bones, then give them back as they were.
   const bones: THREE.Object3D[] = []
   arms.traverse((node) => bones.push(node))
-  const before = bones.map((bone) => ({
-    position: bone.position.clone(),
-    quaternion: bone.quaternion.clone(),
-  }))
+  const before = bones.map((bone) => ({ position: bone.position.clone(), quaternion: bone.quaternion.clone() }))
+
   for (const track of grip.tracks) {
     const [name, property] = track.name.split('.')
     const bone = arms.getObjectByName(name!)
+
     if (!bone) continue
+
     if (property === 'quaternion') bone.quaternion.fromArray(track.values)
     if (property === 'position') bone.position.fromArray(track.values)
   }
+
   const side = (suffix: 'right' | 'left'): Arm | null => {
     const shoulder = arms.getObjectByName(`arm_${suffix}`)
     const forearm = arms.getObjectByName(`forearm_${suffix}`)
     const hold = arms.getObjectByName(`weapon_${suffix}`)
-    return shoulder && forearm && hold
-      ? {
-          shoulder,
-          forearm,
-          grip: hold,
-          turn: shoulder.quaternion.clone(),
-          elbow: forearm.quaternion.clone(),
-        }
-      : null
+    return shoulder && forearm && hold ? { shoulder, forearm, grip: hold, turn: shoulder.quaternion.clone(), elbow: forearm.quaternion.clone() } : null
   }
   const right = side('right')
   const left = side('left')
+
   if (right && left) {
     // The fingers of the grip, the same all along.
     const still = grip.tracks
       .filter(({ name }) => !/^(arm|forearm)_/.test(name))
       .map((track) => {
-        const Track = track.name.endsWith('.quaternion')
-          ? THREE.QuaternionKeyframeTrack
-          : THREE.VectorKeyframeTrack
+        const Track = track.name.endsWith('.quaternion') ? THREE.QuaternionKeyframeTrack : THREE.VectorKeyframeTrack
         const first = track.values.slice(0, track.getValueSize())
         return new Track(track.name, [0], Array.from(first))
       })
+
     for (const [action, keys] of Object.entries(CLIPS)) {
       const single = keys.length === 1
       const times = single ? [0, 1] : keys.map(([time]) => time)
       const frames = single ? [keys[0]!, keys[0]!] : keys
       const values = new Map<string, number[]>()
-      const keep = (name: string, numbers: number[]) =>
-        values.set(name, [...(values.get(name) ?? []), ...numbers])
+      const keep = (name: string, numbers: number[]) => values.set(name, [...(values.get(name) ?? []), ...numbers])
+
       for (const [, ...hands] of frames) {
         for (const [index, arm] of [right, left].entries()) {
           pose(arms, arm, hands[index]!)
@@ -186,24 +162,19 @@ export function grenadeClips(
           keep(`${forearm.name}.quaternion`, forearm.quaternion.toArray())
         }
       }
+
       const tracks = [...values].map(([name, numbers]) =>
-        name.endsWith('.position')
-          ? new THREE.VectorKeyframeTrack(name, times, numbers)
-          : new THREE.QuaternionKeyframeTrack(name, times, numbers),
+        name.endsWith('.position') ? new THREE.VectorKeyframeTrack(name, times, numbers) : new THREE.QuaternionKeyframeTrack(name, times, numbers),
       )
-      made.set(
-        action,
-        new THREE.AnimationClip(`grenade__${action}`, -1, [
-          ...tracks,
-          ...still.map((track) => track.clone()),
-        ]),
-      )
+      made.set(action, new THREE.AnimationClip(`grenade__${action}`, -1, [...tracks, ...still.map((track) => track.clone())]))
     }
+
     pose(arms, right, HELD)
     arms.updateWorldMatrix(true, true)
     right.grip.getWorldQuaternion(upright).invert()
     upright.multiply(arms.getWorldQuaternion(new THREE.Quaternion()))
   }
+
   bones.forEach((bone, i) => {
     bone.position.copy(before[i]!.position)
     bone.quaternion.copy(before[i]!.quaternion)
@@ -218,24 +189,25 @@ export class GrenadeProp {
   #time = 0
 
   /** @param dress Readies the model for the view, once it has arrived. */
-  constructor(
-    upright: THREE.Quaternion,
-    dress: (model: THREE.Object3D) => void,
-  ) {
+  constructor(upright: THREE.Quaternion, dress: (model: THREE.Object3D) => void) {
     this.object.quaternion.copy(upright)
     this.object.position.set(...ABOVE_FIST).applyQuaternion(upright)
     this.object.visible = false
     this.object.add(this.#pin)
+
     if (typeof document === 'undefined') return
+
     new GLTFLoader().loadAsync(MODEL).then(
       ({ scene }) => {
         dress(scene)
         scene.scale.setScalar(SCALE)
         this.#pin.scale.setScalar(SCALE)
+
         for (const name of PIN_PARTS) {
           const part = scene.getObjectByName(name)
           if (part) this.#pin.add(part)
         }
+
         this.object.add(scene)
       },
       (error: unknown) => console.error('Cannot load the grenade', error),
@@ -251,9 +223,11 @@ export class GrenadeProp {
 
   update(dt: number, phase: GrenadePhase, left: THREE.Object3D | null) {
     this.#time += dt
+
     if (phase === 'aiming' && this.#time >= PULL_SECONDS) {
       if (left && this.#pin.parent === this.object) left.attach(this.#pin)
     }
+
     if (phase === 'thrown') {
       this.object.visible = this.#time < RELEASE_SECONDS
       if (this.#time >= RELEASE_SECONDS) this.#pin.visible = false
@@ -265,6 +239,7 @@ export class GrenadeProp {
     this.object.removeFromParent()
     this.object.traverse((node) => {
       if (!(node instanceof THREE.Mesh)) return
+
       node.geometry.dispose()
       const material = node.material as THREE.MeshStandardMaterial
       material.map?.dispose()
@@ -274,7 +249,9 @@ export class GrenadeProp {
 
   #restorePin() {
     this.#pin.visible = true
+
     if (this.#pin.parent === this.object) return
+
     this.object.add(this.#pin)
     this.#pin.position.set(0, 0, 0)
     this.#pin.quaternion.identity()

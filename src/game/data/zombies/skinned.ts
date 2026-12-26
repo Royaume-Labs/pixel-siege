@@ -9,7 +9,6 @@ export const SKINNED_ZOMBIE: ZombieSpec = {
   height: 1.89,
   score: 120,
   col: 0x6a8a5a,
-  col2: 0x3a3a44,
   eye: 0xff3c2c,
   lore: {
     description: 'La peau arrachée, la rage intacte.',

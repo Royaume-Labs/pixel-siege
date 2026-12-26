@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { EventBus } from '../../core/event-bus.ts'
 import { hashSeed, SeededRandom } from '../../core/rng.ts'
 import { DIFFICULTIES } from '../../data/difficulties.ts'
-import { ENEMIES } from '../../data/enemies.ts'
+import { ZOMBIES } from '../../data/zombies/index.ts'
 import { ACTOR_EVENTS } from '../../entities/actor.ts'
 import { Player } from '../../entities/player/player.ts'
 import { createBoxWorld, createBox } from '../player/player-test-world.ts'
@@ -13,12 +13,12 @@ import type { EnemySystemOptions } from './enemy-system.ts'
 
 const DT = 0.05
 
-function setup(
-  options: Partial<EnemySystemOptions> = {},
-  box: ReturnType<typeof createBox> | null = null,
-) {
+function setup(options: Partial<EnemySystemOptions> = {}, box: ReturnType<typeof createBox> | null = null) {
   const events = new EventBus()
-  const player = new Player({ events, position: { x: 0, y: 0, z: 0 } })
+  const player = new Player({
+    events,
+    position: { x: 0, y: 0, z: 0 },
+  })
   const rng = new SeededRandom(hashSeed('enemy:test'))
   const system = new EnemySystem({
     events,
@@ -34,24 +34,22 @@ function setup(
 }
 
 describe('EnemyRegistry', () => {
-  it('holds the five legacy archetypes with their legacy values', () => {
+  it('holds every zombie', () => {
     const registry = createEnemyRegistry()
-    expect(registry.ids().slice(0, 5)).toEqual(Object.keys(ENEMIES))
-    expect(registry.get('brute')).toMatchObject(ENEMIES.brute)
+    expect(registry.ids()).toEqual(Object.keys(ZOMBIES))
+    expect(registry.get('zombie-king')).toMatchObject(ZOMBIES['zombie-king'])
   })
 
   it('rejects duplicates, unknown ids and invalid values', () => {
     const registry = createEnemyRegistry()
-    const grunt = registry.get('grunt')
-    expect(() => registry.register(grunt)).toThrow(RangeError)
+    const standard = registry.get('zombie-standard')
+    expect(() => registry.register(standard)).toThrow(RangeError)
     expect(() => registry.get('nothing')).toThrow(RangeError)
-    expect(() => new EnemyRegistry().register({ ...grunt, speed: 0 })).toThrow(
-      RangeError,
-    )
+    expect(() => new EnemyRegistry().register({ ...standard, speed: 0 })).toThrow(RangeError)
   })
 
   it('scales stats with difficulty and wave', () => {
-    const enemy = createEnemyRegistry().create('grunt', {
+    const enemy = createEnemyRegistry().create('zombie-standard', {
       id: 2,
       position: { x: 0, y: 0, z: 0 },
       difficulty: DIFFICULTIES.hard,
@@ -59,8 +57,8 @@ describe('EnemyRegistry', () => {
       events: new EventBus(),
       random: () => 0.5,
     })
-    expect(enemy.maxHp).toBeCloseTo(62 * 1.2 * 1.14)
-    expect(enemy.speed).toBeCloseTo(3.5 * 1.08 * 1.024)
+    expect(enemy.maxHp).toBeCloseTo(240 * 1.2 * 1.14)
+    expect(enemy.speed).toBeCloseTo(3.1 * 1.08 * 1.024)
     expect(enemy.damage).toBeCloseTo(10 * 1.2)
   })
 })
@@ -68,18 +66,18 @@ describe('EnemyRegistry', () => {
 describe('EnemySystem', () => {
   it('holds still while spawning, then chases the player', () => {
     const { system, run } = setup()
-    const enemy = system.spawn('runner', { x: 10, z: 0 })
-    run(0.5)
+    const enemy = system.spawn('zombie-runner', { x: 10, z: 0 })
+    run(1.7)
     expect(enemy.position.x).toBe(10)
     run(0.5)
     expect(enemy.position.x).toBeLessThan(10)
     expect(enemy.state).toBe('moving')
   })
 
-  it('hurts the player in melee once per cooldown', () => {
+  it('hurts the player in the middle of a swing, once', () => {
     const { system, player, run } = setup()
-    system.spawn('grunt', { x: 1, z: 0 })
-    run(1.6)
+    system.spawn('zombie-standard', { x: 1, z: 0 })
+    run(3.3)
     expect(player.maxHp - player.hp).toBe(10)
     expect(player.invuln).toBeGreaterThan(0)
   })
@@ -87,40 +85,24 @@ describe('EnemySystem', () => {
   it('reduces damage with the hardened mod', () => {
     const { system, player, run } = setup()
     player.mods = ['hardened']
-    system.spawn('grunt', { x: 1, z: 0 })
-    run(1.6)
+    system.spawn('zombie-standard', { x: 1, z: 0 })
+    run(3.3)
     expect(player.maxHp - player.hp).toBe(7.5)
   })
 
-  it.each(['spitter', 'drone'])(
-    'lets a %s hit the player from afar',
-    (kind) => {
-      const { system, player, run, events } = setup()
-      let fired = 0
-      events.on(ENEMY_EVENTS.ORB_FIRED, () => fired++)
-      system.spawn(kind, { x: 8, z: 0 })
-      run(6)
-      expect(fired).toBeGreaterThan(0)
-      expect(player.hp).toBeLessThan(player.maxHp)
-    },
-  )
-
   it('keeps a body out of the player it is shoved into', () => {
     const { system, player, run } = setup()
-    const enemy = system.spawn('grunt', { x: 0.3, z: 0 })
-    run(1.6)
-    const distance = Math.hypot(
-      enemy.position.x - player.position.x,
-      enemy.position.z - player.position.z,
-    )
+    const enemy = system.spawn('zombie-standard', { x: 0.3, z: 0 })
+    run(3.3)
+    const distance = Math.hypot(enemy.position.x - player.position.x, enemy.position.z - player.position.z)
     expect(distance).toBeGreaterThanOrEqual(enemy.radius + 0.79)
     expect(player.hp).toBeLessThan(player.maxHp)
   })
 
   it('hurts a player running into it, once, without waiting for a swing', () => {
     const { system, player, run } = setup()
-    const enemy = system.spawn('grunt', { x: 20, z: 0 })
-    run(0.6)
+    const enemy = system.spawn('zombie-standard', { x: 20, z: 0 })
+    run(1.9)
     const gap = enemy.radius + 0.8
     player.position.x = enemy.position.x - gap
     player.position.z = enemy.position.z
@@ -132,31 +114,15 @@ describe('EnemySystem', () => {
     expect(player.hp).toBe(hp)
   })
 
-  it('does not shoot through a wall', () => {
-    const wall = createBox({
-      minx: 3,
-      maxx: 4,
-      miny: 0,
-      maxy: 20,
-      minz: -30,
-      maxz: 30,
-    })
-    const { system, player, run } = setup({}, wall)
-    system.spawn('spitter', { x: 8, z: 0 })
-    run(6)
-    expect(system.orbs).toHaveLength(0)
-    expect(player.hp).toBe(player.maxHp)
-  })
-
   it('ignores damage during spawn protection, then dies once', () => {
     const { system, player, run, events } = setup()
     player.mods = ['vampire']
     player.isAttacked(20)
     const killed: unknown[] = []
     events.on(ENEMY_EVENTS.KILLED, (event) => killed.push(event))
-    const enemy = system.spawn('grunt', { x: 20, z: 0 })
+    const enemy = system.spawn('zombie-standard', { x: 20, z: 0 })
     expect(enemy.isAttacked(500)).toBe(0)
-    run(0.4)
+    run(1.7)
     enemy.isAttacked(500)
     enemy.isAttacked(500)
     expect(killed).toEqual([{ enemy, score: 100, corpseTime: 1.6 }])
@@ -168,15 +134,15 @@ describe('EnemySystem', () => {
 
   it('removes at least one health point per hit', () => {
     const { system, run } = setup()
-    const enemy = system.spawn('grunt', { x: 20, z: 0 })
-    run(0.4)
+    const enemy = system.spawn('zombie-standard', { x: 20, z: 0 })
+    run(1.7)
     expect(enemy.isAttacked(0.2)).toBe(1)
   })
 
   it('runs a registered behaviour for a new archetype', () => {
     const registry = createEnemyRegistry()
     registry.register({
-      ...registry.get('grunt'),
+      ...registry.get('zombie-standard'),
       id: 'idler',
       behaviours: ['idle'],
     })
@@ -187,13 +153,13 @@ describe('EnemySystem', () => {
     })
     const { system, run } = setup({ registry, behaviours })
     system.spawn('idler', { x: 5, z: 0 })
-    run(1)
+    run(2)
     expect(updates).toBeGreaterThan(0)
   })
 
   it('stops listening once disposed', () => {
     const { system, events } = setup()
-    const enemy = system.spawn('grunt', { x: 5, z: 0 })
+    const enemy = system.spawn('zombie-standard', { x: 5, z: 0 })
     system.dispose()
     events.emit(ACTOR_EVENTS.KILLED, { actor: enemy })
     expect(system.kills).toBe(0)

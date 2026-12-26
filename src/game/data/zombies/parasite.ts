@@ -9,7 +9,6 @@ export const PARASITE_ZOMBIE: ZombieSpec = {
   height: 2.09,
   score: 160,
   col: 0x5a7a8a,
-  col2: 0x3a3a44,
   eye: 0xff3c2c,
   lore: {
     description: 'Quelque chose vit en lui et cherche un autre hôte.',
@@ -18,14 +17,8 @@ export const PARASITE_ZOMBIE: ZombieSpec = {
     resistances: [],
     spawn: 'Sort de terre.',
     blows: {
-      attack_parasite_lash: [
-        'Fouet parasite',
-        'Frappe plus loin qu’on ne le croit.',
-      ],
-      attack_parasite_launch: [
-        'Lâcher de parasite',
-        'Une invocation qui vous atteint à distance.',
-      ],
+      attack_parasite_lash: ['Fouet parasite', 'Frappe plus loin qu’on ne le croit.'],
+      attack_parasite_launch: ['Lâcher de parasite', 'Une invocation qui vous atteint à distance.'],
       attack_host_bite: ['Morsure de l’hôte', 'Une morsure.'],
     },
   },

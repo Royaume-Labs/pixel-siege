@@ -1,12 +1,8 @@
 import type { Player } from '../../entities/player/player.ts'
-import {
-  parseSavedKit,
-  type SavedKit,
-} from '../../../shared/types/saved-game.ts'
+import { parseSavedKit, type SavedKit } from '../../../shared/types/saved-game.ts'
 
 /** `null` stands for "unlimited": JSON has no infinity. */
-const count = (value: number) =>
-  (Number.isFinite(value) ? value : null) as number
+const count = (value: number) => (Number.isFinite(value) ? value : null) as number
 
 /** What a player carries, to find it again when the game is resumed. */
 export function kitOf(player: Player): SavedKit {

@@ -3,13 +3,7 @@
  * world; a player sends what it wants and mirrors what comes back.
  */
 import type { Session } from './session.ts'
-import {
-  applyDelta,
-  diffState,
-  emptyState,
-  type WorldDelta,
-  type WorldState,
-} from './world-delta.ts'
+import { applyDelta, diffState, emptyState, type WorldDelta, type WorldState } from './world-delta.ts'
 
 interface Snapshot {
   /** A full snapshot replaces the state, the others change it. */
@@ -19,11 +13,7 @@ interface Snapshot {
   events: unknown[]
 }
 
-export function replicationHost(
-  session: Session,
-  onInput: (from: number, data: unknown) => void,
-  onLeft: (id: number) => void = () => {},
-) {
+export function replicationHost(session: Session, onInput: (from: number, data: unknown) => void, onLeft: (id: number) => void = () => {}) {
   let sent = emptyState()
   let full = true
   const stop = session.receive((message) => {
@@ -39,7 +29,9 @@ export function replicationHost(
     },
     publish(state: WorldState, events: unknown[] = []) {
       const delta = diffState(full ? emptyState() : sent, state)
+
       if (!full && !events.length && !Object.keys(delta).length) return
+
       const data: Snapshot = { full, delta, events }
       session.send({ type: 'snapshot', data })
       sent = state
@@ -49,17 +41,16 @@ export function replicationHost(
   }
 }
 
-export function replicationClient(
-  session: Session,
-  onEvent: (event: unknown) => void = () => {},
-) {
+export function replicationClient(session: Session, onEvent: (event: unknown) => void = () => {}) {
   let state = emptyState()
   let synced = false
   const stop = session.receive((message) => {
     if (message.type !== 'snapshot') return
     // The relay forwards it from the host, which alone may send one.
     const { full, delta, events } = message.data as Snapshot
+
     if (!full && !synced) return
+
     state = applyDelta(full ? emptyState() : state, delta)
     synced = true
     events.forEach(onEvent)

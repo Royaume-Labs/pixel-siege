@@ -41,28 +41,14 @@ export class GameLoop {
   /**
    * @param timers Optional overrides used by tests.
    */
-  constructor(
-    game: LoopTarget,
-    { requestFrame, cancelFrame, now }: LoopTimers = {},
-  ) {
-    if (
-      !game ||
-      typeof game.update !== 'function' ||
-      typeof game.render !== 'function'
-    ) {
-      throw new TypeError(
-        'GameLoop requires a game with update(dt) and render() methods',
-      )
+  constructor(game: LoopTarget, { requestFrame, cancelFrame, now }: LoopTimers = {}) {
+    if (!game || typeof game.update !== 'function' || typeof game.render !== 'function') {
+      throw new TypeError('GameLoop requires a game with update(dt) and render() methods')
     }
 
     this.game = game
-    this.requestFrame =
-      requestFrame ??
-      ((callback: FrameRequestCallback) =>
-        globalThis.requestAnimationFrame(callback))
-    this.cancelFrame =
-      cancelFrame ??
-      ((frameId: number) => globalThis.cancelAnimationFrame(frameId))
+    this.requestFrame = requestFrame ?? ((callback: FrameRequestCallback) => globalThis.requestAnimationFrame(callback))
+    this.cancelFrame = cancelFrame ?? ((frameId: number) => globalThis.cancelAnimationFrame(frameId))
     this.now = now ?? (() => globalThis.performance.now())
     this.maxFps = 0
     this.fps = 0
@@ -92,10 +78,12 @@ export class GameLoop {
     if (!this.running) return
 
     this.running = false
+
     if (this.frameId !== null) {
       this.cancelFrame(this.frameId)
       this.frameId = null
     }
+
     this.lastTime = null
   }
 
@@ -107,15 +95,19 @@ export class GameLoop {
     if (!this.running) return
 
     this.frameId = null
+
     if (this.maxFps > 0 && !this.#isDue(timestamp)) {
       this.frameId = this.requestFrame(this.frame)
       return
     }
+
     const dt = this.#computeDelta(timestamp)
     this.game.update(dt)
+
     if (!this.running) return
 
     this.game.render()
+
     if (!this.running || this.frameId !== null) return
 
     this.frameId = this.requestFrame(this.frame)
@@ -137,17 +129,18 @@ export class GameLoop {
 
   #computeDelta(timestamp: number) {
     let dt = (timestamp - this.lastTime!) / MILLISECONDS_PER_SECOND
+
     if (dt > 0) {
       // Averaging durations, not rates, keeps uneven frames from inflating it.
       this.frameTime = this.frameTime ? this.frameTime * 0.9 + dt * 0.1 : dt
       this.fps = 1 / this.frameTime
     }
+
     if (Number.isFinite(timestamp)) {
       this.lastTime = timestamp
     }
 
-    // Legacy `frame()` behaviour: non-positive or invalid deltas fall back to
-    // a default frame, then every delta is clamped to MAX_DELTA_TIME.
+    // A delta that is not positive falls back to the default one.
     if (!(dt > 0)) dt = DEFAULT_DELTA_TIME
     return Math.min(dt, MAX_DELTA_TIME)
   }

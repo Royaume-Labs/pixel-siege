@@ -18,11 +18,7 @@ export interface BrowserAudio {
   close(): void
 }
 
-const PROCESSING = {
-  echoCancellation: true,
-  noiseSuppression: true,
-  autoGainControl: true,
-}
+const PROCESSING = { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
 
 /**
  * Asks the browser for the microphone called `name`, the system default when
@@ -31,15 +27,20 @@ const PROCESSING = {
 export async function openMicrophone(name: string) {
   const { mediaDevices } = navigator
   const stream = await mediaDevices.getUserMedia({ audio: PROCESSING })
+
   if (!name || stream.getAudioTracks()[0].label === name) return stream
   // Names are only listed once a microphone is allowed.
-  const device = (await mediaDevices.enumerateDevices()).find(
-    ({ kind, label }) => kind === 'audioinput' && label === name,
-  )
+  const device = (await mediaDevices.enumerateDevices()).find(({ kind, label }) => kind === 'audioinput' && label === name)
+
   if (!device) return stream
+
   for (const track of stream.getTracks()) track.stop()
+
   return mediaDevices.getUserMedia({
-    audio: { ...PROCESSING, deviceId: { exact: device.deviceId } },
+    audio: {
+      ...PROCESSING,
+      deviceId: { exact: device.deviceId },
+    },
   })
 }
 
@@ -56,6 +57,7 @@ export function createMeter(source: AudioNode) {
 
 export async function openBrowserAudio(name: string): Promise<BrowserAudio> {
   const microphone = await openMicrophone(name)
+
   const context = new AudioContext()
   void context.resume()
   const input = context.createGain()
@@ -99,6 +101,7 @@ export async function openBrowserAudio(name: string): Promise<BrowserAudio> {
     level,
     close() {
       for (const track of microphone.getTracks()) track.stop()
+
       void context.close()
     },
   }
@@ -107,7 +110,9 @@ export async function openBrowserAudio(name: string): Promise<BrowserAudio> {
 /** Root mean square of `samples` as 0 to 100: -60 dB to full scale. */
 export function loudness(samples: Float32Array): number {
   let sum = 0
+
   for (const sample of samples) sum += sample * sample
+
   const decibels = 10 * Math.log10(sum / samples.length)
   return Math.min(100, Math.max(0, ((decibels + 60) / 60) * 100))
 }

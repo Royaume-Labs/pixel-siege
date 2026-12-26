@@ -1,0 +1,196 @@
+import type { SavedGame, SavedKit } from '../../shared/types/saved-game.ts'
+import { GAME_STATES } from '../core/constants.ts'
+import type { Game } from '../core/game.ts'
+import { DEFAULT_SHOT_EFFECTS, SHOT_EFFECTS } from '../data/shot-effects.ts'
+import { captureRun, parkedPlayer, placePlayer, restoreRun, type Checkpoint, type CheckpointRun, type Parked } from '../systems/multiplayer/checkpoint.ts'
+import type { LinkContext } from '../systems/multiplayer/context.ts'
+import { createGuestLink } from '../systems/multiplayer/guest-link.ts'
+import { createHostLink } from '../systems/multiplayer/host-link.ts'
+import { kitOf, sentKit } from '../systems/multiplayer/kit.ts'
+import { restoreKit } from './kit.ts'
+
+/** The players of a session: their link, their saves, their places. */
+export class Squad {
+  readonly #game: Game
+  /** Kits of a resumed game that nobody has taken back yet. */
+  #waitingKits: SavedKit[] = []
+  /** Players who left the session, by seat. */
+  #parked = new Map<number, Parked>()
+  #stopTakeOver: (() => void) | null = null
+
+  constructor(game: Game) {
+    this.#game = game
+  }
+
+  /** Plays the run with the others of its session, if it has one. */
+  join() {
+    const { session } = this.#game
+
+    if (!session?.code || session.code === 'LOCAL') return
+
+    const context: LinkContext = {
+      gunfire: ({ weapon, aim, beams, particles }) => {
+        // Sent by another machine: only lists are drawn, and short ones.
+        if (!Array.isArray(beams) || !Array.isArray(particles)) return
+
+        const from = beams[0]?.from ?? particles[0]
+
+        if (from && [from.x, from.y, from.z].every(Number.isFinite)) {
+          this.#game.audio?.play(`shot-${weapon}`, from, 0.8)
+        }
+
+        this.#game.views.remoteShots?.fire({
+          effects: { ...(SHOT_EFFECTS[weapon] ?? DEFAULT_SHOT_EFFECTS), casing: null },
+          aim,
+          beams: beams.slice(0, 64),
+          particles: particles.slice(0, 64),
+        })
+      },
+      ghostRound: (round) => {
+        const { x, y, z } = round ?? {}
+
+        if (![x, y, z].every(Number.isFinite)) return
+
+        const ghost = this.#game.ghostRounds?.spawn({
+          ...round,
+          damage: 0,
+          payloads: [],
+          source: null,
+        })
+        if (ghost) ghost.ghost = true
+      },
+      boom: (x, y, z, radius) => this.#game.views.explosions?.boom(x, y, z, radius),
+      session,
+      events: this.#game.events,
+      player: this.#game.player!,
+      world: this.#game.world,
+      weapons: this.#game.weaponRegistry,
+      enemies: () => this.#game.enemySystem!,
+      progression: () => this.#game.progression!,
+      loot: () => this.#game.loot!,
+      ground: () => this.#game.groundWeapons,
+      drop: () => this.#game.arrival.drop,
+      dropAction: (from, action) => this.#game.arrival.ask(from, action),
+      rejoin: (id) => {
+        const place = this.#parked.get(id) ?? null
+        this.#parked.delete(id)
+        const kit = place ? place.kit : (this.#waitingKits.shift() ?? null)
+        return place || kit ? { kit, place } : null
+      },
+      restore: ({ kit, place }) => {
+        if (kit) restoreKit(this.#game, kit)
+        if (place) placePlayer(this.#game.player!, place)
+      },
+      park: (id, parked) => this.#parked.set(id, parked),
+      checkpoint: (others) => {
+        const { player, progression } = this.#game
+
+        if (!player || !progression || progression.phase === 'idle') return null
+
+        return captureRun(this.#checkpointRun(), this.#game.difficulty.id, [...this.#parked, ...others, [session.id, parkedPlayer(player)]])
+      },
+      end: () => {
+        this.#game.publishHud()
+        // A menu may be open over the run.
+        this.#game.applyState(GAME_STATES.PLAYING)
+        this.#game.endRun()
+      },
+    }
+    this.#game.link = session.isHost ? createHostLink(context) : createGuestLink(context)
+    this.#stopTakeOver = session.receive((message) => {
+      if (message.type === 'promoted') this.#takeOver(context, message.present)
+    })
+  }
+
+  /** The run as it stands, to resume it later; `null` when not the host's. */
+  save(): SavedGame | null {
+    const { player, progression } = this.#game
+
+    if (!player || !progression || progression.phase === 'idle') return null
+    if (this.#game.link?.role === 'guest') return null
+
+    return {
+      seed: this.#game.seed,
+      difficulty: this.#game.difficulty.id,
+      wave: progression.wave,
+      score: progression.score,
+      spent: this.#game.shop.credits?.spent ?? 0,
+      kills: this.#game.enemySystem?.kills ?? 0,
+      ...kitOf(player),
+      // Those who have not come back yet keep their place.
+      guests: [...(this.#game.link?.others.flatMap((other) => sentKit(other) ?? []) ?? []), ...this.#waitingKits],
+    }
+  }
+
+  #checkpointRun(): CheckpointRun {
+    return {
+      progression: this.#game.progression!,
+      enemies: this.#game.enemySystem!,
+      loot: this.#game.loot!,
+      ground: this.#game.groundWeapons,
+      weapons: this.#game.weaponRegistry,
+    }
+  }
+
+  /** The first player back finds the run as it froze. */
+  resume(saved: Checkpoint) {
+    restoreRun(this.#checkpointRun(), saved)
+    this.#parked = new Map(saved.players)
+    const seat = this.#game.session!.id
+    const own = this.#parked.get(seat)
+    this.#parked.delete(seat)
+
+    if (own) {
+      if (own.kit) restoreKit(this.#game, own.kit)
+      placePlayer(this.#game.player!, own)
+    }
+
+    this.#game.progression!.reoffer()
+  }
+
+  /** The host left: this machine goes on with the run for everyone. */
+  #takeOver(context: LinkContext, present: readonly number[]) {
+    const { link, progression, session, arrival } = this.#game
+    const saved = session?.takeCheckpoint() as Checkpoint | undefined
+
+    if (link?.role !== 'guest' || !progression) return
+
+    link.dispose()
+    this.#game.loot!.requests = null
+
+    if (saved) {
+      restoreRun(this.#checkpointRun(), saved)
+      this.#parked = new Map(saved.players.filter(([id]) => !present.includes(id)))
+    }
+
+    this.#game.link = createHostLink(context)
+    progression.skipChoice()
+    // Left before the first wave: the arrival goes on, and then the waves.
+    if (arrival.drop && arrival.underway) {
+      arrival.drop.authoritative = true
+      arrival.wavesDue = {}
+    } else if (!saved) this.#game.startWaves()
+  }
+
+  restore(save: SavedGame) {
+    restoreKit(this.#game, save)
+    this.#waitingKits = [...(save.guests ?? [])]
+    this.#game.progression!.score = save.score
+    // A save without its kills cannot tell what is left: it starts anew.
+    if (this.#game.shop.credits) this.#game.shop.credits.spent = save.kills ? save.spent : 0
+    if (this.#game.enemySystem) this.#game.enemySystem.kills = save.kills ?? 0
+  }
+
+  /** Nobody is waited for at the start of a run. */
+  clear() {
+    this.#waitingKits = []
+    this.#parked.clear()
+  }
+
+  leave() {
+    this.#stopTakeOver?.()
+    this.#stopTakeOver = null
+    this.#game.link?.dispose()
+    this.#game.link = null
+  }
+}

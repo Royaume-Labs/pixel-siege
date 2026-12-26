@@ -19,26 +19,19 @@ const TAPS: readonly [string, EvadeKind, number, number][] = [
 export function readEvadeTaps(player: Player, input: InputSystem) {
   const movement = player.movement
   const config = movement.config
+
   for (const [action, kind, right, forward] of TAPS) {
-    if (!input.wasPressed(action as Parameters<InputSystem['wasPressed']>[0]))
-      continue
+    if (!input.wasPressed(action as Parameters<InputSystem['wasPressed']>[0])) continue
+
     const since = movement.clock - (movement.lastTaps.get(kind) ?? -Infinity)
     movement.lastTaps.set(kind, movement.clock)
+
     if (since > config.doubleTapWindow) continue
-    if (
-      !movement.onGround ||
-      movement.breach ||
-      movement.isDashing ||
-      !movement.canEvade
-    )
-      continue
+    if (!movement.onGround || movement.isDashing || !movement.canEvade) continue
+
     const sin = Math.sin(player.yaw)
     const cos = Math.cos(player.yaw)
-    movement.startEvade(
-      kind,
-      right * cos - forward * sin,
-      -right * sin - forward * cos,
-    )
+    movement.startEvade(kind, right * cos - forward * sin, -right * sin - forward * cos)
     movement.lastTaps.clear()
   }
 }
@@ -46,28 +39,25 @@ export function readEvadeTaps(player: Player, input: InputSystem) {
 /** Ground speed of the running evade, easing out towards its end. */
 export function evadeSpeed(player: Player) {
   const { evade, config } = player.movement
+
   if (!evade) return 0
+
   const progress = evade.time / evade.duration
-  const top = evade.kind.startsWith('roll')
-    ? config.rollSpeed
-    : evade.kind === 'slide'
-      ? config.groundSlideSpeed
-      : config.slideSpeed
+  const top = evade.kind.startsWith('roll') ? config.rollSpeed : evade.kind === 'slide' ? config.groundSlideSpeed : config.slideSpeed
   return (evade.speed ?? top) * (1 - 0.4 * progress * progress)
 }
 
 /** Slide along the run, on the slide key. */
-export function readSlideKey(
-  player: Player,
-  input: InputSystem,
-  x: number,
-  z: number,
-) {
+export function readSlideKey(player: Player, input: InputSystem, x: number, z: number) {
   const movement = player.movement
+
   if (!input.wasPressed(INPUT_ACTIONS.SLIDE)) return
-  if (!movement.onGround || movement.breach || !movement.canEvade) return
+  if (!movement.onGround || !movement.canEvade) return
+
   const length = Math.hypot(x, z)
+
   if (length === 0) return
+
   movement.startEvade('slide', x / length, z / length, carried(movement))
 }
 
@@ -75,10 +65,7 @@ export function readSlideKey(
 function carried(movement: Player['movement']) {
   const { config, velocity } = movement
   const speed = Math.hypot(velocity.x, velocity.z)
-  return Math.min(
-    config.slideSpeedCap,
-    Math.max(config.groundSlideSpeed, speed),
-  )
+  return Math.min(config.slideSpeedCap, Math.max(config.groundSlideSpeed, speed))
 }
 
 /**
@@ -87,10 +74,14 @@ function carried(movement: Player['movement']) {
  */
 export function slideOnLanding(player: Player, input: InputSystem) {
   const movement = player.movement
+
   if (!input.isDown(INPUT_ACTIONS.SLIDE) || movement.evade) return
+
   const { x, z } = movement.velocity
   const speed = Math.hypot(x, z)
+
   if (speed < movement.config.baseSpeed * 0.8) return
+
   movement.startEvade('slide', x / speed, z / speed, carried(movement))
 }
 
@@ -99,14 +90,13 @@ export function boostSlideJump(player: Player) {
   const movement = player.movement
   const { config, velocity } = movement
   const speed = Math.hypot(velocity.x, velocity.z)
+
   if (speed > 0) {
-    const boosted = Math.min(
-      config.slideSpeedCap,
-      speed * config.slideJumpBoost,
-    )
+    const boosted = Math.min(config.slideSpeedCap, speed * config.slideJumpBoost)
     const ratio = Math.max(1, boosted / speed)
     velocity.x *= ratio
     velocity.z *= ratio
   }
+
   if (movement.uphill) player.vy *= config.rampJumpMultiplier
 }

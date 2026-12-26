@@ -25,17 +25,16 @@ describe('LockerScreen', () => {
           owned: ['*:sakura', 'rifle:roi-debene'],
           equipped: {},
         }}
-        createPreview={() => ({ show, dispose: () => {} })}
+        createPreview={() => ({
+          show,
+          dispose: () => {},
+        })}
         onWear={wear}
         onBack={() => {}}
       />,
     )
     const click = (text: string) =>
-      act(() =>
-        [...rendered!.container.querySelectorAll('button')]
-          .find((button) => button.textContent!.startsWith(text))!
-          .click(),
-      )
+      act(() => [...rendered!.container.querySelectorAll('button')].find((button) => button.textContent!.startsWith(text))!.click())
 
     click('APPLIQUER À TOUTES')
     // A skin of one weapon cannot go on all of them.

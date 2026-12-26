@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { describe, expect, it, vi } from 'vitest'
-import { THEMES } from '../data/themes.ts'
+import { KINGDOM_THEME } from './theme.ts'
 import { CameraManager } from './camera-manager.ts'
 import { Renderer, clampPixelRatio, MAX_PIXEL_RATIO } from './renderer.ts'
 import { SceneManager } from './scene-manager.ts'
@@ -17,9 +17,7 @@ function createFakeWebGL() {
 
 function createRenderer(overrides = {}) {
   const webgl = createFakeWebGL()
-  const createWebGLRenderer = vi.fn(
-    (_options: THREE.WebGLRendererParameters) => webgl,
-  )
+  const createWebGLRenderer = vi.fn((_options: THREE.WebGLRendererParameters) => webgl)
   const renderer = new Renderer({ createWebGLRenderer, ...overrides })
   return { renderer, webgl, createWebGLRenderer }
 }
@@ -28,18 +26,9 @@ describe('Renderer', () => {
   it('creates and configures the WebGL renderer', () => {
     // Stand-in: the fake WebGL factory only forwards it.
     const canvas = { name: 'canvas' } as unknown as HTMLCanvasElement
-    const { renderer, webgl, createWebGLRenderer } = createRenderer({
-      canvas,
-      width: 1280,
-      height: 720,
-      pixelRatio: 3,
-    })
+    const { renderer, webgl, createWebGLRenderer } = createRenderer({ canvas, width: 1280, height: 720, pixelRatio: 3 })
 
-    expect(createWebGLRenderer).toHaveBeenCalledWith({
-      canvas,
-      antialias: false,
-      powerPreference: 'high-performance',
-    })
+    expect(createWebGLRenderer).toHaveBeenCalledWith({ canvas, antialias: false, powerPreference: 'high-performance' })
     expect(webgl.setPixelRatio).toHaveBeenCalledWith(MAX_PIXEL_RATIO)
     expect(webgl.setSize).toHaveBeenCalledWith(1280, 720, false)
     expect(webgl.outputColorSpace).toBe(THREE.SRGBColorSpace)
@@ -50,14 +39,11 @@ describe('Renderer', () => {
     const { createWebGLRenderer } = createRenderer()
 
     const options = createWebGLRenderer.mock.calls[0][0]
-    expect(options).toEqual({
-      antialias: false,
-      powerPreference: 'high-performance',
-    })
+    expect(options).toEqual({ antialias: false, powerPreference: 'high-performance' })
     expect(options).not.toHaveProperty('canvas')
   })
 
-  it('clamps pixel ratios to the legacy maximum of 1.5', () => {
+  it('clamps pixel ratios to the maximum of 1.5', () => {
     expect(clampPixelRatio(2)).toBe(1.5)
     expect(clampPixelRatio(1.25)).toBe(1.25)
     expect(clampPixelRatio(0)).toBe(1)
@@ -65,7 +51,7 @@ describe('Renderer', () => {
     expect(MAX_PIXEL_RATIO).toBe(1.5)
   })
 
-  it('configures the legacy fog and lights', () => {
+  it('configures the fog and lights', () => {
     const { renderer } = createRenderer()
 
     expect(renderer.scene.fog).toBeInstanceOf(THREE.FogExp2)
@@ -81,7 +67,7 @@ describe('Renderer', () => {
 
   it('applies a theme to background, fog and lights', () => {
     const { renderer } = createRenderer()
-    const theme = THEMES[2]
+    const theme = KINGDOM_THEME
 
     renderer.applyTheme(theme)
 
@@ -92,9 +78,7 @@ describe('Renderer', () => {
     expect(renderer.sunLight.intensity).toBe(theme.sunI)
     expect(renderer.hemisphereLight.intensity).toBe(theme.hemi)
     expect(renderer.hemisphereLight.color.getHex()).toBe(theme.sky)
-    expect(renderer.hemisphereLight.groundColor.getHex()).toBe(
-      new THREE.Color(theme.fog).multiplyScalar(0.5).getHex(),
-    )
+    expect(renderer.hemisphereLight.groundColor.getHex()).toBe(new THREE.Color(theme.fog).multiplyScalar(0.5).getHex())
     // @ts-expect-error: deliberately invalid input
     expect(() => renderer.applyTheme(null)).toThrow(TypeError)
   })
@@ -104,10 +88,7 @@ describe('Renderer', () => {
     const cameraManager = new CameraManager()
 
     renderer.render(cameraManager)
-    expect(webgl.render).toHaveBeenCalledWith(
-      renderer.scene,
-      cameraManager.camera,
-    )
+    expect(webgl.render).toHaveBeenCalledWith(renderer.scene, cameraManager.camera)
 
     const camera = new THREE.PerspectiveCamera()
     renderer.render(camera)

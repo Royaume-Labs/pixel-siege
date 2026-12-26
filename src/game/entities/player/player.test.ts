@@ -4,12 +4,7 @@ import { ACTOR_EVENTS } from '../actor.ts'
 import { EventBus } from '../../core/event-bus.ts'
 import { Player } from './player.ts'
 import { PlayerMovement } from '../../components/player/player-movement.ts'
-import {
-  PLAYER_ANIMATION_STATES,
-  PLAYER_DIMENSIONS,
-  PLAYER_EVENTS,
-  PLAYER_VIEWS,
-} from './player-state.ts'
+import { PLAYER_DIMENSIONS, PLAYER_EVENTS, PLAYER_VIEWS } from './player-state.ts'
 
 function createPlayer(options = {}) {
   const events = new EventBus()
@@ -20,20 +15,10 @@ function createPlayer(options = {}) {
 }
 
 describe('Player', () => {
-  it('is male by default, accepts a female body and rejects unknown ones', () => {
-    expect(createPlayer().player.body).toBe('male')
-    expect(createPlayer({ body: 'female' }).player.body).toBe('female')
-    expect(() => createPlayer({ body: 'toString' })).toThrow(RangeError)
-  })
-
-  it('has brown hair by default, accepts a dye and rejects unknown ones', () => {
-    expect(createPlayer().player.hairDye).toBe('brown')
-    expect(createPlayer({ hairDye: 'red' }).player.hairDye).toBe('red')
-    expect(() => createPlayer({ hairDye: 'toString' })).toThrow(RangeError)
-  })
-
-  it('initializes as an Actor with the legacy dimensions and state', () => {
-    const { player } = createPlayer({ position: { x: 2, y: 0, z: -3 } })
+  it('initializes as an Actor at the start of a run', () => {
+    const { player } = createPlayer({
+      position: { x: 2, y: 0, z: -3 },
+    })
 
     expect(player.id).toBe(1)
     expect(player.type).toBe('player')
@@ -56,7 +41,6 @@ describe('Player', () => {
     expect(player.isFirstPersonView()).toBe(false)
     expect(player.grounded).toBe(true)
     expect(player.isImmune()).toBe(false)
-    expect(player.animationState).toBe(PLAYER_ANIMATION_STATES.IDLE)
   })
 
   it('defaults to the world origin with a run-unique default id', () => {
@@ -71,13 +55,9 @@ describe('Player', () => {
     expect(() => new Player({ id: 0, events })).toThrow(/id/)
     expect(() => new Player({ id: 1, events, maxHp: 0 })).toThrow(/maxHp/)
     // @ts-expect-error -- deliberately invalid options
-    expect(() => new Player({ id: 1, events, view: 'top-down' })).toThrow(
-      /view/,
-    )
+    expect(() => new Player({ id: 1, events, view: 'top-down' })).toThrow(/view/)
     // @ts-expect-error -- deliberately invalid options
-    expect(() => new Player({ id: 1, events, posture: 'backflip' })).toThrow(
-      /posture/,
-    )
+    expect(() => new Player({ id: 1, events, posture: 'backflip' })).toThrow(/posture/)
     const { player } = createPlayer()
     // @ts-expect-error -- deliberately invalid options
     expect(() => player.setViewMode('top-down')).toThrow(/view/)
@@ -120,7 +100,9 @@ describe('Player', () => {
     player.movement.onGround = false
     player.movement.moving = true
 
-    player.reset({ position: { x: 4, y: 0, z: -2 } })
+    player.reset({
+      position: { x: 4, y: 0, z: -2 },
+    })
 
     expect(player.position).toEqual({ x: 4, y: 0, z: -2 })
     expect(player.alive).toBe(true)
@@ -187,10 +169,7 @@ describe('Player', () => {
 
     expect(player.toggleView()).toBe(PLAYER_VIEWS.FIRST_PERSON)
     expect(player.view).toBe(PLAYER_VIEWS.FIRST_PERSON)
-    expect(changed).toHaveBeenLastCalledWith({
-      player,
-      view: PLAYER_VIEWS.FIRST_PERSON,
-    })
+    expect(changed).toHaveBeenLastCalledWith({ player, view: PLAYER_VIEWS.FIRST_PERSON })
 
     expect(player.toggleView()).toBe(PLAYER_VIEWS.THIRD_PERSON)
     expect(changed).toHaveBeenCalledTimes(2)
@@ -205,11 +184,7 @@ describe('Player', () => {
 
     expect(player.isAttacked(40)).toBe(40)
     expect(player.hp).toBe(60)
-    expect(hit).toHaveBeenCalledWith({
-      actor: player,
-      damage: 40,
-      source: null,
-    })
+    expect(hit).toHaveBeenCalledWith({ actor: player, damage: 40, source: null })
     expect(killed).not.toHaveBeenCalled()
 
     expect(player.isAttacked(60)).toBe(60)
@@ -267,43 +242,6 @@ describe('Player', () => {
     expect(player.movement.slamming).toBe(false)
     expect(player.movement.dashT).toBe(0)
     expect(player.movement.forwardBoost).toBe(0)
-  })
-
-  it('derives the animation state from movement state', () => {
-    const { player } = createPlayer()
-    const movement = player.movement
-
-    expect(player.animationState).toBe(PLAYER_ANIMATION_STATES.IDLE)
-
-    movement.moving = true
-    expect(player.animationState).toBe(PLAYER_ANIMATION_STATES.WALKING)
-    movement.speedMultiplier = 1.5
-    expect(player.animationState).toBe(PLAYER_ANIMATION_STATES.RUNNING)
-    movement.speedMultiplier = 1
-    movement.moving = false
-
-    movement.onGround = false
-    player.vy = 2
-    expect(player.animationState).toBe(PLAYER_ANIMATION_STATES.JUMPING)
-    player.vy = -2
-    expect(player.animationState).toBe(PLAYER_ANIMATION_STATES.FALLING)
-    movement.onGround = true
-    player.vy = 0
-
-    player.markLanded()
-    expect(player.animationState).toBe(PLAYER_ANIMATION_STATES.LANDING)
-    player.landingTimer = 0
-
-    movement.startDash(0, -1)
-    expect(player.animationState).toBe(PLAYER_ANIMATION_STATES.DASHING)
-    movement.dashT = 0
-
-    movement.beginSuperJump(0, -1)
-    movement.onGround = false
-    expect(player.animationState).toBe(PLAYER_ANIMATION_STATES.SLAMMING)
-
-    player.die()
-    expect(player.animationState).toBe(null)
   })
 
   it('dispose() releases references, is idempotent and keeps the player dead', () => {

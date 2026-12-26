@@ -2,10 +2,7 @@ import { createServer } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { describe, expect, it, vi } from 'vitest'
 import { SESSION_ENDPOINT } from '../src/game/net/protocol.ts'
-import {
-  replicationClient,
-  replicationHost,
-} from '../src/game/net/replication.ts'
+import { replicationClient, replicationHost } from '../src/game/net/replication.ts'
 import { SocketSession } from '../src/game/net/socket-session.ts'
 import { emptyState } from '../src/game/net/world-delta.ts'
 import { attachSessionRelay } from './session-relay.ts'
@@ -18,8 +15,10 @@ describe('replication through the relay', () => {
     const { port } = server.address() as AddressInfo
     const url = `ws://localhost:${port}${SESSION_ENDPOINT}`
     const sessions = [0, 1, 2].map(() => new SocketSession(url))
+
     const [hostSession, early, late] = sessions
     const code = await hostSession.host()
+
     const inputs = new Map<number, unknown>()
     const host = replicationHost(
       hostSession,
@@ -30,14 +29,24 @@ describe('replication through the relay', () => {
     await early.join(code)
     const first = replicationClient(early, shots)
 
-    const state = { ...emptyState(), enemies: { 1: { hp: 10 } } }
+    const state = {
+      ...emptyState(),
+      enemies: {
+        1: { hp: 10 },
+      },
+    }
     host.publish(state, ['shot'])
     await vi.waitFor(() => expect(first.state).toEqual(state))
     expect(shots).toHaveBeenCalledOnce()
 
     const second = replicationClient(late)
     await late.join(code)
-    const hurt = { ...state, enemies: { 1: { hp: 4 } } }
+    const hurt = {
+      ...state,
+      enemies: {
+        1: { hp: 4 },
+      },
+    }
     // The host hears of the newcomer before its input.
     second.sendInput('ready')
     await vi.waitFor(() => expect(inputs.get(2)).toBe('ready'))

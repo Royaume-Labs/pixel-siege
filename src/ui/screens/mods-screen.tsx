@@ -14,11 +14,7 @@ export interface ModsScreenProps {
  * Pick one mod between two waves, in the middle of the dimmed run. Solo freezes
  * the game, so the run is also blurred.
  */
-export function ModsScreen({
-  mods,
-  multiplayer = false,
-  onPick,
-}: ModsScreenProps) {
+export function ModsScreen({ mods, multiplayer = false, onPick }: ModsScreenProps) {
   const gridRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => gridRef.current!.querySelector('button')!.focus(), [])
@@ -33,20 +29,10 @@ export function ModsScreen({
         { keys: 'Entrée', label: 'Choisir' },
       ]}
     >
-      <Heading
-        level={1}
-        title="VAGUE TERMINÉE"
-        subtitle="Choisissez votre prochain bonus"
-      />
+      <Heading level={1} title="VAGUE TERMINÉE" subtitle="Choisissez votre prochain bonus" />
       <div className="ui-card-grid ui-card-grid--picks" ref={gridRef}>
         {mods.map((mod) => (
-          <CardButton
-            key={mod.id}
-            title={mod.name}
-            description={mod.desc}
-            style={{ borderTopColor: mod.col }}
-            onClick={() => onPick(mod.id)}
-          />
+          <CardButton key={mod.id} title={mod.name} description={mod.desc} style={{ borderTopColor: mod.col }} onClick={() => onPick(mod.id)} />
         ))}
       </div>
     </Screen>

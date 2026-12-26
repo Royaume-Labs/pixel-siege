@@ -9,7 +9,6 @@ export const WINGED_ZOMBIE: ZombieSpec = {
   height: 1.89,
   score: 160,
   col: 0x5a7a8a,
-  col2: 0x3a3a44,
   eye: 0xff3c2c,
   lore: {
     description: 'Des ailes déchirées lui ont poussé dans le dos.',
@@ -19,14 +18,8 @@ export const WINGED_ZOMBIE: ZombieSpec = {
     spawn: 'Sort de terre.',
     blows: {
       attack_dive: ['Piqué', 'Il se jette sur vous.'],
-      attack_screech_gust: [
-        'Rafale stridente',
-        'Un jet continu à courte distance.',
-      ],
-      attack_wing_slash: [
-        'Coup d’ailes',
-        'Il tourne sur lui-même et balaie autour.',
-      ],
+      attack_screech_gust: ['Rafale stridente', 'Un jet continu à courte distance.'],
+      attack_wing_slash: ['Coup d’ailes', 'Il tourne sur lui-même et balaie autour.'],
     },
   },
   modelHeight: 2.05,

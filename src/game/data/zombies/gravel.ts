@@ -9,7 +9,6 @@ export const GRAVEL_ZOMBIE: ZombieSpec = {
   height: 2.18,
   score: 340,
   col: 0x8a6a3a,
-  col2: 0x3a3a44,
   eye: 0xff3c2c,
   heavy: true,
   lore: {
@@ -20,10 +19,7 @@ export const GRAVEL_ZOMBIE: ZombieSpec = {
     spawn: 'Sort de terre.',
     blows: {
       attack_gravel_throw: ['Jet de gravats', 'Un projectile, à quelques pas.'],
-      attack_stone_whirl: [
-        'Tourbillon de pierres',
-        'Il tourne sur lui-même et balaie autour.',
-      ],
+      attack_stone_whirl: ['Tourbillon de pierres', 'Il tourne sur lui-même et balaie autour.'],
       attack_shrapnel: ['Mitraille', 'Une explosion tout autour de lui.'],
     },
   },

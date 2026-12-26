@@ -5,15 +5,12 @@ import { openGameStore } from './game-store.ts'
 import { createStatsApi } from './stats-api.ts'
 
 const stops: (() => void)[] = []
+
 afterEach(() => stops.splice(0).forEach((stop) => stop()))
 
 async function serve(signIn = false, userId?: string) {
   const store = openGameStore(':memory:')
-  const handle = createStatsApi(
-    store,
-    () => (userId ? { id: userId, name: '', avatarUrl: '' } : null),
-    signIn,
-  )
+  const handle = createStatsApi(store, () => (userId ? { id: userId, name: '', avatarUrl: '' } : null), signIn)
   const server = createServer((request, response) => {
     if (!handle(request, response)) response.writeHead(404).end()
   })
@@ -36,7 +33,9 @@ async function serve(signIn = false, userId?: string) {
 describe('statistics API', () => {
   it('keeps the best wave of each player', async () => {
     const { url, post } = await serve()
+
     const first = await post({ wave: 7, completed: false })
+
     const cookie = first.headers.get('set-cookie')!.split(';')[0]
     await post({ wave: 2, completed: false }, cookie)
     await post({ wave: 500, completed: true })
@@ -66,9 +65,11 @@ describe('statistics API', () => {
     const closed = await serve(true)
     expect((await closed.post({ wave: 1, completed: false })).status).toBe(401)
     const open = await serve()
+
     for (const wave of [0, 501, 1.5, '3']) {
       expect((await open.post({ wave, completed: false })).status).toBe(400)
     }
+
     expect((await fetch(open.url.replace('royaume', 'lune'))).status).toBe(404)
   })
 })

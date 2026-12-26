@@ -41,12 +41,17 @@ function figure(): THREE.BufferGeometry {
     const box = new THREE.BoxGeometry(w, h, d).translate(x, y, z)
     const tint = new THREE.Color(color)
     const colors = new Float32Array(box.attributes['position']!.count * 3)
+
     for (let i = 0; i < colors.length; i += 3) tint.toArray(colors, i)
+
     box.setAttribute('color', new THREE.BufferAttribute(colors, 3))
     return box
   })
+
   const merged = mergeGeometries(boxes)!
+
   for (const box of boxes) box.dispose()
+
   return merged
 }
 
@@ -59,30 +64,37 @@ export interface HordeModel {
  * One pose of a rigid zombie model as a single mesh, so that a thousand of
  * them cost one draw call. `null` if the model cannot be merged.
  */
-export function bakeZombie(
-  scene: THREE.Object3D,
-  clips: readonly THREE.AnimationClip[],
-): HordeModel | null {
+export function bakeZombie(scene: THREE.Object3D, clips: readonly THREE.AnimationClip[]): HordeModel | null {
   const model = scene.clone(true)
   const walk = clips.find(({ name }) => name.startsWith('walk'))
+
   if (walk) {
     const mixer = new THREE.AnimationMixer(model)
     mixer.clipAction(walk).play()
     mixer.setTime(walk.duration / 4)
   }
+
   model.updateMatrixWorld(true)
   const parts: THREE.BufferGeometry[] = []
   let material: THREE.Material | null = null
   model.traverse((node) => {
     const mesh = node as THREE.Mesh
+
     if (!mesh.isMesh) return
+
     material ??= mesh.material as THREE.Material
     parts.push(mesh.geometry.clone().applyMatrix4(mesh.matrixWorld))
   })
   const geometry = parts.length ? mergeGeometries(parts) : null
+
   for (const part of parts) part.dispose()
+
   if (!geometry || !material) return null
-  return { geometry, material: (material as THREE.Material).clone() }
+
+  return {
+    geometry,
+    material: (material as THREE.Material).clone(),
+  }
 }
 
 export class DropHorde {
@@ -96,7 +108,10 @@ export class DropHorde {
     free,
     model,
   }: {
-    zone: { x: number; z: number }
+    zone: {
+      x: number
+      z: number
+    }
     heightAt: (x: number, z: number) => number
     /** Whether open ground is found there. */
     free: (x: number, z: number) => boolean
@@ -109,15 +124,12 @@ export class DropHorde {
       const radius = NEAR + (FAR - NEAR) * Math.sqrt((i + 0.5) / (COUNT * 2))
       const x = zone.x + Math.cos(angle) * radius + Math.sin(i * 7.1) * 2.5
       const z = zone.z + Math.sin(angle) * radius + Math.cos(i * 5.3) * 2.5
+
       if (!free(x, z)) continue
-      this.#walkers.push({
-        x,
-        y: heightAt(x, z),
-        z,
-        yaw: i * 1.7,
-        phase: i * 0.9,
-      })
+
+      this.#walkers.push({ x, y: heightAt(x, z), z, yaw: i * 1.7, phase: i * 0.9 })
     }
+
     this.mesh = new THREE.InstancedMesh(
       model?.geometry ?? figure(),
       model?.material ?? new THREE.MeshBasicMaterial({ vertexColors: true }),
@@ -129,7 +141,14 @@ export class DropHorde {
   }
 
   /** Where those standing `min` to `max` metres from a point are, nearest first. */
-  near(point: { x: number; z: number }, min: number, max: number) {
+  near(
+    point: {
+      x: number
+      z: number
+    },
+    min: number,
+    max: number,
+  ) {
     const matrix = new THREE.Matrix4()
     const at = new THREE.Vector3()
     return this.#walkers
@@ -154,11 +173,7 @@ export class DropHorde {
         walker.y + Math.abs(Math.sin(time * 3 + walker.phase)) * 0.06,
         walker.z - Math.cos(walker.yaw) * step,
       )
-      dummy.rotation.set(
-        0,
-        walker.yaw,
-        Math.sin(time * 3 + walker.phase) * 0.08,
-      )
+      dummy.rotation.set(0, walker.yaw, Math.sin(time * 3 + walker.phase) * 0.08)
       dummy.scale.setScalar(size)
       dummy.updateMatrix()
       this.mesh.setMatrixAt(index, dummy.matrix)

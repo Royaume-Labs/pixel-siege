@@ -1,8 +1,8 @@
 /*
  * The arms and weapons of the kingdom (#300): which model each weapon of the
  * game takes in `public/assets/models/arms/`, made by
- * `tools/weapons/import-arms.ts`. A weapon with no entry here is retired: it
- * keeps its numbers but never shows up in a run.
+ * `tools/weapons/import-arms.ts`. A weapon
+ * with no entry here is never found in a run.
  */
 import { deepFreeze } from '../../shared/utils/deep-freeze.ts'
 
@@ -24,11 +24,7 @@ export interface KingdomArm {
 
 type Traits = Omit<KingdomArm, 'model' | 'name'>
 
-const arm = (model: string, name: string, traits: Traits = {}): KingdomArm => ({
-  model,
-  name,
-  ...traits,
-})
+const arm = (model: string, name: string, traits: Traits = {}): KingdomArm => ({ model, name, ...traits })
 
 /** By weapon id of `data/weapons.ts`. */
 export const KINGDOM_ARMS: Readonly<Record<string, KingdomArm>> = deepFreeze({
@@ -58,17 +54,22 @@ export const KINGDOM_ARMS: Readonly<Record<string, KingdomArm>> = deepFreeze({
   'compact-pistol': arm('p226', 'P226'),
   rocket: arm('rpg7', 'RPG-7'),
   'explosive-grenade-launcher': arm('m320', 'M320'),
-  railgun: arm('arbalete', 'ARBALÈTE', {
-    type: 'ARBALÈTE',
-    zoom: 2.2,
-    scope: 'crossbow',
-  }),
+  railgun: arm('arbalete', 'ARBALÈTE', { type: 'ARBALÈTE', zoom: 2.2, scope: 'crossbow' }),
   tesla: arm('impulsion', 'CANON À IMPULSION'),
   axe: arm('couteau', 'COUTEAU', { melee: true }),
   machette: arm('machette', 'MACHETTE', { melee: true }),
   katana: arm('katana', 'KATANA', { melee: true }),
   hache: arm('hache', 'HACHE', { melee: true }),
 })
+
+/** Asset of the model of a weapon, `undefined` for one that has none. */
+export const armAssetId = (id: string): string | undefined => {
+  const arm = KINGDOM_ARMS[id]
+  return arm && `ARMS_${arm.model.toUpperCase()}`
+}
+
+/** Picture of a weapon, by the name of its model. */
+export const armIcon = (model: string) => `/assets/ui/weapons/${model}.png`
 
 /** Whether a run can give this weapon. */
 export const isInPlay = (id: string): boolean => Object.hasOwn(KINGDOM_ARMS, id)

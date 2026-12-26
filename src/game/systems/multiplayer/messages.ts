@@ -5,11 +5,14 @@ import type { BodyZone, WoundHit } from '../../entities/enemy/wounds.ts'
 import type { ChestContent } from '../progression/loot-rolls.ts'
 import type { ProjectileInput } from '../combat/projectile-system.ts'
 import type { BeamFx, ParticleFx } from '../../weapons/types.ts'
-import type { AimPose } from '../destruction-system.ts'
 import type { Row } from '../../net/world-delta.ts'
 import type { DropMirror } from '../drop/drop-system.ts'
 
-export type Point = { x: number; y: number; z: number }
+export type Point = {
+  x: number
+  y: number
+  z: number
+}
 
 /** Changes of the scenery, played by every player. */
 export type SceneAction =
@@ -20,23 +23,40 @@ export type SceneAction =
       beams: readonly BeamFx[]
       particles: readonly ParticleFx[]
     }
-  | { type: 'round'; round: ProjectileInput }
-  | { type: 'shot'; pose: AimPose; reach: number | null }
-  | { type: 'blast'; x: number; y: number; z: number; radius: number }
-  | ({ type: 'breach'; dx: number; dz: number } & Point)
+  | {
+      type: 'round'
+      round: ProjectileInput
+    }
+  | {
+      type: 'blast'
+      x: number
+      y: number
+      z: number
+      radius: number
+    }
   | ({
       type: 'weapon-added'
       weapon: string
       rarity: number
       tunes: Tunes
     } & Point)
-  | ({ type: 'weapon-removed'; weapon: string } & Point)
+  | ({
+      type: 'weapon-removed'
+      weapon: string
+    } & Point)
 
 /** Player to host. */
 export type GuestMessage =
   | { type: 'ready' }
-  | { type: 'pose'; row: Row }
-  | { type: 'hit'; enemy: number; damage: number }
+  | {
+      type: 'pose'
+      row: Row
+    }
+  | {
+      type: 'hit'
+      enemy: number
+      damage: number
+    }
   | {
       type: 'wound'
       enemy: number
@@ -44,24 +64,52 @@ export type GuestMessage =
       damage: number
       shot: number
     }
-  | { type: 'open'; chest: number }
-  | { type: 'take'; pickup: number }
+  | {
+      type: 'open'
+      chest: number
+    }
+  | {
+      type: 'take'
+      pickup: number
+    }
   /** What the player asks of the arrival: only the host decides. */
-  | { type: 'drop'; action: 'stand' | 'jump' | 'skip' }
+  | {
+      type: 'drop'
+      action: 'stand' | 'jump' | 'skip'
+    }
   | SceneAction
 
 /** Host to players, sent with the snapshots. */
 export type HostEvent =
-  | { type: 'hurt'; to: number; damage: number }
-  | { type: 'shove'; to: number; x: number; z: number; launch: number }
+  | {
+      type: 'hurt'
+      to: number
+      damage: number
+    }
+  | {
+      type: 'shove'
+      to: number
+      x: number
+      z: number
+      launch: number
+    }
   | {
       type: 'reward'
       to: number
       source: 'pickup' | 'chest'
       content: ChestContent
     }
-  | { type: 'launch'; x: number; z: number }
-  | ({ type: 'restore'; to: number } & Rejoin)
-  | { type: 'end'; victory: boolean }
-  | { type: 'drop'; state: DropMirror; skipped: boolean }
+  | ({
+      type: 'restore'
+      to: number
+    } & Rejoin)
+  | {
+      type: 'end'
+      victory: boolean
+    }
+  | {
+      type: 'drop'
+      state: DropMirror
+      skipped: boolean
+    }
   | (SceneAction & { from: number })

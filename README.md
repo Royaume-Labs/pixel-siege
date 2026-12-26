@@ -27,7 +27,7 @@ at his side.
 ## What you do
 
 - **Hold out** against waves that grow with every player in the squad.
-- **Loot** the chests of the town. You land with a knife and a small pistol, and
+- **Loot** the chests of the town. You land with an assault rifle and a pistol, and
   carry one big weapon and one small one.
 - **Learn your enemy.** New zombie variants show up as the waves go by, and each
   one you meet fills your bestiary.
@@ -55,8 +55,8 @@ at his side.
 | Map             | 1.5 km square                    |
 | Town            | 353 models, 17,304 placements    |
 | Wardrobe        | 648 pieces in 20 collections     |
-| Code            | about 77,000 lines of TypeScript |
-| Automated tests | more than 2,700                  |
+| Code            | about 60,000 lines of TypeScript |
+| Automated tests | more than 1,000                  |
 
 ## How it is made
 
@@ -80,7 +80,8 @@ npm run build        # production build in dist/
 npm start            # production server, see docs/hosting.md
 npm test             # run the tests
 npm run lint         # oxlint
-npm run format       # format with Prettier
+npm run format       # format the code
+npm run hooks        # format and check at each commit
 ```
 
 Or with Docker: `docker compose up -d --build`, then http://localhost:8080.
@@ -96,7 +97,9 @@ On a touch screen the game is played in landscape with on-screen controls. Add
 | [`docs/royaume-map.md`](docs/royaume-map.md)             | the map of the kingdom    |
 | [`docs/arrival-cinematic.md`](docs/arrival-cinematic.md) | the arrival by air        |
 | [`docs/wardrobe.md`](docs/wardrobe.md)                   | the modular soldier       |
-| [`docs/hosting.md`](docs/hosting.md)                     | hosting, Discord sign-in  |
+| [`docs/skins.md`](docs/skins.md)                         | weapon skins and prices   |
+| [`docs/hosting.md`](docs/hosting.md)                     | hosting, sign-in, ROY     |
+| [`docs/github-workflow.md`](docs/github-workflow.md)     | issues, branches, PRs     |
 | [`AGENTS.md`](AGENTS.md)                                 | development rules         |
 
 ---

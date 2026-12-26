@@ -1,9 +1,7 @@
 import { kitOf } from './kit.ts'
 import { decodeLook, encodeLook } from '../../data/wardrobe.ts'
 import { KingZombie, Zombie } from '../../entities/enemy/zombies/index.ts'
-import { MegaBoss } from '../../entities/enemy/mega-boss.ts'
 import type { Enemy } from '../../entities/enemy/enemy.ts'
-import { validateEquipmentList } from '../../data/character-equipment.ts'
 /* Players as rows of the replicated tables, both ways. */
 import type { EvadeKind } from '../../components/player/player-movement.ts'
 import { Player } from '../../entities/player/player.ts'
@@ -14,10 +12,7 @@ import type { PlayerPosture } from '../../entities/player/player.ts'
 /** Centimetres are enough, and unmoved values cost nothing. */
 export const round = (value: number) => Math.round(value * 100) / 100
 
-const GESTURE_CLIPS = new Set([
-  'anim-gesture-fist-bump',
-  'anim-gesture-middle-finger',
-])
+const GESTURE_CLIPS = new Set(['anim-gesture-fist-bump', 'anim-gesture-middle-finger'])
 
 export function enemyRow(enemy: Enemy): Row {
   return {
@@ -32,17 +27,10 @@ export function enemyRow(enemy: Enemy): Row {
     spawnT: round(Math.max(0, enemy.spawnT)),
     spawnDuration: enemy.spawnDuration,
     attackCd: round(Math.max(0, enemy.attackCd)),
-    fireCd: round(Math.max(0, enemy.fireCd)),
     attackSeq: enemy instanceof Zombie ? enemy.attackSeq : 0,
     attackName: enemy instanceof Zombie ? enemy.attackName : '',
-    stage:
-      enemy instanceof MegaBoss || enemy instanceof KingZombie
-        ? enemy.stage
-        : 0,
-    summonT: enemy instanceof MegaBoss ? round(Math.max(0, enemy.summonT)) : 0,
-    wounds: enemy.wounds
-      ? JSON.stringify({ ...enemy.wounds, burst: undefined })
-      : '',
+    stage: enemy instanceof KingZombie ? enemy.stage : 0,
+    wounds: JSON.stringify({ ...enemy.wounds, burst: undefined }),
   }
 }
 
@@ -58,19 +46,17 @@ export function applyEnemyRow(enemy: Enemy, row: Row) {
   enemy.spawnT = number('spawnT')
   enemy.spawnDuration = number('spawnDuration')
   enemy.attackCd = number('attackCd')
-  enemy.fireCd = number('fireCd')
   enemy.state = enemy.spawnT > 0 ? 'spawning' : 'moving'
+
   if (enemy instanceof Zombie) {
     enemy.attackSeq = number('attackSeq')
     enemy.attackName = String(row.attackName)
   }
+
   if (enemy instanceof KingZombie) enemy.stage = number('stage')
-  if (enemy instanceof MegaBoss) {
-    enemy.stage = number('stage')
-    enemy.summonT = number('summonT')
-  }
+
   if (row.wounds) {
-    Object.assign(enemy.wounds!, JSON.parse(row.wounds as string))
+    Object.assign(enemy.wounds, JSON.parse(row.wounds as string))
   }
 }
 
@@ -86,10 +72,6 @@ export function playerRow(player: Player): Row {
     maxHp: player.maxHp,
     alive: player.alive,
     winds: player.winds,
-    body: player.body,
-    hairDye: player.hairDye,
-    outfit: player.outfit.join(','),
-    camo: player.camo,
     look: encodeLook(player.look),
     gesture: player.gesture?.clip ?? '',
     hurtT: round(player.hurtT),
@@ -108,12 +90,7 @@ export function playerRow(player: Player): Row {
 
 /** Stand-in for a player who plays on another machine. */
 export function remotePlayer(id: number, row: Row) {
-  const player = new Player({
-    id: id + 1,
-    events: new EventBus(),
-    body: row.body as string,
-    hairDye: row.hairDye as string,
-  })
+  const player = new Player({ id: id + 1, events: new EventBus() })
   applyRow(player, row)
   player.kit = String(row.kit ?? '')
   return player
@@ -137,19 +114,10 @@ export function applyRow(player: Player, row: Row) {
   player.handling.reloads = number('reloads')
   player.handling.reloadSeconds = number('reloadSeconds')
   player.handling.aiming = Boolean(row.aiming)
-  const outfit = String(row.outfit ?? '')
-  if (outfit !== player.outfit.join(',')) {
-    const ids = outfit.split(',').filter(Boolean)
-    // What another machine says it wears is only taken when it can be worn.
-    if (validateEquipmentList(ids).length === 0) player.outfit = ids
-  }
-  player.camo = String(row.camo ?? '')
   const look = String(row.look ?? '')
   if (look !== encodeLook(player.look)) player.look = decodeLook(look)
   const gesture = String(row.gesture ?? '')
-  player.gesture = GESTURE_CLIPS.has(gesture)
-    ? { clip: gesture, left: 1 }
-    : null
+  player.gesture = GESTURE_CLIPS.has(gesture) ? { clip: gesture, left: 1 } : null
   player.hurtT = number('hurtT')
   const evade = String(row.evade ?? '') as EvadeKind | ''
   if (!evade) player.movement.evade = null

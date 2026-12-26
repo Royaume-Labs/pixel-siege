@@ -1,16 +1,15 @@
 import { BOSS } from '../../../data/boss.ts'
 import { blow, type ZombieAttack } from '../../../data/zombies/zombie-spec.ts'
 import type { ActorDamageSource } from '../../actor.ts'
-import {
-  BOSS_STAGE_CHANGED,
-  type BossStageEvent,
-  type StagedBoss,
-} from '../mega-boss.ts'
+import { BOSS_STAGE_CHANGED, type BossStageEvent, type StagedBoss } from '../staged-boss.ts'
 import { Zombie } from './zombie.ts'
 
 /** A moment of the fight which is not a blow: no damage, no interruption. */
 const scene = (clip: string, duration: number) =>
-  blow(clip, duration, duration, { damage: 0, hits: [] })
+  blow(clip, duration, duration, {
+    damage: 0,
+    hits: [],
+  })
 
 const RISE = scene('intro_rise', 9)
 const ENRAGE = scene('phase_enrage', 4.4)
@@ -41,6 +40,7 @@ export class KingZombie extends Zombie implements StagedBoss {
 
   wake() {
     if (!this.dormant) return
+
     this.guardT = RISE.duration
     this.play(RISE)
   }
@@ -54,17 +54,16 @@ export class KingZombie extends Zombie implements StagedBoss {
     const last = stages.length - 1
     const floor = (this.maxHp * (last - this.stage)) / stages.length
     const scaled = damage * stages[this.stage]!.damageTaken
-    const applied = super.isAttacked(
-      floor > 0 ? Math.min(scaled, this.hp - floor) : scaled,
-      source,
-    )
+    const applied = super.isAttacked(floor > 0 ? Math.min(scaled, this.hp - floor) : scaled, source)
     this.#since += applied
+
     if (applied > 0 && this.stage < last && this.hp <= floor + 1e-6) {
       this.#advance()
     } else if (this.alive && this.#since >= this.maxHp * kneelShare) {
       this.#since = 0
       this.play(KNEEL)
     }
+
     return applied
   }
 
@@ -79,10 +78,12 @@ export class KingZombie extends Zombie implements StagedBoss {
   override advanceAttack(dt: number) {
     this.guardT = Math.max(0, this.guardT - dt)
     const landed = super.advanceAttack(dt)
+
     if (!this.attack && this.#next) {
       this.play(this.#next)
       this.#next = null
     }
+
     return landed
   }
 

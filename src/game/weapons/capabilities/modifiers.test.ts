@@ -1,10 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import {
-  BUILTIN_MODIFIERS,
-  explosiveRoundModifier,
-  pelletFalloffModifier,
-  pierceModifier,
-} from './modifiers.ts'
+import { BUILTIN_MODIFIERS, explosiveRoundModifier, pelletFalloffModifier, pierceModifier } from './modifiers.ts'
 
 function shot(overrides = {}) {
   return { pierce: 0, falloff: null, explosiveRound: null, ...overrides }
@@ -12,11 +7,7 @@ function shot(overrides = {}) {
 
 describe('modifier capabilities', () => {
   it('registers the built-in modifiers by id', () => {
-    expect(BUILTIN_MODIFIERS).toEqual({
-      'pellet-falloff': pelletFalloffModifier,
-      pierce: pierceModifier,
-      'explosive-round': explosiveRoundModifier,
-    })
+    expect(BUILTIN_MODIFIERS).toEqual({ 'pellet-falloff': pelletFalloffModifier, pierce: pierceModifier, 'explosive-round': explosiveRoundModifier })
   })
 
   it('configures the pellet falloff on the shot descriptor', () => {
@@ -42,34 +33,17 @@ describe('modifier capabilities', () => {
 
   it('enables explosive rounds for non-melee shots only', () => {
     const ranged = shot()
-    explosiveRoundModifier.apply(ranged, {
-      radius: 2.4,
-      damageFactor: 0.45,
-      worldDamage: 3,
-    })
-    expect(ranged.explosiveRound).toEqual({
-      radius: 2.4,
-      damageFactor: 0.45,
-      worldDamage: 3,
-    })
+    explosiveRoundModifier.apply(ranged, { radius: 2.4, damageFactor: 0.45 })
+    expect(ranged.explosiveRound).toEqual({ radius: 2.4, damageFactor: 0.45 })
 
     const melee = shot()
-    explosiveRoundModifier.apply(melee, {
-      radius: 2.4,
-      damageFactor: 0.45,
-      worldDamage: 3,
-      melee: true,
-    })
+    explosiveRoundModifier.apply(melee, { radius: 2.4, damageFactor: 0.45, melee: true })
     expect(melee.explosiveRound).toBeNull()
   })
 
-  it('uses the legacy defaults for explosive rounds', () => {
+  it('uses the defaults for explosive rounds', () => {
     const target = shot()
     explosiveRoundModifier.apply(target)
-    expect(target.explosiveRound).toEqual({
-      radius: 2.4,
-      damageFactor: 0.45,
-      worldDamage: 3,
-    })
+    expect(target.explosiveRound).toEqual({ radius: 2.4, damageFactor: 0.45 })
   })
 })

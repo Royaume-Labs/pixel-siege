@@ -1,3 +1,4 @@
+import { armIcon } from '../../game/data/kingdom-arms.ts'
 import type { ScreenVeil } from '../components/screen.tsx'
 import type { HudWeapon } from './hud-types.ts'
 import { useState } from 'react'
@@ -23,23 +24,11 @@ export interface InventoryScreenProps {
 /**
  * Weapons carried and mods picked during the run.
  */
-export function InventoryScreen({
-  weapons,
-  mods,
-  veil,
-  onTrophies,
-  onBack,
-}: InventoryScreenProps) {
+export function InventoryScreen({ weapons, mods, veil, onTrophies, onBack }: InventoryScreenProps) {
   const [picked, setPicked] = useState(0)
   const weapon = weapons[picked]
   return (
-    <PageScreen
-      title="INVENTAIRE"
-      subtitle="Ce que vous portez"
-      veil={veil}
-      wide
-      onBack={onBack}
-    >
+    <PageScreen title="INVENTAIRE" subtitle="Ce que vous portez" veil={veil} wide onBack={onBack}>
       <h2 className="ui-section">Armes</h2>
       <div className="arsenal">
         <div className="arsenal__list">
@@ -55,10 +44,7 @@ export function InventoryScreen({
               onFocus={() => setPicked(index)}
             >
               <span className="ui-card__title">{entry.name}</span>
-              <span
-                className="ui-card__description"
-                style={{ color: entry.rarity.color }}
-              >
+              <span className="ui-card__description" style={{ color: entry.rarity.color }}>
                 {entry.rarity.name}
               </span>
             </Panel>
@@ -66,13 +52,7 @@ export function InventoryScreen({
         </div>
         {weapon && (
           <Panel className="arsenal__detail">
-            {weapon.model && (
-              <img
-                className="arsenal__preview"
-                src={`${import.meta.env.BASE_URL}assets/models/weapons/previews/${weapon.model}.png`}
-                alt=""
-              />
-            )}
+            {weapon.model && <img className="arsenal__preview" src={armIcon(weapon.model)} alt="" />}
             <span className="ui-card__description">{weapon.type}</span>
             {weapon.magazine !== undefined && (
               <span className="ui-card__description">
@@ -80,22 +60,14 @@ export function InventoryScreen({
               </span>
             )}
             {weapon.stats?.map((stat) => (
-              <StatBar
-                key={stat.label}
-                label={stat.label}
-                current={stat.value}
-                max={1}
-                text={`${Math.round(stat.value * 100)}`}
-              />
+              <StatBar key={stat.label} label={stat.label} current={stat.value} max={1} text={`${Math.round(stat.value * 100)}`} />
             ))}
           </Panel>
         )}
       </div>
       <h2 className="ui-section">Mods</h2>
       {mods.length === 0 ? (
-        <p className="ui-note">
-          Aucun mod. Terminez une vague pour en choisir.
-        </p>
+        <p className="ui-note">Aucun mod. Terminez une vague pour en choisir.</p>
       ) : (
         <div className="ui-card-grid">
           {mods.map((mod) => (

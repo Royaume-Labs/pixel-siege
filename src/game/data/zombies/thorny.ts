@@ -9,7 +9,6 @@ export const THORNY_ZOMBIE: ZombieSpec = {
   height: 2.13,
   score: 160,
   col: 0x5a7a8a,
-  col2: 0x3a3a44,
   eye: 0xff3c2c,
   lore: {
     description: 'Hérissé d’épines, mieux vaut ne pas l’approcher.',
@@ -18,14 +17,8 @@ export const THORNY_ZOMBIE: ZombieSpec = {
     resistances: [],
     spawn: 'Sort de terre.',
     blows: {
-      attack_spine_volley: [
-        'Volée d’épines',
-        'Une explosion tout autour de lui.',
-      ],
-      attack_spine_spin: [
-        'Toupie d’épines',
-        'Il tourne sur lui-même et balaie autour.',
-      ],
+      attack_spine_volley: ['Volée d’épines', 'Une explosion tout autour de lui.'],
+      attack_spine_spin: ['Toupie d’épines', 'Il tourne sur lui-même et balaie autour.'],
       attack_spine_charge: ['Charge hérissée', 'Il se jette sur vous.'],
     },
   },

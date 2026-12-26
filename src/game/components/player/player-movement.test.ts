@@ -3,7 +3,7 @@ import { PlayerMovement } from './player-movement.ts'
 import { PLAYER_MOVEMENT } from '../../entities/player/player-state.ts'
 
 describe('PlayerMovement', () => {
-  it('starts grounded with the legacy movement configuration', () => {
+  it('starts grounded with the movement configuration', () => {
     const movement = new PlayerMovement()
 
     expect(Object.isFrozen(movement.config)).toBe(true)
@@ -33,10 +33,7 @@ describe('PlayerMovement', () => {
   })
 
   it('accepts per-run configuration overrides without mutating the defaults', () => {
-    const movement = new PlayerMovement({
-      dashCooldown: 1.4,
-      baseSpeed: 9,
-    })
+    const movement = new PlayerMovement({ dashCooldown: 1.4, baseSpeed: 9 })
 
     expect(movement.dashCooldown).toBe(1.4)
     expect(movement.config.baseSpeed).toBe(9)

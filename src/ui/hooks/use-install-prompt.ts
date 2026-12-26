@@ -35,17 +35,11 @@ function subscribe(listener: () => void) {
 /** An iPhone or iPad, which installs from the share menu only. */
 export function isAppleMobile(agent: string, touchPoints: number) {
   // An iPad says it is a Mac.
-  return (
-    /iPhone|iPad|iPod/.test(agent) ||
-    (agent.includes('Macintosh') && touchPoints > 1)
-  )
+  return /iPhone|iPad|iPod/.test(agent) || (agent.includes('Macintosh') && touchPoints > 1)
 }
 
 function installed() {
-  return (
-    Boolean(window.matchMedia?.(STANDALONE).matches) ||
-    (navigator as Navigator & { standalone?: boolean }).standalone === true
-  )
+  return Boolean(window.matchMedia?.(STANDALONE).matches) || (navigator as Navigator & { standalone?: boolean }).standalone === true
 }
 
 /**
@@ -58,11 +52,10 @@ export function useInstallPrompt() {
     () => offer,
     () => null,
   )
-  const [dismissed, setDismissed] = useState(
-    () => globalThis.localStorage?.getItem(DISMISSED) === '1',
-  )
+  const [dismissed, setDismissed] = useState(() => globalThis.localStorage?.getItem(DISMISSED) === '1')
 
   let way: 'prompt' | 'share' | null = null
+
   if (!dismissed && typeof window !== 'undefined' && !installed()) {
     if (event) way = 'prompt'
     else if (isAppleMobile(navigator.userAgent, navigator.maxTouchPoints)) {

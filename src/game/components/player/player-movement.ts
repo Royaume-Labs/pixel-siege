@@ -1,26 +1,9 @@
 import { PLAYER_MOVEMENT } from '../../entities/player/player-state.ts'
 
 /** Movement constants, `PLAYER_MOVEMENT` by default. */
-export type PlayerMovementConfig = {
-  [Key in keyof typeof PLAYER_MOVEMENT]: number
-}
+export type PlayerMovementConfig = { [Key in keyof typeof PLAYER_MOVEMENT]: number }
 
-/** The part of a door collider a shoulder charge needs. */
-export interface BreachDoor {
-  alive: boolean
-  deactivate(): void
-}
-
-/** Shoulder charge in progress, `(x, z)` being its direction. */
-export interface DoorBreach {
-  door: BreachDoor
-  time: number
-  x: number
-  z: number
-}
-
-export type EvadeKind =
-  'roll-forward' | 'roll-backward' | 'slide' | 'slide-left' | 'slide-right'
+export type EvadeKind = 'roll-forward' | 'roll-backward' | 'slide' | 'slide-left' | 'slide-right'
 
 /** Roll or side slide in progress, `(x, z)` being its direction. */
 export interface Evade {
@@ -47,10 +30,16 @@ export class PlayerMovement {
   declare moving: boolean
   declare speedMultiplier: number
   declare airTime: number
-  declare forwardBoostDir: { x: number; z: number }
+  declare forwardBoostDir: {
+    x: number
+    z: number
+  }
   declare forwardBoost: number
   declare dashCooldown: number
-  declare dashDir: { x: number; z: number }
+  declare dashDir: {
+    x: number
+    z: number
+  }
   declare dashCd: number
   declare dashT: number
   declare slamming: boolean
@@ -58,12 +47,14 @@ export class PlayerMovement {
   declare jumps: number
   declare onGround: boolean
   declare config: Readonly<PlayerMovementConfig>
-  declare breach: DoorBreach | null
   declare sprintTime: number
   declare sprinting: boolean
   /** The boost key was pressed while recharging: no sprint from that hold. */
   declare sprintLocked: boolean
-  declare velocity: { x: number; z: number }
+  declare velocity: {
+    x: number
+    z: number
+  }
   declare evade: Evade | null
   declare evadeCd: number
   /** The last grounded frame went up the relief. */
@@ -72,8 +63,7 @@ export class PlayerMovement {
   declare clock: number
   declare lastTaps: Map<EvadeKind, number>
   /**
-   * @param config Constant overrides
-   *   (tests, future movement modifiers such as the reduced dash cooldown).
+   * @param config Values to use instead of the ones of `PLAYER_MOVEMENT`.
    */
   constructor(config: Partial<PlayerMovementConfig> = {}) {
     this.config = Object.freeze({ ...PLAYER_MOVEMENT, ...config })
@@ -103,7 +93,6 @@ export class PlayerMovement {
     /** Seconds sprinted without being stopped. */
     this.sprintTime = 0
     /** Shoulder charge in progress: `{ door, time, x, z }`, else null. */
-    this.breach = null
 
     this.velocity = { x: 0, z: 0 }
     this.evade = null
@@ -124,10 +113,12 @@ export class PlayerMovement {
   tick(dt: number) {
     this.clock += dt
     if (this.evadeCd > 0) this.evadeCd = Math.max(0, this.evadeCd - dt)
+
     if (this.evade && (this.evade.time += dt) >= this.evade.duration) {
       this.evade = null
       this.evadeCd = this.config.evadeCooldown
     }
+
     if (this.dashT > 0) this.dashT = Math.max(0, this.dashT - dt)
     if (this.dashCd > 0) this.dashCd = Math.max(0, this.dashCd - dt)
   }
@@ -161,11 +152,7 @@ export class PlayerMovement {
    * Start a roll or a side slide in the normalized direction `(x, z)`.
    */
   startEvade(kind: EvadeKind, x: number, z: number, speed?: number) {
-    const duration = kind.startsWith('roll')
-      ? this.config.rollDuration
-      : kind === 'slide'
-        ? this.config.groundSlideDuration
-        : this.config.slideDuration
+    const duration = kind.startsWith('roll') ? this.config.rollDuration : kind === 'slide' ? this.config.groundSlideDuration : this.config.slideDuration
     this.evade = { kind, time: 0, duration, x, z }
     if (speed !== undefined) this.evade.speed = speed
   }
@@ -181,14 +168,14 @@ export class PlayerMovement {
     const speed = Math.hypot(velocity.x, velocity.z)
     let tx = x
     let tz = z
+
     if (speed > wanted && (!this.onGround || wanted > 0)) {
-      const kept = this.onGround
-        ? Math.max(wanted, speed - config.overspeedDecay * dt)
-        : speed
+      const kept = this.onGround ? Math.max(wanted, speed - config.overspeedDecay * dt) : speed
       const from = wanted > 0 ? wanted : speed
       tx = ((wanted > 0 ? x : velocity.x) / from) * kept
       tz = ((wanted > 0 ? z : velocity.z) / from) * kept
     }
+
     const rate = x || z ? config.acceleration : config.deceleration
     const dx = tx - velocity.x
     const dz = tz - velocity.z
@@ -209,7 +196,7 @@ export class PlayerMovement {
 
   /**
    * Super-jump state: marks the second jump as used, arms the slam and stores
-   * the forward boost direction (legacy `velF`, `velFx`, `velFz`).
+   * the forward boost direction.
    */
   beginSuperJump(dx: number, dz: number) {
     this.superUsed = true

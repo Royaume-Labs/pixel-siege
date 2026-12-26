@@ -1,8 +1,6 @@
 import { Switch } from '@base-ui/react/switch'
 
-export type BaseSwitchProps = Switch.Root.Props & {
-  label: string
-}
+export type BaseSwitchProps = Switch.Root.Props & { label: string }
 
 export function BaseSwitch({ label, ...rest }: BaseSwitchProps) {
   return (

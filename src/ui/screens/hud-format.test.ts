@@ -1,15 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatAmmo, getHealthTone, toPercent } from './hud-format.ts'
-
-describe('formatAmmo', () => {
-  it('formats magazine and reserve as current / reserve', () => {
-    expect(formatAmmo(30, 120)).toBe('30 / 120')
-  })
-
-  it('keeps a zero reserve visible', () => {
-    expect(formatAmmo(0, 0)).toBe('0 / 0')
-  })
-})
+import { toPercent } from './hud-format.ts'
 
 describe('toPercent', () => {
   it('returns the filled share of max', () => {
@@ -23,13 +13,5 @@ describe('toPercent', () => {
 
   it('returns 0 when max is not positive', () => {
     expect(toPercent(10, 0)).toBe(0)
-  })
-})
-
-describe('getHealthTone', () => {
-  it('follows the legacy 30 % and 60 % thresholds', () => {
-    expect(getHealthTone(29, 100)).toBe('low')
-    expect(getHealthTone(30, 100)).toBe('mid')
-    expect(getHealthTone(60, 100)).toBe('high')
   })
 })

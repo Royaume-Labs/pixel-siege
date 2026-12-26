@@ -9,7 +9,6 @@ export const ALBINO_ZOMBIE: ZombieSpec = {
   height: 1.89,
   score: 480,
   col: 0x8a4a52,
-  col2: 0x3a3a44,
   eye: 0xff3c2c,
   lore: {
     description: 'Blanc comme la craie, les nerfs à nu.',
@@ -18,10 +17,7 @@ export const ALBINO_ZOMBIE: ZombieSpec = {
     resistances: [],
     spawn: 'Sort de terre.',
     blows: {
-      attack_nerve_lash: [
-        'Fouet nerveux',
-        'Frappe plus loin qu’on ne le croit.',
-      ],
+      attack_nerve_lash: ['Fouet nerveux', 'Frappe plus loin qu’on ne le croit.'],
       attack_pale_pounce: ['Bond blême', 'Il se jette sur vous.'],
       attack_pale_bite: ['Morsure pâle', 'Une morsure.'],
     },

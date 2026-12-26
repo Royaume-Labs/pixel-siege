@@ -22,6 +22,15 @@ describe('chapter statistics', () => {
     expect(shareOfPlayers(stats, 100)).toBe(25)
     expect(shareOfPlayers(stats, 1)).toBe(1)
     expect(shareOfPlayers(stats, 0)).toBe(0)
-    expect(shareOfPlayers({ players: 0, completed: 0, waves: [] }, 0)).toBe(0)
+    expect(
+      shareOfPlayers(
+        {
+          players: 0,
+          completed: 0,
+          waves: [],
+        },
+        0,
+      ),
+    ).toBe(0)
   })
 })

@@ -28,7 +28,7 @@ COPY --from=build /app/package.json ./
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/dist ./dist
 COPY --from=build /app/server ./server
-# The server generates the maps with the code of the game.
+# The server shares the rules, prices and catalogues of the game.
 COPY --from=build /app/src ./src
 USER node
 VOLUME /data

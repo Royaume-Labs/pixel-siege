@@ -11,11 +11,7 @@ export const WARDROBE_COLLECTIONS = catalogue.collections
 /** Piece worn in each slot, `''` for none; an absent slot keeps the default. */
 export type SoldierLook = Readonly<Record<string, string>>
 
-const PIECES = new Map(
-  WARDROBE_COLLECTIONS.flatMap(({ file, pieces }) =>
-    pieces.map(({ id, slot }) => [id, { slot, file }] as const),
-  ),
-)
+const PIECES = new Map(WARDROBE_COLLECTIONS.flatMap(({ file, pieces }) => pieces.map(({ id, slot }) => [id, { slot, file }] as const)))
 
 const KINGDOM = WARDROBE_COLLECTIONS[0]!
 
@@ -48,16 +44,8 @@ export function fullLook(look: SoldierLook): Record<string, string> {
 }
 
 /** A look the player may wear: locked pieces give way to the default ones. */
-export function wearableLook(
-  look: SoldierLook,
-  locked: ReadonlySet<string> = LOCKED_PIECES,
-): Record<string, string> {
-  return Object.fromEntries(
-    Object.entries(fullLook(look)).map(([slot, piece]) => [
-      slot,
-      locked.has(piece) ? DEFAULT_LOOK[slot]! : piece,
-    ]),
-  )
+export function wearableLook(look: SoldierLook, locked: ReadonlySet<string> = LOCKED_PIECES): Record<string, string> {
+  return Object.fromEntries(Object.entries(fullLook(look)).map(([slot, piece]) => [slot, locked.has(piece) ? DEFAULT_LOOK[slot]! : piece]))
 }
 
 /** A look as one line of eight ids, for the replicated player rows. */
@@ -69,8 +57,8 @@ export function encodeLook(look: SoldierLook): string {
 /** Reads the line of another machine. */
 export function decodeLook(line: string): SoldierLook {
   const pieces = line.split(',')
+
   if (pieces.length !== WARDROBE_SLOTS.length) return {}
-  return fullLook(
-    Object.fromEntries(WARDROBE_SLOTS.map((slot, i) => [slot, pieces[i]!])),
-  )
+
+  return fullLook(Object.fromEntries(WARDROBE_SLOTS.map((slot, i) => [slot, pieces[i]!])))
 }

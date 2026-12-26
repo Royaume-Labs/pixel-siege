@@ -13,9 +13,7 @@ export function RotateScreen({ onFullscreen }: RotateScreenProps) {
       <h2>Tournez votre écran</h2>
       <p>Pixel Siege se joue en mode paysage.</p>
       {/* Not on an iPhone, which has no full screen to give. */}
-      {document.fullscreenEnabled && (
-        <Button onClick={onFullscreen}>PLEIN ÉCRAN</Button>
-      )}
+      {document.fullscreenEnabled && <Button onClick={onFullscreen}>PLEIN ÉCRAN</Button>}
     </div>
   )
 }

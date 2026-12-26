@@ -9,7 +9,6 @@ export const ROOT_ZOMBIE: ZombieSpec = {
   height: 2.09,
   score: 160,
   col: 0x5a7a8a,
-  col2: 0x3a3a44,
   eye: 0xff3c2c,
   lore: {
     description: 'Des racines le traversent et fouillent le sol.',
@@ -18,18 +17,9 @@ export const ROOT_ZOMBIE: ZombieSpec = {
     resistances: [],
     spawn: 'Sort de terre.',
     blows: {
-      attack_root_lash: [
-        'Fouet de racine',
-        'Frappe plus loin qu’on ne le croit.',
-      ],
-      attack_root_burst: [
-        'Racines jaillissantes',
-        'Une invocation qui vous atteint à distance.',
-      ],
-      attack_branch_claws: [
-        'Griffes de branches',
-        'Une série de coups rapides.',
-      ],
+      attack_root_lash: ['Fouet de racine', 'Frappe plus loin qu’on ne le croit.'],
+      attack_root_burst: ['Racines jaillissantes', 'Une invocation qui vous atteint à distance.'],
+      attack_branch_claws: ['Griffes de branches', 'Une série de coups rapides.'],
     },
   },
   modelHeight: 2.27,

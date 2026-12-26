@@ -4,14 +4,7 @@
  */
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { KINGDOM_ARMS } from '../../game/data/kingdom-arms.ts'
-import {
-  ALL_WEAPONS,
-  COMMON_SKIN,
-  SKIN_RARITIES,
-  skinFile,
-  skinKey,
-  skinsOf,
-} from '../../game/data/skins.ts'
+import { ALL_WEAPONS, COMMON_SKIN, SKIN_RARITIES, skinFile, skinKey, skinsOf } from '../../game/data/skins.ts'
 import type { SkinAccount } from '../../shared/types/skins.ts'
 import { CardButton } from '../components/card-button.tsx'
 import { PageScreen } from '../components/page-screen.tsx'
@@ -31,12 +24,7 @@ const WEAPONS = Object.keys(KINGDOM_ARMS)
 
 const tint = (color: string) => ({ '--rarity': color }) as CSSProperties
 
-export function LockerScreen({
-  account,
-  createPreview,
-  onWear,
-  onBack,
-}: LockerScreenProps) {
+export function LockerScreen({ account, createPreview, onWear, onBack }: LockerScreenProps) {
   const [target, setTarget] = useState<string | null>(null)
   const [picked, setPicked] = useState(COMMON_SKIN)
   const [turn, setTurn] = useState(0)
@@ -49,6 +37,7 @@ export function LockerScreen({
 
   useEffect(() => {
     if (!open) return
+
     preview.current = createPreview(canvas.current!)
     return () => {
       preview.current?.dispose()
@@ -58,13 +47,13 @@ export function LockerScreen({
 
   useEffect(() => {
     if (shown === null) return
-    preview.current
-      ?.show(shown, picked)
-      .catch((error: unknown) => console.error('Cannot show a skin', error))
+
+    preview.current?.show(shown, picked).catch((error: unknown) => console.error('Cannot show a skin', error))
   }, [shown, picked])
 
   useEffect(() => {
     if (!every) return
+
     const timer = setInterval(() => setTurn((count) => count + 1), SHOWN_MS)
     return () => clearInterval(timer)
   }, [every])
@@ -78,18 +67,9 @@ export function LockerScreen({
       setPicked(weapon === ALL_WEAPONS ? COMMON_SKIN : wornOn(weapon))
     }
     return (
-      <PageScreen
-        title="CASIER"
-        subtitle="Vos skins d’armes"
-        full
-        onBack={onBack}
-      >
+      <PageScreen title="CASIER" subtitle="Vos skins d’armes" full onBack={onBack}>
         <div className="skin-shop__weapons">
-          <CardButton
-            title="APPLIQUER À TOUTES"
-            description="Un skin sur chaque arme"
-            onClick={() => pick(ALL_WEAPONS)}
-          />
+          <CardButton title="APPLIQUER À TOUTES" description="Un skin sur chaque arme" onClick={() => pick(ALL_WEAPONS)} />
           {WEAPONS.map((id) => {
             const worn = skinsOf(id).find((skin) => skin.id === wornOn(id))!
             const { color } = SKIN_RARITIES[worn.rarity]
@@ -110,22 +90,12 @@ export function LockerScreen({
   }
 
   // What is owned and can go there: universal skins only, for all weapons.
-  const owned = skinsOf(shown!).filter(
-    (skin) =>
-      skin.id === COMMON_SKIN ||
-      ((!every || skin.universal) &&
-        account?.owned.includes(skinKey(shown!, skin.id))),
-  )
-  const worn = (skin: string) =>
-    every ? WEAPONS.every((id) => wornOn(id) === skin) : wornOn(target) === skin
+  const owned = skinsOf(shown!).filter((skin) => skin.id === COMMON_SKIN || ((!every || skin.universal) && account?.owned.includes(skinKey(shown!, skin.id))))
+
+  const worn = (skin: string) => (every ? WEAPONS.every((id) => wornOn(id) === skin) : wornOn(target) === skin)
 
   return (
-    <PageScreen
-      title={every ? 'TOUTES LES ARMES' : KINGDOM_ARMS[target]!.name}
-      subtitle={KINGDOM_ARMS[shown!]!.name}
-      full
-      onBack={() => setTarget(null)}
-    >
+    <PageScreen title={every ? 'TOUTES LES ARMES' : KINGDOM_ARMS[target]!.name} subtitle={KINGDOM_ARMS[shown!]!.name} full onBack={() => setTarget(null)}>
       <div className="locker">
         <div className="locker__skins">
           {owned.map((skin) => {
@@ -139,14 +109,7 @@ export function LockerScreen({
                 title={skin.name}
                 description={
                   <>
-                    {skin.id !== COMMON_SKIN && (
-                      <img
-                        className="skin-shop__icon"
-                        src={skinFile(shown!, skin.id, '-icon')}
-                        alt=""
-                        loading="lazy"
-                      />
-                    )}
+                    {skin.id !== COMMON_SKIN && <img className="skin-shop__icon" src={skinFile(shown!, skin.id, '-icon')} alt="" loading="lazy" />}
                     <b className="skin-shop__rarity">{name}</b>
                     {worn(skin.id) && ' · Équipé'}
                   </>
@@ -159,12 +122,7 @@ export function LockerScreen({
             )
           })}
         </div>
-        <canvas
-          ref={canvas}
-          className="live-preview"
-          role="img"
-          aria-label={`Vue à la première personne, ${KINGDOM_ARMS[shown!]!.name}`}
-        />
+        <canvas ref={canvas} className="live-preview" role="img" aria-label={`Vue à la première personne, ${KINGDOM_ARMS[shown!]!.name}`} />
       </div>
     </PageScreen>
   )

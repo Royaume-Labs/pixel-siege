@@ -27,30 +27,14 @@ function mix(from: number, to: number, t: number) {
  * @param aim How far the sights are up, from 0 to 1.
  * @param drop Height lost to a low stance, a roll or a slide.
  */
-export function shoulderPivot(
-  world: CameraWorld | null,
-  feet: ShoulderPivot,
-  yaw: number,
-  aim: number,
-  drop: number,
-  out: ShoulderPivot,
-): ShoulderPivot {
+export function shoulderPivot(world: CameraWorld | null, feet: ShoulderPivot, yaw: number, aim: number, drop: number, out: ShoulderPivot): ShoulderPivot {
   const config = THIRD_PERSON_CAMERA
   const height = mix(config.PIVOT_HEIGHT, config.AIM_PIVOT_HEIGHT, aim) - drop
   const side = mix(config.SHOULDER_OFFSET, config.AIM_SHOULDER_OFFSET, aim)
   const rx = Math.cos(yaw)
   const rz = -Math.sin(yaw)
   const y = feet.y + height
-  const hit = world?.rayWorld?.(
-    feet.x,
-    y,
-    feet.z,
-    rx,
-    0,
-    rz,
-    side + WALL_GAP,
-    null,
-  )
+  const hit = world?.rayWorld?.(feet.x, y, feet.z, rx, 0, rz, side + WALL_GAP, null)
   const reach = hit ? Math.max(0, hit.t - WALL_GAP) : side
   out.x = feet.x + rx * reach
   out.y = y

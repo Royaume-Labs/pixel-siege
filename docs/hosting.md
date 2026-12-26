@@ -1,6 +1,6 @@
 # Hosting
 
-One Node server (`server/main.ts`) serves the built client, the map API (`/api/map`), the saved games (`/api/games`) and the multiplayer sessions (`/api/session`, WebSocket). It needs Node 22.18 or later.
+One Node server (`server/main.ts`) serves the built client, the saved games (`/api/games`) and the multiplayer sessions (`/api/session`, WebSocket). It needs Node 22.18 or later.
 
 ## With Docker
 
@@ -8,7 +8,7 @@ One Node server (`server/main.ts`) serves the built client, the map API (`/api/m
 docker compose up -d --build     # http://localhost:8080
 ```
 
-`compose.yaml` runs two services: `web` (nginx, the built client) and `server` (Node: maps, sessions, saved games). `WEB_PORT` changes the published port.
+`compose.yaml` runs two services: `web` (nginx, the built client) and `server` (Node: sessions, saved games, sign-in, ROY). `WEB_PORT` changes the published port.
 
 The server alone can also serve everything:
 
@@ -41,9 +41,29 @@ On the same page, add the redirect `<PUBLIC_URL>/api/auth/callback`. Keep the va
 
 ## ROY
 
-Without `ROY_API_KEY`, machines take a fictive ROY, for development: each kill of the run earns 10. With `ROY_API_KEY` set (a key made by the casino admins, sign-in required), kills earn nothing and purchases take the player's real ROY: the server pays the bank with `POST /bank/payments` of the [ROY API](https://roy.leroyaume.fun/openapi.json). Prices are decided by the server (`src/game/data/pricing.ts`); the wave and the rarity of the weapon are reported by the game. In the kingdom, three stations stand near each player during the 60 s break after a wave: supplies (ammunition, medkits, grenades), the workbench (tunes and rarity of the carried weapons) and the armoury. Prices rise with the wave, and with the rarity for what goes on a weapon. On the legacy maps, weapons and upgrades are only sold during the wave before a mega boss, two of each per player, and ammunition and shields are free, once a wave. Spending is unlimited. Solo and multiplayer alike. Each cleared wave of the kingdom pays `100 + wave - 1` ROY (500 at most) with `POST /bank/payouts`, one payout a minute per player, `ROY_DAILY_REWARD` per player and per UTC day (3000), and all players together at most `ROY_BANK_SHARE` of the bank balance per day (0.02). These counts are kept in memory, and the server cannot check that a wave was really played. `ROY_API_URL` points elsewhere for tests. A player the casino does not know yet cannot pay.
+Without `ROY_API_KEY`, purchases take a fictive ROY and each kill of the run earns
+10: enough for development. With it (a key made by the casino admins, sign-in
+required), kills earn nothing and purchases take the real ROY of the player,
+through the [ROY API](https://roy.leroyaume.fun/openapi.json). A player the casino
+does not know yet cannot pay.
 
-Weapon skins are sold for the same ROY (`docs/skins.md`); what is bought is kept in the database of the saved games, never purged: back that volume up.
+| Variable           | Default | Value                                                   |
+| ------------------ | ------- | ------------------------------------------------------- |
+| `ROY_API_KEY`      | none    | key of the bank                                         |
+| `ROY_API_URL`      | casino  | another address, for tests                              |
+| `ROY_DAILY_REWARD` | 3000    | most ROY a player earns per UTC day                     |
+| `ROY_BANK_SHARE`   | 0.02    | share of the bank all players together can earn per day |
+
+- **Spending**: three stations stand near each player during the break after a
+  wave: supplies, workbench and armoury. The server sets the prices
+  (`src/game/data/pricing.ts`); they rise with the wave and the rarity. Weapon
+  skins are sold for the same ROY ([skins.md](skins.md)).
+- **Earning**: a cleared wave pays `100 + wave - 1` ROY, 500 at most, one payout a
+  minute per player.
+
+The server keeps these counts in memory, and believes the wave and the rarity the
+game reports. What players buy is in the database of the saved games and never
+purged: back that volume up.
 
 ## Without Docker
 
@@ -55,7 +75,7 @@ npm start            # PORT=8080 npm start for another port
 
 ## Online
 
-Put the server behind a proxy that ends TLS and lets WebSocket upgrades through: the client then uses `wss` on its own, and voice chat, which browsers only allow on HTTPS, works. `GET /health` answers `ok`. Sessions and cached maps live in memory, so run a single instance.
+Put the server behind a proxy that ends TLS and lets WebSocket upgrades through: the client then uses `wss` on its own, and voice chat, which browsers only allow on HTTPS, works. `GET /health` answers `ok`. Sessions live in memory, so run a single instance.
 
 ## Player statistics
 

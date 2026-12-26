@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { spatialize } from './spatialize.ts'
 
 const listener = { x: 0, y: 0, z: 0, yaw: 0 }
+
 const at = (x: number, z: number) => ({ x, y: 0, z })
 
 describe('spatialize', () => {

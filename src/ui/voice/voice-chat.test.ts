@@ -9,9 +9,11 @@ function room() {
     id,
     send(message: PlayerMessage) {
       if (message.type !== 'signal') return
+
       players.forEach((deliver, other) => {
         if (other === id) return
         if (message.to !== undefined && message.to !== other) return
+
         deliver({ type: 'signal', from: id, data: message.data })
       })
     },
@@ -49,7 +51,9 @@ function join(session: ReturnType<ReturnType<typeof room>>) {
   const peers: ReturnType<typeof fakePeer>[] = []
   const chat = new VoiceChat({
     session,
-    stream: { getTracks: () => [] } as unknown as MediaStream,
+    stream: {
+      getTracks: () => [],
+    } as unknown as MediaStream,
     createPeer: () => {
       const peer = fakePeer()
       peers.push(peer)
@@ -68,7 +72,10 @@ describe('VoiceChat', () => {
     [1, 0],
   ])('connects once, whoever turns it on first (%i)', async (first, second) => {
     const session = room()
-    const sessions = [session(0), session(1)]
+    const sessions = [
+      session(0),
+      session(1),
+    ]
     const players = []
     players[first] = join(sessions[first])
     players[second] = join(sessions[second])

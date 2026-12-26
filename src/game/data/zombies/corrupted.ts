@@ -9,7 +9,6 @@ export const CORRUPTED_ZOMBIE: ZombieSpec = {
   height: 1.92,
   score: 230,
   col: 0x6a5a8a,
-  col2: 0x3a3a44,
   eye: 0xff3c2c,
   lore: {
     description: 'Le mal du royaume l’a entièrement dévoré.',
@@ -19,10 +18,7 @@ export const CORRUPTED_ZOMBIE: ZombieSpec = {
     spawn: 'Sort de terre.',
     blows: {
       attack_void_shard: ['Éclat du néant', 'Un projectile, à quelques pas.'],
-      attack_corrupt_surge: [
-        'Flux corrompu',
-        'Une invocation qui vous atteint à distance.',
-      ],
+      attack_corrupt_surge: ['Flux corrompu', 'Une invocation qui vous atteint à distance.'],
       attack_void_claws: ['Griffes du néant', 'Une série de coups rapides.'],
     },
   },

@@ -9,7 +9,6 @@ export const CARNIVOROUS_ZOMBIE: ZombieSpec = {
   height: 1.97,
   score: 340,
   col: 0x8a6a3a,
-  col2: 0x3a3a44,
   eye: 0xff3c2c,
   lore: {
     description: 'Une plante carnivore a pris la place de sa gueule.',
@@ -19,14 +18,8 @@ export const CARNIVOROUS_ZOMBIE: ZombieSpec = {
     spawn: 'Sort de terre.',
     blows: {
       attack_plant_chomp: ['Mâchoire végétale', 'Une morsure.'],
-      attack_tendril_grab: [
-        'Saisie des vrilles',
-        'Frappe plus loin qu’on ne le croit.',
-      ],
-      attack_digestive_spray: [
-        'Suc digestif',
-        'Un jet continu à courte distance.',
-      ],
+      attack_tendril_grab: ['Saisie des vrilles', 'Frappe plus loin qu’on ne le croit.'],
+      attack_digestive_spray: ['Suc digestif', 'Un jet continu à courte distance.'],
     },
   },
   modelHeight: 2.14,

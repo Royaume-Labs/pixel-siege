@@ -1,39 +1,25 @@
-import {
-  PLAYER_EVENTS,
-  PLAYER_MOVEMENT,
-} from '../../entities/player/player-state.ts'
+import { clamp } from '../../../shared/utils/math.ts'
+import { PLAYER_EVENTS, PLAYER_MOVEMENT } from '../../entities/player/player-state.ts'
 import { WORLD_HALF_EXTENT } from '../../world/world-constants.ts'
 import type { EventEmitter } from '../../core/event-bus.ts'
 import type { Player } from '../../entities/player/player.ts'
-import type { BreachDoor } from '../../components/player/player-movement.ts'
 import type { CircleHit } from '../../world/collision/collision-queries.ts'
-
-function clamp(value: number, min: number, max: number) {
-  return value < min ? min : value > max ? max : value
-}
 
 /** The queries of `World` the player systems use. */
 export interface PhysicsWorld {
   collideCircle(
-    pos: { x: number; z: number },
+    pos: {
+      x: number
+      z: number
+    },
     radius: number,
     feetY: number,
     bodyHeight: number,
     doResolve: boolean,
     out: CircleHit,
   ): CircleHit | null | undefined | void
-  rayWorld?(
-    ox: number,
-    oy: number,
-    oz: number,
-    dx: number,
-    dy: number,
-    dz: number,
-    maxT: number,
-  ): { col: (BreachDoor & { kind: string }) | null } | null | undefined
   readonly halfExtent?: number
-  /** Set on a map with relief. */
-  readonly layout?: unknown
+  /** The ground itself rises and falls. */
   readonly hasRelief?: boolean
 }
 
@@ -49,14 +35,9 @@ export interface Landing {
 }
 
 /**
- * Player physics: gravity, ground support, jumping, landing and collision
- * resolution against the world.
- *
- * Mirrors the legacy `updatePlayer` physics part and uses only the collision
- * API of `World` (Task 06) — no collision formula is duplicated here. The
- * system never computes horizontal velocity: `PlayerMovementSystem` calls
- * `resolveHorizontal()` once the horizontal displacement is applied, then
- * `updateVertical()` with the resulting support height.
+ * Gravity, support, jumps and landings of the player, through the collision
+ * queries of `World`. `resolveHorizontal()` runs once the player has moved, then
+ * `updateVertical()` with the support height it returned.
  */
 export class PlayerPhysicsSystem {
   declare world: PhysicsWorld | null
@@ -75,9 +56,7 @@ export class PlayerPhysicsSystem {
     }: PlayerPhysicsSystemOptions = {} as PlayerPhysicsSystemOptions,
   ) {
     if (!world || typeof world.collideCircle !== 'function') {
-      throw new TypeError(
-        'PlayerPhysicsSystem requires a world exposing collideCircle()',
-      )
+      throw new TypeError('PlayerPhysicsSystem requires a world exposing collideCircle()')
     }
     if (!events || typeof events.emit !== 'function') {
       throw new TypeError('PlayerPhysicsSystem requires an event bus')
@@ -96,26 +75,13 @@ export class PlayerPhysicsSystem {
     return half - PLAYER_MOVEMENT.worldBoundMargin
   }
 
-  /** Lowest support: the legacy ground plane, none on a map with relief. */
-  get floor() {
-    return this.world?.layout ? -Infinity : 0
-  }
-
   /**
-   * Resolve the player's horizontal position against world colliders and clamp
-   * it to the legacy playable bounds `±(HALF - 2)`. Returns the support top
-   * height detected at the current feet height, or `null`.
+   * Push the player out of the walls and keep them inside the map.
    *
+   * @returns Height that supports the feet, or `null`.
    */
   resolveHorizontal(player: Player): number | null {
-    const result = this.world!.collideCircle(
-      player.position,
-      player.radius,
-      player.feetY,
-      player.height,
-      true,
-      this.collision,
-    )
+    const result = this.world!.collideCircle(player.position, player.radius, player.feetY, player.height, true, this.collision)
     const target = result ?? this.collision
     player.position.x = clamp(player.position.x, -this.bounds, this.bounds)
     player.position.z = clamp(player.position.z, -this.bounds, this.bounds)
@@ -123,37 +89,23 @@ export class PlayerPhysicsSystem {
   }
 
   /**
-   * Ground support height under the player, without moving it (legacy
-   * `collideCircle(..., false)`).
+   * Ground support height under the player, without moving it.
    *
    * @returns Support top, `0` for the ground plane.
    */
   supportAt(player: Player): number {
-    const result = this.world!.collideCircle(
-      player.position,
-      player.radius,
-      player.feetY,
-      player.height,
-      false,
-      this.collision,
-    )
+    const result = this.world!.collideCircle(player.position, player.radius, player.feetY, player.height, false, this.collision)
     const support = result?.support ?? null
-    return support === null ? 0 : Math.max(this.floor, support)
+    return support === null ? 0 : Math.max(0, support)
   }
 
   /**
-   * Normal jump or super-jump, preserving the legacy state machine:
-   *
-   * - grounded: vertical impulse `8.6`, consumes the ground jump;
-   * - airborne with the first jump used and no super-jump yet: vertical
-   *   impulse `9.8`, arms the slam (`slamming`) and applies the forward boost
-   *   `7.2` along the player's facing direction.
-   *
-   * Emits `player-jumped` or `player-super-jumped` with `{ player }`.
-   *
+   * First press on the ground: a jump. Second one in the air: a super-jump, with a
+   * boost forward and a slam on landing.
    */
   jump(player: Player): 'jump' | 'super-jump' | null {
     if (!player.alive) return null
+
     const movement = player.movement
     const config = movement.config
 
@@ -177,29 +129,16 @@ export class PlayerPhysicsSystem {
   }
 
   /**
-   * Apply gravity, vertical movement, landing and ground snap for one frame.
+   * Gravity, landing and ground snap for one frame. Gravity only runs in the air or
+   * on the way up; walking off a support drops the player to the height below.
    *
-   * Legacy sequence: gravity only runs when airborne or moving up; landing
-   * happens when the feet reach the support with a non-positive vertical
-   * speed; walking off a support drops the player to the supported height.
-   *
-   * @param dt Seconds.
-   * @param supportTop Support height returned by
-   *   `resolveHorizontal()`, `null` when nothing supports the feet.
-   * @returns
-   *   Landing summary, or `null` when no landing happened.
+   * @param supportTop Height returned by `resolveHorizontal()`, or `null`.
+   * @returns What the landing was, or `null` without one.
    */
-  updateVertical(
-    player: Player,
-    dt: number,
-    supportTop: number | null,
-  ): Landing | null {
+  updateVertical(player: Player, dt: number, supportTop: number | null): Landing | null {
     const movement = player.movement
     const config = movement.config
-    const support =
-      supportTop === null || supportTop === undefined
-        ? 0
-        : Math.max(this.floor, supportTop)
+    const support = supportTop === null || supportTop === undefined ? 0 : Math.max(0, supportTop)
 
     if (!movement.onGround || player.vy > 0) {
       player.vy -= config.gravity * dt
@@ -210,21 +149,16 @@ export class PlayerPhysicsSystem {
     }
 
     let landing = null
+
     if (player.feetY <= support + config.landingTolerance && player.vy <= 0) {
       if (!movement.onGround) {
         landing = this.#land(player, support)
       }
+
       player.feetY = support
       player.vy = 0
       movement.markGrounded()
-    } else if (
-      movement.onGround &&
-      player.feetY >
-        support +
-          (this.world!.hasRelief
-            ? config.slopeSnap
-            : config.groundLossTolerance)
-    ) {
+    } else if (movement.onGround && player.feetY > support + (this.world!.hasRelief ? config.slopeSnap : config.groundLossTolerance)) {
       movement.onGround = false
     }
 
@@ -241,6 +175,7 @@ export class PlayerPhysicsSystem {
    */
   dispose() {
     if (this.disposed) return
+
     this.world = null
     this.events = null
     this.disposed = true
@@ -255,20 +190,11 @@ export class PlayerPhysicsSystem {
     if (slamming) movement.slamming = false
     player.markLanded()
 
-    // Facts for future systems (FX, audio, combat blast, camera shake).
-    this.events!.emit(PLAYER_EVENTS.LANDED, {
-      player,
-      velocity: impactVelocity,
-      hard,
-      slamming,
-    })
+    // Facts for the sound, the camera and the blast of the slam.
+    this.events!.emit(PLAYER_EVENTS.LANDED, { player, velocity: impactVelocity, hard, slamming })
+
     if (slamming) {
-      this.events!.emit(PLAYER_EVENTS.SLAM_IMPACT, {
-        player,
-        x: player.position.x,
-        y: support,
-        z: player.position.z,
-      })
+      this.events!.emit(PLAYER_EVENTS.SLAM_IMPACT, { player, x: player.position.x, y: support, z: player.position.z })
     }
 
     return { landed: true, hard, slamming }

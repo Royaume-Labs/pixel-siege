@@ -23,14 +23,7 @@ export class PlayerTag {
     this.#canvas.width = WIDTH
     this.#canvas.height = HEIGHT
     this.#map.colorSpace = THREE.SRGBColorSpace
-    this.sprite = new THREE.Sprite(
-      new THREE.SpriteMaterial({
-        map: this.#map,
-        depthTest: false,
-        fog: false,
-        sizeAttenuation: false,
-      }),
-    )
+    this.sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.#map, depthTest: false, fog: false, sizeAttenuation: false }))
     this.sprite.renderOrder = 12
     this.sprite.center.set(0.5, 0)
     this.sprite.scale.set(0.16, (0.16 * HEIGHT) / WIDTH, 1)
@@ -39,10 +32,14 @@ export class PlayerTag {
   /** Redraws the bar when the health has changed. */
   update(share: number) {
     const filled = Math.round(Math.min(1, Math.max(0, share)) * 100)
+
     if (filled === this.#drawn) return
+
     this.#drawn = filled
     const context = this.#canvas.getContext('2d')
+
     if (!context) return
+
     context.clearRect(0, 0, WIDTH, HEIGHT)
     context.font = 'bold 34px "Barlow Condensed", sans-serif'
     context.textAlign = 'center'

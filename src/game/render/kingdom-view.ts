@@ -4,17 +4,9 @@
  */
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import {
-  HALF,
-  HILL,
-  inCity,
-  RAMP,
-  sceneryHeight,
-  valueNoise,
-} from '../world/royaume/ground.ts'
+import { HALF, HILL, inCity, RAMP, sceneryHeight, valueNoise } from '../world/royaume/ground.ts'
 import type { KingdomScene } from '../world/royaume/plan.ts'
 import { KingdomTownView } from './kingdom-town-view.ts'
-import type { Emitter } from './lights-view.ts'
 import { kingdomMaterial } from './kingdom-textures.ts'
 import { farTreeGeometry, indexed, treeGeometry } from './kingdom-trees.ts'
 
@@ -37,18 +29,19 @@ interface Chunk {
 
 function group<T>(items: readonly T[], key: (item: T) => string) {
   const groups = new Map<string, T[]>()
+
   for (const item of items) {
     const id = key(item)
     const list = groups.get(id)
     if (list) list.push(item)
     else groups.set(id, [item])
   }
+
   return groups
 }
 
 export class KingdomView {
   readonly group = new THREE.Group()
-  readonly emitters: readonly Emitter[] = []
   readonly #chunks: Chunk[] = []
   readonly #materials = new Map<string, THREE.Material>()
   readonly #town: KingdomTownView
@@ -69,7 +62,9 @@ export class KingdomView {
 
   update(position?: THREE.Vector3) {
     if (!position) return
+
     this.#town.update(position)
+
     for (const { mesh, x, z, range } of this.#chunks) {
       mesh.visible = Math.hypot(position.x - x, position.z - z) < range
     }
@@ -90,9 +85,11 @@ export class KingdomView {
     this.group.removeFromParent()
     this.group.traverse((node) => {
       if (!(node instanceof THREE.Mesh)) return
+
       node.geometry.dispose()
       if (node instanceof THREE.InstancedMesh) node.dispose()
     })
+
     for (const material of this.#materials.values()) material.dispose()
   }
 
@@ -112,15 +109,14 @@ export class KingdomView {
   #ground() {
     const cells = (HALF * 2) / CELL
     const heights: number[] = []
+
     for (let j = 0; j < cells; j++) {
       for (let i = 0; i < cells; i++) {
-        heights.push(
-          sceneryHeight(-HALF + (i + 0.5) * CELL, -HALF + (j + 0.5) * CELL),
-        )
+        heights.push(sceneryHeight(-HALF + (i + 0.5) * CELL, -HALF + (j + 0.5) * CELL))
       }
     }
-    const at = (i: number, j: number) =>
-      i < 0 || j < 0 || i >= cells || j >= cells ? -20 : heights[j * cells + i]!
+
+    const at = (i: number, j: number) => (i < 0 || j < 0 || i >= cells || j >= cells ? -20 : heights[j * cells + i]!)
     interface Surface {
       p: number[]
       n: number[]
@@ -129,24 +125,30 @@ export class KingdomView {
       i: number[]
     }
     const surfaces = new Map<string, Surface>()
-    const quad = (
-      key: string,
-      points: number[][],
-      normal: number[],
-      scale: number,
-      tint: number,
-    ) => {
+    const quad = (key: string, points: number[][], normal: number[], scale: number, tint: number) => {
       let s = surfaces.get(key)
-      if (!s) surfaces.set(key, (s = { p: [], n: [], u: [], c: [], i: [] }))
+      if (!s) surfaces.set(
+        key,
+        (s = {
+          p: [],
+          n: [],
+          u: [],
+          c: [],
+          i: [],
+        }),
+      )
       const start = s.p.length / 3
+
       for (const [x, y, z] of points as [number, number, number][]) {
         s.p.push(x, y, z)
         s.n.push(...normal)
         s.u.push((normal[0] ? z : x) / scale, (normal[1] ? -z : y) / scale)
         s.c.push(tint, tint, tint)
       }
+
       s.i.push(start, start + 1, start + 2, start, start + 2, start + 3)
     }
+
     for (let j = 0; j < cells; j++) {
       for (let i = 0; i < cells; i++) {
         const x0 = -HALF + i * CELL
@@ -172,6 +174,7 @@ export class KingdomView {
           tint,
         )
         const side = 'dirt'
+
         for (const [di, dj] of [
           [0, 1],
           [0, -1],
@@ -179,7 +182,9 @@ export class KingdomView {
           [-1, 0],
         ] as const) {
           const low = at(i + di, j + dj)
+
           if (low >= h) continue
+
           const edge =
             dj === 1
               ? [
@@ -200,10 +205,7 @@ export class KingdomView {
                       [x0, z0],
                       [x0, z1],
                     ]
-          const [[ax, az], [bx, bz]] = edge as [
-            [number, number],
-            [number, number],
-          ]
+          const [[ax, az], [bx, bz]] = edge as [[number, number], [number, number]]
           quad(
             side,
             [
@@ -219,6 +221,7 @@ export class KingdomView {
         }
       }
     }
+
     for (const [key, { p, n, u, c, i }] of surfaces) {
       const material = this.#material(`ground:${key}`, () => {
         const flat = kingdomMaterial(key) as THREE.MeshLambertMaterial
@@ -231,12 +234,10 @@ export class KingdomView {
       mesh.receiveShadow = true
       this.group.add(mesh)
     }
+
     const water = new THREE.Mesh(
       new THREE.PlaneGeometry(HALF * 2, HALF * 2).rotateX(-Math.PI / 2),
-      this.#material(
-        'water',
-        () => new THREE.MeshLambertMaterial({ color: 0x241a30 }),
-      ),
+      this.#material('water', () => new THREE.MeshLambertMaterial({ color: 0x241a30 })),
     )
     water.position.y = -1.4
     this.group.add(water)
@@ -249,27 +250,23 @@ export class KingdomView {
     const c: number[] = []
     const n: number[] = []
     const index: number[] = []
+
     for (let k = 0; k < corners.length; k += 4) {
-      const [a, b, d] = [corners[k]!, corners[k + 1]!, corners[k + 3]!].map(
-        (v) => new THREE.Vector3(v[0], v[1], v[2]),
-      )
+      const [a, b, d] = [corners[k]!, corners[k + 1]!, corners[k + 3]!].map((v) => new THREE.Vector3(v[0], v[1], v[2]))
+
       const normal = b!.sub(a!).cross(d!.sub(a!)).normalize()
-      for (const [x, y, z] of corners.slice(k, k + 4) as [
-        number,
-        number,
-        number,
-      ][]) {
+
+      for (const [x, y, z] of corners.slice(k, k + 4) as [number, number, number][]) {
         p.push(x, y, z)
         n.push(normal.x, normal.y, normal.z)
         const upright = Math.abs(normal.y) < 0.5
-        u.push(
-          (upright && Math.abs(normal.x) > 0.5 ? z : x) / 4,
-          (upright ? y : -z) / 4,
-        )
+        u.push((upright && Math.abs(normal.x) > 0.5 ? z : x) / 4, (upright ? y : -z) / 4)
         c.push(tint, tint, tint)
       }
+
       index.push(k, k + 1, k + 2, k, k + 2, k + 3)
     }
+
     const material = this.#material(`ground:${key}`, () => {
       const flat = kingdomMaterial(key) as THREE.MeshLambertMaterial
       flat.onBeforeCompile = () => {}
@@ -293,11 +290,7 @@ export class KingdomView {
 
   #roads({ roads }: KingdomScene) {
     for (const dirt of [false, true]) {
-      const corners = roads
-        .filter((road) => road.dirt === dirt)
-        .flatMap(({ minx, minz, maxx, maxz }) =>
-          this.#flat(minx, minz, maxx, maxz, dirt ? 0.02 : 0.03),
-        )
+      const corners = roads.filter((road) => road.dirt === dirt).flatMap(({ minx, minz, maxx, maxz }) => this.#flat(minx, minz, maxx, maxz, dirt ? 0.02 : 0.03))
       this.#surface(dirt ? 'dirt' : 'cobble', corners, dirt ? 0.8 : 1)
     }
   }
@@ -307,9 +300,7 @@ export class KingdomView {
     for (const ground of ['dirt', 'grass'] as const) {
       const corners = patches
         .filter((patch) => patch.ground === ground)
-        .flatMap(({ minx, minz, maxx, maxz, y }) =>
-          this.#flat(minx, minz, maxx, maxz, y + 0.015),
-        )
+        .flatMap(({ minx, minz, maxx, maxz, y }) => this.#flat(minx, minz, maxx, maxz, y + 0.015))
       if (corners.length) this.#surface(ground, corners, 0.7)
     }
   }
@@ -363,10 +354,7 @@ export class KingdomView {
       material.customProgramCacheKey = () => 'kingdom-leaves'
       return material
     })
-    const far = this.#material(
-      'far-trees',
-      () => new THREE.MeshLambertMaterial({ vertexColors: true }),
-    )
+    const far = this.#material('far-trees', () => new THREE.MeshLambertMaterial({ vertexColors: true }))
     const dummy = new THREE.Object3D()
     const place = ({ x, y, z, scale, turn }: (typeof trees)[number]) => {
       dummy.position.set(x, y, z)
@@ -377,16 +365,18 @@ export class KingdomView {
     }
     const groups = group(
       trees.filter((t) => !t.far),
-      (t) =>
-        `${t.species}|${t.size}|${Math.floor(t.x / TREE_CHUNK)}|${Math.floor(t.z / TREE_CHUNK)}`,
+      (t) => `${t.species}|${t.size}|${Math.floor(t.x / TREE_CHUNK)}|${Math.floor(t.z / TREE_CHUNK)}`,
     )
+
     for (const list of groups.values()) {
       const first = list[0]!
       const key = `${first.species}|${first.size}`
       let geometry = near.get(key)
+
       if (!geometry) {
         near.set(key, (geometry = treeGeometry(first.species, first.size)))
       }
+
       const mesh = new THREE.InstancedMesh(geometry, leaves, list.length)
       list.forEach((tree, n) => mesh.setMatrixAt(n, place(tree)))
       const x = (Math.floor(first.x / TREE_CHUNK) + 0.5) * TREE_CHUNK
@@ -395,6 +385,7 @@ export class KingdomView {
     }
     // Far trees are two cubes each: baked into one mesh per chunk.
     const shapes = new Map<string, THREE.BufferGeometry>()
+
     for (const list of group(
       trees.filter((t) => t.far),
       (t) => `${Math.floor(t.x / FAR_CHUNK)}|${Math.floor(t.z / FAR_CHUNK)}`,
@@ -403,9 +394,11 @@ export class KingdomView {
         list.map((tree) => {
           const key = `${tree.species}|${tree.size}`
           let shape = shapes.get(key)
+
           if (!shape) {
             shapes.set(key, (shape = farTreeGeometry(tree.species, tree.size)))
           }
+
           return shape.clone().applyMatrix4(place(tree))
         }),
       )!
@@ -413,6 +406,7 @@ export class KingdomView {
       mesh.receiveShadow = true
       this.group.add(mesh)
     }
+
     for (const shape of shapes.values()) shape.dispose()
   }
 
@@ -428,21 +422,9 @@ export class KingdomView {
     g.fillStyle = radial
     g.fillRect(0, 0, 64, 64)
     const map = new THREE.CanvasTexture(canvas)
-    const additive = {
-      map,
-      transparent: true,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
-    }
-    const halo = this.#material(
-      'halo',
-      () =>
-        new THREE.SpriteMaterial({
-          ...additive,
-          color: 0xffa640,
-          opacity: 0.55,
-        }),
-    ) as THREE.SpriteMaterial
+    const additive = { map, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }
+    const halo = this.#material('halo', () => new THREE.SpriteMaterial({ ...additive, color: 0xffa640, opacity: 0.55 })) as THREE.SpriteMaterial
+
     for (const [x, y, z, size] of glows) {
       const sprite = new THREE.Sprite(halo)
       sprite.position.set(x, y, z)
@@ -450,29 +432,18 @@ export class KingdomView {
       this.group.add(sprite)
       this.#chunks.push({ mesh: sprite, x, z, range: SMALL_DISTANCE })
     }
+
     const patch = this.#material(
       'patch',
-      () =>
-        new THREE.MeshBasicMaterial({
-          ...additive,
-          color: 0xff9a38,
-          opacity: 0.4,
-          polygonOffset: true,
-          polygonOffsetFactor: -4,
-        }),
+      () => new THREE.MeshBasicMaterial({ ...additive, color: 0xff9a38, opacity: 0.4, polygonOffset: true, polygonOffsetFactor: -4 }),
     )
     const plane = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2)
     const matrix = new THREE.Matrix4()
-    for (const list of group(
-      pools,
-      ([x, , z]) => `${Math.floor(x / CHUNK)}|${Math.floor(z / CHUNK)}`,
-    ).values()) {
+
+    for (const list of group(pools, ([x, , z]) => `${Math.floor(x / CHUNK)}|${Math.floor(z / CHUNK)}`).values()) {
       const mesh = new THREE.InstancedMesh(plane, patch, list.length)
       list.forEach(([x, y, z, size], n) => {
-        mesh.setMatrixAt(
-          n,
-          matrix.makeScale(size, 1, size).setPosition(x, y, z),
-        )
+        mesh.setMatrixAt(n, matrix.makeScale(size, 1, size).setPosition(x, y, z))
       })
       const [x, , z] = list[0]!
       this.#add(mesh, x, z, SMALL_DISTANCE + CHUNK)

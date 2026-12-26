@@ -9,7 +9,6 @@ export const STORMY_ZOMBIE: ZombieSpec = {
   height: 2.15,
   score: 480,
   col: 0x8a4a52,
-  col2: 0x3a3a44,
   eye: 0xff3c2c,
   lore: {
     description: 'Un orage le suit partout.',
@@ -18,18 +17,9 @@ export const STORMY_ZOMBIE: ZombieSpec = {
     resistances: [],
     spawn: 'Sort de terre.',
     blows: {
-      attack_thunder_orb: [
-        'Orbe de tonnerre',
-        'Un projectile, à quelques pas.',
-      ],
-      attack_lightning_call: [
-        'Appel de la foudre',
-        'Une invocation qui vous atteint à distance.',
-      ],
-      attack_thunderclap: [
-        'Coup de tonnerre',
-        'Une explosion tout autour de lui.',
-      ],
+      attack_thunder_orb: ['Orbe de tonnerre', 'Un projectile, à quelques pas.'],
+      attack_lightning_call: ['Appel de la foudre', 'Une invocation qui vous atteint à distance.'],
+      attack_thunderclap: ['Coup de tonnerre', 'Une explosion tout autour de lui.'],
     },
   },
   modelHeight: 2.34,

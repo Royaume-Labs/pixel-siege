@@ -19,33 +19,15 @@ export interface PageScreenProps {
 /**
  * A titled page reached from a menu: content, then RETOUR. Escape goes back.
  */
-export function PageScreen({
-  title,
-  subtitle,
-  veil,
-  wide,
-  full,
-  onBack,
-  children,
-}: PageScreenProps) {
+export function PageScreen({ title, subtitle, veil, wide, full, onBack, children }: PageScreenProps) {
   useEscape(onBack)
   // Focused without scrolling: a long page opens at its top.
   const back = useRef<HTMLButtonElement>(null)
   useEffect(() => back.current?.focus({ preventScroll: true }), [])
 
   return (
-    <Screen
-      label={title}
-      veil={veil}
-      hints={[{ keys: 'Échap', label: 'Retour' }]}
-    >
-      <div
-        className={classNames(
-          'ui-page',
-          wide && 'ui-page--wide',
-          full && 'ui-page--full',
-        )}
-      >
+    <Screen label={title} veil={veil} hints={[{ keys: 'Échap', label: 'Retour' }]}>
+      <div className={classNames('ui-page', wide && 'ui-page--wide', full && 'ui-page--full')}>
         <Heading level={1} title={title} subtitle={subtitle} />
         {children}
         <Button ref={back} className="ui-page__back ui-back" onClick={onBack}>

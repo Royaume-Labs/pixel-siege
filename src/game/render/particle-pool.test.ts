@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { PARTICLE_POOL_CAPACITY, ParticlePool } from './particle-pool.ts'
 
 describe('ParticlePool', () => {
-  it('preallocates the legacy pool capacity and buffers', () => {
+  it('preallocates the pool capacity and buffers', () => {
     const pool = new ParticlePool()
 
     expect(PARTICLE_POOL_CAPACITY).toBe(1400)
@@ -30,24 +30,14 @@ describe('ParticlePool', () => {
   })
 
   it('spawns particles, writes buffers and reuses slots in a ring', () => {
-    const pool = new ParticlePool({ capacity: 2, random: () => 0.5 })
+    const pool = new ParticlePool({
+      capacity: 2,
+      random: () => 0.5,
+    })
 
     pool.spawn(1, 2, 3, 0.5, 1, -0.5, 1, 0xff0000, 10, 0.2)
     const first = pool.particles[0]
-    expect(first).toMatchObject({
-      x: 1,
-      y: 2,
-      z: 3,
-      vx: 0.5,
-      vy: 1,
-      vz: -0.5,
-      life: 1,
-      max: 1,
-      gravity: 10,
-      drag: 0.2,
-      color: 0xff0000,
-      size: 1,
-    })
+    expect(first).toMatchObject({ x: 1, y: 2, z: 3, vx: 0.5, vy: 1, vz: -0.5, life: 1, max: 1, gravity: 10, drag: 0.2, color: 0xff0000, size: 1 })
     expect(Array.from(pool.positions.slice(0, 3))).toEqual([1, 2, 3])
     expect(pool.colors[0]).toBeCloseTo(1)
     expect(pool.cursor).toBe(1)
@@ -65,7 +55,10 @@ describe('ParticlePool', () => {
   })
 
   it('updates lifetime, gravity, drag, bounce and fades the colour', () => {
-    const pool = new ParticlePool({ capacity: 1, random: () => 0 })
+    const pool = new ParticlePool({
+      capacity: 1,
+      random: () => 0,
+    })
 
     pool.spawn(0, 10, 0, 2, 0, 0, 1, 0xff0000, 10, 1)
     const positionVersion = pool.positionAttribute.version
@@ -91,7 +84,10 @@ describe('ParticlePool', () => {
   })
 
   it('hides expired particles at y = -999', () => {
-    const pool = new ParticlePool({ capacity: 1, random: () => 0 })
+    const pool = new ParticlePool({
+      capacity: 1,
+      random: () => 0,
+    })
     pool.spawn(0, 1, 0, 0, 0, 0, 0.05, 0xffffff, 10, 0)
 
     pool.update(0.1)
@@ -103,7 +99,10 @@ describe('ParticlePool', () => {
   })
 
   it('bursts particles using the injected visual random source', () => {
-    const pool = new ParticlePool({ capacity: 10, random: () => 0.5 })
+    const pool = new ParticlePool({
+      capacity: 10,
+      random: () => 0.5,
+    })
 
     pool.burst(1, 2, 3, 4, 0xffe066, 5, 1, 6)
 
@@ -117,7 +116,10 @@ describe('ParticlePool', () => {
   })
 
   it('resets all particles and the ring cursor', () => {
-    const pool = new ParticlePool({ capacity: 2, random: () => 0.5 })
+    const pool = new ParticlePool({
+      capacity: 2,
+      random: () => 0.5,
+    })
     pool.spawn(1, 1, 1, 0, 0, 0, 1, 0xffffff)
     pool.spawn(2, 2, 2, 0, 0, 0, 1, 0xffffff)
 
@@ -130,7 +132,10 @@ describe('ParticlePool', () => {
   })
 
   it('disposes geometry and material and refuses later updates', () => {
-    const pool = new ParticlePool({ capacity: 2, random: () => 0.5 })
+    const pool = new ParticlePool({
+      capacity: 2,
+      random: () => 0.5,
+    })
     const geometryDispose = vi.spyOn(pool.geometry, 'dispose')
     const materialDispose = vi.spyOn(pool.material, 'dispose')
     const parent = new THREE.Group()

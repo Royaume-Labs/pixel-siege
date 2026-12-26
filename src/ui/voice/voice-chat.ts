@@ -6,10 +6,19 @@ import type { Session } from '../../game/net/session.ts'
 
 type Signal =
   /** "My voice chat is on": `reply` answers another's hello. */
-  | { kind: 'hello'; reply: boolean }
+  | {
+      kind: 'hello'
+      reply: boolean
+    }
   | { kind: 'bye' }
-  | { kind: 'description'; description: RTCSessionDescriptionInit }
-  | { kind: 'candidate'; candidate: RTCIceCandidateInit }
+  | {
+      kind: 'description'
+      description: RTCSessionDescriptionInit
+    }
+  | {
+      kind: 'candidate'
+      candidate: RTCIceCandidateInit
+    }
 
 /** One voice being heard. */
 export interface Speaker {
@@ -49,7 +58,12 @@ export class VoiceChat {
   }
 
   /** Sets how loud each voice is, from the ids of the players. */
-  hear(heard: (id: number) => { gain: number; pan: number }) {
+  hear(
+    heard: (id: number) => {
+      gain: number
+      pan: number
+    },
+  ) {
     for (const [id, { speaker }] of this.#peers) {
       const { gain, pan } = heard(id)
       speaker?.hear(gain, pan)
@@ -59,6 +73,7 @@ export class VoiceChat {
   dispose() {
     this.#send({ kind: 'bye' })
     this.#stop()
+
     for (const id of [...this.#peers.keys()]) this.#drop(id)
   }
 
@@ -75,13 +90,16 @@ export class VoiceChat {
       else if (!signal.reply) this.#send({ kind: 'hello', reply: true }, from)
       return
     }
+
     const peer = this.#peers.get(from) ?? this.#connect(from)
     this.#chain(peer, async () => {
       const { connection } = peer
+
       if (signal.kind === 'candidate') {
         await connection.addIceCandidate(signal.candidate)
         return
       }
+
       await connection.setRemoteDescription(signal.description)
       if (signal.description.type === 'offer') await this.#describe(from, peer)
     })
@@ -96,7 +114,13 @@ export class VoiceChat {
   async #describe(id: number, { connection }: Peer) {
     await connection.setLocalDescription()
     const { type, sdp } = connection.localDescription!
-    this.#send({ kind: 'description', description: { type, sdp } }, id)
+    this.#send(
+      {
+        kind: 'description',
+        description: { type, sdp },
+      },
+      id,
+    )
   }
 
   #chain(peer: Peer, step: () => Promise<void>) {
@@ -109,7 +133,9 @@ export class VoiceChat {
     const { stream, createPeer, createSpeaker } = this.options
     const connection = createPeer()
     const peer: Peer = { connection, speaker: null, queue: Promise.resolve() }
+
     for (const track of stream.getTracks()) connection.addTrack(track, stream)
+
     connection.onicecandidate = ({ candidate }) => {
       if (candidate && this.#peers.get(id) === peer) {
         this.#send({ kind: 'candidate', candidate: candidate.toJSON() }, id)
@@ -125,7 +151,9 @@ export class VoiceChat {
 
   #drop(id: number) {
     const peer = this.#peers.get(id)
+
     if (!peer) return
+
     this.#peers.delete(id)
     peer.speaker?.close()
     peer.connection.close()

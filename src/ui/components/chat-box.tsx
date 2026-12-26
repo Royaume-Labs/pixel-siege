@@ -21,14 +21,7 @@ export interface ChatBoxProps {
  * back with the text field. Enter sends, Escape leaves, the arrows recall what
  * was sent.
  */
-export function ChatBox({
-  lines,
-  open,
-  maxLength,
-  settings,
-  onSend,
-  onClose,
-}: ChatBoxProps) {
+export function ChatBox({ lines, open, maxLength, settings, onSend, onClose }: ChatBoxProps) {
   const [draft, setDraft] = useState('')
   const [sent, setSent] = useState<string[]>([])
   /** Place in `sent` while recalling, `sent.length` on the draft. */
@@ -41,10 +34,7 @@ export function ChatBox({
     setNow(Date.now())
     const timer = window.setInterval(() => setNow(Date.now()), 500)
     // Nothing left to fade.
-    const stop = window.setTimeout(
-      () => window.clearInterval(timer),
-      FADE_AFTER + 1000,
-    )
+    const stop = window.setTimeout(() => window.clearInterval(timer), FADE_AFTER + 1000)
     return () => {
       window.clearInterval(timer)
       window.clearTimeout(stop)
@@ -56,9 +46,7 @@ export function ChatBox({
     if (list) list.scrollTop = list.scrollHeight
   }, [lines, open])
 
-  const shown = open
-    ? lines
-    : lines.filter((line) => now - line.at < FADE_AFTER).slice(-CLOSED_LINES)
+  const shown = open ? lines : lines.filter((line) => now - line.at < FADE_AFTER).slice(-CLOSED_LINES)
 
   function close() {
     setDraft('')
@@ -71,19 +59,18 @@ export function ChatBox({
     if (event.key === 'Escape') close()
     else if (event.key === 'Enter') {
       const text = draft.trim()
+
       if (text) {
         onSend(text)
         const next = [...sent, text]
         setSent(next)
         setRecall(next.length)
       }
+
       close()
     } else if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
       event.preventDefault()
-      const place = Math.min(
-        sent.length,
-        Math.max(0, recall + (event.key === 'ArrowUp' ? -1 : 1)),
-      )
+      const place = Math.min(sent.length, Math.max(0, recall + (event.key === 'ArrowUp' ? -1 : 1)))
       setRecall(place)
       setDraft(sent[place] ?? '')
     }
@@ -93,23 +80,11 @@ export function ChatBox({
     <section
       className={open ? 'chat-box chat-box--open' : 'chat-box'}
       aria-label="Tchat"
-      style={
-        {
-          '--chat-opacity': settings.opacity / 100,
-          '--chat-scale': settings.fontScale / 100,
-        } as React.CSSProperties
-      }
+      style={{ '--chat-opacity': settings.opacity / 100, '--chat-scale': settings.fontScale / 100 } as React.CSSProperties}
     >
       <ol ref={history} className="chat-box__lines" role="log">
         {shown.map((line) => (
-          <li
-            key={line.id}
-            className={
-              line.author
-                ? 'chat-box__line'
-                : 'chat-box__line chat-box__line--game'
-            }
-          >
+          <li key={line.id} className={line.author ? 'chat-box__line' : 'chat-box__line chat-box__line--game'}>
             {line.author && <span>&lt;{line.author}&gt; </span>}
             {line.text}
           </li>

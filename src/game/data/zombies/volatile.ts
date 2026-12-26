@@ -9,7 +9,6 @@ export const VOLATILE_ZOMBIE: ZombieSpec = {
   height: 2.23,
   score: 480,
   col: 0x8a4a52,
-  col2: 0x3a3a44,
   eye: 0xff3c2c,
   heavy: true,
   lore: {
@@ -19,14 +18,8 @@ export const VOLATILE_ZOMBIE: ZombieSpec = {
     resistances: [],
     spawn: 'Sort de terre.',
     blows: {
-      attack_volatile_blast: [
-        'Détonation',
-        'Une explosion tout autour de lui.',
-      ],
-      attack_fume_breath: [
-        'Souffle de vapeurs',
-        'Un jet continu à courte distance.',
-      ],
+      attack_volatile_blast: ['Détonation', 'Une explosion tout autour de lui.'],
+      attack_fume_breath: ['Souffle de vapeurs', 'Un jet continu à courte distance.'],
       attack_fume_flask: ['Flacon fumant', 'Un projectile, à quelques pas.'],
     },
   },

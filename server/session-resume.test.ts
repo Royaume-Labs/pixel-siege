@@ -5,7 +5,6 @@ import { Game } from '../src/game/core/game.ts'
 import { SESSION_ENDPOINT } from '../src/game/net/protocol.ts'
 import { SocketSession } from '../src/game/net/socket-session.ts'
 import { KingdomMap } from '../src/game/world/royaume/kingdom-map.ts'
-import { ScenarioGenerator } from '../src/game/world/scenario/scenario-generator.ts'
 import { World } from '../src/game/world/world.ts'
 import { attachSessionRelay } from './session-relay.ts'
 
@@ -34,7 +33,7 @@ async function enter(key: string, code?: string) {
   else await session.host()
   const game = new Game({
     loop: { start: vi.fn(), stop: vi.fn() },
-    world: new World({ generator: new ScenarioGenerator() }),
+    world: new World({ generator: new KingdomMap() }),
   })
   games.push(game)
   game.startRun('SEED', { session })
@@ -50,6 +49,7 @@ async function play(seconds: number, running: Game[]) {
       if (game.player) game.player.invuln = 1
       game.update(0.05)
     }
+
     await new Promise((resolve) => setTimeout(resolve, 2))
   }
 }
@@ -64,6 +64,7 @@ const positions = (game: Game) =>
 describe('an online run people leave', { timeout: 120_000 }, () => {
   it('goes to another host, freezes, and is found again', async () => {
     const first = await enter('a')
+
     const code = first.session.code!
     await play(8, [first.game])
     const second = await enter('b', code)
@@ -80,9 +81,7 @@ describe('an online run people leave', { timeout: 120_000 }, () => {
     const back = await enter('b', code)
     await play(2, [first.game, back.game])
     expect(back.game.player!.position.x).toBeCloseTo(left, 0)
-    expect(back.game.player!.weaponry.weapons.filter(Boolean)).not.toHaveLength(
-      0,
-    )
+    expect(back.game.player!.weaponry.weapons.filter(Boolean)).not.toHaveLength(0)
 
     // The host quits: the other one takes the run over.
     first.game.flushCheckpoint()
@@ -104,7 +103,7 @@ describe('an online run people leave', { timeout: 120_000 }, () => {
     const last = await enter('a', code)
     expect(last.session.isHost).toBe(true)
     // No arrival by air for a run already under way.
-    expect(last.game.drop).toBeNull()
+    expect(last.game.arrival.drop).toBeNull()
     expect(last.game.progression!.wave).toBe(1)
     expect(last.game.progression!.pending).toBe(left2)
     expect(positions(last.game)).toEqual(frozen)
@@ -112,6 +111,7 @@ describe('an online run people leave', { timeout: 120_000 }, () => {
     expect(positions(last.game)).not.toEqual(frozen)
 
     last.session.leave()
+
     for (const game of games) game.dispose()
   })
 
@@ -124,11 +124,15 @@ describe('an online run people leave', { timeout: 120_000 }, () => {
         loop: { start: vi.fn(), stop: vi.fn() },
         world: new World({ generator: new KingdomMap() }),
       })
-      game.startRun('kingdom', { session, drop: { skippable: true } })
+      game.startRun('kingdom', {
+        session,
+        drop: { skippable: true },
+      })
       game.startWaves()
       return { game, session }
     }
     const host = await enterKingdom('c')
+
     const code = host.session.code!
     const guest = await enterKingdom('d', code)
     await play(2, [host.game, guest.game])
@@ -137,7 +141,7 @@ describe('an online run people leave', { timeout: 120_000 }, () => {
     await play(1, [guest.game])
     expect(guest.session.isHost).toBe(true)
     expect(guest.game.progression!.phase).toBe('idle')
-    guest.game.skipDrop()
+    guest.game.arrival.skip()
     await play(1, [guest.game])
     expect(guest.game.progression!.phase).toBe('fighting')
     guest.session.leave()

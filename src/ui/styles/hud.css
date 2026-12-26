@@ -1,12 +1,10 @@
 /*
- * HUD overlay, in the style of the legacy game: night purple panels, chunky
+ * HUD overlay, in the style of the game: night purple panels, chunky
  * borders with a hard drop shadow, pixel font. Every length is
  * `calc(N * var(--hud-unit))`: one unit is one pixel at 1280 x 720.
  */
 .hud {
-  --hud-unit: calc(
-    min(calc(100vw / 1280), calc(100vh / 720)) * var(--hud-scale, 1)
-  );
+  --hud-unit: calc(min(calc(100vw / 1280), calc(100vh / 720)) * var(--hud-scale, 1));
   --ui-unit: var(--hud-unit);
 
   position: fixed;
@@ -32,10 +30,6 @@
 .hud p {
   margin: 0;
   font-weight: 400;
-}
-
-.pixel-icon {
-  display: block;
 }
 
 .boss-bar {
@@ -96,11 +90,7 @@
 .boss-bar--gravedigger {
   --boss-color: #4f8f3a;
   --boss-accent: #c9ffb0;
-  --boss-fill: repeating-linear-gradient(
-    45deg,
-    var(--boss-color) 0 8px,
-    color-mix(in srgb, var(--boss-color), #000 30%) 8px 16px
-  );
+  --boss-fill: repeating-linear-gradient(45deg, var(--boss-color) 0 8px, color-mix(in srgb, var(--boss-color), #000 30%) 8px 16px);
 }
 
 .boss-bar--gravedigger .boss-bar__track {
@@ -112,12 +102,7 @@
 .boss-bar--voltaic-butcher {
   --boss-color: #c22f2f;
   --boss-accent: #6ae8ff;
-  --boss-fill: repeating-linear-gradient(
-    115deg,
-    var(--boss-color) 0 14px,
-    var(--boss-accent) 14px 17px,
-    var(--boss-color) 17px 22px
-  );
+  --boss-fill: repeating-linear-gradient(115deg, var(--boss-color) 0 14px, var(--boss-accent) 14px 17px, var(--boss-color) 17px 22px);
 }
 
 .boss-bar--voltaic-butcher .boss-bar__track {
@@ -129,10 +114,7 @@
 .boss-bar--brood-mother {
   --boss-color: #8a3a8a;
   --boss-accent: #d6ff3c;
-  --boss-fill:
-    radial-gradient(circle, var(--boss-accent) 0 2px, transparent 3px) 0 0 /
-      12px 9px,
-    linear-gradient(var(--boss-color), var(--boss-color));
+  --boss-fill: radial-gradient(circle, var(--boss-accent) 0 2px, transparent 3px) 0 0 / 12px 9px, linear-gradient(var(--boss-color), var(--boss-color));
 }
 
 .boss-bar--brood-mother .boss-bar__track {
@@ -144,12 +126,7 @@
 .boss-bar--storm-colossus {
   --boss-color: #3f5fc0;
   --boss-accent: #fff06a;
-  --boss-fill: repeating-linear-gradient(
-    115deg,
-    var(--boss-color) 0 14px,
-    var(--boss-accent) 14px 17px,
-    var(--boss-color) 17px 22px
-  );
+  --boss-fill: repeating-linear-gradient(115deg, var(--boss-color) 0 14px, var(--boss-accent) 14px 17px, var(--boss-color) 17px 22px);
 }
 
 .boss-bar--storm-colossus .boss-bar__track {
@@ -161,10 +138,7 @@
 .boss-bar--plague-doctor {
   --boss-color: #1f7a55;
   --boss-accent: #5bffb0;
-  --boss-fill:
-    radial-gradient(circle, var(--boss-accent) 0 2px, transparent 3px) 0 0 /
-      12px 9px,
-    linear-gradient(var(--boss-color), var(--boss-color));
+  --boss-fill: radial-gradient(circle, var(--boss-accent) 0 2px, transparent 3px) 0 0 / 12px 9px, linear-gradient(var(--boss-color), var(--boss-color));
 }
 
 .boss-bar--plague-doctor .boss-bar__track {
@@ -176,11 +150,7 @@
 .boss-bar--iron-warden {
   --boss-color: #8a94a0;
   --boss-accent: #e8efff;
-  --boss-fill: repeating-linear-gradient(
-    90deg,
-    var(--boss-color) 0 10px,
-    color-mix(in srgb, var(--boss-color), #000 55%) 10px 13px
-  );
+  --boss-fill: repeating-linear-gradient(90deg, var(--boss-color) 0 10px, color-mix(in srgb, var(--boss-color), #000 55%) 10px 13px);
 }
 
 .boss-bar--iron-warden .boss-bar__track {
@@ -192,11 +162,7 @@
 .boss-bar--ash-queen {
   --boss-color: #c2521c;
   --boss-accent: #ffd36a;
-  --boss-fill: repeating-linear-gradient(
-    45deg,
-    var(--boss-color) 0 8px,
-    color-mix(in srgb, var(--boss-color), #000 30%) 8px 16px
-  );
+  --boss-fill: repeating-linear-gradient(45deg, var(--boss-color) 0 8px, color-mix(in srgb, var(--boss-color), #000 30%) 8px 16px);
 }
 
 .boss-bar--ash-queen .boss-bar__track {
@@ -208,13 +174,7 @@
 .boss-bar--frost-titan {
   --boss-color: #4aa8d0;
   --boss-accent: #eaffff;
-  --boss-fill: conic-gradient(
-      from 45deg,
-      var(--boss-color) 25%,
-      color-mix(in srgb, var(--boss-color), #fff 35%) 0 50%,
-      var(--boss-color) 0
-    )
-    0 0 / 18px 18px;
+  --boss-fill: conic-gradient(from 45deg, var(--boss-color) 25%, color-mix(in srgb, var(--boss-color), #fff 35%) 0 50%, var(--boss-color) 0) 0 0 / 18px 18px;
 }
 
 .boss-bar--frost-titan .boss-bar__track {
@@ -226,13 +186,7 @@
 .boss-bar--sky-reaper {
   --boss-color: #b02a90;
   --boss-accent: #ffc0f0;
-  --boss-fill: conic-gradient(
-      from 45deg,
-      var(--boss-color) 25%,
-      color-mix(in srgb, var(--boss-color), #fff 35%) 0 50%,
-      var(--boss-color) 0
-    )
-    0 0 / 18px 18px;
+  --boss-fill: conic-gradient(from 45deg, var(--boss-color) 25%, color-mix(in srgb, var(--boss-color), #fff 35%) 0 50%, var(--boss-color) 0) 0 0 / 18px 18px;
 }
 
 .boss-bar--sky-reaper .boss-bar__track {
@@ -244,11 +198,7 @@
 .boss-bar--void-overlord {
   --boss-color: #5a22a8;
   --boss-accent: #ff4a6a;
-  --boss-fill: repeating-linear-gradient(
-    90deg,
-    var(--boss-color) 0 10px,
-    color-mix(in srgb, var(--boss-color), #000 55%) 10px 13px
-  );
+  --boss-fill: repeating-linear-gradient(90deg, var(--boss-color) 0 10px, color-mix(in srgb, var(--boss-color), #000 55%) 10px 13px);
 }
 
 .boss-bar--void-overlord .boss-bar__track {
@@ -274,20 +224,9 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    var(--color-hud-panel) 30% 70%,
-    transparent
-  );
+  background: linear-gradient(90deg, transparent, var(--color-hud-panel) 30% 70%, transparent);
   border-block: calc(4 * var(--hud-unit)) solid var(--color-hud-yellow);
-  border-image: linear-gradient(
-      90deg,
-      transparent,
-      var(--color-hud-yellow) 30% 70%,
-      transparent
-    )
-    1;
+  border-image: linear-gradient(90deg, transparent, var(--color-hud-yellow) 30% 70%, transparent) 1;
   animation: wave-band 3.4s cubic-bezier(0.2, 0.9, 0.2, 1) forwards;
 }
 
@@ -419,10 +358,6 @@
   white-space: nowrap;
 }
 
-.minimap__road {
-  fill: #6e656c;
-}
-
 .minimap__wall {
   fill: #57525e;
 }
@@ -489,29 +424,7 @@
   }
 }
 
-.missile-targeting {
-  display: flex;
-  flex-direction: column;
-  gap: calc(12 * var(--ui-unit));
-}
-
 /* The whole map, as large as the screen allows. */
-.missile-targeting__map {
-  width: min(72vw, 52vh);
-  aspect-ratio: 1;
-  background: #12060a;
-  cursor: crosshair;
-}
-
-.missile-targeting__player {
-  fill: #38b6ff;
-}
-
-.missile-targeting__target {
-  fill: none;
-  stroke: #ff1426;
-  stroke-width: 3;
-}
 
 .hud__notice {
   position: absolute;
@@ -538,11 +451,7 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: radial-gradient(
-    ellipse at center,
-    transparent 45%,
-    rgb(200 10 10 / 75%) 100%
-  );
+  background: radial-gradient(ellipse at center, transparent 45%, rgb(200 10 10 / 75%) 100%);
 }
 
 .damage-flash {

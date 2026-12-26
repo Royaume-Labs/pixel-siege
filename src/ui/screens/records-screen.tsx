@@ -7,7 +7,10 @@ export interface BestScore {
 }
 
 export interface RecordsScreenProps {
-  difficulties: { id: string; label: string }[]
+  difficulties: {
+    id: string
+    label: string
+  }[]
   bestScores: BestScore[]
   onBack: () => void
 }
@@ -15,18 +18,12 @@ export interface RecordsScreenProps {
 /**
  * Best score of each difficulty.
  */
-export function RecordsScreen({
-  difficulties,
-  bestScores,
-  onBack,
-}: RecordsScreenProps) {
+export function RecordsScreen({ difficulties, bestScores, onBack }: RecordsScreenProps) {
   return (
     <PageScreen title="RECORDS" subtitle="Vos meilleurs scores" onBack={onBack}>
       <dl className="ui-list">
         {difficulties.map((difficulty) => {
-          const best = bestScores.find(
-            (entry) => entry.difficulty === difficulty.id,
-          )
+          const best = bestScores.find((entry) => entry.difficulty === difficulty.id)
           return (
             <div key={difficulty.id}>
               <dt>{difficulty.label}</dt>

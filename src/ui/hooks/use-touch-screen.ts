@@ -17,10 +17,7 @@ function subscribe(onChange: () => void) {
 
 /** `?touch` shows the touch controls on a computer, to try them. */
 function isTouch() {
-  return (
-    new URLSearchParams(window.location.search).has('touch') ||
-    Boolean(window.matchMedia?.(TOUCH).matches)
-  )
+  return new URLSearchParams(window.location.search).has('touch') || Boolean(window.matchMedia?.(TOUCH).matches)
 }
 
 const isPortrait = () => Boolean(window.matchMedia?.(PORTRAIT).matches)
@@ -57,9 +54,11 @@ export function blockZoom(page: Document) {
     ['touchmove', onTouchMove],
     ['gesturestart', onGesture],
   ] as const
+
   for (const [type, listener] of listeners) {
     page.addEventListener(type, listener, { passive: false })
   }
+
   return () => {
     for (const [type, listener] of listeners) {
       page.removeEventListener(type, listener)
@@ -93,9 +92,7 @@ export function useTouchScreen() {
  * player turns the phone). Must follow a tap.
  */
 export function enterLandscape() {
-  const orientation = window.screen.orientation as ScreenOrientation & {
-    lock?: (orientation: 'landscape') => Promise<void>
-  }
+  const orientation = window.screen.orientation as ScreenOrientation & { lock?: (orientation: 'landscape') => Promise<void> }
   document.documentElement
     .requestFullscreen?.()
     .then(() => orientation?.lock?.('landscape'))

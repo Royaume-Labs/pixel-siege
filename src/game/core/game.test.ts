@@ -14,7 +14,9 @@ function createGame() {
 
 function reachState(game: Game, state: string) {
   if (state === GAME_STATES.MENU) return
+
   game.startRun()
+
   if (state === GAME_STATES.PLAYING) return
   if (state === GAME_STATES.PAUSED) {
     game.pause()
@@ -24,32 +26,17 @@ function reachState(game: Game, state: string) {
     game.openMods()
     return
   }
-  if (state === GAME_STATES.TARGETING) {
-    game.openTargeting()
-    return
-  }
   if (state === GAME_STATES.SHOP) {
     game.openShop()
     return
   }
+
   if (state === GAME_STATES.END) {
     game.endRun()
   }
 }
 
-type TransitionMethod =
-  | 'startRun'
-  | 'pause'
-  | 'resume'
-  | 'openMods'
-  | 'closeMods'
-  | 'openTargeting'
-  | 'closeTargeting'
-  | 'openShop'
-  | 'closeShop'
-  | 'endRun'
-  | 'returnToMenu'
-  | 'abandonRun'
+type TransitionMethod = 'startRun' | 'pause' | 'resume' | 'openMods' | 'closeMods' | 'openShop' | 'closeShop' | 'endRun' | 'returnToMenu' | 'abandonRun'
 
 const TRANSITION_METHODS: TransitionMethod[] = [
   'startRun',
@@ -57,8 +44,6 @@ const TRANSITION_METHODS: TransitionMethod[] = [
   'resume',
   'openMods',
   'closeMods',
-  'openTargeting',
-  'closeTargeting',
   'openShop',
   'closeShop',
   'endRun',
@@ -71,11 +56,9 @@ const ALLOWED_TRANSITIONS: Record<string, [TransitionMethod, string][]> = {
   [GAME_STATES.PLAYING]: [
     ['pause', GAME_STATES.PAUSED],
     ['openMods', GAME_STATES.MODS],
-    ['openTargeting', GAME_STATES.TARGETING],
     ['openShop', GAME_STATES.SHOP],
     ['endRun', GAME_STATES.END],
   ],
-  [GAME_STATES.TARGETING]: [['closeTargeting', GAME_STATES.PLAYING]],
   [GAME_STATES.SHOP]: [['closeShop', GAME_STATES.PLAYING]],
   [GAME_STATES.PAUSED]: [
     ['resume', GAME_STATES.PLAYING],
@@ -146,9 +129,7 @@ describe('Game', () => {
   })
 
   it('accepts every allowed transition', () => {
-    for (const [fromState, transitions] of Object.entries(
-      ALLOWED_TRANSITIONS,
-    )) {
+    for (const [fromState, transitions] of Object.entries(ALLOWED_TRANSITIONS)) {
       for (const [method, targetState] of transitions) {
         const { game } = createGame()
         reachState(game, fromState)
@@ -164,9 +145,8 @@ describe('Game', () => {
   it('rejects invalid transitions without changing state or emitting', () => {
     for (const state of Object.values(GAME_STATES)) {
       for (const method of TRANSITION_METHODS) {
-        const isAllowed = ALLOWED_TRANSITIONS[state].some(
-          ([allowedMethod]) => allowedMethod === method,
-        )
+        const isAllowed = ALLOWED_TRANSITIONS[state].some(([allowedMethod]) => allowedMethod === method)
+
         if (isAllowed) continue
 
         const { game } = createGame()
@@ -174,9 +154,7 @@ describe('Game', () => {
         const listener = vi.fn()
         game.events.on(CORE_EVENTS.GAME_STATE_CHANGED, listener)
 
-        expect(() => game[method]()).toThrow(
-          `Invalid game state transition: cannot ${method} from state "${state}"`,
-        )
+        expect(() => game[method]()).toThrow(`Invalid game state transition: cannot ${method} from state "${state}"`)
         expect(game.state).toBe(state)
         expect(listener).not.toHaveBeenCalled()
       }

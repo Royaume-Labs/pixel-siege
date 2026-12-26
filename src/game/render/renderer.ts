@@ -1,16 +1,12 @@
 import type { SkyTarget } from './sky-view.ts'
 import * as THREE from 'three'
+import type { RendererTheme } from './theme.ts'
 import { SceneManager } from './scene-manager.ts'
 
-/**
- * Legacy maximum device pixel ratio applied to the WebGL renderer.
- */
+/** Highest device pixel ratio drawn. */
 export const MAX_PIXEL_RATIO = 1.5
 
-const WEBGL_OPTIONS = Object.freeze({
-  antialias: false,
-  powerPreference: 'high-performance' as const,
-})
+const WEBGL_OPTIONS = Object.freeze({ antialias: false, powerPreference: 'high-performance' as const })
 
 /**
  * Shortest time between two redraws of the sun shadows, in milliseconds. Every
@@ -30,9 +26,7 @@ const SUN_COLOR = 0xffffff
 const SUN_INTENSITY = 1.8
 const SUN_POSITION = Object.freeze({ x: 40, y: 80, z: 25 })
 
-/**
- * Clamp a device pixel ratio to the legacy maximum of 1.5.
- */
+/** Clamp a device pixel ratio to `MAX_PIXEL_RATIO`. */
 export function clampPixelRatio(pixelRatio: number): number {
   const value = Number.isFinite(pixelRatio) && pixelRatio > 0 ? pixelRatio : 1
   return Math.min(value, MAX_PIXEL_RATIO)
@@ -65,21 +59,10 @@ export interface RendererOptions {
   /** External scene manager; when omitted the renderer creates and owns its own. */
   sceneManager?: SceneManager
   /** Factory override used by tests, since WebGL is unavailable in Node. */
-  createWebGLRenderer?: (
-    options: THREE.WebGLRendererParameters,
-  ) => WebGLRendererLike
+  createWebGLRenderer?: (options: THREE.WebGLRendererParameters) => WebGLRendererLike
 }
 
 /** Theme values the renderer applies (from `data/themes.ts`). */
-export interface RendererTheme {
-  sky: number
-  fog: number
-  fogD: number
-  sun: number
-  sunI: number
-  hemi: number
-}
-
 /**
  * Three.js rendering infrastructure.
  *
@@ -112,9 +95,7 @@ export class Renderer {
     this.sceneManager = sceneManager ?? new SceneManager()
     this.scene = this.sceneManager.scene
 
-    this.webgl = createWebGLRenderer(
-      canvas ? { canvas, ...WEBGL_OPTIONS } : { ...WEBGL_OPTIONS },
-    )
+    this.webgl = createWebGLRenderer(canvas ? { canvas, ...WEBGL_OPTIONS } : { ...WEBGL_OPTIONS })
     this.webgl.setPixelRatio(clampPixelRatio(pixelRatio))
     this.webgl.setSize(width, height, false)
     this.webgl.outputColorSpace = THREE.SRGBColorSpace
@@ -122,11 +103,7 @@ export class Renderer {
     this.fog = new THREE.FogExp2(FOG_COLOR, FOG_DENSITY)
     this.scene.fog = this.fog
 
-    this.hemisphereLight = new THREE.HemisphereLight(
-      HEMI_SKY_COLOR,
-      HEMI_GROUND_COLOR,
-      HEMI_INTENSITY,
-    )
+    this.hemisphereLight = new THREE.HemisphereLight(HEMI_SKY_COLOR, HEMI_GROUND_COLOR, HEMI_INTENSITY)
     this.sunLight = new THREE.DirectionalLight(SUN_COLOR, SUN_INTENSITY)
     this.sunLight.position.set(SUN_POSITION.x, SUN_POSITION.y, SUN_POSITION.z)
     this.sceneManager.add(this.hemisphereLight)
@@ -145,8 +122,8 @@ export class Renderer {
    */
   render(camera: THREE.Camera | { camera: THREE.Camera }) {
     this.#assertNotDisposed()
-    const target =
-      (camera as { camera?: THREE.Camera })?.camera ?? (camera as THREE.Camera)
+    const target = (camera as { camera?: THREE.Camera })?.camera ?? (camera as THREE.Camera)
+
     if (!target) {
       throw new TypeError('Renderer.render requires a camera')
     }
@@ -173,21 +150,22 @@ export class Renderer {
    */
   resize(width: number, height: number, pixelRatio?: number) {
     this.#assertNotDisposed()
+
     if (!(width > 0) || !(height > 0)) {
       throw new RangeError('Renderer viewport dimensions must be positive')
     }
+
     if (pixelRatio !== undefined) {
       this.webgl.setPixelRatio(clampPixelRatio(pixelRatio))
     }
+
     this.webgl.setSize(width, height, false)
   }
 
-  /**
-   * Apply a theme definition (from `data/themes.ts`) to the background, the
-   * fog and the lights, preserving the legacy `applyTheme` values.
-   */
+  /** Apply a theme to the background, the fog and the lights. */
   applyTheme(theme: RendererTheme) {
     this.#assertNotDisposed()
+
     if (!theme) {
       throw new TypeError('Renderer.applyTheme requires a theme definition')
     }
@@ -213,19 +191,25 @@ export class Renderer {
     this.scene.fog = null
     this.scene.background = null
     this.webgl.dispose?.()
+
     if (this.ownsSceneManager) {
       this.sceneManager.dispose()
     }
+
     this.disposed = true
   }
 
   /** Ask for a new shadow map only when the last one is old enough. */
   #scheduleShadows() {
     const { shadowMap } = this.webgl
+
     if (!shadowMap?.enabled) return
+
     shadowMap.autoUpdate = false
     const time = this.now()
+
     if (time - this.shadowTime < SHADOW_INTERVAL) return
+
     this.shadowTime = time
     shadowMap.needsUpdate = true
   }

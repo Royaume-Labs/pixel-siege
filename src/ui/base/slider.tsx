@@ -1,8 +1,6 @@
 import { Slider } from '@base-ui/react/slider'
 
-export type BaseSliderProps = Slider.Root.Props<number> & {
-  label: string
-}
+export type BaseSliderProps = Slider.Root.Props<number> & { label: string }
 
 /** Other props go to the root. */
 export function BaseSlider({ label, ...rest }: BaseSliderProps) {

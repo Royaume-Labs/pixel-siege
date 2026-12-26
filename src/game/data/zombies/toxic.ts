@@ -9,7 +9,6 @@ export const TOXIC_ZOMBIE: ZombieSpec = {
   height: 2.12,
   score: 230,
   col: 0x6a5a8a,
-  col2: 0x3a3a44,
   eye: 0xff3c2c,
   lore: {
     description: 'Ses veines vertes débordent de poison.',
@@ -20,10 +19,7 @@ export const TOXIC_ZOMBIE: ZombieSpec = {
     blows: {
       attack_toxic_vomit: ['Vomi toxique', 'Un jet continu à courte distance.'],
       attack_poison_bomb: ['Bombe de poison', 'Un projectile, à quelques pas.'],
-      attack_gas_burst: [
-        'Explosion de gaz',
-        'Une explosion tout autour de lui.',
-      ],
+      attack_gas_burst: ['Explosion de gaz', 'Une explosion tout autour de lui.'],
     },
   },
   modelHeight: 2.3,

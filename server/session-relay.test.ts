@@ -37,37 +37,21 @@ describe('session relay', () => {
     const guest = player()
     const code = await host.session.host()
     await guest.session.join(code.toLowerCase())
-    await eventually(() =>
-      expect(host.inbox).toEqual([{ type: 'peer-joined', id: 1 }]),
-    )
+    await eventually(() => expect(host.inbox).toEqual([{ type: 'peer-joined', id: 1 }]))
 
-    const start = {
-      type: 'start-run',
-      seed: 'A',
-      difficulty: 'normal',
-    } as const
+    const start = { type: 'start-run', seed: 'A', difficulty: 'normal' } as const
     host.session.send(start)
     guest.session.send(start) // Only the host may: rejected.
     guest.session.send({ type: 'input', data: 'jump' })
     host.session.send({ type: 'snapshot', data: 1 })
     await eventually(() => {
-      expect(host.inbox.slice(1)).toEqual(
-        expect.arrayContaining([
-          start,
-          { type: 'input', data: 'jump', from: 1 },
-        ]),
-      )
+      expect(host.inbox.slice(1)).toEqual(expect.arrayContaining([start, { type: 'input', data: 'jump', from: 1 }]))
       expect(host.inbox).toHaveLength(3)
-      expect(guest.inbox.slice(1)).toEqual([
-        start,
-        { type: 'snapshot', data: 1 },
-      ])
+      expect(guest.inbox.slice(1)).toEqual([start, { type: 'snapshot', data: 1 }])
     })
 
     guest.session.leave()
-    await eventually(() =>
-      expect(host.inbox.at(-1)).toEqual({ type: 'peer-left', id: 1 }),
-    )
+    await eventually(() => expect(host.inbox.at(-1)).toEqual({ type: 'peer-left', id: 1 }))
     host.session.leave()
     await eventually(() => expect(relay.size).toBe(0))
   })
@@ -78,11 +62,17 @@ describe('session relay', () => {
     const code = await host.session.host()
     await guest.session.join(code)
     host.session.send({ type: 'start-run', seed: 'A', difficulty: 'normal' })
-    host.session.send({ type: 'checkpoint', data: { wave: 3 } })
+    host.session.send({
+      type: 'checkpoint',
+      data: { wave: 3 },
+    })
     await eventually(() => expect(guest.inbox).toHaveLength(2))
     host.session.leave()
     await eventually(() =>
-      expect(guest.inbox.at(-1)).toEqual({ type: 'promoted', present: [1] }),
+      expect(guest.inbox.at(-1)).toEqual({
+        type: 'promoted',
+        present: [1],
+      }),
     )
     expect(guest.session.isHost).toBe(true)
     expect(guest.session.takeCheckpoint()).toEqual({ wave: 3 })
@@ -96,7 +86,10 @@ describe('session relay', () => {
     const code = await first.session.host()
     await second.session.join(code)
     first.session.send({ type: 'start-run', seed: 'A', difficulty: 'hard' })
-    first.session.send({ type: 'checkpoint', data: { wave: 7 } })
+    first.session.send({
+      type: 'checkpoint',
+      data: { wave: 7 },
+    })
     first.session.leave()
     await eventually(() => expect(second.session.isHost).toBe(true))
     second.session.leave()
@@ -106,11 +99,7 @@ describe('session relay', () => {
     await back.session.join(code)
     expect([back.session.id, back.session.isHost]).toEqual([1, true])
     expect(back.session.takeCheckpoint()).toEqual({ wave: 7 })
-    await eventually(() =>
-      expect(back.inbox).toEqual([
-        { type: 'start-run', seed: 'A', difficulty: 'hard' },
-      ]),
-    )
+    await eventually(() => expect(back.inbox).toEqual([{ type: 'start-run', seed: 'A', difficulty: 'hard' }]))
     const other = player('a'.repeat(32))
     await other.session.join(code)
     expect([other.session.id, other.session.isHost]).toEqual([0, false])
@@ -128,39 +117,39 @@ describe('session relay', () => {
     await expect(player().session.join('NOPE0')).rejects.toThrow('Unknown code')
     const players = Array.from({ length: MAX_PLAYERS }, player)
     const code = await players[0].session.host()
+
     for (const { session } of players.slice(1)) await session.join(code)
+
     await expect(player().session.join(code)).rejects.toThrow('full')
     players[0].session.leave()
   })
 
   it('passes chat to everyone and signals to the one they name', async () => {
-    const [host, guest, other] = [player(), player(), player()]
+    const [host, guest, other] = [
+      player(),
+      player(),
+      player(),
+    ]
     const code = await host.session.host()
     await guest.session.join(code)
     await other.session.join(code)
-    const chats = (inbox: SessionMessage[]) =>
-      inbox.filter((message) => message.type === 'chat')
-    const signals = (inbox: SessionMessage[]) =>
-      inbox.filter((message) => message.type === 'signal')
+    const chats = (inbox: SessionMessage[]) => inbox.filter((message) => message.type === 'chat')
+    const signals = (inbox: SessionMessage[]) => inbox.filter((message) => message.type === 'signal')
 
     guest.session.send({ type: 'signal', to: 2, data: 'one' })
     guest.session.send({ type: 'signal', data: 'all' })
+
     for (let line = 0; line < 8; line++) {
       guest.session.send({ type: 'chat', text: ` salut\n${line} ` })
     }
+
     host.session.send({ type: 'chat', text: 'fin' })
 
     await eventually(() => expect(chats(guest.inbox)).toHaveLength(6))
     // A burst is cut short, and lines are cleaned.
     expect(chats(host.inbox)).toHaveLength(6)
-    expect(chats(other.inbox)[0]).toEqual({
-      type: 'chat',
-      text: 'salut 0',
-      from: 1,
-    })
-    expect(signals(host.inbox)).toEqual([
-      { type: 'signal', from: 1, data: 'all' },
-    ])
+    expect(chats(other.inbox)[0]).toEqual({ type: 'chat', text: 'salut 0', from: 1 })
+    expect(signals(host.inbox)).toEqual([{ type: 'signal', from: 1, data: 'all' }])
     expect(signals(other.inbox)).toHaveLength(2)
     expect(signals(guest.inbox)).toEqual([])
     host.session.leave()
@@ -168,11 +157,7 @@ describe('session relay', () => {
 
   it('refuses a malformed first message', async () => {
     const socket = new WebSocket(url)
-    const reply = new Promise<string>((resolve) =>
-      socket.addEventListener('message', (event) =>
-        resolve(String(event.data)),
-      ),
-    )
+    const reply = new Promise<string>((resolve) => socket.addEventListener('message', (event) => resolve(String(event.data))))
     socket.addEventListener('open', () => socket.send('not json'))
     expect(await reply).toContain('Malformed message')
   })
@@ -182,9 +167,7 @@ describe('skins of a session', () => {
   it('shows what the server read, never what a player claims', async () => {
     const guarded = createServer()
     let joined = 0
-    attachSessionRelay(guarded, undefined, undefined, () => ({
-      rifle: joined++ ? 'camo' : 'royal',
-    }))
+    attachSessionRelay(guarded, undefined, undefined, () => ({ rifle: joined++ ? 'camo' : 'royal' }))
     await new Promise<void>((resolve) => guarded.listen(0, resolve))
     const { port } = guarded.address() as AddressInfo
     const address = `ws://localhost:${port}${SESSION_ENDPOINT}`
@@ -195,7 +178,11 @@ describe('skins of a session', () => {
       expect(host.skinsOf(1)).toEqual({ rifle: 'camo' })
       expect(guest.skinsOf(0)).toEqual({ rifle: 'royal' })
     })
-    guest.send({ type: 'peer-skins', id: 0, skins: {} } as never)
+    guest.send({
+      type: 'peer-skins',
+      id: 0,
+      skins: {},
+    } as never)
     host.send({ type: 'chat', text: 'after' })
     await new Promise<void>((resolve) => {
       guest.receive((message) => message.type === 'chat' && resolve())

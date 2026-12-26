@@ -2,39 +2,42 @@ import { deepFreeze } from '../../shared/utils/deep-freeze.ts'
 import type { ChestStyle } from './loot-models.ts'
 
 export type PickupKind = 'health' | 'apple' | 'ammo' | 'shield'
-export type ChestRewardType =
-  'weapon' | 'ammo' | 'health' | 'shield' | 'points' | 'maxhp'
+export type ChestRewardType = 'weapon' | 'ammo' | 'health' | 'shield' | 'points' | 'maxhp'
 
-/** Enemy drops (legacy `killEnemy`): cumulative chances, scaled by loot. */
-export const ENEMY_DROPS: readonly { kind: PickupKind; chance: number }[] =
-  deepFreeze([
-    { kind: 'ammo', chance: 0.3 },
-    { kind: 'apple', chance: 0.12 },
-    { kind: 'health', chance: 0.05 },
-  ])
+/** Enemy drops: cumulative chances, scaled by loot. */
+export const ENEMY_DROPS: readonly {
+  kind: PickupKind
+  chance: number
+}[] = deepFreeze([
+  { kind: 'ammo', chance: 0.3 },
+  { kind: 'apple', chance: 0.12 },
+  { kind: 'health', chance: 0.05 },
+])
 
 /** Drops a heavy enemy always leaves, with their offset on `x`. */
-export const HEAVY_DROPS: readonly { kind: PickupKind; offset: number }[] =
-  deepFreeze([
-    { kind: 'ammo', offset: 0.8 },
-    { kind: 'health', offset: -0.8 },
-  ])
-
-/** Cumulative upper bound of each chest content (legacy `rollChestContent`). */
-export const CHEST_TABLE: readonly { type: ChestRewardType; below: number }[] =
-  deepFreeze([
-    { type: 'weapon', below: 0.55 },
-    { type: 'ammo', below: 0.7 },
-    { type: 'health', below: 0.84 },
-    { type: 'shield', below: 0.92 },
-    { type: 'points', below: 0.97 },
-    { type: 'maxhp', below: 1 },
-  ])
-
-/** Rarity index reached below each bound (legacy `rarityFromRng`). */
-export const CHEST_RARITY_BOUNDS: readonly number[] = deepFreeze([
-  0.66, 0.36, 0.16, 0.05,
+export const HEAVY_DROPS: readonly {
+  kind: PickupKind
+  offset: number
+}[] = deepFreeze([
+  { kind: 'ammo', offset: 0.8 },
+  { kind: 'health', offset: -0.8 },
 ])
+
+/** Cumulative upper bound of each chest content. */
+export const CHEST_TABLE: readonly {
+  type: ChestRewardType
+  below: number
+}[] = deepFreeze([
+  { type: 'weapon', below: 0.55 },
+  { type: 'ammo', below: 0.7 },
+  { type: 'health', below: 0.84 },
+  { type: 'shield', below: 0.92 },
+  { type: 'points', below: 0.97 },
+  { type: 'maxhp', below: 1 },
+])
+
+/** Rarity index reached below each bound. */
+export const CHEST_RARITY_BOUNDS: readonly number[] = deepFreeze([0.66, 0.36, 0.16, 0.05])
 
 export const LOOT = deepFreeze({
   pickup: {
@@ -59,21 +62,16 @@ export const LOOT = deepFreeze({
     collectAim: 0.9,
   },
   chest: {
-    /** Fewest chests of a map without chunks. */
-    count: 5,
     /** Side of the squares of the map that are each given their chests. */
     chunk: 160,
     perChunk: 2,
     /** One chest more in each square for every so many players. */
     playersPerExtra: 4,
     easyBonus: 1,
-    /** Share of the loot spots of a building that hold a chest. */
-    buildingShare: 0.5,
     /** Chests that always hold a weapon. */
     guaranteedWeapons: 2,
     openRadius: 2.9,
     spotRadius: 0.9,
-    jitter: 2.5,
     attempts: 12,
     ammoRatio: 0.3,
     health: 35,
@@ -95,10 +93,8 @@ export const LOOT = deepFreeze({
   siphonFactor: 1.5,
 })
 
-/** Shield timers (legacy `shieldDur`, `shieldCD`) and dash mod. */
+/** Shield timers and dash mod. */
 export const MOD_TIMERS = deepFreeze({
-  shieldDuration: 4.5,
-  shieldDurationBonus: 2,
   shieldCooldownBase: 12,
   shieldCooldownPerWave: 0.25,
   shieldCooldownMin: 4.5,
@@ -107,9 +103,7 @@ export const MOD_TIMERS = deepFreeze({
 })
 
 /** What the chests of a place hold: the weight of each content. */
-export const PLACE_LOOT: Readonly<
-  Record<ChestStyle, Readonly<Partial<Record<ChestRewardType, number>>>>
-> = deepFreeze({
+export const PLACE_LOOT: Readonly<Record<ChestStyle, Readonly<Partial<Record<ChestRewardType, number>>>>> = deepFreeze({
   home: { weapon: 4, ammo: 2, health: 3, points: 1 },
   farm: { weapon: 5, ammo: 3, health: 2 },
   military: { weapon: 6, ammo: 3, shield: 3 },
@@ -120,23 +114,15 @@ export const PLACE_LOOT: Readonly<
 })
 
 /** Kinds of weapon a place favours, by the `type` of the weapon table. */
-export const PLACE_WEAPONS: Readonly<Record<ChestStyle, readonly string[]>> =
-  deepFreeze({
-    home: ['PISTOLET', 'CORPS À CORPS', 'REVOLVER'],
-    farm: ['FUSIL À POMPE', 'CORPS À CORPS', 'ARME DE JET'],
-    military: [
-      'FUSIL D’ASSAUT',
-      "FUSIL D'ASSAUT",
-      'MITRAILLEUSE',
-      'MITRAILLEUSE LOURDE',
-      'FUSIL DE PRÉCISION',
-      'LANCEUR',
-    ],
-    medical: ['PISTOLET'],
-    shop: ['ARME INSOLITE', 'PISTOLET'],
-    bank: ['DOUBLE PISTOLETS', 'MITRAILLETTE', 'REVOLVER'],
-    industrial: ['ARME DE JET', 'LANCE-FLAMMES', 'CANON À RAIL', 'CANON TESLA'],
-  })
+export const PLACE_WEAPONS: Readonly<Record<ChestStyle, readonly string[]>> = deepFreeze({
+  home: ['PISTOLET', 'CORPS À CORPS', 'REVOLVER'],
+  farm: ['FUSIL À POMPE', 'CORPS À CORPS', 'ARME DE JET'],
+  military: ['FUSIL D’ASSAUT', "FUSIL D'ASSAUT", 'MITRAILLEUSE', 'MITRAILLEUSE LOURDE', 'FUSIL DE PRÉCISION', 'LANCEUR'],
+  medical: ['PISTOLET'],
+  shop: ['ARME INSOLITE', 'PISTOLET'],
+  bank: ['DOUBLE PISTOLETS', 'MITRAILLETTE', 'REVOLVER'],
+  industrial: ['ARME DE JET', 'LANCE-FLAMMES', 'CANON À RAIL', 'CANON TESLA'],
+})
 
 /** Times a favoured weapon weighs what another does. */
 export const PLACE_FAVOUR = 4

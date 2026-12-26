@@ -14,22 +14,10 @@ describe('PauseScreen', () => {
   })
 
   function render() {
-    const handlers = {
-      onResume: vi.fn(),
-      onQuit: vi.fn(),
-      onAbandon: vi.fn(),
-      onChangeView: vi.fn(),
-      onRestart: vi.fn(),
-    }
+    const handlers = { onResume: vi.fn(), onQuit: vi.fn(), onAbandon: vi.fn(), onChangeView: vi.fn(), onRestart: vi.fn() }
     rendered = renderElement(
       <PauseScreen
-        run={{
-          wave: 2,
-          waveCount: 10,
-          difficulty: 'NORMAL',
-          score: 0,
-          kills: 0,
-        }}
+        run={{ wave: 2, waveCount: 10, difficulty: 'NORMAL', score: 0, kills: 0 }}
         weapons={[]}
         mods={[]}
         settings={DEFAULT_SETTINGS}
@@ -40,17 +28,10 @@ describe('PauseScreen', () => {
     return handlers
   }
 
-  const click = (text: string) =>
-    act(() =>
-      [...document.querySelectorAll('button')]
-        .find((element) => element.textContent === text)!
-        .click(),
-    )
+  const click = (text: string) => act(() => [...document.querySelectorAll('button')].find((element) => element.textContent === text)!.click())
   const escape = () =>
     act(() => {
-      document.activeElement!.dispatchEvent(
-        new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
-      )
+      document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
     })
 
   it('resumes on Escape', () => {
@@ -64,11 +45,7 @@ describe('PauseScreen', () => {
   it('leaves a page on Escape without resuming', () => {
     const { onResume } = render()
 
-    act(() =>
-      (
-        document.querySelector('[aria-label="Paramètres"]') as HTMLElement
-      ).click(),
-    )
+    act(() => (document.querySelector('[aria-label="Paramètres"]') as HTMLElement).click())
     escape()
 
     expect(document.body.textContent).toContain('ABANDONNER')
@@ -91,11 +68,7 @@ describe('PauseScreen', () => {
 
     click('RECOMMENCER')
     expect(onRestart).not.toHaveBeenCalled()
-    act(() =>
-      document
-        .querySelector('[role="dialog"] .ui-button--primary')!
-        .dispatchEvent(new MouseEvent('click', { bubbles: true })),
-    )
+    act(() => document.querySelector('[role="dialog"] .ui-button--primary')!.dispatchEvent(new MouseEvent('click', { bubbles: true })))
 
     expect(onRestart).toHaveBeenCalledOnce()
   })
@@ -104,11 +77,7 @@ describe('PauseScreen', () => {
     const { onAbandon, onQuit } = render()
 
     click('ABANDONNER')
-    act(() =>
-      document
-        .querySelector('[role="dialog"] .ui-button--primary')!
-        .dispatchEvent(new MouseEvent('click', { bubbles: true })),
-    )
+    act(() => document.querySelector('[role="dialog"] .ui-button--primary')!.dispatchEvent(new MouseEvent('click', { bubbles: true })))
 
     expect(onAbandon).toHaveBeenCalledOnce()
     expect(onQuit).not.toHaveBeenCalled()
@@ -118,11 +87,7 @@ describe('PauseScreen', () => {
     const { onQuit } = render()
 
     click('QUITTER')
-    act(() =>
-      document
-        .querySelector('[role="dialog"] .ui-button--primary')!
-        .dispatchEvent(new MouseEvent('click', { bubbles: true })),
-    )
+    act(() => document.querySelector('[role="dialog"] .ui-button--primary')!.dispatchEvent(new MouseEvent('click', { bubbles: true })))
 
     expect(onQuit).toHaveBeenCalledOnce()
   })

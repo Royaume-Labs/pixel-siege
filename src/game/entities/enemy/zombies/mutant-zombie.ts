@@ -4,8 +4,6 @@ import { Zombie } from './zombie.ts'
 export class MutantZombie extends Zombie {
   protected override attacks() {
     const all = super.attacks()
-    return this.hp > this.maxHp / 2
-      ? all
-      : all.filter(({ launch }) => launch > 0)
+    return this.hp > this.maxHp / 2 ? all : all.filter(({ launch }) => launch > 0)
   }
 }

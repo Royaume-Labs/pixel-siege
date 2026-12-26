@@ -63,9 +63,6 @@ describe('the zombified king', () => {
   })
 
   it('takes the last wave alone with his tiger', () => {
-    expect(waveQueue(WAVES.total, 1, () => 0.5)).toEqual([
-      BOSS.king,
-      BOSS.tiger,
-    ])
+    expect(waveQueue(WAVES.total, 1, () => 0.5)).toEqual([BOSS.king, BOSS.tiger])
   })
 })

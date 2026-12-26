@@ -9,16 +9,12 @@ export const ARMORED_ZOMBIE: ZombieSpec = {
   height: 2.15,
   score: 220,
   col: 0x4a4a52,
-  col2: 0x2e2e36,
   eye: 0xff3c2c,
   heavy: true,
   lore: {
-    description:
-      'Un ancien garde du royaume, resté dans son armure. Il encaisse et il frappe lourd.',
+    description: 'Un ancien garde du royaume, resté dans son armure. Il encaisse et il frappe lourd.',
     behaviour: 'Avance au pas lourd et cherche le contact.',
-    abilities: [
-      'Ses plaques tiennent tant qu’il lui reste la moitié de sa vie.',
-    ],
+    abilities: ['Ses plaques tiennent tant qu’il lui reste la moitié de sa vie.'],
     resistances: ['35 % de dégâts en moins au-dessus de la moitié de sa vie.'],
     spawn: 'Sort de terre.',
     blows: {

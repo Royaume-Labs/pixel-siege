@@ -2,13 +2,10 @@
  * The host runs the run: it simulates enemies, waves and loot for everyone,
  * publishes them, and takes what the others report about themselves.
  */
-import { KingZombie, Zombie } from '../../entities/enemy/zombies/index.ts'
 import { replicationHost } from '../../net/replication.ts'
 import { emptyState, type Row, type WorldState } from '../../net/world-delta.ts'
 import { createDamageSource, DAMAGE_TYPES } from '../../weapons/damage.ts'
-import { MegaBoss } from '../../entities/enemy/mega-boss.ts'
 import { LOOT } from '../../data/loot.ts'
-import { MISSILE_EVENTS } from '../missile-system.ts'
 import { PROGRESSION_EVENTS } from '../progression/progression-system.ts'
 import type { Player } from '../../entities/player/player.ts'
 import type { Link, LinkContext } from './context.ts'
@@ -32,9 +29,7 @@ export function createHostLink(context: LinkContext): Link {
   let timer = 0
   let checkpointTimer = 0
 
-  const scene = createScene(context, (action) =>
-    outbox.push({ ...action, from: session.id }),
-  )
+  const scene = createScene(context, (action) => outbox.push({ ...action, from: session.id }))
   const host = replicationHost(session, receive, (id) => {
     // Kept for when this player comes back.
     const gone = remotes.get(id)
@@ -48,6 +43,7 @@ export function createHostLink(context: LinkContext): Link {
     const remote = remotePlayer(id, row)
     remote.isAttacked = (damage) => {
       if (remote.isImmune()) return 0
+
       outbox.push({ type: 'hurt', to: id, damage })
       return damage
     }
@@ -63,12 +59,14 @@ export function createHostLink(context: LinkContext): Link {
   function receive(from: number, data: unknown) {
     const message = data as GuestMessage
     const remote = remotes.get(from)
+
     if (message.type === 'ready') return host.resync()
     if (message.type === 'pose') {
       if (remote) {
         applyRow(remote, message.row)
         remote.kit = String(message.row.kit ?? '')
       } else welcome(from, message.row)
+
       return
     }
     if (!remote) return
@@ -76,31 +74,28 @@ export function createHostLink(context: LinkContext): Link {
       context.dropAction?.(from, message.action)
       return
     }
-    const near = (x: number, z: number, reach: number) =>
-      Math.hypot(remote.position.x - x, remote.position.z - z) <
-      reach + REACH_SLACK
+
+    const near = (x: number, z: number, reach: number) => Math.hypot(remote.position.x - x, remote.position.z - z) < reach + REACH_SLACK
+
     if (message.type === 'hit' || message.type === 'wound') {
-      const enemy = context
-        .enemies()
-        .enemies.find((enemy) => enemy.id === message.enemy)
+      const enemy = context.enemies().enemies.find((enemy) => enemy.id === message.enemy)
+
       if (!enemy) return
+
       if (message.type === 'wound') {
         enemy.wound(message.hit, message.damage, `${from}:${message.shot}`)
       } else {
-        enemy.isAttacked(
-          message.damage,
-          createDamageSource({
-            attacker: remote,
-            damageType: DAMAGE_TYPES.PROJECTILE,
-          }),
-        )
+        enemy.isAttacked(message.damage, createDamageSource({ attacker: remote, damageType: DAMAGE_TYPES.PROJECTILE }))
       }
     } else if (message.type === 'open') {
       const loot = context.loot()
       const chest = loot.chests.find((chest) => chest.id === message.chest)
+
       if (!chest || !near(chest.x, chest.z, LOOT.chest.openRadius)) return
+
       loot.open(chest, (content) => {
         outbox.push({ type: 'reward', to: from, source: 'chest', content })
+
         if (content.type === 'points') {
           context.progression().addScore(LOOT.chest.points)
         }
@@ -108,8 +103,9 @@ export function createHostLink(context: LinkContext): Link {
     } else if (message.type === 'take') {
       const loot = context.loot()
       const pickup = loot.pickups.find(({ id }) => id === message.pickup)
-      if (!pickup || !near(pickup.x, pickup.z, LOOT.pickup.collectRadius))
-        return
+
+      if (!pickup || !near(pickup.x, pickup.z, LOOT.pickup.collectRadius)) return
+
       const content = { type: loot.take(pickup.id)! }
       outbox.push({ type: 'reward', to: from, source: 'pickup', content })
     } else {
@@ -120,12 +116,7 @@ export function createHostLink(context: LinkContext): Link {
 
   function state(): WorldState {
     const world = emptyState()
-    const table = <T>(
-      name: keyof WorldState,
-      items: readonly T[],
-      id: (item: T, index: number) => number,
-      row: (item: T) => Row,
-    ) => {
+    const table = <T>(name: keyof WorldState, items: readonly T[], id: (item: T, index: number) => number, row: (item: T) => Row) => {
       const rows: Record<string, Row> = {}
       items.forEach((item, index) => (rows[id(item, index)] = row(item)))
       Object.assign(world, { [name]: rows })
@@ -133,23 +124,12 @@ export function createHostLink(context: LinkContext): Link {
     const enemies = context.enemies()
     const loot = context.loot()
     const progression = context.progression()
-    table(
-      'players',
-      [player, ...others],
-      (other) => (other === player ? session.id : other.id - 1),
-      playerRow,
-    )
+    table('players', [player, ...others], (other) => (other === player ? session.id : other.id - 1), playerRow)
     table(
       'enemies',
       enemies.enemies.filter((enemy) => enemy.alive),
       (enemy) => enemy.id,
       enemyRow,
-    )
-    table(
-      'orbs',
-      enemies.orbs,
-      (_, index) => index,
-      (orb) => ({ x: round(orb.x), y: round(orb.y), z: round(orb.z) }),
     )
     table(
       'chests',
@@ -186,9 +166,7 @@ export function createHostLink(context: LinkContext): Link {
   }
 
   function checkpoint() {
-    const data = context.checkpoint(
-      others.map((other) => [other.id - 1, parkedPlayer(other)]),
-    )
+    const data = context.checkpoint(others.map((other) => [other.id - 1, parkedPlayer(other)]))
     if (data) session.send({ type: 'checkpoint', data })
   }
 
@@ -201,25 +179,16 @@ export function createHostLink(context: LinkContext): Link {
 
   function publish() {
     const drop = context.drop?.()
+
     if (drop) {
-      outbox.push({
-        type: 'drop',
-        state: drop.mirror(),
-        skipped: drop.skipped,
-      })
+      outbox.push({ type: 'drop', state: drop.mirror(), skipped: drop.skipped })
     }
+
     host.publish(state(), outbox)
     outbox = []
   }
 
-  const stops = [
-    events.on(
-      MISSILE_EVENTS.LAUNCHED,
-      ({ target }: { target: Player['position'] }) =>
-        outbox.push({ type: 'launch', x: target.x, z: target.z }),
-    ),
-    events.on(PROGRESSION_EVENTS.RUN_COMPLETED, () => finish(true)),
-  ]
+  const stop = events.on(PROGRESSION_EVENTS.RUN_COMPLETED, () => finish(true))
 
   return {
     role: 'host',
@@ -233,28 +202,30 @@ export function createHostLink(context: LinkContext): Link {
       scene.watch()
       // The run is lost once nobody stands nor can get back up.
       const progression = context.progression()
-      if (
-        progression.phase !== 'idle' &&
-        player.out &&
-        others.every((other) => other.out)
-      ) {
+
+      if (progression.phase !== 'idle' && player.out && others.every((other) => other.out)) {
         finish(false)
         context.end()
         return
       }
+
       checkpointTimer -= dt
+
       if (checkpointTimer <= 0 && progression.phase !== 'completed') {
         checkpointTimer = CHECKPOINT_INTERVAL
         checkpoint()
       }
+
       timer -= dt
+
       if (timer > 0) return
+
       timer = SNAPSHOT_INTERVAL
       publish()
     },
     checkpoint,
     dispose() {
-      stops.forEach((stop) => stop())
+      stop()
       host.dispose()
     },
   }

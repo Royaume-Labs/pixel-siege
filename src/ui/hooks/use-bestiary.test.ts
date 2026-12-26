@@ -1,10 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import {
-  parseBestiary,
-  saveZombieKill,
-  saveZombieSeen,
-} from './use-bestiary.ts'
+import { parseBestiary, saveZombieKill, saveZombieSeen } from './use-bestiary.ts'
 
 describe('bestiary save', () => {
   const store = new Map<string, string>()
@@ -24,10 +20,16 @@ describe('bestiary save', () => {
     expect(saveZombieSeen('zombie-runner', 2)).toBe(true)
     expect(saveZombieSeen('zombie-runner', 5)).toBe(false)
     saveZombieKill('zombie-runner')
-    expect(saved()).toEqual({ kills: { 'zombie-runner': 1 }, bestWave: 5 })
+    expect(saved()).toEqual({
+      kills: { 'zombie-runner': 1 },
+      bestWave: 5,
+    })
   })
 
   it('starts empty on a broken save', () => {
-    expect(parseBestiary('nope')).toEqual({ kills: {}, bestWave: 1 })
+    expect(parseBestiary('nope')).toEqual({
+      kills: {},
+      bestWave: 1,
+    })
   })
 })

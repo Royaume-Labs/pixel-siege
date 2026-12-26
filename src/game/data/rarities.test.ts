@@ -4,13 +4,7 @@ import { expectDeeplyFrozen } from './frozen.test-helper.ts'
 
 describe('RARITIES', () => {
   it('contains the five rarities in order', () => {
-    expect(RARITIES.map((rarity) => rarity.id)).toEqual([
-      'common',
-      'uncommon',
-      'rare',
-      'epic',
-      'legendary',
-    ])
+    expect(RARITIES.map((rarity) => rarity.id)).toEqual(['common', 'uncommon', 'rare', 'epic', 'legendary'])
   })
 
   it('keeps the definitions unchanged', () => {

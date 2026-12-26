@@ -11,23 +11,6 @@ export type ButtonProps = Omit<BaseButton.Props, 'className'> & {
  * Chunky pixel button on Base UI. Other props (`onClick`, `disabled`,
  * `aria-*`) go to the native `<button>`.
  */
-export function Button({
-  variant = 'secondary',
-  size = 'medium',
-  className,
-  type = 'button',
-  ...rest
-}: ButtonProps) {
-  return (
-    <BaseButton
-      type={type}
-      className={classNames(
-        'ui-button',
-        `ui-button--${variant}`,
-        size === 'small' && 'ui-button--small',
-        className,
-      )}
-      {...rest}
-    />
-  )
+export function Button({ variant = 'secondary', size = 'medium', className, type = 'button', ...rest }: ButtonProps) {
+  return <BaseButton type={type} className={classNames('ui-button', `ui-button--${variant}`, size === 'small' && 'ui-button--small', className)} {...rest} />
 }

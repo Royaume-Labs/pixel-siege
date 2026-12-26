@@ -6,13 +6,7 @@
 import type { ModelName } from '../../data/kingdom-map.ts'
 
 /** A model of a set piece: its place around the middle, quarter turns and size. */
-export type Part = readonly [
-  name: ModelName,
-  x: number,
-  z: number,
-  turn?: number,
-  scale?: number,
-]
+export type Part = readonly [name: ModelName, x: number, z: number, turn?: number, scale?: number]
 export interface SetPiece {
   /** What the ground has turned into under it. */
   ground: 'dirt' | 'grass'

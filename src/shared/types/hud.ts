@@ -28,12 +28,6 @@ export interface MapPosition {
   z: number
 }
 
-export interface HudLauncher extends MapPosition {
-  phase: 'ready' | 'liftoff' | 'flight' | 'rearming'
-  rearmSeconds: number
-  inRange: boolean
-}
-
 export interface HudWeapons {
   activeSlot: number
   /** `null` for an empty slot. */
@@ -50,7 +44,6 @@ export interface MapRect {
 /** Surroundings of the player in a 128 x 128 map space, north up. */
 export interface HudSurroundings {
   walls: MapRect[]
-  roads: MapRect[]
 }
 
 export interface HudMod {
@@ -102,8 +95,16 @@ export interface HudProgress {
   boss: HudBoss | null
   /** Seconds before the next wave, `null` while one is being fought. */
   breakSeconds: number | null
-  chests: { x: number; y: number; content: 'weapon' | 'supply' }[]
-  enemies: { x: number; y: number; type: string }[]
+  chests: {
+    x: number
+    y: number
+    content: 'weapon' | 'supply'
+  }[]
+  enemies: {
+    x: number
+    y: number
+    type: string
+  }[]
 }
 
 /** Payload of the `CORE_EVENTS.HUD_UPDATED` event. */
@@ -119,7 +120,10 @@ export interface DropHud {
   flare: boolean
   jumpOrder: boolean
   fade: number
-  skip: { votes: number; players: number } | null
+  skip: {
+    votes: number
+    players: number
+  } | null
 }
 
 export interface HudOffer {
@@ -149,36 +153,43 @@ export interface HudTune {
 }
 
 /** What is asked of the station the player stands at. */
-export type StationOrder =
-  | { type: 'ammo' | 'medkit' | 'grenade' }
-  | { type: 'tune'; slot: number; stat: HudTune['stat'] }
-  | { type: 'rarity'; slot: number }
-  | { type: 'weapon'; index: number; drop?: boolean }
-  | { type: 'reroll' }
+export type StationOrder = { type: 'ammo' | 'medkit' | 'grenade' } | {
+  type: 'tune'
+  slot: number
+  stat: HudTune['stat']
+} | {
+  type: 'rarity'
+  slot: number
+} | {
+  type: 'weapon'
+  index: number
+  drop?: boolean
+} | { type: 'reroll' }
 
-export type HudStation =
-  | {
-      kind: 'supply' | 'armory'
-      offers: HudOffer[]
-      /** Teammates can be bought weapons, thrown on the ground. */
-      canThrow?: boolean
-      /** What another choice of weapons costs, at the armoury only. */
-      reroll?: number
-    }
-  | {
-      kind: 'workbench'
-      weapons: {
-        slot: number
-        name: string
-        image: string
-        level: number
-        rarity: HudRarity
-        /** The next rarity and its price, `null` on the last one. */
-        upgrade: { to: HudRarity; price: number } | null
-      }[]
-      /** Tunes of each carried weapon, by slot. */
-      tunes: Record<number, HudTune[]>
-    }
+export type HudStation = {
+  kind: 'supply' | 'armory'
+  offers: HudOffer[]
+  /** Teammates can be bought weapons, thrown on the ground. */
+  canThrow?: boolean
+  /** What another choice of weapons costs, at the armoury only. */
+  reroll?: number
+} | {
+  kind: 'workbench'
+  weapons: {
+    slot: number
+    name: string
+    image: string
+    level: number
+    rarity: HudRarity
+    /** The next rarity and its price, `null` on the last one. */
+    upgrade: {
+      to: HudRarity
+      price: number
+    } | null
+  }[]
+  /** Tunes of each carried weapon, by slot. */
+  tunes: Record<number, HudTune[]>
+}
 
 export interface HudUpdate {
   /** Scope to lay over the screen down the sights, `null` otherwise. */
@@ -187,7 +198,10 @@ export interface HudUpdate {
   nightVision?: boolean
   position: MapPosition
   heading: number
-  health: { current: number; max: number }
+  health: {
+    current: number
+    max: number
+  }
   /** Shield points, drawn joined to the health bar. */
   guard: number
   /** Counts the hits taken in the run, so that each one can flash. */
@@ -195,7 +209,6 @@ export interface HudUpdate {
   dead: boolean
   weapons: HudWeapons
   mapLimit: number
-  launcher: HudLauncher | null
   /** Name of the weapon that can be picked up, `null` without one. */
   pickup: string | null
   /** Remaining dash cooldown in seconds. */
@@ -215,43 +228,13 @@ export interface HudUpdate {
   }
   /** ROY: the balance of the casino, or the fictive one. `null` while unknown. */
   credits: number | null
-  /** Vending machine within reach. */
-  machine: { kind: 'ammo' | 'shield'; used: boolean } | null
   /** Grenades and medkits carried, `null` outside the kingdom. */
-  supplies: { grenade: number; medkit: number } | null
+  supplies: {
+    grenade: number
+    medkit: number
+  } | null
   /** The station within reach, and what it sells. */
   station: HudStation | null
-  /** Orders of the weapon machine within reach. */
-  order: {
-    /** Empty outside the wave before a mega boss. */
-    offers: {
-      label: string
-      /** Picture of what is delivered. */
-      image: string
-      detail: string
-      price: number
-      taken: boolean
-    }[]
-    left: number
-    /** Wave during which orders open next. */
-    opensAt: number
-  } | null
-  /** Upgrade machine within reach. */
-  upgrade: {
-    /** Carried weapons, empty outside the wave before a mega boss. */
-    weapons: {
-      slot: number
-      label: string
-      image: string
-      detail: string
-      /** `null` at the last rarity. */
-      price: number | null
-    }[]
-    left: number
-    opensAt: number
-  } | null
-  /** A delivered crate is within reach. */
-  crateInReach: boolean
   /** Both gun slots are taken: picking up leaves a weapon behind. */
   swaps: boolean
   /** A chest is within reach. */

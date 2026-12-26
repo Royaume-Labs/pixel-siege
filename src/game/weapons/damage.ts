@@ -5,20 +5,10 @@
  * passed by the combat layer is a structured, frozen damage source carrying
  * the attacker actor, the weapon identifier, the damage type and the rarity.
  * Systems that listen to `actor-hit` / `actor-killed` read the attribution
- * with `resolveDamageAttacker(source)`, which also accepts a bare actor source
- * (environmental or legacy callers).
+ * with `resolveDamageAttacker(source)`, which also accepts a bare actor source.
  */
 
-export const DAMAGE_TYPES = Object.freeze({
-  HITSCAN: 'hitscan',
-  PROJECTILE: 'projectile',
-  EXPLOSION: 'explosion',
-  MELEE: 'melee',
-  FIRE: 'fire',
-  CHAIN: 'chain',
-  STATUS: 'status',
-  ENVIRONMENT: 'environment',
-})
+export const DAMAGE_TYPES = Object.freeze({ HITSCAN: 'hitscan', PROJECTILE: 'projectile', EXPLOSION: 'explosion', MELEE: 'melee', CHAIN: 'chain' })
 
 export interface DamageSource {
   /** Actor that caused the damage. */
@@ -49,13 +39,12 @@ export function createDamageSource({
  * Extract the actor behind a damage source, whether it is a structured source
  * or a bare actor / `null`.
  */
-export function resolveDamageAttacker(
-  source: object | null | undefined,
-): object | null {
+export function resolveDamageAttacker(source: object | null | undefined): object | null {
   if (!source) return null
   if (Object.prototype.hasOwnProperty.call(source, 'attacker')) {
     return (source as DamageSource).attacker ?? null
   }
+
   return source
 }
 
@@ -66,16 +55,13 @@ export function resolveDamageAttacker(
  * @param source Structured damage source or actor.
  * @returns Damage actually applied.
  */
-export function applyDamage(
-  target: DamageTarget,
-  amount: number,
-  source: object | null = null,
-): number {
+export function applyDamage(target: DamageTarget, amount: number, source: object | null = null): number {
   if (!target || typeof target.isAttacked !== 'function') {
     throw new TypeError('Damage target must expose isAttacked(damage, source)')
   }
   if (!Number.isFinite(amount) || amount < 0) {
     throw new RangeError('Damage amount must be a non-negative finite number')
   }
+
   return target.isAttacked(amount, source)
 }

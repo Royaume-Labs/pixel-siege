@@ -7,10 +7,7 @@ import { World } from '../world/world.ts'
 import { hashSeed, SeededRandom } from './rng.ts'
 import { WEAPON_EVENTS } from '../weapons/weapon-events.ts'
 import { INPUT_ACTIONS } from '../systems/input/input-bindings.ts'
-import {
-  createBoxWorld,
-  createStubInput,
-} from '../systems/player/player-test-world.ts'
+import { createBoxWorld, createStubInput } from '../systems/player/player-test-world.ts'
 import type { StubInput } from '../systems/player/player-test-world.ts'
 import type { CameraController } from '../systems/camera/camera-controller.ts'
 
@@ -61,7 +58,6 @@ describe('Game combat runtime', () => {
     expect(game.combatSystem).toBeNull()
     expect(game.projectileSystem).toBeNull()
     expect(game.explosionSystem).toBeNull()
-    expect(game.statusEffectSystem).toBeNull()
     expect(game.rng).toBeNull()
 
     game.startRun('alpha')
@@ -69,7 +65,6 @@ describe('Game combat runtime', () => {
     expect(game.combatSystem).not.toBeNull()
     expect(game.projectileSystem).not.toBeNull()
     expect(game.explosionSystem).not.toBeNull()
-    expect(game.statusEffectSystem).not.toBeNull()
     expect(game.rng).toBeInstanceOf(SeededRandom)
 
     const expected = new SeededRandom(hashSeed('combat:alpha'))
@@ -120,9 +115,7 @@ describe('Game combat runtime', () => {
     const { game, input } = createGame()
     game.startRun()
     const fired: Record<string, unknown>[] = []
-    game.events.on(WEAPON_EVENTS.FIRED, (payload: Record<string, unknown>) =>
-      fired.push(payload),
-    )
+    game.events.on(WEAPON_EVENTS.FIRED, (payload: Record<string, unknown>) => fired.push(payload))
 
     game.update(0.016)
     expect(fired).toHaveLength(0)
@@ -130,13 +123,7 @@ describe('Game combat runtime', () => {
     pressFire(game, input)
 
     expect(fired).toHaveLength(1)
-    expect(fired[0]).toMatchObject({
-      player: game.player,
-      weaponId: 'pistol',
-      rarity: 'common',
-      hit: false,
-      spawned: false,
-    })
+    expect(fired[0]).toMatchObject({ player: game.player, weaponId: 'pistol', rarity: 'common', hit: false, spawned: false })
     expect(game.player!.weaponry.current!.mag).toBe(11)
     expect(game.player!.recoil).toBeGreaterThan(0)
     expect(game.player!.pitch).toBeGreaterThan(0)
@@ -172,17 +159,9 @@ describe('Game combat runtime', () => {
     const fired: Record<string, unknown>[] = []
     const impacts: Record<string, unknown>[] = []
     const explosions: Record<string, unknown>[] = []
-    game.events.on(WEAPON_EVENTS.FIRED, (payload: Record<string, unknown>) =>
-      fired.push(payload),
-    )
-    game.events.on(
-      WEAPON_EVENTS.PROJECTILE_IMPACTED,
-      (payload: Record<string, unknown>) => impacts.push(payload),
-    )
-    game.events.on(
-      WEAPON_EVENTS.EXPLOSION,
-      (payload: Record<string, unknown>) => explosions.push(payload),
-    )
+    game.events.on(WEAPON_EVENTS.FIRED, (payload: Record<string, unknown>) => fired.push(payload))
+    game.events.on(WEAPON_EVENTS.PROJECTILE_IMPACTED, (payload: Record<string, unknown>) => impacts.push(payload))
+    game.events.on(WEAPON_EVENTS.EXPLOSION, (payload: Record<string, unknown>) => explosions.push(payload))
 
     game.player!.weaponry.giveWeapon(game.weaponRegistry, 'rocket')
     expect(game.player!.weaponry.current!.id).toBe('rocket')
@@ -196,9 +175,7 @@ describe('Game combat runtime', () => {
     expect(game.projectileSystem!.projectiles).toHaveLength(1)
     const projectile = game.projectileSystem!.projectiles[0]
     expect(projectile.weaponId).toBe('rocket')
-    expect(
-      projectile.payloads.map((payload: { type: string }) => payload.type),
-    ).toEqual(['damage', 'explode'])
+    expect(projectile.payloads.map((payload: { type: string }) => payload.type)).toEqual(['damage', 'explode'])
 
     for (let i = 0; i < 200 && explosions.length === 0; i++) {
       game.update(0.05)
@@ -207,19 +184,9 @@ describe('Game combat runtime', () => {
     expect(impacts).toHaveLength(1)
     expect(impacts[0].weaponId).toBe('rocket')
     expect(explosions).toHaveLength(1)
-    expect(explosions[0]).toMatchObject({
-      radius: 5.5,
-      hits: 0,
-      playerHit: false,
-    })
-    expect(explosions[0].source).toMatchObject({
-      weaponId: 'rocket',
-      rarity: 'common',
-      damageType: 'explosion',
-    })
-    expect((explosions[0].source as { attacker: unknown }).attacker).toBe(
-      game.player,
-    )
+    expect(explosions[0]).toMatchObject({ radius: 5.5, hits: 0, playerHit: false })
+    expect(explosions[0].source).toMatchObject({ weaponId: 'rocket', rarity: 'common', damageType: 'explosion' })
+    expect((explosions[0].source as { attacker: unknown }).attacker).toBe(game.player)
     expect(game.projectileSystem!.projectiles).toHaveLength(0)
     expect(cameraController.addShake).toHaveBeenCalledWith(5.5 / 7)
   })
@@ -237,7 +204,6 @@ describe('Game combat runtime', () => {
     expect(game.combatSystem).toBeNull()
     expect(game.projectileSystem).toBeNull()
     expect(game.explosionSystem).toBeNull()
-    expect(game.statusEffectSystem).toBeNull()
     expect(game.rng).toBeNull()
     expect(game.weaponRegistry).toBe(registry)
     expect(registry.disposed).toBe(false)
@@ -247,7 +213,6 @@ describe('Game combat runtime', () => {
     expect(game.combatSystem).toBeNull()
     expect(game.projectileSystem).toBeNull()
     expect(game.explosionSystem).toBeNull()
-    expect(game.statusEffectSystem).toBeNull()
     expect(game.rng).toBeNull()
 
     game.startRun()
@@ -260,7 +225,6 @@ describe('Game combat runtime', () => {
     expect(game.combatSystem).toBeNull()
     expect(game.projectileSystem).toBeNull()
     expect(game.explosionSystem).toBeNull()
-    expect(game.statusEffectSystem).toBeNull()
     expect(game.rng).toBeNull()
     expect(registry.disposed).toBe(true)
   })
@@ -272,9 +236,10 @@ describe('Game enemies', () => {
     game.startRun('alpha')
     const system = game.enemySystem!
     const { x, z } = game.player!.position
-    const enemy = system.spawn('brute', { x, z: z - 3 })
+    const enemy = system.spawn('zombie-armored', { x, z: z - 3 })
     // Past its entrance, during which it cannot be hit.
     while (enemy.spawnT > 0) game.update(0.05)
+
     game.player!.yaw = 0
     game.player!.pitch = 0
     const before = enemy.hp
@@ -292,11 +257,15 @@ describe('Game progression', () => {
   it('starts waves on request only and resets them with the run', () => {
     const { game } = createGame(createBoxWorld())
     game.startRun('alpha')
+
     for (let i = 0; i < 40; i++) game.update(0.05)
+
     expect(game.enemySystem!.enemies).toHaveLength(0)
 
     game.startWaves()
+
     for (let i = 0; i < 40; i++) game.update(0.05)
+
     expect(game.progression!.wave).toBe(1)
     expect(game.enemySystem!.enemies.length).toBeGreaterThan(0)
 
@@ -313,9 +282,7 @@ describe('Game run flow', () => {
   function startWaves() {
     const setup = createGame(createBoxWorld())
     const huds: HudUpdate[] = []
-    setup.game.events.on<HudUpdate>(CORE_EVENTS.HUD_UPDATED, (hud) =>
-      huds.push(hud),
-    )
+    setup.game.events.on<HudUpdate>(CORE_EVENTS.HUD_UPDATED, (hud) => huds.push(hud))
     setup.game.startRun('alpha', { difficulty: 'easy' })
     setup.game.startWaves()
     return { ...setup, huds }
@@ -328,9 +295,11 @@ describe('Game run flow', () => {
 
     for (let i = 0; i < 8000 && game.state === GAME_STATES.PLAYING; i++) {
       for (const enemy of game.enemySystem!.enemies) enemy.isAttacked(1e6)
+
       game.player!.invuln = 1
       game.update(0.05)
     }
+
     expect(game.state).toBe(GAME_STATES.MODS)
     const { offer } = huds.at(-1)!.run!
     expect(offer).toHaveLength(3)
@@ -338,7 +307,9 @@ describe('Game run flow', () => {
     game.chooseMod(offer[0].id)
     expect(game.state).toBe(GAME_STATES.PLAYING)
     expect(game.progression!.phase).toBe('break')
+
     for (let i = 0; i <= WAVES.breakTime / 0.05; i++) game.update(0.05)
+
     expect(game.progression!.wave).toBe(2)
   })
 
@@ -346,9 +317,11 @@ describe('Game run flow', () => {
     const { game, huds } = startWaves()
     game.player!.winds = 0
     game.player!.isAttacked(1e6)
+
     for (let i = 0; i < 400 && game.state === GAME_STATES.PLAYING; i++) {
       game.update(0.05)
     }
+
     expect(game.state).toBe(GAME_STATES.END)
     expect(huds.at(-1)!.run).toMatchObject({ victory: false, wave: 1 })
   })
@@ -357,22 +330,24 @@ describe('Game run flow', () => {
 describe('Game restarts', () => {
   it('leaves no listener behind after repeated runs', () => {
     const { game } = createGame(createBoxWorld())
+
     for (let run = 0; run < 3; run++) {
       game.startRun('alpha')
       game.startWaves()
       game.pause()
       game.abandonRun()
     }
+
     game.startRun('alpha')
     game.startWaves()
-    const brute = game.enemySystem!.spawn('brute', { x: 30, z: 0 })
-    while (brute.spawnT > 0) game.enemySystem!.update(0.05)
-    brute.isAttacked(1e6)
+    const zombie = game.enemySystem!.spawn('zombie-armored', { x: 30, z: 0 })
+
+    while (zombie.spawnT > 0) game.enemySystem!.update(0.05)
+
+    zombie.isAttacked(1e6)
     // One listener each: one kill, one score, one pair of heavy drops.
     expect(game.enemySystem!.kills).toBe(1)
-    expect(game.progression!.score).toBe(brute.definition.score)
-    expect(
-      game.loot!.pickups.filter(({ kind }) => kind === 'health').length,
-    ).toBeLessThanOrEqual(2)
+    expect(game.progression!.score).toBe(zombie.definition.score)
+    expect(game.loot!.pickups.filter(({ kind }) => kind === 'health').length).toBeLessThanOrEqual(2)
   })
 })

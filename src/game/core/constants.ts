@@ -1,27 +1,15 @@
 /**
- * Maximum frame delta accepted by the game loop, in seconds (legacy clamp).
+ * Maximum frame delta accepted by the game loop, in seconds.
  */
 export const MAX_DELTA_TIME = 0.05
 
-/**
- * Fallback frame delta used when a frame timestamp does not advance
- * (legacy `if (!(dt > 0)) dt = 0.016`).
- */
+/** Frame delta used when a frame timestamp does not advance. */
 export const DEFAULT_DELTA_TIME = 0.016
 
 /**
  * Game state identifiers handled by the orchestrator.
  */
-export const GAME_STATES = Object.freeze({
-  MENU: 'menu',
-  PLAYING: 'playing',
-  PAUSED: 'paused',
-  MODS: 'mods',
-  END: 'end',
-  /** The launcher asks for coordinates; the run is frozen meanwhile. */
-  TARGETING: 'targeting',
-  SHOP: 'shop',
-})
+export const GAME_STATES = Object.freeze({ MENU: 'menu', PLAYING: 'playing', PAUSED: 'paused', MODS: 'mods', END: 'end', SHOP: 'shop' })
 
 export type GameState = (typeof GAME_STATES)[keyof typeof GAME_STATES]
 
@@ -30,8 +18,6 @@ export type GameState = (typeof GAME_STATES)[keyof typeof GAME_STATES]
  */
 export const CORE_EVENTS = Object.freeze({
   GAME_STATE_CHANGED: 'game-state-changed',
-  /** Emitted when the player character model fails to load (`{ error }`). */
-  PLAYER_VIEW_ERROR: 'player-view-error',
   /** Read-only HUD snapshot of the run, about ten times a second. */
   HUD_UPDATED: 'hud-updated',
   /** `{ weaponId }`: the local player killed with that weapon. */
@@ -52,18 +38,13 @@ export const HUD_INTERVAL = 0.1
 /** Seconds a dead player waits before coming back at the spawn. */
 export const RESPAWN_SECONDS = 4
 
-/**
- * Player body and movement constants, preserved from the legacy game
- * (`updatePlayer`, `buildPlayerModel`, `startGame`). Body height and radius
- * match the character production contract in `docs/character-production-rules.md`.
- */
+/** Body and movement of the player. */
 export const PLAYER_CONSTANTS = Object.freeze({
   MAX_HP: 100,
   RADIUS: 0.4,
   HEIGHT: 1.78,
   EYE_HEIGHT: 1.64,
   BASE_SPEED: 6.4,
-  AIR_MOVE_FACTOR: 0.8,
   GRAVITY: 25,
   JUMP_VELOCITY: 8.6,
   SUPPORT_TOLERANCE: 0.06,
@@ -72,33 +53,13 @@ export const PLAYER_CONSTANTS = Object.freeze({
   WALK_PHASE_DECAY: 6,
 })
 
-/**
- * Camera views of the player. `third-person` is the legacy default
- * (`G.view = 1`); `first-person` matches legacy `G.view = 0`.
- */
-export const PLAYER_VIEWS = Object.freeze({
-  FIRST_PERSON: 'first-person',
-  THIRD_PERSON: 'third-person',
-})
+/** Camera views of the player. */
+export const PLAYER_VIEWS = Object.freeze({ FIRST_PERSON: 'first-person', THIRD_PERSON: 'third-person' })
 
-/**
- * Out-of-view posture states the character representation must follow. The
- * gameplay rules that drive them (crouch, slide, roll, prone) are not part of
- * the legacy game and will be introduced by their own gameplay task; the
- * player exposes the state and the character layer renders it.
- */
-export const PLAYER_POSTURES = Object.freeze({
-  STANDING: 'standing',
-  CROUCHED: 'crouched',
-  PRONE: 'prone',
-  SLIDING: 'sliding',
-  ROLLING: 'rolling',
-})
+/** Postures of the player, drawn by the character layer. */
+export const PLAYER_POSTURES = Object.freeze({ STANDING: 'standing', CROUCHED: 'crouched', PRONE: 'prone', SLIDING: 'sliding', ROLLING: 'rolling' })
 
-/**
- * Third-person shoulder camera constants, preserved from the legacy
- * `updateCamera` function.
- */
+/** Third-person shoulder camera. */
 export const THIRD_PERSON_CAMERA = Object.freeze({
   // Framing of an over-the-shoulder shooter: the camera looks straight along
   // the aim, so the character stands left of the crosshair and below it.

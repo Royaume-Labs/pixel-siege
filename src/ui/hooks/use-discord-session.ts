@@ -17,11 +17,14 @@ export function useDiscordSession() {
     fetch('/api/auth/me')
       .then(async (response) => {
         if (!response.ok) throw new Error(`Status ${response.status}`)
+
         const { required, user } = (await response.json()) as {
           required: boolean
           user: DiscordProfile | null
         }
+
         if (disposed) return
+
         setProfile(user)
         setSession(!required || user ? 'allowed' : 'signed-out')
       })

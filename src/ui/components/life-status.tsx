@@ -17,9 +17,7 @@ export function LifeStatus({ reviveIn, out, watching }: LifeStatusProps) {
       {out && (
         <p className="life-banner life-banner--out" role="status">
           ÉLIMINÉ
-          {watching && (
-            <small>Retour à la vague suivante · Clic : joueur suivant</small>
-          )}
+          {watching && <small>Retour à la vague suivante · Clic : joueur suivant</small>}
         </p>
       )}
     </>

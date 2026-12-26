@@ -9,7 +9,6 @@ export const BLIZZARD_ZOMBIE: ZombieSpec = {
   height: 2.14,
   score: 480,
   col: 0x8a4a52,
-  col2: 0x3a3a44,
   eye: 0xff3c2c,
   lore: {
     description: 'L’hiver marche avec lui.',
@@ -18,15 +17,9 @@ export const BLIZZARD_ZOMBIE: ZombieSpec = {
     resistances: [],
     spawn: 'Sort de terre.',
     blows: {
-      attack_blizzard_breath: [
-        'Souffle de blizzard',
-        'Un jet continu à courte distance.',
-      ],
+      attack_blizzard_breath: ['Souffle de blizzard', 'Un jet continu à courte distance.'],
       attack_snowball: ['Boule de neige', 'Un projectile, à quelques pas.'],
-      attack_snowstorm: [
-        'Tourmente',
-        'Il tourne sur lui-même et balaie autour.',
-      ],
+      attack_snowstorm: ['Tourmente', 'Il tourne sur lui-même et balaie autour.'],
     },
   },
   modelHeight: 2.33,

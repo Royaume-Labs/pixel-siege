@@ -9,10 +9,7 @@ import { BestiaryScreen } from './bestiary-screen.tsx'
 import type { BestiaryEntry } from './bestiary-types.ts'
 import { EntryMenu } from './entry-menu.tsx'
 import { formatNumber } from './hud-format.ts'
-import {
-  InventoryScreen,
-  type InventoryScreenProps,
-} from './inventory-screen.tsx'
+import { InventoryScreen, type InventoryScreenProps } from './inventory-screen.tsx'
 import { SettingsScreen } from './settings-screen.tsx'
 import { TrophiesScreen, type TrophiesScreenProps } from './trophies-screen.tsx'
 
@@ -62,54 +59,23 @@ export function PauseScreen({
 }: PauseScreenProps) {
   // `null`, or the page or dialog opened from the menu.
   const touch = useIsTouch()
-  const [open, setOpen] = useState<
-    | 'inventory'
-    | 'trophies'
-    | 'bestiary'
-    | 'settings'
-    | 'quit'
-    | 'abandon'
-    | 'restart'
-    | null
-  >(focusZombie ? 'bestiary' : null)
+  const [open, setOpen] = useState<'inventory' | 'trophies' | 'bestiary' | 'settings' | 'quit' | 'abandon' | 'restart' | null>(focusZombie ? 'bestiary' : null)
   const veil = multiplayer ? 'dim' : 'blur'
   const close = () => setOpen(null)
 
   useEscape(open ? undefined : onResume)
 
   if (open === 'inventory') {
-    return (
-      <InventoryScreen
-        weapons={weapons}
-        mods={mods}
-        veil={veil}
-        onTrophies={() => setOpen('trophies')}
-        onBack={close}
-      />
-    )
+    return <InventoryScreen weapons={weapons} mods={mods} veil={veil} onTrophies={() => setOpen('trophies')} onBack={close} />
   }
   if (open === 'trophies') {
     return <TrophiesScreen weapons={trophies} veil={veil} onBack={close} />
   }
   if (open === 'bestiary') {
-    return (
-      <BestiaryScreen
-        zombies={bestiary}
-        initialId={focusZombie}
-        veil={veil}
-        onBack={close}
-      />
-    )
+    return <BestiaryScreen zombies={bestiary} initialId={focusZombie} veil={veil} onBack={close} />
   }
   if (open === 'settings') {
-    return (
-      <SettingsScreen
-        settings={settings}
-        onChange={onSettingsChange}
-        veil={veil}
-        onBack={close}
-      />
-    )
+    return <SettingsScreen settings={settings} onChange={onSettingsChange} veil={veil} onBack={close} />
   }
 
   const progress = run
@@ -137,15 +103,7 @@ export function PauseScreen({
             onSelect: () => setOpen('bestiary'),
           },
           // Elsewhere the camera has its key.
-          ...(touch
-            ? [
-                {
-                  label: 'CHANGER DE VUE',
-                  brief: 'Première ou troisième personne.',
-                  onSelect: onChangeView,
-                },
-              ]
-            : []),
+          ...(touch ? [{ label: 'CHANGER DE VUE', brief: 'Première ou troisième personne.', onSelect: onChangeView }] : []),
           // The run of a session belongs to all its players: it can only be left.
           ...(multiplayer
             ? []
@@ -163,9 +121,7 @@ export function PauseScreen({
               ]),
           {
             label: 'QUITTER',
-            brief: multiplayer
-              ? 'Sortir de la session et revenir au menu.'
-              : 'Revenir au menu, pour reprendre plus tard.',
+            brief: multiplayer ? 'Sortir de la session et revenir au menu.' : 'Revenir au menu, pour reprendre plus tard.',
             onSelect: () => setOpen('quit'),
           },
         ]}
@@ -191,11 +147,7 @@ export function PauseScreen({
         {open === 'quit' && (
           <ConfirmDialog
             title="QUITTER ?"
-            message={
-              multiplayer
-                ? 'Vous pourrez revenir avec le même code.'
-                : 'La partie reste enregistrée au début de la vague en cours.'
-            }
+            message={multiplayer ? 'Vous pourrez revenir avec le même code.' : 'La partie reste enregistrée au début de la vague en cours.'}
             confirmLabel="QUITTER"
             onConfirm={onQuit}
             onCancel={close}

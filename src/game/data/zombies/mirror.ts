@@ -9,7 +9,6 @@ export const MIRROR_ZOMBIE: ZombieSpec = {
   height: 1.89,
   score: 480,
   col: 0x8a4a52,
-  col2: 0x3a3a44,
   eye: 0xff3c2c,
   lore: {
     description: 'Sa peau de miroir renvoie votre propre visage.',
@@ -18,15 +17,9 @@ export const MIRROR_ZOMBIE: ZombieSpec = {
     resistances: [],
     spawn: 'Sort de terre.',
     blows: {
-      attack_mirror_shard: [
-        'Éclat de miroir',
-        'Un projectile, à quelques pas.',
-      ],
+      attack_mirror_shard: ['Éclat de miroir', 'Un projectile, à quelques pas.'],
       attack_mirror_step: ['Pas reflété', 'Il se jette sur vous.'],
-      attack_shard_storm: [
-        'Tempête d’éclats',
-        'Il tourne sur lui-même et balaie autour.',
-      ],
+      attack_shard_storm: ['Tempête d’éclats', 'Il tourne sur lui-même et balaie autour.'],
     },
   },
   modelHeight: 2.05,

@@ -1,0 +1,97 @@
+.ui-meter {
+  display: block;
+  width: 100%;
+  height: calc(14 * var(--ui-unit));
+}
+
+.ui-shop__preview {
+  display: block;
+  width: 100%;
+  height: calc(110 * var(--ui-unit));
+  margin-bottom: calc(8 * var(--ui-unit));
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.ui-shop__price {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-top: calc(10 * var(--ui-unit));
+  font-size: calc(22 * var(--ui-unit));
+  color: #ffd23f;
+}
+
+/* The stations of the kingdom */
+
+.ui-station {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(20 * var(--ui-unit));
+  width: min(calc(900 * var(--ui-unit)), 100%);
+  max-height: 100%;
+  overflow-y: auto;
+}
+
+.ui-station__row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: calc(12 * var(--ui-unit));
+}
+
+.ui-station__row [aria-pressed='true'],
+.ui-station__cards [aria-pressed='true'] {
+  border-color: var(--color-hud-yellow);
+  box-shadow: 0 0 0 calc(3 * var(--ui-unit)) var(--color-hud-yellow);
+}
+
+.ui-station__weapon {
+  width: calc(56 * var(--ui-unit));
+  margin-right: calc(8 * var(--ui-unit));
+  vertical-align: middle;
+}
+
+.ui-station__cards--workbench {
+  grid-template-columns: repeat(auto-fit, minmax(calc(130 * var(--ui-unit)), 1fr));
+  width: 100%;
+}
+
+.ui-station__cards--workbench.ui-card-grid--picks .ui-card {
+  min-height: 0;
+}
+
+.ui-station__change {
+  margin: 0;
+  color: var(--color-hud-yellow);
+  font-size: calc(22 * var(--ui-unit));
+}
+
+/* Six cards and the buttons under them fit a laptop screen. */
+.ui-station:has(.ui-station__cards--workbench) {
+  gap: calc(10 * var(--ui-unit));
+}
+
+.ui-station__cards--workbench.ui-card-grid--picks .ui-card {
+  padding: calc(6 * var(--ui-unit));
+}
+
+.ui-station__cards--workbench .ui-card__title {
+  font-size: calc(18 * var(--ui-unit));
+}
+
+@media (max-height: 800px) {
+  .ui-screen:has(.ui-station__cards--workbench) .ui-title {
+    font-size: calc(34 * var(--ui-unit));
+  }
+}
+
+.ui-station__cards .ui-shop__preview {
+  width: 100%;
+  object-fit: contain;
+}
+
+.ui-station__cards--supply .ui-shop__preview {
+  height: calc(150 * var(--ui-unit));
+}

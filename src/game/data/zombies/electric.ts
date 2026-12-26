@@ -9,7 +9,6 @@ export const ELECTRIC_ZOMBIE: ZombieSpec = {
   height: 2.11,
   score: 230,
   col: 0x6a5a8a,
-  col2: 0x3a3a44,
   eye: 0xff3c2c,
   lore: {
     description: 'La foudre reste prisonnière de son corps.',
@@ -18,10 +17,7 @@ export const ELECTRIC_ZOMBIE: ZombieSpec = {
     resistances: [],
     spawn: 'Sort de terre.',
     blows: {
-      attack_ball_lightning: [
-        'Foudre en boule',
-        'Un projectile, à quelques pas.',
-      ],
+      attack_ball_lightning: ['Foudre en boule', 'Un projectile, à quelques pas.'],
       attack_discharge: ['Décharge', 'Une explosion tout autour de lui.'],
       attack_shock_dash: ['Charge électrique', 'Il se jette sur vous.'],
     },

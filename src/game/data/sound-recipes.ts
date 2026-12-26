@@ -39,61 +39,21 @@ export interface LoopDefinition {
   depth: number
 }
 
-export type Extra = Partial<
-  Pick<SoundLayer, 'delay' | 'attack' | 'gain' | 'filter' | 'q'>
->
+export type Extra = Partial<Pick<SoundLayer, 'delay' | 'attack' | 'gain' | 'filter' | 'q'>>
 
-export function layer(
-  wave: Wave,
-  from: number,
-  to: number,
-  duration: number,
-  extra: Extra = {},
-): SoundLayer {
-  return {
-    wave,
-    from,
-    to,
-    duration,
-    delay: 0,
-    attack: 0.003,
-    gain: 0.5,
-    filter: 'lowpass',
-    q: 0.8,
-    ...extra,
-  }
+export function layer(wave: Wave, from: number, to: number, duration: number, extra: Extra = {}): SoundLayer {
+  return { wave, from, to, duration, delay: 0, attack: 0.003, gain: 0.5, filter: 'lowpass', q: 0.8, ...extra }
 }
 
-export const noise = (
-  from: number,
-  to: number,
-  duration: number,
-  extra?: Extra,
-) => layer('noise', from, to, duration, extra)
-export const sine = (
-  from: number,
-  to: number,
-  duration: number,
-  extra?: Extra,
-) => layer('sine', from, to, duration, extra)
-export const square = (
-  from: number,
-  to: number,
-  duration: number,
-  extra?: Extra,
-) => layer('square', from, to, duration, { gain: 0.2, ...extra })
-export const saw = (
-  from: number,
-  to: number,
-  duration: number,
-  extra?: Extra,
-) => layer('sawtooth', from, to, duration, { gain: 0.25, ...extra })
-export const tri = (
-  from: number,
-  to: number,
-  duration: number,
-  extra?: Extra,
-) => layer('triangle', from, to, duration, extra)
+export const noise = (from: number, to: number, duration: number, extra?: Extra) => layer('noise', from, to, duration, extra)
+
+export const sine = (from: number, to: number, duration: number, extra?: Extra) => layer('sine', from, to, duration, extra)
+
+export const square = (from: number, to: number, duration: number, extra?: Extra) => layer('square', from, to, duration, { gain: 0.2, ...extra })
+
+export const saw = (from: number, to: number, duration: number, extra?: Extra) => layer('sawtooth', from, to, duration, { gain: 0.25, ...extra })
+
+export const tri = (from: number, to: number, duration: number, extra?: Extra) => layer('triangle', from, to, duration, extra)
 
 /** A metallic or wooden click, `delay` seconds in. */
 export const click = (pitch: number, delay: number, gain = 0.35) =>
@@ -106,21 +66,20 @@ export const click = (pitch: number, delay: number, gain = 0.35) =>
   })
 
 /** A melody of short notes. */
-export const notes = (
-  pitches: readonly number[],
-  step: number,
-  wave: Wave = 'square',
-) =>
-  pitches.map((pitch, index) =>
-    layer(wave, pitch, pitch, step * 1.4, { delay: index * step, gain: 0.18 }),
-  )
+export const notes = (pitches: readonly number[], step: number, wave: Wave = 'square') =>
+  pitches.map((pitch, index) => layer(wave, pitch, pitch, step * 1.4, { delay: index * step, gain: 0.18 }))
 
 export function sound(
   layers: readonly SoundLayer[],
-  { bus = 'effects', jitter = 0.06 }: { bus?: SoundBus; jitter?: number } = {},
+  {
+    bus = 'effects',
+    jitter = 0.06,
+  }: {
+    bus?: SoundBus
+    jitter?: number
+  } = {},
 ): SoundDefinition {
   return { bus, layers, jitter }
 }
 
-export const ui = (layers: readonly SoundLayer[]) =>
-  sound(layers, { bus: 'interface', jitter: 0 })
+export const ui = (layers: readonly SoundLayer[]) => sound(layers, { bus: 'interface', jitter: 0 })

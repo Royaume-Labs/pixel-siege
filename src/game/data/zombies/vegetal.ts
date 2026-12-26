@@ -9,7 +9,6 @@ export const VEGETAL_ZOMBIE: ZombieSpec = {
   height: 2.06,
   score: 160,
   col: 0x5a7a8a,
-  col2: 0x3a3a44,
   eye: 0xff3c2c,
   lore: {
     description: 'La forêt l’a repris : ses bras sont des lianes.',
@@ -18,14 +17,8 @@ export const VEGETAL_ZOMBIE: ZombieSpec = {
     resistances: [],
     spawn: 'Sort de terre.',
     blows: {
-      attack_creeper_lash: [
-        'Fouet de liane',
-        'Frappe plus loin qu’on ne le croit.',
-      ],
-      attack_overgrowth: [
-        'Poussée sauvage',
-        'Une invocation qui vous atteint à distance.',
-      ],
+      attack_creeper_lash: ['Fouet de liane', 'Frappe plus loin qu’on ne le croit.'],
+      attack_overgrowth: ['Poussée sauvage', 'Une invocation qui vous atteint à distance.'],
       attack_seed_bomb: ['Bombe de graines', 'Un projectile, à quelques pas.'],
     },
   },

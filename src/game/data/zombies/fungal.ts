@@ -9,7 +9,6 @@ export const FUNGAL_ZOMBIE: ZombieSpec = {
   height: 2.17,
   score: 160,
   col: 0x5a7a8a,
-  col2: 0x3a3a44,
   eye: 0xff3c2c,
   lore: {
     description: 'Des champignons ont pris racine dans ses épaules.',
@@ -18,18 +17,9 @@ export const FUNGAL_ZOMBIE: ZombieSpec = {
     resistances: [],
     spawn: 'Sort de terre.',
     blows: {
-      attack_spore_burst: [
-        'Nuage de spores',
-        'Une explosion tout autour de lui.',
-      ],
-      attack_spore_cough: [
-        'Toux de spores',
-        'Un jet continu à courte distance.',
-      ],
-      attack_shroom_throw: [
-        'Lancer de champignon',
-        'Un projectile, à quelques pas.',
-      ],
+      attack_spore_burst: ['Nuage de spores', 'Une explosion tout autour de lui.'],
+      attack_spore_cough: ['Toux de spores', 'Un jet continu à courte distance.'],
+      attack_shroom_throw: ['Lancer de champignon', 'Un projectile, à quelques pas.'],
     },
   },
   modelHeight: 2.36,

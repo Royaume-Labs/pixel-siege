@@ -1,6 +1,4 @@
-const FACES = [0, 1, 2, 3].map(
-  (face) => `${import.meta.env.BASE_URL}assets/ui/panorama/${face}.jpg`,
-)
+const FACES = [0, 1, 2, 3].map((face) => `${import.meta.env.BASE_URL}assets/ui/panorama/${face}.jpg`)
 
 /**
  * Slowly turning view of the kingdom behind the menus: the four sides of a
@@ -16,9 +14,7 @@ export function Panorama() {
             className="panorama__face"
             src={src}
             alt=""
-            style={{
-              transform: `rotateY(${side * -90}deg) translateZ(calc(var(--panorama-half) * -1))`,
-            }}
+            style={{ transform: `rotateY(${side * -90}deg) translateZ(calc(var(--panorama-half) * -1))` }}
           />
         ))}
       </div>

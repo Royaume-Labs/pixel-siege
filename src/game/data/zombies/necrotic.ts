@@ -9,7 +9,6 @@ export const NECROTIC_ZOMBIE: ZombieSpec = {
   height: 1.89,
   score: 340,
   col: 0x8a6a3a,
-  col2: 0x3a3a44,
   eye: 0xff3c2c,
   lore: {
     description: 'La mort elle-même semble parler à travers lui.',
@@ -19,10 +18,7 @@ export const NECROTIC_ZOMBIE: ZombieSpec = {
     spawn: 'Sort de terre.',
     blows: {
       attack_death_bolt: ['Trait de mort', 'Un projectile, à quelques pas.'],
-      attack_raise_dead: [
-        'Appel des morts',
-        'Une invocation qui vous atteint à distance.',
-      ],
+      attack_raise_dead: ['Appel des morts', 'Une invocation qui vous atteint à distance.'],
       attack_rot_bite: ['Morsure nécrosée', 'Une morsure.'],
     },
   },

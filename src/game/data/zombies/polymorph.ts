@@ -9,31 +9,18 @@ export const POLYMORPH_ZOMBIE: ZombieSpec = {
   height: 2.2,
   score: 340,
   col: 0x8a6a3a,
-  col2: 0x3a3a44,
   eye: 0xff3c2c,
   heavy: true,
   lore: {
     description: 'Une masse de chair qui hésite entre plusieurs corps.',
     behaviour: 'Avance au pas lourd et frappe fort.',
-    abilities: [
-      'Certains coups portent au-delà du corps à corps.',
-      'Certains coups vous projettent en l’air.',
-    ],
+    abilities: ['Certains coups portent au-delà du corps à corps.', 'Certains coups vous projettent en l’air.'],
     resistances: [],
     spawn: 'Sort de terre.',
     blows: {
-      attack_flesh_whip: [
-        'Fouet de chair',
-        'Frappe plus loin qu’on ne le croit.',
-      ],
-      attack_mass_slam: [
-        'Choc de masse',
-        'Frappe le sol : l’onde vous soulève.',
-      ],
-      attack_mass_whirl: [
-        'Tournoiement',
-        'Il tourne sur lui-même et balaie autour.',
-      ],
+      attack_flesh_whip: ['Fouet de chair', 'Frappe plus loin qu’on ne le croit.'],
+      attack_mass_slam: ['Choc de masse', 'Frappe le sol : l’onde vous soulève.'],
+      attack_mass_whirl: ['Tournoiement', 'Il tourne sur lui-même et balaie autour.'],
     },
   },
   modelHeight: 2.39,

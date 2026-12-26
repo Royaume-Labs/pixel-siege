@@ -26,12 +26,7 @@ export interface EndScreenProps {
  *
  * `time` is in seconds.
  */
-export function EndScreen({
-  result,
-  standing,
-  onReplay,
-  onMenu,
-}: EndScreenProps) {
+export function EndScreen({ result, standing, onReplay, onMenu }: EndScreenProps) {
   const { victory } = result
   const stats = [
     ['Vague', `${result.wave} / ${result.waveCount}`],
@@ -41,19 +36,9 @@ export function EndScreen({
   ]
 
   return (
-    <Screen
-      label={victory ? 'Victoire' : 'Défaite'}
-      veil="blur"
-      className="ui-screen--centered"
-    >
-      <div
-        className={`end-banner end-banner--${victory ? 'victory' : 'defeat'}`}
-      >
-        <Heading
-          level={1}
-          title={victory ? 'VICTOIRE' : 'DÉFAITE'}
-          subtitle={victory ? 'Le royaume est libre' : 'La position est tombée'}
-        />
+    <Screen label={victory ? 'Victoire' : 'Défaite'} veil="blur" className="ui-screen--centered">
+      <div className={`end-banner end-banner--${victory ? 'victory' : 'defeat'}`}>
+        <Heading level={1} title={victory ? 'VICTOIRE' : 'DÉFAITE'} subtitle={victory ? 'Le royaume est libre' : 'La position est tombée'} />
       </div>
       <dl className="end-stats">
         {stats.map(([label, value]) => (

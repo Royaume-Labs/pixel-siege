@@ -21,15 +21,7 @@ export interface DialogProps {
  *
  * Without `onClose` the dialog cannot be dismissed: Escape does nothing.
  */
-export function Dialog({
-  title,
-  subtitle,
-  tone,
-  placement = 'center',
-  wide = false,
-  onClose,
-  children,
-}: DialogProps) {
+export function Dialog({ title, subtitle, tone, placement = 'center', wide = false, onClose, children }: DialogProps) {
   const popupRef = useRef<HTMLDivElement>(null)
 
   return (
@@ -44,26 +36,14 @@ export function Dialog({
         <BaseDialog.Backdrop className="ui-backdrop" />
         <BaseDialog.Popup
           ref={popupRef}
-          className={classNames(
-            'ui-dialog',
-            'ui-panel',
-            `ui-dialog--${placement}`,
-            wide && 'ui-dialog--wide',
-          )}
+          className={classNames('ui-dialog', 'ui-panel', `ui-dialog--${placement}`, wide && 'ui-dialog--wide')}
           aria-modal="true"
-          initialFocus={() =>
-            popupRef.current?.querySelector<HTMLElement>('[data-autofocus]') ??
-            true
-          }
+          initialFocus={() => popupRef.current?.querySelector<HTMLElement>('[data-autofocus]') ?? true}
         >
           <BaseDialog.Title render={<div />}>
             <Heading title={title} tone={tone} />
           </BaseDialog.Title>
-          {subtitle && (
-            <BaseDialog.Description className="ui-heading__subtitle">
-              {subtitle}
-            </BaseDialog.Description>
-          )}
+          {subtitle && <BaseDialog.Description className="ui-heading__subtitle">{subtitle}</BaseDialog.Description>}
           {children}
         </BaseDialog.Popup>
       </BaseDialog.Portal>

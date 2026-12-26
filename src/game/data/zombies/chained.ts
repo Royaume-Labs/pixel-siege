@@ -9,7 +9,6 @@ export const CHAINED_ZOMBIE: ZombieSpec = {
   height: 2.31,
   score: 340,
   col: 0x8a6a3a,
-  col2: 0x3a3a44,
   eye: 0xff3c2c,
   heavy: true,
   lore: {
@@ -19,18 +18,9 @@ export const CHAINED_ZOMBIE: ZombieSpec = {
     resistances: [],
     spawn: 'Sort de terre.',
     blows: {
-      attack_chain_whip: [
-        'Fouet de chaîne',
-        'Frappe plus loin qu’on ne le croit.',
-      ],
-      attack_chain_cyclone: [
-        'Cyclone de chaînes',
-        'Il tourne sur lui-même et balaie autour.',
-      ],
-      attack_binding_chains: [
-        'Chaînes entravantes',
-        'Une invocation qui vous atteint à distance.',
-      ],
+      attack_chain_whip: ['Fouet de chaîne', 'Frappe plus loin qu’on ne le croit.'],
+      attack_chain_cyclone: ['Cyclone de chaînes', 'Il tourne sur lui-même et balaie autour.'],
+      attack_binding_chains: ['Chaînes entravantes', 'Une invocation qui vous atteint à distance.'],
     },
   },
   modelHeight: 2.51,

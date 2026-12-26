@@ -1,19 +1,14 @@
-/* Production server: the map API, the sessions and the built client of `dist/`. */
+/* Production server: the API, the sessions and the built client of `dist/`. */
 import { createReadStream, statSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { extname, join, normalize, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createGzip } from 'node:zlib'
 import { createDiscordAuth, discordConfig } from './discord-auth.ts'
-import {
-  handleGameRequest,
-  openConfiguredStore,
-  serverSecret,
-} from './games-api.ts'
+import { handleGameRequest, openConfiguredStore, serverSecret } from './games-api.ts'
 import { createRoyApi, royConfig } from './roy.ts'
 import { createSkinsApi } from './skins-api.ts'
 import { createStatsApi } from './stats-api.ts'
-import { handleMapRequest } from './map-api.ts'
 import { attachSessionRelay } from './session-relay.ts'
 
 const ROOT = fileURLToPath(new URL('../dist', import.meta.url))
@@ -40,7 +35,9 @@ const COMPRESSED = new Set(['.html', '.js', '.css', '.json', '.glb', '.gltf'])
 const games = openConfiguredStore()
 
 const signIn = discordConfig(process.env)
+
 if (!signIn) console.warn('Discord sign-in is not configured: open to anyone')
+
 const auth = createDiscordAuth(signIn, serverSecret())
 const roy = royConfig(process.env, signIn !== null)
 const handleRoyRequest = createRoyApi(roy, auth.userOf)
@@ -53,21 +50,19 @@ const server = createServer((request, response) => {
   if (handleRoyRequest(request, response)) return
   if (handleStatsRequest(request, response)) return
   if (skins.handle(request, response)) return
-  if (handleMapRequest(request, response)) return
   if (handleGameRequest(games, request, response)) return
+
   const { pathname } = new URL(request.url ?? '/', 'http://localhost')
+
   if (pathname === '/health') {
     response.writeHead(200, { 'Content-Type': 'text/plain' }).end('ok')
     return
   }
+
   try {
-    const path = normalize(
-      join(
-        ROOT,
-        pathname === '/' ? 'index.html' : decodeURIComponent(pathname),
-      ),
-    )
+    const path = normalize(join(ROOT, pathname === '/' ? 'index.html' : decodeURIComponent(pathname)))
     const stats = statSync(path)
+
     if (!path.startsWith(ROOT + sep) || !stats.isFile()) {
       throw new Error('Not a file of the build')
     }
@@ -75,25 +70,17 @@ const server = createServer((request, response) => {
     const etag = `"${stats.size}-${Math.floor(stats.mtimeMs)}"`
     const headers = {
       'Content-Type': TYPES[extname(path)] ?? 'application/octet-stream',
-      'Cache-Control': BUNDLE.test(pathname)
-        ? 'public, max-age=31536000, immutable'
-        : 'no-cache',
+      'Cache-Control': BUNDLE.test(pathname) ? 'public, max-age=31536000, immutable' : 'no-cache',
       ETag: etag,
     }
+
     if (request.headers['if-none-match'] === etag) {
       response.writeHead(304, headers).end()
       return
     }
-    const gzip =
-      COMPRESSED.has(extname(path)) &&
-      /\bgzip\b/.test(request.headers['accept-encoding'] ?? '')
-    response.writeHead(200, {
-      ...headers,
-      Vary: 'Accept-Encoding',
-      ...(gzip
-        ? { 'Content-Encoding': 'gzip' }
-        : { 'Content-Length': stats.size }),
-    })
+
+    const gzip = COMPRESSED.has(extname(path)) && /\bgzip\b/.test(request.headers['accept-encoding'] ?? '')
+    response.writeHead(200, { ...headers, Vary: 'Accept-Encoding', ...(gzip ? { 'Content-Encoding': 'gzip' } : { 'Content-Length': stats.size }) })
     const file = createReadStream(path)
     if (gzip) file.pipe(createGzip()).pipe(response)
     else file.pipe(response)
@@ -101,6 +88,7 @@ const server = createServer((request, response) => {
     response.writeHead(404).end()
   }
 })
+
 attachSessionRelay(server, auth.allows, games, skins.wornBy)
 server.listen(PORT, () => {
   console.log(`Pixel Siege server listening on http://localhost:${PORT}`)

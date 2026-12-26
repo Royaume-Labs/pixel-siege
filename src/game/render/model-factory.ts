@@ -20,9 +20,23 @@ export interface ModelCreateOptions {
   visible?: boolean
   castShadow?: boolean
   receiveShadow?: boolean
-  position?: { x?: number; y?: number; z?: number }
-  rotation?: { x?: number; y?: number; z?: number }
-  scale?: { x?: number; y?: number; z?: number } | number
+  position?: {
+    x?: number
+    y?: number
+    z?: number
+  }
+  rotation?: {
+    x?: number
+    y?: number
+    z?: number
+  }
+  scale?:
+    | {
+        x?: number
+        y?: number
+        z?: number
+      }
+    | number
 }
 
 /** The part of `ModelFactory` the views depend on. */
@@ -58,6 +72,7 @@ export class ModelInstance {
    */
   dispose() {
     if (this.disposed) return
+
     this.object.removeFromParent()
     this.disposed = true
   }
@@ -75,22 +90,14 @@ export class ModelFactory {
   declare disposed: boolean
   declare modelLoader: ModelFactoryOptions['modelLoader']
   declare assetManager: ModelFactoryOptions['assetManager']
-  constructor(
-    {
-      assetManager,
-      modelLoader,
-    }: ModelFactoryOptions = {} as ModelFactoryOptions,
-  ) {
-    if (
-      !assetManager ||
-      typeof assetManager.load !== 'function' ||
-      typeof assetManager.has !== 'function'
-    ) {
+  constructor({ assetManager, modelLoader }: ModelFactoryOptions = {} as ModelFactoryOptions) {
+    if (!assetManager || typeof assetManager.load !== 'function' || typeof assetManager.has !== 'function') {
       throw new TypeError('ModelFactory requires an asset manager')
     }
     if (!modelLoader || typeof modelLoader.instantiate !== 'function') {
       throw new TypeError('ModelFactory requires a model loader')
     }
+
     this.assetManager = assetManager
     this.modelLoader = modelLoader
     this.disposed = false
@@ -112,24 +119,17 @@ export class ModelFactory {
    */
   async create(
     id: string,
-    {
-      visible = true,
-      castShadow = false,
-      receiveShadow = false,
-      position,
-      rotation,
-      scale,
-    }: ModelCreateOptions = {},
+    { visible = true, castShadow = false, receiveShadow = false, position, rotation, scale }: ModelCreateOptions = {},
   ): Promise<ModelInstance> {
     this.#assertNotDisposed()
+
     if (!this.assetManager.has(id)) {
       throw new Error(`Model "${id}" is not registered`)
     }
 
     const source = await this.assetManager.load(id)
-    const { object, animations } = this.modelLoader.instantiate(
-      source as GltfResource,
-    )
+
+    const { object, animations } = this.modelLoader.instantiate(source as GltfResource)
 
     object.visible = visible
     object.traverse((child: THREE.Object3D & Partial<MeshFlags>) => {
@@ -138,10 +138,9 @@ export class ModelFactory {
         child.receiveShadow = receiveShadow
       }
     })
-    if (position)
-      object.position.set(position.x ?? 0, position.y ?? 0, position.z ?? 0)
-    if (rotation)
-      object.rotation.set(rotation.x ?? 0, rotation.y ?? 0, rotation.z ?? 0)
+    if (position) object.position.set(position.x ?? 0, position.y ?? 0, position.z ?? 0)
+    if (rotation) object.rotation.set(rotation.x ?? 0, rotation.y ?? 0, rotation.z ?? 0)
+
     if (scale !== undefined) {
       if (typeof scale === 'number') object.scale.setScalar(scale)
       else object.scale.set(scale.x ?? 1, scale.y ?? 1, scale.z ?? 1)

@@ -54,12 +54,7 @@ export interface GameStore {
   /** Delete the rooms nobody played in for more than `days`. */
   purgeRooms(days: number): number
   /** Keep the best a player ever did in a chapter; never purged. */
-  recordProgress(
-    chapter: string,
-    player: string,
-    wave: number,
-    completed: boolean,
-  ): void
+  recordProgress(chapter: string, player: string, wave: number, completed: boolean): void
   chapterStats(chapter: string): ChapterStats
   close(): void
 }
@@ -71,30 +66,18 @@ export interface GameStoreOptions {
 }
 
 /** @param path A file, or `:memory:`. */
-export function openGameStore(
-  path: string,
-  { now = Date.now, secret = '' }: GameStoreOptions = {},
-): GameStore {
+export function openGameStore(path: string, { now = Date.now, secret = '' }: GameStoreOptions = {}): GameStore {
   // The file alone does not give the ids that open the games.
-  const key = (id: string) =>
-    createHmac('sha256', secret).update(id).digest('hex')
+  const key = (id: string) => createHmac('sha256', secret).update(id).digest('hex')
   if (path !== ':memory:') mkdirSync(dirname(path), { recursive: true })
   const database = new DatabaseSync(path)
-  database.exec(
-    'CREATE TABLE IF NOT EXISTS games (id TEXT PRIMARY KEY, data TEXT NOT NULL, used_at INTEGER NOT NULL)',
-  )
-  database.exec(
-    'CREATE TABLE IF NOT EXISTS rooms (code TEXT PRIMARY KEY, data TEXT NOT NULL, used_at INTEGER NOT NULL)',
-  )
+  database.exec('CREATE TABLE IF NOT EXISTS games (id TEXT PRIMARY KEY, data TEXT NOT NULL, used_at INTEGER NOT NULL)')
+  database.exec('CREATE TABLE IF NOT EXISTS rooms (code TEXT PRIMARY KEY, data TEXT NOT NULL, used_at INTEGER NOT NULL)')
   database.exec(
     'CREATE TABLE IF NOT EXISTS progress (chapter TEXT NOT NULL, player TEXT NOT NULL, wave INTEGER NOT NULL, completed INTEGER NOT NULL, PRIMARY KEY (chapter, player))',
   )
-  const progressCount = database.prepare(
-    'SELECT COUNT(*) AS total FROM progress',
-  )
-  const progressSelect = database.prepare(
-    'SELECT 1 FROM progress WHERE chapter = ? AND player = ?',
-  )
+  const progressCount = database.prepare('SELECT COUNT(*) AS total FROM progress')
+  const progressSelect = database.prepare('SELECT 1 FROM progress WHERE chapter = ? AND player = ?')
   const progressWrite = database.prepare(
     'INSERT INTO progress VALUES (?, ?, ?, ?) ON CONFLICT(chapter, player) DO UPDATE SET wave = MAX(wave, excluded.wave), completed = MAX(completed, excluded.completed)',
   )
@@ -105,80 +88,58 @@ export function openGameStore(
   database.exec(
     'CREATE TABLE IF NOT EXISTS skins (player TEXT NOT NULL, currency TEXT NOT NULL, weapon TEXT NOT NULL, skin TEXT NOT NULL, price INTEGER NOT NULL, tx TEXT NOT NULL, owned INTEGER NOT NULL, PRIMARY KEY (player, currency, weapon, skin))',
   )
-  database.exec(
-    'CREATE TABLE IF NOT EXISTS worn (player TEXT NOT NULL, weapon TEXT NOT NULL, skin TEXT NOT NULL, PRIMARY KEY (player, weapon))',
-  )
+  database.exec('CREATE TABLE IF NOT EXISTS worn (player TEXT NOT NULL, weapon TEXT NOT NULL, skin TEXT NOT NULL, PRIMARY KEY (player, weapon))')
   const skinCount = database.prepare('SELECT COUNT(*) AS total FROM skins')
-  const skinSelect = database.prepare(
-    'SELECT weapon, skin, price, tx, owned FROM skins WHERE player = ? AND currency = ?',
-  )
+  const skinSelect = database.prepare('SELECT weapon, skin, price, tx, owned FROM skins WHERE player = ? AND currency = ?')
   const skinWrite = database.prepare(
     'INSERT INTO skins VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT(player, currency, weapon, skin) DO UPDATE SET price = excluded.price, tx = excluded.tx, owned = MAX(owned, excluded.owned)',
   )
-  const skinDrop = database.prepare(
-    'DELETE FROM skins WHERE player = ? AND currency = ? AND weapon = ? AND skin = ? AND owned = 0',
-  )
-  const wornSelect = database.prepare(
-    'SELECT weapon, skin FROM worn WHERE player = ?',
-  )
-  const wornWrite = database.prepare(
-    'INSERT INTO worn VALUES (?, ?, ?) ON CONFLICT(player, weapon) DO UPDATE SET skin = excluded.skin',
-  )
-  const wornDrop = database.prepare(
-    'DELETE FROM worn WHERE player = ? AND weapon = ?',
-  )
+  const skinDrop = database.prepare('DELETE FROM skins WHERE player = ? AND currency = ? AND weapon = ? AND skin = ? AND owned = 0')
+  const wornSelect = database.prepare('SELECT weapon, skin FROM worn WHERE player = ?')
+  const wornWrite = database.prepare('INSERT INTO worn VALUES (?, ?, ?) ON CONFLICT(player, weapon) DO UPDATE SET skin = excluded.skin')
+  const wornDrop = database.prepare('DELETE FROM worn WHERE player = ? AND weapon = ?')
   const roomCount = database.prepare('SELECT COUNT(*) AS total FROM rooms')
   const roomSelect = database.prepare('SELECT data FROM rooms WHERE code = ?')
-  const roomWrite = database.prepare(
-    'INSERT INTO rooms VALUES (?, ?, ?) ON CONFLICT(code) DO UPDATE SET data = excluded.data, used_at = excluded.used_at',
-  )
+  const roomWrite = database.prepare('INSERT INTO rooms VALUES (?, ?, ?) ON CONFLICT(code) DO UPDATE SET data = excluded.data, used_at = excluded.used_at')
   const roomDrop = database.prepare('DELETE FROM rooms WHERE code = ?')
   const roomExpire = database.prepare('DELETE FROM rooms WHERE used_at < ?')
   const count = database.prepare('SELECT COUNT(*) AS total FROM games')
   const insert = database.prepare('INSERT INTO games VALUES (?, ?, ?)')
   const select = database.prepare('SELECT data FROM games WHERE id = ?')
   const touch = database.prepare('UPDATE games SET used_at = ? WHERE id = ?')
-  const write = database.prepare(
-    'UPDATE games SET data = ?, used_at = ? WHERE id = ?',
-  )
+  const write = database.prepare('UPDATE games SET data = ?, used_at = ? WHERE id = ?')
   const drop = database.prepare('DELETE FROM games WHERE id = ?')
   const expire = database.prepare('DELETE FROM games WHERE used_at < ?')
 
   return {
     skins: (player, currency) =>
-      skinSelect.all(player, currency).map((row) => ({
-        weapon: String(row.weapon),
-        skin: String(row.skin),
-        price: Number(row.price),
-        transaction: String(row.tx),
-        owned: Boolean(row.owned),
-      })),
+      skinSelect
+        .all(player, currency)
+        .map((row) => ({
+          weapon: String(row.weapon),
+          skin: String(row.skin),
+          price: Number(row.price),
+          transaction: String(row.tx),
+          owned: Boolean(row.owned),
+        })),
     saveSkin(player, currency, { weapon, skin, price, transaction, owned }) {
       // A payment already sent can always be finished.
-      const known = skinSelect
-        .all(player, currency)
-        .some((row) => row.weapon === weapon && row.skin === skin)
+      const known = skinSelect.all(player, currency).some((row) => row.weapon === weapon && row.skin === skin)
+
       if (!known && Number(skinCount.get()!.total) >= MAX_SKIN_ROWS) {
         return false
       }
-      skinWrite.run(
-        player,
-        currency,
-        weapon,
-        skin,
-        price,
-        transaction,
-        Number(owned),
-      )
+
+      skinWrite.run(player, currency, weapon, skin, price, transaction, Number(owned))
       return true
     },
-    dropSkin: (player, currency, weapon, skin) =>
-      void skinDrop.run(player, currency, weapon, skin),
+    dropSkin: (player, currency, weapon, skin) => void skinDrop.run(player, currency, weapon, skin),
     wornSkins: (player) =>
       Object.fromEntries(
-        wornSelect
-          .all(player)
-          .map((row) => [String(row.weapon), String(row.skin)]),
+        wornSelect.all(player).map((row) => [
+          String(row.weapon),
+          String(row.skin),
+        ]),
       ),
     wearSkin(player, weapon, skin) {
       if (skin === null) wornDrop.run(player, weapon)
@@ -193,7 +154,9 @@ export function openGameStore(
     },
     read(id) {
       const row = select.get(key(id))
+
       if (!row) return null
+
       touch.run(now(), key(id))
       return String(row.data)
     },
@@ -202,7 +165,9 @@ export function openGameStore(
     purge: (days) => Number(expire.run(now() - days * DAY).changes),
     saveRoom(code, data) {
       const full = Number(roomCount.get()!.total) >= MAX_ROOMS
+
       if (full && !roomSelect.get(key(code))) return
+
       roomWrite.run(key(code), data, now())
     },
     loadRoom(code) {
@@ -213,16 +178,27 @@ export function openGameStore(
     purgeRooms: (days) => Number(roomExpire.run(now() - days * DAY).changes),
     recordProgress(chapter, player, wave, completed) {
       const full = Number(progressCount.get()!.total) >= MAX_PLAYERS
+
       if (full && !progressSelect.get(chapter, key(player))) return
+
       progressWrite.run(chapter, key(player), wave, Number(completed))
     },
     chapterStats(chapter) {
-      const stats: ChapterStats = { players: 0, completed: 0, waves: [] }
+      const stats: ChapterStats = {
+        players: 0,
+        completed: 0,
+        waves: [],
+      }
+
       for (const row of progressWaves.all(chapter)) {
         stats.players += Number(row.players)
         stats.completed += Number(row.completed)
-        stats.waves.push([Number(row.wave), Number(row.players)])
+        stats.waves.push([
+          Number(row.wave),
+          Number(row.players),
+        ])
       }
+
       return stats
     },
     close: () => database.close(),

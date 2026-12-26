@@ -27,16 +27,16 @@ describe('the shots of the zombies', () => {
     enemy.attackName = 'attack_pressure_orb'
     view.update(0.1, [enemy])
     expect(view.count).toBe(1)
+
     for (let step = 0; step < 20; step++) view.update(0.1, [enemy])
+
     expect(view.count).toBe(0)
     view.dispose()
   })
 
   it('shows nothing of a blow started before the enemy was seen', () => {
     const view = new ZombieShotsView()
-    view.update(0.1, [
-      { ...thrower(), attackSeq: 3, attackName: 'attack_pressure_orb' },
-    ])
+    view.update(0.1, [{ ...thrower(), attackSeq: 3, attackName: 'attack_pressure_orb' }])
     expect(view.count).toBe(0)
     view.dispose()
   })

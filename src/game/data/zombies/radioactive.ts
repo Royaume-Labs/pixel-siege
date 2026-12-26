@@ -9,7 +9,6 @@ export const RADIOACTIVE_ZOMBIE: ZombieSpec = {
   height: 2.14,
   score: 230,
   col: 0x6a5a8a,
-  col2: 0x3a3a44,
   eye: 0xff3c2c,
   lore: {
     description: 'Il luit dans le noir, et ce n’est pas bon signe.',
@@ -20,10 +19,7 @@ export const RADIOACTIVE_ZOMBIE: ZombieSpec = {
     blows: {
       attack_isotope: ['Isotope', 'Un projectile, à quelques pas.'],
       attack_meltdown: ['Fusion', 'Une explosion tout autour de lui.'],
-      attack_gamma_breath: [
-        'Souffle gamma',
-        'Un jet continu à courte distance.',
-      ],
+      attack_gamma_breath: ['Souffle gamma', 'Un jet continu à courte distance.'],
     },
   },
   modelHeight: 2.33,
