@@ -15,6 +15,8 @@ export interface SavedKit {
   weapons: SavedWeapon[]
   mods: string[]
   guard: number
+  /** Grenades and medkits, absent from games saved before there were any. */
+  supplies?: { grenade: number; medkit: number }
 }
 
 /** What a drone delivers. */
@@ -84,7 +86,9 @@ export function parseSavedKit(value: unknown): SavedKit | null {
     isList(kit.weapons, isWeapon) &&
     isList(kit.mods, isText) &&
     Number.isFinite(kit.guard) &&
-    kit.guard >= 0
+    kit.guard >= 0 &&
+    (kit.supplies === undefined ||
+      (isCount(kit.supplies?.grenade) && isCount(kit.supplies?.medkit)))
   return valid ? kit : null
 }
 

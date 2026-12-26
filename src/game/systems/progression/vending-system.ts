@@ -28,9 +28,14 @@ export interface VendingOptions {
   world: VendingWorld
   kills: () => number
   wave: () => number
+  /** Fixed places of supply machines, in place of the scattered ones. */
+  sites?: readonly (readonly [x: number, z: number])[]
 }
 
-const KINDS = Object.keys(MACHINES) as MachineKind[]
+// The supply machine only stands on fixed sites.
+const KINDS = (Object.keys(MACHINES) as MachineKind[]).filter(
+  (kind) => kind !== 'supply',
+)
 
 export class VendingSystem {
   readonly machines: Machine[] = []
@@ -43,7 +48,11 @@ export class VendingSystem {
   constructor(options: VendingOptions) {
     this.#options = options
     this.#random = new SeededRandom(hashSeed(`vending:${options.seed}`))
-    this.#place()
+    if (options.sites) {
+      for (const [x, z] of options.sites) this.#add('supply', x, z, 6)
+    } else {
+      this.#place()
+    }
   }
 
   /** Fictive ROY paid out so far. */

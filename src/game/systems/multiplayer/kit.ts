@@ -25,6 +25,7 @@ export function kitOf(player: Player): SavedKit {
     ),
     mods: [...player.mods],
     guard: player.guard,
+    supplies: { ...player.supplies },
   }
 }
 

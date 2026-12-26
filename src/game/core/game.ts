@@ -60,7 +60,14 @@ import {
   type Chest,
 } from '../systems/progression/loot-system.ts'
 import { WAVES } from '../data/waves.ts'
-import { MACHINES, VENDING } from '../data/vending.ts'
+import {
+  MACHINES,
+  MEDKIT_HEAL,
+  SUPPLIES,
+  SUPPLY_SITES,
+  VENDING,
+  type SupplyKind,
+} from '../data/vending.ts'
 import type {
   SavedBlast,
   SavedGame,
@@ -84,7 +91,7 @@ import {
   type Delivery,
 } from '../systems/progression/supply-orders.ts'
 import { RARITIES } from '../data/rarities.ts'
-import { upgradePrice } from '../data/pricing.ts'
+import { upgradePrice, supplyPrice } from '../data/pricing.ts'
 import { DeliveryView } from '../render/delivery-view.ts'
 import { MODS, type ModDefinition } from '../data/mods.ts'
 import type {
@@ -1086,6 +1093,7 @@ export class Game {
         this.movementSystem?.update(dt)
         this.orders?.update(dt)
         this.combatSystem?.update(dt)
+        this.#useSupplies(this.player)
         this.interaction?.update?.(dt, this.player)
       }
       this.projectileSystem?.update(dt)
@@ -1882,8 +1890,9 @@ export class Game {
   }
 
   /** Give back to the local player what a save says they carried. */
-  #restoreKit({ weapons, mods, guard }: SavedKit) {
+  #restoreKit({ weapons, mods, guard, supplies }: SavedKit) {
     const player = this.player!
+    player.supplies = { grenade: 0, medkit: 0, ...supplies }
     for (const id of mods) this.progression!.applyMod(id)
     player.weaponry.reset()
     for (const { id, rarity, mag, ammo } of weapons) {
@@ -2598,7 +2607,15 @@ export class Game {
           },
         },
     })
-    if (this.world.layout) {
+    if (this.world.kingdom) {
+      this.vending = new VendingSystem({
+        seed,
+        world: this.world,
+        kills: () => this.enemySystem?.kills ?? 0,
+        wave: () => progression.wave,
+        sites: SUPPLY_SITES,
+      })
+    } else if (this.world.layout) {
       this.vending = new VendingSystem({
         seed,
         world: this.world,
@@ -2622,7 +2639,11 @@ export class Game {
             this.groundWeapons?.add(weapon, x, y, z)
           },
         }
-        if (machine.kind === 'weapon' || machine.kind === 'upgrade') {
+        if (
+          machine.kind === 'weapon' ||
+          machine.kind === 'upgrade' ||
+          machine.kind === 'supply'
+        ) {
           this.openShop()
           return true
         }
@@ -2677,6 +2698,44 @@ export class Game {
       return this.#wallet.pay(item, this.progression!.wave, weapon)
     }
     return this.vending!.pay(price) ? 'paid' : 'insufficient'
+  }
+
+  /** Buy a grenade or a medkit at a supply machine. */
+  async buySupply(kind: SupplyKind) {
+    const { vending, player, progression } = this
+    if (this.state !== GAME_STATES.SHOP || !vending || !player) return
+    if (player.supplies[kind] >= SUPPLIES[kind].carried || this.#paying) return
+    this.#paying = true
+    const result = await this.#charge(
+      kind,
+      supplyPrice(kind, progression!.wave),
+    )
+    this.#paying = false
+    if (this.vending !== vending) return
+    if (result === 'paid') player.supplies[kind] += 1
+    this.#notify(result === 'paid' ? 'ACHETÉ' : PAYMENT_NOTICES[result])
+    this.#publishHud()
+  }
+
+  /** The grenade and medkit keys. */
+  #useSupplies(player: Player) {
+    const pressed = (action: string) => this.input?.wasPressed?.(action)
+    if (!player.alive) return
+    if (
+      pressed(INPUT_ACTIONS.GRENADE) &&
+      player.supplies.grenade > 0 &&
+      this.combatSystem?.throwOnce('grenade')
+    ) {
+      player.supplies.grenade -= 1
+    }
+    if (
+      pressed(INPUT_ACTIONS.MEDKIT) &&
+      player.supplies.medkit > 0 &&
+      player.hp < player.maxHp
+    ) {
+      player.supplies.medkit -= 1
+      player.heal(Math.round(player.maxHp * MEDKIT_HEAL))
+    }
   }
 
   /** Raise the weapon of a slot by one rarity, at an upgrade machine. */
@@ -2942,6 +3001,8 @@ export class Game {
         ? this.#wallet.balance
         : (this.vending?.credits ?? null),
       machine: this.#machineInReach(player),
+      supplies: this.world.kingdom ? { ...player.supplies } : null,
+      supplyOffers: this.#suppliesInReach(player),
       order: this.#orderInReach(player),
       upgrade: this.#upgradeInReach(player),
       crateInReach: Boolean(this.orders?.crateNear(player.position)),
@@ -2995,6 +3056,19 @@ export class Game {
         inRange: missile.isNear(player.position),
       },
     } satisfies HudUpdate)
+  }
+
+  #suppliesInReach(player: Player) {
+    const machine = this.vending?.near(player.position, player.yaw)
+    if (machine?.kind !== 'supply') return null
+    const wave = this.progression!.wave
+    return (Object.keys(SUPPLIES) as SupplyKind[]).map((kind) => ({
+      kind,
+      name: SUPPLIES[kind].name,
+      price: supplyPrice(kind, wave),
+      carried: player.supplies[kind],
+      max: SUPPLIES[kind].carried,
+    }))
   }
 
   #machineInReach(player: Player) {
@@ -3094,14 +3168,26 @@ export class Game {
       breakSeconds:
         progression.phase === 'break' ? Math.ceil(progression.breakLeft) : null,
       boss: describeBoss(enemies.find(isBoss)),
-      chests: minimapPoints(
-        loot!.chests.filter((chest) => chest.container.state === 'closed'),
-        player!.position,
-      ).map(({ point, x, y }) => ({
-        x,
-        y,
-        content: point.content.type === 'weapon' ? 'weapon' : 'supply',
-      })),
+      chests: [
+        ...minimapPoints(
+          loot!.chests.filter((chest) => chest.container.state === 'closed'),
+          player!.position,
+        ).map(({ point, x, y }) => ({
+          x,
+          y,
+          content:
+            point.content.type === 'weapon'
+              ? ('weapon' as const)
+              : ('supply' as const),
+        })),
+        // The machines that sell grenades and medkits.
+        ...minimapPoints(
+          (this.vending?.machines ?? []).filter(
+            (machine) => machine.kind === 'supply',
+          ),
+          player!.position,
+        ).map(({ x, y }) => ({ x, y, content: 'supply' as const })),
+      ],
       enemies: minimapPoints(
         enemies.map(({ kind, position }) => ({ kind, ...position })),
         player!.position,

@@ -13,12 +13,20 @@ export interface ShopScreenProps {
   order: HudUpdate['order']
   /** Weapons of an upgrade machine, `null` at another machine. */
   upgrade: HudUpdate['upgrade']
+  /** What a supply machine sells, `null` at another machine. */
+  supplies?: HudUpdate['supplyOffers']
   /** `null` while the ROY balance is unknown. */
   credits: number | null
   multiplayer?: boolean
   onBuy: (index: number) => void
   onUpgrade: (slot: number) => void
+  onSupply?: (kind: 'grenade' | 'medkit') => void
   onClose: () => void
+}
+
+const SUPPLY_PICTURES = {
+  grenade: '/assets/models/weapons/previews/icons/flashbang.png',
+  medkit: '/assets/ui/hud/medkit.svg',
 }
 
 const plural = (count: number) => (count > 1 ? 's' : '')
@@ -27,10 +35,12 @@ const plural = (count: number) => (count > 1 ? 's' : '')
 export function ShopScreen({
   order,
   upgrade,
+  supplies = null,
   credits,
   multiplayer = false,
   onBuy,
   onUpgrade,
+  onSupply,
   onClose,
 }: ShopScreenProps) {
   const rootRef = useRef<HTMLDivElement>(null)
@@ -39,32 +49,48 @@ export function ShopScreen({
 
   const balance = `${credits === null ? '—' : formatNumber(credits)} ROY`
   const short = (price: number) => credits !== null && credits < price
-  const title = order ? 'COMMANDE PAR DRONE' : 'AMÉLIORATION D’ARMES'
-  const cards = order
-    ? order.offers.map((offer, index) => ({
-        ...offer,
-        key: index,
-        off: offer.taken || order.left <= 0 || short(offer.price),
-        sold: offer.taken ? 'COMMANDÉ' : null,
-        pick: () => onBuy(index),
+  const title = supplies
+    ? 'RAVITAILLEMENT'
+    : order
+      ? 'COMMANDE PAR DRONE'
+      : 'AMÉLIORATION D’ARMES'
+  const cards = supplies
+    ? supplies.map(({ kind, name, price, carried, max }) => ({
+        key: kind,
+        label: name,
+        image: SUPPLY_PICTURES[kind],
+        detail: `${carried} / ${max} sur vous`,
+        price,
+        off: carried >= max || short(price),
+        sold: carried >= max ? 'PLEIN' : null,
+        pick: () => onSupply?.(kind),
       }))
-    : upgrade!.weapons.map((weapon) => ({
-        ...weapon,
-        key: weapon.slot,
-        price: weapon.price ?? 0,
-        off: weapon.price === null || upgrade!.left <= 0 || short(weapon.price),
-        sold: weapon.price === null ? 'MAX' : null,
-        pick: () => onUpgrade(weapon.slot),
-      }))
+    : order
+      ? order.offers.map((offer, index) => ({
+          ...offer,
+          key: index,
+          off: offer.taken || order.left <= 0 || short(offer.price),
+          sold: offer.taken ? 'COMMANDÉ' : null,
+          pick: () => onBuy(index),
+        }))
+      : upgrade!.weapons.map((weapon) => ({
+          ...weapon,
+          key: weapon.slot,
+          price: weapon.price ?? 0,
+          off:
+            weapon.price === null || upgrade!.left <= 0 || short(weapon.price),
+          sold: weapon.price === null ? 'MAX' : null,
+          pick: () => onUpgrade(weapon.slot),
+        }))
   let subtitle = balance
-  if (order) {
+  if (order && !supplies) {
     subtitle =
       order.offers.length === 0
         ? `Prochaine commande à la vague ${order.opensAt}`
         : `${balance} · ${order.left} achat${plural(order.left)} possible${plural(order.left)}`
-  } else if (cards.length === 0) {
+  } else if (!supplies && cards.length === 0) {
     subtitle = `Prochaine amélioration à la vague ${upgrade!.opensAt}`
-  } else {
+  } else if (!supplies) {
     subtitle = `${balance} · ${upgrade!.left} amélioration${plural(upgrade!.left)} possible${plural(upgrade!.left)}`
   }
 

@@ -118,6 +118,8 @@ export class Player extends Actor {
   kit: string | null = null
   declare body: string
   declare mods: string[]
+  /** Grenades and medkits carried. */
+  supplies = { grenade: 0, medkit: 0 }
   declare weaponry: Weaponry
   constructor(
     {

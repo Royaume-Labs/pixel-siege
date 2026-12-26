@@ -159,6 +159,18 @@ export interface HudUpdate {
   credits: number | null
   /** Vending machine within reach. */
   machine: { kind: 'ammo' | 'shield'; used: boolean } | null
+  /** Grenades and medkits carried, `null` where there are none to be had. */
+  supplies: { grenade: number; medkit: number } | null
+  /** What the supply machine within reach sells. */
+  supplyOffers:
+    | {
+        kind: 'grenade' | 'medkit'
+        name: string
+        price: number
+        carried: number
+        max: number
+      }[]
+    | null
   /** Orders of the weapon machine within reach. */
   order: {
     /** Empty outside the wave before a mega boss. */

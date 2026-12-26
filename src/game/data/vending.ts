@@ -1,6 +1,8 @@
 import { deepFreeze } from '../../shared/utils/deep-freeze.ts'
 
-export type MachineKind = 'weapon' | 'ammo' | 'shield' | 'upgrade'
+export type MachineKind = 'weapon' | 'ammo' | 'shield' | 'upgrade' | 'supply'
+
+export type SupplyKind = 'grenade' | 'medkit'
 
 export interface MachineDefinition {
   /** Model in `public/assets/models/loot/`. */
@@ -14,7 +16,34 @@ export const MACHINES: Readonly<Record<MachineKind, MachineDefinition>> =
     ammo: { model: 'machine-ammo' },
     shield: { model: 'machine-shield' },
     upgrade: { model: 'machine-upgrade' },
+    // Grenades and medkits, the only machine of the kingdom.
+    supply: { model: 'machine-ammo' },
   })
+
+/** What the machine of the kingdom sells, dear: a run lasts 500 waves. */
+export const SUPPLIES: Readonly<
+  Record<SupplyKind, { name: string; price: number; carried: number }>
+> = deepFreeze({
+  grenade: { name: 'GRENADE', price: 300, carried: 3 },
+  medkit: { name: 'KIT DE SOIN', price: 500, carried: 2 },
+})
+
+/** Share of the maximum health a medkit gives back. */
+export const MEDKIT_HEAL = 0.6
+
+/** Where the machines of the kingdom stand: by the arrival, then by quarter. */
+export const SUPPLY_SITES: readonly (readonly [x: number, z: number])[] =
+  deepFreeze([
+    [8, 52],
+    [0, -400],
+    [-200, 0],
+    [200, 20],
+    [-420, 340],
+    [430, 225],
+    [20, 440],
+    [-430, -435],
+    [445, 630],
+  ])
 
 export const VENDING = deepFreeze({
   /** Fictive ROY a kill is worth while the casino API is not set up. */

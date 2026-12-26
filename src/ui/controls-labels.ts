@@ -25,6 +25,8 @@ export const CONTROL_GROUPS: {
       ['reload', 'Recharger'],
       ['interact', 'Ramasser une arme, utiliser'],
       ['drop-weapon', 'Déposer l’arme en main'],
+      ['throw-grenade', 'Lancer une grenade'],
+      ['use-medkit', 'Utiliser un soin'],
       ['gesture-fist-bump', 'Geste : check'],
       ['gesture-taunt', 'Geste : provocation'],
       ['switch-weapon', 'Arme suivante'],

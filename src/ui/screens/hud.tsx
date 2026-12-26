@@ -9,6 +9,7 @@ import { Crosshair } from '../components/crosshair.tsx'
 import { InteractPrompt } from '../components/interact-prompt.tsx'
 import { LifeStatus } from '../components/life-status.tsx'
 import { Minimap } from '../components/minimap.tsx'
+import { SupplyCounts } from '../components/supply-counts.tsx'
 import { Vitals } from '../components/vitals.tsx'
 import { WaveAnnouncement } from '../components/wave-announcement.tsx'
 import { WaveStatus } from '../components/wave-status.tsx'
@@ -46,6 +47,8 @@ export interface HudProps {
   settings?: Readonly<HudSettings>
   /** Name of the key that picks up, opens and launches. */
   interactKey?: string
+  grenadeKey?: string
+  medkitKey?: string
   /** Frames per second, shown when given. */
   fps?: number
   onSelectWeapon?: (slotNumber: number) => void
@@ -62,6 +65,8 @@ export function Hud({
   playerName = 'Soldat',
   settings = DEFAULT_SETTINGS.hud,
   interactKey = 'F',
+  grenadeKey = 'A',
+  medkitKey = 'X',
   fps,
   onSelectWeapon,
 }: HudProps) {
@@ -177,6 +182,13 @@ export function Hud({
       />
       {run && snapshot.life && <LifeStatus {...snapshot.life} />}
       <WeaponPanel {...weapons} onSelect={onSelectWeapon} />
+      {snapshot.supplies && (
+        <SupplyCounts
+          {...snapshot.supplies}
+          grenadeKey={grenadeKey}
+          medkitKey={medkitKey}
+        />
+      )}
       {settings.crosshair !== 'none' && !snapshot.scope && <Crosshair />}
     </div>
   )

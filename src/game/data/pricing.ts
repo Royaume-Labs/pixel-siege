@@ -1,9 +1,9 @@
 /*
  * What a purchase costs. Shared with the server, which decides the ROY price:
- * the game only says what is bought, and at which wave. ROY only ever buy
- * weapons and their upgrades, before a mega boss.
+ * the game only says what is bought, and at which wave. ROY buy weapons and
+ * their upgrades before a mega boss, grenades and medkits at any wave.
  */
-import { ORDERS } from './vending.ts'
+import { ORDERS, SUPPLIES, type SupplyKind } from './vending.ts'
 import { RARITIES } from './rarities.ts'
 import { WEAPONS } from './weapons.ts'
 
@@ -74,12 +74,18 @@ export function upgradePrice({ id, rarity }: PricedWeapon, wave: number) {
   return round(weaponPrice({ id, rarity: rarity + 1 }, wave) * UPGRADE_SHARE)
 }
 
+export const supplyPrice = (kind: SupplyKind, wave: number) =>
+  round(SUPPLIES[kind].price * waveFactor(wave))
+
 /** Price of `item`, or `null` when it cannot be bought as described. */
 export function purchasePrice(
   item: string,
   wave: number,
   weapon?: PricedWeapon,
 ) {
+  if (Object.hasOwn(SUPPLIES, item)) {
+    return supplyPrice(item as SupplyKind, wave)
+  }
   if (item !== 'weapon' && item !== 'upgrade') return null
   if (!isOrderWave(wave)) return null
   const known = Object.values(WEAPONS).some(({ id }) => id === weapon?.id)

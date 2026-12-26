@@ -19,6 +19,8 @@ const DAILY_LIMIT = 5000
 const ITEM_NAMES: Readonly<Record<string, string>> = {
   weapon: 'arme',
   upgrade: 'amélioration',
+  grenade: 'grenade',
+  medkit: 'kit de soin',
 }
 
 export interface RoyConfig {

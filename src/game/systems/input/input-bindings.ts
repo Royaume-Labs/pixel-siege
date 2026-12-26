@@ -24,6 +24,8 @@ export const INPUT_ACTIONS = Object.freeze({
   INTERACT: 'interact',
   RELOAD: 'reload',
   DROP: 'drop-weapon',
+  GRENADE: 'throw-grenade',
+  MEDKIT: 'use-medkit',
   SHIELD: 'shield',
   FIST_BUMP: 'gesture-fist-bump',
   TAUNT: 'gesture-taunt',

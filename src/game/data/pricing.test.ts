@@ -29,3 +29,12 @@ describe('pricing', () => {
     expect(purchasePrice('toString', 9)).toBeNull()
   })
 })
+
+describe('grenades and medkits', () => {
+  it('are sold at any wave, dearer as the bosses go by, then capped', () => {
+    expect(purchasePrice('grenade', 3)).toBe(300)
+    expect(purchasePrice('medkit', 3)).toBe(500)
+    expect(purchasePrice('grenade', 25)).toBe(360)
+    expect(purchasePrice('grenade', 500)).toBe(600)
+  })
+})

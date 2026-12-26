@@ -140,6 +140,7 @@ function hudSnapshot(live: HudUpdate): HudSnapshot {
     machine,
     order,
     upgrade,
+    supplies,
     life,
     scope,
   } = live
@@ -163,6 +164,7 @@ function hudSnapshot(live: HudUpdate): HudSnapshot {
     machine,
     order,
     upgrade,
+    supplies,
     life,
     vitals: { health, guard },
     hurt,
@@ -552,6 +554,8 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
             playerName={profile?.name}
             settings={settings.hud}
             interactKey={firstKey(bindings.interact)}
+            grenadeKey={firstKey(bindings['throw-grenade'])}
+            medkitKey={firstKey(bindings['use-medkit'])}
             fps={settings.display.showFps ? live.fps : undefined}
             onSelectWeapon={
               screen.touch
@@ -602,17 +606,20 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
           onCancel={() => game!.closeTargeting()}
         />
       )}
-      {state === GAME_STATES.SHOP && (live?.order || live?.upgrade) && (
-        <ShopScreen
-          order={live.order}
-          upgrade={live.upgrade}
-          credits={live.credits}
-          multiplayer={!!lobby}
-          onBuy={(index) => game!.orderSupply(index)}
-          onUpgrade={(slot) => game!.upgradeWeapon(slot)}
-          onClose={() => game!.closeShop()}
-        />
-      )}
+      {state === GAME_STATES.SHOP &&
+        (live?.order || live?.upgrade || live?.supplyOffers) && (
+          <ShopScreen
+            order={live.order}
+            upgrade={live.upgrade}
+            supplies={live.supplyOffers}
+            onSupply={(kind) => game!.buySupply(kind)}
+            credits={live.credits}
+            multiplayer={!!lobby}
+            onBuy={(index) => game!.orderSupply(index)}
+            onUpgrade={(slot) => game!.upgradeWeapon(slot)}
+            onClose={() => game!.closeShop()}
+          />
+        )}
       {state === GAME_STATES.MENU && !lobby && <Panorama />}
       {state === GAME_STATES.MENU && game && lobby && (
         <LobbyScreen

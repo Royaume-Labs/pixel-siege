@@ -14,6 +14,8 @@ export const DEFAULT_BINDINGS = Object.freeze({
   reload: Object.freeze(['KeyR']),
   interact: Object.freeze(['KeyF']),
   'drop-weapon': Object.freeze(['KeyG']),
+  'throw-grenade': Object.freeze(['KeyQ']),
+  'use-medkit': Object.freeze(['KeyX']),
   shield: Object.freeze(['KeyE']),
   slide: Object.freeze(['KeyC']),
   'gesture-fist-bump': Object.freeze(['KeyH']),
