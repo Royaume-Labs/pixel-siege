@@ -3,6 +3,7 @@ export type GameEventName =
   | 'actor-hit'
   | 'actor-killed'
   | 'enemy-fell'
+  | 'drop-jumped'
   | 'area-levelled'
   | 'ground-cratered'
   | 'blast'

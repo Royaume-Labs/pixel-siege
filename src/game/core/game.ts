@@ -450,7 +450,7 @@ export class Game {
   #dropLook = { yaw: 0, pitch: 0 }
   #dropLookDelta = { x: 0, y: 0 }
   #dropSkips = new Set<number>()
-  #dropSeen = { light: '', stage: '', flare: false, low: false }
+  #dropSeen = { light: '', stage: '', flare: false, low: false, out: false }
   #dropDone = false
   #wavesDue: { save?: SavedGame } | null = null
   declare events: EventBus
@@ -1234,6 +1234,7 @@ export class Game {
       stage: '',
       flare: false,
       low: false,
+      out: false,
     }
     if (!this.modelFactory || !this.sceneManager) return
     const world = this.world
@@ -1455,6 +1456,11 @@ export class Game {
       stage === 'freefall' ? 1 : stage === 'canopy' ? 0.3 : 0,
     )
     if (drop.cabinTime < 0) return
+    // The frame the player leaves the door, asked or pushed: the music lands on it.
+    if (!seen.out && stage === 'exiting') {
+      seen.out = true
+      this.events.emit('drop-jumped')
+    }
     if (drop.light !== seen.light) {
       seen.light = drop.light
       audio.play('drop-light')
