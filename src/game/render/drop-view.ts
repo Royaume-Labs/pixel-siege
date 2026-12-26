@@ -31,7 +31,14 @@ const TO_LINE = 1.6
 const TO_DOOR = 0.7
 /** Share of the way to the door walked by a lone player once up. */
 const SOLO_DOOR_STEP = 0.55
-const SEATED_TURN = 1.75
+/** How far a head turns, seated or hanging under the canopy. */
+export const DROP_HEAD_TURN = 1.75
+/** The camera at the door, in model units out of it, aside and up. */
+const DOOR_SHOT = { out: 5.5, side: 2.2, up: 2.2 }
+/** The camera behind a falling player, in metres. */
+const CHASE = { back: 3.6, up: 1.8 }
+/** Seconds for the fall to leave the door behind. */
+const LEAVE = 1.2
 const SMOKE = 36
 /** Lateral metres per second that count as steering under the canopy. */
 const TURN_SPEED = 2.5
@@ -408,9 +415,11 @@ export class DropView {
     for (const member of this.#crew) member.mixer.update(0)
     this.#burnFlare()
     this.#showHorde()
+    this.#dressAircraft(opening)
     this.group.updateMatrixWorld(true)
     if (system.grounded) return
     if (opening) this.#film(camera)
+    else if (this.#filmed(system.localId)) this.#follow(look, camera)
     else this.#see(look, camera)
     // A short cut through black around the boarding and at the start.
     this.fade = Math.max(
@@ -426,7 +435,6 @@ export class DropView {
     const system = this.#system
     const solo = system.mode === 'solo'
     const t = system.cabinTime
-    exterior.root.visible = opening
     interior.root.visible = !opening
     for (const member of this.#crew) member.root.visible = !opening
     this.#lamp.visible = this.#fill.visible = !opening
@@ -470,6 +478,25 @@ export class DropView {
     )
     exterior.mixer.update(dt)
     interior.mixer.update(dt)
+  }
+
+  /** Seen from outside, the cabin gets its aircraft around it. */
+  #dressAircraft(opening: boolean) {
+    const exterior = this.#exterior!.root
+    const around = !opening && this.#filmed(this.#system.localId)
+    exterior.visible = opening || around
+    exterior.position.set(0, 0, 0)
+    // The shell and its door would hide the cabin and who leaps out of it.
+    exterior.traverse((part) => {
+      if (/^(hull|fuselage|door_side|ramp)$/.test(part.name)) {
+        part.visible = !around
+      }
+    })
+    const door = exterior.getObjectByName('jump_point')
+    const exit = this.#anchors.get('jump_point')
+    if (around && door && exit) {
+      exterior.position.copy(exit.position).sub(door.position)
+    }
   }
 
   #dressCrew() {
@@ -589,19 +616,16 @@ export class DropView {
       set(from.clone().lerp(exit.position, along), Math.atan2(-to.x, -to.z))
       pose(rig, 'run', t, true)
     } else if (stage === 'exiting') {
-      const out = new THREE.Vector3(-Math.sin(exit.yaw), 0, -Math.cos(exit.yaw))
-      const along = t / DROP.jumpExit
-      set(
-        exit.position
-          .clone()
-          .addScaledVector(out, along * 2.4)
-          .setY(exit.position.y - along * along * 1.2),
-        exit.yaw,
-      )
+      set(this.#leap(exit, t / DROP.jumpExit), exit.yaw)
       pose(rig, 'jump_exit', t, false)
     } else if (airborne) {
       const out = local ? system.airPosition(this.#groundBelow())! : position
-      set(new THREE.Vector3(out.x, out.y, out.z), 0)
+      const at = new THREE.Vector3(out.x, out.y, out.z)
+      // The fall starts where the leap ended, not inside the aircraft.
+      if (local && stage === 'freefall' && t < LEAVE) {
+        at.addScaledVector(this.#leap(exit, 1), SCALE * (1 - smooth(t / LEAVE)))
+      }
+      set(at, 0)
       if (stage === 'freefall') pose(rig, 'freefall_star', t, true)
       else if (stage === 'canopy') {
         if (t < 1.4) pose(rig, 'parachute_open', t, false)
@@ -613,10 +637,42 @@ export class DropView {
       stage === 'seated' || stage === 'standing' || stage === 'queued'
     rig.pistol!.visible = onBoard
     rig.pack!.visible = !(stage === 'canopy' || stage === 'landing')
+    const eyes = local && !this.#filmed(id)
     rig.goggles!.visible =
-      !local && !(stage === 'seated' && system.light === 'red')
-    if (rig.head) rig.head.visible = !local
+      !eyes && !(stage === 'seated' && system.light === 'red')
+    if (rig.head) rig.head.visible = !eyes
+    // Hanging, the eyes sit among the shoulders and arms: only the canopy shows.
+    const hanging = eyes && (stage === 'canopy' || stage === 'landing')
+    for (const part of rig.root.children) {
+      if (part !== rig.chute!.root) part.visible = !hanging
+    }
+    // So close to the eyes, a riser is a black slab.
+    rig.chute!.root.traverse((part) => {
+      if (part.name.startsWith('riser_')) part.visible = !hanging
+    })
     rig.mixer.update(0)
+  }
+
+  /** Where the leap through the door has got to, in the aircraft. */
+  #leap(exit: Anchor, along: number) {
+    return exit.position
+      .clone()
+      .addScaledVector(
+        new THREE.Vector3(-Math.sin(exit.yaw), 0, -Math.cos(exit.yaw)),
+        along * 2.4,
+      )
+      .setY(exit.position.y - along * along * 1.2)
+  }
+
+  /** From the jump until the canopy opens, the player is seen from outside. */
+  #filmed(id: number) {
+    const { stage } = this.#system.stage(id)
+    if (stage === 'freefall') return true
+    const jumped = this.#system.jumpers.get(id)?.jumpedAt ?? null
+    return (
+      jumped !== null &&
+      (stage === 'standing' || stage === 'running' || stage === 'exiting')
+    )
   }
 
   /** The heading from a spot of the cabin to the door. */
@@ -721,6 +777,42 @@ export class DropView {
     camera.lookAt(centre)
   }
 
+  /** Facing the door while the player leaps, then behind them as they fall. */
+  #follow(look: DropLook, camera: THREE.PerspectiveCamera) {
+    const rig = this.#rigs.get(this.#system.localId)!
+    const { stage, t } = this.#system.stage(this.#system.localId)
+    const exit = this.#anchors.get('jump_point')!
+    const body = rig.root
+      .getWorldPosition(new THREE.Vector3())
+      .add(new THREE.Vector3(0, PLAYER_DIMENSIONS.height * 0.55, 0))
+    const out = new THREE.Vector3(-Math.sin(exit.yaw), 0, -Math.cos(exit.yaw))
+    const door = this.#craft.localToWorld(
+      exit.position
+        .clone()
+        .addScaledVector(out, DOOR_SHOT.out)
+        .add(new THREE.Vector3(-out.z, 0, out.x).multiplyScalar(DOOR_SHOT.side))
+        .add(new THREE.Vector3(0, DOOR_SHOT.up, 0)),
+    )
+    if (stage !== 'freefall') {
+      camera.position.copy(door)
+      camera.lookAt(body)
+      return
+    }
+    const orbit = new THREE.Euler(
+      Math.min(0.6, Math.max(-0.9, look.pitch)),
+      look.yaw,
+      0,
+      'YXZ',
+    )
+    const chase = new THREE.Vector3(0, CHASE.up, CHASE.back)
+      .applyEuler(orbit)
+      .add(body)
+    const leaving = smooth(t / LEAVE)
+    camera.position.lerpVectors(door, chase, leaving)
+    // Only the start of the fall is still seen from the aircraft.
+    camera.lookAt(body.add(new THREE.Vector3(0, -0.6 * leaving, 0)))
+  }
+
   /** Through the eyes of the local player. */
   #see(look: DropLook, camera: THREE.PerspectiveCamera) {
     const rig = this.#rigs.get(this.#system.localId)!
@@ -738,14 +830,10 @@ export class DropView {
       yaw += towards * smooth(t / DROP.standUp)
     }
     if (stage === 'seated' || stage === 'standing' || stage === 'queued') {
-      turn = Math.min(SEATED_TURN, Math.max(-SEATED_TURN, turn))
+      turn = Math.min(DROP_HEAD_TURN, Math.max(-DROP_HEAD_TURN, turn))
       pitch = -0.08
-    } else if (stage === 'freefall') {
-      const exit = this.#anchors.get('jump_point')!.yaw
-      // From the door to the heading of the glide.
-      yaw = exit * (1 - smooth(t / 2))
-      pitch = -0.7
     } else if (stage === 'canopy' || stage === 'landing') {
+      turn = Math.min(DROP_HEAD_TURN, Math.max(-DROP_HEAD_TURN, turn))
       pitch = -0.35
     }
     yaw += turn
