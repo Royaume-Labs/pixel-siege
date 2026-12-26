@@ -18,6 +18,14 @@ export const ASSET_IDS = Object.freeze({
       `${e.assetId}_FEMALE`,
     ]),
   ),
+  DROP_HELICOPTER_INTERIOR: 'DROP_HELICOPTER_INTERIOR',
+  DROP_HELICOPTER_EXTERIOR: 'DROP_HELICOPTER_EXTERIOR',
+  DROP_CARGO_INTERIOR: 'DROP_CARGO_INTERIOR',
+  DROP_CARGO_EXTERIOR: 'DROP_CARGO_EXTERIOR',
+  DROP_PARACHUTE: 'DROP_PARACHUTE',
+  DROP_PARACHUTE_PACK: 'DROP_PARACHUTE_PACK',
+  DROP_NIGHT_VISION_GOGGLES: 'DROP_NIGHT_VISION_GOGGLES',
+  DROP_FLARE: 'DROP_FLARE',
   PLAYER_MODEL: 'PLAYER_MODEL',
   PLAYER_SOLDIER: 'PLAYER_SOLDIER',
   CHARACTER_BASE: 'CHARACTER_BASE',
@@ -160,6 +168,17 @@ export const ASSET_PATHS = Object.freeze({
     ]),
   ),
   [ASSET_IDS.PLAYER_SOLDIER]: 'models/character/player-soldier.glb',
+  [ASSET_IDS.DROP_HELICOPTER_INTERIOR]:
+    'models/cinematic/helicopter-interior.glb',
+  [ASSET_IDS.DROP_HELICOPTER_EXTERIOR]:
+    'models/cinematic/helicopter-exterior.glb',
+  [ASSET_IDS.DROP_CARGO_INTERIOR]: 'models/cinematic/cargo-interior.glb',
+  [ASSET_IDS.DROP_CARGO_EXTERIOR]: 'models/cinematic/cargo-exterior.glb',
+  [ASSET_IDS.DROP_PARACHUTE]: 'models/cinematic/parachute.glb',
+  [ASSET_IDS.DROP_PARACHUTE_PACK]: 'models/cinematic/parachute-pack.glb',
+  [ASSET_IDS.DROP_NIGHT_VISION_GOGGLES]:
+    'models/cinematic/night-vision-goggles.glb',
+  [ASSET_IDS.DROP_FLARE]: 'models/cinematic/flare.glb',
   [ASSET_IDS.CHARACTER_BASE]: 'models/character/character-base.glb',
   [ASSET_IDS.CHARACTER_BASE_FEMALE]:
     'models/character/character-base-female.glb',

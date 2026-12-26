@@ -7,6 +7,7 @@ import type { BeamFx, ParticleFx } from '../../weapons/types.ts'
 import type { AimPose } from '../destruction-system.ts'
 import type { StrikeOrder } from '../strike-system.ts'
 import type { Row } from '../../net/world-delta.ts'
+import type { DropMirror } from '../drop/drop-system.ts'
 
 export type Point = { x: number; y: number; z: number }
 
@@ -41,6 +42,8 @@ export type GuestMessage =
     }
   | { type: 'open'; chest: number }
   | { type: 'take'; pickup: number }
+  /** What the player asks of the arrival: only the host decides. */
+  | { type: 'drop'; action: 'stand' | 'jump' | 'skip' }
   | SceneAction
 
 /** Host to players, sent with the snapshots. */
@@ -61,4 +64,5 @@ export type HostEvent =
       blasts: SavedBlast[]
     }
   | { type: 'end'; victory: boolean }
+  | { type: 'drop'; state: DropMirror; skipped: boolean }
   | (SceneAction & { from: number })

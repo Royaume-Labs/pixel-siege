@@ -23,6 +23,7 @@ const TYPES: Readonly<Record<string, string>> = {
   '.png': 'image/png',
   '.glb': 'model/gltf-binary',
   '.woff': 'font/woff',
+  '.mp3': 'audio/mpeg',
   '.woff2': 'font/woff2',
 }
 

@@ -51,6 +51,7 @@ export const CONTROL_GROUPS: {
     actions: [
       ['toggle-view', 'Vue 1re / 3e personne'],
       ['toggle-audio', 'Couper le son'],
+      ['toggle-night-vision', 'Vision nocturne'],
       ['toggle-pause', 'Pause (Échap aussi)'],
     ],
   },

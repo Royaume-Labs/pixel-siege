@@ -207,8 +207,10 @@ export class Weaponry {
    *
    * @returns `false` when its slot is taken.
    */
-  pushStartingWeapon(runtime: WeaponRuntime): boolean {
-    const slot = slotOf(runtime.id)
+  pushStartingWeapon(
+    runtime: WeaponRuntime,
+    slot = slotOf(runtime.id),
+  ): boolean {
     if (this.weapons[slot]) return false
     this.weapons[slot] = runtime
     if (!this.current) this.curW = slot
