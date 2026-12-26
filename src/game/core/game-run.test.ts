@@ -9,7 +9,6 @@ import type { InputSystem } from '../systems/input/input-system.ts'
 import type { Renderer } from '../render/renderer.ts'
 import { SceneManager } from '../render/scene-manager.ts'
 import { CameraManager } from '../render/camera-manager.ts'
-import { CHARACTER_REGIONS } from '../render/character-rig.ts'
 import { createCharacterModelFactory } from '../render/character-test-helper.ts'
 
 let pipeline: Awaited<ReturnType<typeof createCharacterModelFactory>>
@@ -130,7 +129,7 @@ describe('Game player runtime', { timeout: 60_000 }, () => {
     sceneManager.scene.traverse((node: { name: string }) => {
       names.push(node.name)
     })
-    expect(names).toContain('character-base-torso')
+    expect(names).toContain('torso')
     expect(names).toContain('head')
     expect(names).toContain('hand_right')
   })
@@ -160,19 +159,18 @@ describe('Game player runtime', { timeout: 60_000 }, () => {
     expect(game.characterView!.armsVisible).toBe(false)
 
     game.update(0.016)
-    for (const rig of [
-      game.characterView!.firstPerson,
-      game.characterView!.thirdPerson,
-    ]) {
-      expect(rig!.isRegionVisible(CHARACTER_REGIONS.ARMS)).toBe(false)
-      expect(rig!.isRegionVisible(CHARACTER_REGIONS.HANDS)).toBe(false)
-      expect(rig!.isRegionVisible(CHARACTER_REGIONS.LEGS)).toBe(true)
-    }
+    const part = (body: 'firstPerson' | 'thirdPerson', name: string) =>
+      game.characterView![body]!.root.getObjectByName(name)!.visible
+    // The weapon brings its own arms; the own body shows its legs.
+    expect(part('thirdPerson', 'arm_left')).toBe(false)
+    expect(part('thirdPerson', 'arm_right')).toBe(false)
+    expect(part('firstPerson', 'torso')).toBe(false)
+    expect(part('firstPerson', 'leg_left')).toBe(true)
     const names: string[] = []
     sceneManager.scene.traverse((node: { name: string }) => {
       names.push(node.name)
     })
-    expect(names).toContain('character-base-arms')
+    expect(names).toContain('arm_left')
     expect(names).toContain('assault-rifle_receiver')
   })
 

@@ -1,7 +1,8 @@
+import { ZOMBIES } from '../../data/zombies/index.ts'
 import { WAVES } from '../../data/waves.ts'
 import { ENEMIES, type EnemyDefinition } from '../../data/enemies.ts'
 import { MONSTERS } from '../../data/monsters.ts'
-import { MEGA_BOSSES, MEGA_BOSS_TUNING } from '../../data/mega-bosses.ts'
+import { MEGA_BOSS_TUNING } from '../../data/mega-bosses.ts'
 import { MOD_TIMERS } from '../../data/loot.ts'
 import { MODS, type ModDefinition } from '../../data/mods.ts'
 import { MOD_EFFECTS, magazineSize } from '../../weapons/weapon-modifiers.ts'
@@ -79,10 +80,13 @@ export function waveLineup(wave: number) {
   const { kinds, fromWave } = WAVES.tiers[index]
   const step = wave - fromWave
   const older = WAVES.tiers.slice(0, index).flatMap((tier) => tier.kinds)
-  const pool = older.length > 0 ? older : kinds
+  // A tier of one kind takes turns with the ones before it.
+  const leads = kinds.length > 1 ? kinds : [...kinds, ...older.toReversed()]
+  // A tier of one kind already leads with the older ones: fill from them all.
+  const pool = kinds.length > 1 && older.length > 0 ? older : leads
   const lineup = new Set(
-    [0, Math.ceil(kinds.length / 2)].map(
-      (offset) => kinds[(step + offset) % kinds.length],
+    [0, Math.ceil(leads.length / 2)].map(
+      (offset) => leads[(step + offset) % leads.length],
     ),
   )
   for (let i = 0; lineup.size < WAVES.lineupSizes[index]; i++) {
@@ -93,13 +97,15 @@ export function waveLineup(wave: number) {
 
 /** Kind of the mega boss of a wave, `null` on a normal wave. */
 export function megaBossOf(wave: number) {
-  if (wave % MEGA_BOSS_TUNING.every !== 0) return null
-  const kinds = Object.keys(MEGA_BOSSES)
+  const kinds = WAVES.bosses
+  if (!kinds.length || wave % MEGA_BOSS_TUNING.every !== 0) return null
   return kinds[(wave / MEGA_BOSS_TUNING.every - 1) % kinds.length]
 }
 
 const isHeavy = (kind: string) =>
-  (({ ...ENEMIES, ...MONSTERS }) as Record<string, EnemyDefinition>)[kind].heavy
+  (
+    ({ ...ENEMIES, ...MONSTERS, ...ZOMBIES }) as Record<string, EnemyDefinition>
+  )[kind].heavy
 
 /** Kinds of one wave, in spawn order. A mega boss leads its wave. */
 export function waveQueue(
@@ -112,7 +118,7 @@ export function waveQueue(
   const size = waveSize(wave, countFactor * playerFactor(players))
   const total = boss ? Math.round(size * MEGA_BOSS_TUNING.escortShare) : size
   const lineup = waveLineup(wave)
-  const light = lineup.find((kind) => !isHeavy(kind)) ?? 'grunt'
+  const light = lineup.find((kind) => !isHeavy(kind)) ?? 'zombie-standard'
   const { heavyShare } = WAVES.tiers[tierOf(wave)]
   let heavies = Math.max(1, Math.floor(total * heavyShare))
   const { featured, second } = WAVES.lineupShares

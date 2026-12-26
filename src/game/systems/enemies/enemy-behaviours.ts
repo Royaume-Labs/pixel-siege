@@ -1,5 +1,6 @@
 import { ENEMY_TUNING } from '../../data/enemy-behaviour-profiles.ts'
 import type { Enemy } from '../../entities/enemy/enemy.ts'
+import { Zombie } from '../../entities/enemy/zombies/index.ts'
 import { MegaBoss } from '../../entities/enemy/mega-boss.ts'
 import {
   MEGA_BOSS_TUNING,
@@ -26,6 +27,8 @@ export interface BehaviourContext {
   difficultySpeed: number
   random: () => number
   meleeHit(push: number): void
+  /** A blow that throws the target back, and up by `launch`. */
+  strike(damage: number, push: number, launch: number): void
   fireOrb(): void
   /** Call `count` monsters of `kind` around the enemy. */
   summon(kind: string, count: number): void
@@ -40,7 +43,10 @@ export interface EnemyBehaviour {
 const chase: EnemyBehaviour = {
   id: 'chase',
   update({ enemy, away, distance, move }) {
-    if (distance > enemy.radius + ENEMY_TUNING.meleeReach) {
+    if (enemy instanceof Zombie && enemy.attack) {
+      // Planted on its feet for the whole swing.
+      enemy.state = 'holding'
+    } else if (distance > enemy.radius + ENEMY_TUNING.meleeReach) {
       const speed = enemy.speed * enemy.movementScale
       move.x -= away.x * speed
       move.z -= away.z * speed
@@ -64,6 +70,29 @@ const meleeAttack: EnemyBehaviour = {
     context.meleeHit(
       heavy ? ENEMY_TUNING.heavyMeleePush : ENEMY_TUNING.meleePush,
     )
+  },
+}
+
+/** Picks a blow in reach; it hurts only if the target is still there. */
+const zombieAttack: EnemyBehaviour = {
+  id: 'zombie-attack',
+  update(context) {
+    const { enemy, distance, dt, random } = context
+    if (!(enemy instanceof Zombie)) return
+    const reach = enemy.radius + ENEMY_TUNING.meleeReach
+    const landed = enemy.advanceAttack(dt)
+    if (landed && distance <= reach + landed.reach) {
+      context.strike(landed.damage, landed.push, landed.launch)
+    }
+    enemy.attackCd -= dt
+    if (enemy.attack || enemy.attackCd > 0 || distance > reach) return
+    const attack = enemy.startAttack(random)
+    enemy.attackCd =
+      attack.duration +
+      (enemy.definition.heavy
+        ? ENEMY_TUNING.heavyMeleeCooldown
+        : ENEMY_TUNING.meleeCooldown) /
+        3
   },
 }
 
@@ -198,6 +227,7 @@ export function createEnemyBehaviourRegistry() {
   for (const behaviour of [
     chase,
     meleeAttack,
+    zombieAttack,
     keepRange,
     rangedAttack,
     hover,

@@ -288,6 +288,13 @@ export class EnemySystem {
           player.position.x += away.x * push
           player.position.z += away.z * push
         },
+        strike: (share, push, launch) => {
+          if (slips(enemy, random)) return
+          const damage = damageOf(enemy) * share
+          if (this.#hurt(player, damage, enemy, DAMAGE_TYPES.MELEE)) {
+            player.shove(-away.x * push, -away.z * push, launch)
+          }
+        },
         fireOrb: () => {
           if (!slips(enemy, random)) this.#fireOrb(enemy, aim)
         },
@@ -482,10 +489,11 @@ export class EnemySystem {
       damage,
       createDamageSource({ attacker: enemy, damageType }),
     )
-    if (applied === 0) return
+    if (applied === 0) return false
     player.invuln = ENEMY_TUNING.playerInvulnerability
     player.hurtT = ENEMY_TUNING.playerHurtTime
     this.#options.events.emit(ENEMY_EVENTS.PLAYER_HURT, { enemy, damage })
+    return true
   }
 
   #onKilled(actor: unknown) {

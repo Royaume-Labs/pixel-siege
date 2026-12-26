@@ -19,6 +19,7 @@ export const ASSET_IDS = Object.freeze({
     ]),
   ),
   PLAYER_MODEL: 'PLAYER_MODEL',
+  PLAYER_SOLDIER: 'PLAYER_SOLDIER',
   CHARACTER_BASE: 'CHARACTER_BASE',
   CHARACTER_BASE_FEMALE: 'CHARACTER_BASE_FEMALE',
   ENEMY_GRUNT: 'ENEMY_GRUNT',
@@ -158,6 +159,7 @@ export const ASSET_PATHS = Object.freeze({
       e.femaleModel,
     ]),
   ),
+  [ASSET_IDS.PLAYER_SOLDIER]: 'models/character/player-soldier.glb',
   [ASSET_IDS.CHARACTER_BASE]: 'models/character/character-base.glb',
   [ASSET_IDS.CHARACTER_BASE_FEMALE]:
     'models/character/character-base-female.glb',

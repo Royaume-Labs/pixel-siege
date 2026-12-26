@@ -2,6 +2,7 @@
  * The host runs the run: it simulates enemies, waves and loot for everyone,
  * publishes them, and takes what the others report about themselves.
  */
+import { Zombie } from '../../entities/enemy/zombies/index.ts'
 import { replicationHost } from '../../net/replication.ts'
 import { emptyState, type Row, type WorldState } from '../../net/world-delta.ts'
 import { createDamageSource, DAMAGE_TYPES } from '../../weapons/damage.ts'
@@ -42,6 +43,9 @@ export function createHostLink(context: LinkContext): Link {
       if (remote.isImmune()) return 0
       outbox.push({ type: 'hurt', to: id, damage })
       return damage
+    }
+    remote.shove = (x, z, launch) => {
+      outbox.push({ type: 'shove', to: id, x, z, launch })
     }
     remotes.set(id, remote)
     others = [...remotes.values()]
@@ -141,6 +145,8 @@ export function createHostLink(context: LinkContext): Link {
         spawnDuration: enemy.spawnDuration,
         attackCd: round(Math.max(0, enemy.attackCd)),
         fireCd: round(Math.max(0, enemy.fireCd)),
+        attackSeq: enemy instanceof Zombie ? enemy.attackSeq : 0,
+        attackName: enemy instanceof Zombie ? enemy.attackName : '',
         stage: enemy instanceof MegaBoss ? enemy.stage : 0,
         summonT:
           enemy instanceof MegaBoss ? round(Math.max(0, enemy.summonT)) : 0,

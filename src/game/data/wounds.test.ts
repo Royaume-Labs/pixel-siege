@@ -1,3 +1,4 @@
+import { ZOMBIES } from './zombies/index.ts'
 import { readdirSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { anatomyOf } from './wounds.ts'
@@ -18,6 +19,8 @@ const MODELS = readdirSync(FOLDER)
 describe('anatomies', () => {
   it('only aim at the parts the model has', () => {
     for (const { kind, bones } of MODELS) {
+      // The zombies name their limbs their own way: see `zombies.test.ts`.
+      if (kind in ZOMBIES) continue
       const anatomy = anatomyOf(kind)
       if (!anatomy) continue
       const has = (part: RegExp) => bones.some((bone) => part.test(bone))

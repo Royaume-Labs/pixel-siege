@@ -1,0 +1,49 @@
+import type { ZombieAttack, ZombieSpec } from '../../../data/zombies/index.ts'
+import { Enemy, type EnemyOptions } from '../enemy.ts'
+
+/**
+ * A zombie picks one of its blows and plays it through: the damage lands in
+ * the middle of the swing, not when it starts. Each kind has its own class.
+ */
+export abstract class Zombie extends Enemy {
+  declare definition: ZombieSpec
+  /** Blow under way, `null` between two. */
+  attack: ZombieAttack | null = null
+  /** Counts the blows started, so that a view or a guest sees each one. */
+  attackSeq = 0
+  attackName = ''
+  #elapsed = 0
+
+  constructor(options: EnemyOptions) {
+    super(options)
+  }
+
+  /** Blows it may throw now. */
+  protected attacks(): readonly ZombieAttack[] {
+    return this.definition.attacks
+  }
+
+  startAttack(random: () => number) {
+    const attacks = this.attacks()
+    let draw =
+      random() * attacks.reduce((sum, attack) => sum + attack.weight, 0)
+    this.attack =
+      attacks.find((attack) => (draw -= attack.weight) < 0) ?? attacks[0]!
+    this.attackName = this.attack.clip
+    this.attackSeq += 1
+    this.#elapsed = 0
+    return this.attack
+  }
+
+  /** The blow that lands during this step, if any. */
+  advanceAttack(dt: number) {
+    const attack = this.attack
+    if (!attack) return null
+    const before = this.#elapsed
+    this.#elapsed += dt
+    if (this.#elapsed >= attack.duration) this.attack = null
+    return before < attack.hitAt && this.#elapsed >= attack.hitAt
+      ? attack
+      : null
+  }
+}
