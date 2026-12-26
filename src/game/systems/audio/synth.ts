@@ -43,6 +43,8 @@ export interface SoundOutput {
    * recording to hear: the caller then writes the music bar by bar.
    */
   score?(url: string | null): boolean
+  /** Fade the music out and hold it where it is, or bring it back. */
+  holdMusic?(held: boolean): void
   /** Set the level of a continuous bed, 0 to 1. */
   setLoop(id: LoopId, level: number): void
   setMix(mix: AudioMix): void
@@ -68,6 +70,9 @@ const PRELOADED = [
 const LOOP_EDGE = 0.5
 /** Seconds a score takes to give way to the next. */
 const CROSSFADE = 0.8
+/** Seconds the music takes to die down when held, and to come back. */
+const HOLD_FADE = 1.2
+const RELEASE_FADE = 0.6
 
 export class Synth implements SoundOutput {
   private context: BaseAudioContext | null = null
@@ -86,7 +91,13 @@ export class Synth implements SoundOutput {
     url: string
     source: AudioBufferSourceNode
     level: GainNode
+    /** Second of the recording heard at `at` on the audio clock. */
+    from: number
+    at: number
   } | null = null
+  /** Between the music bus and the master: silent while the music is held. */
+  private hold: GainNode | null = null
+  private held: { until: number } | null = null
   private readonly create: () => BaseAudioContext | null
 
   constructor(
@@ -134,6 +145,8 @@ export class Synth implements SoundOutput {
     if (!context) return false
     const recording = url ? this.recording(url) : null
     if (this.playing?.url === url) return true
+    // A change of track waits for the music to come back.
+    if (this.held) return this.playing !== null
     const now = context.currentTime
     if (this.playing) {
       const { source, level } = this.playing
@@ -149,8 +162,40 @@ export class Synth implements SoundOutput {
     const source = loopOf(context, recording)
     source.connect(level)
     source.start(0, LOOP_EDGE)
-    this.playing = { url, source, level }
+    this.playing = { url, source, level, from: LOOP_EDGE, at: now }
     return true
+  }
+
+  holdMusic(held: boolean) {
+    if (held === (this.held !== null)) return
+    const context = this.context
+    const hold = this.hold
+    if (!context || !hold) return
+    const now = context.currentTime
+    const level = hold.gain.value
+    hold.gain.cancelScheduledValues(now)
+    hold.gain.setValueAtTime(level, now)
+    if (held) {
+      hold.gain.linearRampToValueAtTime(0, now + HOLD_FADE)
+      this.held = { until: now + HOLD_FADE }
+      this.playing?.source.stop(now + HOLD_FADE)
+      return
+    }
+    hold.gain.linearRampToValueAtTime(1, now + RELEASE_FADE)
+    const { until } = this.held!
+    this.held = null
+    if (!this.playing) return
+    // A stopped source cannot start again: a new one takes up where it left.
+    const { source, level: out, from, at } = this.playing
+    const recording = source.buffer!
+    const span = recording.duration - 2 * LOOP_EDGE
+    const heard = Math.max(0, Math.min(now, until) - at)
+    const offset = LOOP_EDGE + ((from - LOOP_EDGE + heard) % span)
+    source.stop(now)
+    const next = loopOf(context, recording)
+    next.connect(out)
+    next.start(0, offset)
+    this.playing = { ...this.playing, source: next, from: offset, at: now }
   }
 
   /** A recording once it has arrived; asking for it starts the download. */
@@ -277,6 +322,8 @@ export class Synth implements SoundOutput {
     this.buses.clear()
     this.recordings.clear()
     this.playing = null
+    this.hold = null
+    this.held = null
   }
 
   /** The device opens at the first sound; browsers resume it after a click. */
@@ -296,9 +343,12 @@ export class Synth implements SoundOutput {
     this.master.connect(limiter)
     for (const bus of ['effects', 'ambience', 'interface', 'music'] as const) {
       const node = context.createGain()
-      node.connect(this.master)
       this.buses.set(bus, node)
+      if (bus !== 'music') node.connect(this.master)
     }
+    this.hold = context.createGain()
+    this.buses.get('music')!.connect(this.hold)
+    this.hold.connect(this.master)
     for (const url of PRELOADED) this.recording(url)
     this.noise = context.createBuffer(
       1,

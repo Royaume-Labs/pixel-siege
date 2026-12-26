@@ -216,13 +216,14 @@ export class AudioSystem {
   }
 
   /** Keep `track` playing, bar after bar; `null` lets the music end. */
-  music(track: MusicId | null) {
+  music(track: MusicId | null, held = false) {
+    this.output.holdMusic?.(held)
     if (track !== this.track) {
       this.track = track
       this.bar = 0
     }
     const recorded = this.output.score?.((track && SCORE[track]) || null)
-    if (!track || recorded) return
+    if (!track || recorded || held) return
     const { bars, seconds } = MUSIC[track]
     if (this.output.queueMusic(bars[this.bar % bars.length], seconds)) {
       this.bar++
