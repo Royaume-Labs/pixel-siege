@@ -58,6 +58,7 @@ export const HELD_ACTIONS: ReadonlySet<string> = Object.freeze(
     INPUT_ACTIONS.FIRE,
     INPUT_ACTIONS.AIM,
     INPUT_ACTIONS.PUSH_TO_TALK,
+    INPUT_ACTIONS.GRENADE,
   ]),
 )
 

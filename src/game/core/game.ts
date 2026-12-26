@@ -78,6 +78,8 @@ import {
   type Station,
 } from '../systems/progression/station-system.ts'
 import { StationView } from '../render/station-view.ts'
+import { GrenadeArcView } from '../render/grenade-arc-view.ts'
+import { ExplosionView } from '../render/explosion-view.ts'
 import type {
   SavedBlast,
   SavedGame,
@@ -636,6 +638,9 @@ export class Game {
   zombieShots: ZombieShotsView | null = null
   readonly stations = new StationSystem()
   stationView: StationView | null = null
+  grenadeArcView: GrenadeArcView | null = null
+  explosionView: ExplosionView | null = null
+  #aimingGrenade = false
   #lastPhase: string | null = null
   /** Choices of weapons paid for again during the current break. */
   #rerolls = { wave: 0, count: 0 }
@@ -1073,6 +1078,11 @@ export class Game {
       ({ x, y, z, radius }: Record<'x' | 'y' | 'z' | 'radius', number>) =>
         this.destructionSystem?.blast(x, y, z, radius),
     )
+    this.events.on(
+      WEAPON_EVENTS.EXPLOSION,
+      ({ x, y, z, radius }: Record<'x' | 'y' | 'z' | 'radius', number>) =>
+        this.explosionView?.boom(x, y, z, radius),
+    )
     this.events.on(WEAPON_EVENTS.EXPLOSION, (payload: { radius: number }) => {
       if (!this.cameraController || payload.radius <= 2.5) return
       this.cameraController.addShake(clamp(payload.radius / 7, 0.25, 1.1))
@@ -1218,6 +1228,7 @@ export class Game {
       this.enemyView?.update(dt, this.enemySystem!.enemies)
       this.zombieShots?.update(dt, this.enemySystem!.enemies)
       this.stationView?.update(dt, this.stations.stations)
+      this.explosionView?.update(dt)
       if (this.placeholderView) {
         this.placeholderView.update({ orbs: this.enemySystem!.orbs })
         const at = this.player!.position
@@ -2403,6 +2414,7 @@ export class Game {
         if (ghost) ghost.ghost = true
       },
       clearRounds: (x, y, z) => this.ghostRounds?.clearStuck(x, y, z),
+      boom: (x, y, z, radius) => this.explosionView?.boom(x, y, z, radius),
       session,
       events: this.events,
       player: this.player!,
@@ -2637,6 +2649,10 @@ export class Game {
       this.#liberation = new Liberation()
       this.stationView = new StationView()
       this.sceneManager.add(this.stationView.group)
+      this.grenadeArcView = new GrenadeArcView()
+      this.sceneManager.add(this.grenadeArcView.group)
+      this.explosionView = new ExplosionView()
+      this.sceneManager.add(this.explosionView.group)
       this.zombieShots = new ZombieShotsView()
       this.sceneManager.add(this.zombieShots.group)
       if (typeof document !== 'undefined') {
@@ -2999,14 +3015,12 @@ export class Game {
   /** The grenade and medkit keys. */
   #useSupplies(player: Player) {
     const pressed = (action: string) => this.input?.wasPressed?.(action)
-    if (!player.alive) return
-    if (
-      pressed(INPUT_ACTIONS.GRENADE) &&
-      player.supplies.grenade > 0 &&
-      this.combatSystem?.throwOnce('grenade')
-    ) {
-      player.supplies.grenade -= 1
+    if (!player.alive) {
+      this.#aimingGrenade = false
+      this.grenadeArcView?.hide()
+      return
     }
+    this.#aimGrenade(player)
     if (
       pressed(INPUT_ACTIONS.MEDKIT) &&
       player.supplies.medkit > 0 &&
@@ -3015,6 +3029,27 @@ export class Game {
       player.supplies.medkit -= 1
       player.heal(Math.round(player.maxHp * MEDKIT_HEAL))
     }
+  }
+
+  /** Held, the key shows where the grenade goes; let go, it is thrown. */
+  #aimGrenade(player: Player) {
+    const key = INPUT_ACTIONS.GRENADE
+    const held = Boolean(this.input?.isDown?.(key))
+    if (
+      player.supplies.grenade > 0 &&
+      (held || this.input?.wasPressed?.(key))
+    ) {
+      this.#aimingGrenade = true
+    }
+    if (!this.#aimingGrenade) return
+    if (held) {
+      const arc = this.combatSystem?.throwArc('grenade')
+      if (arc) this.grenadeArcView?.show(arc.points, arc.radius)
+      return
+    }
+    this.#aimingGrenade = false
+    this.grenadeArcView?.hide()
+    if (this.combatSystem?.throwOnce('grenade')) player.supplies.grenade -= 1
   }
 
   /** Raise the weapon of a slot by one rarity, at an upgrade machine. */
@@ -3661,6 +3696,11 @@ export class Game {
     this.stations.clear()
     this.stationView?.dispose()
     this.stationView = null
+    this.grenadeArcView?.dispose()
+    this.grenadeArcView = null
+    this.explosionView?.dispose()
+    this.explosionView = null
+    this.#aimingGrenade = false
     this.zombieShots = null
     this.damageNumbers?.dispose()
     this.damageNumbers = null
