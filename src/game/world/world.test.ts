@@ -4,8 +4,7 @@ import { KingdomMap } from './royaume/kingdom-map.ts'
 import { World } from './world.ts'
 import { DEFAULT_SPAWN, WORLD_HALF_EXTENT } from './world-constants.ts'
 
-const wall = () =>
-  new Collider({ minx: 4, maxx: 5, miny: 0, maxy: 3, minz: -2, maxz: 2 })
+const wall = () => new Collider({ minx: 4, maxx: 5, miny: 0, maxy: 3, minz: -2, maxz: 2 })
 
 /** A flat map with one wall in it. */
 function createWorld() {
@@ -19,7 +18,10 @@ function createWorld() {
       }),
     },
   })
-  return { world: world.regenerate('A'), only }
+  return {
+    world: world.regenerate('A'),
+    only,
+  }
 }
 
 const aim = (world: World) => world.rayWorld(0, 1, 0, 1, 0, 0, 50)
@@ -50,7 +52,12 @@ describe('World', () => {
       generator: {
         generate: () => {
           if (fails) throw new Error('broken')
-          return { seedStr: 'A', colliders: [wall()], spawn: { x: 0, z: 0 } }
+
+          return {
+            seedStr: 'A',
+            colliders: [wall()],
+            spawn: { x: 0, z: 0 },
+          }
         },
       },
     })
@@ -123,13 +130,19 @@ describe('World on the kingdom', () => {
       },
     }).regenerate('A')
     const { x, z } = world.spawn
+
     for (let turn = 0; turn < 24; turn++) {
       const angle = (turn / 24) * Math.PI * 2
       // High enough to meet walls, not the ground.
       const height = world.heightAt(x, z) + 1.6
-      const [dx, dz] = [Math.cos(angle), Math.sin(angle)]
+      const [dx, dz] = [
+        Math.cos(angle),
+        Math.sin(angle),
+      ]
       const near = world.rayWorld(x, height, z, dx, 0, dz, 120)
+
       if (!near || near.ground) continue
+
       expect(flat.rayWorld(x, height, z, dx, 0, dz, 120)!.t).toBe(near.t)
     }
   })

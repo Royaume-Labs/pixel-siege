@@ -18,14 +18,8 @@ export const METAMORPH_ZOMBIE: ZombieSpec = {
     resistances: [],
     spawn: 'Sort de terre.',
     blows: {
-      attack_tentacle_slam: [
-        'Choc de tentacule',
-        'Frappe plus loin qu’on ne le croit.',
-      ],
-      attack_tentacle_whirl: [
-        'Moulinet de tentacules',
-        'Il tourne sur lui-même et balaie autour.',
-      ],
+      attack_tentacle_slam: ['Choc de tentacule', 'Frappe plus loin qu’on ne le croit.'],
+      attack_tentacle_whirl: ['Moulinet de tentacules', 'Il tourne sur lui-même et balaie autour.'],
       attack_morph_grab: ['Saisie mouvante', 'Il vous agrippe.'],
     },
   },

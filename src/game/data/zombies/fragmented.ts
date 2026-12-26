@@ -17,14 +17,8 @@ export const FRAGMENTED_ZOMBIE: ZombieSpec = {
     resistances: [],
     spawn: 'Sort de terre.',
     blows: {
-      attack_fragment_shot: [
-        'Tir de fragment',
-        'Un projectile, à quelques pas.',
-      ],
-      attack_debris_spin: [
-        'Ronde de débris',
-        'Il tourne sur lui-même et balaie autour.',
-      ],
+      attack_fragment_shot: ['Tir de fragment', 'Un projectile, à quelques pas.'],
+      attack_debris_spin: ['Ronde de débris', 'Il tourne sur lui-même et balaie autour.'],
       attack_reassemble: ['Recomposition', 'Une explosion tout autour de lui.'],
     },
   },

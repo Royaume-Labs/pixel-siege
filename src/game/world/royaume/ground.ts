@@ -18,8 +18,7 @@ const STEPS = [
   [5, -0.61, 1.61],
 ] as const
 
-export const inCity = (x: number, z: number, margin = 0) =>
-  Math.abs(x) < PLAY + margin && Math.abs(z) < PLAY + margin
+export const inCity = (x: number, z: number, margin = 0) => Math.abs(x) < PLAY + margin && Math.abs(z) < PLAY + margin
 
 /** Height of the ground that is walked on. */
 export function groundHeight(x: number, z: number) {
@@ -27,24 +26,25 @@ export function groundHeight(x: number, z: number) {
     const dx = Math.abs(x - DAIS.x)
     const dz = z - DAIS.z
     let step = 0
+
     if (dz >= -7) {
       for (const [half, south, h] of STEPS) {
         if (dx <= half && dz <= south) step = h
       }
     }
+
     return HILL.h + step
   }
   if (Math.abs(x) <= RAMP.half && z > RAMP.top && z < RAMP.foot) {
     return (HILL.h * (RAMP.foot - z)) / (RAMP.foot - RAMP.top)
   }
+
   return 0
 }
 
-const riverX = (z: number) =>
-  -950 + Math.sin(z / 260) * 120 + Math.sin(z / 97) * 35
+const riverX = (z: number) => -950 + Math.sin(z / 260) * 120 + Math.sin(z / 97) * 35
 
-export const isWater = (x: number, z: number) =>
-  Math.abs(x - riverX(z)) < 32 || Math.hypot((x - 1150) / 1.4, z + 900) < 190
+export const isWater = (x: number, z: number) => Math.abs(x - riverX(z)) < 32 || Math.hypot((x - 1150) / 1.4, z + 900) < 190
 
 function lattice(i: number, j: number) {
   let n = Math.imul(i, 374761393) + Math.imul(j, 668265263)
@@ -59,25 +59,17 @@ export function valueNoise(x: number, z: number) {
   const v = z - j
   const s = u * u * (3 - 2 * u)
   const t = v * v * (3 - 2 * v)
-  return (
-    (lattice(i, j) * (1 - s) + lattice(i + 1, j) * s) * (1 - t) +
-    (lattice(i, j + 1) * (1 - s) + lattice(i + 1, j + 1) * s) * t
-  )
+  return (lattice(i, j) * (1 - s) + lattice(i + 1, j) * s) * (1 - t) + (lattice(i, j + 1) * (1 - s) + lattice(i + 1, j + 1) * s) * t
 }
 
 /** Height of the scenery around the town; the town itself lies at zero. */
 export function sceneryHeight(x: number, z: number) {
   if (inCity(x, z, 40)) return 0
   if (isWater(x, z)) return -4
-  const out = Math.min(
-    1,
-    Math.max(0, (Math.max(Math.abs(x), Math.abs(z)) - PLAY - 40) / 300),
-  )
+
+  const out = Math.min(1, Math.max(0, (Math.max(Math.abs(x), Math.abs(z)) - PLAY - 40) / 300))
   const bank = Math.min(1, Math.max(0, (Math.abs(x - riverX(z)) - 40) / 120))
   const mount = Math.max(0, (Math.hypot(x, z) - 1700) / 500)
-  const hills =
-    (valueNoise(x / 190, z / 190) * 34 + valueNoise(x / 61, z / 61) * 8 - 10) *
-      out +
-    mount * mount * (50 + valueNoise(x / 120, z / 120) * 110)
+  const hills = (valueNoise(x / 190, z / 190) * 34 + valueNoise(x / 61, z / 61) * 8 - 10) * out + mount * mount * (50 + valueNoise(x / 120, z / 120) * 110)
   return Math.max(0, Math.round((hills * bank) / 3) * 3)
 }

@@ -28,10 +28,7 @@ const PACE = 0.7
 /** How long one round of shots, aim and reload lasts, in seconds. */
 const LOOP = 8
 /** What happens in it, and when: after the draw of a new weapon. */
-const SCRIPT: readonly (readonly [
-  number,
-  'shot' | 'aim' | 'hip' | 'reload',
-])[] = [
+const SCRIPT: readonly (readonly [number, 'shot' | 'aim' | 'hip' | 'reload'])[] = [
   [0.7, 'shot'],
   [0.85, 'shot'],
   [1, 'shot'],
@@ -42,10 +39,7 @@ const SCRIPT: readonly (readonly [
   [5, 'reload'],
 ]
 
-export function createHandsPreview(
-  canvas: HTMLCanvasElement,
-  models: ModelSource,
-) {
+export function createHandsPreview(canvas: HTMLCanvasElement, models: ModelSource) {
   const renderer = new Renderer({ canvas })
   const map = new KingdomMap()
   const { kingdom, spawn } = map.generate('ROYAUME')
@@ -64,7 +58,11 @@ export function createHandsPreview(
     pitch: 0,
     moving: true,
     grounded: true,
-    movement: { velocity: { x: 0, z: 0 }, onGround: true, evade: null },
+    movement: {
+      velocity: { x: 0, z: 0 },
+      onGround: true,
+      evade: null,
+    },
     isFirstPersonView: () => true,
   }
   let view: PlayerWeaponView | null = null
@@ -109,7 +107,9 @@ export function createHandsPreview(
     const dt = Math.min(0.05, last ? (now - last) / 1000 : 0)
     last = now
     const { clientWidth, clientHeight } = canvas
+
     if (!clientWidth || !clientHeight) return
+
     time += dt
     const turn = time * (STROLL / PACE) * 0.5
     const x = spawn.x + Math.cos(turn) * PACE
@@ -119,28 +119,29 @@ export function createHandsPreview(
     walker.yaw = Math.sin(time / 6) * 0.45
     camera.position.set(x, sceneryHeight(x, z) + PLAYER_CONSTANTS.EYE_HEIGHT, z)
     camera.rotation.set(Math.sin(time / 4) * 0.03, walker.yaw, 0)
+
     if (size !== `${clientWidth}x${clientHeight}`) {
       size = `${clientWidth}x${clientHeight}`
       renderer.resize(clientWidth, clientHeight, window.devicePixelRatio)
       camera.aspect = clientWidth / clientHeight
       camera.updateProjectionMatrix()
     }
+
     town.update(camera.position)
-    sky.update(
-      atmosphereAt(time, 23),
-      renderer,
-      camera,
-      time,
-    )
+    sky.update(atmosphereAt(time, 23), renderer, camera, time)
+
     if (view?.loaded) {
       held += dt
+
       while (step < SCRIPT.length && held >= SCRIPT[step]![0]) {
         act(SCRIPT[step++]![1])
       }
+
       if (held >= LOOP) held = step = 0
       view.update(dt, walker as unknown as Player, { aiming }, camera)
       shots.update(dt, view)
     }
+
     renderer.render(camera)
   }
   frame = requestAnimationFrame(render)
@@ -148,16 +149,19 @@ export function createHandsPreview(
   return {
     async show(id: string, skin: string) {
       skins[id] = skin
+
       if (id !== weapon) {
         weapon = id
         aiming = false
         held = step = 0
       }
+
       if (view) {
         view.setSkins({ ...skins })
         view.equip(id)
         return
       }
+
       view = new PlayerWeaponView({ modelFactory: models, weaponId: id })
       view.setSkins({ ...skins })
       renderer.sceneManager.add(view.group)

@@ -1,11 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import {
-  DAMAGE_TYPES,
-  applyDamage,
-  type DamageTarget,
-  createDamageSource,
-  resolveDamageAttacker,
-} from './damage.ts'
+import { DAMAGE_TYPES, applyDamage, type DamageTarget, createDamageSource, resolveDamageAttacker } from './damage.ts'
 
 describe('damage', () => {
   it('builds a frozen structured damage source with defaults', () => {
@@ -13,26 +7,14 @@ describe('damage', () => {
     const source = createDamageSource({ attacker, weaponId: 'pistol' })
 
     expect(Object.isFrozen(source)).toBe(true)
-    expect(source).toEqual({
-      attacker,
-      weaponId: 'pistol',
-      rarity: null,
-      damageType: DAMAGE_TYPES.HITSCAN,
-    })
-    expect(createDamageSource()).toEqual({
-      attacker: null,
-      weaponId: null,
-      rarity: null,
-      damageType: DAMAGE_TYPES.HITSCAN,
-    })
+    expect(source).toEqual({ attacker, weaponId: 'pistol', rarity: null, damageType: DAMAGE_TYPES.HITSCAN })
+    expect(createDamageSource()).toEqual({ attacker: null, weaponId: null, rarity: null, damageType: DAMAGE_TYPES.HITSCAN })
   })
 
   it('resolves the attacker behind structured sources and bare actors', () => {
     const attacker = { id: 1 }
 
-    expect(resolveDamageAttacker(createDamageSource({ attacker }))).toBe(
-      attacker,
-    )
+    expect(resolveDamageAttacker(createDamageSource({ attacker }))).toBe(attacker)
     expect(resolveDamageAttacker(attacker)).toBe(attacker)
     expect(resolveDamageAttacker(createDamageSource())).toBeNull()
     expect(resolveDamageAttacker(null)).toBeNull()

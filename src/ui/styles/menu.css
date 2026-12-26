@@ -97,11 +97,7 @@
 
 .end-banner--victory {
   color: var(--color-hud-yellow);
-  background: repeating-linear-gradient(
-    110deg,
-    rgb(255 212 71 / 0.22) 0 24px,
-    rgb(255 212 71 / 0.08) 24px 48px
-  );
+  background: repeating-linear-gradient(110deg, rgb(255 212 71 / 0.22) 0 24px, rgb(255 212 71 / 0.08) 24px 48px);
 }
 
 .end-banner--defeat {
@@ -210,8 +206,7 @@
   /* A hair larger than the cube, so no seam shows between two sides. */
   width: calc(var(--panorama-half) * 2 + 2px);
   height: calc(var(--panorama-half) * 2);
-  margin: calc(var(--panorama-half) * -1) 0 0
-    calc(var(--panorama-half) * -1 - 1px);
+  margin: calc(var(--panorama-half) * -1) 0 0 calc(var(--panorama-half) * -1 - 1px);
   backface-visibility: hidden;
 }
 
@@ -478,10 +473,7 @@
 
 /* A grid of two or three offers must not stretch their pictures. */
 .ui-card-grid--picks {
-  grid-template-columns: repeat(
-    auto-fit,
-    minmax(0, calc(260 * var(--ui-unit)))
-  );
+  grid-template-columns: repeat(auto-fit, minmax(0, calc(260 * var(--ui-unit))));
   justify-content: center;
 }
 
@@ -751,10 +743,7 @@
 .skin-shop__offers {
   display: grid;
   gap: calc(10 * var(--ui-unit));
-  grid-template-columns: repeat(
-    auto-fill,
-    minmax(calc(160 * var(--ui-unit)), 1fr)
-  );
+  grid-template-columns: repeat(auto-fill, minmax(calc(160 * var(--ui-unit)), 1fr));
   width: 100%;
   max-height: 60vh;
   overflow-y: auto;

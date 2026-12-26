@@ -110,9 +110,7 @@ describe('slide key', () => {
     input.pressed.add(SLIDE)
     run(0.1)
     expect(player.movement.evade?.kind).toBe('slide')
-    expect(-player.movement.velocity.z).toBeGreaterThan(
-      PLAYER_MOVEMENT.baseSpeed,
-    )
+    expect(-player.movement.velocity.z).toBeGreaterThan(PLAYER_MOVEMENT.baseSpeed)
     run(1.5)
     expect(player.movement.evade).toBeNull()
     expect(-player.movement.velocity.z).toBeCloseTo(PLAYER_MOVEMENT.baseSpeed)
@@ -128,9 +126,7 @@ describe('slide key', () => {
     run(0.3)
     expect(player.movement.evade).toBeNull()
     expect(player.movement.onGround).toBe(false)
-    expect(-player.movement.velocity.z).toBeGreaterThan(
-      PLAYER_MOVEMENT.baseSpeed * 1.5,
-    )
+    expect(-player.movement.velocity.z).toBeGreaterThan(PLAYER_MOVEMENT.baseSpeed * 1.5)
   })
 
   it('needs a direction', () => {
@@ -171,8 +167,7 @@ describe('relief', () => {
 })
 
 describe('rivals movement', () => {
-  const speed = (player: ReturnType<typeof setup>['player']) =>
-    Math.hypot(player.movement.velocity.x, player.movement.velocity.z)
+  const speed = (player: ReturnType<typeof setup>['player']) => Math.hypot(player.movement.velocity.x, player.movement.velocity.z)
 
   it('leaves a slide faster by jumping, and slides again on landing', () => {
     const { player, input, run } = setup()
@@ -209,8 +204,7 @@ describe('rivals movement', () => {
 describe('boost recharge', () => {
   it('gives no speed to a boost key pressed before the recharge', () => {
     const { player, input, run } = setup()
-    const speed = () =>
-      Math.hypot(player.movement.velocity.x, player.movement.velocity.z)
+    const speed = () => Math.hypot(player.movement.velocity.x, player.movement.velocity.z)
     const press = () => {
       input.down.add(INPUT_ACTIONS.DASH)
       input.pressed.add(INPUT_ACTIONS.DASH)

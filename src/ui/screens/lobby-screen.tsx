@@ -15,7 +15,10 @@ export interface LobbyScreenProps {
   lobby: Lobby
   profile?: Profile
   /** Follows the number of players. */
-  difficulty: { id: string; label: string }
+  difficulty: {
+    id: string
+    label: string
+  }
   onStart: () => void
   settings: Readonly<Settings>
   onSettingsChange: (settings: Settings) => void
@@ -24,38 +27,17 @@ export interface LobbyScreenProps {
 }
 
 /** Where the squad waits for the host to start, and comes back between runs. */
-export function LobbyScreen({
-  lobby,
-  profile,
-  difficulty,
-  onStart,
-  settings,
-  onSettingsChange,
-  chatKey,
-  onLeave,
-}: LobbyScreenProps) {
+export function LobbyScreen({ lobby, profile, difficulty, onStart, settings, onSettingsChange, chatKey, onLeave }: LobbyScreenProps) {
   const [settingsOpen, setSettingsOpen] = useState(false)
   useEscape(settingsOpen ? undefined : onLeave)
 
   if (settingsOpen) {
-    return (
-      <SettingsScreen
-        settings={settings}
-        onChange={onSettingsChange}
-        onBack={() => setSettingsOpen(false)}
-      />
-    )
+    return <SettingsScreen settings={settings} onChange={onSettingsChange} onBack={() => setSettingsOpen(false)} />
   }
 
   return (
     <>
-      <Squad
-        names={Array.from({ length: lobby.players }, (_, slot) =>
-          slot === 0 && lobby.host && profile
-            ? profile.name
-            : `Joueur ${slot + 1}`,
-        )}
-      />
+      <Squad names={Array.from({ length: lobby.players }, (_, slot) => (slot === 0 && lobby.host && profile ? profile.name : `Joueur ${slot + 1}`))} />
       <Screen
         label="Salon"
         className="lobby"
@@ -65,11 +47,7 @@ export function LobbyScreen({
         ]}
       >
         <div className="lobby__column">
-          <Heading
-            level={1}
-            title="SALON"
-            subtitle={`${lobby.players} joueur${lobby.players > 1 ? 's' : ''}`}
-          />
+          <Heading level={1} title="SALON" subtitle={`${lobby.players} joueur${lobby.players > 1 ? 's' : ''}`} />
           <Panel className="lobby__difficulty">
             <img src={difficultyImage(difficulty.id)} alt="" />
             <p>
@@ -81,12 +59,7 @@ export function LobbyScreen({
             <strong>{lobby.code}</strong>
           </Panel>
           {lobby.host && (
-            <Button
-              autoFocus
-              variant="primary"
-              disabled={lobby.players < 2}
-              onClick={onStart}
-            >
+            <Button autoFocus variant="primary" disabled={lobby.players < 2} onClick={onStart}>
               {lobby.players < 2 ? 'IL FAUT 2 JOUEURS' : 'LANCER LA PARTIE'}
             </Button>
           )}
@@ -95,10 +68,7 @@ export function LobbyScreen({
           </Button>
         </div>
       </Screen>
-      <ProfileBadge
-        profile={profile}
-        onSettings={() => setSettingsOpen(true)}
-      />
+      <ProfileBadge profile={profile} onSettings={() => setSettingsOpen(true)} />
     </>
   )
 }

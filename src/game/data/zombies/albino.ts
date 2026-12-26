@@ -17,10 +17,7 @@ export const ALBINO_ZOMBIE: ZombieSpec = {
     resistances: [],
     spawn: 'Sort de terre.',
     blows: {
-      attack_nerve_lash: [
-        'Fouet nerveux',
-        'Frappe plus loin qu’on ne le croit.',
-      ],
+      attack_nerve_lash: ['Fouet nerveux', 'Frappe plus loin qu’on ne le croit.'],
       attack_pale_pounce: ['Bond blême', 'Il se jette sur vous.'],
       attack_pale_bite: ['Morsure pâle', 'Une morsure.'],
     },

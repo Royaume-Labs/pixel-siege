@@ -1,12 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { EventBus } from '../core/event-bus.ts'
-import {
-  Actor,
-  ACTOR_EVENTS,
-  type ActorHitEvent,
-  type ActorKilledEvent,
-} from './actor.ts'
+import { Actor, ACTOR_EVENTS, type ActorHitEvent, type ActorKilledEvent } from './actor.ts'
 
 function createActor({ maxHp = 100, id = 1 } = {}) {
   const events = new EventBus()
@@ -30,13 +25,9 @@ describe('Actor', () => {
   it('validates its construction options', () => {
     const events = new EventBus()
 
-    expect(() => new Actor({ id: 1, type: 'enemy', maxHp: 0, events })).toThrow(
-      RangeError,
-    )
+    expect(() => new Actor({ id: 1, type: 'enemy', maxHp: 0, events })).toThrow(RangeError)
     // @ts-expect-error -- deliberately missing event bus
-    expect(() => new Actor({ id: 1, type: 'enemy', maxHp: 10 })).toThrow(
-      TypeError,
-    )
+    expect(() => new Actor({ id: 1, type: 'enemy', maxHp: 10 })).toThrow(TypeError)
   })
 
   describe('isAttacked', () => {
@@ -74,9 +65,7 @@ describe('Actor', () => {
       const { actor, events, kills } = createActor({ maxHp: 10 })
       const order: string[] = []
       events.on(ACTOR_EVENTS.HIT, () => order.push('hit'))
-      events.on(ACTOR_EVENTS.KILLED, ({ actor: killed }: ActorKilledEvent) =>
-        order.push(killed.alive ? 'killed-before-die' : 'killed-after-die'),
-      )
+      events.on(ACTOR_EVENTS.KILLED, ({ actor: killed }: ActorKilledEvent) => order.push(killed.alive ? 'killed-before-die' : 'killed-after-die'))
       const source = createActor({ id: 3 }).actor
 
       actor.isAttacked(10, source)
@@ -139,15 +128,8 @@ describe('Actor', () => {
       }
       const events = new EventBus()
       const hits: unknown[] = []
-      events.on(ACTOR_EVENTS.HIT, (payload: ActorHitEvent) =>
-        hits.push(payload),
-      )
-      const actor = new ProtectedActor({
-        id: 1,
-        type: 'enemy',
-        maxHp: 40,
-        events,
-      })
+      events.on(ACTOR_EVENTS.HIT, (payload: ActorHitEvent) => hits.push(payload))
+      const actor = new ProtectedActor({ id: 1, type: 'enemy', maxHp: 40, events })
 
       expect(actor.isAttacked(10)).toBe(0)
       expect(actor.hp).toBe(40)

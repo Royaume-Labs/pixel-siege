@@ -7,7 +7,9 @@ describe('the liberation of the kingdom', () => {
   it('waits for the king to have been met and to fall', () => {
     const liberation = new Liberation()
     const shares: number[] = []
-    const view = { liberate: (share: number) => shares.push(share) }
+    const view = {
+      liberate: (share: number) => shares.push(share),
+    }
     const camera = new PerspectiveCamera()
 
     liberation.update(10, null, camera, [view])

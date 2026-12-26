@@ -430,18 +430,54 @@ export type ModelName = keyof typeof MODELS
 
 export const SPAWN_AT = { x: 0, z: 60 }
 
-export const ZONES: readonly { name: string; rect: readonly number[] }[] = [
-  { name: 'Place du Lion', rect: [-55, -10, 55, 90] },
-  { name: 'Château royal', rect: [-180, -600, 180, -350] },
-  { name: 'Cathédrale', rect: [-312, -122, -190, 8] },
-  { name: 'Cimetière', rect: [-470, -190, -340, 10] },
-  { name: 'Marché royal', rect: [130, -30, 270, 80] },
-  { name: 'Zone militaire A-3', rect: [-540, 250, -300, 430] },
-  { name: "Base d'extraction", rect: [535, -540, 612, -462] },
-  { name: 'Usine des Forges', rect: [330, 150, 540, 300] },
-  { name: 'Gare Royale', rect: [-90, 385, 130, 490] },
-  { name: 'Arène des tournois', rect: [-520, -500, -340, -370] },
-  { name: 'Moulins et greniers', rect: [330, 570, 560, 690] },
+export const ZONES: readonly {
+  name: string
+  rect: readonly number[]
+}[] = [
+  {
+    name: 'Place du Lion',
+    rect: [-55, -10, 55, 90],
+  },
+  {
+    name: 'Château royal',
+    rect: [-180, -600, 180, -350],
+  },
+  {
+    name: 'Cathédrale',
+    rect: [-312, -122, -190, 8],
+  },
+  {
+    name: 'Cimetière',
+    rect: [-470, -190, -340, 10],
+  },
+  {
+    name: 'Marché royal',
+    rect: [130, -30, 270, 80],
+  },
+  {
+    name: 'Zone militaire A-3',
+    rect: [-540, 250, -300, 430],
+  },
+  {
+    name: "Base d'extraction",
+    rect: [535, -540, 612, -462],
+  },
+  {
+    name: 'Usine des Forges',
+    rect: [330, 150, 540, 300],
+  },
+  {
+    name: 'Gare Royale',
+    rect: [-90, 385, 130, 490],
+  },
+  {
+    name: 'Arène des tournois',
+    rect: [-520, -500, -340, -370],
+  },
+  {
+    name: 'Moulins et greniers',
+    rect: [330, 570, 560, 690],
+  },
 ]
 
 /** "model x z turn scale y back", positions in decimetres. */

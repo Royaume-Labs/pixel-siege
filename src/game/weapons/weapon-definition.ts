@@ -1,10 +1,5 @@
 import { deepFreeze } from '../../shared/utils/deep-freeze.ts'
-import type {
-  CapabilityDescriptor,
-  WeaponConfig,
-  WeaponDefinition,
-  WeaponStats,
-} from './types.ts'
+import type { CapabilityDescriptor, WeaponConfig, WeaponDefinition, WeaponStats } from './types.ts'
 
 /**
  * Weapon definition contract of the SDK.
@@ -31,10 +26,7 @@ import type {
  *   was built from (`data/weapons.ts`).
  */
 
-const NUMBER_FIELDS: readonly Exclude<
-  keyof WeaponStats,
-  'auto' | 'sfx' | 'color' | 'rocket' | 'tesla' | 'melee'
->[] = Object.freeze([
+const NUMBER_FIELDS: readonly Exclude<keyof WeaponStats, 'auto' | 'sfx' | 'color' | 'rocket' | 'tesla' | 'melee'>[] = Object.freeze([
   'damage',
   'cooldown',
   'spread',
@@ -55,35 +47,32 @@ function assertNonEmptyString(value: unknown, label: string) {
   }
 }
 
-function assertCapabilityDescriptor(
-  descriptor: CapabilityDescriptor,
-  label: string,
-) {
+function assertCapabilityDescriptor(descriptor: CapabilityDescriptor, label: string) {
   if (!descriptor || typeof descriptor !== 'object') {
     throw new TypeError(`${label} must be a capability descriptor object`)
   }
+
   assertNonEmptyString(descriptor.type, `${label}.type`)
 }
 
 /**
  * Normalize the payload configuration to an ordered, non-empty list.
  */
-export function normalizePayloads(
-  payload?: CapabilityDescriptor | readonly CapabilityDescriptor[] | null,
-): readonly CapabilityDescriptor[] {
+export function normalizePayloads(payload?: CapabilityDescriptor | readonly CapabilityDescriptor[] | null): readonly CapabilityDescriptor[] {
   if (payload === undefined || payload === null) {
     return [{ type: 'damage' }]
   }
   // Array.isArray does not narrow readonly arrays.
-  const list = (
-    Array.isArray(payload) ? payload : [payload]
-  ) as readonly CapabilityDescriptor[]
+  const list = (Array.isArray(payload) ? payload : [payload]) as readonly CapabilityDescriptor[]
+
   if (list.length === 0) {
     throw new RangeError('A weapon payload list must not be empty')
   }
+
   for (let i = 0; i < list.length; i++) {
     assertCapabilityDescriptor(list[i], `payload[${i}]`)
   }
+
   return list
 }
 
@@ -96,36 +85,38 @@ export function defineWeapon(config: WeaponConfig): WeaponDefinition {
   if (!config || typeof config !== 'object') {
     throw new TypeError('Weapon definition must be an object')
   }
+
   assertNonEmptyString(config.id, 'Weapon id')
+
   if (!config.stats || typeof config.stats !== 'object') {
     throw new TypeError(`Weapon "${config.id}" requires a stats object`)
   }
+
   const stats = { ...config.stats }
+
   for (const field of NUMBER_FIELDS) {
     if (stats[field] === undefined) continue
     if (typeof stats[field] !== 'number' || Number.isNaN(stats[field])) {
-      throw new TypeError(
-        `Weapon "${config.id}" stats.${field} must be a number`,
-      )
+      throw new TypeError(`Weapon "${config.id}" stats.${field} must be a number`)
     }
   }
+
   if (stats.damage === undefined) {
     throw new TypeError(`Weapon "${config.id}" requires stats.damage`)
   }
   if (stats.cooldown === undefined) {
     throw new TypeError(`Weapon "${config.id}" requires stats.cooldown`)
   }
+
   stats.damage ||= 0
 
   assertCapabilityDescriptor(config.trigger, `Weapon "${config.id}" trigger`)
   assertCapabilityDescriptor(config.delivery, `Weapon "${config.id}" delivery`)
 
   const modifiers = config.modifiers ? [...config.modifiers] : []
+
   for (let i = 0; i < modifiers.length; i++) {
-    assertCapabilityDescriptor(
-      modifiers[i],
-      `Weapon "${config.id}" modifiers[${i}]`,
-    )
+    assertCapabilityDescriptor(modifiers[i], `Weapon "${config.id}" modifiers[${i}]`)
   }
 
   const payload = normalizePayloads(config.payload)

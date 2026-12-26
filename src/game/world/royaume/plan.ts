@@ -1,10 +1,5 @@
 /* The whole kingdom, read once from the owner's map. */
-import {
-  MODELS,
-  PLACEMENTS,
-  ROADS,
-  type ModelName,
-} from '../../data/kingdom-map.ts'
+import { MODELS, PLACEMENTS, ROADS, type ModelName } from '../../data/kingdom-map.ts'
 import { dressKingdom } from './dressing.ts'
 import { plantForest, type Tree } from './trees.ts'
 
@@ -53,39 +48,42 @@ export interface KingdomScene {
 
 const LAMPS = new Set<ModelName>(['iron_street_lamp', 'lantern_post'])
 
-const rows = (list: string) =>
-  list.split(',').map((row) => row.split(' ').map(Number))
+const rows = (list: string) => list.split(',').map((row) => row.split(' ').map(Number))
 
 export function planKingdom(): KingdomScene {
   const names = Object.keys(MODELS) as ModelName[]
   const glows: Light[] = []
   const pools: Light[] = []
-  const placed = rows(PLACEMENTS).map(
-    ([model, x, z, turn, scale, y, back]): Prop => ({
-      name: names[model!]!,
-      x: x! / 10,
-      y: y! / 10,
-      z: z! / 10,
-      turn: turn!,
-      scale: scale! / 100,
-      back: back === 1,
-    }),
-  )
+  const placed = rows(PLACEMENTS).map(([model, x, z, turn, scale, y, back]): Prop => ({
+    name: names[model!]!,
+    x: x! / 10,
+    y: y! / 10,
+    z: z! / 10,
+    turn: turn!,
+    scale: scale! / 100,
+    back: back === 1,
+  }))
+
   const dressing = dressKingdom(placed)
   const props = [...placed, ...dressing.props]
+
   for (const prop of props) {
     if (!LAMPS.has(prop.name)) continue
+
     const top = MODELS[prop.name][2] * prop.scale
     glows.push([prop.x, prop.y + top * 0.8, prop.z, 4])
     pools.push([prop.x, prop.y + 0.12, prop.z, 11])
   }
-  const roads = rows(ROADS).map(([minx, minz, maxx, maxz, dirt]) => ({
-    minx: minx!,
-    minz: minz!,
-    maxx: maxx!,
-    maxz: maxz!,
-    dirt: dirt === 1,
-  }))
+
+  const roads = rows(ROADS).map(([minx, minz, maxx, maxz, dirt]) => ({ minx: minx!, minz: minz!, maxx: maxx!, maxz: maxz!, dirt: dirt === 1 }))
+
   const { patches } = dressing
-  return { props, roads, patches, glows, pools, trees: plantForest() }
+  return {
+    props,
+    roads,
+    patches,
+    glows,
+    pools,
+    trees: plantForest(),
+  }
 }

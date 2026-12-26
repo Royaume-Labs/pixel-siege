@@ -9,13 +9,7 @@
  * (environmental or legacy callers).
  */
 
-export const DAMAGE_TYPES = Object.freeze({
-  HITSCAN: 'hitscan',
-  PROJECTILE: 'projectile',
-  EXPLOSION: 'explosion',
-  MELEE: 'melee',
-  CHAIN: 'chain',
-})
+export const DAMAGE_TYPES = Object.freeze({ HITSCAN: 'hitscan', PROJECTILE: 'projectile', EXPLOSION: 'explosion', MELEE: 'melee', CHAIN: 'chain' })
 
 export interface DamageSource {
   /** Actor that caused the damage. */
@@ -46,13 +40,12 @@ export function createDamageSource({
  * Extract the actor behind a damage source, whether it is a structured source
  * or a bare actor / `null`.
  */
-export function resolveDamageAttacker(
-  source: object | null | undefined,
-): object | null {
+export function resolveDamageAttacker(source: object | null | undefined): object | null {
   if (!source) return null
   if (Object.prototype.hasOwnProperty.call(source, 'attacker')) {
     return (source as DamageSource).attacker ?? null
   }
+
   return source
 }
 
@@ -63,16 +56,13 @@ export function resolveDamageAttacker(
  * @param source Structured damage source or actor.
  * @returns Damage actually applied.
  */
-export function applyDamage(
-  target: DamageTarget,
-  amount: number,
-  source: object | null = null,
-): number {
+export function applyDamage(target: DamageTarget, amount: number, source: object | null = null): number {
   if (!target || typeof target.isAttacked !== 'function') {
     throw new TypeError('Damage target must expose isAttacked(damage, source)')
   }
   if (!Number.isFinite(amount) || amount < 0) {
     throw new RangeError('Damage amount must be a non-negative finite number')
   }
+
   return target.isAttacked(amount, source)
 }

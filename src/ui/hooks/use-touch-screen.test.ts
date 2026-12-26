@@ -4,15 +4,16 @@ import { blockZoom } from './use-touch-screen.ts'
 
 function touch(target: Element, type: string, fingers = 1) {
   const event = new Event(type, { bubbles: true, cancelable: true })
-  Object.defineProperty(event, 'touches', { value: { length: fingers } })
+  Object.defineProperty(event, 'touches', {
+    value: { length: fingers },
+  })
   target.dispatchEvent(event)
   return event.defaultPrevented
 }
 
 describe('blockZoom', () => {
   it('stops taps on the controls and pinches, leaves the menus usable', () => {
-    document.body.innerHTML =
-      '<div class="touch-controls"><button></button></div><a></a>'
+    document.body.innerHTML = '<div class="touch-controls"><button></button></div><a></a>'
     const fire = document.querySelector('button')!
     const link = document.querySelector('a')!
     const stop = blockZoom(document)

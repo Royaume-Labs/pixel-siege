@@ -9,10 +9,10 @@ describe('weapon skins', () => {
       const [base, ...skins] = skinsOf(weapon)
       expect(base!.id).toBe('base')
       expect(skins.filter((skin) => skin.universal)).toHaveLength(19)
+
       for (const { id, glow } of skins) {
-        const kinds = glow
-          ? (['', '-icon', '-glow'] as const)
-          : (['', '-icon'] as const)
+        const kinds = glow ? (['', '-icon', '-glow'] as const) : (['', '-icon'] as const)
+
         for (const kind of kinds) {
           expect(existsSync(`public${skinFile(weapon, id, kind)}`)).toBe(true)
         }

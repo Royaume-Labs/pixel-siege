@@ -2,11 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { LocalSession } from './local-session.ts'
 import type { SessionMessage } from './session.ts'
 
-const START: SessionMessage = {
-  type: 'start-run',
-  seed: 'ABC',
-  difficulty: 'normal',
-}
+const START: SessionMessage = { type: 'start-run', seed: 'ABC', difficulty: 'normal' }
 
 describe('LocalSession', () => {
   it('hosts or joins under a code', async () => {

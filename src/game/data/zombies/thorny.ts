@@ -17,14 +17,8 @@ export const THORNY_ZOMBIE: ZombieSpec = {
     resistances: [],
     spawn: 'Sort de terre.',
     blows: {
-      attack_spine_volley: [
-        'Volée d’épines',
-        'Une explosion tout autour de lui.',
-      ],
-      attack_spine_spin: [
-        'Toupie d’épines',
-        'Il tourne sur lui-même et balaie autour.',
-      ],
+      attack_spine_volley: ['Volée d’épines', 'Une explosion tout autour de lui.'],
+      attack_spine_spin: ['Toupie d’épines', 'Il tourne sur lui-même et balaie autour.'],
       attack_spine_charge: ['Charge hérissée', 'Il se jette sur vous.'],
     },
   },

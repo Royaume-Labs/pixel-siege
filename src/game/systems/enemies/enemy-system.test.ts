@@ -13,12 +13,12 @@ import type { EnemySystemOptions } from './enemy-system.ts'
 
 const DT = 0.05
 
-function setup(
-  options: Partial<EnemySystemOptions> = {},
-  box: ReturnType<typeof createBox> | null = null,
-) {
+function setup(options: Partial<EnemySystemOptions> = {}, box: ReturnType<typeof createBox> | null = null) {
   const events = new EventBus()
-  const player = new Player({ events, position: { x: 0, y: 0, z: 0 } })
+  const player = new Player({
+    events,
+    position: { x: 0, y: 0, z: 0 },
+  })
   const rng = new SeededRandom(hashSeed('enemy:test'))
   const system = new EnemySystem({
     events,
@@ -45,9 +45,7 @@ describe('EnemyRegistry', () => {
     const standard = registry.get('zombie-standard')
     expect(() => registry.register(standard)).toThrow(RangeError)
     expect(() => registry.get('nothing')).toThrow(RangeError)
-    expect(() => new EnemyRegistry().register({ ...standard, speed: 0 })).toThrow(
-      RangeError,
-    )
+    expect(() => new EnemyRegistry().register({ ...standard, speed: 0 })).toThrow(RangeError)
   })
 
   it('scales stats with difficulty and wave', () => {
@@ -96,10 +94,7 @@ describe('EnemySystem', () => {
     const { system, player, run } = setup()
     const enemy = system.spawn('zombie-standard', { x: 0.3, z: 0 })
     run(3.3)
-    const distance = Math.hypot(
-      enemy.position.x - player.position.x,
-      enemy.position.z - player.position.z,
-    )
+    const distance = Math.hypot(enemy.position.x - player.position.x, enemy.position.z - player.position.z)
     expect(distance).toBeGreaterThanOrEqual(enemy.radius + 0.79)
     expect(player.hp).toBeLessThan(player.maxHp)
   })

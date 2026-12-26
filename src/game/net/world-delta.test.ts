@@ -3,22 +3,41 @@ import { applyDelta, diffState, emptyState } from './world-delta.ts'
 
 const state = {
   ...emptyState(),
-  enemies: { 1: { x: 0, hp: 10 }, 2: { x: 5, hp: 10 } },
-  chests: { 7: { state: 'closed' } },
+  enemies: {
+    1: { x: 0, hp: 10 },
+    2: { x: 5, hp: 10 },
+  },
+  chests: {
+    7: { state: 'closed' },
+  },
 }
 
 describe('world delta', () => {
   it('carries only what changed, and rebuilds the same state', () => {
     const next = {
       ...state,
-      enemies: { 1: { x: 1, hp: 10 } },
-      pickups: { '3': { kind: 'ammo' } },
+      enemies: {
+        1: { x: 1, hp: 10 },
+      },
+      pickups: {
+        '3': { kind: 'ammo' },
+      },
     }
     const delta = diffState(state, next)
 
     expect(delta).toEqual({
-      enemies: { set: { 1: { x: 1 } }, remove: ['2'] },
-      pickups: { set: { '3': { kind: 'ammo' } }, remove: [] },
+      enemies: {
+        set: {
+          1: { x: 1 },
+        },
+        remove: ['2'],
+      },
+      pickups: {
+        set: {
+          '3': { kind: 'ammo' },
+        },
+        remove: [],
+      },
     })
     expect(applyDelta(state, delta)).toEqual(next)
   })

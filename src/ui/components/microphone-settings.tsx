@@ -20,10 +20,7 @@ export interface MicrophoneSettingsProps {
  * The microphone is asked for as soon as the voice chat is on, or on demand,
  * and released when this leaves the screen.
  */
-export function MicrophoneSettings({
-  settings,
-  onDeviceChange,
-}: MicrophoneSettingsProps) {
+export function MicrophoneSettings({ settings, onDeviceChange }: MicrophoneSettingsProps) {
   const { enabled, microphone, micGain, mode, threshold } = settings
   const [asked, setAsked] = useState(0)
   const [failed, setFailed] = useState(false)
@@ -33,12 +30,16 @@ export function MicrophoneSettings({
 
   useEffect(() => {
     if (!testing) return undefined
+
     let closed = false
     let close = () => {}
     async function start() {
       const stream = await openMicrophone(microphone)
+
       const stop = () => stream.getTracks().forEach((track) => track.stop())
+
       if (closed) return stop()
+
       const context = new AudioContext()
       void context.resume()
       const read = createMeter(context.createMediaStreamSource(stream))
@@ -50,7 +51,9 @@ export function MicrophoneSettings({
       }
       // The names are only given once the microphone is allowed.
       const all = await navigator.mediaDevices.enumerateDevices()
+
       if (closed) return
+
       setFailed(false)
       setDevices(all.filter((device) => device.kind === 'audioinput'))
     }
@@ -69,17 +72,24 @@ export function MicrophoneSettings({
     return (
       <>
         <p className="ui-note" role="alert">
-          Micro indisponible. Autorisez-le dans le navigateur (l’adresse du jeu
-          doit être en HTTPS), puis réessayez.
+          Micro indisponible. Autorisez-le dans le navigateur (l’adresse du jeu doit être en HTTPS), puis réessayez.
         </p>
         <Button onClick={() => setAsked(asked + 1)}>RÉESSAYER</Button>
       </>
     )
   }
   if (!testing) {
-    return <Button onClick={() => setAsked(1)}>AUTORISER LE MICRO</Button>
+    return (
+      <Button onClick={() => setAsked(1)}>
+        AUTORISER LE MICRO
+      </Button>
+    )
   }
-  if (!devices) return <p className="ui-note">Autorisez le micro…</p>
+  if (!devices) return (
+    <p className="ui-note">
+      Autorisez le micro…
+    </p>
+  )
 
   const items = [
     { value: DEFAULT_DEVICE, label: 'Micro par défaut' },
@@ -89,13 +99,7 @@ export function MicrophoneSettings({
       .map(({ label }) => ({ value: label, label })),
   ]
   // The level as the others get it: after the gain.
-  const heard =
-    micGain > 0
-      ? Math.min(
-          100,
-          Math.max(0, level + (20 * Math.log10(micGain / 100)) / 0.6),
-        )
-      : 0
+  const heard = micGain > 0 ? Math.min(100, Math.max(0, level + (20 * Math.log10(micGain / 100)) / 0.6)) : 0
   const passes = mode === 'voice-activity' && heard > 0 && heard >= threshold
 
   return (
@@ -105,16 +109,8 @@ export function MicrophoneSettings({
         <BaseSelect
           label="Micro utilisé"
           items={items}
-          value={
-            items.some((item) => item.value === microphone)
-              ? microphone
-              : DEFAULT_DEVICE
-          }
-          onValueChange={(value) =>
-            onDeviceChange(
-              !value || value === DEFAULT_DEVICE ? '' : (value as string),
-            )
-          }
+          value={items.some((item) => item.value === microphone) ? microphone : DEFAULT_DEVICE}
+          onValueChange={(value) => onDeviceChange(!value || value === DEFAULT_DEVICE ? '' : (value as string))}
         />
       </div>
       <label className="ui-note">

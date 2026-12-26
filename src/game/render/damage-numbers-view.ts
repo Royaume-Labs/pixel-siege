@@ -54,10 +54,12 @@ export class DamageNumbersView {
     const heavy = damage >= HEAVY_HIT
     const key = `${text}:${heavy}`
     let texture = this.textures.get(key)
+
     if (!texture) {
       texture = this.painter(text, heavy)
       this.textures.set(key, texture)
     }
+
     const floating = this.take()
     const material = floating.sprite.material
     material.map = texture
@@ -74,6 +76,7 @@ export class DamageNumbersView {
   update(dt: number): void {
     for (const floating of this.shown) {
       if (floating.left <= 0) continue
+
       floating.left -= dt
       floating.sprite.position.y += RISE * dt
       floating.sprite.material.opacity = Math.min(1, floating.left / 0.3)
@@ -83,7 +86,9 @@ export class DamageNumbersView {
 
   dispose(): void {
     for (const { sprite } of this.shown) sprite.material.dispose()
+
     for (const texture of this.textures.values()) texture.dispose()
+
     this.textures.clear()
     this.shown.length = 0
     this.group.removeFromParent()
@@ -93,14 +98,14 @@ export class DamageNumbersView {
   private take(): Floating {
     const index = this.next++ % POOL
     let floating = this.shown[index]
+
     if (!floating) {
-      const sprite = new THREE.Sprite(
-        new THREE.SpriteMaterial({ depthTest: false, fog: false }),
-      )
+      const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ depthTest: false, fog: false }))
       sprite.renderOrder = 10
       this.group.add(sprite)
       floating = this.shown[index] = { sprite, left: 0 }
     }
+
     return floating
   }
 }

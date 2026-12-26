@@ -19,10 +19,7 @@ export const DEVOURER_ZOMBIE: ZombieSpec = {
     blows: {
       attack_belly_chomp: ['Gueule du ventre', 'Une morsure.'],
       attack_devour_lunge: ['Ruée vorace', 'Il se jette sur vous.'],
-      attack_shovel_claws: [
-        'Pelletées de griffes',
-        'Une série de coups rapides.',
-      ],
+      attack_shovel_claws: ['Pelletées de griffes', 'Une série de coups rapides.'],
     },
   },
   modelHeight: 2.26,

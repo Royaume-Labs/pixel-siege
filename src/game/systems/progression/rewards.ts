@@ -16,8 +16,7 @@ export interface RewardContext {
 
 export type Reward = (context: RewardContext, content: ChestContent) => void
 
-const factor = (player: Player, mod: string, value: number) =>
-  player.mods.includes(mod) ? value : 1
+const factor = (player: Player, mod: string, value: number) => (player.mods.includes(mod) ? value : 1)
 
 function heal(player: Player, amount: number) {
   player.heal(Math.round(amount * factor(player, 'siphon', LOOT.siphonFactor)))
@@ -26,12 +25,8 @@ function heal(player: Player, amount: number) {
 function addAmmo(player: Player, ratio: number, min = 0) {
   for (const weapon of player.weaponry.weapons) {
     if (!weapon || weapon.ammoMax === Infinity) continue
-    weapon.addAmmo(
-      Math.round(
-        Math.max(min, weapon.ammoMax * ratio) *
-          factor(player, 'scavenger', LOOT.scavengerFactor),
-      ),
-    )
+
+    weapon.addAmmo(Math.round(Math.max(min, weapon.ammoMax * ratio) * factor(player, 'scavenger', LOOT.scavengerFactor)))
   }
 }
 
@@ -39,19 +34,14 @@ function addAmmo(player: Player, ratio: number, min = 0) {
 export const PICKUP_REWARDS: Readonly<Record<string, Reward>> = {
   health: ({ player }) => heal(player, LOOT.pickup.health),
   apple: ({ player }) => heal(player, LOOT.pickup.apple),
-  ammo: ({ player }) =>
-    addAmmo(player, LOOT.pickup.ammoRatio, LOOT.pickup.ammoMin),
+  ammo: ({ player }) => addAmmo(player, LOOT.pickup.ammoRatio, LOOT.pickup.ammoMin),
   shield: ({ player }) => player.addGuard(LOOT.pickup.shield),
 }
 
 /** Chest contents (legacy `grantChest`). */
 export const CHEST_REWARDS: Readonly<Record<string, Reward>> = {
   weapon: ({ player, weapons, ammoFactor, drop }, { weaponId, rarity }) => {
-    const { dropped } = player.weaponry.giveWeapon(weapons, weaponId!, {
-      rarityIdx: rarity,
-      ammoFactor,
-      mods: player.mods,
-    })
+    const { dropped } = player.weaponry.giveWeapon(weapons, weaponId!, { rarityIdx: rarity, ammoFactor, mods: player.mods })
     if (dropped) drop?.(dropped)
   },
   ammo: ({ player }) => addAmmo(player, LOOT.chest.ammoRatio),

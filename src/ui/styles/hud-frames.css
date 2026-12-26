@@ -120,12 +120,7 @@
   width: calc(716 * var(--m));
   height: calc(66 * var(--m));
   translate: -50% 0;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    rgb(16 10 20 / 0.72) 15% 85%,
-    transparent
-  );
+  background: linear-gradient(90deg, transparent, rgb(16 10 20 / 0.72) 15% 85%, transparent);
 }
 .compass-bar__strip {
   position: absolute;

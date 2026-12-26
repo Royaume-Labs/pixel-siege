@@ -3,21 +3,13 @@ import * as THREE from 'three'
 /**
  * Camera perspective defaults, preserved from the legacy camera.
  */
-export const CAMERA_DEFAULTS = Object.freeze({
-  fov: 78,
-  aspect: 1,
-  near: 0.06,
-  far: 500,
-})
+export const CAMERA_DEFAULTS = Object.freeze({ fov: 78, aspect: 1, near: 0.06, far: 500 })
 
 /**
  * View modes the camera layer is prepared for. The gameplay behavior of each
  * mode belongs to the future camera controller, not to this manager.
  */
-export const CAMERA_VIEWS = Object.freeze({
-  FIRST_PERSON: 'first-person',
-  THIRD_PERSON: 'third-person',
-})
+export const CAMERA_VIEWS = Object.freeze({ FIRST_PERSON: 'first-person', THIRD_PERSON: 'third-person' })
 
 const VALID_VIEWS: ReadonlySet<string> = new Set(Object.values(CAMERA_VIEWS))
 
@@ -78,9 +70,11 @@ export class CameraManager {
    */
   resize(width: number, height: number) {
     this.#assertNotDisposed()
+
     if (!(width > 0) || !(height > 0)) {
       throw new RangeError('Camera viewport dimensions must be positive')
     }
+
     this.camera.aspect = width / height
     this.camera.updateProjectionMatrix()
   }
@@ -92,9 +86,11 @@ export class CameraManager {
    */
   setFov(fov: number) {
     this.#assertNotDisposed()
+
     if (!Number.isFinite(fov) || fov <= 0) {
       throw new RangeError('Camera fov must be a positive finite number')
     }
+
     this.camera.fov = fov
     this.camera.updateProjectionMatrix()
   }
@@ -105,6 +101,7 @@ export class CameraManager {
    */
   dispose() {
     if (this.disposed) return
+
     this.camera.removeFromParent()
     this.disposed = true
   }

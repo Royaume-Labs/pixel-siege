@@ -35,21 +35,13 @@ const RINGS = [
   [420, Infinity, 30],
 ] as const
 
-const beyondWalls = (x: number, z: number) =>
-  Math.max(Math.abs(x), Math.abs(z)) - PLAY
+const beyondWalls = (x: number, z: number) => Math.max(Math.abs(x), Math.abs(z)) - PLAY
 
 export function plantForest(): Tree[] {
   const trees: Tree[] = []
   const r = draws(77)
-  const add = (
-    species: number,
-    size: number,
-    x: number,
-    y: number,
-    z: number,
-    scale: number,
-    far = false,
-  ) => trees.push({ species, size, x, y, z, scale, far, turn: r.int(0, 3) })
+  const add = (species: number, size: number, x: number, y: number, z: number, scale: number, far = false) =>
+    trees.push({ species, size, x, y, z, scale, far, turn: r.int(0, 3) })
 
   for (const [ring, [from, to, step]] of RINGS.entries()) {
     for (let gx = -HALF + 5; gx < HALF - 5; gx += step) {
@@ -57,33 +49,27 @@ export function plantForest(): Tree[] {
         const x = gx + r.range(-step / 2.4, step / 2.4)
         const z = gz + r.range(-step / 2.4, step / 2.4)
         const d = beyondWalls(x, z)
+
         if (d < from || d >= to || inCity(x, z, 16) || isWater(x, z)) continue
+
         const y = sceneryHeight(x, z)
+
         if (y > 100) continue
         // The road to the south stays open.
         if (Math.abs(x) < 9 && z > 700 && z < 1500) continue
-        const mix =
-          MIXES[
-            Math.abs(
-              Math.floor(Math.sin(x / 230) * 1.7 + Math.cos(z / 310) * 1.9 + 8),
-            ) % MIXES.length
-          ]!
+
+        const mix = MIXES[Math.abs(Math.floor(Math.sin(x / 230) * 1.7 + Math.cos(z / 310) * 1.9 + 8)) % MIXES.length]!
         const species = y > 55 ? r.pick([5, 6, 4, 22, 23]) : r.pick(mix)
         const q = r()
         const size = q < 0.18 ? 0 : q < 0.48 ? 1 : q < 0.84 ? 2 : 3
         add(species, size, x, y, z, r.range(0.85, 1.2), ring === 2)
+
         if (ring === 0) {
-          add(
-            r.pick(UNDERGROWTH),
-            r.int(0, 2),
-            x + r.range(-3, 3),
-            y,
-            z + r.range(-3, 3),
-            r.range(0.8, 1.3),
-          )
+          add(r.pick(UNDERGROWTH), r.int(0, 2), x + r.range(-3, 3), y, z + r.range(-3, 3), r.range(0.8, 1.3))
         }
       }
     }
   }
+
   return trees
 }

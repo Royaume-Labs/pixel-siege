@@ -3,8 +3,7 @@ import type { HudWeapon, HudWeapons } from '../screens/hud-types.ts'
 import { formatNumber } from '../screens/hud-format.ts'
 import { HudFrame } from './hud-frame.tsx'
 
-const MAIN_SHAPE =
-  '57,6 985,6 995,30 1010,30 1020,53 1020,248 997,263 975,300 300,300 260,258 85,258 65,281 35,281 25,253 0,248 0,53 25,40 35,23'
+const MAIN_SHAPE = '57,6 985,6 995,30 1010,30 1020,53 1020,248 997,263 975,300 300,300 260,258 85,258 65,281 35,281 25,253 0,248 0,53 25,40 35,23'
 const SIDE_SHAPE = '27,0 230,0 260,29 260,212 237,239 25,239 0,214 0,29'
 
 export interface WeaponPanelProps extends HudWeapons {
@@ -22,11 +21,7 @@ export function WeaponPanel({ items, activeSlot, onSelect }: WeaponPanelProps) {
       {[items[0], items[1]].map((weapon, index) => (
         <HudFrame
           key={index}
-          className={[
-            'weapon',
-            index === 0 ? 'weapon--main' : 'weapon--side',
-            index === activeSlot ? 'weapon--active' : '',
-          ].join(' ')}
+          className={['weapon', index === 0 ? 'weapon--main' : 'weapon--side', index === activeSlot ? 'weapon--active' : ''].join(' ')}
           shape={index === 0 ? MAIN_SHAPE : SIDE_SHAPE}
           size={index === 0 ? [1020, 300] : [260, 239]}
           aria-current={index === activeSlot ? 'true' : undefined}
@@ -45,11 +40,7 @@ export function WeaponPanel({ items, activeSlot, onSelect }: WeaponPanelProps) {
 function WeaponContent({ name, model, magazine, reserve }: HudWeapon) {
   return (
     <>
-      <img
-        className="weapon__silhouette"
-        src={armIcon(model)}
-        alt=""
-      />
+      <img className="weapon__silhouette" src={armIcon(model)} alt="" />
       {magazine !== undefined && (
         <p className="weapon__ammo">
           <span className="weapon__magazine">{formatNumber(magazine)}</span>

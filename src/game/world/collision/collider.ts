@@ -15,8 +15,7 @@ export interface ColliderData extends ColliderBounds {
   solid: boolean
 }
 
-export type ColliderConfig = ColliderBounds &
-  Partial<Omit<ColliderData, keyof ColliderBounds>>
+export type ColliderConfig = ColliderBounds & Partial<Omit<ColliderData, keyof ColliderBounds>>
 
 /**
  * A box that stops bodies and shots. It is purely logical: no mesh and no
@@ -38,6 +37,7 @@ export class Collider implements ColliderData {
     if (!(minx <= maxx && miny <= maxy && minz <= maxz)) {
       throw new RangeError(`Not a box: ${JSON.stringify(config)}`)
     }
+
     this.minx = minx
     this.maxx = maxx
     this.miny = miny

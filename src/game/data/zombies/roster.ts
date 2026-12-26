@@ -5,8 +5,7 @@
  */
 import { deepFreeze } from '../../../shared/utils/deep-freeze.ts'
 
-export type ZombieFamilyId =
-  'base' | 'mutation' | 'elemental' | 'advanced' | 'extreme' | 'exceptional'
+export type ZombieFamilyId = 'base' | 'mutation' | 'elemental' | 'advanced' | 'extreme' | 'exceptional'
 
 export interface ZombieFamily {
   /** Display names (French). */
@@ -17,45 +16,14 @@ export interface ZombieFamily {
   weight: number
 }
 
-export const ZOMBIE_FAMILIES: Readonly<Record<ZombieFamilyId, ZombieFamily>> =
-  deepFreeze({
-    base: {
-      category: 'Infecté',
-      rarity: 'Commun',
-      color: 0xb9b9c2,
-      weight: 0,
-    },
-    mutation: {
-      category: 'Première mutation',
-      rarity: 'Peu commun',
-      color: 0x5fd36a,
-      weight: 10,
-    },
-    elemental: {
-      category: 'Élémentaire et organique',
-      rarity: 'Rare',
-      color: 0x4aa8ff,
-      weight: 8,
-    },
-    advanced: {
-      category: 'Mutation avancée',
-      rarity: 'Épique',
-      color: 0xb45cff,
-      weight: 6,
-    },
-    extreme: {
-      category: 'Mutation extrême',
-      rarity: 'Légendaire',
-      color: 0xffa53a,
-      weight: 4,
-    },
-    exceptional: {
-      category: 'Exceptionnelle',
-      rarity: 'Mythique',
-      color: 0xff4a5a,
-      weight: 2,
-    },
-  })
+export const ZOMBIE_FAMILIES: Readonly<Record<ZombieFamilyId, ZombieFamily>> = deepFreeze({
+  base: { category: 'Infecté', rarity: 'Commun', color: 0xb9b9c2, weight: 0 },
+  mutation: { category: 'Première mutation', rarity: 'Peu commun', color: 0x5fd36a, weight: 10 },
+  elemental: { category: 'Élémentaire et organique', rarity: 'Rare', color: 0x4aa8ff, weight: 8 },
+  advanced: { category: 'Mutation avancée', rarity: 'Épique', color: 0xb45cff, weight: 6 },
+  extreme: { category: 'Mutation extrême', rarity: 'Légendaire', color: 0xffa53a, weight: 4 },
+  exceptional: { category: 'Exceptionnelle', rarity: 'Mythique', color: 0xff4a5a, weight: 2 },
+})
 
 export interface RosterEntry {
   id: string
@@ -69,12 +37,7 @@ export interface RosterEntry {
 type Line = [id: string, name: string, unlockWave: number]
 
 const family = (id: ZombieFamilyId, lines: Line[]): RosterEntry[] =>
-  lines.map(([slug, name, unlockWave]) => ({
-    id: `zombie-${slug}`,
-    name,
-    family: id,
-    unlockWave,
-  }))
+  lines.map(([slug, name, unlockWave]) => ({ id: `zombie-${slug}`, name, family: id, unlockWave }))
 
 export const ZOMBIE_ROSTER: readonly RosterEntry[] = deepFreeze([
   ...family('base', [['standard', 'Zombie', 1]]),

@@ -12,14 +12,7 @@ export const DEFAULT_DELTA_TIME = 0.016
 /**
  * Game state identifiers handled by the orchestrator.
  */
-export const GAME_STATES = Object.freeze({
-  MENU: 'menu',
-  PLAYING: 'playing',
-  PAUSED: 'paused',
-  MODS: 'mods',
-  END: 'end',
-  SHOP: 'shop',
-})
+export const GAME_STATES = Object.freeze({ MENU: 'menu', PLAYING: 'playing', PAUSED: 'paused', MODS: 'mods', END: 'end', SHOP: 'shop' })
 
 export type GameState = (typeof GAME_STATES)[keyof typeof GAME_STATES]
 
@@ -71,10 +64,7 @@ export const PLAYER_CONSTANTS = Object.freeze({
  * Camera views of the player. `third-person` is the legacy default
  * (`G.view = 1`); `first-person` matches legacy `G.view = 0`.
  */
-export const PLAYER_VIEWS = Object.freeze({
-  FIRST_PERSON: 'first-person',
-  THIRD_PERSON: 'third-person',
-})
+export const PLAYER_VIEWS = Object.freeze({ FIRST_PERSON: 'first-person', THIRD_PERSON: 'third-person' })
 
 /**
  * Out-of-view posture states the character representation must follow. The
@@ -82,13 +72,7 @@ export const PLAYER_VIEWS = Object.freeze({
  * the legacy game and will be introduced by their own gameplay task; the
  * player exposes the state and the character layer renders it.
  */
-export const PLAYER_POSTURES = Object.freeze({
-  STANDING: 'standing',
-  CROUCHED: 'crouched',
-  PRONE: 'prone',
-  SLIDING: 'sliding',
-  ROLLING: 'rolling',
-})
+export const PLAYER_POSTURES = Object.freeze({ STANDING: 'standing', CROUCHED: 'crouched', PRONE: 'prone', SLIDING: 'sliding', ROLLING: 'rolling' })
 
 /**
  * Third-person shoulder camera constants, preserved from the legacy

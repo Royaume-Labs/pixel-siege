@@ -19,10 +19,7 @@ export const GRAVEL_ZOMBIE: ZombieSpec = {
     spawn: 'Sort de terre.',
     blows: {
       attack_gravel_throw: ['Jet de gravats', 'Un projectile, à quelques pas.'],
-      attack_stone_whirl: [
-        'Tourbillon de pierres',
-        'Il tourne sur lui-même et balaie autour.',
-      ],
+      attack_stone_whirl: ['Tourbillon de pierres', 'Il tourne sur lui-même et balaie autour.'],
       attack_shrapnel: ['Mitraille', 'Une explosion tout autour de lui.'],
     },
   },

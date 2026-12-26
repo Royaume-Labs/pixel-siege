@@ -15,4 +15,3 @@ describe('toPercent', () => {
     expect(toPercent(10, 0)).toBe(0)
   })
 })
-

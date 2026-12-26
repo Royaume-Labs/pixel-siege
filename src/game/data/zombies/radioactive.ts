@@ -19,10 +19,7 @@ export const RADIOACTIVE_ZOMBIE: ZombieSpec = {
     blows: {
       attack_isotope: ['Isotope', 'Un projectile, à quelques pas.'],
       attack_meltdown: ['Fusion', 'Une explosion tout autour de lui.'],
-      attack_gamma_breath: [
-        'Souffle gamma',
-        'Un jet continu à courte distance.',
-      ],
+      attack_gamma_breath: ['Souffle gamma', 'Un jet continu à courte distance.'],
     },
   },
   modelHeight: 2.33,

@@ -13,29 +13,19 @@ export const GEODE_ZOMBIE: ZombieSpec = {
   lore: {
     description: 'Une carapace de pierre ouverte sur un cœur scintillant.',
     behaviour: 'Fonce sur le joueur et varie ses trois coups.',
-    abilities: [
-      'Certains coups portent au-delà du corps à corps.',
-      'Certains coups vous projettent en l’air.',
-    ],
+    abilities: ['Certains coups portent au-delà du corps à corps.', 'Certains coups vous projettent en l’air.'],
     resistances: [],
     spawn: 'Sort de terre.',
     blows: {
       attack_geode_shard: ['Éclat de géode', 'Un projectile, à quelques pas.'],
-      attack_geode_eruption: [
-        'Éruption minérale',
-        'Frappe le sol : l’onde vous soulève.',
-      ],
+      attack_geode_eruption: ['Éruption minérale', 'Frappe le sol : l’onde vous soulève.'],
       attack_geode_nova: ['Nova de géode', 'Une explosion tout autour de lui.'],
     },
   },
   modelHeight: 2.25,
   attacks: [
     blow('attack_geode_shard', 2.1, 1.16, { reach: 3, push: 0.6 }),
-    blow('attack_geode_eruption', 1.9, 0.81, {
-      reach: 1.6,
-      launch: 6,
-      damage: 1.2,
-    }),
+    blow('attack_geode_eruption', 1.9, 0.81, { reach: 1.6, launch: 6, damage: 1.2 }),
     blow('attack_geode_nova', 2.4, 1.12, { reach: 2, push: 2.4 }),
   ],
   clips: {

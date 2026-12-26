@@ -47,12 +47,14 @@ test('plays the riff in the cabin and the drums the moment of the jump', () => {
   const drop = { light: 'green', stage: 'seated', opening: false } as DropHud
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
   const root = createRoot(document.createElement('div'))
-  const Hud = ({ hud, held }: { hud: DropHud; held: boolean }) => {
+  const Hud = ({ hud, held }: {
+    hud: DropHud
+    held: boolean
+  }) => {
     useDropMusic(game, hud, audio, held)
     return null
   }
-  const show = (hud: DropHud, held = false) =>
-    act(() => root.render(createElement(Hud, { hud, held })))
+  const show = (hud: DropHud, held = false) => act(() => root.render(createElement(Hud, { hud, held })))
   show(drop)
   const [riff, drums] = Track.all
   expect(riff!.paused).toBe(false)

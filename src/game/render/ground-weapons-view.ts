@@ -15,7 +15,9 @@ const ARMS = /^character-base-/
 
 interface Lying {
   id: number
-  runtime: { id: string }
+  runtime: {
+    id: string
+  }
   x: number
   y: number
   z: number
@@ -32,16 +34,8 @@ export class GroundWeaponsView {
   /** A weapon lies still: one mesh per material, shared by all its copies. */
   private readonly merged = new Map<string, Promise<THREE.Object3D>>()
   private readonly geometries: THREE.BufferGeometry[] = []
-  private readonly ring = new THREE.RingGeometry(
-    RING.inner,
-    RING.outer,
-    16,
-  ).rotateX(-Math.PI / 2)
-  private readonly glow = new THREE.MeshBasicMaterial({
-    color: RING.color,
-    transparent: true,
-    opacity: 0.7,
-  })
+  private readonly ring = new THREE.RingGeometry(RING.inner, RING.outer, 16).rotateX(-Math.PI / 2)
+  private readonly glow = new THREE.MeshBasicMaterial({ color: RING.color, transparent: true, opacity: 0.7 })
   private disposed = false
   private angle = 0
 
@@ -53,18 +47,24 @@ export class GroundWeaponsView {
   update(
     dt: number,
     items: readonly Lying[],
-    around: { x: number; z: number },
+    around: {
+      x: number
+      z: number
+    },
   ): void {
     this.angle += dt * SPIN_SPEED
     const near = new Set<number>()
+
     for (const item of items) {
       if (Math.hypot(item.x - around.x, item.z - around.z) > VIEW_DISTANCE) {
         continue
       }
+
       near.add(item.id)
       const shown = this.shown.get(item.id) ?? this.add(item)
       shown.group.rotation.y = this.angle
     }
+
     for (const [id, shown] of this.shown) {
       if (!near.has(id)) this.remove(id, shown)
     }
@@ -72,8 +72,11 @@ export class GroundWeaponsView {
 
   dispose(): void {
     this.disposed = true
+
     for (const [id, shown] of this.shown) this.remove(id, shown)
+
     for (const geometry of this.geometries) geometry.dispose()
+
     this.ring.dispose()
     this.glow.dispose()
     this.group.removeFromParent()
@@ -91,26 +94,25 @@ export class GroundWeaponsView {
     this.model(assetId)
       .then((object) => {
         if (this.shown.get(item.id) !== shown) return
+
         shown.group.add(object.clone())
       })
-      .catch((error: unknown) =>
-        console.error('Cannot show a weapon on the ground', error),
-      )
+      .catch((error: unknown) => console.error('Cannot show a weapon on the ground', error))
     return shown
   }
 
   private model(assetId: string): Promise<THREE.Object3D> {
     let model = this.merged.get(assetId)
+
     if (!model) {
-      model = this.modelFactory
-        .create(assetId, { castShadow: true })
-        .then((instance) => {
-          const object = this.merge(centred(instance.object))
-          instance.dispose()
-          return object
-        })
+      model = this.modelFactory.create(assetId, { castShadow: true }).then((instance) => {
+        const object = this.merge(centred(instance.object))
+        instance.dispose()
+        return object
+      })
       this.merged.set(assetId, model)
     }
+
     return model
   }
 
@@ -120,7 +122,9 @@ export class GroundWeaponsView {
     const parts = new Map<THREE.Material, THREE.BufferGeometry[]>()
     object.traverseVisible((node) => {
       const mesh = node as THREE.Mesh
+
       if (!mesh.isMesh) return
+
       const material = mesh.material as THREE.Material
       const part = mesh.geometry.clone().applyMatrix4(mesh.matrixWorld)
       const group = parts.get(material)
@@ -128,16 +132,21 @@ export class GroundWeaponsView {
       else parts.set(material, [part])
     })
     const result = new THREE.Group()
+
     for (const [material, group] of parts) {
       const geometry = mergeGeometries(group)
+
       for (const part of group) part.dispose()
+
       if (!geometry) throw new Error('Unsupported weapon model')
+
       if (this.disposed) geometry.dispose()
       else this.geometries.push(geometry)
       const mesh = new THREE.Mesh(geometry, material)
       mesh.castShadow = true
       result.add(mesh)
     }
+
     return result
   }
 
@@ -157,7 +166,9 @@ function centred(object: THREE.Object3D): THREE.Object3D {
   object.traverseVisible((node) => {
     if ((node as THREE.Mesh).isMesh) box.expandByObject(node)
   })
+
   if (box.isEmpty()) return object
+
   const centre = box.getCenter(new THREE.Vector3())
   object.position.sub(new THREE.Vector3(centre.x, box.min.y, centre.z))
   return object

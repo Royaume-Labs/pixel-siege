@@ -12,10 +12,7 @@ import type { EnemySystem } from '../enemies/enemy-system.ts'
 import type { GroundWeaponSystem } from '../ground-weapon-system.ts'
 import { LootContainer } from '../progression/loot-container.ts'
 import type { Chest, LootSystem, Pickup } from '../progression/loot-system.ts'
-import type {
-  ProgressionSystem,
-  SavedProgression,
-} from '../progression/progression-system.ts'
+import type { ProgressionSystem, SavedProgression } from '../progression/progression-system.ts'
 import { kitOf, sentKit } from './kit.ts'
 import { applyEnemyRow, enemyRow, round } from './rows.ts'
 
@@ -42,7 +39,9 @@ export interface Checkpoint {
   progression: SavedProgression
   kills: number
   enemies: Row[]
-  chests: (Omit<Chest, 'container' | 'claim'> & { state: string })[]
+  chests: (Omit<Chest, 'container' | 'claim'> & {
+    state: string
+  })[]
   pickups: Pickup[]
   ground: {
     weapon: string
@@ -94,11 +93,7 @@ export function placePlayer(player: Player, place: Parked) {
 /** JSON has no infinity. */
 const count = (value: number) => (Number.isFinite(value) ? value : null)
 
-export function captureRun(
-  run: CheckpointRun,
-  difficulty: string,
-  players: [number, Parked][],
-): Checkpoint {
+export function captureRun(run: CheckpointRun, difficulty: string, players: [number, Parked][]): Checkpoint {
   const { progression, enemies, loot, ground } = run
   return {
     difficulty,
@@ -111,19 +106,9 @@ export function captureRun(
         id: enemy.id,
         speed: enemy.speed,
         summonedBy: enemy.summonedBy ?? 0,
-        guardT:
-          enemy instanceof KingZombie
-            ? round(Math.max(0, enemy.guardT))
-            : 0,
+        guardT: enemy instanceof KingZombie ? round(Math.max(0, enemy.guardT)) : 0,
       })),
-    chests: loot.chests.map(({ id, x, z, content, style, container }) => ({
-      id,
-      x,
-      z,
-      content,
-      style,
-      state: container.state,
-    })),
+    chests: loot.chests.map(({ id, x, z, content, style, container }) => ({ id, x, z, content, style, state: container.state })),
     pickups: loot.pickups.map((pickup) => ({ ...pickup })),
     ground: (ground?.items ?? []).map(({ runtime, x, y, z }) => ({
       weapon: runtime.id,
@@ -142,23 +127,23 @@ export function captureRun(
 export function restoreRun(run: CheckpointRun, saved: Checkpoint) {
   const { progression, enemies, loot, ground, weapons } = run
   progression.restore(saved.progression)
+
   for (const enemy of [...enemies.enemies]) enemies.release(enemy)
+
   enemies.kills = saved.kills
   const wave = saved.progression.wave || 1
+
   for (const row of saved.enemies) {
-    const enemy = enemies.adopt(
-      Number(row.id),
-      String(row.kind),
-      { x: Number(row.x), y: Number(row.y), z: Number(row.z) },
-      wave,
-    )
+    const enemy = enemies.adopt(Number(row.id), String(row.kind), { x: Number(row.x), y: Number(row.y), z: Number(row.z) }, wave)
     applyEnemyRow(enemy, row)
     enemy.speed = Number(row.speed)
     enemy.summonedBy = Number(row.summonedBy) || null
+
     if (enemy instanceof KingZombie) {
       enemy.guardT = Number(row.guardT)
     }
   }
+
   loot.restore(
     saved.chests.map(({ state, ...chest }) => {
       const container = new LootContainer(LOOT_CONTAINERS.chest)
@@ -168,8 +153,11 @@ export function restoreRun(run: CheckpointRun, saved: Checkpoint) {
     }),
     saved.pickups,
   )
+
   if (!ground) return
+
   ground.items.length = 0
+
   for (const { weapon, rarity, mag, ammo, x, y, z } of saved.ground) {
     const runtime = weapons.createInstance(weapon, { rarityIdx: rarity })
     runtime.mag = mag ?? Infinity

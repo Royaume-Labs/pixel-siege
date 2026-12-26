@@ -7,8 +7,18 @@ import { DEFAULT_SETTINGS } from '../../shared/constants/settings.ts'
 
 const stats = { count: 1, health: 1, damage: 1, loot: 1, score: 1 }
 const DIFFICULTIES = [
-  { id: 'normal', label: 'NORMAL', weapons: ['PISTOLET'], ...stats },
-  { id: 'hard', label: 'DIFFICILE', weapons: ['PISTOLET'], ...stats },
+  {
+    id: 'normal',
+    label: 'NORMAL',
+    weapons: ['PISTOLET'],
+    ...stats,
+  },
+  {
+    id: 'hard',
+    label: 'DIFFICILE',
+    weapons: ['PISTOLET'],
+    ...stats,
+  },
 ]
 
 describe('MenuScreen', () => {
@@ -52,7 +62,9 @@ describe('MenuScreen', () => {
           }),
           onWear: () => {},
         }}
-        savedWardrobe={{ look: {} }}
+        savedWardrobe={{
+          look: {},
+        }}
         onWardrobeChange={() => {}}
         {...props}
       />,
@@ -60,17 +72,11 @@ describe('MenuScreen', () => {
     return rendered.container
   }
 
-  const click = (element: Element) =>
-    act(() => (element as HTMLElement).click())
-  const button = (container: HTMLElement, text: string) =>
-    [...container.querySelectorAll('button')].find(
-      (element) => element.textContent === text,
-    )
+  const click = (element: Element) => act(() => (element as HTMLElement).click())
+  const button = (container: HTMLElement, text: string) => [...container.querySelectorAll('button')].find((element) => element.textContent === text)
   const press = (key: string) =>
     act(() => {
-      document.activeElement!.dispatchEvent(
-        new KeyboardEvent('keydown', { key, bubbles: true }),
-      )
+      document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }))
     })
 
   it('walks the enabled home entries with the arrow keys', () => {
@@ -94,9 +100,7 @@ describe('MenuScreen', () => {
     click(container.querySelectorAll('[role="radio"]')[1])
     click(button(container, 'DÉPLOYER')!)
 
-    expect(onPlay).toHaveBeenCalledWith({
-      difficulty: 'hard',
-    })
+    expect(onPlay).toHaveBeenCalledWith({ difficulty: 'hard' })
   })
 
   it('steps back one screen per Escape', () => {
@@ -135,10 +139,7 @@ describe('MenuScreen', () => {
     click(button(container, 'HÉBERGER UNE PARTIE')!)
 
     const input = container.querySelector('input')!
-    const setValue = Object.getOwnPropertyDescriptor(
-      HTMLInputElement.prototype,
-      'value',
-    )!.set!
+    const setValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!
     act(() => {
       setValue.call(input, ' abc123 ')
       input.dispatchEvent(new Event('input', { bubbles: true }))

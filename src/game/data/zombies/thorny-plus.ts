@@ -17,18 +17,9 @@ export const THORNY_PLUS_ZOMBIE: ZombieSpec = {
     resistances: [],
     spawn: 'Sort de terre.',
     blows: {
-      attack_vine_whip: [
-        'Fouet de ronce',
-        'Frappe plus loin qu’on ne le croit.',
-      ],
-      attack_thorn_volley: [
-        'Volée de ronces',
-        'Une explosion tout autour de lui.',
-      ],
-      attack_bramble_spin: [
-        'Roncier tournoyant',
-        'Il tourne sur lui-même et balaie autour.',
-      ],
+      attack_vine_whip: ['Fouet de ronce', 'Frappe plus loin qu’on ne le croit.'],
+      attack_thorn_volley: ['Volée de ronces', 'Une explosion tout autour de lui.'],
+      attack_bramble_spin: ['Roncier tournoyant', 'Il tourne sur lui-même et balaie autour.'],
     },
   },
   modelHeight: 2.3,

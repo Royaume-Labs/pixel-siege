@@ -1,8 +1,4 @@
-import {
-  PLAYER_DIMENSIONS,
-  PLAYER_MOVEMENT,
-  PLAYER_VIEWS,
-} from '../../entities/player/player-state.ts'
+import { PLAYER_DIMENSIONS, PLAYER_MOVEMENT, PLAYER_VIEWS } from '../../entities/player/player-state.ts'
 import { THIRD_PERSON_CAMERA } from '../../core/constants.ts'
 import { CAMERA_DEFAULTS } from '../../render/camera-manager.ts'
 import { CAMERA_COLLISION, resolveCameraCollision } from './camera-collision.ts'
@@ -62,7 +58,9 @@ function lerp(from: number, to: number, t: number) {
 
 /** The part of a camera the controller drives. */
 export interface ControllableCamera {
-  position: { set(x: number, y: number, z: number): unknown }
+  position: {
+    set(x: number, y: number, z: number): unknown
+  }
   rotation: {
     z: number
     set(x: number, y: number, z: number, order?: 'YXZ'): unknown
@@ -75,9 +73,22 @@ export interface ControllableCamera {
 export interface CameraPose {
   view: PlayerView
   mode: 'lookAt' | 'rotation'
-  position: { x: number; y: number; z: number }
-  rotation: { x: number; y: number; z: number; order: 'YXZ' }
-  lookAt: { x: number; y: number; z: number }
+  position: {
+    x: number
+    y: number
+    z: number
+  }
+  rotation: {
+    x: number
+    y: number
+    z: number
+    order: 'YXZ'
+  }
+  lookAt: {
+    x: number
+    y: number
+    z: number
+  }
   roll: number
   fov: number
 }
@@ -147,13 +158,7 @@ export class CameraController {
    * @param [options.random] Random source for the camera shake
    *   only (visual, never the gameplay RNG).
    */
-  constructor({
-    player = null,
-    world = null,
-    camera = null,
-    cameraManager = null,
-    random = Math.random,
-  }: CameraControllerOptions = {}) {
+  constructor({ player = null, world = null, camera = null, cameraManager = null, random = Math.random }: CameraControllerOptions = {}) {
     this.player = player
     this.world = world
     this.camera = camera
@@ -186,14 +191,7 @@ export class CameraController {
       roll: 0,
       fov: CAMERA.fov,
     }
-    this.collision = {
-      distance: CAMERA_COLLISION.maxDistance,
-      x: 0,
-      y: 0,
-      z: 0,
-      hit: false,
-      t: null,
-    }
+    this.collision = { distance: CAMERA_COLLISION.maxDistance, x: 0, y: 0, z: 0, hit: false, t: null }
   }
 
   /**
@@ -241,9 +239,11 @@ export class CameraController {
    */
   setZoom(zoom: number) {
     this.#assertNotDisposed()
+
     if (!Number.isFinite(zoom) || zoom <= 0) {
       throw new RangeError('Camera zoom must be a positive finite number')
     }
+
     this.zoom = zoom
   }
 
@@ -255,9 +255,11 @@ export class CameraController {
    */
   addShake(amount: number) {
     this.#assertNotDisposed()
+
     if (!Number.isFinite(amount) || amount < 0) {
       throw new RangeError('Camera shake must be a non-negative finite number')
     }
+
     this.shake = Math.max(this.shake, amount * this.shakeScale)
   }
 
@@ -288,9 +290,7 @@ export class CameraController {
     if (this.disposed || !player) return null
 
     // Legacy: `G.view === 0 || P.dead` renders in first person.
-    const view = player.isFirstPersonView()
-      ? PLAYER_VIEWS.FIRST_PERSON
-      : PLAYER_VIEWS.THIRD_PERSON
+    const view = player.isFirstPersonView() ? PLAYER_VIEWS.FIRST_PERSON : PLAYER_VIEWS.THIRD_PERSON
     this.view = view
     this.#syncManagerView(view)
 
@@ -298,25 +298,21 @@ export class CameraController {
     let fov: number = this.fov
     const firstPerson = view === PLAYER_VIEWS.FIRST_PERSON
     const zoomActive = this.zoom > 1 && player.alive
+
     if (zoomActive) {
       this.zoomT = Math.min(1, this.zoomT + dt * CAMERA.zoomInSpeed)
-      const zoom = firstPerson
-        ? this.zoom
-        : Math.min(this.zoom, THIRD_PERSON_CAMERA.AIM_MAX_ZOOM)
+      const zoom = firstPerson ? this.zoom : Math.min(this.zoom, THIRD_PERSON_CAMERA.AIM_MAX_ZOOM)
       fov = lerp(this.fov, this.fov / zoom, this.zoomT)
     } else {
       this.zoomT = Math.max(0, this.zoomT - dt * CAMERA.zoomOutSpeed)
     }
+
     this.aimT = zoomActive
       ? Math.min(1, this.aimT + dt * CAMERA.zoomInSpeed)
       : Math.max(0, this.aimT - dt * CAMERA.zoomOutSpeed)
 
     const sprinting = player.movement.sprinting && player.alive ? 1 : 0
-    this.sprintBlend = lerp(
-      this.sprintBlend,
-      sprinting,
-      Math.min(1, dt * CAMERA.sprintFovRate),
-    )
+    this.sprintBlend = lerp(this.sprintBlend, sprinting, Math.min(1, dt * CAMERA.sprintFovRate))
     fov += this.sprintBlend * CAMERA.sprintFov
 
     const feetY = this.#followFeet(dt, player)
@@ -324,31 +320,16 @@ export class CameraController {
     const arc = evade ? Math.sin((evade.time / evade.duration) * Math.PI) : 0
     const rolling = evade?.kind.startsWith('roll') ?? false
     // A slide goes down fast, stays low and rises at the end.
-    const low = evade
-      ? Math.min(
-          1,
-          (evade.time / evade.duration) * 7,
-          (1 - evade.time / evade.duration) * 4,
-        )
-      : 0
+    const low = evade ? Math.min(1, (evade.time / evade.duration) * 7, (1 - evade.time / evade.duration) * 4) : 0
     const stance = player.alive ? (CAMERA.stanceDrop[player.posture] ?? 0) : 0
-    this.stanceDrop = lerp(
-      this.stanceDrop,
-      stance,
-      Math.min(1, dt * CAMERA.stanceRate),
-    )
-    const dip =
-      this.stanceDrop + (rolling ? arc * CAMERA.rollDip : low * CAMERA.slideDip)
+    this.stanceDrop = lerp(this.stanceDrop, stance, Math.min(1, dt * CAMERA.stanceRate))
+    const dip = this.stanceDrop + (rolling ? arc * CAMERA.rollDip : low * CAMERA.slideDip)
     if (!rolling) fov += low * CAMERA.slideFov
     const nod = rolling ? arc * CAMERA.rollNod : 0
     const velocity = player.movement.velocity
-    const side = velocity
-      ? velocity.x * Math.cos(player.yaw) - velocity.z * Math.sin(player.yaw)
-      : 0
+    const side = velocity ? velocity.x * Math.cos(player.yaw) - velocity.z * Math.sin(player.yaw) : 0
     const lean = evade?.kind === 'slide-left' ? 1 : -1
-    const tilt =
-      (evade && !rolling ? low * CAMERA.slideTilt * lean : 0) -
-      side * CAMERA.strafeTilt
+    const tilt = (evade && !rolling ? low * CAMERA.slideTilt * lean : 0) - side * CAMERA.strafeTilt
 
     if (this.shake > CAMERA.shakeThreshold) {
       this.shakeX = (this.random() - 0.5) * this.shake * CAMERA.shakeAmplitude
@@ -360,15 +341,8 @@ export class CameraController {
     }
 
     const walking = player.alive && player.grounded && !evade
-    this.bob.update(
-      dt,
-      walking && velocity ? Math.hypot(velocity.x, velocity.z) : 0,
-      PLAYER_MOVEMENT.baseSpeed,
-    )
-    const bobShare = this.headBob
-      ? lerp(1, CAMERA.aimBobFactor, this.aimT) *
-        (view === PLAYER_VIEWS.FIRST_PERSON ? 1 : CAMERA.thirdPersonBobFactor)
-      : 0
+    this.bob.update(dt, walking && velocity ? Math.hypot(velocity.x, velocity.z) : 0, PLAYER_MOVEMENT.baseSpeed)
+    const bobShare = this.headBob ? lerp(1, CAMERA.aimBobFactor, this.aimT) * (view === PLAYER_VIEWS.FIRST_PERSON ? 1 : CAMERA.thirdPersonBobFactor) : 0
     const bobX = Math.cos(player.yaw) * this.bob.side * bobShare
     const bobY = this.bob.lift * bobShare
     const bobZ = -Math.sin(player.yaw) * this.bob.side * bobShare
@@ -385,10 +359,8 @@ export class CameraController {
       const py = eyeY + this.shakeY + bobY
       const pz = player.position.z + bobZ
       const jolt = player.recoil * CAMERA.recoilPitchFactor
-      const rx =
-        player.pitch + jolt * (player.recoilUp ?? 1) + this.shakeY * 0.3 - nod
-      const ry =
-        player.yaw + jolt * (player.recoilSide ?? 0) + this.shakeX * 0.3
+      const rx = player.pitch + jolt * (player.recoilUp ?? 1) + this.shakeY * 0.3 - nod
+      const ry = player.yaw + jolt * (player.recoilSide ?? 0) + this.shakeX * 0.3
       const rz = this.shakeX * 0.4 + tilt + bobRoll
 
       pose.mode = 'rotation'
@@ -405,6 +377,7 @@ export class CameraController {
         camera.position.set(px, py, pz)
         camera.rotation.set(rx, ry, rz, 'YXZ')
       }
+
       return pose
     }
 
@@ -429,24 +402,10 @@ export class CameraController {
     const by = -sp
     const bz = cy * cp
 
-    const collision = resolveCameraCollision(
-      this.world,
-      ox,
-      oy,
-      oz,
-      bx,
-      by,
-      bz,
-      this.collision,
-      {
-        ...CAMERA_COLLISION,
-        maxDistance: lerp(
-          CAMERA_COLLISION.maxDistance,
-          THIRD_PERSON_CAMERA.AIM_DISTANCE,
-          this.aimT,
-        ),
-      },
-    )
+    const collision = resolveCameraCollision(this.world, ox, oy, oz, bx, by, bz, this.collision, {
+      ...CAMERA_COLLISION,
+      maxDistance: lerp(CAMERA_COLLISION.maxDistance, THIRD_PERSON_CAMERA.AIM_DISTANCE, this.aimT),
+    })
     const px = collision.x + this.shakeX + bobX
     const py = collision.y + this.shakeY + bobY
     const pz = collision.z + bobZ
@@ -477,6 +436,7 @@ export class CameraController {
       camera.lookAt(tx, ty, tz)
       camera.rotation.z += roll
     }
+
     return pose
   }
 
@@ -485,6 +445,7 @@ export class CameraController {
    */
   dispose() {
     if (this.disposed) return
+
     this.camera = null
     this.cameraManager = null
     this.world = null
@@ -497,11 +458,7 @@ export class CameraController {
     const last = this.eyeBase
     const gap = last === null ? 0 : player.feetY - last
     this.eyeBase =
-      last === null ||
-      !player.grounded ||
-      Math.abs(gap) > CAMERA.stepSmoothingLimit
-        ? player.feetY
-        : last + gap * Math.min(1, dt * CAMERA.stepSmoothingRate)
+      last === null || !player.grounded || Math.abs(gap) > CAMERA.stepSmoothingLimit ? player.feetY : last + gap * Math.min(1, dt * CAMERA.stepSmoothingRate)
     return this.eyeBase
   }
 
@@ -511,21 +468,28 @@ export class CameraController {
 
   #syncManagerView(view: PlayerView) {
     const manager = this.cameraManager
+
     if (!manager || typeof manager.setViewMode !== 'function') return
+
     if (manager.viewMode !== view) manager.setViewMode(view)
   }
 
   #applyFov(fov: number) {
     const manager = this.cameraManager
+
     if (manager && typeof manager.setFov === 'function') {
       if (this.appliedFov === fov && manager.camera?.fov === fov) return
+
       manager.setFov(fov)
       this.appliedFov = fov
       return
     }
+
     const camera = this.#resolveCamera()
+
     if (!camera) return
     if (this.appliedFov === fov && camera.fov === fov) return
+
     camera.fov = fov
     camera.updateProjectionMatrix?.()
     this.appliedFov = fov

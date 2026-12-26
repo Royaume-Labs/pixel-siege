@@ -17,18 +17,9 @@ export const SWARM_ZOMBIE: ZombieSpec = {
     resistances: [],
     spawn: 'Sort de terre.',
     blows: {
-      attack_swarm_send: [
-        'Envoi de l’essaim',
-        'Une invocation qui vous atteint à distance.',
-      ],
-      attack_insect_breath: [
-        'Souffle d’insectes',
-        'Un jet continu à courte distance.',
-      ],
-      attack_infested_claws: [
-        'Griffes infestées',
-        'Une série de coups rapides.',
-      ],
+      attack_swarm_send: ['Envoi de l’essaim', 'Une invocation qui vous atteint à distance.'],
+      attack_insect_breath: ['Souffle d’insectes', 'Un jet continu à courte distance.'],
+      attack_infested_claws: ['Griffes infestées', 'Une série de coups rapides.'],
     },
   },
   modelHeight: 2.26,

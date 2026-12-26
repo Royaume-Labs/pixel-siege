@@ -3,7 +3,9 @@ import { keyLabel } from '../key-label.ts'
 import type { KeyLayout } from '../key-label.ts'
 
 interface LayoutKeyboard {
-  keyboard?: { getLayoutMap(): Promise<KeyLayout> }
+  keyboard?: {
+    getLayoutMap(): Promise<KeyLayout>
+  }
 }
 
 /** Names keys as printed on the player's keyboard, where the browser says. */

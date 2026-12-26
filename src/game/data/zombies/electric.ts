@@ -17,10 +17,7 @@ export const ELECTRIC_ZOMBIE: ZombieSpec = {
     resistances: [],
     spawn: 'Sort de terre.',
     blows: {
-      attack_ball_lightning: [
-        'Foudre en boule',
-        'Un projectile, à quelques pas.',
-      ],
+      attack_ball_lightning: ['Foudre en boule', 'Un projectile, à quelques pas.'],
       attack_discharge: ['Décharge', 'Une explosion tout autour de lui.'],
       attack_shock_dash: ['Charge électrique', 'Il se jette sur vous.'],
     },

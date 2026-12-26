@@ -1,17 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { RARITIES } from '../data/rarities.ts'
-import {
-  MOD_EFFECTS,
-  damageMultiplier,
-  duplicateAmmoRefill,
-  fireRateMultiplier,
-  hasMod,
-  magazineSize,
-  reloadMultiplier,
-  spreadMultiplier,
-  startingAmmo,
-  weaponDamage,
-} from './weapon-modifiers.ts'
+import { MOD_EFFECTS, damageMultiplier, duplicateAmmoRefill, fireRateMultiplier, hasMod, magazineSize, reloadMultiplier, spreadMultiplier, startingAmmo, weaponDamage } from './weapon-modifiers.ts'
 
 describe('weapon modifiers', () => {
   it('reads mod identifiers from the run mod list', () => {
@@ -31,6 +20,7 @@ describe('weapon modifiers', () => {
     expect(damageMultiplier(['hawk'])).toBe(1.15)
     expect(spreadMultiplier([])).toBe(1)
     expect(spreadMultiplier(['hawk'])).toBe(0.7)
+
     for (const value of Object.values(MOD_EFFECTS)) {
       expect(Number.isFinite(value)).toBe(true)
     }
@@ -59,7 +49,9 @@ describe('weapon modifiers', () => {
 
   it('computes the weapon damage from base damage, rarity and hawk', () => {
     const runtime = {
-      definition: { stats: { damage: 26 } },
+      definition: {
+        stats: { damage: 26 },
+      },
       damageMul: RARITIES[2].mul,
     }
 

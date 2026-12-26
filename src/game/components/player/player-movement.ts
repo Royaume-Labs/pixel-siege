@@ -1,12 +1,9 @@
 import { PLAYER_MOVEMENT } from '../../entities/player/player-state.ts'
 
 /** Movement constants, `PLAYER_MOVEMENT` by default. */
-export type PlayerMovementConfig = {
-  [Key in keyof typeof PLAYER_MOVEMENT]: number
-}
+export type PlayerMovementConfig = { [Key in keyof typeof PLAYER_MOVEMENT]: number }
 
-export type EvadeKind =
-  'roll-forward' | 'roll-backward' | 'slide' | 'slide-left' | 'slide-right'
+export type EvadeKind = 'roll-forward' | 'roll-backward' | 'slide' | 'slide-left' | 'slide-right'
 
 /** Roll or side slide in progress, `(x, z)` being its direction. */
 export interface Evade {
@@ -33,10 +30,16 @@ export class PlayerMovement {
   declare moving: boolean
   declare speedMultiplier: number
   declare airTime: number
-  declare forwardBoostDir: { x: number; z: number }
+  declare forwardBoostDir: {
+    x: number
+    z: number
+  }
   declare forwardBoost: number
   declare dashCooldown: number
-  declare dashDir: { x: number; z: number }
+  declare dashDir: {
+    x: number
+    z: number
+  }
   declare dashCd: number
   declare dashT: number
   declare slamming: boolean
@@ -48,7 +51,10 @@ export class PlayerMovement {
   declare sprinting: boolean
   /** The boost key was pressed while recharging: no sprint from that hold. */
   declare sprintLocked: boolean
-  declare velocity: { x: number; z: number }
+  declare velocity: {
+    x: number
+    z: number
+  }
   declare evade: Evade | null
   declare evadeCd: number
   /** The last grounded frame went up the relief. */
@@ -108,10 +114,12 @@ export class PlayerMovement {
   tick(dt: number) {
     this.clock += dt
     if (this.evadeCd > 0) this.evadeCd = Math.max(0, this.evadeCd - dt)
+
     if (this.evade && (this.evade.time += dt) >= this.evade.duration) {
       this.evade = null
       this.evadeCd = this.config.evadeCooldown
     }
+
     if (this.dashT > 0) this.dashT = Math.max(0, this.dashT - dt)
     if (this.dashCd > 0) this.dashCd = Math.max(0, this.dashCd - dt)
   }
@@ -145,11 +153,7 @@ export class PlayerMovement {
    * Start a roll or a side slide in the normalized direction `(x, z)`.
    */
   startEvade(kind: EvadeKind, x: number, z: number, speed?: number) {
-    const duration = kind.startsWith('roll')
-      ? this.config.rollDuration
-      : kind === 'slide'
-        ? this.config.groundSlideDuration
-        : this.config.slideDuration
+    const duration = kind.startsWith('roll') ? this.config.rollDuration : kind === 'slide' ? this.config.groundSlideDuration : this.config.slideDuration
     this.evade = { kind, time: 0, duration, x, z }
     if (speed !== undefined) this.evade.speed = speed
   }
@@ -165,14 +169,14 @@ export class PlayerMovement {
     const speed = Math.hypot(velocity.x, velocity.z)
     let tx = x
     let tz = z
+
     if (speed > wanted && (!this.onGround || wanted > 0)) {
-      const kept = this.onGround
-        ? Math.max(wanted, speed - config.overspeedDecay * dt)
-        : speed
+      const kept = this.onGround ? Math.max(wanted, speed - config.overspeedDecay * dt) : speed
       const from = wanted > 0 ? wanted : speed
       tx = ((wanted > 0 ? x : velocity.x) / from) * kept
       tz = ((wanted > 0 ? z : velocity.z) / from) * kept
     }
+
     const rate = x || z ? config.acceleration : config.deceleration
     const dx = tx - velocity.x
     const dz = tz - velocity.z

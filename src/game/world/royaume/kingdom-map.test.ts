@@ -8,10 +8,10 @@ import { KingdomMap } from './kingdom-map.ts'
 import { planKingdom } from './plan.ts'
 
 const world = new World({ generator: new KingdomMap() })
+
 world.regenerate('ROYAUME-001')
 
-const hit = (x: number, z: number, radius = 0.4) =>
-  world.collideCircle({ x, z }, radius, groundHeight(x, z), 1.78).hit
+const hit = (x: number, z: number, radius = 0.4) => world.collideCircle({ x, z }, radius, groundHeight(x, z), 1.78).hit
 
 /** Side of a cell of the walk, in metres. */
 const CELL = 1.5
@@ -22,9 +22,16 @@ function walk() {
   const seen = new Uint8Array(SIDE * SIDE)
   const centre = (i: number) => (i + 0.5) * CELL - PLAY
   const cell = (at: number) => Math.floor((at + PLAY) / CELL)
-  const queue = [[cell(world.spawn.x), cell(world.spawn.z)]]
+  const queue = [
+    [
+      cell(world.spawn.x),
+      cell(world.spawn.z),
+    ],
+  ]
+
   while (queue.length) {
     const [i, j] = queue.pop() as [number, number]
+
     for (const [a, b] of [
       [i + 1, j],
       [i - 1, j],
@@ -35,10 +42,12 @@ function walk() {
         continue
       }
       if (hit(centre(a), centre(b))) continue
+
       seen[b * SIDE + a] = 1
       queue.push([a, b])
     }
   }
+
   return (x: number, z: number) => seen[cell(z) * SIDE + cell(x)] === 1
 }
 
@@ -64,9 +73,11 @@ describe('kingdom map', () => {
   it('lets a body walk from the spawn to every quarter', () => {
     const cut = ZONES.filter(({ rect }) => {
       const [x0, z0, x1, z1] = rect as [number, number, number, number]
+
       for (let x = x0 + 2; x < x1; x += 4) {
         for (let z = z0 + 2; z < z1; z += 4) if (reached(x, z)) return false
       }
+
       return true
     })
     expect(cut.map((zone) => zone.name)).toEqual([])

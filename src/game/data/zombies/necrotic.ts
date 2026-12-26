@@ -18,10 +18,7 @@ export const NECROTIC_ZOMBIE: ZombieSpec = {
     spawn: 'Sort de terre.',
     blows: {
       attack_death_bolt: ['Trait de mort', 'Un projectile, à quelques pas.'],
-      attack_raise_dead: [
-        'Appel des morts',
-        'Une invocation qui vous atteint à distance.',
-      ],
+      attack_raise_dead: ['Appel des morts', 'Une invocation qui vous atteint à distance.'],
       attack_rot_bite: ['Morsure nécrosée', 'Une morsure.'],
     },
   },

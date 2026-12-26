@@ -9,7 +9,9 @@ export function WaveAnnouncement({
   total,
   headline,
   standing,
-}: HudAnnouncement & { standing?: string }) {
+}: HudAnnouncement & {
+  standing?: string
+}) {
   const digits = String(wave)
   return (
     <div className="wave-announcement" role="status">
@@ -17,11 +19,7 @@ export function WaveAnnouncement({
       <p className="wave-announcement__kicker">Début de la vague</p>
       <p className="wave-announcement__number ui-title">
         {Array.from(digits, (digit, index) => (
-          <span
-            key={index}
-            className="wave-announcement__digit"
-            style={{ animationDelay: `${0.35 + index * 0.09}s` }}
-          >
+          <span key={index} className="wave-announcement__digit" style={{ animationDelay: `${0.35 + index * 0.09}s` }}>
             {digit}
           </span>
         ))}

@@ -10,15 +10,10 @@ const body = {
   radius: 0.45,
 }
 const humanoid = anatomyOf('zombie-standard')
-const at = (x: number, y: number, crawling = false) =>
-  locateHit(body, crawling, { x, y, z: -5 }, { x: 0, y: 0, z: 1 }, humanoid)
-    .zone
-const hit = (zone: WoundHit['zone']): WoundHit => ({
-  zone,
-  x: 0,
-  y: 1,
-  z: -0.3,
-})
+
+const at = (x: number, y: number, crawling = false) => locateHit(body, crawling, { x, y, z: -5 }, { x: 0, y: 0, z: 1 }, humanoid).zone
+
+const hit = (zone: WoundHit['zone']): WoundHit => ({ zone, x: 0, y: 1, z: -0.3 })
 
 describe('locateHit', () => {
   it('tells the zones apart', () => {
@@ -76,13 +71,17 @@ describe('inflict', () => {
 
   it('opens a hole for a heavy blast, not for scattered shots', () => {
     const wounds = createWounds()
+
     for (let shot = 0; shot < 5; shot++) {
       inflict(wounds, body, hit('torso'), 10, false, shot)
     }
+
     expect(wounds.holes).toHaveLength(0)
+
     for (let pellet = 0; pellet < 4; pellet++) {
       inflict(wounds, body, hit('torso'), 10, false, 'blast')
     }
+
     expect(wounds.holes).toHaveLength(1)
   })
 })

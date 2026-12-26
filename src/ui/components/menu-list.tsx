@@ -5,13 +5,10 @@ const STEPS: Readonly<Record<string, number>> = { ArrowUp: -1, ArrowDown: 1 }
 // Arrow keys move between the enabled actions and wrap around.
 function handleKeyDown(event: KeyboardEvent<HTMLUListElement>) {
   const step = STEPS[event.key]
+
   if (!step) return
 
-  const buttons = [
-    ...event.currentTarget.querySelectorAll<HTMLButtonElement>(
-      'button:not(:disabled)',
-    ),
-  ]
+  const buttons = [...event.currentTarget.querySelectorAll<HTMLButtonElement>('button:not(:disabled)')]
   const index = buttons.indexOf(document.activeElement as HTMLButtonElement)
   event.preventDefault()
   buttons.at((index + step) % buttons.length)?.focus()

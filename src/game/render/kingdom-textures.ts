@@ -17,23 +17,14 @@ function canvas(width: number, height: number, paint: Paint, repeat = true) {
   return texture
 }
 
-const shade = (hex: number, k: number) =>
-  `rgb(${[(hex >> 16) & 255, (hex >> 8) & 255, hex & 255].map((v) =>
-    Math.max(0, Math.min(255, (v * k) | 0)),
-  )})`
+const shade = (hex: number, k: number) => `rgb(${[(hex >> 16) & 255, (hex >> 8) & 255, hex & 255].map((v) => Math.max(0, Math.min(255, (v * k) | 0)))})`
 
-function bricks(
-  base: number,
-  mortar: number,
-  bw: number,
-  bh: number,
-  seed: number,
-  jitter = 0.14,
-) {
+function bricks(base: number, mortar: number, bw: number, bh: number, seed: number, jitter = 0.14) {
   return canvas(32, 32, (g) => {
     const r = draws(seed)
     g.fillStyle = shade(mortar, 1)
     g.fillRect(0, 0, 32, 32)
+
     for (let y = 0, row = 0; y < 32; y += bh, row++) {
       for (let x = (-(row % 2) * bw) / 2; x < 32; x += bw) {
         const k = 1 + r.range(-jitter, jitter)
@@ -41,6 +32,7 @@ function bricks(
         g.fillRect(x, y, bw - 1, bh - 1)
         g.fillStyle = shade(base, k * 1.12)
         g.fillRect(x, y, bw - 1, 1)
+
         for (let i = 0; i < 6; i++) {
           g.fillStyle = shade(base, k * r.range(0.85, 1.15))
           g.fillRect(x + r.int(0, bw - 2), y + r.int(0, bh - 2), 1, 1)
@@ -53,6 +45,7 @@ function bricks(
 function noise(base: number, jitter: number, seed: number, size = 16) {
   return canvas(size, size, (g) => {
     const r = draws(seed)
+
     for (let y = 0; y < size; y++) {
       for (let x = 0; x < size; x++) {
         g.fillStyle = shade(base, 1 + r.range(-jitter, jitter))
@@ -72,15 +65,7 @@ const stripes = (a: number, b: number) =>
 
 /** The crown of the kingdom, 12 by 8 pixels. */
 function crown(g: CanvasRenderingContext2D, x: number, y: number) {
-  const rows = [
-    'o....oo....o',
-    'oo..o..o..oo',
-    'o.oo....oo.o',
-    'o..........o',
-    'oooooooooooo',
-    'o.o.o..o.o.o',
-    'oooooooooooo',
-  ]
+  const rows = ['o....oo....o', 'oo..o..o..oo', 'o.oo....oo.o', 'o..........o', 'oooooooooooo', 'o.o.o..o.o.o', 'oooooooooooo']
   g.fillStyle = '#f2c14a'
   rows.forEach((row, j) => {
     for (let i = 0; i < row.length; i++) {
@@ -133,6 +118,7 @@ const hazard = () =>
     g.fillStyle = '#e2b12c'
     g.fillRect(0, 0, 16, 16)
     g.fillStyle = '#26232a'
+
     for (let y = 0; y < 16; y++) {
       for (let x = 0; x < 16; x++) {
         if ((x + y) % 8 < 4) g.fillRect(x, y, 1, 1)
@@ -148,18 +134,13 @@ const rose = () =>
       for (let y = 0; y < 32; y++) {
         for (let x = 0; x < 32; x++) {
           const d = Math.hypot(x - 15.5, y - 15.5)
+
           if (d > 15.5) continue
+
           const a = Math.atan2(y - 15.5, x - 15.5)
-          const lead =
-            d > 13 || Math.abs(Math.sin(a * 6)) < 0.25 || Math.abs(d - 7) < 1
+          const lead = d > 13 || Math.abs(Math.sin(a * 6)) < 0.25 || Math.abs(d - 7) < 1
           const glass = Math.floor(a * 2) & 1 ? '#ff7a3a' : '#ffd060'
-          g.fillStyle = lead
-            ? '#3a3040'
-            : d < 3
-              ? '#fff0a0'
-              : d < 7
-                ? '#ffb54a'
-                : glass
+          g.fillStyle = lead ? '#3a3040' : d < 3 ? '#fff0a0' : d < 7 ? '#ffb54a' : glass
           g.fillRect(x, y, 1, 1)
         }
       }
@@ -210,13 +191,7 @@ const SURFACES: Record<string, () => THREE.Texture> = {
 }
 
 /** Surfaces drawn whole on their face instead of tiled. */
-const PICTURES: Record<string, () => THREE.Texture> = {
-  banner,
-  emblem,
-  quarantine,
-  hazard,
-  rose,
-}
+const PICTURES: Record<string, () => THREE.Texture> = { banner, emblem, quarantine, hazard, rose }
 
 /** Colour and glow of the surfaces that give light. */
 const LIT: Record<string, [color: number, emissive: number, power: number]> = {
@@ -251,6 +226,7 @@ function tileByWorld(material: THREE.MeshLambertMaterial) {
 
 export function kingdomMaterial(key: string): THREE.Material {
   const lit = LIT[key]
+
   if (lit) {
     const [color, emissive, emissiveIntensity] = lit
     return new THREE.MeshLambertMaterial({ color, emissive, emissiveIntensity })
@@ -259,24 +235,16 @@ export function kingdomMaterial(key: string): THREE.Material {
     return new THREE.MeshLambertMaterial({ color: 0x252a40 })
   }
   if (key === 'smoke') {
-    return new THREE.MeshLambertMaterial({
-      color: 0x3a2c40,
-      transparent: true,
-      opacity: 0.38,
-      depthWrite: false,
-    })
+    return new THREE.MeshLambertMaterial({ color: 0x3a2c40, transparent: true, opacity: 0.38, depthWrite: false })
   }
+
   const picture = PICTURES[key]
+
   if (picture) {
     const map = picture()
-    return new THREE.MeshLambertMaterial({
-      map,
-      alphaTest: 0.5,
-      emissive: 0xffffff,
-      emissiveMap: map,
-      emissiveIntensity: 0.18,
-    })
+    return new THREE.MeshLambertMaterial({ map, alphaTest: 0.5, emissive: 0xffffff, emissiveMap: map, emissiveIntensity: 0.18 })
   }
+
   const map = (SURFACES[key] ?? SURFACES.stone!)()
   return tileByWorld(new THREE.MeshLambertMaterial({ map, vertexColors: true }))
 }

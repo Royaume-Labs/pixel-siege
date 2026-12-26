@@ -17,15 +17,9 @@ export const BLIZZARD_ZOMBIE: ZombieSpec = {
     resistances: [],
     spawn: 'Sort de terre.',
     blows: {
-      attack_blizzard_breath: [
-        'Souffle de blizzard',
-        'Un jet continu à courte distance.',
-      ],
+      attack_blizzard_breath: ['Souffle de blizzard', 'Un jet continu à courte distance.'],
       attack_snowball: ['Boule de neige', 'Un projectile, à quelques pas.'],
-      attack_snowstorm: [
-        'Tourmente',
-        'Il tourne sur lui-même et balaie autour.',
-      ],
+      attack_snowstorm: ['Tourmente', 'Il tourne sur lui-même et balaie autour.'],
     },
   },
   modelHeight: 2.33,

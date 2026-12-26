@@ -22,7 +22,10 @@ export interface ZombieAttack {
   /** Window of the blow during which the body rushes forward. */
   dash?: readonly [from: number, to: number]
   /** Zombies it calls instead of hurting. */
-  summons?: { kind: string; count: number }
+  summons?: {
+    kind: string
+    count: number
+  }
 }
 
 /** What the bestiary tells of a zombie, all in French. */
@@ -44,7 +47,10 @@ export interface ZombieSpec extends EnemyDefinition {
   /** Clips of the model, one being picked per body. */
   clips: {
     idle: readonly string[]
-    move: readonly { clip: string; speed: number }[]
+    move: readonly {
+      clip: string
+      speed: number
+    }[]
     death: readonly string[]
     headshot: string
     /** Legless movement, absent when the legs cannot be lost. */
@@ -58,21 +64,6 @@ export interface ZombieSpec extends EnemyDefinition {
   }
 }
 
-export function blow(
-  clip: string,
-  duration: number,
-  hitAt: number,
-  extra: Partial<ZombieAttack> = {},
-): ZombieAttack {
-  return {
-    clip,
-    duration,
-    hitAt,
-    damage: 1,
-    push: 0.5,
-    launch: 0,
-    reach: 0,
-    weight: 1,
-    ...extra,
-  }
+export function blow(clip: string, duration: number, hitAt: number, extra: Partial<ZombieAttack> = {}): ZombieAttack {
+  return { clip, duration, hitAt, damage: 1, push: 0.5, launch: 0, reach: 0, weight: 1, ...extra }
 }

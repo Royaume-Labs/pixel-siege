@@ -29,10 +29,7 @@
 
 .bestiary__grid {
   display: grid;
-  grid-template-columns: repeat(
-    auto-fill,
-    minmax(calc(150 * var(--ui-unit)), 1fr)
-  );
+  grid-template-columns: repeat(auto-fill, minmax(calc(150 * var(--ui-unit)), 1fr));
   gap: calc(8 * var(--ui-unit));
   max-height: 50vh;
   overflow-y: auto;

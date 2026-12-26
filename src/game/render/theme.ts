@@ -12,11 +12,4 @@ export interface RendererTheme {
   hemi: number
 }
 
-export const KINGDOM_THEME: RendererTheme = Object.freeze({
-  sky: 0x4c1e2e,
-  fog: 0x381a28,
-  fogD: 0.0065,
-  sun: 0xffc38a,
-  sunI: 1.9,
-  hemi: 0.85,
-})
+export const KINGDOM_THEME: RendererTheme = Object.freeze({ sky: 0x4c1e2e, fog: 0x381a28, fogD: 0.0065, sun: 0xffc38a, sunI: 1.9, hemi: 0.85 })

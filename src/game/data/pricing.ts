@@ -44,30 +44,15 @@ const MAX_WAVE_FACTOR = 2
 /** Share of the price of the better weapon that an upgrade costs. */
 const UPGRADE_SHARE = 0.6
 /** Share of the price of the weapon that one level of a tune costs. */
-const TUNE_SHARES: Readonly<Record<TuneStat, number>> = {
-  damage: 1.5,
-  accuracy: 1,
-  magazine: 1.5,
-  rate: 1.5,
-  reload: 1,
-}
+const TUNE_SHARES: Readonly<Record<TuneStat, number>> = { damage: 1.5, accuracy: 1, magazine: 1.5, rate: 1.5, reload: 1 }
 
-const waveFactor = (wave: number) =>
-  Math.min(
-    MAX_WAVE_FACTOR,
-    1 + RISE * Math.floor(Math.max(0, wave - 1) / WAVES_PER_RISE),
-  )
+const waveFactor = (wave: number) => Math.min(MAX_WAVE_FACTOR, 1 + RISE * Math.floor(Math.max(0, wave - 1) / WAVES_PER_RISE))
 
 const round = (price: number) => Math.round(price / 10) * 10
 
 export function weaponPrice({ id, rarity }: PricedWeapon, wave: number) {
   const type = Object.values(WEAPONS).find((weapon) => weapon.id === id)?.type
-  return round(
-    BASE_PRICE *
-      waveFactor(wave) *
-      (TYPE_FACTORS[type ?? ''] ?? 1) *
-      RARITY_FACTORS[rarity],
-  )
+  return round(BASE_PRICE * waveFactor(wave) * (TYPE_FACTORS[type ?? ''] ?? 1) * RARITY_FACTORS[rarity])
 }
 
 /** Price of raising a weapon by one rarity. */
@@ -79,8 +64,7 @@ export function upgradePrice({ id, rarity }: PricedWeapon, wave: number) {
  * ROY won for a wave cleared: 100 for the first, one more for each later one,
  * up to 500.
  */
-export const waveReward = (wave: number) =>
-  Math.min(500, 100 + Math.max(0, wave - 1))
+export const waveReward = (wave: number) => Math.min(500, 100 + Math.max(0, wave - 1))
 
 /** Price of one more level of a characteristic of a weapon. */
 export function tunePrice(stat: TuneStat, weapon: PricedWeapon, wave: number) {
@@ -90,30 +74,30 @@ export function tunePrice(stat: TuneStat, weapon: PricedWeapon, wave: number) {
 /** Price of another choice of weapons at the armoury. */
 export const rerollPrice = (wave: number) => round(100 * waveFactor(wave))
 
-export const supplyPrice = (kind: SupplyKind, wave: number) =>
-  round(SUPPLIES[kind].price * waveFactor(wave))
+export const supplyPrice = (kind: SupplyKind, wave: number) => round(SUPPLIES[kind].price * waveFactor(wave))
 
 /** Price of `item`, or `null` when it cannot be bought as described. */
-export function purchasePrice(
-  item: string,
-  wave: number,
-  weapon?: PricedWeapon,
-) {
+export function purchasePrice(item: string, wave: number, weapon?: PricedWeapon) {
   if (Object.hasOwn(SUPPLIES, item)) {
     return supplyPrice(item as SupplyKind, wave)
   }
   if (item === 'reroll') return rerollPrice(wave)
+
   const stat = item.startsWith('tune-') ? item.slice('tune-'.length) : ''
   const tune = Object.hasOwn(TUNES, stat) ? (stat as TuneStat) : null
+
   if (!tune && item !== 'armory' && item !== 'forge') return null
+
   const raises = item === 'forge'
   const known = Object.values(WEAPONS).some(({ id }) => id === weapon?.id)
   // There is nothing above the last rarity.
   const last = RARITIES.length - (raises ? 2 : 1)
   const rarity = weapon?.rarity
+
   if (!known || !Number.isInteger(rarity) || rarity! < 0 || rarity! > last) {
     return null
   }
   if (tune) return tunePrice(tune, weapon!, wave)
+
   return raises ? upgradePrice(weapon!, wave) : weaponPrice(weapon!, wave)
 }

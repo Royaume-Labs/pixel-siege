@@ -17,15 +17,9 @@ export const MIRROR_ZOMBIE: ZombieSpec = {
     resistances: [],
     spawn: 'Sort de terre.',
     blows: {
-      attack_mirror_shard: [
-        'Éclat de miroir',
-        'Un projectile, à quelques pas.',
-      ],
+      attack_mirror_shard: ['Éclat de miroir', 'Un projectile, à quelques pas.'],
       attack_mirror_step: ['Pas reflété', 'Il se jette sur vous.'],
-      attack_shard_storm: [
-        'Tempête d’éclats',
-        'Il tourne sur lui-même et balaie autour.',
-      ],
+      attack_shard_storm: ['Tempête d’éclats', 'Il tourne sur lui-même et balaie autour.'],
     },
   },
   modelHeight: 2.05,

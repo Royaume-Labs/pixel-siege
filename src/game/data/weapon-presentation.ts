@@ -19,13 +19,7 @@ import { deepFreeze } from '../../shared/utils/deep-freeze.ts'
  * - `sfx`: legacy sound family key (`SFX.shoot(w.def.sfx)`).
  */
 
-const DEFAULT_BEAM = Object.freeze({
-  color: 0xffe9a8,
-  life: 0.06,
-  thickness: 0.035,
-  pierceLife: 0.18,
-  pierceThickness: 0.07,
-})
+const DEFAULT_BEAM = Object.freeze({ color: 0xffe9a8, life: 0.06, thickness: 0.035, pierceLife: 0.18, pierceThickness: 0.07 })
 
 export interface BeamStyle {
   color: number
@@ -41,21 +35,16 @@ export interface WeaponPresentation {
   modelAssetId: string | null
   rarityAssets: Record<
     string,
-    { modelAssetId?: string; textureAssetId?: string }
+    {
+      modelAssetId?: string
+      textureAssetId?: string
+    }
   >
   sfx: string
   beam: BeamStyle
 }
 
-function weaponPresentation({
-  modelAssetId,
-  sfx,
-  beam,
-}: {
-  modelAssetId: string
-  sfx: string
-  beam?: Partial<BeamStyle>
-}): WeaponPresentation {
+function weaponPresentation({ modelAssetId, sfx, beam }: { modelAssetId: string; sfx: string; beam?: Partial<BeamStyle> }): WeaponPresentation {
   return {
     modelAssetId,
     rarityAssets: {},
@@ -64,19 +53,11 @@ function weaponPresentation({
   }
 }
 
-export const LEGACY_WEAPON_PRESENTATION: Readonly<
-  Record<string, WeaponPresentation>
-> = deepFreeze(
+export const LEGACY_WEAPON_PRESENTATION: Readonly<Record<string, WeaponPresentation>> = deepFreeze(
   withArsenal({
-    pistol: weaponPresentation({
-      modelAssetId: 'WEAPON_PISTOL',
-      sfx: 'pistol',
-    }),
+    pistol: weaponPresentation({ modelAssetId: 'WEAPON_PISTOL', sfx: 'pistol' }),
     smg: weaponPresentation({ modelAssetId: 'WEAPON_SMG', sfx: 'smg' }),
-    shotgun: weaponPresentation({
-      modelAssetId: 'WEAPON_SHOTGUN',
-      sfx: 'shotgun',
-    }),
+    shotgun: weaponPresentation({ modelAssetId: 'WEAPON_SHOTGUN', sfx: 'shotgun' }),
     rifle: weaponPresentation({ modelAssetId: 'WEAPON_RIFLE', sfx: 'pistol' }),
     sniper: weaponPresentation({
       modelAssetId: 'WEAPON_SNIPER',
@@ -88,34 +69,19 @@ export const LEGACY_WEAPON_PRESENTATION: Readonly<
       sfx: 'rail',
       beam: { color: 0x7df9ff },
     }),
-    minigun: weaponPresentation({
-      modelAssetId: 'WEAPON_MINIGUN',
-      sfx: 'minigun',
-    }),
-    rocket: weaponPresentation({
-      modelAssetId: 'WEAPON_ROCKET',
-      sfx: 'rocket',
-    }),
+    minigun: weaponPresentation({ modelAssetId: 'WEAPON_MINIGUN', sfx: 'minigun' }),
+    rocket: weaponPresentation({ modelAssetId: 'WEAPON_ROCKET', sfx: 'rocket' }),
     tesla: weaponPresentation({
       modelAssetId: 'WEAPON_TESLA',
       sfx: 'tesla',
-      beam: {
-        color: 0x9df5ff,
-        life: 0.16,
-        thickness: 0.07,
-        primaryThickness: 0.07,
-        chainThickness: 0.05,
-      },
+      beam: { color: 0x9df5ff, life: 0.16, thickness: 0.07, primaryThickness: 0.07, chainThickness: 0.05 },
     }),
     axe: weaponPresentation({
       modelAssetId: 'WEAPON_AXE',
       sfx: 'melee',
       beam: { color: 0xfff2c0, life: 0.12, thickness: 0.05 },
     }),
-    grenade: weaponPresentation({
-      modelAssetId: 'WEAPON_GRENADE',
-      sfx: 'melee',
-    }),
+    grenade: weaponPresentation({ modelAssetId: 'WEAPON_GRENADE', sfx: 'melee' }),
   }),
 )
 
@@ -125,5 +91,6 @@ function withArsenal(presentations: Record<string, WeaponPresentation>) {
     const modelAssetId = `WEAPON_${id.toUpperCase().replaceAll('-', '_')}`
     presentations[id] = { ...presentations[base], modelAssetId }
   }
+
   return presentations
 }

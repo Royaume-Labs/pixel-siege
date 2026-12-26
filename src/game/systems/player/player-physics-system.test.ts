@@ -1,14 +1,8 @@
 import { describe, expect, it, vi } from 'vitest'
 import { EventBus } from '../../core/event-bus.ts'
 import { Player } from '../../entities/player/player.ts'
-import {
-  PLAYER_EVENTS,
-  PLAYER_LANDING_ANIMATION_TIME,
-  PLAYER_MOVEMENT,
-} from '../../entities/player/player-state.ts'
-import {
-  WORLD_HALF_EXTENT,
-} from '../../world/world-constants.ts'
+import { PLAYER_EVENTS, PLAYER_LANDING_ANIMATION_TIME, PLAYER_MOVEMENT } from '../../entities/player/player-state.ts'
+import { WORLD_HALF_EXTENT } from '../../world/world-constants.ts'
 import { PlayerPhysicsSystem } from './player-physics-system.ts'
 import { createBox, createBoxWorld } from './player-test-world.ts'
 import type { PlayerOptions } from '../../entities/player/player.ts'
@@ -37,18 +31,15 @@ describe('PlayerPhysicsSystem', () => {
     expect(() => new PlayerPhysicsSystem()).toThrow(TypeError)
     // @ts-expect-error invalid dependencies on purpose
     expect(() => new PlayerPhysicsSystem({ events })).toThrow(/collideCircle/)
-    expect(
-      // @ts-expect-error invalid dependencies on purpose
-      () => new PlayerPhysicsSystem({ world: { collideCircle() {} } }),
-    ).toThrow(/event bus/)
+    const world = { collideCircle() {} }
+    // @ts-expect-error invalid dependencies on purpose
+    expect(() => new PlayerPhysicsSystem({ world })).toThrow(/event bus/)
   })
 
   it('exposes the legacy playable bounds and reusable collision result', () => {
     const { physics } = setup()
 
-    expect(physics.bounds).toBe(
-      WORLD_HALF_EXTENT - PLAYER_MOVEMENT.worldBoundMargin,
-    )
+    expect(physics.bounds).toBe(WORLD_HALF_EXTENT - PLAYER_MOVEMENT.worldBoundMargin)
     expect(physics.bounds).toBe(78)
     expect(physics.collision).toEqual({ hit: false, support: null })
   })
@@ -104,6 +95,7 @@ describe('PlayerPhysicsSystem', () => {
     let maxHeight = player.feetY
     let steps = 0
     let lastLanding = null
+
     while (!player.grounded && steps < 400) {
       const support = steps === 0 ? physics.resolveHorizontal(player) : null
       lastLanding = physics.updateVertical(player, 0.016, support)
@@ -162,9 +154,7 @@ describe('PlayerPhysicsSystem', () => {
     expect(player.movement.jumps).toBe(2)
     expect(player.movement.superUsed).toBe(true)
     expect(player.slamming).toBe(true)
-    expect(player.movement.forwardBoost).toBe(
-      PLAYER_MOVEMENT.superJumpForwardSpeed,
-    )
+    expect(player.movement.forwardBoost).toBe(PLAYER_MOVEMENT.superJumpForwardSpeed)
     expect(player.movement.forwardBoostDir.x).toBeCloseTo(0)
     expect(player.movement.forwardBoostDir.z).toBeCloseTo(-1)
     expect(superJumped).toHaveBeenCalledTimes(1)
@@ -201,6 +191,7 @@ describe('PlayerPhysicsSystem', () => {
 
     let landing = null
     let steps = 0
+
     while (!player.grounded && steps < 400) {
       landing = physics.updateVertical(player, 0.016, null)
       steps += 1
@@ -212,27 +203,13 @@ describe('PlayerPhysicsSystem', () => {
     expect(player.grounded).toBe(true)
     expect(player.feetY).toBe(0)
     expect(slamImpact).toHaveBeenCalledTimes(1)
-    expect(slamImpact.mock.calls[0][0]).toEqual({
-      player,
-      x: player.position.x,
-      y: 0,
-      z: player.position.z,
-    })
+    expect(slamImpact.mock.calls[0][0]).toEqual({ player, x: player.position.x, y: 0, z: player.position.z })
     expect(landed.mock.calls[0][0].slamming).toBe(true)
   })
 
   it('lands on a raised support detected through the world collision query', () => {
-    const platform = createBox({
-      minx: -2,
-      maxx: 2,
-      miny: 0,
-      maxy: 2,
-      minz: -2,
-      maxz: 2,
-    })
-    const { events, player, physics } = setup({
-      box: platform,
-    })
+    const platform = createBox({ minx: -2, maxx: 2, miny: 0, maxy: 2, minz: -2, maxz: 2 })
+    const { events, player, physics } = setup({ box: platform })
     const landed = vi.fn()
     events.on(PLAYER_EVENTS.LANDED, landed)
     player.position.y = 2.3
@@ -240,6 +217,7 @@ describe('PlayerPhysicsSystem', () => {
     player.grounded = false
 
     let steps = 0
+
     while (!player.grounded && steps < 100) {
       const support = physics.resolveHorizontal(player)
       expect(support).toBe(2)
@@ -255,14 +233,7 @@ describe('PlayerPhysicsSystem', () => {
   })
 
   it('reports the support height without moving the player', () => {
-    const platform = createBox({
-      minx: -2,
-      maxx: 2,
-      miny: 0,
-      maxy: 2,
-      minz: -2,
-      maxz: 2,
-    })
+    const platform = createBox({ minx: -2, maxx: 2, miny: 0, maxy: 2, minz: -2, maxz: 2 })
     const { player, physics } = setup({ box: platform })
     player.position.y = 2
 
@@ -274,14 +245,7 @@ describe('PlayerPhysicsSystem', () => {
   })
 
   it('walks off a raised support and falls under gravity', () => {
-    const platform = createBox({
-      minx: -2,
-      maxx: 2,
-      miny: 0,
-      maxy: 2,
-      minz: -2,
-      maxz: 2,
-    })
+    const platform = createBox({ minx: -2, maxx: 2, miny: 0, maxy: 2, minz: -2, maxz: 2 })
     const { player, physics } = setup({ box: platform })
     player.position.y = 2
     physics.resolveHorizontal(player)
@@ -303,14 +267,7 @@ describe('PlayerPhysicsSystem', () => {
   })
 
   it('keeps a grounded player within the legacy support tolerance and drops it beyond', () => {
-    const platform = createBox({
-      minx: -2,
-      maxx: 2,
-      miny: 0,
-      maxy: 2,
-      minz: -2,
-      maxz: 2,
-    })
+    const platform = createBox({ minx: -2, maxx: 2, miny: 0, maxy: 2, minz: -2, maxz: 2 })
     const { player, physics } = setup({ box: platform })
     player.position.y = 2.04
     player.vy = 0
@@ -329,14 +286,7 @@ describe('PlayerPhysicsSystem', () => {
   })
 
   it('pushes the player out of a wall collider horizontally', () => {
-    const wall = createBox({
-      minx: 1,
-      maxx: 3,
-      miny: 0,
-      maxy: 3,
-      minz: -3,
-      maxz: 3,
-    })
+    const wall = createBox({ minx: 1, maxx: 3, miny: 0, maxy: 3, minz: -3, maxz: 3 })
     const { player, physics } = setup({ box: wall })
     player.position.x = 0.8
 
@@ -349,17 +299,8 @@ describe('PlayerPhysicsSystem', () => {
   })
 
   it('resolves collisions against a prop collider', () => {
-    const barrel = createBox({
-      minx: -0.5,
-      maxx: 0.5,
-      miny: 0,
-      maxy: 1.2,
-      minz: -0.5,
-      maxz: 0.5,
-    })
-    const { player, physics } = setup({
-      box: barrel,
-    })
+    const barrel = createBox({ minx: -0.5, maxx: 0.5, miny: 0, maxy: 1.2, minz: -0.5, maxz: 0.5 })
+    const { player, physics } = setup({ box: barrel })
     player.position.x = 0.3
     player.position.z = 0.7
 
@@ -396,10 +337,7 @@ describe('PlayerPhysicsSystem with an inert world', () => {
   it('treats an empty world as flat ground', () => {
     const events = new EventBus()
     const player = new Player({ id: 1, events })
-    const physics = new PlayerPhysicsSystem({
-      world: createFlatWorld(),
-      events,
-    })
+    const physics = new PlayerPhysicsSystem({ world: createFlatWorld(), events })
 
     expect(physics.resolveHorizontal(player)).toBeNull()
     expect(physics.supportAt(player)).toBe(0)

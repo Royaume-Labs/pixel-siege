@@ -2,16 +2,16 @@ import { Select } from '@base-ui/react/select'
 
 export type BaseSelectProps = Omit<Select.Root.Props<string>, 'items'> & {
   label: string
-  items: { value: string; label: string }[]
+  items: {
+    value: string
+    label: string
+  }[]
 }
 
 export function BaseSelect({ label, items, ...rest }: BaseSelectProps) {
   return (
     <Select.Root items={items} defaultValue={items[0].value} {...rest}>
-      <Select.Trigger
-        aria-label={label}
-        className="bui-control bui-disclosure ui-panel"
-      >
+      <Select.Trigger aria-label={label} className="bui-control bui-disclosure ui-panel">
         <Select.Value />
       </Select.Trigger>
       <Select.Portal>
@@ -19,11 +19,7 @@ export function BaseSelect({ label, items, ...rest }: BaseSelectProps) {
           <Select.Popup className="bui-floating bui-popup ui-panel">
             <Select.List>
               {items.map((item) => (
-                <Select.Item
-                  key={item.value}
-                  value={item.value}
-                  className="bui-item"
-                >
+                <Select.Item key={item.value} value={item.value} className="bui-item">
                   <Select.ItemText>{item.label}</Select.ItemText>
                   <Select.ItemIndicator>■</Select.ItemIndicator>
                 </Select.Item>

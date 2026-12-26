@@ -18,10 +18,7 @@ export const BURNING_ZOMBIE: ZombieSpec = {
     spawn: 'Sort de terre.',
     blows: {
       attack_fireball_throw: ['Boule de feu', 'Un projectile, à quelques pas.'],
-      attack_fire_breath: [
-        'Souffle de feu',
-        'Un jet continu à courte distance.',
-      ],
+      attack_fire_breath: ['Souffle de feu', 'Un jet continu à courte distance.'],
       attack_immolation: ['Immolation', 'Une explosion tout autour de lui.'],
     },
   },

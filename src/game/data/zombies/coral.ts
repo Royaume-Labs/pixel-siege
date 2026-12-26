@@ -18,15 +18,9 @@ export const CORAL_ZOMBIE: ZombieSpec = {
     resistances: [],
     spawn: 'Sort de terre.',
     blows: {
-      attack_coral_spike: [
-        'Pointe de corail',
-        'Un projectile, à quelques pas.',
-      ],
+      attack_coral_spike: ['Pointe de corail', 'Un projectile, à quelques pas.'],
       attack_brine_jet: ['Jet de saumure', 'Un jet continu à courte distance.'],
-      attack_reef_burst: [
-        'Éclat du récif',
-        'Une explosion tout autour de lui.',
-      ],
+      attack_reef_burst: ['Éclat du récif', 'Une explosion tout autour de lui.'],
     },
   },
   modelHeight: 2.32,

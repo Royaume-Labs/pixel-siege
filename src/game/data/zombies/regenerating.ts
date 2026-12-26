@@ -17,14 +17,8 @@ export const REGENERATING_ZOMBIE: ZombieSpec = {
     resistances: [],
     spawn: 'Sort de terre.',
     blows: {
-      attack_tendril_lash: [
-        'Fouet de filaments',
-        'Frappe plus loin qu’on ne le croit.',
-      ],
-      attack_frenzied_claws: [
-        'Griffes frénétiques',
-        'Une série de coups rapides.',
-      ],
+      attack_tendril_lash: ['Fouet de filaments', 'Frappe plus loin qu’on ne le croit.'],
+      attack_frenzied_claws: ['Griffes frénétiques', 'Une série de coups rapides.'],
       attack_leech_grab: ['Saisie sangsue', 'Il vous agrippe.'],
     },
   },

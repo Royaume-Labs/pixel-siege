@@ -33,10 +33,7 @@ describe('PlayerMovement', () => {
   })
 
   it('accepts per-run configuration overrides without mutating the defaults', () => {
-    const movement = new PlayerMovement({
-      dashCooldown: 1.4,
-      baseSpeed: 9,
-    })
+    const movement = new PlayerMovement({ dashCooldown: 1.4, baseSpeed: 9 })
 
     expect(movement.dashCooldown).toBe(1.4)
     expect(movement.config.baseSpeed).toBe(9)

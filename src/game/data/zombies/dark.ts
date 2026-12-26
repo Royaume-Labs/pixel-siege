@@ -18,14 +18,8 @@ export const DARK_ZOMBIE: ZombieSpec = {
     spawn: 'Sort de terre.',
     blows: {
       attack_shadow_step: ['Pas d’ombre', 'Il se jette sur vous.'],
-      attack_shadow_lash: [
-        'Fouet d’ombre',
-        'Frappe plus loin qu’on ne le croit.',
-      ],
-      attack_darkness: [
-        'Ténèbres',
-        'Une invocation qui vous atteint à distance.',
-      ],
+      attack_shadow_lash: ['Fouet d’ombre', 'Frappe plus loin qu’on ne le croit.'],
+      attack_darkness: ['Ténèbres', 'Une invocation qui vous atteint à distance.'],
     },
   },
   modelHeight: 2.34,

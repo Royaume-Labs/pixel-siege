@@ -29,7 +29,9 @@ function createTarget(extra = {}) {
     },
     totalListeners() {
       let total = 0
+
       for (const list of listeners.values()) total += list.length
+
       return total
     },
     requestPointerLock: vi.fn(),
@@ -57,12 +59,7 @@ function setup({
   const documentTarget = createTarget()
   const windowTarget = createTarget()
   const eventBus = new EventBus()
-  const input = new InputSystem({
-    documentTarget,
-    windowTarget,
-    canvas,
-    eventBus,
-  })
+  const input = new InputSystem({ documentTarget, windowTarget, canvas, eventBus })
   input.attach()
   input.setActive(active)
   return { input, documentTarget, windowTarget, eventBus }
@@ -148,10 +145,7 @@ describe('InputSystem', () => {
 
     documentTarget.dispatch('keydown', createKeyEvent('Space'))
     input.endFrame()
-    documentTarget.dispatch(
-      'keydown',
-      createKeyEvent('Space', { repeat: true }),
-    )
+    documentTarget.dispatch('keydown', createKeyEvent('Space', { repeat: true }))
 
     expect(input.wasPressed(INPUT_ACTIONS.JUMP)).toBe(false)
   })
@@ -161,11 +155,15 @@ describe('InputSystem', () => {
 
     documentTarget.dispatch(
       'keydown',
-      createKeyEvent('KeyW', { target: { tagName: 'INPUT' } }),
+      createKeyEvent('KeyW', {
+        target: { tagName: 'INPUT' },
+      }),
     )
     documentTarget.dispatch(
       'keydown',
-      createKeyEvent('Space', { target: { tagName: 'INPUT' } }),
+      createKeyEvent('Space', {
+        target: { tagName: 'INPUT' },
+      }),
     )
 
     expect(input.isDown(INPUT_ACTIONS.FORWARD)).toBe(false)
@@ -232,7 +230,10 @@ describe('InputSystem', () => {
 
     documentTarget.dispatch('mousemove', { movementX: 10, movementY: 4 })
     documentTarget.dispatch('mousemove', { movementX: -3, movementY: 1 })
-    const look = {} as { x: number; y: number }
+    const look = {} as {
+      x: number
+      y: number
+    }
     expect(input.consumeLook(look)).toBe(look)
     expect(look).toEqual({ x: 7, y: 5 })
     expect(input.consumeLook()).toEqual({ x: 0, y: 0 })
@@ -396,21 +397,22 @@ describe('InputSystem player controls', () => {
     const handlers = new Map<string, (event: Event) => void>()
     const documentTarget = {
       pointerLockElement: {},
-      addEventListener: (type: string, handler: (event: Event) => void) =>
-        handlers.set(type, handler),
+      addEventListener: (type: string, handler: (event: Event) => void) => handlers.set(type, handler),
     }
     const input = new InputSystem({ documentTarget, windowTarget: null })
     input.attach()
     input.setControls({ ...DEFAULT_SETTINGS.controls, ...controls })
     input.setActive(true)
-    const send = (type: string, event: object) =>
-      handlers.get(type)!(event as Event)
+    const send = (type: string, event: object) => handlers.get(type)!(event as Event)
     return { input, send }
   }
 
   it('reads the rebound key and forgets the former one', () => {
     const { input, send } = setup({
-      bindings: { ...DEFAULT_SETTINGS.controls.bindings, reload: ['KeyK'] },
+      bindings: {
+        ...DEFAULT_SETTINGS.controls.bindings,
+        reload: ['KeyK'],
+      },
     })
 
     send('keydown', { code: 'KeyR' })

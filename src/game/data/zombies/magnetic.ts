@@ -17,18 +17,9 @@ export const MAGNETIC_ZOMBIE: ZombieSpec = {
     resistances: [],
     spawn: 'Sort de terre.',
     blows: {
-      attack_magnet_hurl: [
-        'Projection de ferraille',
-        'Un projectile, à quelques pas.',
-      ],
-      attack_magnetic_pull: [
-        'Attraction',
-        'Une invocation qui vous atteint à distance.',
-      ],
-      attack_polarity_blast: [
-        'Onde de polarité',
-        'Une explosion tout autour de lui.',
-      ],
+      attack_magnet_hurl: ['Projection de ferraille', 'Un projectile, à quelques pas.'],
+      attack_magnetic_pull: ['Attraction', 'Une invocation qui vous atteint à distance.'],
+      attack_polarity_blast: ['Onde de polarité', 'Une explosion tout autour de lui.'],
     },
   },
   modelHeight: 2.05,

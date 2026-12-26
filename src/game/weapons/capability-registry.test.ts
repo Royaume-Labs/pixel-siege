@@ -12,13 +12,16 @@ describe('CapabilityRegistry', () => {
     for (const kind of Object.values(CAPABILITY_KINDS)) {
       expect(registry.list(kind)).toEqual([])
     }
+
     expect(registry.has(CAPABILITY_KINDS.TRIGGER, 'tap')).toBe(false)
     expect(registry.get(CAPABILITY_KINDS.TRIGGER, 'tap')).toBeUndefined()
   })
 
   it('registers and resolves a capability by kind and id', () => {
     const registry = createRegistry()
-    const capability = { fire: () => 1 }
+    const capability = {
+      fire: () => 1,
+    }
 
     registry.register(CAPABILITY_KINDS.TRIGGER, 'tap', capability)
 
@@ -32,33 +35,39 @@ describe('CapabilityRegistry', () => {
   it('enforces the contract of every kind', () => {
     const registry = createRegistry()
 
+    expect(() => registry.register(CAPABILITY_KINDS.TRIGGER, 'broken', {})).toThrow(/fire\(\)/)
     expect(() =>
-      registry.register(CAPABILITY_KINDS.TRIGGER, 'broken', {}),
-    ).toThrow(/fire\(\)/)
-    expect(() =>
-      registry.register(CAPABILITY_KINDS.DELIVERY, 'broken', { run: () => {} }),
+      registry.register(CAPABILITY_KINDS.DELIVERY, 'broken', {
+        run: () => {},
+      }),
     ).toThrow(/execute\(\)/)
     expect(() =>
       // Deliberately invalid input.
       registry.register(CAPABILITY_KINDS.MODIFIER, 'broken', null!),
     ).toThrow(TypeError)
-    expect(() =>
-      registry.register(CAPABILITY_KINDS.PAYLOAD, 'broken', { apply: true }),
-    ).toThrow(/apply\(\)/)
+    expect(() => registry.register(CAPABILITY_KINDS.PAYLOAD, 'broken', { apply: true })).toThrow(/apply\(\)/)
   })
 
   it('rejects duplicates, unknown kinds and empty identifiers', () => {
     const registry = createRegistry()
-    registry.register(CAPABILITY_KINDS.TRIGGER, 'tap', { fire: () => 1 })
+    registry.register(CAPABILITY_KINDS.TRIGGER, 'tap', {
+      fire: () => 1,
+    })
 
     expect(() =>
-      registry.register(CAPABILITY_KINDS.TRIGGER, 'tap', { fire: () => 1 }),
+      registry.register(CAPABILITY_KINDS.TRIGGER, 'tap', {
+        fire: () => 1,
+      }),
     ).toThrow(/already registered/)
     expect(() =>
-      registry.register('unknown-kind', 'tap', { fire: () => 1 }),
+      registry.register('unknown-kind', 'tap', {
+        fire: () => 1,
+      }),
     ).toThrow(RangeError)
     expect(() =>
-      registry.register(CAPABILITY_KINDS.TRIGGER, '', { fire: () => 1 }),
+      registry.register(CAPABILITY_KINDS.TRIGGER, '', {
+        fire: () => 1,
+      }),
     ).toThrow(TypeError)
   })
 
@@ -76,25 +85,31 @@ describe('CapabilityRegistry', () => {
   it('throws from require() for an unknown capability', () => {
     const registry = createRegistry()
 
-    expect(() => registry.require(CAPABILITY_KINDS.PAYLOAD, 'custom')).toThrow(
-      /not registered/,
-    )
+    expect(() => registry.require(CAPABILITY_KINDS.PAYLOAD, 'custom')).toThrow(/not registered/)
     expect(registry.unregister(CAPABILITY_KINDS.PAYLOAD, 'custom')).toBe(false)
     expect(registry.list('unknown-kind')).toEqual([])
   })
 
   it('keeps registration order in list()', () => {
     const registry = createRegistry()
-    registry.register(CAPABILITY_KINDS.TRIGGER, 'b', { fire: () => 0 })
-    registry.register(CAPABILITY_KINDS.TRIGGER, 'a', { fire: () => 0 })
-    registry.register(CAPABILITY_KINDS.TRIGGER, 'c', { fire: () => 0 })
+    registry.register(CAPABILITY_KINDS.TRIGGER, 'b', {
+      fire: () => 0,
+    })
+    registry.register(CAPABILITY_KINDS.TRIGGER, 'a', {
+      fire: () => 0,
+    })
+    registry.register(CAPABILITY_KINDS.TRIGGER, 'c', {
+      fire: () => 0,
+    })
 
     expect(registry.list(CAPABILITY_KINDS.TRIGGER)).toEqual(['b', 'a', 'c'])
   })
 
   it('disposes every capability and refuses further registration', () => {
     const registry = createRegistry()
-    registry.register(CAPABILITY_KINDS.TRIGGER, 'tap', { fire: () => 1 })
+    registry.register(CAPABILITY_KINDS.TRIGGER, 'tap', {
+      fire: () => 1,
+    })
 
     registry.dispose()
     registry.dispose()
@@ -102,7 +117,9 @@ describe('CapabilityRegistry', () => {
     expect(registry.disposed).toBe(true)
     expect(registry.has(CAPABILITY_KINDS.TRIGGER, 'tap')).toBe(false)
     expect(() =>
-      registry.register(CAPABILITY_KINDS.TRIGGER, 'tap', { fire: () => 1 }),
+      registry.register(CAPABILITY_KINDS.TRIGGER, 'tap', {
+        fire: () => 1,
+      }),
     ).toThrow(/disposed/)
   })
 })

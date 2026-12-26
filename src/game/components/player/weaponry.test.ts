@@ -47,13 +47,8 @@ describe('Weaponry', () => {
 
     expect(weaponry.giveWeapon(registry, 'pistol').dropped!.id).toBe('axe')
     expect(weaponry.giveWeapon(registry, 'shotgun').dropped!.id).toBe('smg')
-    expect(weaponry.weapons.map((weapon) => weapon?.id)).toEqual([
-      'shotgun',
-      'pistol',
-    ])
-    expect(weaponry.pushStartingWeapon(registry.createInstance('rifle'))).toBe(
-      false,
-    )
+    expect(weaponry.weapons.map((weapon) => weapon?.id)).toEqual(['shotgun', 'pistol'])
+    expect(weaponry.pushStartingWeapon(registry.createInstance('rifle'))).toBe(false)
   })
 
   it('skips the empty slot when cycling', () => {
@@ -72,12 +67,7 @@ describe('Weaponry', () => {
     pistol!.ammo = 10
 
     const upgrade = weaponry.giveWeapon(registry, 'pistol', { rarityIdx: 2 })
-    expect(upgrade).toMatchObject({
-      added: false,
-      upgraded: true,
-      ammoAdded: 0,
-      equipped: false,
-    })
+    expect(upgrade).toMatchObject({ added: false, upgraded: true, ammoAdded: 0, equipped: false })
     expect(pistol!.rarity.id).toBe('rare')
     expect(pistol!.ammo).toBe(10)
 
@@ -149,11 +139,7 @@ describe('Weaponry', () => {
     weaponry.pushStartingWeapon(registry.createInstance('pistol'))
     const pistol = weaponry.current
 
-    expect(weaponry.beginReload([])).toEqual({
-      started: false,
-      empty: false,
-      instant: false,
-    })
+    expect(weaponry.beginReload([])).toEqual({ started: false, empty: false, instant: false })
 
     pistol!.mag = 4
     const started = weaponry.beginReload(['fastreload'])
@@ -166,11 +152,7 @@ describe('Weaponry', () => {
 
     weaponry.reloadT = 0
     pistol!.ammo = 0
-    expect(weaponry.beginReload([])).toEqual({
-      started: false,
-      empty: true,
-      instant: false,
-    })
+    expect(weaponry.beginReload([])).toEqual({ started: false, empty: true, instant: false })
   })
 
   it('never reloads a melee weapon with infinite stores', () => {
@@ -192,11 +174,7 @@ describe('Weaponry', () => {
     runtime.mag = 2
     weaponry.pushStartingWeapon(runtime)
 
-    expect(weaponry.beginReload([])).toEqual({
-      started: false,
-      empty: false,
-      instant: true,
-    })
+    expect(weaponry.beginReload([])).toEqual({ started: false, empty: false, instant: true })
     expect(runtime.mag).toBe(12)
     expect(runtime.ammo).toBe(96)
   })

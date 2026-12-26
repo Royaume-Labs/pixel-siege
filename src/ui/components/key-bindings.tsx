@@ -1,9 +1,6 @@
 import { useEffect, useState } from 'react'
 import { DEFAULT_BINDINGS } from '../../shared/constants/controls.ts'
-import type {
-  BindableAction,
-  Bindings,
-} from '../../shared/constants/controls.ts'
+import type { BindableAction, Bindings } from '../../shared/constants/controls.ts'
 import { useKeyLabels } from '../hooks/use-key-labels.ts'
 import { rebind } from '../rebind.ts'
 import { Button } from './button.tsx'
@@ -28,6 +25,7 @@ export function KeyBindings({ bindings, onChange, actions }: KeyBindingsProps) {
 
   useEffect(() => {
     if (!capture) return undefined
+
     const { action, slot } = capture
     const swallow = (event: Event) => {
       event.preventDefault()
@@ -66,17 +64,13 @@ export function KeyBindings({ bindings, onChange, actions }: KeyBindingsProps) {
 
   return (
     <>
-      <p className="ui-note">
-        Cliquez sur une touche puis appuyez sur la nouvelle. Échap annule, Suppr
-        efface. Une touche ne sert qu’à une action.
-      </p>
+      <p className="ui-note">Cliquez sur une touche puis appuyez sur la nouvelle. Échap annule, Suppr efface. Une touche ne sert qu’à une action.</p>
       <section className="ui-bindings">
         {actions.map(([action, effect]) => (
           <div key={action} className="ui-bindings__row">
             <span>{effect}</span>
             {SLOTS.map((slot) => {
-              const waiting =
-                capture?.action === action && capture.slot === slot
+              const waiting = capture?.action === action && capture.slot === slot
               const code = bindings[action][slot]
               return (
                 <button
@@ -94,9 +88,7 @@ export function KeyBindings({ bindings, onChange, actions }: KeyBindingsProps) {
           </div>
         ))}
       </section>
-      <Button onClick={() => onChange(DEFAULT_BINDINGS)}>
-        TOUCHES PAR DÉFAUT
-      </Button>
+      <Button onClick={() => onChange(DEFAULT_BINDINGS)}>TOUCHES PAR DÉFAUT</Button>
     </>
   )
 }

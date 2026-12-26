@@ -17,14 +17,8 @@ export const PARASITE_ZOMBIE: ZombieSpec = {
     resistances: [],
     spawn: 'Sort de terre.',
     blows: {
-      attack_parasite_lash: [
-        'Fouet parasite',
-        'Frappe plus loin qu’on ne le croit.',
-      ],
-      attack_parasite_launch: [
-        'Lâcher de parasite',
-        'Une invocation qui vous atteint à distance.',
-      ],
+      attack_parasite_lash: ['Fouet parasite', 'Frappe plus loin qu’on ne le croit.'],
+      attack_parasite_launch: ['Lâcher de parasite', 'Une invocation qui vous atteint à distance.'],
       attack_host_bite: ['Morsure de l’hôte', 'Une morsure.'],
     },
   },

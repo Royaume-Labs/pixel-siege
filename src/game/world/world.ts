@@ -1,24 +1,10 @@
 import type { KingdomScene } from './royaume/plan.ts'
 import { groundHeight, PLAY } from './royaume/ground.ts'
-import {
-  collideCircle,
-  rayEnemies,
-  rayWorld,
-  type CircleHit,
-  type EnemyHit,
-  type EnemyView,
-  type RayHit,
-} from './collision/collision-queries.ts'
+import { collideCircle, rayEnemies, rayWorld, type CircleHit, type EnemyHit, type EnemyView, type RayHit } from './collision/collision-queries.ts'
 import type { Collider } from './collision/collider.ts'
 import { ColliderGrid } from './collision/collider-grid.ts'
 import { SpawnManager } from './spawn-manager.ts'
-import {
-  DEFAULT_SPAWN,
-  WORLD_HALF_EXTENT,
-  type Point,
-} from './world-constants.ts'
-
-
+import { DEFAULT_SPAWN, WORLD_HALF_EXTENT, type Point } from './world-constants.ts'
 
 /** Sampling distance of rays against the relief, in metres. */
 const TERRAIN_RAY_STEP = 0.25
@@ -61,7 +47,9 @@ export class World {
 
   constructor({
     generator = null,
-  }: { generator?: WorldGeneratorLike | null } = {}) {
+  }: {
+    generator?: WorldGeneratorLike | null
+  } = {}) {
     this.generator = generator
   }
 
@@ -120,17 +108,14 @@ export class World {
     if (this.generator === null) {
       throw new Error('A world needs a generator to regenerate')
     }
+
     const next = this.generator.generate(seed)
     this.#clear()
     this.#seedStr = next.seedStr
     this.#colliders = next.colliders.slice()
     this.#spawn = Object.freeze({ x: next.spawn.x, z: next.spawn.z })
     this.#kingdom = next.kingdom ?? null
-    this.#spawnManager = new SpawnManager({
-      colliders: this.#colliders,
-      spawn: this.#spawn,
-      halfExtent: this.halfExtent,
-    })
+    this.#spawnManager = new SpawnManager({ colliders: this.#colliders, spawn: this.#spawn, halfExtent: this.halfExtent })
     this.#generated = true
     return this
   }
@@ -150,31 +135,19 @@ export class World {
    * @returns `hit` when a box overlaps the circle; `support` is the highest top
    *   the feet rest on.
    */
-  collideCircle(
-    pos: Point,
-    radius: number,
-    feetY: number,
-    bodyHeight: number,
-    doResolve = false,
-    out: CircleHit | null = null,
-  ): CircleHit {
+  collideCircle(pos: Point, radius: number, feetY: number, bodyHeight: number, doResolve = false, out: CircleHit | null = null): CircleHit {
     const near = this.#gridOrNull()?.near(pos.x, pos.z, radius)
-    const result = collideCircle(
-      near ?? this.#colliders,
-      pos,
-      radius,
-      feetY,
-      bodyHeight,
-      doResolve,
-      out,
-    )
+    const result = collideCircle(near ?? this.#colliders, pos, radius, feetY, bodyHeight, doResolve, out)
+
     if (this.hasRelief) {
       // The relief carries the body wherever no box stands higher.
       const ground = this.heightAt(pos.x, pos.z)
+
       if (result.support === null || ground > result.support) {
         result.support = ground
       }
     }
+
     return result
   }
 
@@ -196,31 +169,26 @@ export class World {
     out: RayHit<Collider> | null = null,
   ): RayHit<Collider> | null {
     if (!this.#generated) return null
+
     const along = this.#gridOrNull()?.along(ox, oz, dx, dz, maxT)
-    const hit = rayWorld(
-      along ?? this.#colliders,
-      ox,
-      oy,
-      oz,
-      dx,
-      dy,
-      dz,
-      maxT,
-      skipCollider,
-      out,
-    )
+    const hit = rayWorld(along ?? this.#colliders, ox, oy, oz, dx, dy, dz, maxT, skipCollider, out)
+
     if (!this.hasRelief) return hit
     // March the relief up to the nearest box.
     const end = hit?.t ?? maxT
+
     for (let t = TERRAIN_RAY_STEP; t < end; t += TERRAIN_RAY_STEP) {
       const ground = this.heightAt(ox + dx * t, oz + dz * t)
+
       if (oy + dy * t >= ground) continue
+
       const result = out ?? ({} as RayHit<Collider>)
       result.t = t
       result.col = null
       result.ground = true
       return result
     }
+
     return hit
   }
 
@@ -238,12 +206,14 @@ export class World {
     out: EnemyHit<E> | null = null,
   ): EnemyHit<E> | null {
     if (!this.#generated) return null
+
     return rayEnemies(enemies, ox, oy, oz, dx, dy, dz, maxT, ignore, out)
   }
 
   /** @returns False when the collider was already there. */
   addCollider(collider: Collider): boolean {
     if (this.#disposed || this.#colliders.includes(collider)) return false
+
     this.#colliders.push(collider)
     this.#forgetViews()
     return true
@@ -252,7 +222,9 @@ export class World {
   /** @returns False when the collider was not there. */
   removeCollider(collider: Collider): boolean {
     const index = this.#colliders.indexOf(collider)
+
     if (index === -1) return false
+
     this.#colliders.splice(index, 1)
     this.#forgetViews()
     return true
@@ -261,6 +233,7 @@ export class World {
   /** A small flat world is faster to scan. */
   #gridOrNull() {
     if (this.#kingdom === null) return null
+
     this.#grid ??= new ColliderGrid(this.#colliders)
     return this.#grid
   }

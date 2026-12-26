@@ -19,43 +19,35 @@ export const PLAYER_SECONDS = 365 * 24 * 60 * 60
 function reportIn(text: string | null): ProgressReport | null {
   try {
     const { wave, completed } = JSON.parse(text ?? '') ?? {}
+
     if (!Number.isInteger(wave) || wave < 1 || wave > WAVES.total) return null
     if (typeof completed !== 'boolean') return null
     // Only the last wave ends the chapter.
-    return { wave, completed: completed && wave === WAVES.total }
+    return {
+      wave,
+      completed: completed && wave === WAVES.total,
+    }
   } catch {
     return null
   }
 }
 
 export function anonymousId(request: IncomingMessage) {
-  const match = new RegExp(`(?:^|; )${PLAYER_COOKIE}=([0-9a-f]{32})`).exec(
-    request.headers.cookie ?? '',
-  )
+  const match = new RegExp(`(?:^|; )${PLAYER_COOKIE}=([0-9a-f]{32})`).exec(request.headers.cookie ?? '')
   return match?.[1]
 }
 
-export function createStatsApi(
-  store: GameStore,
-  userOf: ReturnType<typeof createDiscordAuth>['userOf'],
-  signInConfigured: boolean,
-) {
+export function createStatsApi(store: GameStore, userOf: ReturnType<typeof createDiscordAuth>['userOf'], signInConfigured: boolean) {
   /*
    * ponytail: the wave is what the client says. A server that cannot be lied to
    * would have to run the game itself.
    */
-  async function answer(
-    request: IncomingMessage,
-    response: ServerResponse,
-    chapter: string,
-  ) {
-    const headers: Record<string, string> = {
-      'Content-Type': 'application/json',
-      'Cache-Control': 'no-store',
-    }
+  async function answer(request: IncomingMessage, response: ServerResponse, chapter: string) {
+    const headers: Record<string, string> = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }
     const reply = (status: number, body?: object) => {
       response.writeHead(status, headers).end(body && JSON.stringify(body))
     }
+
     if (!(CHAPTERS as readonly string[]).includes(chapter)) return reply(404)
     if (request.method === 'GET') {
       return reply(200, store.chapterStats(chapter))
@@ -65,21 +57,28 @@ export function createStatsApi(
     if (request.headers['content-type'] !== 'application/json') {
       return reply(415)
     }
+
     const report = reportIn(await readBody(request))
+
     if (!report) return reply(400)
+
     let player: string | undefined
+
     if (signInConfigured) {
       const user = userOf(request)
+
       if (!user) return reply(401)
+
       player = `discord:${user.id}`
     } else {
       player = anonymousId(request)
+
       if (!player) {
         player = randomBytes(16).toString('hex')
-        headers['Set-Cookie'] =
-          `${PLAYER_COOKIE}=${player}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${PLAYER_SECONDS}`
+        headers['Set-Cookie'] = `${PLAYER_COOKIE}=${player}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${PLAYER_SECONDS}`
       }
     }
+
     store.recordProgress(chapter, player, report.wave, report.completed)
     reply(200, store.chapterStats(chapter))
   }
@@ -88,7 +87,9 @@ export function createStatsApi(
   return (request: IncomingMessage, response: ServerResponse): boolean => {
     const { pathname } = new URL(request.url ?? '/', 'http://localhost')
     const route = ROUTE.exec(pathname)
+
     if (!route) return false
+
     answer(request, response, route[1]).catch((error: unknown) => {
       console.error('Statistics request failed', error)
       response.writeHead(500).end()

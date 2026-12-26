@@ -32,13 +32,7 @@ export const CONTROL_GROUPS: {
       ['switch-weapon', 'Arme suivante'],
     ],
   },
-  {
-    title: 'ARMES',
-    actions: Array.from({ length: 9 }, (_, index) => [
-      `weapon-${index + 1}` as BindableAction,
-      `Emplacement ${index + 1}`,
-    ]),
-  },
+  { title: 'ARMES', actions: Array.from({ length: 9 }, (_, index) => [`weapon-${index + 1}` as BindableAction, `Emplacement ${index + 1}`]) },
   {
     title: 'COMMUNICATION',
     actions: [

@@ -95,8 +95,16 @@ export interface HudProgress {
   boss: HudBoss | null
   /** Seconds before the next wave, `null` while one is being fought. */
   breakSeconds: number | null
-  chests: { x: number; y: number; content: 'weapon' | 'supply' }[]
-  enemies: { x: number; y: number; type: string }[]
+  chests: {
+    x: number
+    y: number
+    content: 'weapon' | 'supply'
+  }[]
+  enemies: {
+    x: number
+    y: number
+    type: string
+  }[]
 }
 
 /** Payload of the `CORE_EVENTS.HUD_UPDATED` event. */
@@ -112,7 +120,10 @@ export interface DropHud {
   flare: boolean
   jumpOrder: boolean
   fade: number
-  skip: { votes: number; players: number } | null
+  skip: {
+    votes: number
+    players: number
+  } | null
 }
 
 export interface HudOffer {
@@ -142,36 +153,47 @@ export interface HudTune {
 }
 
 /** What is asked of the station the player stands at. */
-export type StationOrder =
-  | { type: 'ammo' | 'medkit' | 'grenade' }
-  | { type: 'tune'; slot: number; stat: HudTune['stat'] }
-  | { type: 'rarity'; slot: number }
-  | { type: 'weapon'; index: number; drop?: boolean }
-  | { type: 'reroll' }
+export type StationOrder = {
+  type: 'ammo' | 'medkit' | 'grenade'
+} | {
+  type: 'tune'
+  slot: number
+  stat: HudTune['stat']
+} | {
+  type: 'rarity'
+  slot: number
+} | {
+  type: 'weapon'
+  index: number
+  drop?: boolean
+} | {
+  type: 'reroll'
+}
 
-export type HudStation =
-  | {
-      kind: 'supply' | 'armory'
-      offers: HudOffer[]
-      /** Teammates can be bought weapons, thrown on the ground. */
-      canThrow?: boolean
-      /** What another choice of weapons costs, at the armoury only. */
-      reroll?: number
-    }
-  | {
-      kind: 'workbench'
-      weapons: {
-        slot: number
-        name: string
-        image: string
-        level: number
-        rarity: HudRarity
-        /** The next rarity and its price, `null` on the last one. */
-        upgrade: { to: HudRarity; price: number } | null
-      }[]
-      /** Tunes of each carried weapon, by slot. */
-      tunes: Record<number, HudTune[]>
-    }
+export type HudStation = {
+  kind: 'supply' | 'armory'
+  offers: HudOffer[]
+  /** Teammates can be bought weapons, thrown on the ground. */
+  canThrow?: boolean
+  /** What another choice of weapons costs, at the armoury only. */
+  reroll?: number
+} | {
+  kind: 'workbench'
+  weapons: {
+    slot: number
+    name: string
+    image: string
+    level: number
+    rarity: HudRarity
+    /** The next rarity and its price, `null` on the last one. */
+    upgrade: {
+      to: HudRarity
+      price: number
+    } | null
+  }[]
+  /** Tunes of each carried weapon, by slot. */
+  tunes: Record<number, HudTune[]>
+}
 
 export interface HudUpdate {
   /** Scope to lay over the screen down the sights, `null` otherwise. */
@@ -180,7 +202,10 @@ export interface HudUpdate {
   nightVision?: boolean
   position: MapPosition
   heading: number
-  health: { current: number; max: number }
+  health: {
+    current: number
+    max: number
+  }
   /** Shield points, drawn joined to the health bar. */
   guard: number
   /** Counts the hits taken in the run, so that each one can flash. */
@@ -208,7 +233,10 @@ export interface HudUpdate {
   /** ROY: the balance of the casino, or the fictive one. `null` while unknown. */
   credits: number | null
   /** Grenades and medkits carried, `null` outside the kingdom. */
-  supplies: { grenade: number; medkit: number } | null
+  supplies: {
+    grenade: number
+    medkit: number
+  } | null
   /** The station within reach, and what it sells. */
   station: HudStation | null
   /** Both gun slots are taken: picking up leaves a weapon behind. */

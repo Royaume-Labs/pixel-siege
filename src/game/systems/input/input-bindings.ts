@@ -63,25 +63,13 @@ export const HELD_ACTIONS: ReadonlySet<string> = Object.freeze(
 )
 
 /** Actions read before the playing-state filter (legacy Escape / KeyP). */
-export const GLOBAL_EDGE_ACTIONS: ReadonlySet<string> = Object.freeze(
-  new Set<string>([INPUT_ACTIONS.PAUSE, INPUT_ACTIONS.TOGGLE_PAUSE]),
-)
+export const GLOBAL_EDGE_ACTIONS: ReadonlySet<string> = Object.freeze(new Set<string>([INPUT_ACTIONS.PAUSE, INPUT_ACTIONS.TOGGLE_PAUSE]))
 
 /** Actions bound to the mouse wheel (`deltaY` sign gives the direction). */
 export const WHEEL_ACTION = INPUT_ACTIONS.SWITCH_WEAPON
 
 /** Keyboard codes whose default browser action is prevented (legacy). */
-export const PREVENT_DEFAULT_CODES = Object.freeze(
-  new Set([
-    'ArrowUp',
-    'ArrowDown',
-    'ArrowLeft',
-    'ArrowRight',
-    'Space',
-    'Tab',
-    'Escape',
-  ]),
-)
+export const PREVENT_DEFAULT_CODES = Object.freeze(new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'Tab', 'Escape']))
 
 /** Actions `weapon-1`..`weapon-9` select a weapon slot. */
 export const WEAPON_SLOT_PREFIX = 'weapon-'
@@ -96,8 +84,11 @@ export function parseWeaponSlot(action: string): number | null {
   if (typeof action !== 'string' || !action.startsWith(WEAPON_SLOT_PREFIX)) {
     return null
   }
+
   const suffix = action.slice(WEAPON_SLOT_PREFIX.length)
+
   if (!/^\d+$/.test(suffix)) return null
+
   const slot = Number.parseInt(suffix, 10)
   return slot >= MIN_WEAPON_SLOT && slot <= MAX_WEAPON_SLOT ? slot : null
 }

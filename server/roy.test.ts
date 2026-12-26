@@ -1,28 +1,16 @@
 import { createServer, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
-import {
-  afterAll,
-  beforeAll,
-  beforeEach,
-  describe,
-  expect,
-  it,
-  vi,
-} from 'vitest'
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createRoyApi, royConfig } from './roy.ts'
 
 /** A fake ROY API: the real one is never called by tests. */
 const royApi = vi.fn<(url: string, init: RequestInit) => Promise<Response>>()
 const config = royConfig({ ROY_API_KEY: 'roy_test' }, true)
 let day = 0
-const handle = createRoyApi(
-  config,
-  () => ({ id: '42', name: 'Gaël', avatarUrl: '' }),
-  {
-    fetch: royApi as unknown as typeof fetch,
-    now: () => day * 24 * 60 * 60 * 1000,
-  },
-)
+const handle = createRoyApi(config, () => ({ id: '42', name: 'Gaël', avatarUrl: '' }), {
+  fetch: royApi as unknown as typeof fetch,
+  now: () => day * 24 * 60 * 60 * 1000,
+})
 
 let server: Server
 let url: string
@@ -51,8 +39,7 @@ const buy = (order: object, type = 'application/json') =>
     body: JSON.stringify(order),
   })
 
-const sent = (call: number) =>
-  JSON.parse(String(royApi.mock.calls[call][1].body))
+const sent = (call: number) => JSON.parse(String(royApi.mock.calls[call][1].body))
 
 describe('ROY', () => {
   it('needs a key and sign-in', () => {
@@ -69,8 +56,7 @@ describe('ROY', () => {
 
   const rifle = { id: 'rifle', rarity: 0 }
   const order = (wave = 9, weapon = rifle) => ({ item: 'armory', wave, weapon })
-  const applied = () =>
-    Response.json({ status: 'applied', balance: 550 }, { status: 200 })
+  const applied = () => Response.json({ status: 'applied', balance: 550 }, { status: 200 })
 
   it('debits the member at its own price, not the one asked', async () => {
     royApi.mockResolvedValueOnce(applied())
@@ -106,13 +92,9 @@ describe('ROY', () => {
     }).then((response) => response.json())
 
   it('pays a cleared wave out of the bank, at its own amount', async () => {
-    royApi
-      .mockResolvedValueOnce(Response.json({ balance: 100_000 }))
-      .mockResolvedValueOnce(Response.json({ balance: 700 }))
+    royApi.mockResolvedValueOnce(Response.json({ balance: 100_000 })).mockResolvedValueOnce(Response.json({ balance: 700 }))
     expect(await win(1)).toEqual({ amount: 100, balance: 700 })
-    expect(royApi.mock.calls[1][0]).toBe(
-      'https://roy.leroyaume.fun/bank/payouts',
-    )
+    expect(royApi.mock.calls[1][0]).toBe('https://roy.leroyaume.fun/bank/payouts')
     expect(sent(1)).toMatchObject({ discordID: '42', amount: 100 })
     // Too soon for another wave.
     expect(await win(2)).toEqual({ amount: 0, balance: null })

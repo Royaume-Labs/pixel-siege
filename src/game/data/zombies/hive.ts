@@ -17,14 +17,8 @@ export const HIVE_ZOMBIE: ZombieSpec = {
     resistances: [],
     spawn: 'Sort de terre.',
     blows: {
-      attack_hive_release: [
-        'Libération de la ruche',
-        'Une invocation qui vous atteint à distance.',
-      ],
-      attack_honeycomb_throw: [
-        'Lancer de rayon',
-        'Un projectile, à quelques pas.',
-      ],
+      attack_hive_release: ['Libération de la ruche', 'Une invocation qui vous atteint à distance.'],
+      attack_honeycomb_throw: ['Lancer de rayon', 'Un projectile, à quelques pas.'],
       attack_hive_claws: ['Griffes piquantes', 'Une série de coups rapides.'],
     },
   },

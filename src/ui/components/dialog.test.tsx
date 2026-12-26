@@ -24,11 +24,7 @@ describe('Dialog', () => {
   }
 
   function press(dialog: Element, init: KeyboardEventInit) {
-    const event = new KeyboardEvent('keydown', {
-      bubbles: true,
-      cancelable: true,
-      ...init,
-    })
+    const event = new KeyboardEvent('keydown', { bubbles: true, cancelable: true, ...init })
     act(() => {
       dialog.dispatchEvent(event)
     })
@@ -37,8 +33,7 @@ describe('Dialog', () => {
 
   it('opens as a modal named and described by its heading', () => {
     const dialog = renderDialog()
-    const textOf = (attribute: string) =>
-      document.getElementById(dialog.getAttribute(attribute)!)!.textContent
+    const textOf = (attribute: string) => document.getElementById(dialog.getAttribute(attribute)!)!.textContent
 
     expect(dialog.getAttribute('aria-modal')).toBe('true')
     expect(textOf('aria-labelledby')).toBe('PAUSE')
@@ -68,9 +63,7 @@ describe('Dialog', () => {
     opener.focus()
 
     renderDialog()
-    await vi.waitFor(() =>
-      expect(document.activeElement!.textContent).toBe('REPRENDRE'),
-    )
+    await vi.waitFor(() => expect(document.activeElement!.textContent).toBe('REPRENDRE'))
 
     rendered!.unmount()
     rendered = null

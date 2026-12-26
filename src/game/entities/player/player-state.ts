@@ -1,8 +1,4 @@
-import {
-  PLAYER_CONSTANTS,
-  PLAYER_VIEWS,
-  THIRD_PERSON_CAMERA,
-} from '../../core/constants.ts'
+import { PLAYER_CONSTANTS, PLAYER_VIEWS, THIRD_PERSON_CAMERA } from '../../core/constants.ts'
 
 /**
  * Player constants and state identifiers mirrored from the legacy game.
@@ -96,10 +92,7 @@ export const PLAYER_MOVEMENT = Object.freeze({
 /**
  * Legacy mouse look values (`mouseSens`, pitch clamp `-1.35..1.35`).
  */
-export const PLAYER_LOOK = Object.freeze({
-  sensitivity: 0.0022,
-  pitchLimit: 1.35,
-})
+export const PLAYER_LOOK = Object.freeze({ sensitivity: 0.0022, pitchLimit: 1.35 })
 
 /**
  * Animation states exposed by `Player.animationState` for the future

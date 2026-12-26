@@ -23,7 +23,13 @@ describe('parseSettings', () => {
 
   it('does not give a new action a key the player already uses', () => {
     const { bindings } = parseSettings(
-      JSON.stringify({ controls: { bindings: { reload: ['KeyT'] } } }),
+      JSON.stringify({
+        controls: {
+          bindings: {
+            reload: ['KeyT'],
+          },
+        },
+      }),
     ).controls
 
     expect(bindings.reload).toEqual(['KeyT'])

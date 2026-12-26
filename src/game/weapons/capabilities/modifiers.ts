@@ -7,22 +7,15 @@
  * shot descriptor (`shot.*`); they never touch actors directly.
  */
 
-import type {
-  CapabilityConfig,
-  ExplosiveRound,
-  PelletFalloff,
-  Shot,
-} from '../types.ts'
+import type { CapabilityConfig, ExplosiveRound, PelletFalloff, Shot } from '../types.ts'
 
-export interface PelletFalloffConfig
-  extends CapabilityConfig, Partial<PelletFalloff> {}
+export interface PelletFalloffConfig extends CapabilityConfig, Partial<PelletFalloff> {}
 
 export interface PierceConfig extends CapabilityConfig {
   count?: number
 }
 
-export interface ExplosiveRoundConfig
-  extends CapabilityConfig, Partial<ExplosiveRound> {
+export interface ExplosiveRoundConfig extends CapabilityConfig, Partial<ExplosiveRound> {
   melee?: boolean
 }
 
@@ -32,10 +25,7 @@ export interface ExplosiveRoundConfig
  */
 export const pelletFalloffModifier = Object.freeze({
   apply(shot: Pick<Shot, 'falloff'>, config: PelletFalloffConfig = {}) {
-    shot.falloff = {
-      maxDistance: config.maxDistance ?? 26,
-      minFactor: config.minFactor ?? 0.35,
-    }
+    shot.falloff = { maxDistance: config.maxDistance ?? 26, minFactor: config.minFactor ?? 0.35 }
   },
 })
 
@@ -54,16 +44,10 @@ export const pierceModifier = Object.freeze({
 export const explosiveRoundModifier = Object.freeze({
   apply(shot: Pick<Shot, 'explosiveRound'>, config: ExplosiveRoundConfig = {}) {
     if (config.melee) return
-    shot.explosiveRound = {
-      radius: config.radius ?? 2.4,
-      damageFactor: config.damageFactor ?? 0.45,
-    }
+
+    shot.explosiveRound = { radius: config.radius ?? 2.4, damageFactor: config.damageFactor ?? 0.45 }
   },
 })
 
 /** Built-in modifier capabilities, keyed by capability id. */
-export const BUILTIN_MODIFIERS = Object.freeze({
-  'pellet-falloff': pelletFalloffModifier,
-  pierce: pierceModifier,
-  'explosive-round': explosiveRoundModifier,
-})
+export const BUILTIN_MODIFIERS = Object.freeze({ 'pellet-falloff': pelletFalloffModifier, pierce: pierceModifier, 'explosive-round': explosiveRoundModifier })

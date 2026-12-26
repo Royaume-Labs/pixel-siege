@@ -21,13 +21,7 @@ export interface TrophiesScreenProps {
 export function TrophiesScreen({ weapons, veil, onBack }: TrophiesScreenProps) {
   const sorted = [...weapons].sort((a, b) => b.kills - a.kills)
   return (
-    <PageScreen
-      title="TROPHÉES"
-      subtitle="Une coupe par arme, à force d’éliminations"
-      veil={veil}
-      wide
-      onBack={onBack}
-    >
+    <PageScreen title="TROPHÉES" subtitle="Une coupe par arme, à force d’éliminations" veil={veil} wide onBack={onBack}>
       <div className="ui-card-grid trophies">
         {sorted.map(({ id, name, kills }) => {
           const { tier, next } = trophyOf(kills)
@@ -48,11 +42,7 @@ export function TrophiesScreen({ weapons, veil, onBack }: TrophiesScreenProps) {
                 aria-valuemax={next?.kills ?? kills}
                 aria-valuenow={kills}
               >
-                <span
-                  style={{
-                    width: `${next ? (kills / next.kills) * 100 : 100}%`,
-                  }}
-                />
+                <span style={{ width: `${next ? (kills / next.kills) * 100 : 100}%` }} />
               </span>
             </Panel>
           )

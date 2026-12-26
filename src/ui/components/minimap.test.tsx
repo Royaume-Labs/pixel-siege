@@ -10,21 +10,13 @@ Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 test('leaves no dot behind when enemies overlap and then move', () => {
   const host = document.createElement('div')
   const root = createRoot(host)
-  const show = (points: { x: number; y: number }[]) =>
-    act(() =>
-      root.render(
-        <Minimap
-          heading={0}
-          walls={[]}
-          chests={[]}
-          enemies={points.map((point) => ({ ...point, type: 'grunt' }))}
-        />,
-      ),
-    )
-  const dots = () =>
-    [...host.querySelectorAll('.minimap__enemy')].map((dot) =>
-      dot.getAttribute('x'),
-    )
+  const show = (
+    points: {
+      x: number
+      y: number
+    }[],
+  ) => act(() => root.render(<Minimap heading={0} walls={[]} chests={[]} enemies={points.map((point) => ({ ...point, type: 'grunt' }))} />))
+  const dots = () => [...host.querySelectorAll('.minimap__enemy')].map((dot) => dot.getAttribute('x'))
 
   show([
     { x: 10, y: 10 },

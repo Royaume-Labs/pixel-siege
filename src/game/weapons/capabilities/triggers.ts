@@ -39,6 +39,7 @@ export const knifeTrigger = Object.freeze({
     const dt = input.dt ?? 0
     state.timer = Math.max(0, (state.timer ?? 0) - dt)
     state.rest = Math.max(0, (state.rest ?? 0) - dt)
+
     if (!state.remaining) {
       if (input.altPressed && state.rest === 0) state.attack = 'slash'
       else if (input.pressed || input.held) state.attack = 'stab'
@@ -47,7 +48,9 @@ export const knifeTrigger = Object.freeze({
       state.step = -1
       if (state.attack === 'slash') state.rest = KNIFE.slash.rest
     }
+
     if (state.timer > 0) return 0
+
     const attack = KNIFE[state.attack!]
     state.remaining -= 1
     state.step! += 1
@@ -60,8 +63,4 @@ export const knifeTrigger = Object.freeze({
 })
 
 /** Built-in trigger capabilities, keyed by capability id. */
-export const BUILTIN_TRIGGERS = Object.freeze({
-  tap: tapTrigger,
-  automatic: automaticTrigger,
-  knife: knifeTrigger,
-})
+export const BUILTIN_TRIGGERS = Object.freeze({ tap: tapTrigger, automatic: automaticTrigger, knife: knifeTrigger })

@@ -3,19 +3,9 @@ import { SeededRandom } from '../core/rng.ts'
 import { Collider } from './collision/collider.ts'
 import { SpawnManager } from './spawn-manager.ts'
 
-const box = (options = {}) =>
-  new Collider({
-    minx: 10,
-    maxx: 12,
-    miny: 0,
-    maxy: 3,
-    minz: 10,
-    maxz: 12,
-    ...options,
-  })
+const box = (options = {}) => new Collider({ minx: 10, maxx: 12, miny: 0, maxy: 3, minz: 10, maxz: 12, ...options })
 
-const around = (...colliders: Collider[]) =>
-  new SpawnManager({ colliders, halfExtent: 80 })
+const around = (...colliders: Collider[]) => new SpawnManager({ colliders, halfExtent: 80 })
 
 describe('SpawnManager', () => {
   it('keeps away from the walls and from the edge of the map', () => {
@@ -30,7 +20,11 @@ describe('SpawnManager', () => {
   })
 
   it('ignores what does not stop a body', () => {
-    for (const options of [{ alive: false }, { solid: false }, { maxy: 0.4 }]) {
+    for (const options of [
+      { alive: false },
+      { solid: false },
+      { maxy: 0.4 },
+    ]) {
       expect(around(box(options)).isFreeSpot(11, 11)).toBe(true)
     }
   })
@@ -39,16 +33,16 @@ describe('SpawnManager', () => {
     const spots = around(box())
     const find = () => {
       const rng = new SeededRandom(3)
-      return Array.from({ length: 50 }, () =>
-        spots.randomFreeSpot(() => rng.next(), { x: 11, z: 11 }, 5, 20),
-      )
+      return Array.from({ length: 50 }, () => spots.randomFreeSpot(() => rng.next(), { x: 11, z: 11 }, 5, 20))
     }
+
     for (const spot of find()) {
       const distance = Math.hypot(spot!.x - 11, spot!.z - 11)
       expect(distance).toBeGreaterThanOrEqual(5)
       expect(distance).toBeLessThanOrEqual(20)
       expect(spots.isFreeSpot(spot!.x, spot!.z)).toBe(true)
     }
+
     expect(find()).toEqual(find())
   })
 

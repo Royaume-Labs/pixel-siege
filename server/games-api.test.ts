@@ -20,7 +20,10 @@ const game: SavedGame = {
 }
 
 let now = 0
-const store = openGameStore(':memory:', { now: () => now, secret: 'test' })
+const store = openGameStore(':memory:', {
+  now: () => now,
+  secret: 'test',
+})
 let server: Server
 let url: string
 
@@ -37,14 +40,15 @@ afterAll(() => {
   store.close()
 })
 
-const send = (method: string, path: string, body?: unknown) =>
-  fetch(url + path, { method, body: body ? JSON.stringify(body) : undefined })
+const send = (method: string, path: string, body?: unknown) => fetch(url + path, { method, body: body ? JSON.stringify(body) : undefined })
 
 describe('saved games', () => {
   it('keeps a game, updates it and forgets it', async () => {
     const created = await send('POST', '/api/games', game)
     expect(created.status).toBe(201)
-    const { id } = (await created.json()) as { id: string }
+    const { id } = (await created.json()) as {
+      id: string
+    }
     const path = `/api/games/${id}`
 
     await send('PUT', path, { ...game, wave: 5 })

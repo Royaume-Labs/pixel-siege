@@ -19,10 +19,7 @@ export const TOXIC_ZOMBIE: ZombieSpec = {
     blows: {
       attack_toxic_vomit: ['Vomi toxique', 'Un jet continu à courte distance.'],
       attack_poison_bomb: ['Bombe de poison', 'Un projectile, à quelques pas.'],
-      attack_gas_burst: [
-        'Explosion de gaz',
-        'Une explosion tout autour de lui.',
-      ],
+      attack_gas_burst: ['Explosion de gaz', 'Une explosion tout autour de lui.'],
     },
   },
   modelHeight: 2.3,

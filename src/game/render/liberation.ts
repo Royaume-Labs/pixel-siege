@@ -29,27 +29,22 @@ export class Liberation {
   /**
    * `king` is whether he is still standing, `null` when that cannot be told.
    */
-  update(
-    dt: number,
-    king: boolean | null,
-    camera: PerspectiveCamera,
-    painted: readonly (Liberated | null)[],
-  ) {
+  update(dt: number, king: boolean | null, camera: PerspectiveCamera, painted: readonly (Liberated | null)[]) {
     if (king) this.#seen = true
     if (!this.#seen || king) return
+
     this.#time += dt
     const share = Math.min(1, Math.max(0, (this.#time - TURN_AT) / TURN_FOR))
+
     for (const view of painted) view?.liberate(share)
+
     if (!this.filming) return
+
     const t = this.#time - HOLD
     const angle = t * 0.16
     const reach = 45 + t * 6
     const { x, z } = BOSS.throne
-    camera.position.set(
-      x + Math.sin(angle) * reach,
-      HILL.h + 14 + t * 2.5,
-      z + Math.cos(angle) * reach,
-    )
+    camera.position.set(x + Math.sin(angle) * reach, HILL.h + 14 + t * 2.5, z + Math.cos(angle) * reach)
     camera.lookAt(x, HILL.h + 10, z)
   }
 }

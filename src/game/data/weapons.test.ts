@@ -25,9 +25,7 @@ describe('WEAPONS', () => {
   })
 
   it('keeps the weapon-specific nested configurations', () => {
-    const byId = Object.fromEntries(
-      WEAPONS.map((weapon) => [weapon.id, weapon]),
-    )
+    const byId = Object.fromEntries(WEAPONS.map((weapon) => [weapon.id, weapon]))
 
     expect(byId.rocket.rocket).toEqual({ speed: 34, radius: 5.5, dmg: 150 })
     expect(byId.tesla.tesla).toEqual({ range: 11, chain: 4 })

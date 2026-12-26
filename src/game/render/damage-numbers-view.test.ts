@@ -20,7 +20,9 @@ describe('DamageNumbersView', () => {
   it('paints each value once and keeps a fixed pool', () => {
     const paint = painter()
     const view = new DamageNumbersView(paint)
+
     for (let hit = 0; hit < 100; hit++) view.show(0, 0, 0, 10)
+
     expect(paint).toHaveBeenCalledTimes(1)
     expect(view.group.children).toHaveLength(40)
     view.dispose()

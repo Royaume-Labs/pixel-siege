@@ -46,12 +46,7 @@ export class ZombieAnimator {
   /** Seconds the body stays after its death. */
   corpseTime = 0
 
-  constructor(
-    model: THREE.Object3D,
-    clips: readonly THREE.AnimationClip[],
-    spec: ZombieSpec,
-    source: ZombieSource,
-  ) {
+  constructor(model: THREE.Object3D, clips: readonly THREE.AnimationClip[], spec: ZombieSpec, source: ZombieSource) {
     this.#model = model
     this.#spec = spec
     this.#id = source.id
@@ -61,7 +56,10 @@ export class ZombieAnimator {
     model.scale.setScalar(this.#scale)
     this.mixer = new THREE.AnimationMixer(model)
     this.#actions = new Map(
-      clips.map((clip) => [clip.name, this.mixer.clipAction(clip)]),
+      clips.map((clip) => [
+        clip.name,
+        this.mixer.clipAction(clip),
+      ]),
     )
     if (source.spawnT > 0) this.#emerge(source)
   }
@@ -69,11 +67,13 @@ export class ZombieAnimator {
   /** `speed` in metres per second, `dt` in seconds. */
   update(dt: number, source: ZombieSource, speed: number) {
     this.#wound(source.wounds)
+
     if ((source.attackSeq ?? 0) > this.#attackSeq) {
       this.#play(source.attackName!)
     } else if (source.hp < this.#hp && !this.#once?.isRunning()) {
       if (source.spawnT <= 0) this.#play(this.#spec.clips.hit ?? 'hit_front')
     }
+
     this.#attackSeq = source.attackSeq ?? 0
     this.#hp = source.hp
     if (source.spawnT <= 0 && !this.#once?.isRunning()) this.#move(speed)
@@ -83,10 +83,10 @@ export class ZombieAnimator {
   die(wounds?: WoundSource | null) {
     this.#wound(wounds)
     const { death, headshot } = this.#spec.clips
-    const action = this.#actions.get(
-      this.#headless ? headshot : death[this.#id % death.length]!,
-    )
+    const action = this.#actions.get(this.#headless ? headshot : death[this.#id % death.length]!)
+
     if (!action) return
+
     this.mixer.stopAllAction()
     action.reset().setLoop(THREE.LoopOnce, 1)
     action.clampWhenFinished = true
@@ -96,7 +96,9 @@ export class ZombieAnimator {
 
   #emerge({ spawnT, spawnDuration }: ZombieSource) {
     const action = this.#play(this.#spec.clips.emerge ?? 'emerge_from_ground')
+
     if (!action) return
+
     const { duration } = action.getClip()
     action.timeScale = duration / spawnDuration
     action.time = duration * (1 - spawnT / spawnDuration)
@@ -104,7 +106,9 @@ export class ZombieAnimator {
 
   #play(name: string) {
     const action = this.#actions.get(name)
+
     if (!action) return null
+
     this.#once?.fadeOut(FADE)
     this.#loop?.fadeOut(FADE)
     this.#loop = null
@@ -118,25 +122,15 @@ export class ZombieAnimator {
     const { move, idle, crawl, dormant } = this.#spec.clips
     const walking = speed > 0.3
     const pace = move[this.#id % move.length]!
-    const name =
-      dormant && !this.#attackSeq
-        ? dormant
-        : this.#legless && crawl
-          ? crawl
-          : walking
-            ? pace.clip
-            : idle[this.#id % idle.length]!
+    const name = dormant && !this.#attackSeq ? dormant : this.#legless && crawl ? crawl : walking ? pace.clip : idle[this.#id % idle.length]!
     const next = this.#actions.get(name)
+
     if (!next) return
-    next.timeScale =
-      walking && !this.#legless
-        ? THREE.MathUtils.clamp(
-            speed / (pace.speed * this.#scale),
-            PACE.min,
-            PACE.max,
-          )
-        : 1
+
+    next.timeScale = walking && !this.#legless ? THREE.MathUtils.clamp(speed / (pace.speed * this.#scale), PACE.min, PACE.max) : 1
+
     if (next === this.#loop) return
+
     this.#once?.fadeOut(FADE)
     this.#once = null
     this.#loop?.fadeOut(FADE)
@@ -147,6 +141,7 @@ export class ZombieAnimator {
   /** Hides what has been shot off. */
   #wound(wounds?: WoundSource | null) {
     if (!wounds) return
+
     this.#headless = wounds.head
     this.#legless = wounds.legs
     this.#hide('head', wounds.head)
@@ -156,6 +151,7 @@ export class ZombieAnimator {
 
   #hide(name: string, lost: boolean) {
     if (!lost) return
+
     const node = this.#model.getObjectByName(name)
     if (node) node.visible = false
   }

@@ -18,14 +18,8 @@ export const MYCELIUM_ZOMBIE: ZombieSpec = {
     resistances: [],
     spawn: 'Sort de terre.',
     blows: {
-      attack_mycelium_cloud: [
-        'Nuée mycélienne',
-        'Une explosion tout autour de lui.',
-      ],
-      attack_fungal_trap: [
-        'Piège fongique',
-        'Une invocation qui vous atteint à distance.',
-      ],
+      attack_mycelium_cloud: ['Nuée mycélienne', 'Une explosion tout autour de lui.'],
+      attack_fungal_trap: ['Piège fongique', 'Une invocation qui vous atteint à distance.'],
       attack_cap_toss: ['Lancer de chapeau', 'Un projectile, à quelques pas.'],
     },
   },

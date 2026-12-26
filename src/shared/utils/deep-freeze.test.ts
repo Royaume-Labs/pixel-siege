@@ -10,8 +10,14 @@ describe('deepFreeze', () => {
 
   it('freezes nested objects and arrays', () => {
     const value = deepFreeze({
-      list: [{ nested: [1, 2, 3] }],
-      tab: { inner: { deep: 'x' } },
+      list: [
+        {
+          nested: [1, 2, 3],
+        },
+      ],
+      tab: {
+        inner: { deep: 'x' },
+      },
     })
 
     expect(Object.isFrozen(value)).toBe(true)
@@ -30,7 +36,11 @@ describe('deepFreeze', () => {
   })
 
   it('throws on nested mutation in strict mode', () => {
-    const value = deepFreeze({ nested: { list: [1] } })
+    const value = deepFreeze({
+      nested: {
+        list: [1],
+      },
+    })
 
     expect(() => {
       value.nested.list.push(2)
@@ -38,7 +48,10 @@ describe('deepFreeze', () => {
   })
 
   it('handles circular references without overflowing the stack', () => {
-    const value: { name: string; self?: unknown } = { name: 'cycle' }
+    const value: {
+      name: string
+      self?: unknown
+    } = { name: 'cycle' }
     value.self = value
 
     expect(deepFreeze(value)).toBe(value)

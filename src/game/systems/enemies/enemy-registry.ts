@@ -31,26 +31,33 @@ export class EnemyRegistry {
 
   register(definition: EnemyArchetype) {
     const { id } = definition
+
     if (!id) throw new TypeError('Enemy definition requires an id')
     if (this.#definitions.has(id)) {
       throw new RangeError(`Enemy "${id}" is already registered`)
     }
+
     for (const field of POSITIVE_FIELDS) {
       const value = definition[field]
+
       if (!(Number.isFinite(value) && value > 0)) {
         throw new RangeError(`Enemy "${id}": ${field} must be positive`)
       }
     }
+
     if (definition.behaviours.length === 0) {
       throw new RangeError(`Enemy "${id}" requires at least one behaviour`)
     }
+
     this.#definitions.set(id, Object.freeze({ ...definition }))
     return this
   }
 
   get(id: string): Readonly<EnemyArchetype> {
     const definition = this.#definitions.get(id)
+
     if (!definition) throw new RangeError(`Unknown enemy: "${id}"`)
+
     return definition
   }
 
@@ -72,16 +79,8 @@ export class EnemyRegistry {
       behaviours: definition.behaviours,
       events: spawn.events,
       position: spawn.position,
-      maxHp:
-        definition.hp *
-        difficulty.hp *
-        (1 + Math.min(step, ENEMY_TUNING.maxHpSteps) * ENEMY_TUNING.hpPerWave),
-      speed:
-        definition.speed *
-        difficulty.speed *
-        (1 +
-          Math.min(step, ENEMY_TUNING.maxSpeedSteps) *
-            ENEMY_TUNING.speedPerWave),
+      maxHp: definition.hp * difficulty.hp * (1 + Math.min(step, ENEMY_TUNING.maxHpSteps) * ENEMY_TUNING.hpPerWave),
+      speed: definition.speed * difficulty.speed * (1 + Math.min(step, ENEMY_TUNING.maxSpeedSteps) * ENEMY_TUNING.speedPerWave),
       damage: definition.dmg * difficulty.dmg,
       attackCd: between(0.2, 0.9),
       yaw: random() * Math.PI * 2,
@@ -93,6 +92,7 @@ export class EnemyRegistry {
 /** Registry holding every zombie. */
 export function createEnemyRegistry() {
   const registry = new EnemyRegistry()
+
   for (const [id, definition] of Object.entries(ZOMBIES)) {
     registry.register({
       ...definition,
@@ -100,5 +100,6 @@ export function createEnemyRegistry() {
       behaviours: ['chase', 'zombie-attack', 'separation', 'avoid-obstacles'],
     })
   }
+
   return registry
 }

@@ -15,23 +15,21 @@ function filesIn(folder: string): string[] {
 function readable(path: string) {
   const header = Buffer.alloc(12)
   const file = openSync(path, 'r')
+
   try {
     readSync(file, header, 0, header.length, 0)
   } finally {
     closeSync(file)
   }
+
   if (path.endsWith('.png')) return header.toString('hex', 0, 8) === PNG
-  return (
-    header.toString('ascii', 0, 4) === 'glTF' &&
-    header.readUInt32LE(8) === statSync(path).size
-  )
+
+  return header.toString('ascii', 0, 4) === 'glTF' && header.readUInt32LE(8) === statSync(path).size
 }
 
 describe('supplied asset files', () => {
   it('are all readable models and bitmaps', () => {
-    const files = filesIn('public/assets').filter((path) =>
-      /\.(glb|png)$/.test(path),
-    )
+    const files = filesIn('public/assets').filter((path) => /\.(glb|png)$/.test(path))
     const invalid = files.filter((path) => !readable(path))
 
     expect(files.length).toBeGreaterThan(2000)

@@ -31,14 +31,18 @@ describe('chest placement', () => {
   it('gives every square of the map its chests, more with more players', () => {
     const solo = place(1)
     const squares = new Map<string, number>()
+
     for (const { x, z } of solo) {
       const square = [x, z].map((at) => Math.floor((at + 320) / 160)).join()
       squares.set(square, (squares.get(square) ?? 0) + 1)
     }
+
     expect(squares.size).toBe(16)
+
     for (const count of squares.values()) {
       expect(count).toBeGreaterThanOrEqual(2)
     }
+
     expect(place(8).length).toBeGreaterThan(solo.length)
   })
 })
@@ -48,12 +52,14 @@ describe('chest loot', () => {
 
   it('hands out no weapon above the tier of the wave', () => {
     const rng = new SeededRandom(7)
+
     for (const wave of [1, 5, 12]) {
       for (let draw = 0; draw < 200; draw++) {
         const id = pickWeaponId(() => rng.next(), wave, 'military')
         expect(tierOf(id)).toBeLessThanOrEqual(tierCap(wave))
       }
     }
+
     expect(tierCap(1)).toBe(1)
     expect(tierCap(40)).toBe(4)
   })
@@ -61,10 +67,7 @@ describe('chest loot', () => {
   it('fills a chest from the table of its place', () => {
     const rng = new SeededRandom(9)
     const context = { loot: 1, wave: 1, style: 'medical' } as const
-    const draws = Array.from(
-      { length: 200 },
-      () => rollChestContent(() => rng.next(), context).type,
-    )
+    const draws = Array.from({ length: 200 }, () => rollChestContent(() => rng.next(), context).type)
     expect(new Set(draws)).toEqual(new Set(['health', 'maxhp', 'shield']))
   })
 })

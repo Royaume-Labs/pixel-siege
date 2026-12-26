@@ -6,9 +6,9 @@ function withArsenal(profiles: Record<string, WeaponProfile>) {
   for (const { id, base } of ARSENAL) {
     const profile = profiles[base]!
     // The knife has attacks of its own: another blade just swings.
-    profiles[id] =
-      base === 'axe' ? { ...profile, trigger: { type: 'automatic' } } : profile
+    profiles[id] = base === 'axe' ? { ...profile, trigger: { type: 'automatic' } } : profile
   }
+
   return profiles
 }
 
@@ -30,63 +30,55 @@ export interface WeaponProfile {
  * every numeric value is read from the legacy `WEAPONS` rows in
  * `data/weapons.ts` when the arsenal definitions are built.
  */
-export const LEGACY_WEAPON_PROFILES: Readonly<Record<string, WeaponProfile>> =
-  deepFreeze(
-    withArsenal({
-      pistol: {
-        trigger: { type: 'tap' },
-        delivery: { type: 'hitscan' },
-      },
-      smg: {
-        trigger: { type: 'automatic' },
-        delivery: { type: 'hitscan' },
-      },
-      shotgun: {
-        trigger: { type: 'tap' },
-        delivery: { type: 'hitscan' },
-        modifiers: [{ type: 'pellet-falloff' }],
-      },
-      rifle: {
-        trigger: { type: 'automatic' },
-        delivery: { type: 'hitscan' },
-      },
-      sniper: {
-        trigger: { type: 'tap' },
-        delivery: { type: 'hitscan' },
-      },
-      railgun: {
-        trigger: { type: 'tap' },
-        delivery: { type: 'hitscan' },
-      },
-      minigun: {
-        trigger: { type: 'automatic' },
-        delivery: { type: 'hitscan' },
-      },
-      rocket: {
-        trigger: { type: 'tap' },
-        delivery: { type: 'projectile' },
-      },
-      tesla: {
-        trigger: { type: 'automatic' },
-        delivery: { type: 'chain-lightning' },
-      },
-      axe: {
-        trigger: { type: 'knife' },
-        delivery: { type: 'melee' },
-      },
-      grenade: {
-        trigger: { type: 'tap' },
-        delivery: {
-          type: 'projectile',
-          speed: 24,
-          lift: 4,
-          gravity: 14,
-          life: 2.5,
-          minY: 0.05,
-        },
-      },
-    }),
-  )
+export const LEGACY_WEAPON_PROFILES: Readonly<Record<string, WeaponProfile>> = deepFreeze(
+  withArsenal({
+    pistol: {
+      trigger: { type: 'tap' },
+      delivery: { type: 'hitscan' },
+    },
+    smg: {
+      trigger: { type: 'automatic' },
+      delivery: { type: 'hitscan' },
+    },
+    shotgun: {
+      trigger: { type: 'tap' },
+      delivery: { type: 'hitscan' },
+      modifiers: [{ type: 'pellet-falloff' }],
+    },
+    rifle: {
+      trigger: { type: 'automatic' },
+      delivery: { type: 'hitscan' },
+    },
+    sniper: {
+      trigger: { type: 'tap' },
+      delivery: { type: 'hitscan' },
+    },
+    railgun: {
+      trigger: { type: 'tap' },
+      delivery: { type: 'hitscan' },
+    },
+    minigun: {
+      trigger: { type: 'automatic' },
+      delivery: { type: 'hitscan' },
+    },
+    rocket: {
+      trigger: { type: 'tap' },
+      delivery: { type: 'projectile' },
+    },
+    tesla: {
+      trigger: { type: 'automatic' },
+      delivery: { type: 'chain-lightning' },
+    },
+    axe: {
+      trigger: { type: 'knife' },
+      delivery: { type: 'melee' },
+    },
+    grenade: {
+      trigger: { type: 'tap' },
+      delivery: { type: 'projectile', speed: 24, lift: 4, gravity: 14, life: 2.5, minY: 0.05 },
+    },
+  }),
+)
 
 /**
  * Legacy combat tuning values that are not part of the weapon table: traced

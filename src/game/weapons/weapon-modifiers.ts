@@ -90,10 +90,13 @@ export function spreadMultiplier(mods: readonly string[]): number {
  */
 export function magazineSize(
   baseMag: number,
-  rarity: { mul: number },
+  rarity: {
+    mul: number
+  },
   mods: readonly string[],
 ): number {
   if (baseMag === Infinity) return Infinity
+
   const bigMag = hasMod(mods, 'bigmag') ? MOD_EFFECTS.BIG_MAG_MULTIPLIER : 1
   return Math.round(baseMag * bigMag * Math.max(1, rarity.mul * 0.5 + 0.5))
 }
@@ -107,12 +110,9 @@ export function magazineSize(
  * @param {readonly string[]} mods
  * @returns {number}
  */
-export function startingAmmo(
-  baseAmmoMax: number,
-  startAmmo: number,
-  mods: readonly string[],
-): number {
+export function startingAmmo(baseAmmoMax: number, startAmmo: number, mods: readonly string[]): number {
   if (baseAmmoMax === Infinity) return Infinity
+
   const bigMag = hasMod(mods, 'bigmag') ? MOD_EFFECTS.BIG_MAG_MULTIPLIER : 1
   return Math.round(baseAmmoMax * startAmmo * bigMag)
 }
@@ -126,18 +126,17 @@ export function startingAmmo(
  */
 export function weaponDamage(
   runtime: {
-    definition: { stats: { damage: number } }
+    definition: {
+      stats: {
+        damage: number
+      }
+    }
     damageMul: number
     tunes?: Tunes
   },
   mods: readonly string[],
 ): number {
-  return (
-    runtime.definition.stats.damage *
-    runtime.damageMul *
-    damageMultiplier(mods) *
-    tuneFactor(runtime.tunes, 'damage')
-  )
+  return runtime.definition.stats.damage * runtime.damageMul * damageMultiplier(mods) * tuneFactor(runtime.tunes, 'damage')
 }
 
 /**
@@ -148,5 +147,6 @@ export function weaponDamage(
  */
 export function duplicateAmmoRefill(ammoMax: number): number {
   if (ammoMax === Infinity) return Infinity
+
   return Math.round(ammoMax * MOD_EFFECTS.DUPLICATE_AMMO_REFILL_FACTOR)
 }

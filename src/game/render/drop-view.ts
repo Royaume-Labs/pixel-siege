@@ -14,11 +14,7 @@ import { ASSET_IDS } from './asset-registry.ts'
 import { bakeZombie, DropHorde } from './drop-horde.ts'
 import type { GltfResource } from './model-loader.ts'
 import { mergeStatic } from './merge-static.ts'
-import type {
-  DropStage,
-  DropSystem,
-  Point,
-} from '../systems/drop/drop-system.ts'
+import type { DropStage, DropSystem, Point } from '../systems/drop/drop-system.ts'
 import type { ModelSource } from './model-factory.ts'
 
 /** Height of the soldier as exported, in metres. */
@@ -71,7 +67,10 @@ interface Rig extends Model {
   tag: THREE.Sprite | null
   pistol: THREE.Object3D | null
   /** Last lateral place under the canopy, and when the turn started. */
-  glide: { x: number; turning: number } | null
+  glide: {
+    x: number
+    turning: number
+  } | null
   /** The look its meshes currently show. */
   worn?: SoldierLook
 }
@@ -83,22 +82,26 @@ interface Anchor {
 
 /** Set a clip at a time of its own: the same frame for the same instant. */
 function pose(
-  target: { actions: Model['actions']; current?: THREE.AnimationAction | null },
+  target: {
+    actions: Model['actions']
+    current?: THREE.AnimationAction | null
+  },
   name: string,
   time: number,
   loop: boolean,
 ) {
   const action = target.actions.get(name)
+
   if (!action) return
+
   if (target.current !== action) {
     target.current?.stop()
     action.play()
     target.current = action
   }
+
   const { duration } = action.getClip()
-  action.time = loop
-    ? ((time % duration) + duration) % duration
-    : Math.min(Math.max(0, time), duration - 1e-4)
+  action.time = loop ? ((time % duration) + duration) % duration : Math.min(Math.max(0, time), duration - 1e-4)
 }
 
 const smooth = (t: number) => {
@@ -118,8 +121,11 @@ export class DropView {
   /** Flies with the aircraft; model units, soldier sized. */
   #craft = new THREE.Group()
   #sky = new THREE.Group()
-  #interior: (Model & { playing: Map<string, THREE.AnimationAction> }) | null =
-    null
+  #interior:
+    | (Model & {
+        playing: Map<string, THREE.AnimationAction>
+      })
+    | null = null
   #exterior: Model | null = null
   #crew: Rig[] = []
   #rigs = new Map<number, Rig>()
@@ -133,7 +139,9 @@ export class DropView {
   #lamp = new THREE.PointLight(0xff3020, 6, 14, 1.2)
   #fill = new THREE.PointLight(0x9fb4d8, 2.2, 16, 1.1)
   #glow = new THREE.PointLight(0xff5a2a, 18, 60, 1.4)
-  #owned: { dispose(): void }[] = []
+  #owned: {
+    dispose(): void
+  }[] = []
   #clock = 0
 
   constructor({
@@ -165,42 +173,39 @@ export class DropView {
   async load(): Promise<this> {
     const solo = this.#system.mode === 'solo'
     const [interior, exterior] = await Promise.all([
-      this.#model(
-        solo
-          ? ASSET_IDS.DROP_HELICOPTER_INTERIOR!
-          : ASSET_IDS.DROP_CARGO_INTERIOR!,
-      ),
-      this.#model(
-        solo
-          ? ASSET_IDS.DROP_HELICOPTER_EXTERIOR!
-          : ASSET_IDS.DROP_CARGO_EXTERIOR!,
-      ),
+      this.#model(solo ? ASSET_IDS.DROP_HELICOPTER_INTERIOR! : ASSET_IDS.DROP_CARGO_INTERIOR!),
+      this.#model(solo ? ASSET_IDS.DROP_HELICOPTER_EXTERIOR! : ASSET_IDS.DROP_CARGO_EXTERIOR!),
     ])
+
     const flare = await this.#model(ASSET_IDS.DROP_FLARE!)
+
     if (solo) {
-      const crew = await Promise.all([this.#rig(), this.#rig(), this.#rig()])
+      const crew = await Promise.all([
+        this.#rig(),
+        this.#rig(),
+        this.#rig(),
+      ])
       this.#crew = crew
     } else {
       this.#crew = [await this.#rig()]
     }
+
     await this.#addRig(this.#system.localId)
+
     if (this.disposed) return this
 
     interior.root.updateMatrixWorld(true)
     interior.root.traverse((node) => {
       if (!/^(seat_|jump_point)/.test(node.name)) return
-      const forward = new THREE.Vector3(0, 0, -1).applyQuaternion(
-        node.getWorldQuaternion(new THREE.Quaternion()),
-      )
-      this.#anchors.set(node.name, {
-        position: node.getWorldPosition(new THREE.Vector3()),
-        yaw: Math.atan2(-forward.x, -forward.z),
-      })
+
+      const forward = new THREE.Vector3(0, 0, -1).applyQuaternion(node.getWorldQuaternion(new THREE.Quaternion()))
+      this.#anchors.set(node.name, { position: node.getWorldPosition(new THREE.Vector3()), yaw: Math.atan2(-forward.x, -forward.z) })
     })
     // Lamps, screens and panels have no emissive texture of their own.
     interior.root.traverse((node) => {
       if (!(node instanceof THREE.Mesh)) return
       if (!/^(lamp|screen|light)_/.test(node.name)) return
+
       const material = (node.material as THREE.MeshStandardMaterial).clone()
       material.emissive = new THREE.Color(0xffffff)
       material.emissiveMap = material.map
@@ -209,16 +214,19 @@ export class DropView {
       node.name = `${node.name}#lit`
       this.#owned.push(material)
     })
+
     for (const model of [interior, exterior]) {
       const clips = [...model.actions.values()].map((a) => a.getClip())
       this.#owned.push(...mergeStatic(model.root, clips))
     }
+
     this.#interior = { ...interior, playing: new Map() }
     this.#exterior = exterior
     this.#craft.add(interior.root, exterior.root)
     this.#craft.add(this.#lamp, this.#fill)
     this.#lamp.position.set(0, 2.6, solo ? 0 : 5)
     this.#fill.position.set(0, 2.2, solo ? -0.4 : -1)
+
     for (const member of this.#crew) this.#craft.add(member.root)
 
     const { zone } = this.#system
@@ -228,12 +236,7 @@ export class DropView {
     this.#glow.position.set(zone.x, zone.y + 2.5, zone.z)
     this.#sky.add(flare.root, this.#glow)
     this.#makeSmoke()
-    const horde = new DropHorde({
-      zone,
-      heightAt: this.#ground,
-      free: this.#free,
-      model: await this.#zombie(),
-    })
+    const horde = new DropHorde({ zone, heightAt: this.#ground, free: this.#free, model: await this.#zombie() })
     this.#horde = horde
     this.#owned.push(horde)
     this.#sky.add(horde.mesh)
@@ -244,10 +247,8 @@ export class DropView {
   }
 
   async #model(id: string): Promise<Model> {
-    const instance = await this.#factory.create(id, {
-      castShadow: false,
-      receiveShadow: false,
-    })
+    const instance = await this.#factory.create(id, { castShadow: false, receiveShadow: false })
+
     const mixer = new THREE.AnimationMixer(instance.object)
     this.#owned.push({
       dispose: () => {
@@ -271,29 +272,35 @@ export class DropView {
 
   async #rig(): Promise<Rig> {
     const soldier = await this.#model(ASSET_IDS.PLAYER_SOLDIER!)
+
     const [pack, goggles, gun, chute] = await Promise.all([
       this.#model(ASSET_IDS.DROP_PARACHUTE_PACK!),
       this.#model(ASSET_IDS.DROP_NIGHT_VISION_GOGGLES!),
       heldWeapon('pistol', this.#factory),
       this.#model(ASSET_IDS.DROP_PARACHUTE!),
     ])
+
     const { root } = soldier
     await dressSoldier(root, {}, this.#factory)
     root.updateMatrixWorld(true)
     // Authored over the soldier at rest: the bone takes them as they stand.
     const wear = (part: THREE.Object3D, bone: string) => {
       const target = root.getObjectByName(bone)
+
       if (!target) return
+
       root.add(part)
       part.updateMatrixWorld(true)
       target.attach(part)
     }
     wear(pack.root, 'torso')
     wear(goggles.root, 'head')
+
     if (gun) {
       root.getObjectByName('weapon_right')?.add(gun.object)
       this.#owned.push(gun)
     }
+
     goggles.root.visible = false
     chute.root.visible = false
     root.add(chute.root)
@@ -312,14 +319,18 @@ export class DropView {
 
   async #addRig(id: number) {
     if (this.#rigs.has(id) || this.#loadingRigs.has(id)) return
+
     this.#loadingRigs.add(id)
     const rig = await this.#rig()
     this.#loadingRigs.delete(id)
+
     if (this.disposed) return
+
     if (id !== this.#system.localId) {
       rig.tag = this.#nameTag(`JOUEUR ${id + 1}`)
       if (rig.tag) rig.root.add(rig.tag)
     }
+
     this.#rigs.set(id, rig)
     this.#craft.add(rig.root)
   }
@@ -327,11 +338,14 @@ export class DropView {
   /** The name of a teammate, over their head. */
   #nameTag(text: string): THREE.Sprite | null {
     if (typeof document === 'undefined') return null
+
     const canvas = document.createElement('canvas')
     canvas.width = 256
     canvas.height = 48
     const context = canvas.getContext('2d')
+
     if (!context) return null
+
     context.font = 'bold 32px sans-serif'
     context.textAlign = 'center'
     context.textBaseline = 'middle'
@@ -352,10 +366,13 @@ export class DropView {
   /** A round soft puff: a bare sprite is a square. */
   #puffMap(): THREE.Texture | null {
     if (typeof document === 'undefined') return null
+
     const canvas = document.createElement('canvas')
     canvas.width = canvas.height = 64
     const context = canvas.getContext('2d')
+
     if (!context) return null
+
     const fade = context.createRadialGradient(32, 32, 0, 32, 32, 32)
     fade.addColorStop(0.35, '#fff')
     fade.addColorStop(1, 'rgba(255,255,255,0)')
@@ -367,14 +384,9 @@ export class DropView {
   }
 
   #makeSmoke() {
-    const material = new THREE.SpriteMaterial({
-      map: this.#puffMap(),
-      color: 0xd8583a,
-      transparent: true,
-      opacity: 0.3,
-      depthWrite: false,
-    })
+    const material = new THREE.SpriteMaterial({ map: this.#puffMap(), color: 0xd8583a, transparent: true, opacity: 0.3, depthWrite: false })
     this.#owned.push(material)
+
     for (let i = 0; i < SMOKE; i++) {
       const puff = new THREE.Sprite(material)
       this.#smoke.push(puff)
@@ -382,51 +394,51 @@ export class DropView {
     }
   }
 
-  update(
-    dt: number,
-    actors: readonly DropActor[],
-    look: DropLook,
-    camera: THREE.PerspectiveCamera,
-  ) {
+  update(dt: number, actors: readonly DropActor[], look: DropLook, camera: THREE.PerspectiveCamera) {
     if (!this.loaded) return
+
     const system = this.#system
     this.#clock += dt
+
     for (const { id } of actors) void this.#addRig(id)
+
     for (const [id, rig] of this.#rigs) {
       if (id !== system.localId && !actors.some((actor) => actor.id === id)) {
         rig.root.visible = false
       }
     }
+
     const opening = system.cabinTime < 0
     const at = system.aircraft()
     this.#craft.position.set(at.x, at.y, at.z)
     this.#flyAircraft(dt, opening)
     this.#dressCrew()
+
     for (const actor of actors) {
       const rig = this.#rigs.get(actor.id)
+
       if (rig && actor.look && rig.worn !== actor.look) {
         rig.worn = actor.look
-        dressSoldier(rig.root, actor.look, this.#factory).catch(
-          (error: unknown) => console.warn('Cannot dress', error),
-        )
+        dressSoldier(rig.root, actor.look, this.#factory).catch((error: unknown) => console.warn('Cannot dress', error))
       }
+
       this.#place(actor, dt)
     }
+
     for (const member of this.#crew) member.mixer.update(0)
+
     this.#burnFlare()
     this.#showHorde()
     this.#dressAircraft(opening)
     this.group.updateMatrixWorld(true)
+
     if (system.grounded) return
+
     if (opening) this.#film(camera)
     else if (this.#filmed(system.localId)) this.#follow(look, camera)
     else this.#see(look, camera)
     // A short cut through black around the boarding and at the start.
-    this.fade = Math.max(
-      0,
-      1 - system.time / 0.8,
-      1 - Math.abs(system.cabinTime) / 0.5,
-    )
+    this.fade = Math.max(0, 1 - system.time / 0.8, 1 - Math.abs(system.cabinTime) / 0.5)
   }
 
   #flyAircraft(dt: number, opening: boolean) {
@@ -436,26 +448,33 @@ export class DropView {
     const solo = system.mode === 'solo'
     const t = system.cabinTime
     interior.root.visible = !opening
+
     for (const member of this.#crew) member.root.visible = !opening
+
     this.#lamp.visible = this.#fill.visible = !opening
     const loop = (model: Model, name: string, speed = 1) => {
       const action = model.actions.get(name)
+
       if (!action) return
+
       action.setLoop(THREE.LoopRepeat, Infinity)
       action.timeScale = speed
       action.play()
     }
     const hold = (model: Model, name: string, since: number, speed = 1) => {
       const action = model.actions.get(name)
+
       if (!action) return
       if (since < 0) {
         action.stop()
         return
       }
+
       action.play()
       action.paused = true
       action.time = Math.min(since * speed, action.getClip().duration - 1e-4)
     }
+
     if (opening) {
       for (const name of ['flight', 'rotor_spin', 'propellers_spin']) {
         loop(exterior, name)
@@ -468,14 +487,15 @@ export class DropView {
       hold(interior, 'door_open', t - DROP.solo.door - 0.45, 1.5)
     } else {
       loop(interior, 'cabin_shake')
+
       for (const light of ['red', 'orange', 'green']) {
         hold(interior, `light_${light}_on`, system.light === light ? 1 : -1)
       }
+
       hold(interior, 'ramp_open', t - DROP.online.orange)
     }
-    this.#lamp.color.setHex(
-      { red: 0xff2a1a, orange: 0xff9a1a, green: 0x2cff55 }[system.light],
-    )
+
+    this.#lamp.color.setHex({ red: 0xff2a1a, orange: 0xff9a1a, green: 0x2cff55 }[system.light])
     exterior.mixer.update(dt)
     interior.mixer.update(dt)
   }
@@ -494,6 +514,7 @@ export class DropView {
     })
     const door = exterior.getObjectByName('jump_point')
     const exit = this.#anchors.get('jump_point')
+
     if (around && door && exit) {
       exterior.position.copy(exit.position).sub(door.position)
     }
@@ -502,8 +523,10 @@ export class DropView {
   #dressCrew() {
     const system = this.#system
     const t = system.cabinTime
+
     if (system.mode === 'solo') {
       const [pilot, copilot, master] = this.#crew
+
       for (const [rig, seat] of [
         [pilot!, 'seat_pilot'],
         [copilot!, 'seat_copilot'],
@@ -513,11 +536,11 @@ export class DropView {
         rig.pistol!.visible = false
         rig.pack!.visible = false
       }
+
       this.#atAnchor(master!, 'seat_jumpmaster')
       const sinceDoor = t - DROP.solo.door
       const sinceGo = t - DROP.solo.green
-      if (sinceGo >= 0 && sinceGo < 1.6)
-        pose(master!, 'give_go', sinceGo, false)
+      if (sinceGo >= 0 && sinceGo < 1.6) pose(master!, 'give_go', sinceGo, false)
       else if (sinceDoor >= 0 && sinceDoor < 1.8) {
         pose(master!, 'door_open', sinceDoor, false)
       } else if (t >= DROP.solo.flare && t < DROP.solo.flare + 3.2) {
@@ -526,6 +549,7 @@ export class DropView {
       master!.pistol!.visible = false
       return
     }
+
     const [master] = this.#crew
     master!.root.position.set(-1.6, 0, 5.4)
     master!.root.rotation.set(0, -Math.PI / 2 - 0.6, 0)
@@ -539,7 +563,9 @@ export class DropView {
 
   #atAnchor(rig: Rig, name: string) {
     const anchor = this.#anchors.get(name)
+
     if (!anchor) return
+
     rig.root.position.copy(anchor.position)
     rig.root.rotation.set(0, anchor.yaw, 0)
   }
@@ -548,47 +574,37 @@ export class DropView {
   #place({ id, position }: DropActor, dt: number) {
     const rig = this.#rigs.get(id)
     const jumper = this.#system.jumpers.get(id)
+
     if (!rig || !jumper) return
+
     const system = this.#system
     const solo = system.mode === 'solo'
     const { stage, t } = system.stage(id)
     const local = id === system.localId
-    const airborne =
-      stage === 'freefall' || stage === 'canopy' || stage === 'landing'
+    const airborne = stage === 'freefall' || stage === 'canopy' || stage === 'landing'
     const parent = airborne || stage === 'landed' ? this.#sky : this.#craft
     if (rig.root.parent !== parent) parent.add(rig.root)
     // The others walk the land as their usual views once down.
-    rig.root.visible =
-      system.cabinTime >= 0 &&
-      stage !== 'landed' &&
-      (local || !system.grounded || airborne)
+    rig.root.visible = system.cabinTime >= 0 && stage !== 'landed' && (local || !system.grounded || airborne)
     rig.root.scale.setScalar(airborne ? SCALE : 1)
 
-    const seatName = solo
-      ? 'seat_player'
-      : `seat_${String(jumper.seat + 1).padStart(2, '0')}`
+    const seatName = solo ? 'seat_player' : `seat_${String(jumper.seat + 1).padStart(2, '0')}`
     const seat = this.#anchors.get(seatName)
     const exit = this.#anchors.get('jump_point')
+
     if (!seat || !exit) return
-    const stood = seat.position
-      .clone()
-      .addScaledVector(
-        new THREE.Vector3(-Math.sin(seat.yaw), 0, -Math.cos(seat.yaw)),
-        STAND_STEP,
-      )
+
+    const stood = seat.position.clone().addScaledVector(new THREE.Vector3(-Math.sin(seat.yaw), 0, -Math.cos(seat.yaw)), STAND_STEP)
     // Alone there is no line: a step to the door, past the jumpmaster.
     const spot = solo
       ? stood.clone().lerp(exit.position, SOLO_DOOR_STEP).setY(stood.y)
-      : new THREE.Vector3(
-          0,
-          0,
-          (DROP.line.front - DROP.line.gap * system.lineIndex(id)) * UNIT,
-        )
+      : new THREE.Vector3(0, 0, (DROP.line.front - DROP.line.gap * system.lineIndex(id)) * UNIT)
     const clock = system.cabinTime + id * 0.7
     const set = (at: THREE.Vector3, yaw: number) => {
       rig.root.position.copy(at)
       rig.root.rotation.set(0, yaw, 0)
     }
+
     if (stage === 'seated') {
       set(seat.position, seat.yaw)
       const restless = Math.floor(clock / 7) % 2 === 1
@@ -600,14 +616,7 @@ export class DropView {
       const along = smooth(t / (solo ? TO_DOOR : TO_LINE))
       const to = spot.clone().sub(stood)
       const moving = along < 1 && to.length() > 0.2
-      set(
-        stood.clone().lerp(spot, along),
-        solo
-          ? this.#doorYaw(spot, exit.position)
-          : moving
-            ? Math.atan2(-to.x, -to.z)
-            : Math.PI,
-      )
+      set(stood.clone().lerp(spot, along), solo ? this.#doorYaw(spot, exit.position) : moving ? Math.atan2(-to.x, -to.z) : Math.PI)
       pose(rig, moving ? 'walk' : 'queue_idle', t, true)
     } else if (stage === 'running') {
       const along = t / system.runSeconds(id)
@@ -625,6 +634,7 @@ export class DropView {
       if (local && stage === 'freefall' && t < LEAVE) {
         at.addScaledVector(this.#leap(exit, 1), SCALE * (1 - smooth(t / LEAVE)))
       }
+
       set(at, 0)
       if (stage === 'freefall') pose(rig, 'freefall_star', t, true)
       else if (stage === 'canopy') {
@@ -632,17 +642,17 @@ export class DropView {
         else this.#glide(rig, out.x, t, dt)
       } else pose(rig, 'parachute_land', t, false)
     }
+
     this.#openChute(rig, stage, t)
-    const onBoard =
-      stage === 'seated' || stage === 'standing' || stage === 'queued'
+    const onBoard = stage === 'seated' || stage === 'standing' || stage === 'queued'
     rig.pistol!.visible = onBoard
     rig.pack!.visible = !(stage === 'canopy' || stage === 'landing')
     const eyes = local && !this.#filmed(id)
-    rig.goggles!.visible =
-      !eyes && !(stage === 'seated' && system.light === 'red')
+    rig.goggles!.visible = !eyes && !(stage === 'seated' && system.light === 'red')
     if (rig.head) rig.head.visible = !eyes
     // Hanging, the eyes sit among the shoulders and arms: only the canopy shows.
     const hanging = eyes && (stage === 'canopy' || stage === 'landing')
+
     for (const part of rig.root.children) {
       if (part !== rig.chute!.root) part.visible = !hanging
     }
@@ -657,22 +667,18 @@ export class DropView {
   #leap(exit: Anchor, along: number) {
     return exit.position
       .clone()
-      .addScaledVector(
-        new THREE.Vector3(-Math.sin(exit.yaw), 0, -Math.cos(exit.yaw)),
-        along * 2.4,
-      )
+      .addScaledVector(new THREE.Vector3(-Math.sin(exit.yaw), 0, -Math.cos(exit.yaw)), along * 2.4)
       .setY(exit.position.y - along * along * 1.2)
   }
 
   /** From the jump until the canopy opens, the player is seen from outside. */
   #filmed(id: number) {
     const { stage } = this.#system.stage(id)
+
     if (stage === 'freefall') return true
+
     const jumped = this.#system.jumpers.get(id)?.jumpedAt ?? null
-    return (
-      jumped !== null &&
-      (stage === 'standing' || stage === 'running' || stage === 'exiting')
-    )
+    return jumped !== null && (stage === 'standing' || stage === 'running' || stage === 'exiting')
   }
 
   /** The heading from a spot of the cabin to the door. */
@@ -684,12 +690,7 @@ export class DropView {
   #glide(rig: Rig, x: number, t: number, dt: number) {
     const before = rig.glide
     const side = before && dt > 0 ? (x - before.x) / dt : 0
-    const turn =
-      Math.abs(side) < TURN_SPEED
-        ? null
-        : side > 0
-          ? 'parachute_turn_right'
-          : 'parachute_turn_left'
+    const turn = Math.abs(side) < TURN_SPEED ? null : side > 0 ? 'parachute_turn_right' : 'parachute_turn_left'
     const turning = turn ? (before?.turning ?? 0) + dt : 0
     rig.glide = { x, turning }
     if (turn) pose(rig, turn, turning, true)
@@ -704,8 +705,12 @@ export class DropView {
   #openChute(rig: Rig, stage: DropStage, t: number) {
     const chute = rig.chute!
     chute.root.visible = stage === 'canopy' || stage === 'landing'
+
     if (!chute.root.visible) return
-    const holder = chute as Model & { current?: THREE.AnimationAction | null }
+
+    const holder = chute as Model & {
+      current?: THREE.AnimationAction | null
+    }
     if (stage === 'landing') pose(holder, 'collapse', t - 0.45, false)
     else if (t < 1.4) pose(holder, 'deploy', t, false)
     else pose(holder, 'sway', t, true)
@@ -722,11 +727,7 @@ export class DropView {
       const age = (this.#clock * 0.18 + index / SMOKE) % 1
       const size = 1 + age * 7
       puff.scale.set(size, size, 1)
-      puff.position.set(
-        zone.x + Math.sin(index * 2.4) * age * 3 + age * age * 9,
-        zone.y + 0.8 + age * 26,
-        zone.z + Math.cos(index * 1.7) * age * 3,
-      )
+      puff.position.set(zone.x + Math.sin(index * 2.4) * age * 3 + age * age * 9, zone.y + 0.8 + age * 26, zone.z + Math.cos(index * 1.7) * age * 3)
     })
     this.#glow.intensity = 18 + Math.sin(this.#clock * 23) * 6
   }
@@ -743,7 +744,14 @@ export class DropView {
   }
 
   /** Zombies of the crowd around a point, to hand over to the first wave. */
-  hordeNear(point: { x: number; z: number }, min: number, max: number) {
+  hordeNear(
+    point: {
+      x: number
+      z: number
+    },
+    min: number,
+    max: number,
+  ) {
     return this.#horde?.near(point, min, max) ?? []
   }
 
@@ -763,17 +771,11 @@ export class DropView {
     const u = system.time / system.opening
     const solo = system.mode === 'solo'
     const length = (solo ? 20 : 34) * SCALE
-    const centre = this.#craft.position
-      .clone()
-      .add(new THREE.Vector3(0, (solo ? 2 : 5) * SCALE, 0))
+    const centre = this.#craft.position.clone().add(new THREE.Vector3(0, (solo ? 2 : 5) * SCALE, 0))
     const close = smooth((u - 0.8) / 0.2)
     const angle = -2.5 + u * 4
     const radius = length * (1.15 - 0.35 * smooth(u / 0.8)) * (1 - close * 0.93)
-    camera.position.set(
-      centre.x + Math.sin(angle) * radius,
-      centre.y + length * (0.45 - 0.35 * smooth(u)) * (1 - close),
-      centre.z + Math.cos(angle) * radius,
-    )
+    camera.position.set(centre.x + Math.sin(angle) * radius, centre.y + length * (0.45 - 0.35 * smooth(u)) * (1 - close), centre.z + Math.cos(angle) * radius)
     camera.lookAt(centre)
   }
 
@@ -782,9 +784,7 @@ export class DropView {
     const rig = this.#rigs.get(this.#system.localId)!
     const { stage, t } = this.#system.stage(this.#system.localId)
     const exit = this.#anchors.get('jump_point')!
-    const body = rig.root
-      .getWorldPosition(new THREE.Vector3())
-      .add(new THREE.Vector3(0, PLAYER_DIMENSIONS.height * 0.55, 0))
+    const body = rig.root.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0, PLAYER_DIMENSIONS.height * 0.55, 0))
     const out = new THREE.Vector3(-Math.sin(exit.yaw), 0, -Math.cos(exit.yaw))
     const door = this.#craft.localToWorld(
       exit.position
@@ -793,20 +793,15 @@ export class DropView {
         .add(new THREE.Vector3(-out.z, 0, out.x).multiplyScalar(DOOR_SHOT.side))
         .add(new THREE.Vector3(0, DOOR_SHOT.up, 0)),
     )
+
     if (stage !== 'freefall') {
       camera.position.copy(door)
       camera.lookAt(body)
       return
     }
-    const orbit = new THREE.Euler(
-      Math.min(0.6, Math.max(-0.9, look.pitch)),
-      look.yaw,
-      0,
-      'YXZ',
-    )
-    const chase = new THREE.Vector3(0, CHASE.up, CHASE.back)
-      .applyEuler(orbit)
-      .add(body)
+
+    const orbit = new THREE.Euler(Math.min(0.6, Math.max(-0.9, look.pitch)), look.yaw, 0, 'YXZ')
+    const chase = new THREE.Vector3(0, CHASE.up, CHASE.back).applyEuler(orbit).add(body)
     const leaving = smooth(t / LEAVE)
     camera.position.lerpVectors(door, chase, leaving)
     // Only the start of the fall is still seen from the aircraft.
@@ -823,12 +818,14 @@ export class DropView {
     let yaw = bodyYaw
     let pitch = 0
     let turn = look.yaw
+
     if (stage === 'standing' && this.#system.mode === 'solo') {
       // Away from the jumpmaster, who sits right in front of this seat.
       const door = this.#anchors.get('jump_point')!.position
       const towards = this.#doorYaw(rig.root.position, door) - bodyYaw
       yaw += towards * smooth(t / DROP.standUp)
     }
+
     if (stage === 'seated' || stage === 'standing' || stage === 'queued') {
       turn = Math.min(DROP_HEAD_TURN, Math.max(-DROP_HEAD_TURN, turn))
       pitch = -0.08
@@ -836,30 +833,33 @@ export class DropView {
       turn = Math.min(DROP_HEAD_TURN, Math.max(-DROP_HEAD_TURN, turn))
       pitch = -0.35
     }
+
     yaw += turn
     pitch = Math.min(1.35, Math.max(-1.45, pitch + look.pitch))
     camera.rotation.set(pitch, yaw, 0, 'YXZ')
-    camera.position.set(
-      eye.x - Math.sin(yaw) * 0.14,
-      eye.y + 0.17,
-      eye.z - Math.cos(yaw) * 0.14,
-    )
+    camera.position.set(eye.x - Math.sin(yaw) * 0.14, eye.y + 0.17, eye.z - Math.cos(yaw) * 0.14)
   }
 
   /** Everyone is down: only the flare stays, to light the zone. */
   clear() {
     this.#craft.visible = false
     this.loaded = false
+
     for (const rig of this.#rigs.values()) rig.root.visible = false
+
     for (const puff of this.#smoke) puff.visible = false
+
     if (this.#horde) this.#horde.mesh.visible = false
   }
 
   dispose() {
     if (this.disposed) return
+
     this.disposed = true
     this.loaded = false
+
     for (const owned of this.#owned) owned.dispose()
+
     this.#owned = []
     this.#rigs.clear()
     this.#crew = []

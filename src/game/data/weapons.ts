@@ -41,13 +41,26 @@ export interface WeaponDefinition {
   /** Movement speed multiplier while equipped. */
   moveMul?: number
   /** Rocket projectile configuration. */
-  rocket?: { speed: number; radius: number; dmg: number }
+  rocket?: {
+    speed: number
+    radius: number
+    dmg: number
+  }
   /** Tesla cone reach and chain count. */
-  tesla?: { range: number; chain: number }
+  tesla?: {
+    range: number
+    chain: number
+  }
   /** Blast of a weapon thrown by hand, charged by holding the trigger. */
-  thrown?: { radius: number }
+  thrown?: {
+    radius: number
+  }
   /** Melee reach, arc and knockback. */
-  melee?: { range: number; arc: number; knock: number }
+  melee?: {
+    range: number
+    arc: number
+    knock: number
+  }
 }
 
 /**
@@ -256,23 +269,19 @@ const MACHINE_GUN: WeaponDefinition = {
 }
 
 /** A catalogue weapon: the numbers of its base, changed by its own. */
-function fromArsenal({
-  base,
-  ...own
-}: ArsenalEntry): WeaponDefinition {
-  const row =
-    BASE_WEAPONS.find(({ id }) => id === base) ?? MACHINE_GUN
+function fromArsenal({ base, ...own }: ArsenalEntry): WeaponDefinition {
+  const row = BASE_WEAPONS.find(({ id }) => id === base) ?? MACHINE_GUN
   return { ...row, ...own }
 }
 
 /** A weapon of the kingdom is shown under the name of its model. */
 function inKingdomColours(row: WeaponDefinition): WeaponDefinition {
   const arm = KINGDOM_ARMS[row.id]
+
   if (!arm) return row
+
   const { name, type = row.type, zoom } = arm
   return { ...row, name, type, ...(zoom ? { zoom } : {}) }
 }
 
-export const WEAPONS: readonly WeaponDefinition[] = deepFreeze(
-  [...BASE_WEAPONS, ...ARSENAL.map(fromArsenal)].map(inKingdomColours),
-)
+export const WEAPONS: readonly WeaponDefinition[] = deepFreeze([...BASE_WEAPONS, ...ARSENAL.map(fromArsenal)].map(inKingdomColours))

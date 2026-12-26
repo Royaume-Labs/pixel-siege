@@ -5,10 +5,7 @@ import { WARDROBE_COLLECTIONS } from '../data/wardrobe.ts'
 export const wardrobeAssetId = (file: string) => `WARDROBE_${file}`
 
 /** Kinds of external assets the rendering layer can load. */
-export const ASSET_TYPES = Object.freeze({
-  MODEL: 'model',
-  TEXTURE: 'texture',
-})
+export const ASSET_TYPES = Object.freeze({ MODEL: 'model', TEXTURE: 'texture' })
 
 /** Public directory the external assets are served from. */
 export const DEFAULT_ASSET_BASE_PATH = '/assets/'
@@ -31,19 +28,14 @@ const MODELS = {
 /**
  * Stable names of those models: nothing but this file knows a path.
  */
-export const ASSET_IDS = Object.freeze(
-  Object.fromEntries(Object.keys(MODELS).map((id) => [id, id])),
-) as { readonly [Id in keyof typeof MODELS]: Id }
+export const ASSET_IDS = Object.freeze(Object.fromEntries(Object.keys(MODELS).map((id) => [id, id]))) as { readonly [Id in keyof typeof MODELS]: Id }
 
 /** Path of every known model, relative to the asset base path. */
 export const ASSET_PATHS: Readonly<Record<string, string>> = Object.freeze(
   Object.fromEntries(
     [
       ...Object.entries(MODELS),
-      ...Object.entries(KINGDOM_ARMS).map(([id, { model }]) => [
-        armAssetId(id)!,
-        `arms/${model}`,
-      ]),
+      ...Object.entries(KINGDOM_ARMS).map(([id, { model }]) => [armAssetId(id)!, `arms/${model}`]),
       ...WARDROBE_COLLECTIONS.map(({ file }) => [
         wardrobeAssetId(file),
         `wardrobe/${file}`,
@@ -55,7 +47,13 @@ export const ASSET_PATHS: Readonly<Record<string, string>> = Object.freeze(
 /** The part of `AssetManager` the registration needs. */
 export interface AssetRegistry {
   has(id: string): boolean
-  register(id: string, path: string, options?: { type?: string }): string
+  register(
+    id: string,
+    path: string,
+    options?: {
+      type?: string
+    },
+  ): string
 }
 
 /**
@@ -63,13 +61,12 @@ export interface AssetRegistry {
  *
  * @returns The asset manager.
  */
-export function registerKnownAssets<Registry extends AssetRegistry>(
-  assetManager: Registry,
-) {
+export function registerKnownAssets<Registry extends AssetRegistry>(assetManager: Registry) {
   for (const [id, path] of Object.entries(ASSET_PATHS)) {
     if (!assetManager.has(id)) {
       assetManager.register(id, path, { type: ASSET_TYPES.MODEL })
     }
   }
+
   return assetManager
 }

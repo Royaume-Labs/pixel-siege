@@ -37,7 +37,10 @@ interface Accessor {
 }
 
 interface Gltf {
-  buffers: { uri?: string; byteLength: number }[]
+  buffers: {
+    uri?: string
+    byteLength: number
+  }[]
   bufferViews: {
     buffer: number
     byteOffset?: number
@@ -46,26 +49,35 @@ interface Gltf {
   }[]
   accessors: Accessor[]
   meshes: {
-    primitives: { attributes: Record<string, number>; indices?: number }[]
+    primitives: {
+      attributes: Record<string, number>
+      indices?: number
+    }[]
   }[]
   animations: {
     name: string
-    samplers: { input: number; output: number; interpolation?: string }[]
+    samplers: {
+      input: number
+      output: number
+      interpolation?: string
+    }[]
     channels: unknown[]
   }[]
-  images: { uri?: string; bufferView?: number; mimeType?: string }[]
-  textures: { sampler?: number; source: number }[]
+  images: {
+    uri?: string
+    bufferView?: number
+    mimeType?: string
+  }[]
+  textures: {
+    sampler?: number
+    source: number
+  }[]
   materials: Record<string, unknown>[]
 }
 
 /** Moments of the fight that the classes of the bosses play. */
 const SCENES: Readonly<Record<string, readonly string[]>> = {
-  'zombie-king': [
-    'intro_rise',
-    'phase_enrage',
-    'stunned_kneel',
-    'summon_horde',
-  ],
+  'zombie-king': ['intro_rise', 'phase_enrage', 'stunned_kneel', 'summon_horde'],
   'zombie-tiger': ['intro_rise'],
 }
 
@@ -92,12 +104,7 @@ function toGlb(gltf: Gltf, keep: ReadonlySet<string>, emissive?: Buffer) {
   let length = 0
   const addView = (data: Buffer, target?: number) => {
     const padding = (4 - (data.length % 4)) % 4
-    views.push({
-      buffer: 0,
-      byteOffset: length,
-      byteLength: data.length,
-      ...(target ? { target } : {}),
-    })
+    views.push({ buffer: 0, byteOffset: length, byteLength: data.length, ...(target ? { target } : {}) })
     chunks.push(data, Buffer.alloc(padding))
     length += data.length + padding
     return views.length - 1
@@ -109,21 +116,18 @@ function toGlb(gltf: Gltf, keep: ReadonlySet<string>, emissive?: Buffer) {
   const accessorMap = new Map<number, number>()
   const accessor = (index: number) => {
     const known = accessorMap.get(index)
+
     if (known !== undefined) return known
+
     const entry = gltf.accessors[index]!
     let view = viewMap.get(entry.bufferView)
+
     if (view === undefined) {
-      const {
-        byteOffset = 0,
-        byteLength,
-        target,
-      } = gltf.bufferViews[entry.bufferView]!
-      view = addView(
-        source.subarray(byteOffset, byteOffset + byteLength),
-        target,
-      )
+      const { byteOffset = 0, byteLength, target } = gltf.bufferViews[entry.bufferView]!
+      view = addView(source.subarray(byteOffset, byteOffset + byteLength), target)
       viewMap.set(entry.bufferView, view)
     }
+
     accessors.push({ ...entry, bufferView: view })
     accessorMap.set(index, accessors.length - 1)
     return accessors.length - 1
@@ -134,18 +138,18 @@ function toGlb(gltf: Gltf, keep: ReadonlySet<string>, emissive?: Buffer) {
       for (const [name, index] of Object.entries(primitive.attributes)) {
         primitive.attributes[name] = accessor(index)
       }
+
       if (primitive.indices !== undefined) {
         primitive.indices = accessor(primitive.indices)
       }
     }
   }
-  const animations = (gltf.animations ?? []).filter(({ name }) =>
-    keep.has(name),
-  )
-  const missing = [...keep].filter(
-    (name) => !animations.some((animation) => animation.name === name),
-  )
+
+  const animations = (gltf.animations ?? []).filter(({ name }) => keep.has(name))
+  const missing = [...keep].filter((name) => !animations.some((animation) => animation.name === name))
+
   if (missing.length) throw new Error(`missing clips: ${missing.join(', ')}`)
+
   for (const { samplers } of animations) {
     for (const sampler of samplers) {
       sampler.input = accessor(sampler.input)
@@ -154,22 +158,16 @@ function toGlb(gltf: Gltf, keep: ReadonlySet<string>, emissive?: Buffer) {
   }
 
   if (emissive) {
-    gltf.images.push({
-      uri: `data:image/png;base64,${emissive.toString('base64')}`,
-    })
-    gltf.textures.push({
-      ...gltf.textures[0],
-      source: gltf.images.length - 1,
-    })
+    gltf.images.push({ uri: `data:image/png;base64,${emissive.toString('base64')}` })
+    gltf.textures.push({ ...gltf.textures[0], source: gltf.images.length - 1 })
+
     for (const material of gltf.materials) {
       material.emissiveTexture = { index: gltf.textures.length - 1 }
       material.emissiveFactor = [1, 1, 1]
     }
   }
-  const images = gltf.images.map(({ uri }) => ({
-    bufferView: addView(decode(uri!)),
-    mimeType: 'image/png',
-  }))
+
+  const images = gltf.images.map(({ uri }) => ({ bufferView: addView(decode(uri!)), mimeType: 'image/png' }))
 
   const json = Buffer.from(
     JSON.stringify({
@@ -198,20 +196,20 @@ function toGlb(gltf: Gltf, keep: ReadonlySet<string>, emissive?: Buffer) {
 }
 
 const roots = process.argv.slice(2)
+
 if (!roots.length) throw new Error('usage: import-zombies.ts <folder>...')
 
-const exportOf = (name: string) =>
-  roots
-    .map((root) => join(root, name, `${name}.gltf`))
-    .find((file) => existsSync(file))
+const exportOf = (name: string) => roots.map((root) => join(root, name, `${name}.gltf`)).find((file) => existsSync(file))
 
 let total = 0
+
 for (const [kind, spec] of Object.entries(ZOMBIES)) {
   const slug = kind.replace('zombie-', '')
   const name = `zombie_${FOLDERS[slug] ?? slug.replaceAll('-', '_')}`
   const file = exportOf(name)
   // The first four come from an earlier delivery, already in the game.
   if (!file) continue
+
   const glow = file.replace('.gltf', '_emissive.png')
   const glb = toGlb(
     JSON.parse(readFileSync(file, 'utf8')) as Gltf,
@@ -221,10 +219,13 @@ for (const [kind, spec] of Object.entries(ZOMBIES)) {
   writeFileSync(`public/assets/models/enemies/${kind}.glb`, glb)
   total += glb.length
 }
+
 const throne = exportOf('boss_throne')
+
 if (throne) {
   const glb = toGlb(JSON.parse(readFileSync(throne, 'utf8')) as Gltf, new Set())
   writeFileSync('public/assets/models/enemies/boss-throne.glb', glb)
   total += glb.length
 }
+
 console.log(`${(total / 1e6).toFixed(1)} MB written`)

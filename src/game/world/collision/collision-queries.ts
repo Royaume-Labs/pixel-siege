@@ -71,28 +71,20 @@ export interface EnemyHit<E = EnemyView> {
 }
 
 /** Fields the collision queries read from a collider. */
-export type QueryCollider = ColliderBounds &
-  Pick<ColliderData, 'alive' | 'solid'>
+export type QueryCollider = ColliderBounds & Pick<ColliderData, 'alive' | 'solid'>
 
-function fill<C>(
-  out: RayHit<C> | null | undefined,
-  t: number,
-  col: C | null,
-  ground: boolean,
-): RayHit<C> {
+function fill<C>(out: RayHit<C> | null | undefined, t: number, col: C | null, ground: boolean): RayHit<C> {
   if (out === null || out === undefined) return { t, col, ground }
+
   out.t = t
   out.col = col
   out.ground = ground
   return out
 }
 
-function fillEnemy<E>(
-  out: EnemyHit<E> | null | undefined,
-  t: number,
-  enemy: E,
-): EnemyHit<E> {
+function fillEnemy<E>(out: EnemyHit<E> | null | undefined, t: number, enemy: E): EnemyHit<E> {
   if (out === null || out === undefined) return { t, e: enemy }
+
   out.t = t
   out.e = enemy
   return out
@@ -118,44 +110,39 @@ function fillEnemy<E>(
  */
 export function collideCircle(
   colliders: readonly QueryCollider[],
-  pos: { x: number; z: number },
+  pos: {
+    x: number
+    z: number
+  },
   radius: number,
   feetY: number,
   bodyHeight: number,
   doResolve: boolean = false,
   out: CircleHit | null = null,
 ): CircleHit {
-  const result: CircleHit =
-    out === null || out === undefined ? { hit: false, support: null } : out
+  const result: CircleHit = out === null || out === undefined ? { hit: false, support: null } : out
   result.hit = false
   result.support = null
   const top = feetY + bodyHeight
 
   for (let k = 0; k < colliders.length; k++) {
     const c = colliders[k]
+
     if (!c.alive || !c.solid) continue
     // Broad phase on X / Z.
-    if (
-      c.maxx < pos.x - radius ||
-      c.minx > pos.x + radius ||
-      c.maxz < pos.z - radius ||
-      c.minz > pos.z + radius
-    ) {
+    if (c.maxx < pos.x - radius || c.minx > pos.x + radius || c.maxz < pos.z - radius || c.minz > pos.z + radius) {
       continue
     }
     // Support: standing on top of the box.
     if (feetY >= c.maxy - SUPPORT_BAND_BELOW) {
       if (feetY <= c.maxy + SUPPORT_BAND_ABOVE) {
-        result.support =
-          result.support === null ? c.maxy : Math.max(result.support, c.maxy)
+        result.support = result.support === null ? c.maxy : Math.max(result.support, c.maxy)
       }
+
       continue
     }
     // Vertical overlap filter.
-    if (
-      c.maxy <= feetY + VERTICAL_STEP ||
-      c.miny >= top - VERTICAL_TOP_MARGIN
-    ) {
+    if (c.maxy <= feetY + VERTICAL_STEP || c.miny >= top - VERTICAL_TOP_MARGIN) {
       continue
     }
     // Circle versus AABB through the clamped closest point.
@@ -164,9 +151,13 @@ export function collideCircle(
     const dx = pos.x - nx
     const dz = pos.z - nz
     const d2 = dx * dx + dz * dz
+
     if (d2 >= radius * radius) continue
+
     result.hit = true
+
     if (!doResolve) continue
+
     if (d2 > INSIDE_EPSILON) {
       const d = Math.sqrt(d2)
       const penetration = radius - d
@@ -185,6 +176,7 @@ export function collideCircle(
       else pos.z = c.maxz + radius
     }
   }
+
   return result
 }
 
@@ -194,15 +186,7 @@ export function collideCircle(
  *
  * @returns Entry `t` (>= 0), or `-1` on a miss.
  */
-export function rayAABB(
-  ox: number,
-  oy: number,
-  oz: number,
-  dx: number,
-  dy: number,
-  dz: number,
-  collider: ColliderBounds,
-): number {
+export function rayAABB(ox: number, oy: number, oz: number, dx: number, dy: number, dz: number, collider: ColliderBounds): number {
   const c = collider
   let tmin = 0
   let tmax = 1e9
@@ -213,13 +197,16 @@ export function rayAABB(
   } else {
     let t1 = (c.minx - ox) / dx
     let t2 = (c.maxx - ox) / dx
+
     if (t1 > t2) {
       const swap = t1
       t1 = t2
       t2 = swap
     }
+
     tmin = Math.max(tmin, t1)
     tmax = Math.min(tmax, t2)
+
     if (tmin > tmax) return -1
   }
 
@@ -229,13 +216,16 @@ export function rayAABB(
   } else {
     let t1 = (c.miny - oy) / dy
     let t2 = (c.maxy - oy) / dy
+
     if (t1 > t2) {
       const swap = t1
       t1 = t2
       t2 = swap
     }
+
     tmin = Math.max(tmin, t1)
     tmax = Math.min(tmax, t2)
+
     if (tmin > tmax) return -1
   }
 
@@ -245,13 +235,16 @@ export function rayAABB(
   } else {
     let t1 = (c.minz - oz) / dz
     let t2 = (c.maxz - oz) / dz
+
     if (t1 > t2) {
       const swap = t1
       t1 = t2
       t2 = swap
     }
+
     tmin = Math.max(tmin, t1)
     tmax = Math.min(tmax, t2)
+
     if (tmin > tmax) return -1
   }
 
@@ -269,7 +262,11 @@ export function rayAABB(
  *   is true when the hit is the ground plane (`col` is then null), or null on
  *   a miss.
  */
-export function rayWorld<C extends ColliderBounds & { alive: boolean }>(
+export function rayWorld<
+  C extends ColliderBounds & {
+    alive: boolean
+  },
+>(
   colliders: readonly C[],
   ox: number,
   oy: number,
@@ -283,20 +280,27 @@ export function rayWorld<C extends ColliderBounds & { alive: boolean }>(
 ): RayHit<C> | null {
   let bestT = maxT
   let best: C | null = null
+
   for (let k = 0; k < colliders.length; k++) {
     const c = colliders[k]
+
     if (!c.alive) continue
     if (c === skipCollider) continue
+
     const t = rayAABB(ox, oy, oz, dx, dy, dz, c)
+
     if (t >= 0 && t < bestT) {
       bestT = t
       best = c
     }
   }
+
   if (dy < 0) {
     const tg = (GROUND_Y - oy) / dy
+
     if (tg > 0 && tg < bestT) return fill(out, tg, null, true)
   }
+
   return best !== null ? fill(out, bestT, best, false) : null
 }
 
@@ -326,29 +330,40 @@ export function rayEnemies<E extends EnemyView>(
 ): EnemyHit<E> | null {
   let bestT = maxT
   let best: E | null = null
+
   for (const e of enemies) {
     if (e.dead === true) continue
     if (ignore !== null && ignore !== undefined && ignore.includes(e)) continue
+
     const ex = e.x - ox
     const ez = e.z - oz
     const a = dx * dx + dz * dz
+
     if (a < RAY_EPSILON) continue
+
     const b = -2 * (ex * dx + ez * dz)
     const c = ex * ex + ez * ez - e.radius * e.radius
     const discriminant = b * b - 4 * a * c
+
     if (discriminant < 0) continue
+
     const root = Math.sqrt(discriminant)
     let t1 = (-b - root) / (2 * a)
     const t2 = (-b + root) / (2 * a)
+
     if (t2 < 0) continue
+
     if (t1 < 0) t1 = 0
     const y = oy + dy * t1
+
     if (y < e.y || y > e.y + e.height) continue
+
     if (t1 < bestT) {
       bestT = t1
       best = e
     }
   }
+
   return best !== null ? fillEnemy(out, bestT, best) : null
 }
 
@@ -359,12 +374,7 @@ export function rayEnemies<E extends EnemyView>(
  *
  * @param margin Distance kept from the border, in world units.
  */
-export function isInsideWorldBounds(
-  x: number,
-  z: number,
-  margin: number = 0,
-  halfExtent = WORLD_HALF_EXTENT,
-): boolean {
+export function isInsideWorldBounds(x: number, z: number, margin: number = 0, halfExtent = WORLD_HALF_EXTENT): boolean {
   const limit = halfExtent - margin
   return !(Math.abs(x) > limit || Math.abs(z) > limit)
 }

@@ -2,17 +2,19 @@ import { describe, expect, it, vi } from 'vitest'
 import { EventBus } from '../../core/event-bus.ts'
 import { WEAPON_EVENTS } from '../../weapons/weapon-events.ts'
 import { ProjectileSystem } from './projectile-system.ts'
-import type {
-  ProjectileImpact,
-  ProjectileRecord,
-  ProjectileSystemOptions,
-} from './projectile-system.ts'
+import type { ProjectileImpact, ProjectileRecord, ProjectileSystemOptions } from './projectile-system.ts'
 import type { EnemyHit, WorldHit } from '../../weapons/types.ts'
 
 function createWorld() {
   return {
     rayWorld: vi.fn(
-      (..._args: unknown[]): (WorldHit & { ground?: boolean }) | null => null,
+      (
+        ..._args: unknown[]
+      ):
+        | (WorldHit & {
+            ground?: boolean
+          })
+        | null => null,
     ),
     rayEnemies: vi.fn((..._args: unknown[]): EnemyHit | null => null),
   }
@@ -41,32 +43,18 @@ type SetupOptions = Omit<ProjectileSystemOptions, 'world'> & {
   world?: ReturnType<typeof createWorld>
 }
 
-function setup({
-  world = createWorld(),
-  getEnemyViews = () => [],
-  ...rest
-}: SetupOptions = {}) {
+function setup({ world = createWorld(), getEnemyViews = () => [], ...rest }: SetupOptions = {}) {
   const events = new EventBus()
   const impacts: {
     projectile: ProjectileRecord
     record: ProjectileImpact
   }[] = []
   const impacted: unknown[] = []
-  events.on(WEAPON_EVENTS.PROJECTILE_IMPACTED, (payload) =>
-    impacted.push(payload),
-  )
-  const onImpact = vi.fn(
-    (projectile: ProjectileRecord, record: ProjectileImpact) => {
-      impacts.push({ projectile, record })
-    },
-  )
-  const system = new ProjectileSystem({
-    events,
-    world,
-    getEnemyViews,
-    onImpact,
-    ...rest,
+  events.on(WEAPON_EVENTS.PROJECTILE_IMPACTED, (payload) => impacted.push(payload))
+  const onImpact = vi.fn((projectile: ProjectileRecord, record: ProjectileImpact) => {
+    impacts.push({ projectile, record })
   })
+  const system = new ProjectileSystem({ events, world, getEnemyViews, onImpact, ...rest })
   return { system, events, world, onImpact, impacts, impacted }
 }
 
@@ -113,9 +101,7 @@ describe('ProjectileSystem', () => {
     expect(() => system.spawn(null)).toThrow(TypeError)
     // @ts-expect-error invalid input on purpose
     expect(() => system.spawn({ y: 1, z: 1 })).toThrow(/Projectile x/)
-    expect(() => system.spawn({ x: 0, y: 1, z: 1, vz: Number.NaN })).toThrow(
-      /Projectile vz/,
-    )
+    expect(() => system.spawn({ x: 0, y: 1, z: 1, vz: Number.NaN })).toThrow(/Projectile vz/)
     expect(system.projectiles).toHaveLength(0)
   })
 
@@ -146,9 +132,7 @@ describe('ProjectileSystem', () => {
     expect(impacts[0].record.target).toBeNull()
     expect(impacts[0].record.direction).toEqual({ x: 0, y: 0, z: 1 })
     expect(impacts[0].record.point.z).toBeCloseTo(0.5)
-    expect(impacted).toEqual([
-      { weaponId: 'rocket', point: impacts[0].record.point, target: null },
-    ])
+    expect(impacted).toEqual([{ weaponId: 'rocket', point: impacts[0].record.point, target: null }])
   })
 
   it('impacts when the projectile falls below minY', () => {
@@ -195,16 +179,7 @@ describe('ProjectileSystem', () => {
 
     system.update(0.05)
 
-    expect(world.rayWorld).toHaveBeenCalledWith(
-      0,
-      1.5,
-      0,
-      0,
-      0,
-      1,
-      0.5 + 0.2,
-      null,
-    )
+    expect(world.rayWorld).toHaveBeenCalledWith(0, 1.5, 0, 0, 0, 1, 0.5 + 0.2, null)
     expect(world.rayEnemies).not.toHaveBeenCalled()
     expect(impacts).toHaveLength(1)
     expect(impacts[0].record.target).toBeNull()
@@ -213,34 +188,19 @@ describe('ProjectileSystem', () => {
 
   it('impacts on an enemy returned by rayEnemies', () => {
     const actor = { alive: true }
-    const view = {
-      actor,
-      x: 0,
-      y: 0,
-      z: 3,
-      radius: 0.4,
-      height: 1.8,
-      dead: false,
-    }
+    const view = { actor, x: 0, y: 0, z: 3, radius: 0.4, height: 1.8, dead: false }
     const world = createWorld()
     world.rayEnemies.mockReturnValue({ t: 0.3, e: view })
-    const { system, impacts } = setup({ world, getEnemyViews: () => [view] })
+    const { system, impacts } = setup({
+      world,
+      getEnemyViews: () => [view],
+    })
     system.spawn(baseSpec({ x: 0, y: 1, z: 0, vz: 10 }))
 
     system.update(0.05)
 
     expect(world.rayWorld).toHaveBeenCalledTimes(1)
-    expect(world.rayEnemies).toHaveBeenCalledWith(
-      [view],
-      0,
-      1,
-      0,
-      0,
-      0,
-      1,
-      0.5 + 0.3,
-      null,
-    )
+    expect(world.rayEnemies).toHaveBeenCalledWith([view], 0, 1, 0, 0, 0, 1, 0.5 + 0.3, null)
     expect(impacts[0].record.target).toBe(actor)
   })
 

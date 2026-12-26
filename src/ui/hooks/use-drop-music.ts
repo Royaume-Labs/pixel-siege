@@ -14,7 +14,10 @@ const PATIENCE = 8000
 const FADE_STEPS = 12
 const FADE_STEP = 100
 
-type Tracks = { riff: HTMLAudioElement; drums: HTMLAudioElement }
+type Tracks = {
+  riff: HTMLAudioElement
+  drums: HTMLAudioElement
+}
 
 let shared: Tracks | null = null
 
@@ -30,12 +33,14 @@ function dropTracks() {
     drums.currentTime = JUMP_AT
     shared = { riff, drums }
   }
+
   return shared
 }
 
 /** Resolves once the track can play through, failed or ran out of time. */
 function ready(element: HTMLAudioElement): Promise<void> {
   if (element.readyState >= 4) return Promise.resolve()
+
   return new Promise((resolve) => {
     const done = () => {
       clearTimeout(timer)
@@ -55,7 +60,10 @@ function ready(element: HTMLAudioElement): Promise<void> {
 /** Fetches both cues, to be waited for before the run starts. */
 export async function loadDropTrack(): Promise<void> {
   const { riff, drums } = dropTracks()
-  await Promise.all([ready(riff), ready(drums)])
+  await Promise.all([
+    ready(riff),
+    ready(drums),
+  ])
   if (drums.paused) drums.currentTime = JUMP_AT
 }
 
@@ -64,20 +72,15 @@ export async function loadDropTrack(): Promise<void> {
  * player jumps, down to the ground. If the track does not load, the game keeps
  * its own theme.
  */
-export function useDropMusic(
-  game: Game | null,
-  drop: DropHud | null,
-  audio: Settings['audio'],
-  held = false,
-) {
+export function useDropMusic(game: Game | null, drop: DropHud | null, audio: Settings['audio'], held = false) {
   const jumped = useRef(false)
   const paused = useRef(held)
-  const playing =
-    !!drop && !drop.opening && drop.light !== 'red' && drop.stage !== 'landed'
+  const playing = !!drop && !drop.opening && drop.light !== 'red' && drop.stage !== 'landed'
   const volume = audio.muted ? 0 : (audio.master * audio.music) / 10000
 
   useEffect(() => {
     if (!game) return
+
     const { riff, drums } = dropTracks()
     const found = () => {
       game.ownMusic = true
@@ -87,6 +90,7 @@ export function useDropMusic(
     // Heard from the game itself: the HUD comes a tenth of a second late.
     const off = game.events.on('drop-jumped', () => {
       if (!game.ownMusic) return
+
       jumped.current = true
       drums.volume = riff.volume
       riff.pause()
@@ -103,25 +107,32 @@ export function useDropMusic(
 
   useEffect(() => {
     if (!game?.ownMusic) return
+
     const { riff, drums } = dropTracks()
     paused.current = held
+
     if (playing) {
       const track = jumped.current ? drums : riff
+
       if (!held) {
         riff.volume = drums.volume = volume
         void track.play().catch(() => {})
         return
       }
+
       let step = FADE_STEPS
       const timer = setInterval(() => {
         step--
         track.volume = (volume * step) / FADE_STEPS
+
         if (step > 0) return
+
         clearInterval(timer)
         track.pause()
       }, FADE_STEP)
       return () => clearInterval(timer)
     }
+
     jumped.current = false
     riff.pause()
     drums.pause()

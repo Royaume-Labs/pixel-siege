@@ -18,18 +18,9 @@ export const ABYSSAL_ZOMBIE: ZombieSpec = {
     resistances: [],
     spawn: 'Sort de terre.',
     blows: {
-      attack_abyss_jet: [
-        'Jet des abysses',
-        'Un jet continu à courte distance.',
-      ],
-      attack_deep_lash: [
-        'Fouet des profondeurs',
-        'Frappe plus loin qu’on ne le croit.',
-      ],
-      attack_pressure_orb: [
-        'Orbe de pression',
-        'Un projectile, à quelques pas.',
-      ],
+      attack_abyss_jet: ['Jet des abysses', 'Un jet continu à courte distance.'],
+      attack_deep_lash: ['Fouet des profondeurs', 'Frappe plus loin qu’on ne le croit.'],
+      attack_pressure_orb: ['Orbe de pression', 'Un projectile, à quelques pas.'],
     },
   },
   modelHeight: 2.62,

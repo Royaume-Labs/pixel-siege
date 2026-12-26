@@ -17,18 +17,9 @@ export const DUNE_ZOMBIE: ZombieSpec = {
     resistances: [],
     spawn: 'Sort de terre.',
     blows: {
-      attack_dune_blind: [
-        'Poignée aveuglante',
-        'Un projectile, à quelques pas.',
-      ],
-      attack_dune_devil: [
-        'Tourbillon des dunes',
-        'Il tourne sur lui-même et balaie autour.',
-      ],
-      attack_wrap_lash: [
-        'Fouet de bandelettes',
-        'Frappe plus loin qu’on ne le croit.',
-      ],
+      attack_dune_blind: ['Poignée aveuglante', 'Un projectile, à quelques pas.'],
+      attack_dune_devil: ['Tourbillon des dunes', 'Il tourne sur lui-même et balaie autour.'],
+      attack_wrap_lash: ['Fouet de bandelettes', 'Frappe plus loin qu’on ne le croit.'],
     },
   },
   modelHeight: 2.17,

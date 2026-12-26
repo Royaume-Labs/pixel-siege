@@ -37,14 +37,13 @@ export function createGuestLink(context: LinkContext): Link {
 
   const send = (message: GuestMessage) => client.sendInput(message)
   const scene = createScene(context, send)
-  const client = replicationClient(session, (event) =>
-    receive(event as HostEvent),
-  )
+  const client = replicationClient(session, (event) => receive(event as HostEvent))
 
   context.loot().requests = {
     open: (chest) => send({ type: 'open', chest: chest.id }),
     take: (pickup) => {
       if (requested.has(pickup.id)) return
+
       requested.add(pickup.id)
       send({ type: 'take', pickup: pickup.id })
     },
@@ -57,6 +56,7 @@ export function createGuestLink(context: LinkContext): Link {
       if (event.from !== session.id) scene.apply(event)
       return
     }
+
     if (event.type === 'drop') {
       const drop = context.drop?.()
       drop?.apply(event.state)
@@ -72,12 +72,7 @@ export function createGuestLink(context: LinkContext): Link {
       context.loot().receive(event.source, event.content)
     } else if (event.type === 'shove') {
       player.shove(event.x, event.z, event.launch)
-    } else if (
-      player.isAttacked(
-        event.damage,
-        createDamageSource({ damageType: DAMAGE_TYPES.MELEE }),
-      ) > 0
-    ) {
+    } else if (player.isAttacked(event.damage, createDamageSource({ damageType: DAMAGE_TYPES.MELEE })) > 0) {
       player.invuln = ENEMY_TUNING.playerInvulnerability
       player.hurtT = ENEMY_TUNING.playerHurtTime
       events.emit(ENEMY_EVENTS.PLAYER_HURT, { damage: event.damage })
@@ -87,36 +82,30 @@ export function createGuestLink(context: LinkContext): Link {
   /** The host owns the death: a hit that should kill counts for trophies. */
   const killed = new Set<number>()
   function reportKill(
-    enemy: { id: number; hp: number; maxHp: number; kind: string },
+    enemy: {
+      id: number
+      hp: number
+      maxHp: number
+      kind: string
+    },
     hit: number,
     source: unknown,
   ) {
     // The host caps what one hit takes from a zombie.
     const damage = Math.min(hit, enemy.maxHp * MAX_HIT_SHARE)
     const weaponId = (source as DamageSource | null)?.weaponId
+
     if (!weaponId || damage < enemy.hp || killed.has(enemy.id)) return
+
     killed.add(enemy.id)
     events.emit(CORE_EVENTS.WEAPON_KILL, { weaponId })
-    events.emit(CORE_EVENTS.ZOMBIE_KILLED, {
-      kind: enemy.kind,
-      wave: context.progression().wave || 1,
-    })
+    events.emit(CORE_EVENTS.ZOMBIE_KILLED, { kind: enemy.kind, wave: context.progression().wave || 1 })
   }
 
   /** Damage dealt here is reported: the host owns the health of enemies. */
   function adopt(id: number, row: Row) {
-    const enemy = context
-      .enemies()
-      .adopt(
-        id,
-        row.kind as string,
-        { x: Number(row.x), y: Number(row.y), z: Number(row.z) },
-        context.progression().wave || 1,
-      )
-    events.emit(CORE_EVENTS.ZOMBIE_SEEN, {
-      kind: enemy.kind,
-      wave: context.progression().wave || 1,
-    })
+    const enemy = context.enemies().adopt(id, row.kind as string, { x: Number(row.x), y: Number(row.y), z: Number(row.z) }, context.progression().wave || 1)
+    events.emit(CORE_EVENTS.ZOMBIE_SEEN, { kind: enemy.kind, wave: context.progression().wave || 1 })
     enemy.isAttacked = (damage, source) => {
       if (damage > 0) send({ type: 'hit', enemy: id, damage })
       reportKill(enemy, damage, source)
@@ -145,6 +134,7 @@ export function createGuestLink(context: LinkContext): Link {
         enemies.delete(id)
       }
     }
+
     for (const [key, row] of Object.entries(rows)) {
       const enemy = enemies.get(Number(key)) ?? adopt(Number(key), row)
       applyEnemyRow(enemy, row)
@@ -156,51 +146,52 @@ export function createGuestLink(context: LinkContext): Link {
     const { chests, pickups } = client.state
     const known = new Map(loot.chests.map((chest) => [chest.id, chest]))
     loot.chests.length = 0
+
     for (const [key, row] of Object.entries(chests)) {
       const chest: Chest = known.get(Number(key)) ?? {
         id: Number(key),
         x: Number(row.x),
         z: Number(row.z),
-        content: {
-          type: row.content as string,
-          weaponId: (row.weapon as string) || undefined,
-        },
+        content: { type: row.content as string, weaponId: (row.weapon as string) || undefined },
         style: row.style as Chest['style'],
         container: new LootContainer(LOOT_CONTAINERS.chest),
       }
       chest.container.state = row.state as LootContainer['state']
       loot.chests.push(chest)
     }
+
     loot.pickups.length = 0
+
     for (const [key, row] of Object.entries(pickups)) {
-      loot.pickups.push({
-        id: Number(key),
-        kind: row.kind,
-        x: row.x,
-        y: row.y,
-        z: row.z,
-      } as Pickup)
+      loot.pickups.push({ id: Number(key), kind: row.kind, x: row.x, y: row.y, z: row.z } as Pickup)
     }
   }
 
   function mirrorPlayers() {
     const { players } = client.state
+
     for (const id of remotes.keys()) {
       if (!(id in players)) remotes.delete(id)
     }
+
     for (const [key, row] of Object.entries(players)) {
       const id = Number(key)
+
       if (id === session.id) continue
+
       const remote = remotes.get(id)
       if (remote) applyRow(remote, row)
       else remotes.set(id, remotePlayer(id, row))
     }
+
     others = [...remotes.values()]
   }
 
   function mirror() {
     const run = client.state.run[0]
+
     if (!run) return
+
     mirrorEnemies(client.state.enemies)
     mirrorLoot()
     mirrorPlayers()
@@ -222,12 +213,16 @@ export function createGuestLink(context: LinkContext): Link {
     update(dt) {
       scene.watch()
       mirror()
+
       if (over) {
         context.end()
         return
       }
+
       timer -= dt
+
       if (timer > 0) return
+
       timer = POSE_INTERVAL
       send({ type: 'pose', row: playerRow(player) })
     },

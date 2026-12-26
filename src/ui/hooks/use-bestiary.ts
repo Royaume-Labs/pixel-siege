@@ -24,15 +24,14 @@ export function parseBestiary(text: string): BestiaryRecord {
   try {
     const saved = JSON.parse(text) as Partial<BestiaryRecord> | null
     return {
-      kills: Object.fromEntries(
-        Object.entries(saved?.kills ?? {}).filter(([, count]) =>
-          Number.isFinite(count),
-        ),
-      ),
+      kills: Object.fromEntries(Object.entries(saved?.kills ?? {}).filter(([, count]) => Number.isFinite(count))),
       bestWave: Number(saved?.bestWave) || 1,
     }
   } catch {
-    return { kills: {}, bestWave: 1 }
+    return {
+      kills: {},
+      bestWave: 1,
+    }
   }
 }
 
@@ -42,6 +41,7 @@ function write(record: BestiaryRecord) {
   } catch {
     return
   }
+
   for (const listener of listeners) listener()
 }
 
@@ -49,7 +49,9 @@ function write(record: BestiaryRecord) {
 export function saveZombieSeen(kind: string, wave: number) {
   const record = parseBestiary(read())
   const discovery = !(kind in record.kills)
+
   if (!discovery && wave <= record.bestWave) return false
+
   record.kills[kind] ??= 0
   record.bestWave = Math.max(record.bestWave, wave)
   write(record)

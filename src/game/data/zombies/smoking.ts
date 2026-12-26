@@ -17,18 +17,9 @@ export const SMOKING_ZOMBIE: ZombieSpec = {
     resistances: [],
     spawn: 'Sort de terre.',
     blows: {
-      attack_smoke_screen: [
-        'Rideau de fumée',
-        'Un jet continu à courte distance.',
-      ],
-      attack_cinder_throw: [
-        'Lancer de cendres',
-        'Un projectile, à quelques pas.',
-      ],
-      attack_backdraft: [
-        'Retour de flamme',
-        'Une explosion tout autour de lui.',
-      ],
+      attack_smoke_screen: ['Rideau de fumée', 'Un jet continu à courte distance.'],
+      attack_cinder_throw: ['Lancer de cendres', 'Un projectile, à quelques pas.'],
+      attack_backdraft: ['Retour de flamme', 'Une explosion tout autour de lui.'],
     },
   },
   modelHeight: 2.34,

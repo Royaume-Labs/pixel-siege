@@ -12,7 +12,10 @@ function createSourceGltf() {
   const mesh = new THREE.Mesh(geometry, material)
   mesh.name = 'body'
   scene.add(mesh)
-  return { scene, animations: [new THREE.AnimationClip('idle')] }
+  return {
+    scene,
+    animations: [new THREE.AnimationClip('idle')],
+  }
 }
 
 function createFactory(gltf = createSourceGltf()) {
@@ -67,14 +70,13 @@ describe('ModelFactory', () => {
     const { factory, loader, gltf } = createFactory()
 
     const first = await factory.create('PLAYER_MODEL')
+
     const second = await factory.create('PLAYER_MODEL')
 
     expect(loader.loadAsync).toHaveBeenCalledTimes(1)
     expect(first.object).not.toBe(second.object)
     expect(first.object).not.toBe(gltf.scene)
-    expect((first.object.children[0] as THREE.Mesh).geometry).toBe(
-      (second.object.children[0] as THREE.Mesh).geometry,
-    )
+    expect((first.object.children[0] as THREE.Mesh).geometry).toBe((second.object.children[0] as THREE.Mesh).geometry)
     first.object.position.set(5, 0, 0)
     expect(second.object.position.toArray()).toEqual([0, 0, 0])
 
@@ -90,15 +92,11 @@ describe('ModelFactory', () => {
     expect(factory.hasModel('ENEMY_DRONE')).toBe(false)
     expect(factory.hasModel('PLAYER_MODEL')).toBe(true)
 
-    await expect(factory.create('ENEMY_DRONE')).rejects.toThrow(
-      'not registered',
-    )
+    await expect(factory.create('ENEMY_DRONE')).rejects.toThrow('not registered')
 
     const failing = createFactory()
     failing.loader.loadAsync.mockRejectedValueOnce(new Error('corrupt file'))
-    await expect(
-      failing.factory.create('PLAYER_MODEL'),
-    ).rejects.toThrow('corrupt file')
+    await expect(failing.factory.create('PLAYER_MODEL')).rejects.toThrow('corrupt file')
   })
 
   it('refuses new instances after dispose', async () => {
@@ -107,8 +105,6 @@ describe('ModelFactory', () => {
     factory.dispose()
     factory.dispose()
 
-    await expect(factory.create('PLAYER_MODEL')).rejects.toThrow(
-      'disposed',
-    )
+    await expect(factory.create('PLAYER_MODEL')).rejects.toThrow('disposed')
   })
 })

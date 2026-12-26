@@ -13,10 +13,7 @@ export const BONY_ZOMBIE: ZombieSpec = {
   lore: {
     description: 'Plus d’os que de chair, et il s’en sert comme d’armes.',
     behaviour: 'Fonce sur le joueur et varie ses trois coups.',
-    abilities: [
-      'Certains coups portent au-delà du corps à corps.',
-      'Certains coups vous projettent en l’air.',
-    ],
+    abilities: ['Certains coups portent au-delà du corps à corps.', 'Certains coups vous projettent en l’air.'],
     resistances: [],
     spawn: 'Sort de terre.',
     blows: {

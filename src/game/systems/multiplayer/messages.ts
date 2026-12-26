@@ -8,7 +8,11 @@ import type { BeamFx, ParticleFx } from '../../weapons/types.ts'
 import type { Row } from '../../net/world-delta.ts'
 import type { DropMirror } from '../drop/drop-system.ts'
 
-export type Point = { x: number; y: number; z: number }
+export type Point = {
+  x: number
+  y: number
+  z: number
+}
 
 /** Changes of the scenery, played by every player. */
 export type SceneAction =
@@ -19,45 +23,99 @@ export type SceneAction =
       beams: readonly BeamFx[]
       particles: readonly ParticleFx[]
     }
-  | { type: 'round'; round: ProjectileInput }
-  | { type: 'blast'; x: number; y: number; z: number; radius: number }
+  | {
+      type: 'round'
+      round: ProjectileInput
+    }
+  | {
+      type: 'blast'
+      x: number
+      y: number
+      z: number
+      radius: number
+    }
   | ({
       type: 'weapon-added'
       weapon: string
       rarity: number
       tunes: Tunes
     } & Point)
-  | ({ type: 'weapon-removed'; weapon: string } & Point)
+  | ({
+      type: 'weapon-removed'
+      weapon: string
+    } & Point)
 
 /** Player to host. */
 export type GuestMessage =
-  | { type: 'ready' }
-  | { type: 'pose'; row: Row }
-  | { type: 'hit'; enemy: number; damage: number }
+  | {
+      type: 'ready'
+    }
+  | {
+      type: 'pose'
+      row: Row
+    }
+  | {
+      type: 'hit'
+      enemy: number
+      damage: number
+    }
   | {
       type: 'wound'
       enemy: number
-      hit: WoundHit & { zone: BodyZone }
+      hit: WoundHit & {
+        zone: BodyZone
+      }
       damage: number
       shot: number
     }
-  | { type: 'open'; chest: number }
-  | { type: 'take'; pickup: number }
+  | {
+      type: 'open'
+      chest: number
+    }
+  | {
+      type: 'take'
+      pickup: number
+    }
   /** What the player asks of the arrival: only the host decides. */
-  | { type: 'drop'; action: 'stand' | 'jump' | 'skip' }
+  | {
+      type: 'drop'
+      action: 'stand' | 'jump' | 'skip'
+    }
   | SceneAction
 
 /** Host to players, sent with the snapshots. */
 export type HostEvent =
-  | { type: 'hurt'; to: number; damage: number }
-  | { type: 'shove'; to: number; x: number; z: number; launch: number }
+  | {
+      type: 'hurt'
+      to: number
+      damage: number
+    }
+  | {
+      type: 'shove'
+      to: number
+      x: number
+      z: number
+      launch: number
+    }
   | {
       type: 'reward'
       to: number
       source: 'pickup' | 'chest'
       content: ChestContent
     }
-  | ({ type: 'restore'; to: number } & Rejoin)
-  | { type: 'end'; victory: boolean }
-  | { type: 'drop'; state: DropMirror; skipped: boolean }
-  | (SceneAction & { from: number })
+  | ({
+      type: 'restore'
+      to: number
+    } & Rejoin)
+  | {
+      type: 'end'
+      victory: boolean
+    }
+  | {
+      type: 'drop'
+      state: DropMirror
+      skipped: boolean
+    }
+  | (SceneAction & {
+      from: number
+    })

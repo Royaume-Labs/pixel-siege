@@ -22,10 +22,7 @@ export abstract class Zombie extends Enemy {
 
   /** Nothing a player does drops a zombie in one hit. */
   override isAttacked(damage: number, source: ActorDamageSource = null) {
-    return super.isAttacked(
-      source ? Math.min(damage, this.maxHp * MAX_HIT_SHARE) : damage,
-      source,
-    )
+    return super.isAttacked(source ? Math.min(damage, this.maxHp * MAX_HIT_SHARE) : damage, source)
   }
 
   /** Asleep until a player comes near: only bosses are. */
@@ -54,11 +51,8 @@ export abstract class Zombie extends Enemy {
   }
 
   startAttack(random: () => number, attacks = this.attacks()) {
-    let draw =
-      random() * attacks.reduce((sum, attack) => sum + attack.weight, 0)
-    return this.play(
-      attacks.find((attack) => (draw -= attack.weight) < 0) ?? attacks[0]!,
-    )
+    let draw = random() * attacks.reduce((sum, attack) => sum + attack.weight, 0)
+    return this.play(attacks.find((attack) => (draw -= attack.weight) < 0) ?? attacks[0]!)
   }
 
   /** Start this very blow, over whatever it was doing. */
@@ -73,7 +67,9 @@ export abstract class Zombie extends Enemy {
   /** The blow that lands during this step, if any. */
   advanceAttack(dt: number) {
     const attack = this.attack
+
     if (!attack) return null
+
     const before = this.#elapsed
     this.#elapsed += dt
     if (this.#elapsed >= attack.duration) this.attack = null

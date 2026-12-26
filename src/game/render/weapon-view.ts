@@ -34,17 +34,16 @@ const SLEEVE_REACH = 0.55
 const SLEEVE_END = 0.044
 
 /** Move the shoulder end of the sleeve under `name`. Safe to repeat. */
-export function reachOffScreen(
-  arms: THREE.Object3D,
-  name: string,
-  reach = SLEEVE_REACH,
-) {
+export function reachOffScreen(arms: THREE.Object3D, name: string, reach = SLEEVE_REACH) {
   arms.getObjectByName(name)?.traverse((child) => {
     if (!(child instanceof THREE.Mesh)) return
+
     const position = child.geometry.getAttribute('position')
+
     for (let i = 0; i < position.count; i++) {
       if (position.getY(i) > 0) position.setY(i, reach)
     }
+
     position.needsUpdate = true
     child.geometry.computeBoundingBox()
     child.geometry.computeBoundingSphere()
@@ -62,6 +61,7 @@ export function drawOnTop(object: THREE.Object3D) {
   object.traverse((child) => {
     // A weapon is taken in hand again and again: once is enough.
     if (!(child instanceof THREE.Mesh) || child.userData.onTop) return
+
     child.userData.onTop = true
     // A skin may already move with each frame.
     const before = child.onBeforeRender
@@ -108,13 +108,7 @@ export class PlayerWeaponView {
   readonly #recoil = new WeaponRecoil()
   readonly #sway = new WeaponSway()
 
-  constructor({
-    modelFactory,
-    weaponId,
-  }: {
-    modelFactory: ModelSource
-    weaponId: string
-  }) {
+  constructor({ modelFactory, weaponId }: { modelFactory: ModelSource; weaponId: string }) {
     this.#modelFactory = modelFactory
     this.weaponId = weaponId
     this.group.name = 'player-weapon'
@@ -131,13 +125,13 @@ export class PlayerWeaponView {
   }
 
   async #create() {
-    const arms = await this.#modelFactory.create(ASSET_IDS.ARMS_FPS, {
-      castShadow: false,
-    })
+    const arms = await this.#modelFactory.create(ASSET_IDS.ARMS_FPS, { castShadow: false })
+
     if (this.disposed) {
       arms.dispose()
       return this
     }
+
     this.arms = arms
     brighten(arms.object)
     drawOnTop(arms.object)
@@ -145,7 +139,9 @@ export class PlayerWeaponView {
     const clips = clipsByName(arms.animations)
     const grenade = grenadeClips(arms.object, clips)
     this.#grenadeClips = grenade.clips
+
     for (const clip of grenade.clips.values()) clips.set(clip.name, clip)
+
     this.layer = new ArmLayer(this.#mixer, clips)
     this.#hand = arms.object.getObjectByName('weapon_right') ?? arms.object
     this.#leftHand = arms.object.getObjectByName('weapon_left') ?? null
@@ -159,6 +155,7 @@ export class PlayerWeaponView {
 
   #sleeves(reach: number) {
     if (reach === this.#reach) return
+
     this.#reach = reach
     reachOffScreen(this.arms!.object, 'arm_left_cubes', reach)
     reachOffScreen(this.arms!.object, 'arm_right_cubes', reach)
@@ -169,26 +166,30 @@ export class PlayerWeaponView {
     const id = this.weaponId
     const changed = id !== null && skins[id] !== this.#skins[id]
     this.#skins = skins
+
     if (!changed || !this.arms) return
+
     this.held?.object.removeFromParent()
     this.held = null
-    this.#take(id).catch((error: unknown) =>
-      console.error('Cannot show a weapon', error),
-    )
+    this.#take(id).catch((error: unknown) => console.error('Cannot show a weapon', error))
   }
 
   async #take(id: string) {
     const skin = this.#skins[id]
     const key = `${id}:${skin ?? ''}`
     let carried = this.#carried.get(key)
+
     if (!carried) {
       carried = heldWeapon(id, this.#modelFactory, skin)
       this.#carried.set(key, carried)
     }
+
     const held = await carried
+
     if (!held || this.disposed || this.weaponId !== id) return
     // Another skin may have been asked for while this one loaded.
     if (this.#skins[id] !== skin) return
+
     this.held = held
     drawOnTop(held.object)
     this.#hand!.add(held.object)
@@ -198,22 +199,26 @@ export class PlayerWeaponView {
   /** Take another weapon in hand, playing its draw clip. */
   equip(weaponId: string | null) {
     this.#assertNotDisposed()
+
     if (weaponId === this.weaponId) return
+
     this.weaponId = weaponId
     this.held?.object.removeFromParent()
     this.held = null
     this.animator.stop()
+
     if (!this.arms || weaponId === null) return
-    this.#take(weaponId).catch((error: unknown) =>
-      console.error('Cannot load a weapon', error),
-    )
+
+    this.#take(weaponId).catch((error: unknown) => console.error('Cannot load a weapon', error))
   }
 
   /** Show the grenade instead of the weapon; `null` takes the weapon back. */
   grenade(phase: GrenadePhase | null) {
     this.#assertNotDisposed()
     const from = this.#grenadePhase
+
     if (phase === from) return
+
     this.#grenadePhase = phase
     this.#grenade?.show(phase)
     if (!phase) this.animator.draw()
@@ -237,10 +242,11 @@ export class PlayerWeaponView {
    */
   locate(part: string, out: THREE.Vector3): THREE.Vector3 | null {
     if (!this.held || !this.pivot.visible || this.#grenadePhase) return null
-    const node = this.held.object.getObjectByName(
-      part === 'muzzle' ? 'muzzle_point' : part,
-    )
+
+    const node = this.held.object.getObjectByName(part === 'muzzle' ? 'muzzle_point' : part)
+
     if (!node) return null
+
     node.updateWorldMatrix(true, false)
     node.getWorldPosition(out)
     // Back to the true size of the arms, as seen from the eye.
@@ -248,29 +254,19 @@ export class PlayerWeaponView {
     return out.sub(eye).divideScalar(ARMS_SCALE).add(eye)
   }
 
-  update(
-    dt: number,
-    player: Player,
-    { aiming = false, sprinting = false }: ArmsState = {},
-    camera: THREE.Object3D | null = null,
-  ) {
+  update(dt: number, player: Player, { aiming = false, sprinting = false }: ArmsState = {}, camera: THREE.Object3D | null = null) {
     this.#assertNotDisposed()
+
     if (!this.loaded || !player) return
+
     if (camera) {
       this.anchor.position.copy(camera.position)
       this.anchor.quaternion.copy(camera.quaternion)
     }
+
     const grenade = this.#grenadePhase
-    this.animator.stance = (grenade ? grenade === 'aiming' : aiming)
-      ? 'aim'
-      : sprinting && player.moving && player.grounded
-        ? 'sprint'
-        : 'hold'
-    this.#aimShare = THREE.MathUtils.clamp(
-      this.#aimShare + (aiming && !grenade ? dt : -dt) / AIM_SECONDS,
-      0,
-      1,
-    )
+    this.animator.stance = (grenade ? grenade === 'aiming' : aiming) ? 'aim' : sprinting && player.moving && player.grounded ? 'sprint' : 'hold'
+    this.#aimShare = THREE.MathUtils.clamp(this.#aimShare + (aiming && !grenade ? dt : -dt) / AIM_SECONDS, 0, 1)
     const pose = this.animator.update(dt)
     this.#sleeves(pose.action === 'equip' ? SLEEVE_END : SLEEVE_REACH)
     const held = this.held
@@ -278,9 +274,7 @@ export class PlayerWeaponView {
     this.layer!.show(
       grenade || held ? action : null,
       // The grenade's clips last as long as their steps.
-      grenade && !this.#grenadeClips.has(pose.action)
-        ? { ...pose, action: 'hold' }
-        : pose,
+      grenade && !this.#grenadeClips.has(pose.action) ? { ...pose, action: 'hold' } : pose,
     )
     if (held) held.object.visible = !grenade
     if (!grenade) held?.layer.show(`fps_${pose.action}`, pose)
@@ -293,22 +287,20 @@ export class PlayerWeaponView {
     const sway = this.#sway
     const { back, rise, turn, roll } = this.#recoil
     this.pivot.position.set(sway.x, sway.y, back)
-    this.pivot.rotation.set(
-      sway.pitch + rise,
-      sway.yaw - turn,
-      sway.roll + roll,
-    )
-    this.pivot.visible =
-      !!(held || grenade) && player.isFirstPersonView() && this.scope === null
+    this.pivot.rotation.set(sway.pitch + rise, sway.yaw - turn, sway.roll + roll)
+    this.pivot.visible = !!(held || grenade) && player.isFirstPersonView() && this.scope === null
   }
 
   dispose() {
     if (this.disposed) return
+
     this.disposed = true
     this.loaded = false
+
     for (const carried of this.#carried.values()) {
       void carried.then((held) => held?.dispose()).catch(() => {})
     }
+
     this.#carried.clear()
     this.#grenade?.dispose()
     this.#grenade = null

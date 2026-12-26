@@ -16,11 +16,7 @@ describe('the stations', () => {
       0,
     )
 
-    expect(system.stations.map(({ kind }) => kind)).toEqual([
-      'supply',
-      'workbench',
-      'armory',
-    ])
+    expect(system.stations.map(({ kind }) => kind)).toEqual(['supply', 'workbench', 'armory'])
     expect(system.stations[0]).toMatchObject({ z: -8 })
     expect(system.near({ x: 0, z: -6 }, 0)?.kind).toBe('supply')
     system.clear()
@@ -36,6 +32,7 @@ describe('the stations', () => {
     )
 
     expect(system.stations.length).toBe(3)
+
     for (const { z } of system.stations) expect(z).toBeGreaterThan(0)
   })
 })

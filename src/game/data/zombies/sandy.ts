@@ -13,22 +13,13 @@ export const SANDY_ZOMBIE: ZombieSpec = {
   lore: {
     description: 'Le sable coule de ses blessures.',
     behaviour: 'Fonce sur le joueur et varie ses trois coups.',
-    abilities: [
-      'Certains coups portent au-delà du corps à corps.',
-      'Certains coups vous projettent en l’air.',
-    ],
+    abilities: ['Certains coups portent au-delà du corps à corps.', 'Certains coups vous projettent en l’air.'],
     resistances: [],
     spawn: 'Sort de terre.',
     blows: {
       attack_sand_ball: ['Boule de sable', 'Un projectile, à quelques pas.'],
-      attack_sand_wave: [
-        'Vague de sable',
-        'Frappe le sol : l’onde vous soulève.',
-      ],
-      attack_sandstorm: [
-        'Tempête de sable',
-        'Il tourne sur lui-même et balaie autour.',
-      ],
+      attack_sand_wave: ['Vague de sable', 'Frappe le sol : l’onde vous soulève.'],
+      attack_sandstorm: ['Tempête de sable', 'Il tourne sur lui-même et balaie autour.'],
     },
   },
   modelHeight: 2.05,

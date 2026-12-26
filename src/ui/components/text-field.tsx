@@ -11,13 +11,7 @@ export function TextField({ label, type = 'text', ...rest }: TextFieldProps) {
   return (
     <Field.Root className="ui-field">
       <Field.Label>{label}</Field.Label>
-      <Field.Control
-        type={type}
-        className="ui-field__input ui-panel"
-        autoComplete="off"
-        spellCheck={false}
-        {...rest}
-      />
+      <Field.Control type={type} className="ui-field__input ui-panel" autoComplete="off" spellCheck={false} {...rest} />
     </Field.Root>
   )
 }

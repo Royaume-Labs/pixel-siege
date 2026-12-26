@@ -13,6 +13,7 @@ export function formatNumber(value: number): string {
  */
 export function toPercent(current: number, max: number): number {
   if (max <= 0) return 0
+
   const ratio = Math.min(Math.max(current / max, 0), 1)
   return ratio * 100
 }

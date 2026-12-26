@@ -13,40 +13,69 @@ export type StartRunMessage = {
 }
 
 /** Sent by the host to the other players. */
-export type SnapshotMessage = { type: 'snapshot'; data: unknown }
+export type SnapshotMessage = {
+  type: 'snapshot'
+  data: unknown
+}
 
 /** Sent by a player to the host. */
-export type InputMessage = { type: 'input'; data: unknown }
+export type InputMessage = {
+  type: 'input'
+  data: unknown
+}
 
 /** Sent by a player to everyone, itself included. */
-export type ChatMessage = { type: 'chat'; text: string }
+export type ChatMessage = {
+  type: 'chat'
+  text: string
+}
 
 /** Sent by the host to the server alone; `null` once the run is over. */
-export type CheckpointMessage = { type: 'checkpoint'; data: unknown }
+export type CheckpointMessage = {
+  type: 'checkpoint'
+  data: unknown
+}
 
 /** Voice connection setup, to one other player or to all of them. */
-export type SignalMessage = { type: 'signal'; to?: number; data: unknown }
+export type SignalMessage = {
+  type: 'signal'
+  to?: number
+  data: unknown
+}
 
-export type PlayerMessage =
-  | StartRunMessage
-  | SnapshotMessage
-  | InputMessage
-  | ChatMessage
-  | SignalMessage
-  | CheckpointMessage
+export type PlayerMessage = StartRunMessage | SnapshotMessage | InputMessage | ChatMessage | SignalMessage | CheckpointMessage
 
 export type SessionMessage =
   | StartRunMessage
   | SnapshotMessage
-  | (InputMessage & { from: number })
-  | (ChatMessage & { from: number })
-  | { type: 'signal'; from: number; data: unknown }
-  | { type: 'peer-joined'; id: number }
-  | { type: 'peer-left'; id: number }
+  | (InputMessage & {
+      from: number
+    })
+  | (ChatMessage & {
+      from: number
+    })
+  | {
+      type: 'signal'
+      from: number
+      data: unknown
+    }
+  | {
+      type: 'peer-joined'
+      id: number
+    }
+  | {
+      type: 'peer-left'
+      id: number
+    }
   /** The host left and this player takes over; `present` are still there. */
-  | { type: 'promoted'; present: number[] }
+  | {
+      type: 'promoted'
+      present: number[]
+    }
   /** The connection is gone; the session is over. */
-  | { type: 'closed' }
+  | {
+      type: 'closed'
+    }
 
 export interface Session {
   /** Skins the server says the player of this seat wears. */

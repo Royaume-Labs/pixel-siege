@@ -92,9 +92,7 @@ export { KingZombie } from './king-zombie.ts'
 export { TigerZombie } from './tiger-zombie.ts'
 export { Zombie } from './zombie.ts'
 
-export const ZOMBIE_CLASSES: Readonly<
-  Record<ZombieKind, new (options: EnemyOptions) => Zombie>
-> = Object.freeze({
+export const ZOMBIE_CLASSES: Readonly<Record<ZombieKind, new (options: EnemyOptions) => Zombie>> = Object.freeze({
   'zombie-standard': StandardZombie,
   'zombie-runner': RunnerZombie,
   'zombie-armored': ArmoredZombie,

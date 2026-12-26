@@ -17,14 +17,8 @@ export const PUTRID_ZOMBIE: ZombieSpec = {
     resistances: [],
     spawn: 'Sort de terre.',
     blows: {
-      attack_rot_vomit: [
-        'Vomi de pourriture',
-        'Un jet continu à courte distance.',
-      ],
-      attack_stench_burst: [
-        'Bouffée fétide',
-        'Une explosion tout autour de lui.',
-      ],
+      attack_rot_vomit: ['Vomi de pourriture', 'Un jet continu à courte distance.'],
+      attack_stench_burst: ['Bouffée fétide', 'Une explosion tout autour de lui.'],
       attack_putrid_bite: ['Morsure putride', 'Une morsure.'],
     },
   },

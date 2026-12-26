@@ -24,7 +24,14 @@ export interface LinkContext {
   loot: () => LootSystem
   ground: () => GroundWeaponSystem | null
   /** Draw the shot another player fired. */
-  gunfire(shot: Extract<SceneAction, { type: 'gunfire' }>): void
+  gunfire(
+    shot: Extract<
+      SceneAction,
+      {
+        type: 'gunfire'
+      }
+    >,
+  ): void
   /** Show a round another player sent flying, without its damage. */
   ghostRound(round: ProjectileInput): void
   /** Another player's blast went off here. */

@@ -4,16 +4,7 @@
  */
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { KINGDOM_ARMS } from '../../game/data/kingdom-arms.ts'
-import {
-  ALL_WEAPONS,
-  COMMON_SKIN,
-  skinFile,
-  SKIN_RARITIES,
-  skinKey,
-  skinPrice,
-  skinsOf,
-  type SkinDefinition,
-} from '../../game/data/skins.ts'
+import { ALL_WEAPONS, COMMON_SKIN, skinFile, SKIN_RARITIES, skinKey, skinPrice, skinsOf, type SkinDefinition } from '../../game/data/skins.ts'
 import type { SkinAccount, SkinPurchase } from '../../shared/types/skins.ts'
 import { Button } from '../components/button.tsx'
 import { CardButton } from '../components/card-button.tsx'
@@ -50,11 +41,7 @@ const WEAPONS = Object.keys(KINGDOM_ARMS)
 function offersOf(filter: string): Offer[] {
   const weapon = filter === ALL_WEAPONS ? WEAPONS[0]! : filter
   return skinsOf(weapon)
-    .filter(
-      (skin) =>
-        skin.id !== COMMON_SKIN &&
-        !!skin.universal === (filter === ALL_WEAPONS),
-    )
+    .filter((skin) => skin.id !== COMMON_SKIN && !!skin.universal === (filter === ALL_WEAPONS))
     .map((skin) => ({ weapon, skin }))
 }
 
@@ -66,17 +53,9 @@ const REFUSALS: Readonly<Record<string, string>> = {
 
 const tint = (color: string) => ({ '--rarity': color }) as CSSProperties
 
-const appliesTo = ({ weapon, skin }: Offer) =>
-  skin.universal ? 'Toutes les armes' : KINGDOM_ARMS[weapon]!.name
+const appliesTo = ({ weapon, skin }: Offer) => (skin.universal ? 'Toutes les armes' : KINGDOM_ARMS[weapon]!.name)
 
-export function SkinShopScreen({
-  account,
-  createPreview,
-  onBuy,
-  onWear,
-  onRefresh,
-  onBack,
-}: SkinShopScreenProps) {
+export function SkinShopScreen({ account, createPreview, onBuy, onWear, onRefresh, onBack }: SkinShopScreenProps) {
   const [offer, setOffer] = useState<Offer | null>(null)
   /** Weapon whose skins are listed, or the universal ones. */
   const [filter, setFilter] = useState(ALL_WEAPONS)
@@ -99,6 +78,7 @@ export function SkinShopScreen({
 
   useEffect(() => {
     if (!open) return
+
     preview.current = createPreview(canvas.current!)
     return () => {
       preview.current?.dispose()
@@ -108,17 +88,12 @@ export function SkinShopScreen({
 
   useEffect(() => {
     if (!shown || !skinId) return
-    preview.current
-      ?.show(shown, skinId)
-      .catch((error: unknown) => console.error('Cannot show a skin', error))
+
+    preview.current?.show(shown, skinId).catch((error: unknown) => console.error('Cannot show a skin', error))
   }, [shown, skinId])
 
-  const owns = ({ weapon, skin }: Offer) =>
-    !!account?.owned.includes(skinKey(weapon, skin.id))
-  const worn = ({ weapon, skin }: Offer) =>
-    (skin.universal ? WEAPONS : [weapon]).every(
-      (id) => account?.equipped[id] === skin.id,
-    )
+  const owns = ({ weapon, skin }: Offer) => !!account?.owned.includes(skinKey(weapon, skin.id))
+  const worn = ({ weapon, skin }: Offer) => (skin.universal ? WEAPONS : [weapon]).every((id) => account?.equipped[id] === skin.id)
 
   const balance = (
     <p className="skin-shop__balance">
@@ -137,19 +112,11 @@ export function SkinShopScreen({
 
   if (offer === null) {
     return (
-      <PageScreen
-        title="BOUTIQUE"
-        subtitle="Skins d’armes"
-        full
-        onBack={onBack}
-      >
+      <PageScreen title="BOUTIQUE" subtitle="Skins d’armes" full onBack={onBack}>
         {balance}
         <label className="skin-shop__filter">
           Skins pour
-          <select
-            value={filter}
-            onChange={(event) => setFilter(event.target.value)}
-          >
+          <select value={filter} onChange={(event) => setFilter(event.target.value)}>
             <option value={ALL_WEAPONS}>Toutes les armes</option>
             {WEAPONS.map((id) => (
               <option key={id} value={id}>
@@ -169,12 +136,7 @@ export function SkinShopScreen({
                 title={entry.skin.name}
                 description={
                   <>
-                    <img
-                      className="skin-shop__icon"
-                      src={skinFile(entry.weapon, entry.skin.id, '-icon')}
-                      alt=""
-                      loading="lazy"
-                    />
+                    <img className="skin-shop__icon" src={skinFile(entry.weapon, entry.skin.id, '-icon')} alt="" loading="lazy" />
                     <b className="skin-shop__rarity">{name}</b>
                     <br />
                     {appliesTo(entry)}
@@ -208,12 +170,7 @@ export function SkinShopScreen({
   }
 
   return (
-    <PageScreen
-      title={skin.name}
-      subtitle={rarity.name}
-      full
-      onBack={() => setOffer(null)}
-    >
+    <PageScreen title={skin.name} subtitle={rarity.name} full onBack={() => setOffer(null)}>
       {balance}
       <div className="locker" style={tint(rarity.color)}>
         <div className="locker__skins skin-shop__info">
@@ -227,20 +184,8 @@ export function SkinShopScreen({
             <dt>Prix</dt>
             <dd>{price(offer)}</dd>
           </dl>
-          {skin.universal && (
-            <Button
-              onClick={() => setExample((at) => (at + 1) % WEAPONS.length)}
-            >
-              CHANGER L’ARME D’EXEMPLE
-            </Button>
-          )}
-          <Button
-            variant="primary"
-            disabled={!account || buying || worn(offer)}
-            onClick={() =>
-              owns(offer) ? onWear(target, skin.id) : setAsking(true)
-            }
-          >
+          {skin.universal && <Button onClick={() => setExample((at) => (at + 1) % WEAPONS.length)}>CHANGER L’ARME D’EXEMPLE</Button>}
+          <Button variant="primary" disabled={!account || buying || worn(offer)} onClick={() => (owns(offer) ? onWear(target, skin.id) : setAsking(true))}>
             {worn(offer) ? 'ÉQUIPÉ' : owns(offer) ? 'ÉQUIPER' : 'ACHETER'}
           </Button>
           <p className="skin-shop__note" role="status">
@@ -248,12 +193,7 @@ export function SkinShopScreen({
           </p>
         </div>
         <figure className="skin-shop__view">
-          <canvas
-            ref={canvas}
-            className="live-preview"
-            role="img"
-            aria-label={`${skin.name} sur ${KINGDOM_ARMS[shown!]!.name}`}
-          />
+          <canvas ref={canvas} className="live-preview" role="img" aria-label={`${skin.name} sur ${KINGDOM_ARMS[shown!]!.name}`} />
           <figcaption>{KINGDOM_ARMS[shown!]!.name}</figcaption>
         </figure>
       </div>

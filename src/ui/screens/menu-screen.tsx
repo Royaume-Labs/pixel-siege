@@ -10,26 +10,13 @@ import { ChaptersScreen } from './chapters-screen.tsx'
 import { CreditsScreen } from './credits-screen.tsx'
 import { DeploymentScreen, type MenuDifficulty } from './deployment-screen.tsx'
 import { EntryMenu } from './entry-menu.tsx'
-import {
-  MultiplayerScreen,
-  type MultiplayerScreenProps,
-} from './multiplayer-screen.tsx'
+import { MultiplayerScreen, type MultiplayerScreenProps } from './multiplayer-screen.tsx'
 import { RecordsScreen, type BestScore } from './records-screen.tsx'
-import {
-  SavedGamesScreen,
-  type SavedGamesScreenProps,
-} from './saved-games-screen.tsx'
+import { SavedGamesScreen, type SavedGamesScreenProps } from './saved-games-screen.tsx'
 import { SettingsScreen } from './settings-screen.tsx'
 import { StatisticsScreen } from './statistics-screen.tsx'
-import {
-  WardrobeScreen,
-  type Wardrobe,
-  type WardrobeScreenProps,
-} from './wardrobe-screen.tsx'
-import {
-  SkinShopScreen,
-  type SkinShopScreenProps,
-} from './skin-shop-screen.tsx'
+import { WardrobeScreen, type Wardrobe, type WardrobeScreenProps } from './wardrobe-screen.tsx'
+import { SkinShopScreen, type SkinShopScreenProps } from './skin-shop-screen.tsx'
 import { LockerScreen, type LockerScreenProps } from './locker-screen.tsx'
 
 export interface MenuScreenProps {
@@ -38,10 +25,7 @@ export interface MenuScreenProps {
   savedGames?: SavedGamesScreenProps['games']
   onResumeGame?: (id: string) => void
   onDeleteGame?: (id: string) => void
-  multiplayer?: Pick<
-    MultiplayerScreenProps,
-    'onHost' | 'onJoin' | 'previousCode'
-  >
+  multiplayer?: Pick<MultiplayerScreenProps, 'onHost' | 'onJoin' | 'previousCode'>
   profile?: Profile
   bestiary?: readonly BestiaryEntry[]
   bestScores?: BestScore[]
@@ -101,24 +85,11 @@ export function MenuScreen({
   )
 
   if (view === 'settings') {
-    return (
-      <SettingsScreen
-        settings={settings}
-        onChange={onSettingsChange}
-        onBack={home}
-      />
-    )
+    return <SettingsScreen settings={settings} onChange={onSettingsChange} onBack={home} />
   }
 
   if (view === 'wardrobe') {
-    return framed(
-      <WardrobeScreen
-        {...wardrobe}
-        saved={savedWardrobe}
-        onChange={onWardrobeChange}
-        onBack={home}
-      />,
-    )
+    return framed(<WardrobeScreen {...wardrobe} saved={savedWardrobe} onChange={onWardrobeChange} onBack={home} />)
   }
 
   if (view === 'shop') {
@@ -134,27 +105,13 @@ export function MenuScreen({
   }
 
   if (view === 'records') {
-    return framed(
-      <RecordsScreen
-        difficulties={difficulties}
-        bestScores={bestScores}
-        onBack={home}
-      />,
-    )
+    return framed(<RecordsScreen difficulties={difficulties} bestScores={bestScores} onBack={home} />)
   }
 
   if (view === 'statistics') return framed(<StatisticsScreen onBack={home} />)
 
   if (view === 'saved' && onResumeGame && onDeleteGame) {
-    return framed(
-      <SavedGamesScreen
-        games={savedGames}
-        difficulties={difficulties}
-        onResume={onResumeGame}
-        onDelete={onDeleteGame}
-        onBack={home}
-      />,
-    )
+    return framed(<SavedGamesScreen games={savedGames} difficulties={difficulties} onResume={onResumeGame} onDelete={onDeleteGame} onBack={home} />)
   }
 
   if (view === 'credits') return framed(<CreditsScreen onBack={home} />)
@@ -184,14 +141,7 @@ export function MenuScreen({
   }
 
   if (view === 'chapters') {
-    return framed(
-      <ChaptersScreen
-        progress={progress}
-        waves={waves}
-        onPick={() => setView(mode)}
-        onBack={() => setView('mode')}
-      />,
-    )
+    return framed(<ChaptersScreen progress={progress} waves={waves} onPick={() => setView(mode)} onBack={() => setView('mode')} />)
   }
 
   if (view === 'solo') {
@@ -208,9 +158,7 @@ export function MenuScreen({
   }
 
   if (view === 'multiplayer') {
-    return framed(
-      <MultiplayerScreen {...multiplayer} onBack={() => setView('chapters')} />,
-    )
+    return framed(<MultiplayerScreen {...multiplayer} onBack={() => setView('chapters')} />)
   }
 
   return framed(
@@ -223,8 +171,7 @@ export function MenuScreen({
         entries={[
           {
             label: 'JOUER',
-            brief:
-              'Survivez aux vagues avec trois seconds souffles. Tenez la position.',
+            brief: 'Survivez aux vagues avec trois seconds souffles. Tenez la position.',
             onSelect: () => setView('mode'),
           },
           ...(savedGames.length > 0

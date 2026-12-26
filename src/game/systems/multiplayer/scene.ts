@@ -5,10 +5,7 @@
 import type { LinkContext } from './context.ts'
 import type { SceneAction } from './messages.ts'
 
-export function createScene(
-  context: LinkContext,
-  act: (action: SceneAction) => void,
-) {
+export function createScene(context: LinkContext, act: (action: SceneAction) => void) {
   /** Ground weapons every machine knows of. */
   let known = snapshot()
 
@@ -17,14 +14,7 @@ export function createScene(
     return new Map(
       items.map(({ runtime, x, y, z }) => [
         `${runtime.id}:${x.toFixed(1)}:${z.toFixed(1)}`,
-        {
-          weapon: runtime.id,
-          rarity: runtime.rarityIdx,
-          tunes: runtime.tunes,
-          x,
-          y,
-          z,
-        },
+        { weapon: runtime.id, rarity: runtime.rarityIdx, tunes: runtime.tunes, x, y, z },
       ]),
     )
   }
@@ -33,16 +23,20 @@ export function createScene(
     /** Report the weapons the local player took or left. */
     watch() {
       const now = snapshot()
+
       for (const [key, item] of known) {
         if (!now.has(key)) act({ type: 'weapon-removed', ...item })
       }
+
       for (const [key, item] of now) {
         if (!known.has(key)) act({ type: 'weapon-added', ...item })
       }
+
       known = now
     },
     apply(action: SceneAction) {
       const ground = context.ground()
+
       if (action.type === 'gunfire') {
         context.gunfire(action)
       } else if (action.type === 'round') {
@@ -52,18 +46,12 @@ export function createScene(
         context.boom(x, y, z, radius)
       } else if (action.type === 'weapon-added') {
         const { weapon, rarity, tunes, x, y, z } = action
-        const runtime = context.weapons.createInstance(weapon, {
-          rarityIdx: rarity,
-        })
+        const runtime = context.weapons.createInstance(weapon, { rarityIdx: rarity })
         runtime.tunes = { ...tunes }
         ground?.add(runtime, x, y, z)
         known = snapshot()
       } else {
-        const index = ground?.items.findIndex(
-          (item) =>
-            item.runtime.id === action.weapon &&
-            Math.hypot(item.x - action.x, item.z - action.z) < 0.2,
-        )
+        const index = ground?.items.findIndex((item) => item.runtime.id === action.weapon && Math.hypot(item.x - action.x, item.z - action.z) < 0.2)
         if (index !== undefined && index >= 0) ground!.items.splice(index, 1)
         known = snapshot()
       }

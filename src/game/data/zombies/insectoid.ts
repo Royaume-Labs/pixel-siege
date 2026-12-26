@@ -20,10 +20,7 @@ export const INSECTOID_ZOMBIE: ZombieSpec = {
     blows: {
       attack_scythe_flurry: ['Rafale de faux', 'Une série de coups rapides.'],
       attack_mantis_leap: ['Bond de mante', 'Il se jette sur vous.'],
-      attack_acid_spit: [
-        'Crachat d’acide',
-        'Un jet continu à courte distance.',
-      ],
+      attack_acid_spit: ['Crachat d’acide', 'Un jet continu à courte distance.'],
     },
   },
   modelHeight: 2.49,

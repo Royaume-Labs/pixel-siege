@@ -19,10 +19,7 @@ export const FLESHY_ZOMBIE: ZombieSpec = {
     blows: {
       attack_flesh_bite: ['Morsure vorace', 'Une morsure.'],
       attack_raw_claws: ['Griffes à vif', 'Une série de coups rapides.'],
-      attack_sinew_whip: [
-        'Fouet de tendons',
-        'Frappe plus loin qu’on ne le croit.',
-      ],
+      attack_sinew_whip: ['Fouet de tendons', 'Frappe plus loin qu’on ne le croit.'],
     },
   },
   modelHeight: 2.06,

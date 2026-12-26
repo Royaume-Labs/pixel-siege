@@ -17,14 +17,8 @@ export const SERPENT_ZOMBIE: ZombieSpec = {
     resistances: [],
     spawn: 'Sort de terre.',
     blows: {
-      attack_snake_strike: [
-        'Frappe du serpent',
-        'Frappe plus loin qu’on ne le croit.',
-      ],
-      attack_venom_spit: [
-        'Crachat de venin',
-        'Un jet continu à courte distance.',
-      ],
+      attack_snake_strike: ['Frappe du serpent', 'Frappe plus loin qu’on ne le croit.'],
+      attack_venom_spit: ['Crachat de venin', 'Un jet continu à courte distance.'],
       attack_viper_claws: ['Griffes de vipère', 'Une série de coups rapides.'],
     },
   },

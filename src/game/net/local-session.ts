@@ -22,10 +22,9 @@ export class LocalSession implements Session {
     if (this.code === null) throw new Error('Not in a session')
     // Nobody else to connect a voice to.
     if (message.type === 'signal' || message.type === 'checkpoint') return
-    const delivered: SessionMessage =
-      message.type === 'input' || message.type === 'chat'
-        ? { ...message, from: 0 }
-        : message
+
+    const delivered: SessionMessage = message.type === 'input' || message.type === 'chat' ? { ...message, from: 0 } : message
+
     for (const listener of this.#listeners) listener(delivered)
   }
 

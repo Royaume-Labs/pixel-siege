@@ -1,15 +1,8 @@
 import * as THREE from 'three'
 import { describe, expect, it, vi } from 'vitest'
 import { EventBus } from '../../core/event-bus.ts'
-import {
-  PLAYER_DIMENSIONS,
-  PLAYER_VIEWS,
-} from '../../entities/player/player-state.ts'
-import {
-  CAMERA_DEFAULTS,
-  CAMERA_VIEWS,
-  CameraManager,
-} from '../../render/camera-manager.ts'
+import { PLAYER_DIMENSIONS, PLAYER_VIEWS } from '../../entities/player/player-state.ts'
+import { CAMERA_DEFAULTS, CAMERA_VIEWS, CameraManager } from '../../render/camera-manager.ts'
 import { Player } from '../../entities/player/player.ts'
 import { CAMERA, CameraController } from './camera-controller.ts'
 import type { CameraControllerOptions } from './camera-controller.ts'
@@ -94,9 +87,7 @@ describe('CameraController', () => {
 
     controller.update(0.016)
 
-    expect(cameraManager.camera.rotation.x).toBeCloseTo(
-      0.1 + 1 * CAMERA.recoilPitchFactor,
-    )
+    expect(cameraManager.camera.rotation.x).toBeCloseTo(0.1 + 1 * CAMERA.recoilPitchFactor)
   })
 
   it('frames the character left of and below the screen centre in third person', () => {
@@ -119,9 +110,7 @@ describe('CameraController', () => {
     // Parallel to the aim: no turn towards the character.
     expect(pose.lookAt.x).toBeCloseTo(1 + CAMERA_COLLISION.shoulderOffset)
     expect(pose.lookAt.y).toBeCloseTo(2 + THIRD_PERSON_CAMERA.PIVOT_HEIGHT)
-    expect(pose.lookAt.z).toBeCloseTo(
-      pose.position.z - CAMERA.lookAheadDistance,
-    )
+    expect(pose.lookAt.z).toBeCloseTo(pose.position.z - CAMERA.lookAheadDistance)
 
     const direction = new THREE.Vector3()
     camera.getWorldDirection(direction)
@@ -150,15 +139,9 @@ describe('CameraController', () => {
     const bz = cy * cp
 
     const camera = cameraManager.camera
-    expect(camera.position.x).toBeCloseTo(
-      ox + bx * CAMERA_COLLISION.maxDistance,
-    )
-    expect(camera.position.y).toBeCloseTo(
-      oy + by * CAMERA_COLLISION.maxDistance,
-    )
-    expect(camera.position.z).toBeCloseTo(
-      oz + bz * CAMERA_COLLISION.maxDistance,
-    )
+    expect(camera.position.x).toBeCloseTo(ox + bx * CAMERA_COLLISION.maxDistance)
+    expect(camera.position.y).toBeCloseTo(oy + by * CAMERA_COLLISION.maxDistance)
+    expect(camera.position.z).toBeCloseTo(oz + bz * CAMERA_COLLISION.maxDistance)
     const fx = -sy * cp
     const fy = sp
     const fz = -cy * cp
@@ -168,11 +151,7 @@ describe('CameraController', () => {
   })
 
   it('pulls the third-person camera in front of a wall and clamps its height', () => {
-    const rayWorld = vi.fn((..._args: unknown[]) => ({
-      t: 2,
-      col: null,
-      ground: false,
-    }))
+    const rayWorld = vi.fn((..._args: unknown[]) => ({ t: 2, col: null, ground: false }))
     const { player, cameraManager, controller } = createController({
       world: { rayWorld },
     })
@@ -191,30 +170,22 @@ describe('CameraController', () => {
     expect(back[4]).toBeCloseTo(0)
     expect(back[5]).toBeCloseTo(1)
     expect(back[6]).toBe(CAMERA_COLLISION.maxDistance)
-    expect(cameraManager.camera.position.z).toBeCloseTo(
-      2 - CAMERA_COLLISION.margin,
-    )
+    expect(cameraManager.camera.position.z).toBeCloseTo(2 - CAMERA_COLLISION.margin)
     expect(controller.pose.position.z).toBeCloseTo(2 - CAMERA_COLLISION.margin)
     expect(controller.collision.hit).toBe(true)
 
-    const closeRay = vi.fn((..._args: unknown[]) => ({
-      t: 0.2,
-      col: null,
-      ground: false,
-    }))
-    const second = createController({ world: { rayWorld: closeRay } })
+    const closeRay = vi.fn((..._args: unknown[]) => ({ t: 0.2, col: null, ground: false }))
+    const second = createController({
+      world: { rayWorld: closeRay },
+    })
     second.player.yaw = 0
     second.controller.update(0.016)
-    expect(second.cameraManager.camera.position.z).toBeCloseTo(
-      CAMERA_COLLISION.minDistance,
-    )
+    expect(second.cameraManager.camera.position.z).toBeCloseTo(CAMERA_COLLISION.minDistance)
 
     const lookingUp = createController()
     lookingUp.player.pitch = 0.5
     lookingUp.controller.update(0.016)
-    expect(lookingUp.cameraManager.camera.position.y).toBeCloseTo(
-      CAMERA_COLLISION.floorY,
-    )
+    expect(lookingUp.cameraManager.camera.position.y).toBeCloseTo(CAMERA_COLLISION.floorY)
   })
 
   it('switches between first and third person without moving the player', () => {
@@ -225,7 +196,9 @@ describe('CameraController', () => {
     player.yaw = 0
     const before = { ...player.position }
     const views: string[] = []
-    events.on('player-view-changed', ({ view }: { view: string }) => {
+    events.on('player-view-changed', ({ view }: {
+      view: string
+    }) => {
       views.push(view)
     })
 
@@ -237,19 +210,14 @@ describe('CameraController', () => {
     controller.update(0.016)
     expect(cameraManager.viewMode).toBe(CAMERA_VIEWS.FIRST_PERSON)
     expect(cameraManager.camera.position.x).toBeCloseTo(4)
-    expect(cameraManager.camera.position.y).toBeCloseTo(
-      1 + PLAYER_DIMENSIONS.eyeHeight,
-    )
+    expect(cameraManager.camera.position.y).toBeCloseTo(1 + PLAYER_DIMENSIONS.eyeHeight)
     expect(cameraManager.camera.position.z).toBeCloseTo(2)
 
     player.toggleView()
     controller.update(0.016)
     expect(cameraManager.viewMode).toBe(CAMERA_VIEWS.THIRD_PERSON)
     expect(cameraManager.camera.position.z).toBeGreaterThan(2)
-    expect(views).toEqual([
-      PLAYER_VIEWS.FIRST_PERSON,
-      PLAYER_VIEWS.THIRD_PERSON,
-    ])
+    expect(views).toEqual([PLAYER_VIEWS.FIRST_PERSON, PLAYER_VIEWS.THIRD_PERSON])
     expect(player.position).toEqual(before)
     expect(player.yaw).toBe(0)
     expect(player.pitch).toBe(0)
@@ -271,9 +239,7 @@ describe('CameraController', () => {
     expect(cameraManager.viewMode).toBe(CAMERA_VIEWS.FIRST_PERSON)
     expect(controller.view).toBe(PLAYER_VIEWS.FIRST_PERSON)
     expect(cameraManager.camera.position.x).toBeCloseTo(4)
-    expect(cameraManager.camera.position.y).toBeCloseTo(
-      1 + PLAYER_DIMENSIONS.eyeHeight,
-    )
+    expect(cameraManager.camera.position.y).toBeCloseTo(1 + PLAYER_DIMENSIONS.eyeHeight)
     expect(cameraManager.camera.position.z).toBeCloseTo(2)
   })
 
@@ -283,10 +249,10 @@ describe('CameraController', () => {
     controller.setZoom(2)
 
     controller.update(0.05)
-    expect(cameraManager.camera.fov).toBeCloseTo(
-      CAMERA.fov + (CAMERA.fov / 2 - CAMERA.fov) * (0.05 * 5),
-    )
+    expect(cameraManager.camera.fov).toBeCloseTo(CAMERA.fov + (CAMERA.fov / 2 - CAMERA.fov) * (0.05 * 5))
+
     for (let i = 0; i < 10; i++) controller.update(0.05)
+
     expect(cameraManager.camera.fov).toBeCloseTo(CAMERA.fov / 2)
 
     controller.setZoom(1)
@@ -301,15 +267,9 @@ describe('CameraController', () => {
 
     for (let i = 0; i < 10; i++) controller.update(0.1)
 
-    expect(cameraManager.camera.fov).toBeCloseTo(
-      CAMERA.fov / THIRD_PERSON_CAMERA.AIM_MAX_ZOOM,
-    )
-    expect(cameraManager.camera.position.z).toBeCloseTo(
-      player.position.z + THIRD_PERSON_CAMERA.AIM_DISTANCE,
-    )
-    expect(cameraManager.camera.position.x).toBeCloseTo(
-      player.position.x + THIRD_PERSON_CAMERA.AIM_SHOULDER_OFFSET,
-    )
+    expect(cameraManager.camera.fov).toBeCloseTo(CAMERA.fov / THIRD_PERSON_CAMERA.AIM_MAX_ZOOM)
+    expect(cameraManager.camera.position.z).toBeCloseTo(player.position.z + THIRD_PERSON_CAMERA.AIM_DISTANCE)
+    expect(cameraManager.camera.position.x).toBeCloseTo(player.position.x + THIRD_PERSON_CAMERA.AIM_SHOULDER_OFFSET)
   })
 
   it('moves the head with the steps unless the player turned it off', () => {
@@ -360,6 +320,7 @@ describe('CameraController', () => {
     expect(controller.shake).toBe(5)
 
     for (let i = 0; i < 100; i++) controller.update(0.1)
+
     expect(controller.shake).toBe(0)
     expect(controller.shakeX).toBe(0)
     expect(controller.shakeY).toBe(0)
@@ -378,12 +339,8 @@ describe('CameraController', () => {
     controller.update(0.1)
 
     const camera = cameraManager.camera
-    expect(camera.position.x).toBeCloseTo(
-      CAMERA_COLLISION.shoulderOffset + 0.35,
-    )
-    expect(camera.position.y).toBeCloseTo(
-      THIRD_PERSON_CAMERA.PIVOT_HEIGHT + 0.35,
-    )
+    expect(camera.position.x).toBeCloseTo(CAMERA_COLLISION.shoulderOffset + 0.35)
+    expect(camera.position.y).toBeCloseTo(THIRD_PERSON_CAMERA.PIVOT_HEIGHT + 0.35)
     expect(camera.rotation.z).toBeCloseTo(0.35 * 0.4, 2)
     expect(controller.pose.roll).toBeCloseTo(0.35 * 0.4)
   })
@@ -400,11 +357,7 @@ describe('CameraController', () => {
 
     const pose = controller.update(0.016)!
 
-    expect(camera.position.set).toHaveBeenCalledWith(
-      pose.position.x,
-      pose.position.y,
-      pose.position.z,
-    )
+    expect(camera.position.set).toHaveBeenCalledWith(pose.position.x, pose.position.y, pose.position.z)
     expect(camera.rotation.set).toHaveBeenCalledWith(-0.1, 0.25, 0, 'YXZ')
     expect(camera.fov).toBe(CAMERA.fov)
     expect(camera.updateProjectionMatrix).toHaveBeenCalledTimes(1)
@@ -412,30 +365,22 @@ describe('CameraController', () => {
     expect(camera.updateProjectionMatrix).toHaveBeenCalledTimes(1)
 
     controller.setZoom(2)
+
     for (let i = 0; i < 10; i++) controller.update(0.05)
+
     expect(camera.fov).toBeCloseTo(CAMERA.fov / 2)
     expect(camera.updateProjectionMatrix).toHaveBeenCalledTimes(5)
 
     player.setViewMode(PLAYER_VIEWS.THIRD_PERSON)
     controller.setZoom(1)
     controller.update(0.016)
-    expect(camera.lookAt).toHaveBeenCalledWith(
-      pose.lookAt.x,
-      pose.lookAt.y,
-      pose.lookAt.z,
-    )
+    expect(camera.lookAt).toHaveBeenCalledWith(pose.lookAt.x, pose.lookAt.y, pose.lookAt.z)
   })
 
   it('lets the camera, manager, world and player be swapped and reset', () => {
     const events = new EventBus()
     const player = new Player({ id: 1, events, yaw: 0 })
-    const worldA = {
-      rayWorld: vi.fn((..._args: unknown[]) => ({
-        t: 2,
-        col: null,
-        ground: false,
-      })),
-    }
+    const worldA = { rayWorld: vi.fn((..._args: unknown[]) => ({ t: 2, col: null, ground: false })) }
     const worldB = { rayWorld: vi.fn(() => null) }
     const controller = new CameraController()
 
@@ -474,9 +419,7 @@ describe('CameraController', () => {
     const pose = controller.update(0.016)!
 
     expect(pose.position.z).toBeCloseTo(CAMERA_COLLISION.maxDistance)
-    expect(pose.lookAt.z).toBeCloseTo(
-      pose.position.z - CAMERA.lookAheadDistance,
-    )
+    expect(pose.lookAt.z).toBeCloseTo(pose.position.z - CAMERA.lookAheadDistance)
     expect(controller.camera).toBeNull()
   })
 

@@ -15,12 +15,7 @@
 
 import type { CapabilityKind, CapabilityMap } from './types.ts'
 
-export const CAPABILITY_KINDS = Object.freeze({
-  TRIGGER: 'trigger',
-  DELIVERY: 'delivery',
-  MODIFIER: 'modifier',
-  PAYLOAD: 'payload',
-})
+export const CAPABILITY_KINDS = Object.freeze({ TRIGGER: 'trigger', DELIVERY: 'delivery', MODIFIER: 'modifier', PAYLOAD: 'payload' })
 
 const CONTRACTS = Object.freeze({
   [CAPABILITY_KINDS.TRIGGER]: ['fire'],
@@ -43,9 +38,11 @@ export class CapabilityRegistry {
   declare kinds: Map<string, Map<string, object>>
   constructor() {
     this.kinds = new Map()
+
     for (const kind of Object.values(CAPABILITY_KINDS)) {
       this.kinds.set(kind, new Map())
     }
+
     this.disposed = false
   }
 
@@ -62,27 +59,26 @@ export class CapabilityRegistry {
     assertNonEmptyString(kind, 'Capability kind')
     assertNonEmptyString(id, 'Capability id')
     const bucket = this.kinds.get(kind)
+
     if (!bucket) {
       throw new RangeError(`Unknown capability kind: "${kind}"`)
     }
     if (!capability || typeof capability !== 'object') {
-      throw new TypeError(
-        `Capability "${kind}:${id}" must be an object exposing its contract`,
-      )
+      throw new TypeError(`Capability "${kind}:${id}" must be an object exposing its contract`)
     }
+
     const required = CONTRACTS[kind as CapabilityKind]
+
     for (const method of required) {
-      if (
-        typeof (capability as Record<string, unknown>)[method] !== 'function'
-      ) {
-        throw new TypeError(
-          `Capability "${kind}:${id}" must expose a ${method}() function`,
-        )
+      if (typeof (capability as Record<string, unknown>)[method] !== 'function') {
+        throw new TypeError(`Capability "${kind}:${id}" must expose a ${method}() function`)
       }
     }
+
     if (bucket.has(id)) {
       throw new Error(`Capability "${kind}:${id}" is already registered`)
     }
+
     bucket.set(id, capability)
     return () => this.unregister(kind, id)
   }
@@ -96,7 +92,9 @@ export class CapabilityRegistry {
    */
   unregister(kind: string, id: string): boolean {
     const bucket = this.kinds.get(kind)
+
     if (!bucket) return false
+
     return bucket.delete(id)
   }
 
@@ -118,10 +116,7 @@ export class CapabilityRegistry {
    * @param {string} id
    * @returns {object|undefined}
    */
-  get<K extends CapabilityKind>(
-    kind: K,
-    id: string,
-  ): CapabilityMap[K] | undefined {
+  get<K extends CapabilityKind>(kind: K, id: string): CapabilityMap[K] | undefined {
     // register() checked the contract of the kind.
     return this.kinds.get(kind)?.get(id) as CapabilityMap[K] | undefined
   }
@@ -135,9 +130,11 @@ export class CapabilityRegistry {
    */
   require<K extends CapabilityKind>(kind: K, id: string): CapabilityMap[K] {
     const capability = this.get(kind, id)
+
     if (!capability) {
       throw new RangeError(`Capability "${kind}:${id}" is not registered`)
     }
+
     return capability
   }
 
@@ -157,7 +154,9 @@ export class CapabilityRegistry {
    */
   dispose() {
     if (this.disposed) return
+
     for (const bucket of this.kinds.values()) bucket.clear()
+
     this.kinds.clear()
     this.disposed = true
   }

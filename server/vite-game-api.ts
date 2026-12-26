@@ -1,11 +1,7 @@
 /* Serves the API and the sessions from the Vite dev and preview servers. */
 import type { Connect, Plugin } from 'vite'
 import { createDiscordAuth, discordConfig } from './discord-auth.ts'
-import {
-  handleGameRequest,
-  openConfiguredStore,
-  serverSecret,
-} from './games-api.ts'
+import { handleGameRequest, openConfiguredStore, serverSecret } from './games-api.ts'
 import type { GameStore } from './game-store.ts'
 import { createRoyApi, royConfig } from './roy.ts'
 import { createSkinsApi } from './skins-api.ts'
@@ -25,13 +21,13 @@ function api(auth: Auth, games: GameStore) {
     if (handleRoyRequest(request, response)) return
     if (handleStatsRequest(request, response)) return
     if (skins.handle(request, response)) return
+
     if (!handleGameRequest(games, request, response)) next()
   }
   return { middleware, wornBy: skins.wornBy }
 }
 
-const discordAuth = () =>
-  createDiscordAuth(discordConfig(process.env), serverSecret())
+const discordAuth = () => createDiscordAuth(discordConfig(process.env), serverSecret())
 
 export function gameApi(): Plugin {
   return {
@@ -41,6 +37,7 @@ export function gameApi(): Plugin {
       const games = openConfiguredStore()
       const { middleware, wornBy } = api(auth, games)
       server.middlewares.use(middleware)
+
       if (server.httpServer) {
         attachSessionRelay(server.httpServer, auth.allows, games, wornBy)
       }

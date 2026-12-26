@@ -44,8 +44,7 @@ export class HeadBob {
   update(dt: number, speed: number, walkSpeed: number) {
     const target = Math.min(HEAD_BOB.maxStrength, speed / walkSpeed)
     this.strength += (target - this.strength) * Math.min(1, dt * HEAD_BOB.rate)
-    this.phase =
-      (this.phase + (speed * dt * Math.PI) / HEAD_BOB.stride) % (Math.PI * 2)
+    this.phase = (this.phase + (speed * dt * Math.PI) / HEAD_BOB.stride) % (Math.PI * 2)
     const swing = Math.sin(this.phase)
     this.side = swing * HEAD_BOB.sway * this.strength
     this.lift = (Math.abs(swing) - 0.5) * HEAD_BOB.lift * this.strength

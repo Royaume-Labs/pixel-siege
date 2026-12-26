@@ -14,18 +14,8 @@ export interface DropOverlayProps {
 const PROMPTS = { stand: 'Se lever', jump: 'Sauter' }
 
 /** What is read over the arrival: briefing, light, orders and prompts. */
-export function DropOverlay({
-  drop,
-  touch,
-  jumpKey,
-  skipKey,
-  visionKey,
-  onAct,
-  onSkip,
-}: DropOverlayProps) {
-  const aboard = ['seated', 'standing', 'queued', 'running'].includes(
-    drop.stage,
-  )
+export function DropOverlay({ drop, touch, jumpKey, skipKey, visionKey, onAct, onSkip }: DropOverlayProps) {
+  const aboard = ['seated', 'standing', 'queued', 'running'].includes(drop.stage)
   return (
     <div className="drop">
       <div className="drop__fade" style={{ opacity: drop.fade }} />
@@ -36,16 +26,8 @@ export function DropOverlay({
           {drop.countdown > 0 ? `Saut dans ${drop.countdown} s` : 'Sautez !'}
         </div>
       )}
-      {drop.flare && (
-        <p className="drop__radio">
-          Haut-parleur : « Fumigène lancé. Posez-vous sur la fumée. »
-        </p>
-      )}
-      {drop.jumpOrder && (
-        <p className="drop__radio">
-          Largueur : « C’est bon, tu peux sauter ! »
-        </p>
-      )}
+      {drop.flare && <p className="drop__radio">Haut-parleur : « Fumigène lancé. Posez-vous sur la fumée. »</p>}
+      {drop.jumpOrder && <p className="drop__radio">Largueur : « C’est bon, tu peux sauter ! »</p>}
       {drop.stage === 'canopy' && (
         <p className="drop__hint">
           Dirigez le parachute vers la fumée
@@ -62,8 +44,7 @@ export function DropOverlay({
         <button type="button" className="drop__skip" onClick={onSkip}>
           {!touch && <kbd>{skipKey}</kbd>}
           Passer
-          {drop.skip.players > 1 &&
-            ` (${drop.skip.votes}/${drop.skip.players})`}
+          {drop.skip.players > 1 && ` (${drop.skip.votes}/${drop.skip.players})`}
         </button>
       )}
     </div>

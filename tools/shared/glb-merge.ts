@@ -15,9 +15,14 @@ export interface Node {
 
 export interface Gltf {
   nodes: Node[]
-  scenes: { nodes: number[] }[]
+  scenes: {
+    nodes: number[]
+  }[]
   meshes: {
-    primitives: { attributes: Record<string, number>; indices: number }[]
+    primitives: {
+      attributes: Record<string, number>
+      indices: number
+    }[]
   }[]
   accessors: {
     bufferView: number
@@ -26,39 +31,50 @@ export interface Gltf {
     count: number
     type: string
   }[]
-  bufferViews: { byteOffset?: number }[]
-  buffers: { uri: string }[]
-  images: { uri: string }[]
+  bufferViews: {
+    byteOffset?: number
+  }[]
+  buffers: {
+    uri: string
+  }[]
+  images: {
+    uri: string
+  }[]
   samplers: object[]
   animations: {
     name: string
-    samplers: { input: number; output: number; interpolation?: string }[]
-    channels: { sampler: number; target: { node: number; path: string } }[]
+    samplers: {
+      input: number
+      output: number
+      interpolation?: string
+    }[]
+    channels: {
+      sampler: number
+      target: {
+        node: number
+        path: string
+      }
+    }[]
   }[]
 }
 
 export const decode = (uri: string) => Buffer.from(uri.split(',')[1]!, 'base64')
+
 const FLOAT = 5126
 const UNSIGNED_SHORT = 5123
-const WIDTHS: Readonly<Record<string, number>> = {
-  SCALAR: 1,
-  VEC2: 2,
-  VEC3: 3,
-  VEC4: 4,
-}
+const WIDTHS: Readonly<Record<string, number>> = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 }
 /** Materials of the pieces: the cube names say which one. */
 export const KINDS = ['solid', 'glow', 'ghost'] as const
 
 export function kindOf(name: string) {
   if (name.includes('glow')) return 1
+
   return name.includes('ghost') ? 2 : 0
 }
 
 export function read(gltf: Gltf, data: Buffer, index: number): number[] {
   const accessor = gltf.accessors[index]!
-  const start =
-    (gltf.bufferViews[accessor.bufferView]!.byteOffset ?? 0) +
-    (accessor.byteOffset ?? 0)
+  const start = (gltf.bufferViews[accessor.bufferView]!.byteOffset ?? 0) + (accessor.byteOffset ?? 0)
   const length = accessor.count * WIDTHS[accessor.type]!
   return Array.from({ length }, (_, at) =>
     accessor.componentType === FLOAT
@@ -74,11 +90,7 @@ function rotate([x, y, z]: number[], [qx, qy, qz, qw]: number[]) {
   const tx = 2 * (qy! * z! - qz! * y!)
   const ty = 2 * (qz! * x! - qx! * z!)
   const tz = 2 * (qx! * y! - qy! * x!)
-  return [
-    x! + qw! * tx + qy! * tz - qz! * ty,
-    y! + qw! * ty + qz! * tx - qx! * tz,
-    z! + qw! * tz + qx! * ty - qy! * tx,
-  ]
+  return [x! + qw! * tx + qy! * tz - qz! * ty, y! + qw! * ty + qz! * tx - qx! * tz, z! + qw! * tz + qx! * ty - qy! * tx]
 }
 
 interface Shape {
@@ -100,10 +112,12 @@ export function append(shape: Shape, gltf: Gltf, data: Buffer, node: Node) {
   const turn = node.rotation ?? [0, 0, 0, 1]
   const at = node.translation ?? [0, 0, 0]
   const scale = node.scale ?? [1, 1, 1]
+
   for (const { attributes, indices } of gltf.meshes[node.mesh!]!.primitives) {
     const first = shape.position.length / 3
     const position = read(gltf, data, attributes.POSITION!)
     const normal = read(gltf, data, attributes.NORMAL!)
+
     for (let i = 0; i < position.length; i += 3) {
       const point = rotate(
         [0, 1, 2].map((axis) => position[i + axis]! * scale[axis]!),
@@ -112,6 +126,7 @@ export function append(shape: Shape, gltf: Gltf, data: Buffer, node: Node) {
       shape.position.push(...point.map((value, axis) => value + at[axis]!))
       shape.normal.push(...rotate(normal.slice(i, i + 3), turn))
     }
+
     shape.uv.push(...read(gltf, data, attributes.TEXCOORD_0!))
     shape.index.push(...read(gltf, data, indices).map((i) => i + first))
   }
@@ -127,12 +142,7 @@ export class Glb {
 
   view(data: Buffer, target?: number) {
     const padding = (4 - (data.length % 4)) % 4
-    this.views.push({
-      buffer: 0,
-      byteOffset: this.length,
-      byteLength: data.length,
-      ...(target ? { target } : {}),
-    })
+    this.views.push({ buffer: 0, byteOffset: this.length, byteLength: data.length, ...(target ? { target } : {}) })
     this.chunks.push(data, Buffer.alloc(padding))
     this.length += data.length + padding
     return this.views.length - 1
@@ -146,11 +156,7 @@ export class Glb {
       else data.writeFloatLE(value, i * 4)
     })
     const range = (pick: (...items: number[]) => number) =>
-      Array.from({ length: width }, (_, axis) =>
-        values
-          .filter((_, i) => i % width === axis)
-          .reduce((found, value) => Math.fround(pick(found, value))),
-      )
+      Array.from({ length: width }, (_, axis) => values.filter((_, i) => i % width === axis).reduce((found, value) => Math.fround(pick(found, value))))
     this.accessors.push({
       bufferView: this.view(data, integer ? 34963 : undefined),
       componentType: integer ? UNSIGNED_SHORT : FLOAT,
@@ -178,15 +184,14 @@ export class Glb {
           ]
         : [],
     )
+
     if (!primitives.length) return null
+
     this.meshes.push({ name, primitives })
     return this.meshes.length - 1
   }
 
-  write(
-    path: string,
-    { nodes, roots, image, sampler, animations }: Record<string, unknown>,
-  ) {
+  write(path: string, { nodes, roots, image, sampler, animations }: Record<string, unknown>) {
     const texture = this.view(image as Buffer)
     const base = {
       pbrMetallicRoughness: {
@@ -252,5 +257,8 @@ export class Glb {
 
 export function load(path: string) {
   const gltf = JSON.parse(readFileSync(path, 'utf8')) as Gltf
-  return { gltf, data: decode(gltf.buffers[0]!.uri) }
+  return {
+    gltf,
+    data: decode(gltf.buffers[0]!.uri),
+  }
 }

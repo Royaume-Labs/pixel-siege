@@ -29,28 +29,12 @@ export interface EntryMenuProps {
  * focused one on the right. Entries without `onSelect` are still to come:
  * disabled and tagged.
  */
-export function EntryMenu({
-  label,
-  title,
-  subtitle,
-  level,
-  entries,
-  onBack,
-  veil,
-  hints = [],
-  children,
-}: EntryMenuProps) {
+export function EntryMenu({ label, title, subtitle, level, entries, onBack, veil, hints = [], children }: EntryMenuProps) {
   const [focused, setFocused] = useState(entries[0].label)
   const columnRef = useRef<HTMLDivElement>(null)
   const current = entries.find((entry) => entry.label === focused)
 
-  useEffect(
-    () =>
-      columnRef
-        .current!.querySelector<HTMLButtonElement>('button:not(:disabled)')!
-        .focus(),
-    [],
-  )
+  useEffect(() => columnRef.current!.querySelector<HTMLButtonElement>('button:not(:disabled)')!.focus(), [])
   useEscape(onBack)
 
   return (
@@ -81,9 +65,7 @@ export function EntryMenu({
               onMouseEnter={(event) => event.currentTarget.focus()}
             >
               {entry.label}
-              {!entry.onSelect && (
-                <span className="ui-button__tag">Bientôt</span>
-              )}
+              {!entry.onSelect && <span className="ui-button__tag">Bientôt</span>}
             </Button>
           ))}
           {onBack && (

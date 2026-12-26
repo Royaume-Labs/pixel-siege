@@ -2,30 +2,10 @@ import { describe, expect, it } from 'vitest'
 
 import { WORLD_HALF_EXTENT } from '../world-constants.ts'
 import { Collider } from './collider.ts'
-import {
-  GROUND_Y,
-  INSIDE_EPSILON,
-  SUPPORT_BAND_ABOVE,
-  SUPPORT_BAND_BELOW,
-  VERTICAL_STEP,
-  VERTICAL_TOP_MARGIN,
-  collideCircle,
-  isInsideWorldBounds,
-  rayAABB,
-  rayEnemies,
-  rayWorld,
-} from './collision-queries.ts'
+import { GROUND_Y, INSIDE_EPSILON, SUPPORT_BAND_ABOVE, SUPPORT_BAND_BELOW, VERTICAL_STEP, VERTICAL_TOP_MARGIN, collideCircle, isInsideWorldBounds, rayAABB, rayEnemies, rayWorld } from './collision-queries.ts'
 
 function makeCollider(overrides = {}) {
-  return new Collider({
-    minx: 1,
-    maxx: 3,
-    miny: 0,
-    maxy: 2,
-    minz: 1,
-    maxz: 3,
-    ...overrides,
-  })
+  return new Collider({ minx: 1, maxx: 3, miny: 0, maxy: 2, minz: 1, maxz: 3, ...overrides })
 }
 
 function makeEnemy(overrides = {}) {
@@ -74,9 +54,7 @@ describe('collideCircle', () => {
   it('skips boxes outside the broad phase', () => {
     const farX = makeCollider({ minx: 10, maxx: 12 })
     const farZ = makeCollider({ minz: 10, maxz: 12 })
-    expect(
-      collideCircle([farX, farZ], { x: 0.5, z: 2 }, 0.6, 0.1, 1.7).hit,
-    ).toBe(false)
+    expect(collideCircle([farX, farZ], { x: 0.5, z: 2 }, 0.6, 0.1, 1.7).hit).toBe(false)
   })
 
   it('filters boxes above the body height', () => {
@@ -96,6 +74,7 @@ describe('collideCircle', () => {
   describe('support detection', () => {
     it('detects a box under the feet inside the support band', () => {
       const box = makeCollider({ maxy: 2 })
+
       for (const feetY of [2 - SUPPORT_BAND_BELOW, 2, 2 + SUPPORT_BAND_ABOVE]) {
         const result = collideCircle([box], { x: 2, z: 2 }, 0.6, feetY, 1.7)
         expect(result).toEqual({ hit: false, support: 2 })
@@ -127,12 +106,8 @@ describe('collideCircle', () => {
       const lower = makeCollider({ miny: 0, maxy: 1.9 })
       const higher = makeCollider({ miny: 0, maxy: 2 })
       const feetY = 1.9
-      expect(
-        collideCircle([lower, higher], { x: 2, z: 2 }, 0.6, feetY, 1.7).support,
-      ).toBe(2)
-      expect(
-        collideCircle([higher, lower], { x: 2, z: 2 }, 0.6, feetY, 1.7).support,
-      ).toBe(2)
+      expect(collideCircle([lower, higher], { x: 2, z: 2 }, 0.6, feetY, 1.7).support).toBe(2)
+      expect(collideCircle([higher, lower], { x: 2, z: 2 }, 0.6, feetY, 1.7).support).toBe(2)
     })
 
     it('does not report a hit when standing on a box', () => {
@@ -192,15 +167,7 @@ describe('collideCircle', () => {
   it('fills a caller-provided result object instead of allocating', () => {
     const box = makeCollider()
     const out = { hit: true, support: 5 }
-    const result = collideCircle(
-      [box],
-      { x: 0.5, z: 2 },
-      0.6,
-      0.1,
-      1.7,
-      false,
-      out,
-    )
+    const result = collideCircle([box], { x: 0.5, z: 2 }, 0.6, 0.1, 1.7, false, out)
     expect(result).toBe(out)
     expect(out).toEqual({ hit: true, support: null })
   })
@@ -215,14 +182,7 @@ describe('collideCircle', () => {
   it('handles multiple colliders in emission order', () => {
     const first = makeCollider({ minx: 0.5, maxx: 2.5 })
     const second = makeCollider({ minx: 1, maxx: 3 })
-    const result = collideCircle(
-      [first, second],
-      { x: 0.2, z: 2 },
-      0.6,
-      0.1,
-      1.7,
-      true,
-    )
+    const result = collideCircle([first, second], { x: 0.2, z: 2 }, 0.6, 0.1, 1.7, true)
     expect(result.hit).toBe(true)
   })
 })
@@ -265,35 +225,27 @@ describe('rayWorld', () => {
   function pair() {
     const near = makeCollider({ minx: 1, maxx: 3 })
     const far = makeCollider({ minx: 4, maxx: 6 })
-    return { near, far, colliders: [far, near] }
+    return {
+      near,
+      far,
+      colliders: [far, near],
+    }
   }
 
   it('returns the nearest collider hit', () => {
     const { near, colliders } = pair()
-    expect(rayWorld(colliders, 0, 1, 2, 1, 0, 0, 10)).toEqual({
-      t: 1,
-      col: near,
-      ground: false,
-    })
+    expect(rayWorld(colliders, 0, 1, 2, 1, 0, 0, 10)).toEqual({ t: 1, col: near, ground: false })
   })
 
   it('skips the collider passed as skipCollider', () => {
     const { near, far, colliders } = pair()
-    expect(rayWorld(colliders, 0, 1, 2, 1, 0, 0, 10, near)).toEqual({
-      t: 4,
-      col: far,
-      ground: false,
-    })
+    expect(rayWorld(colliders, 0, 1, 2, 1, 0, 0, 10, near)).toEqual({ t: 4, col: far, ground: false })
   })
 
   it('ignores dead colliders', () => {
     const { near, far, colliders } = pair()
     near.alive = false
-    expect(rayWorld(colliders, 0, 1, 2, 1, 0, 0, 10)).toEqual({
-      t: 4,
-      col: far,
-      ground: false,
-    })
+    expect(rayWorld(colliders, 0, 1, 2, 1, 0, 0, 10)).toEqual({ t: 4, col: far, ground: false })
   })
 
   it('caps the hit distance with maxT', () => {
@@ -304,43 +256,17 @@ describe('rayWorld', () => {
   })
 
   it('hits the ground plane when the ray goes down and nothing is closer', () => {
-    expect(rayWorld([], 0, 5, 0, 0, -1, 0, 10)).toEqual({
-      t: 5,
-      col: null,
-      ground: true,
-    })
+    expect(rayWorld([], 0, 5, 0, 0, -1, 0, 10)).toEqual({ t: 5, col: null, ground: true })
   })
 
   it('prefers a closer collider over the ground plane', () => {
-    const box = makeCollider({
-      minx: -1,
-      maxx: 1,
-      minz: -1,
-      maxz: 1,
-      miny: 3,
-      maxy: 4,
-    })
-    expect(rayWorld([box], 0, 5, 0, 0, -1, 0, 10)).toEqual({
-      t: 1,
-      col: box,
-      ground: false,
-    })
+    const box = makeCollider({ minx: -1, maxx: 1, minz: -1, maxz: 1, miny: 3, maxy: 4 })
+    expect(rayWorld([box], 0, 5, 0, 0, -1, 0, 10)).toEqual({ t: 1, col: box, ground: false })
   })
 
   it('prefers the ground plane when the collider is not on the downward path', () => {
-    const box = makeCollider({
-      minx: -1,
-      maxx: 1,
-      minz: -1,
-      maxz: 1,
-      miny: 10,
-      maxy: 12,
-    })
-    expect(rayWorld([box], 0, 5, 0, 0, -1, 0, 20)).toEqual({
-      t: 5,
-      col: null,
-      ground: true,
-    })
+    const box = makeCollider({ minx: -1, maxx: 1, minz: -1, maxz: 1, miny: 10, maxy: 12 })
+    expect(rayWorld([box], 0, 5, 0, 0, -1, 0, 20)).toEqual({ t: 5, col: null, ground: true })
   })
 
   it('never hits the ground when the ray does not go down or starts on it', () => {
@@ -366,19 +292,13 @@ describe('rayWorld', () => {
 describe('rayEnemies', () => {
   it('hits a vertical enemy cylinder', () => {
     const enemy = makeEnemy()
-    expect(rayEnemies([enemy], 0, 1, 0, 0, 0, 1, 20)).toEqual({
-      t: 4,
-      e: enemy,
-    })
+    expect(rayEnemies([enemy], 0, 1, 0, 0, 0, 1, 20)).toEqual({ t: 4, e: enemy })
   })
 
   it('returns the nearest enemy hit', () => {
     const near = makeEnemy({ id: 'near', z: 4 })
     const far = makeEnemy({ id: 'far', z: 8 })
-    expect(rayEnemies([far, near], 0, 1, 0, 0, 0, 1, 20)).toEqual({
-      t: 3,
-      e: near,
-    })
+    expect(rayEnemies([far, near], 0, 1, 0, 0, 0, 1, 20)).toEqual({ t: 3, e: near })
   })
 
   it('rejects a hit outside the vertical band', () => {
@@ -390,22 +310,14 @@ describe('rayEnemies', () => {
   it('hits a flying enemy when the ray climbs into its band', () => {
     const flying = makeEnemy({ y: 3, height: 1 })
     expect(rayEnemies([flying], 0, 1, 0, 0, 0, 1, 20)).toBeNull()
-    expect(rayEnemies([flying], 0, 1, 0, 0, 0.5, 1, 20)).toEqual({
-      t: 4,
-      e: flying,
-    })
+    expect(rayEnemies([flying], 0, 1, 0, 0, 0.5, 1, 20)).toEqual({ t: 4, e: flying })
   })
 
   it('honours the ignore list', () => {
     const first = makeEnemy({ id: 'first', z: 5 })
     const second = makeEnemy({ id: 'second', z: 8 })
-    expect(rayEnemies([first, second], 0, 1, 0, 0, 0, 1, 20, [first])).toEqual({
-      t: 7,
-      e: second,
-    })
-    expect(
-      rayEnemies([first, second], 0, 1, 0, 0, 0, 1, 20, [first, second]),
-    ).toBeNull()
+    expect(rayEnemies([first, second], 0, 1, 0, 0, 0, 1, 20, [first])).toEqual({ t: 7, e: second })
+    expect(rayEnemies([first, second], 0, 1, 0, 0, 0, 1, 20, [first, second])).toBeNull()
   })
 
   it('skips dead enemies', () => {
@@ -421,10 +333,7 @@ describe('rayEnemies', () => {
 
   it('returns zero when the ray starts inside the cylinder', () => {
     const enemy = makeEnemy()
-    expect(rayEnemies([enemy], 0, 1, 5, 0, 0, 1, 20)).toEqual({
-      t: 0,
-      e: enemy,
-    })
+    expect(rayEnemies([enemy], 0, 1, 5, 0, 0, 1, 20)).toEqual({ t: 0, e: enemy })
   })
 
   it('ignores enemies behind the ray, misses and vertical rays', () => {
@@ -447,9 +356,7 @@ describe('rayEnemies', () => {
 describe('isInsideWorldBounds', () => {
   it('accepts points inside the world and rejects points outside', () => {
     expect(isInsideWorldBounds(0, 0)).toBe(true)
-    expect(isInsideWorldBounds(WORLD_HALF_EXTENT, -WORLD_HALF_EXTENT)).toBe(
-      true,
-    )
+    expect(isInsideWorldBounds(WORLD_HALF_EXTENT, -WORLD_HALF_EXTENT)).toBe(true)
     expect(isInsideWorldBounds(WORLD_HALF_EXTENT + 0.01, 0)).toBe(false)
     expect(isInsideWorldBounds(0, -WORLD_HALF_EXTENT - 0.01)).toBe(false)
   })
@@ -457,9 +364,7 @@ describe('isInsideWorldBounds', () => {
   it('applies the legacy margin rules', () => {
     expect(isInsideWorldBounds(WORLD_HALF_EXTENT - 3, 0, 3)).toBe(true)
     expect(isInsideWorldBounds(WORLD_HALF_EXTENT - 2.99, 0, 3)).toBe(false)
-    expect(
-      isInsideWorldBounds(WORLD_HALF_EXTENT - 4, -WORLD_HALF_EXTENT + 4, 4),
-    ).toBe(true)
+    expect(isInsideWorldBounds(WORLD_HALF_EXTENT - 4, -WORLD_HALF_EXTENT + 4, 4)).toBe(true)
     expect(isInsideWorldBounds(0, WORLD_HALF_EXTENT - 3.5, 4)).toBe(false)
   })
 })

@@ -12,12 +12,7 @@ export interface GltfResource {
 /** The part of `GLTFLoader` this loader drives. */
 export interface GltfLoading {
   loadAsync?(url: string): Promise<GltfResource>
-  load?(
-    url: string,
-    onLoad: (gltf: GltfResource) => void,
-    onProgress: undefined,
-    onError: (error: unknown) => void,
-  ): void
+  load?(url: string, onLoad: (gltf: GltfResource) => void, onProgress: undefined, onError: (error: unknown) => void): void
 }
 
 export interface ModelLoaderOptions {
@@ -53,6 +48,7 @@ export class ModelLoader {
       if (typeof this.loader.loadAsync === 'function') {
         return await this.loader.loadAsync(url)
       }
+
       return await new Promise((resolve, reject) => {
         this.loader.load!(url, resolve, undefined, reject)
       })
@@ -77,6 +73,7 @@ export class ModelLoader {
     if (!gltf || !gltf.scene) {
       throw new TypeError('Cannot instantiate a model without a scene')
     }
+
     return {
       object: cloneSkinned(gltf.scene),
       animations: gltf.animations ?? [],

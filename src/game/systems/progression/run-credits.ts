@@ -22,6 +22,7 @@ export class RunCredits {
   /** @returns False when there is not enough left. */
   pay(price: number): boolean {
     if (this.balance < price) return false
+
     this.spent += price
     return true
   }

@@ -140,21 +140,13 @@ export class SkyView {
   /** Turns the sky of the taken kingdom into a dawn, `share` going 0 to 1. */
   liberate(share: number) {
     if (!this.tint) return
-    const mix = (from: number, to: number) =>
-      new THREE.Color(from).lerp(new THREE.Color(to), share).getHex()
-    this.tint = {
-      top: mix(KINGDOM_SKY.top, FREE_SKY.top),
-      horizon: mix(KINGDOM_SKY.horizon, FREE_SKY.horizon),
-    }
+
+    const mix = (from: number, to: number) => new THREE.Color(from).lerp(new THREE.Color(to), share).getHex()
+    this.tint = { top: mix(KINGDOM_SKY.top, FREE_SKY.top), horizon: mix(KINGDOM_SKY.horizon, FREE_SKY.horizon) }
     this.moon(share > 0.5 ? PALE_MOON : RED_MOON)
   }
 
-  update(
-    sky: Atmosphere,
-    target: SkyTarget,
-    camera: THREE.PerspectiveCamera,
-    time: number,
-  ): void {
+  update(sky: Atmosphere, target: SkyTarget, camera: THREE.PerspectiveCamera, time: number): void {
     const { top, horizon, sunDirection, night } = this.uniforms
     // Dusk colours around sunrise and sunset, then day or night ones.
     const height = THREE.MathUtils.clamp(sky.sun * 3, -1, 1)
@@ -163,10 +155,12 @@ export class SkyView {
     top.value.set(DUSK.top).lerp(new THREE.Color(other.top), amount)
     horizon.value.set(DUSK.horizon).lerp(new THREE.Color(other.horizon), amount)
     const day = THREE.MathUtils.clamp(sky.sun * 2 + 0.3, 0, 1)
+
     if (this.tint) {
       top.value.lerp(new THREE.Color(this.tint.top), TINT)
       horizon.value.lerp(new THREE.Color(this.tint.horizon), TINT)
     }
+
     night.value = 1 - day
     this.uniforms.time.value = time * DRIFT
 
@@ -183,8 +177,7 @@ export class SkyView {
 
     // By night the same light stands in for the moon. It follows the viewer in
     // steps, so shadow edges do not crawl.
-    const snap = (value: number) =>
-      Math.round(value / SHADOW_STEP) * SHADOW_STEP
+    const snap = (value: number) => Math.round(value / SHADOW_STEP) * SHADOW_STEP
     const at = camera.position
     this.sunTarget.position.set(snap(at.x), snap(at.y), snap(at.z))
     target.sunLight.position
@@ -193,13 +186,13 @@ export class SkyView {
       .add(this.sunTarget.position)
     target.sunLight.color.set(sky.sun > 0.25 ? 0xffffff : 0xffc08a)
     if (sky.sun < 0) target.sunLight.color.set(0x8fa6ff)
-    target.sunLight.intensity =
-      (0.25 + day * 1.7) * (1 - CLOUD * 0.55)
+    target.sunLight.intensity = (0.25 + day * 1.7) * (1 - CLOUD * 0.55)
     target.hemisphereLight.color.copy(horizon.value).lerp(top.value, 0.4)
     // Moonlit air: without it the walls away from any lamp are pure black.
     target.hemisphereLight.color.lerp(MOONLIGHT, (1 - day) * 0.8)
     target.hemisphereLight.groundColor.set(0x4a4438)
     target.hemisphereLight.intensity = 0.7 + day * 0.6
+
     if (this.tint) {
       // Dark, but what stands in the street must still be read.
       target.hemisphereLight.color.set(FILL)
@@ -213,10 +206,12 @@ export class SkyView {
 
   private castShadows(target: SkyTarget) {
     this.lit = target.sunLight
+
     if (target.webgl.shadowMap) {
       target.webgl.shadowMap.enabled = true
       target.webgl.shadowMap.type = THREE.PCFShadowMap
     }
+
     const { shadow } = target.sunLight
     target.sunLight.castShadow = true
     target.sunLight.target = this.sunTarget

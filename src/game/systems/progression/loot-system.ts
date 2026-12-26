@@ -53,10 +53,7 @@ export interface LootRequests {
   take(pickup: Pickup): void
 }
 
-export type LootWorld = Pick<
-  World,
-  'heightAt' | 'spawnManager' | 'halfExtent' | 'spawn'
->
+export type LootWorld = Pick<World, 'heightAt' | 'spawnManager' | 'halfExtent' | 'spawn'>
 
 export interface LootSystemOptions {
   events: EventBus
@@ -86,19 +83,17 @@ export class LootSystem {
 
   constructor(options: LootSystemOptions) {
     this.#options = options
-    this.#unsubscribe = options.events.on(
-      ENEMY_EVENTS.KILLED,
-      ({ enemy }: { enemy: Enemy }) => this.#drop(enemy),
-    )
+    this.#unsubscribe = options.events.on(ENEMY_EVENTS.KILLED, ({ enemy }: { enemy: Enemy }) => this.#drop(enemy))
   }
 
   /** Add a pickup or chest reward type. */
   registerReward(source: 'pickup' | 'chest', type: string, reward: Reward) {
-    const rewards =
-      source === 'pickup' ? this.#pickupRewards : this.#chestRewards
+    const rewards = source === 'pickup' ? this.#pickupRewards : this.#chestRewards
+
     if (rewards.has(type)) {
       throw new RangeError(`Reward "${type}" is already registered`)
     }
+
     rewards.set(type, reward)
   }
 
@@ -106,6 +101,7 @@ export class LootSystem {
     if (!this.#pickupRewards.has(kind)) {
       throw new RangeError(`Unknown pickup: "${kind}"`)
     }
+
     const { random, world, events } = this.#options
     const { jumpSpeed, drift, height, life, max } = LOOT.pickup
     const between = (min: number, top: number) => min + random() * (top - min)
@@ -130,55 +126,49 @@ export class LootSystem {
   /** Spread the chests of a new run over the squares of the map. */
   placeChests(players = 1) {
     const { world, difficulty, random } = this.#options
-    const { chunk, perChunk, playersPerExtra, attempts, spotRadius } =
-      LOOT.chest
+    const { chunk, perChunk, playersPerExtra, attempts, spotRadius } = LOOT.chest
     const { easyBonus, guaranteedWeapons } = LOOT.chest
     const half = world.halfExtent
-    const wanted =
-      perChunk +
-      Math.floor(players / playersPerExtra) +
-      (difficulty.id === 'easy' ? easyBonus : 0)
+    const wanted = perChunk + Math.floor(players / playersPerExtra) + (difficulty.id === 'easy' ? easyBonus : 0)
     const side = Math.ceil((half * 2) / chunk)
-    const spots: { x: number; z: number }[] = []
+    const spots: {
+      x: number
+      z: number
+    }[] = []
+
     for (let square = 0; square < side * side; square++) {
       const west = -half + (square % side) * chunk
       const north = -half + Math.floor(square / side) * chunk
       let held = 0
+
       for (let i = 0; i < attempts * wanted && held < wanted; i++) {
         const x = west + random() * chunk
         const z = north + random() * chunk
+
         if (!world.spawnManager.isFreeSpot(x, z, spotRadius)) continue
+
         spots.push({ x, z })
         held++
       }
     }
+
     const { x, z } = world.spawn
-    const away = (spot: { x: number; z: number }) =>
-      Math.hypot(spot.x - x, spot.z - z)
+    const away = (spot: { x: number; z: number }) => Math.hypot(spot.x - x, spot.z - z)
     // Weapons to start with, near where the run begins.
     spots.sort((a, b) => away(a) - away(b))
+
     for (const [index, spot] of spots.entries()) {
       this.addChest(spot.x, spot.z, index < guaranteedWeapons, 'farm')
     }
   }
 
-  addChest(
-    x: number,
-    z: number,
-    weapon = false,
-    style?: ChestStyle,
-  ) {
+  addChest(x: number, z: number, weapon = false, style?: ChestStyle) {
     const { difficulty, random, wave, events } = this.#options
     const chest: Chest = {
       id: this.#nextId++,
       x,
       z,
-      content: rollChestContent(random, {
-        loot: difficulty.loot,
-        wave: wave(),
-        weapon,
-        style,
-      }),
+      content: rollChestContent(random, { loot: difficulty.loot, wave: wave(), weapon, style }),
       container: new LootContainer(LOOT_CONTAINERS.chest),
       style,
     }
@@ -188,20 +178,28 @@ export class LootSystem {
   }
 
   /** Closest closed chest within reach, or `null`. */
-  chestNear({ x, z }: { x: number; z: number }, yaw?: number): Chest | null {
+  chestNear(
+    {
+      x,
+      z,
+    }: {
+      x: number
+      z: number
+    },
+    yaw?: number,
+  ): Chest | null {
     let near: Chest | null = null
     let best = LOOT.chest.openRadius
+
     for (const chest of this.chests) {
       const distance = Math.hypot(chest.x - x, chest.z - z)
-      if (
-        chest.container.state === 'closed' &&
-        distance < best &&
-        isFacing(yaw, chest.x - x, chest.z - z)
-      ) {
+
+      if (chest.container.state === 'closed' && distance < best && isFacing(yaw, chest.x - x, chest.z - z)) {
         near = chest
         best = distance
       }
     }
+
     return near
   }
 
@@ -211,21 +209,27 @@ export class LootSystem {
    */
   open(chest: Chest, claim?: Claim) {
     const { container, content } = chest
+
     if (container.state !== 'closed' || !this.#options.context()) return false
     if (this.requests) {
       this.requests.open(chest)
       return true
     }
+
     chest.claim = claim
+
     if (!this.#chestRewards.has(content.type)) {
       throw new RangeError(`Unknown chest reward: "${content.type}"`)
     }
+
     const { openAnimation } = container.definition
     const animated = this.#options.hasAnimation?.(openAnimation) ?? false
+
     if (!animated && !this.#reportedAnimation) {
       this.#reportedAnimation = true
       console.warn(`No "${openAnimation}" clip: chests open at once`)
     }
+
     container.open(animated)
     this.#grant(chest)
     return true
@@ -233,50 +237,48 @@ export class LootSystem {
 
   update(dt: number) {
     const context = this.#options.context()
+
     if (!context) return
     if (this.requests) {
       this.#requestTouched()
       return
     }
+
     for (const chest of this.chests) {
       chest.container.update(dt)
       this.#grant(chest)
     }
+
     const { player } = context
     const rules = LOOT.pickup
+
     for (let i = this.pickups.length - 1; i >= 0; i--) {
       const pickup = this.pickups[i]
       pickup.life -= dt
+
       if (!pickup.grounded) {
         pickup.vy -= rules.gravity * dt
         pickup.x += pickup.vx * dt
         pickup.y += pickup.vy * dt
         pickup.z += pickup.vz * dt
-        const floor =
-          this.#options.world.heightAt(pickup.x, pickup.z) + rules.restHeight
+        const floor = this.#options.world.heightAt(pickup.x, pickup.z) + rules.restHeight
+
         if (pickup.y <= floor) {
           pickup.y = floor
           pickup.grounded = true
         }
       }
+
       const x = player.position.x - pickup.x
       const z = player.position.z - pickup.z
       const distance = Math.hypot(x, z)
-      if (
-        player.alive &&
-        distance > 0 &&
-        distance < rules.magnetRadius &&
-        pickup.life < rules.magnetBelowLife
-      ) {
+
+      if (player.alive && distance > 0 && distance < rules.magnetRadius && pickup.life < rules.magnetBelowLife) {
         pickup.x += (x / distance) * rules.magnetSpeed * dt
         pickup.z += (z / distance) * rules.magnetSpeed * dt
       }
-      if (
-        player.alive &&
-        distance < rules.collectRadius &&
-        Math.abs(player.position.y + rules.collectAim - pickup.y) <
-          rules.collectHeight
-      ) {
+
+      if (player.alive && distance < rules.collectRadius && Math.abs(player.position.y + rules.collectAim - pickup.y) < rules.collectHeight) {
         this.#pickupRewards.get(pickup.kind)!(context, { type: pickup.kind })
         this.#removePickup(i, true)
       } else if (pickup.life <= 0) {
@@ -288,7 +290,9 @@ export class LootSystem {
   /** Hand a pickup to another player of the session. */
   take(id: number) {
     const index = this.pickups.findIndex((pickup) => pickup.id === id)
+
     if (index < 0) return null
+
     const { kind } = this.pickups[index]
     this.#removePickup(index, true)
     return kind
@@ -297,8 +301,7 @@ export class LootSystem {
   /** Apply to the local player what the host granted. */
   receive(source: 'pickup' | 'chest', content: ChestContent) {
     const context = this.#options.context()
-    const rewards =
-      source === 'pickup' ? this.#pickupRewards : this.#chestRewards
+    const rewards = source === 'pickup' ? this.#pickupRewards : this.#chestRewards
     if (context) rewards.get(content.type)?.(context, content)
   }
 
@@ -306,8 +309,7 @@ export class LootSystem {
   restore(chests: readonly Chest[], pickups: readonly Pickup[]) {
     this.chests.splice(0, this.chests.length, ...chests)
     this.pickups.splice(0, this.pickups.length, ...pickups)
-    this.#nextId =
-      1 + Math.max(0, ...[...chests, ...pickups].map(({ id }) => id))
+    this.#nextId = 1 + Math.max(0, ...[...chests, ...pickups].map(({ id }) => id))
   }
 
   dispose() {
@@ -318,8 +320,10 @@ export class LootSystem {
 
   #grant(chest: Chest) {
     const context = this.#options.context()
+
     if (!context || !chest.container.empty()) return
     if (chest.claim) return chest.claim(chest.content)
+
     this.#chestRewards.get(chest.content.type)!(context, chest.content)
     this.#options.events.emit(LOOT_EVENTS.CHEST_OPENED, { chest })
   }
@@ -327,9 +331,11 @@ export class LootSystem {
   #requestTouched() {
     const { player } = this.#options.context()!
     const { collectRadius } = LOOT.pickup
+
     for (const pickup of this.pickups) {
       const x = player.position.x - pickup.x
       const z = player.position.z - pickup.z
+
       if (player.alive && Math.hypot(x, z) < collectRadius) {
         this.requests!.take(pickup)
       }
@@ -347,6 +353,7 @@ export class LootSystem {
     const kind = rollEnemyDrop(random, difficulty.loot)
     if (kind) this.spawnPickup(kind, x, z)
     if (!enemy.definition.heavy) return
+
     for (const drop of HEAVY_DROPS) {
       this.spawnPickup(drop.kind, x + drop.offset, z)
     }

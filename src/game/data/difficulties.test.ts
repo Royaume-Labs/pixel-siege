@@ -4,12 +4,7 @@ import { expectDeeplyFrozen } from './frozen.test-helper.ts'
 
 describe('DIFFICULTIES', () => {
   it('contains the four difficulties in order', () => {
-    expect(Object.keys(DIFFICULTIES)).toEqual([
-      'easy',
-      'normal',
-      'hard',
-      'nightmare',
-    ])
+    expect(Object.keys(DIFFICULTIES)).toEqual(['easy', 'normal', 'hard', 'nightmare'])
   })
 
   it('keeps the definitions unchanged', () => {

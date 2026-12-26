@@ -17,11 +17,10 @@ function read() {
 export function parseBestScores(text: string): BestScore[] {
   try {
     const list: unknown = JSON.parse(text)
+
     if (!Array.isArray(list)) return []
-    return (list as BestScore[]).filter(
-      (entry) =>
-        typeof entry?.difficulty === 'string' && Number.isFinite(entry.score),
-    )
+
+    return (list as BestScore[]).filter((entry) => typeof entry?.difficulty === 'string' && Number.isFinite(entry.score))
   } catch {
     return []
   }
@@ -31,14 +30,18 @@ export function parseBestScores(text: string): BestScore[] {
 export function saveBestScore(difficulty: string, score: number) {
   const scores = parseBestScores(read())
   const best = scores.find((entry) => entry.difficulty === difficulty)
+
   if (score <= (best?.score ?? 0)) return
+
   const next = scores.filter((entry) => entry !== best)
   next.push({ difficulty, score })
+
   try {
     window.localStorage.setItem(KEY, JSON.stringify(next))
   } catch {
     return
   }
+
   for (const listener of listeners) listener()
 }
 

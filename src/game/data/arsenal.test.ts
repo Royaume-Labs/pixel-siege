@@ -15,9 +15,11 @@ describe('weapon catalogue', () => {
 
   it('gives each one a usable runtime', () => {
     const registry = createWeaponRegistry()
+
     for (const { id } of WEAPONS) {
       expect(registry.createInstance(id).id).toBe(id)
     }
+
     registry.dispose()
   })
 })

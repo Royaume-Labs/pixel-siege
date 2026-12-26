@@ -15,5 +15,8 @@ export interface Atmosphere {
 export function atmosphereAt(time: number, hour?: number): Atmosphere {
   // The kingdom is reached by night, then the days go by.
   const now = hour ?? (NIGHT_START + (time * 24) / DAY_SECONDS) % 24
-  return { hour: now, sun: Math.sin(((now - 6) / 24) * Math.PI * 2) }
+  return {
+    hour: now,
+    sun: Math.sin(((now - 6) / 24) * Math.PI * 2),
+  }
 }

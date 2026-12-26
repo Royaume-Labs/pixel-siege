@@ -22,29 +22,23 @@ let environmentInstalled = false
  */
 export function ensureGlbNodeEnvironment() {
   if (environmentInstalled) return
+
   if (typeof globalThis.self === 'undefined') {
     globalThis.self = globalThis as Window & typeof globalThis
   }
+
   if (typeof globalThis.createImageBitmap === 'undefined') {
-    globalThis.createImageBitmap = async () => ({
-      width: 1,
-      height: 1,
-      close() {},
-    })
+    globalThis.createImageBitmap = async () => ({ width: 1, height: 1, close() {} })
   }
+
   environmentInstalled = true
 }
 
 function readAssetBytes(assetPath: string) {
   const relative = assetPath.replace(/^\/+/, '')
-  const filePath = fileURLToPath(
-    new URL(`../../../public/${relative}`, import.meta.url),
-  )
+  const filePath = fileURLToPath(new URL(`../../../public/${relative}`, import.meta.url))
   const buffer = readFileSync(filePath)
-  return buffer.buffer.slice(
-    buffer.byteOffset,
-    buffer.byteOffset + buffer.byteLength,
-  )
+  return buffer.buffer.slice(buffer.byteOffset, buffer.byteOffset + buffer.byteLength)
 }
 
 /**
@@ -69,7 +63,9 @@ export async function createTestModelFactory() {
       [ASSET_TYPES.MODEL]: {
         loadAsync: (path: string) => parseAssetGlb(path),
       },
-      [ASSET_TYPES.TEXTURE]: { load: async () => new THREE.Texture() },
+      [ASSET_TYPES.TEXTURE]: {
+        load: async () => new THREE.Texture(),
+      },
     },
   })
   registerKnownAssets(assetManager)

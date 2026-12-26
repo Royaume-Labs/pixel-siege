@@ -9,10 +9,12 @@ const UINT32_RANGE = 4294967296
  */
 export function hashSeed(value: string): number {
   let hash = FNV_OFFSET_BASIS >>> 0
+
   for (let i = 0; i < value.length; i++) {
     hash ^= value.charCodeAt(i)
     hash = Math.imul(hash, FNV_PRIME)
   }
+
   return hash >>> 0
 }
 
@@ -83,12 +85,14 @@ export class SeededRandom {
    */
   shuffle<T>(array: readonly T[]): T[] {
     const shuffled = array.slice()
+
     for (let i = shuffled.length - 1; i > 0; i--) {
       const j = Math.floor(this.next() * (i + 1))
       const current = shuffled[i]
       shuffled[i] = shuffled[j]
       shuffled[j] = current
     }
+
     return shuffled
   }
 }

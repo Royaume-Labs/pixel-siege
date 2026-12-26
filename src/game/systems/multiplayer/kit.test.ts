@@ -30,7 +30,13 @@ describe('the kit of another player', () => {
       weapons: [],
       mods: [],
       guard: 0,
-      guests: [{ weapons: [], mods: [], guard: 5 }],
+      guests: [
+        {
+          weapons: [],
+          mods: [],
+          guard: 5,
+        },
+      ],
     }
 
     expect(parseSavedGame(game)).toEqual(game)

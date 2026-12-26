@@ -15,22 +15,16 @@ import { World } from '../../world/world.ts'
  *
  * @param [config] Collider bounds and options.
  */
-export function createBox({
-  minx = 1,
-  maxx = 3,
-  miny = 0,
-  maxy = 2,
-  minz = 1,
-  maxz = 3,
-  ...rest
-}: Partial<ColliderConfig> = {}): Collider {
+export function createBox({ minx = 1, maxx = 3, miny = 0, maxy = 2, minz = 1, maxz = 3, ...rest }: Partial<ColliderConfig> = {}): Collider {
   return new Collider({ minx, maxx, miny, maxy, minz, maxz, ...rest })
 }
 
 /** A generated `World` with `box` in it, or nothing at all. */
 export function createBoxWorld({
   box = null,
-}: { box?: Collider | null } = {}): World {
+}: {
+  box?: Collider | null
+} = {}): World {
   const world = new World({
     generator: {
       generate: () => ({
@@ -45,7 +39,10 @@ export function createBoxWorld({
 
 export type StubInput = InputSystem & {
   down: Set<InputAction | string>
-  look: { x: number; y: number }
+  look: {
+    x: number
+    y: number
+  }
 }
 
 /**
@@ -65,7 +62,12 @@ export function createStubInput(): StubInput {
     look,
     isDown: (action: string) => down.has(action),
     wasPressed: (action: string) => pressed.has(action),
-    consumeLook(out: { x: number; y: number } = { x: 0, y: 0 }) {
+    consumeLook(
+      out: {
+        x: number
+        y: number
+      } = { x: 0, y: 0 },
+    ) {
       out.x = look.x
       out.y = look.y
       look.x = 0

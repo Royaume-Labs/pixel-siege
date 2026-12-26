@@ -8,9 +8,7 @@ import { createDefaultCapabilityRegistry } from './weapon-arsenal.ts'
 import type { CapabilityDescriptor, CombatContext, Shot } from './types.ts'
 import { LEGACY_COMBAT_TUNING } from '../data/weapon-profiles.ts'
 
-function createExecutor(
-  extra: ((capabilities: CapabilityRegistry) => void) | null = null,
-) {
+function createExecutor(extra: ((capabilities: CapabilityRegistry) => void) | null = null) {
   const capabilities = createDefaultCapabilityRegistry()
   extra?.(capabilities)
   const registry = new WeaponRegistry({ capabilities })
@@ -21,13 +19,7 @@ function createExecutor(
 function createRuntime(registry: WeaponRegistry, overrides = {}, options = {}) {
   const definition = defineWeapon({
     id: 'test-gun',
-    stats: {
-      damage: 20,
-      cooldown: 0.3,
-      spread: 0.04,
-      pellets: 1,
-      pierce: 0,
-    },
+    stats: { damage: 20, cooldown: 0.3, spread: 0.04, pellets: 1, pierce: 0 },
     trigger: { type: 'tap' },
     delivery: { type: 'hitscan' },
     ...overrides,
@@ -66,7 +58,12 @@ describe('WeaponExecutor', () => {
     const { registry, executor } = createExecutor()
     const runtime = createRuntime(registry, {}, { rarityIdx: 2 })
 
-    const shot = executor.buildShot(runtime, baseContext({ mods: ['hawk'] }))
+    const shot = executor.buildShot(
+      runtime,
+      baseContext({
+        mods: ['hawk'],
+      }),
+    )
 
     expect(shot.weaponId).toBe('test-gun')
     expect(shot.damage).toBeCloseTo(20 * 1.26 * 1.15)
@@ -99,7 +96,9 @@ describe('WeaponExecutor', () => {
 
     const shot = executor.buildShot(
       runtime,
-      baseContext({ dynamicModifiers: [{ type: 'second' }] }),
+      baseContext({
+        dynamicModifiers: [{ type: 'second' }],
+      }),
     )
 
     expect(shot.pierce).toBe(10)
@@ -122,21 +121,14 @@ describe('WeaponExecutor', () => {
   })
 
   it('maps every built-in delivery to its damage type and honours an override', () => {
-    expect(DELIVERY_DAMAGE_TYPES).toEqual({
-      hitscan: 'hitscan',
-      melee: 'melee',
-      projectile: 'projectile',
-      'chain-lightning': 'chain',
-    })
+    expect(DELIVERY_DAMAGE_TYPES).toEqual({ hitscan: 'hitscan', melee: 'melee', projectile: 'projectile', 'chain-lightning': 'chain' })
 
     const { registry, executor } = createExecutor()
     const runtime = createRuntime(registry, {
       delivery: { type: 'melee', damageType: 'custom-type' },
     })
 
-    expect(executor.buildShot(runtime, baseContext()).damageType).toBe(
-      'custom-type',
-    )
+    expect(executor.buildShot(runtime, baseContext()).damageType).toBe('custom-type')
   })
 
   it('clamps the pellet count to at least one', () => {
@@ -167,7 +159,10 @@ describe('WeaponExecutor', () => {
     expect(result.hit).toBe(true)
     expect(result.killed).toBe(false)
     const { seen } = result as typeof result & {
-      seen: { config: unknown; shot: Shot }
+      seen: {
+        config: unknown
+        shot: Shot
+      }
     }
     expect(seen.config).toEqual({ type: 'probe', range: 12 })
     expect(seen.shot.damage).toBe(20)
@@ -218,13 +213,7 @@ describe('WeaponExecutor', () => {
       { target: null },
     )
 
-    expect(result).toEqual({
-      applied: 12,
-      killed: true,
-      any: true,
-      exploded: true,
-      knocked: true,
-    })
+    expect(result).toEqual({ applied: 12, killed: true, any: true, exploded: true, knocked: true })
   })
 
   it('reports no effect when no payload applied', () => {
@@ -234,27 +223,15 @@ describe('WeaponExecutor', () => {
       })
     })
 
-    const result = executor.applyPayloads(
-      [{ type: 'p-none' }],
-      baseContext(),
-      {},
-    )
+    const result = executor.applyPayloads([{ type: 'p-none' }], baseContext(), {})
 
-    expect(result).toEqual({
-      applied: 0,
-      killed: false,
-      any: false,
-      exploded: false,
-      knocked: false,
-    })
+    expect(result).toEqual({ applied: 0, killed: false, any: false, exploded: false, knocked: false })
   })
 
   it('throws when a payload is not registered', () => {
     const { executor } = createExecutor()
 
-    expect(() =>
-      executor.applyPayloads([{ type: 'missing' }], baseContext(), {}),
-    ).toThrow(/not registered/)
+    expect(() => executor.applyPayloads([{ type: 'missing' }], baseContext(), {})).toThrow(/not registered/)
   })
 
   it('exposes the legacy tuning used by the built-in capabilities', () => {

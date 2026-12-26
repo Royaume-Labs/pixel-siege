@@ -1,12 +1,7 @@
 import type { BindableAction, Bindings } from '../shared/constants/controls.ts'
 
 /** `code` moves to the slot of `action` and leaves every other action. */
-export function rebind(
-  bindings: Bindings,
-  action: BindableAction,
-  slot: number,
-  code: string | null,
-): Bindings {
+export function rebind(bindings: Bindings, action: BindableAction, slot: number, code: string | null): Bindings {
   const next = Object.fromEntries(
     Object.entries(bindings).map(([name, codes]) => [
       name,

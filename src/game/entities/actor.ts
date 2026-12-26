@@ -4,10 +4,7 @@ import { Entity, type EntityOptions } from './entity.ts'
 /**
  * Facts emitted by every actor on the injected event bus.
  */
-export const ACTOR_EVENTS = Object.freeze({
-  HIT: 'actor-hit',
-  KILLED: 'actor-killed',
-})
+export const ACTOR_EVENTS = Object.freeze({ HIT: 'actor-hit', KILLED: 'actor-killed' })
 
 /** Push applied to an actor for `t` seconds, in metres per second. */
 export interface Knockback {
@@ -147,6 +144,7 @@ export class Actor extends Entity {
    */
   die() {
     if (!this.alive) return
+
     this.alive = false
   }
 }

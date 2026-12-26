@@ -43,20 +43,24 @@ function scene(): Scene {
 function setup() {
   const events = new EventBus()
   const output = fakeOutput()
-  const audio = new AudioSystem({ events, output, random: () => 0.5 })
+  const audio = new AudioSystem({
+    events,
+    output,
+    random: () => 0.5,
+  })
   const played = () => output.play.mock.calls.map(([sound]) => sound)
   return { events, output, audio, played }
 }
 
 describe('sound catalogue', () => {
   it('gives every zombie a voice, a bite and a last breath of its own', () => {
-    const voices = Object.keys(ZOMBIES).map((kind) =>
-      JSON.stringify(SOUNDS[`voice-${kind}`]),
-    )
+    const voices = Object.keys(ZOMBIES).map((kind) => JSON.stringify(SOUNDS[`voice-${kind}`]))
+
     for (const kind of Object.keys(ZOMBIES)) {
       expect(SOUNDS).toHaveProperty(`attack-${kind}`)
       expect(SOUNDS).toHaveProperty(`death-${kind}`)
     }
+
     expect(new Set(voices).size).toBe(voices.length)
   })
 
@@ -83,11 +87,7 @@ describe('AudioSystem', () => {
     audio.music('combat')
     audio.music('menu')
     audio.music(null)
-    expect(queued()).toEqual([
-      MUSIC.combat.bars[0],
-      MUSIC.combat.bars[1],
-      MUSIC.menu.bars[0],
-    ])
+    expect(queued()).toEqual([MUSIC.combat.bars[0], MUSIC.combat.bars[1], MUSIC.menu.bars[0]])
   })
 
   it('offers a refused bar again', () => {
@@ -95,10 +95,7 @@ describe('AudioSystem', () => {
     output.queueMusic.mockReturnValueOnce(false)
     audio.music('calm')
     audio.music('calm')
-    expect(output.queueMusic.mock.calls.map(([bar]) => bar)).toEqual([
-      MUSIC.calm.bars[0],
-      MUSIC.calm.bars[0],
-    ])
+    expect(output.queueMusic.mock.calls.map(([bar]) => bar)).toEqual([MUSIC.calm.bars[0], MUSIC.calm.bars[0]])
   })
 
   it('turns facts into sounds', () => {
@@ -113,7 +110,9 @@ describe('AudioSystem', () => {
     audio.update(0.1, scene())
     output.play.mockClear()
 
-    events.emit('weapon-projectile-impacted', { point: { x: 3, y: 0, z: 0 } })
+    events.emit('weapon-projectile-impacted', {
+      point: { x: 3, y: 0, z: 0 },
+    })
 
     const [[, gain, pan]] = output.play.mock.calls
     expect(Number.isFinite(gain) && Number.isFinite(pan)).toBe(true)
@@ -123,10 +122,12 @@ describe('AudioSystem', () => {
     const { audio, played } = setup()
     const run = scene()
     audio.update(0.1, run)
+
     for (let i = 0; i < 30; i++) {
       run.listener.position.x += 0.2
       audio.update(0.05, run)
     }
+
     expect(played()).toContain(SOUNDS['step-wood'])
   })
 
@@ -172,12 +173,7 @@ describe('Game sounds', () => {
     game.update(0.05)
     game.pause()
     expect(output.setWorldPaused).toHaveBeenLastCalledWith(true)
-    expect(output.play).toHaveBeenCalledWith(
-      SOUNDS.pause,
-      expect.any(Number),
-      0,
-      expect.any(Number),
-    )
+    expect(output.play).toHaveBeenCalledWith(SOUNDS.pause, expect.any(Number), 0, expect.any(Number))
     game.dispose()
     expect(output.dispose).toHaveBeenCalled()
   })

@@ -6,15 +6,7 @@ import { WeaponRuntime } from './weapon-runtime.ts'
 function createDefinition(overrides = {}) {
   return defineWeapon({
     id: 'test-gun',
-    stats: {
-      damage: 26,
-      cooldown: 0.26,
-      mag: 12,
-      ammoMax: 96,
-      reload: 0.95,
-      spread: 0.007,
-      pellets: 1,
-    },
+    stats: { damage: 26, cooldown: 0.26, mag: 12, ammoMax: 96, reload: 0.95, spread: 0.007, pellets: 1 },
     trigger: { type: 'tap' },
     delivery: { type: 'hitscan' },
     ...overrides,
@@ -26,15 +18,9 @@ describe('WeaponRuntime', () => {
     const definition = createDefinition()
 
     expect(() => new WeaponRuntime({})).toThrow(TypeError)
-    expect(() => new WeaponRuntime({ definition, rarityIdx: 99 })).toThrow(
-      RangeError,
-    )
-    expect(() => new WeaponRuntime({ definition, ammoFactor: -1 })).toThrow(
-      RangeError,
-    )
-    expect(
-      () => new WeaponRuntime({ definition, ammoFactor: Number.NaN }),
-    ).toThrow(RangeError)
+    expect(() => new WeaponRuntime({ definition, rarityIdx: 99 })).toThrow(RangeError)
+    expect(() => new WeaponRuntime({ definition, ammoFactor: -1 })).toThrow(RangeError)
+    expect(() => new WeaponRuntime({ definition, ammoFactor: Number.NaN })).toThrow(RangeError)
   })
 
   it('derives its multipliers and capacity from the rarity', () => {
@@ -77,7 +63,10 @@ describe('WeaponRuntime', () => {
     const definition = createDefinition({
       stats: { damage: 95, cooldown: 0.5, mag: Infinity, ammoMax: Infinity },
     })
-    const runtime = new WeaponRuntime({ definition, mods: ['bigmag'] })
+    const runtime = new WeaponRuntime({
+      definition,
+      mods: ['bigmag'],
+    })
 
     expect(runtime.magSize).toBe(Infinity)
     expect(runtime.mag).toBe(Infinity)
@@ -96,10 +85,7 @@ describe('WeaponRuntime', () => {
   })
 
   it('only raises the rarity on upgrade', () => {
-    const runtime = new WeaponRuntime({
-      definition: createDefinition(),
-      rarityIdx: 2,
-    })
+    const runtime = new WeaponRuntime({ definition: createDefinition(), rarityIdx: 2 })
 
     expect(runtime.upgradeRarity(1)).toBe(false)
     expect(runtime.rarity.id).toBe('rare')

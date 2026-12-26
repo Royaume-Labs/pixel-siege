@@ -47,6 +47,7 @@ export class SocketSession implements Session {
 
   send(message: PlayerMessage) {
     if (this.code === null) throw new Error('Not in a session')
+
     this.#socket!.send(JSON.stringify(message))
   }
 
@@ -77,7 +78,12 @@ export class SocketSession implements Session {
         const message = JSON.parse(String(event.data)) as
           | SessionMessage
           | Welcome
-          | { type: 'peer-skins'; id: number; skins: SkinLoadout }
+          | {
+              type: 'peer-skins'
+              id: number
+              skins: SkinLoadout
+            }
+
         if (message.type === 'peer-skins') {
           this.#skins.set(message.id, message.skins)
         } else if (message.type === 'welcome') {
@@ -97,17 +103,23 @@ export class SocketSession implements Session {
               checkpoint?: unknown
             }
             this.#checkpoint = checkpoint ?? undefined
+
             for (const listener of this.#listeners) listener(promoted)
+
             return
           }
+
           for (const listener of this.#listeners) listener(message)
         }
       })
       socket.addEventListener('close', () => {
         reject(new Error('Connection lost'))
+
         if (socket !== this.#socket) return
+
         this.#socket = null
         this.code = null
+
         for (const listener of this.#listeners) listener({ type: 'closed' })
       })
     })

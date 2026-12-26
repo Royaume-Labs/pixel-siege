@@ -1,12 +1,5 @@
 import type { GameEventName } from '../../../shared/types/events.ts'
-import {
-  GLOBAL_EDGE_ACTIONS,
-  HELD_ACTIONS,
-  INPUT_ACTIONS,
-  PREVENT_DEFAULT_CODES,
-  WHEEL_ACTION,
-  parseWeaponSlot,
-} from './input-bindings.ts'
+import { GLOBAL_EDGE_ACTIONS, HELD_ACTIONS, INPUT_ACTIONS, PREVENT_DEFAULT_CODES, WHEEL_ACTION, parseWeaponSlot } from './input-bindings.ts'
 import type { InputAction } from './input-bindings.ts'
 import { DEFAULT_SETTINGS } from '../../../shared/constants/settings.ts'
 import type { BindableAction } from '../../../shared/constants/controls.ts'
@@ -16,19 +9,14 @@ import type { EventEmitter } from '../../core/event-bus.ts'
 /**
  * Facts emitted by the input layer on the EventBus.
  */
-export const INPUT_EVENTS = Object.freeze({
-  POINTER_LOCK_CHANGED: 'pointer-lock-changed',
-  POINTER_LOCK_LOST: 'pointer-lock-lost',
-})
+export const INPUT_EVENTS = Object.freeze({ POINTER_LOCK_CHANGED: 'pointer-lock-changed', POINTER_LOCK_LOST: 'pointer-lock-lost' })
 
 /** The part of a document, window or canvas the input system uses. */
 export interface InputTarget {
   addEventListener?(type: string, handler: (event: Event) => void): void
   removeEventListener?(type: string, handler: (event: Event) => void): void
   readonly pointerLockElement?: unknown
-  requestPointerLock?(options?: {
-    unadjustedMovement?: boolean
-  }): Promise<void> | undefined
+  requestPointerLock?(options?: { unadjustedMovement?: boolean }): Promise<void> | undefined
   exitPointerLock?(): void
 }
 
@@ -103,12 +91,8 @@ export class InputSystem {
    *   lock (optional).
    */
   constructor({
-    documentTarget = typeof globalThis.document !== 'undefined'
-      ? globalThis.document
-      : null,
-    windowTarget = typeof globalThis.window !== 'undefined'
-      ? globalThis.window
-      : null,
+    documentTarget = typeof globalThis.document !== 'undefined' ? globalThis.document : null,
+    windowTarget = typeof globalThis.window !== 'undefined' ? globalThis.window : null,
     canvas = null,
     eventBus = null,
   }: InputSystemOptions = {}) {
@@ -138,14 +122,11 @@ export class InputSystem {
     this.actions = new Map()
     this.setControls(DEFAULT_SETTINGS.controls)
 
-    this.keyDownHandler = (event: Event) =>
-      this.#onKeyDown(event as KeyboardEvent)
+    this.keyDownHandler = (event: Event) => this.#onKeyDown(event as KeyboardEvent)
     this.keyUpHandler = (event: Event) => this.#onKeyUp(event as KeyboardEvent)
-    this.mouseDownHandler = (event: Event) =>
-      this.#onMouseDown(event as MouseEvent)
+    this.mouseDownHandler = (event: Event) => this.#onMouseDown(event as MouseEvent)
     this.mouseUpHandler = (event: Event) => this.#onMouseUp(event as MouseEvent)
-    this.mouseMoveHandler = (event: Event) =>
-      this.#onMouseMove(event as MouseEvent)
+    this.mouseMoveHandler = (event: Event) => this.#onMouseMove(event as MouseEvent)
     this.wheelHandler = (event: Event) => this.#onWheel(event as WheelEvent)
     this.contextMenuHandler = (event: Event) => event?.preventDefault?.()
     this.pointerLockHandler = () => this.#onPointerLockChange()
@@ -156,9 +137,11 @@ export class InputSystem {
   setControls(controls: Readonly<ControlSettings>) {
     this.controls = controls
     this.actions.clear()
+
     for (const [action, codes] of Object.entries(controls.bindings)) {
       for (const code of codes) this.actions.set(code, action as InputAction)
     }
+
     this.#release()
   }
 
@@ -177,14 +160,12 @@ export class InputSystem {
     const doc = this.documentTarget
     const win = this.windowTarget
     const mouseTarget = this.canvas ?? doc
+
     if (!doc && !mouseTarget && !win) return false
 
-    const add = (
-      target: InputTarget | null,
-      type: string,
-      handler: (event: Event) => void,
-    ) => {
+    const add = (target: InputTarget | null, type: string, handler: (event: Event) => void) => {
       if (!target || typeof target.addEventListener !== 'function') return
+
       target.addEventListener(type, handler)
       this.listeners.push({ target, type, handler })
     }
@@ -214,6 +195,7 @@ export class InputSystem {
     // Edges never cross a state change: an Escape typed on the menu must not
     // pause the run that starts afterwards.
     this.pressed.clear()
+
     if (!this.active) {
       this.heldTouches.clear()
       this.latched.clear()
@@ -231,12 +213,15 @@ export class InputSystem {
    */
   isDown(action: string): boolean {
     if (this.#isToggle(action)) return this.latched.has(action)
+
     for (const button of this.mouseButtons) {
       if (this.actions.get(`Mouse${button}`) === action) return true
     }
+
     for (const code of this.heldCodes) {
       if (this.actions.get(code) === action) return true
     }
+
     return this.heldTouches.has(action as InputAction)
   }
 
@@ -248,7 +233,9 @@ export class InputSystem {
       return
     }
     if (!this.active) return
+
     this.#press(action as InputAction)
+
     if (HELD_ACTIONS.has(action)) {
       this.heldTouches.add(action as InputAction)
     }
@@ -261,6 +248,7 @@ export class InputSystem {
   /** Aim on a touch screen: one tap to aim, the next one to stop. */
   toggleTouch(action: BindableAction) {
     if (!this.isDown(action)) return this.pressTouch(action)
+
     this.heldTouches.delete(action as InputAction)
     this.latched.delete(action)
   }
@@ -268,6 +256,7 @@ export class InputSystem {
   /** A finger dragged over the view, counted like a mouse movement. */
   addLook(x: number, y: number) {
     if (this.disposed || !this.active) return
+
     this.lookX += x
     this.lookY += y
   }
@@ -286,13 +275,17 @@ export class InputSystem {
    * (`movementX` / `movementY`).
    *
    */
-  consumeLook(out: { x: number; y: number } = { x: 0, y: 0 }): {
+  consumeLook(
+    out: {
+      x: number
+      y: number
+    } = { x: 0, y: 0 },
+  ): {
     x: number
     y: number
   } {
     const { sensitivity, aimSensitivity, invertY } = this.controls
-    const speed =
-      sensitivity * (this.isDown(INPUT_ACTIONS.AIM) ? aimSensitivity : 1)
+    const speed = sensitivity * (this.isDown(INPUT_ACTIONS.AIM) ? aimSensitivity : 1)
     out.x = this.lookX * speed
     out.y = this.lookY * speed * (invertY ? -1 : 1)
     this.lookX = 0
@@ -336,13 +329,12 @@ export class InputSystem {
    */
   requestPointerLock() {
     if (this.touch) return
+
     const target = this.canvas ?? this.documentTarget
     // Raw mouse deltas: with OS acceleration Chromium on Windows sometimes
     // reports a huge jump. Browsers without the option reject, then lock plain.
     // Refused right after an exit: the next click on the canvas asks again.
-    target
-      ?.requestPointerLock?.({ unadjustedMovement: true })
-      ?.catch?.(() => target.requestPointerLock!()?.catch?.(() => {}))
+    target?.requestPointerLock?.({ unadjustedMovement: true })?.catch?.(() => target.requestPointerLock!()?.catch?.(() => {}))
   }
 
   /**
@@ -357,9 +349,11 @@ export class InputSystem {
    */
   dispose() {
     if (this.disposed) return
+
     for (const { target, type, handler } of this.listeners) {
       target.removeEventListener?.(type, handler)
     }
+
     this.listeners = []
     this.attached = false
     this.#release()
@@ -383,7 +377,11 @@ export class InputSystem {
     // A key the interface already used (Escape on a dialog) is not ours.
     if (
       event.defaultPrevented ||
-      (event.target as { tagName?: string } | null)?.tagName === 'INPUT'
+      (
+        event.target as {
+          tagName?: string
+        } | null
+      )?.tagName === 'INPUT'
     )
       return
 
@@ -407,10 +405,7 @@ export class InputSystem {
     if (event.repeat) return
 
     // A bound key must not also scroll or open a browser menu; shortcuts stay.
-    if (
-      PREVENT_DEFAULT_CODES.has(code) ||
-      (action && !event.ctrlKey && !event.metaKey)
-    ) {
+    if (PREVENT_DEFAULT_CODES.has(code) || (action && !event.ctrlKey && !event.metaKey)) {
       event.preventDefault?.()
     }
 
@@ -421,22 +416,23 @@ export class InputSystem {
     if (this.#isToggle(action)) {
       // The press that releases a toggle does nothing else (no dash).
       if (this.latched.delete(action)) return
+
       this.latched.add(action)
     }
+
     const slot = parseWeaponSlot(action)
+
     if (slot !== null) {
       this.selectedWeaponSlot = slot
       this.pressed.add(INPUT_ACTIONS.SELECT_WEAPON)
       return
     }
+
     this.pressed.add(action)
   }
 
   #isToggle(action: string) {
-    return (
-      (action === INPUT_ACTIONS.AIM && this.controls.toggleAim) ||
-      (action === INPUT_ACTIONS.DASH && this.controls.toggleSprint)
-    )
+    return (action === INPUT_ACTIONS.AIM && this.controls.toggleAim) || (action === INPUT_ACTIONS.DASH && this.controls.toggleSprint)
   }
 
   /** Forget every held key, button and toggle. */
@@ -449,6 +445,7 @@ export class InputSystem {
 
   #onKeyUp(event: KeyboardEvent) {
     if (this.disposed || !event) return
+
     this.heldCodes.delete(event.code)
   }
 
@@ -459,6 +456,7 @@ export class InputSystem {
     if (!this.documentTarget?.pointerLockElement) this.requestPointerLock()
 
     const action = this.actions.get(`Mouse${event.button}`) ?? null
+
     if (!action) return
     // Middle and side buttons would scroll or leave the page.
     if (event.button !== 0) event.preventDefault?.()
@@ -468,12 +466,14 @@ export class InputSystem {
 
   #onMouseUp(event: MouseEvent) {
     if (this.disposed || !event) return
+
     this.mouseButtons.delete(event.button)
   }
 
   #onMouseMove(event: MouseEvent) {
     if (this.disposed || !event || !this.active) return
     if (!this.#isPointerLocked()) return
+
     this.lookX += event.movementX ?? 0
     this.lookY += event.movementY ?? 0
   }
@@ -481,12 +481,14 @@ export class InputSystem {
   #onWheel(event: WheelEvent) {
     if (this.disposed || !event || !this.active) return
     if (WHEEL_ACTION !== INPUT_ACTIONS.SWITCH_WEAPON) return
+
     this.wheelSteps += event.deltaY > 0 ? 1 : -1
   }
 
   /** Forget what is held, as when another window takes the keyboard. */
   release() {
     if (this.disposed) return
+
     this.#release()
     this.pressed.clear()
     this.lookX = 0
@@ -495,6 +497,7 @@ export class InputSystem {
 
   #onPointerLockChange() {
     if (this.disposed) return
+
     const locked = this.#isPointerLocked()
     this.pointerLocked = locked
     this.#emit(INPUT_EVENTS.POINTER_LOCK_CHANGED, { locked })
@@ -510,7 +513,9 @@ export class InputSystem {
 
   #isPointerLocked() {
     const element = this.documentTarget?.pointerLockElement ?? null
+
     if (!element) return false
+
     return this.canvas ? element === this.canvas : true
   }
 

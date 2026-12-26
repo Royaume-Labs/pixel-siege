@@ -20,14 +20,7 @@ const FILLS = [
 ]
 
 function paint(colour: number, opacity = 1) {
-  return new THREE.SpriteMaterial({
-    color: colour,
-    opacity,
-    transparent: true,
-    depthWrite: false,
-    fog: false,
-    toneMapped: false,
-  })
+  return new THREE.SpriteMaterial({ color: colour, opacity, transparent: true, depthWrite: false, fog: false, toneMapped: false })
 }
 
 /** Shared by every bar. */
@@ -71,10 +64,12 @@ export class HealthBarView {
     frame.scale.set(BAR_WIDTH + BORDER * 2, BAR_HEIGHT + BORDER * 2, 1)
     this.#trail = new THREE.Sprite(paints.trail)
     this.#fill = new THREE.Sprite(paints.fills[0])
+
     for (const [order, sprite] of [frame, this.#trail, this.#fill].entries()) {
       sprite.renderOrder = 7 + order
       this.group.add(sprite)
     }
+
     this.group.name = 'health-bar'
     this.group.visible = false
   }

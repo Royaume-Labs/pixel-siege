@@ -4,7 +4,10 @@ import { ModelLoader } from './model-loader.ts'
 
 describe('ModelLoader', () => {
   it('loads glTF resources through loadAsync', async () => {
-    const gltf = { scene: new THREE.Group(), animations: [] }
+    const gltf = {
+      scene: new THREE.Group(),
+      animations: [],
+    }
     const loader = { loadAsync: vi.fn(async () => gltf) }
     const modelLoader = new ModelLoader({ loader })
 
@@ -14,27 +17,18 @@ describe('ModelLoader', () => {
 
   it('supports callback-style loaders', async () => {
     const gltf = { scene: new THREE.Group() }
-    const loader = {
-      load: vi.fn((url, onLoad) => onLoad(gltf)),
-    }
+    const loader = { load: vi.fn((url, onLoad) => onLoad(gltf)) }
     const modelLoader = new ModelLoader({ loader })
 
     await expect(modelLoader.load('a.glb')).resolves.toBe(gltf)
-    expect(loader.load).toHaveBeenCalledWith(
-      'a.glb',
-      expect.any(Function),
-      undefined,
-      expect.any(Function),
-    )
+    expect(loader.load).toHaveBeenCalledWith('a.glb', expect.any(Function), undefined, expect.any(Function))
   })
 
   it('wraps loading errors with the model url', async () => {
     const loader = { loadAsync: vi.fn().mockRejectedValue(new Error('404')) }
     const modelLoader = new ModelLoader({ loader })
 
-    await expect(modelLoader.load('missing.glb')).rejects.toThrow(
-      'Failed to load model "missing.glb": 404',
-    )
+    await expect(modelLoader.load('missing.glb')).rejects.toThrow('Failed to load model "missing.glb": 404')
     await expect(modelLoader.load('')).rejects.toThrow(TypeError)
   })
 
@@ -47,7 +41,9 @@ describe('ModelLoader', () => {
     mesh.position.set(1, 2, 3)
     scene.add(mesh)
     const animations = [new THREE.AnimationClip('idle')]
-    const modelLoader = new ModelLoader({ loader: { loadAsync: vi.fn() } })
+    const modelLoader = new ModelLoader({
+      loader: { loadAsync: vi.fn() },
+    })
 
     const first = modelLoader.instantiate({ scene, animations })
     const second = modelLoader.instantiate({ scene, animations })
@@ -77,7 +73,9 @@ describe('ModelLoader', () => {
     const scene = new THREE.Group()
     scene.add(mesh)
 
-    const modelLoader = new ModelLoader({ loader: { loadAsync: vi.fn() } })
+    const modelLoader = new ModelLoader({
+      loader: { loadAsync: vi.fn() },
+    })
     const { object } = modelLoader.instantiate({ scene })
 
     const clonedMesh = object.children[0] as THREE.SkinnedMesh
@@ -90,7 +88,9 @@ describe('ModelLoader', () => {
   })
 
   it('rejects a resource without a scene', () => {
-    const modelLoader = new ModelLoader({ loader: { loadAsync: vi.fn() } })
+    const modelLoader = new ModelLoader({
+      loader: { loadAsync: vi.fn() },
+    })
 
     // @ts-expect-error: deliberately invalid input
     expect(() => modelLoader.instantiate(null)).toThrow(TypeError)

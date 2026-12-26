@@ -21,12 +21,7 @@ const DISCOVERY_KEYS = ['KeyI']
  * A variant met for the first time. A small banner under the compass: it does not stop
  * the game and leaves by itself.
  */
-export function DiscoveryPopup({
-  zombie,
-  keyName,
-  onOpen,
-  onClose,
-}: DiscoveryPopupProps) {
+export function DiscoveryPopup({ zombie, keyName, onOpen, onClose }: DiscoveryPopupProps) {
   useKey(DISCOVERY_KEYS, onOpen)
   // HUD updates hand a new `onClose` all the time: the timer must not restart.
   const leave = useEffectEvent(onClose)
@@ -36,11 +31,7 @@ export function DiscoveryPopup({
   }, [])
 
   return (
-    <Panel
-      className="discovery"
-      role="status"
-      style={{ '--rarity': zombie.color } as CSSProperties}
-    >
+    <Panel className="discovery" role="status" style={{ '--rarity': zombie.color } as CSSProperties}>
       <button type="button" className="discovery__open" onClick={onOpen}>
         <ZombiePortrait image={zombie.image} name={zombie.name} turning />
         <span>
@@ -52,12 +43,7 @@ export function DiscoveryPopup({
           </span>
         </span>
       </button>
-      <button
-        type="button"
-        className="discovery__close"
-        aria-label="Fermer"
-        onClick={onClose}
-      >
+      <button type="button" className="discovery__close" aria-label="Fermer" onClick={onClose}>
         ×
       </button>
     </Panel>

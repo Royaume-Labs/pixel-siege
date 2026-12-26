@@ -18,51 +18,86 @@ describe('defineWeapon', () => {
     expect(() => defineWeapon(null!)).toThrow(TypeError)
     expect(() => defineWeapon({} as WeaponConfig)).toThrow(/Weapon id/)
     expect(() =>
-      defineWeapon({ id: 'gun', trigger: { type: 'tap' } } as WeaponConfig),
+      defineWeapon({
+        id: 'gun',
+        trigger: { type: 'tap' },
+      } as WeaponConfig),
     ).toThrow(/stats/)
-    expect(() => defineWeapon(minimalConfig({ stats: {} }))).toThrow(
-      /stats.damage/,
-    )
     expect(() =>
-      defineWeapon(minimalConfig({ stats: { damage: 10 } })),
-    ).toThrow(/stats.cooldown/)
-    expect(() =>
-      defineWeapon(minimalConfig({ stats: { damage: '10', cooldown: 1 } })),
+      defineWeapon(
+        minimalConfig({
+          stats: {},
+        }),
+      ),
     ).toThrow(/stats.damage/)
     expect(() =>
       defineWeapon(
-        minimalConfig({ stats: { damage: 10, cooldown: 1, mag: NaN } }),
+        minimalConfig({
+          stats: { damage: 10 },
+        }),
+      ),
+    ).toThrow(/stats.cooldown/)
+    expect(() =>
+      defineWeapon(
+        minimalConfig({
+          stats: { damage: '10', cooldown: 1 },
+        }),
+      ),
+    ).toThrow(/stats.damage/)
+    expect(() =>
+      defineWeapon(
+        minimalConfig({
+          stats: { damage: 10, cooldown: 1, mag: NaN },
+        }),
       ),
     ).toThrow(/stats.mag/)
-    expect(() => defineWeapon(minimalConfig({ trigger: null }))).toThrow(
-      /trigger/,
-    )
+    expect(() => defineWeapon(minimalConfig({ trigger: null }))).toThrow(/trigger/)
     expect(() =>
-      defineWeapon(minimalConfig({ delivery: { type: '' } })),
+      defineWeapon(
+        minimalConfig({
+          delivery: { type: '' },
+        }),
+      ),
     ).toThrow(/delivery/)
   })
 
   it('normalizes the payload to an ordered non-empty list', () => {
     expect(normalizePayloads(undefined)).toEqual([{ type: 'damage' }])
     expect(
-      normalizePayloads([{ type: 'damage' }, { type: 'explode' }]),
-    ).toEqual([{ type: 'damage' }, { type: 'explode' }])
+      normalizePayloads([
+        { type: 'damage' },
+        { type: 'explode' },
+      ]),
+    ).toEqual([
+      { type: 'damage' },
+      { type: 'explode' },
+    ])
     expect(() => normalizePayloads([])).toThrow(RangeError)
-    expect(() => normalizePayloads([{ type: 'damage' }, null!])).toThrow(
-      /payload\[1\]/,
-    )
+    expect(() =>
+      normalizePayloads([
+        { type: 'damage' },
+        null!,
+      ]),
+    ).toThrow(/payload\[1\]/)
 
     const definition = defineWeapon(minimalConfig())
     expect(definition.payload).toEqual([{ type: 'damage' }])
   })
 
   it('accepts a single payload object and a payload list', () => {
-    const single = defineWeapon(minimalConfig({ payload: { type: 'damage' } }))
+    const single = defineWeapon(
+      minimalConfig({
+        payload: { type: 'damage' },
+      }),
+    )
     expect(single.payload).toEqual([{ type: 'damage' }])
 
     const list = defineWeapon(
       minimalConfig({
-        payload: [{ type: 'damage' }, { type: 'knockback', strength: 4 }],
+        payload: [
+          { type: 'damage' },
+          { type: 'knockback', strength: 4 },
+        ],
       }),
     )
     expect(list.payload).toHaveLength(2)
@@ -71,7 +106,14 @@ describe('defineWeapon', () => {
 
   it('rejects malformed modifier descriptors', () => {
     expect(() =>
-      defineWeapon(minimalConfig({ modifiers: [{ type: 'pierce' }, null] })),
+      defineWeapon(
+        minimalConfig({
+          modifiers: [
+            { type: 'pierce' },
+            null,
+          ],
+        }),
+      ),
     ).toThrow(/modifiers\[1\]/)
   })
 
@@ -106,7 +148,9 @@ describe('defineWeapon', () => {
       epic: { modelAssetId: 'MODEL_EPIC' },
     }
     const definition = defineWeapon(
-      minimalConfig({ presentation: { rarityAssets } }),
+      minimalConfig({
+        presentation: { rarityAssets },
+      }),
     )
 
     rarityAssets.rare = { textureAssetId: 'MUTATED' }

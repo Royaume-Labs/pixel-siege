@@ -16,8 +16,6 @@ describe('asset registry', () => {
     registerKnownAssets(assetManager)
 
     expect(() => registerKnownAssets(assetManager)).not.toThrow()
-    expect(assetManager.getPath(ASSET_IDS.PLAYER_SOLDIER)).toBe(
-      '/assets/models/character/player-soldier.glb',
-    )
+    expect(assetManager.getPath(ASSET_IDS.PLAYER_SOLDIER)).toBe('/assets/models/character/player-soldier.glb')
   })
 })

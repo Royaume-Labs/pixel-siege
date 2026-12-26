@@ -2,15 +2,7 @@ import { CAPABILITY_KINDS } from './capability-registry.ts'
 import { DAMAGE_TYPES } from './damage.ts'
 import type { WeaponRegistry } from './weapon-registry.ts'
 import type { WeaponRuntime } from './weapon-runtime.ts'
-import type {
-  CapabilityDescriptor,
-  CombatContext,
-  DeliveryResult,
-  HitDescriptor,
-  PayloadSummary,
-  Shot,
-  ShotContext,
-} from './types.ts'
+import type { CapabilityDescriptor, CombatContext, DeliveryResult, HitDescriptor, PayloadSummary, Shot, ShotContext } from './types.ts'
 import { tuneFactor } from '../data/stations.ts'
 import { spreadMultiplier, weaponDamage } from './weapon-modifiers.ts'
 
@@ -18,13 +10,12 @@ import { spreadMultiplier, weaponDamage } from './weapon-modifiers.ts'
  * Damage type attached to a hit for each built-in delivery. Custom deliveries
  * can pass their own `damageType` in the hit descriptor.
  */
-export const DELIVERY_DAMAGE_TYPES: Readonly<Record<string, string>> =
-  Object.freeze({
-    hitscan: DAMAGE_TYPES.HITSCAN,
-    melee: DAMAGE_TYPES.MELEE,
-    projectile: DAMAGE_TYPES.PROJECTILE,
-    'chain-lightning': DAMAGE_TYPES.CHAIN,
-  })
+export const DELIVERY_DAMAGE_TYPES: Readonly<Record<string, string>> = Object.freeze({
+  hitscan: DAMAGE_TYPES.HITSCAN,
+  melee: DAMAGE_TYPES.MELEE,
+  projectile: DAMAGE_TYPES.PROJECTILE,
+  'chain-lightning': DAMAGE_TYPES.CHAIN,
+})
 
 /**
  * Executes one weapon shot through the capability pipeline of the SDK.
@@ -44,10 +35,15 @@ export const DELIVERY_DAMAGE_TYPES: Readonly<Record<string, string>> =
  */
 export class WeaponExecutor {
   declare registry: WeaponRegistry
-  constructor({ registry }: { registry?: WeaponRegistry } = {}) {
+  constructor({
+    registry,
+  }: {
+    registry?: WeaponRegistry
+  } = {}) {
     if (!registry) {
       throw new TypeError('WeaponExecutor requires a weapon registry')
     }
+
     this.registry = registry
   }
 
@@ -64,10 +60,7 @@ export class WeaponExecutor {
       definition,
       stats,
       damage: weaponDamage(runtime, mods) * (context.damageScale ?? 1),
-      spread:
-        (stats.spread ?? 0) *
-        spreadMultiplier(mods) *
-        tuneFactor(runtime.tunes, 'accuracy'),
+      spread: (stats.spread ?? 0) * spreadMultiplier(mods) * tuneFactor(runtime.tunes, 'accuracy'),
       pellets: Math.max(1, stats.pellets ?? 1),
       pierce: stats.pierce ?? 0,
       yaw: context.yaw,
@@ -77,24 +70,19 @@ export class WeaponExecutor {
       payload: definition.payload,
       source: context.source,
       beam: definition.presentation.beam ?? null,
-      damageType:
-        (definition.delivery.damageType as string | undefined) ??
-        DELIVERY_DAMAGE_TYPES[deliveryType] ??
-        DAMAGE_TYPES.HITSCAN,
+      damageType: (definition.delivery.damageType as string | undefined) ?? DELIVERY_DAMAGE_TYPES[deliveryType] ?? DAMAGE_TYPES.HITSCAN,
       explosiveRound: null,
       falloff: null,
     }
 
     const capabilities = this.registry.capabilities
+
     for (const modifier of definition.modifiers) {
-      capabilities
-        .require(CAPABILITY_KINDS.MODIFIER, modifier.type)
-        .apply(shot, modifier, context)
+      capabilities.require(CAPABILITY_KINDS.MODIFIER, modifier.type).apply(shot, modifier, context)
     }
+
     for (const modifier of context.dynamicModifiers ?? []) {
-      capabilities
-        .require(CAPABILITY_KINDS.MODIFIER, modifier.type)
-        .apply(shot, modifier, context)
+      capabilities.require(CAPABILITY_KINDS.MODIFIER, modifier.type).apply(shot, modifier, context)
     }
 
     return shot
@@ -108,14 +96,14 @@ export class WeaponExecutor {
   execute(
     runtime: WeaponRuntime,
     context: CombatContext,
-  ): DeliveryResult & { hit: boolean; killed: boolean; shot: Shot } {
+  ): DeliveryResult & {
+    hit: boolean
+    killed: boolean
+    shot: Shot
+  } {
     const shot = this.buildShot(runtime, context)
-    const delivery = this.registry.capabilities.require(
-      CAPABILITY_KINDS.DELIVERY,
-      runtime.definition.delivery.type,
-    )
-    const result: DeliveryResult =
-      delivery.execute(context, runtime.definition.delivery, shot) ?? {}
+    const delivery = this.registry.capabilities.require(CAPABILITY_KINDS.DELIVERY, runtime.definition.delivery.type)
+    const result: DeliveryResult = delivery.execute(context, runtime.definition.delivery, shot) ?? {}
     return {
       hit: Boolean(result.hit),
       killed: Boolean(result.killed),
@@ -129,11 +117,7 @@ export class WeaponExecutor {
    * capabilities. This is the only place gameplay effects (damage, explosion,
    * knockback) are triggered.
    */
-  applyPayloads(
-    payloads: readonly CapabilityDescriptor[],
-    context: CombatContext,
-    hit: HitDescriptor,
-  ): PayloadSummary {
+  applyPayloads(payloads: readonly CapabilityDescriptor[], context: CombatContext, hit: HitDescriptor): PayloadSummary {
     let applied = 0
     let killed = false
     let any = false
@@ -142,22 +126,17 @@ export class WeaponExecutor {
     const capabilities = this.registry.capabilities
 
     for (const descriptor of payloads) {
-      const handler = capabilities.require(
-        CAPABILITY_KINDS.PAYLOAD,
-        descriptor.type,
-      )
+      const handler = capabilities.require(CAPABILITY_KINDS.PAYLOAD, descriptor.type)
       const result = handler.apply(context, descriptor, hit)
+
       if (!result) continue
+
       if (result.killed) killed = true
       if (result.exploded) exploded = true
       if (result.knocked) knocked = true
       if (result.applied) applied += result.applied
-      if (
-        result.applied ||
-        result.killed ||
-        result.exploded ||
-        result.knocked
-      ) {
+
+      if (result.applied || result.killed || result.exploded || result.knocked) {
         any = true
       }
     }

@@ -19,11 +19,7 @@ export interface StationScreenProps {
   onClose: () => void
 }
 
-const TITLES = {
-  supply: 'RAVITAILLEMENT',
-  workbench: 'ÉTABLI',
-  armory: 'ARMURERIE',
-}
+const TITLES = { supply: 'RAVITAILLEMENT', workbench: 'ÉTABLI', armory: 'ARMURERIE' }
 
 const Price = ({ value }: { value: number }) => (
   <span className="ui-shop__price">
@@ -36,14 +32,7 @@ const Price = ({ value }: { value: number }) => (
  * What the station the player stands at sells. A card is picked first, then
  * bought with the button under the cards: nothing is paid on one click.
  */
-export function StationScreen({
-  station,
-  credits,
-  seconds = null,
-  multiplayer = false,
-  onBuy,
-  onClose,
-}: StationScreenProps) {
+export function StationScreen({ station, credits, seconds = null, multiplayer = false, onBuy, onClose }: StationScreenProps) {
   const rootRef = useRef<HTMLDivElement>(null)
   const [picked, setPicked] = useState<string | null>(null)
   const [slot, setSlot] = useState(0)
@@ -54,11 +43,7 @@ export function StationScreen({
   const balance = `${credits === null ? '—' : formatNumber(credits)} ROY`
   const title = TITLES[station.kind]
 
-  const weapon =
-    station.kind === 'workbench'
-      ? (station.weapons.find((carried) => carried.slot === slot) ??
-        station.weapons[0])
-      : undefined
+  const weapon = station.kind === 'workbench' ? (station.weapons.find((carried) => carried.slot === slot) ?? station.weapons[0]) : undefined
 
   /** The cards of the station, each with the order it stands for. */
   const cards =
@@ -71,32 +56,19 @@ export function StationScreen({
                 key: tune.stat as string,
                 name: tune.name,
                 image: null,
-                detail: full
-                  ? 'MAX'
-                  : '■'.repeat(tune.level) +
-                    '□'.repeat(tune.levels - tune.level),
+                detail: full ? 'MAX' : '■'.repeat(tune.level) + '□'.repeat(tune.levels - tune.level),
                 price: full ? null : tune.price,
                 change: `${tune.now} → ${tune.next}`,
-                order: {
-                  type: 'tune',
-                  slot: weapon.slot,
-                  stat: tune.stat,
-                } as StationOrder,
+                order: { type: 'tune', slot: weapon.slot, stat: tune.stat } as StationOrder,
               }
             }),
             {
               key: 'rarity',
               name: 'RARETÉ',
               image: null,
-              detail: (
-                <span style={{ color: weapon.rarity.color }}>
-                  {weapon.rarity.name}
-                </span>
-              ),
+              detail: <span style={{ color: weapon.rarity.color }}>{weapon.rarity.name}</span>,
               price: weapon.upgrade?.price ?? null,
-              change: weapon.upgrade
-                ? `${weapon.rarity.name} → ${weapon.upgrade.to.name}`
-                : '',
+              change: weapon.upgrade ? `${weapon.rarity.name} → ${weapon.upgrade.to.name}` : '',
               order: { type: 'rarity', slot: weapon.slot } as StationOrder,
             },
           ]
@@ -107,73 +79,42 @@ export function StationScreen({
           image: offer.image,
           detail: offer.sold ?? offer.detail,
           // A weapon already held can still be bought for a teammate.
-          price:
-            offer.sold && !(station.kind === 'armory' && station.canThrow)
-              ? null
-              : offer.price,
+          price: offer.sold && !(station.kind === 'armory' && station.canThrow) ? null : offer.price,
           held: offer.sold !== null,
           change: '',
-          order: (station.kind === 'armory'
-            ? { type: 'weapon', index }
-            : { type: offer.id }) as StationOrder,
+          order: (station.kind === 'armory' ? { type: 'weapon', index } : { type: offer.id }) as StationOrder,
         }))
 
   const choice = cards.find(({ key }) => key === picked && key !== null)
   const price = choice?.price ?? null
-  const ready =
-    price !== null &&
-    !short(price) &&
-    !(choice && 'held' in choice && choice.held)
+  const ready = price !== null && !short(price) && !(choice && 'held' in choice && choice.held)
   const buy = (order: StationOrder) => {
     onBuy(order)
     if (order.type === 'reroll') setPicked(null)
   }
 
   return (
-    <Screen
-      label={title}
-      veil={multiplayer ? 'dim' : 'blur'}
-      className="ui-screen--centered"
-      hints={[{ keys: 'Échap', label: 'Fermer' }]}
-    >
-      <Heading
-        level={1}
-        title={title}
-        subtitle={
-          seconds === null ? balance : `${balance} · vague dans ${seconds} s`
-        }
-      />
+    <Screen label={title} veil={multiplayer ? 'dim' : 'blur'} className="ui-screen--centered" hints={[{ keys: 'Échap', label: 'Fermer' }]}>
+      <Heading level={1} title={title} subtitle={seconds === null ? balance : `${balance} · vague dans ${seconds} s`} />
       <div ref={rootRef} className="ui-station">
         {station.kind === 'workbench' && (
           <div className="ui-station__row" role="group" aria-label="Arme">
             {station.weapons.map((carried) => (
-              <Button
-                key={carried.slot}
-                aria-pressed={carried.slot === weapon?.slot}
-                onClick={() => setSlot(carried.slot)}
-              >
-                <img
-                  className="ui-station__weapon"
-                  src={carried.image}
-                  alt=""
-                />
+              <Button key={carried.slot} aria-pressed={carried.slot === weapon?.slot} onClick={() => setSlot(carried.slot)}>
+                <img className="ui-station__weapon" src={carried.image} alt="" />
                 {carried.name}
               </Button>
             ))}
           </div>
         )}
-        <div
-          className={`ui-card-grid ui-card-grid--picks ui-station__cards ui-station__cards--${station.kind}`}
-        >
+        <div className={`ui-card-grid ui-card-grid--picks ui-station__cards ui-station__cards--${station.kind}`}>
           {cards.map((card) => (
             <CardButton
               key={card.key}
               aria-pressed={card.key === picked}
               title={
                 <>
-                  {card.image && (
-                    <img className="ui-shop__preview" src={card.image} alt="" />
-                  )}
+                  {card.image && <img className="ui-shop__preview" src={card.image} alt="" />}
                   {card.name}
                 </>
               }
@@ -188,34 +129,18 @@ export function StationScreen({
             />
           ))}
         </div>
-        {station.kind === 'workbench' && (
-          <p className="ui-station__change">
-            {choice?.change || 'Choisis une amélioration'}
-          </p>
-        )}
+        {station.kind === 'workbench' && <p className="ui-station__change">{choice?.change || 'Choisis une amélioration'}</p>}
         <div className="ui-station__row">
-          <Button
-            variant="primary"
-            disabled={!ready}
-            onClick={() => buy(choice!.order)}
-          >
+          <Button variant="primary" disabled={!ready} onClick={() => buy(choice!.order)}>
             ACHETER
           </Button>
           {station.kind === 'armory' && station.canThrow && (
-            <Button
-              disabled={!choice || short(choice.price ?? Infinity)}
-              onClick={() =>
-                buy({ ...choice!.order, drop: true } as StationOrder)
-              }
-            >
+            <Button disabled={!choice || short(choice.price ?? Infinity)} onClick={() => buy({ ...choice!.order, drop: true } as StationOrder)}>
               LANCER
             </Button>
           )}
           {station.kind === 'armory' && station.reroll !== undefined && (
-            <Button
-              disabled={short(station.reroll)}
-              onClick={() => buy({ type: 'reroll' })}
-            >
+            <Button disabled={short(station.reroll)} onClick={() => buy({ type: 'reroll' })}>
               AUTRES ARMES <Price value={station.reroll} />
             </Button>
           )}

@@ -4,24 +4,19 @@ import type { EventEmitter } from '../../core/event-bus.ts'
 import { ACTOR_EVENTS, Actor, type ActorDamageSource } from '../actor.ts'
 import { PlayerMovement } from '../../components/player/player-movement.ts'
 import { Weaponry } from '../../components/player/weaponry.ts'
-import {
-  PLAYER_ANIMATION_STATES,
-  PLAYER_DIMENSIONS,
-  PLAYER_EVENTS,
-  PLAYER_LANDING_ANIMATION_TIME,
-  PLAYER_MOVEMENT,
-  PLAYER_VIEWS,
-} from './player-state.ts'
+import { PLAYER_ANIMATION_STATES, PLAYER_DIMENSIONS, PLAYER_EVENTS, PLAYER_LANDING_ANIMATION_TIME, PLAYER_MOVEMENT, PLAYER_VIEWS } from './player-state.ts'
 
 export type PlayerView = (typeof PLAYER_VIEWS)[keyof typeof PLAYER_VIEWS]
-export type PlayerPosture =
-  (typeof PLAYER_POSTURES)[keyof typeof PLAYER_POSTURES]
-export type PlayerAnimationState =
-  (typeof PLAYER_ANIMATION_STATES)[keyof typeof PLAYER_ANIMATION_STATES]
+export type PlayerPosture = (typeof PLAYER_POSTURES)[keyof typeof PLAYER_POSTURES]
+export type PlayerAnimationState = (typeof PLAYER_ANIMATION_STATES)[keyof typeof PLAYER_ANIMATION_STATES]
 
 export interface PlayerSpawn {
   /** Feet position; omitted coordinates default to the world origin. */
-  position?: { x: number; y?: number; z: number }
+  position?: {
+    x: number
+    y?: number
+    z: number
+  }
   /** Initial yaw in radians (legacy `Math.PI`). */
   yaw?: number
   /** Initial pitch in radians. */
@@ -47,14 +42,13 @@ export const SECOND_WINDS = 3
 export const REVIVE_GRACE = 2.5
 
 const VALID_VIEWS: ReadonlySet<string> = new Set(Object.values(PLAYER_VIEWS))
-const VALID_POSTURES: ReadonlySet<string> = new Set(
-  Object.values(PLAYER_POSTURES),
-)
+const VALID_POSTURES: ReadonlySet<string> = new Set(Object.values(PLAYER_POSTURES))
 
 function validateView(view: PlayerView) {
   if (!VALID_VIEWS.has(view)) {
     throw new RangeError(`Unknown player view: "${String(view)}"`)
   }
+
   return view
 }
 
@@ -97,7 +91,10 @@ export class Player extends Actor {
   /** What its soldier wears; replaced, never changed in place. */
   look: SoldierLook = {}
   /** Gesture being made: its clip and the seconds it has left. */
-  gesture: { clip: string; left: number } | null = null
+  gesture: {
+    clip: string
+    left: number
+  } | null = null
   /**
    * What its weapon is doing, for those who watch it: counters only grow, so
    * a shot or a reload is seen even between two messages.
@@ -126,11 +123,7 @@ export class Player extends Actor {
     super({
       id,
       type: 'player',
-      position: {
-        x: position.x ?? 0,
-        y: position.y ?? 0,
-        z: position.z ?? 0,
-      },
+      position: { x: position.x ?? 0, y: position.y ?? 0, z: position.z ?? 0 },
       maxHp,
       events,
     })
@@ -236,27 +229,28 @@ export class Player extends Actor {
   shove(x: number, z: number, launch: number) {
     this.position.x += x
     this.position.z += z
+
     if (launch <= 0) return
+
     this.vy = launch
     this.movement.onGround = false
   }
 
   get animationState(): PlayerAnimationState | null {
     if (!this.alive) return null
+
     const movement = this.movement
+
     if (movement.isDashing) return PLAYER_ANIMATION_STATES.DASHING
     if (movement.slamming) return PLAYER_ANIMATION_STATES.SLAMMING
     if (!movement.onGround) {
-      return this.vy > 0
-        ? PLAYER_ANIMATION_STATES.JUMPING
-        : PLAYER_ANIMATION_STATES.FALLING
+      return this.vy > 0 ? PLAYER_ANIMATION_STATES.JUMPING : PLAYER_ANIMATION_STATES.FALLING
     }
     if (this.landingTimer > 0) return PLAYER_ANIMATION_STATES.LANDING
     if (movement.moving) {
-      return movement.speedMultiplier > 1
-        ? PLAYER_ANIMATION_STATES.RUNNING
-        : PLAYER_ANIMATION_STATES.WALKING
+      return movement.speedMultiplier > 1 ? PLAYER_ANIMATION_STATES.RUNNING : PLAYER_ANIMATION_STATES.WALKING
     }
+
     return PLAYER_ANIMATION_STATES.IDLE
   }
 
@@ -265,12 +259,7 @@ export class Player extends Actor {
    * timers, movement and death state. Keeps the id, dimensions, max health
    * and current view.
    */
-  reset({
-    position = { x: 0, y: 0, z: 0 },
-    yaw = Math.PI,
-    pitch = 0,
-    view = this.view,
-  }: PlayerSpawn = {}) {
+  reset({ position = { x: 0, y: 0, z: 0 }, yaw = Math.PI, pitch = 0, view = this.view }: PlayerSpawn = {}) {
     this.position.x = position.x ?? 0
     this.position.y = position.y ?? 0
     this.position.z = position.z ?? 0
@@ -311,6 +300,7 @@ export class Player extends Actor {
    */
   revive() {
     if (this.alive || this.winds <= 0) return false
+
     this.winds--
     this.alive = true
     this.hp = this.maxHp
@@ -346,14 +336,8 @@ export class Player extends Actor {
    * @returns The new view.
    */
   toggleView(): PlayerView {
-    this.view =
-      this.view === PLAYER_VIEWS.FIRST_PERSON
-        ? PLAYER_VIEWS.THIRD_PERSON
-        : PLAYER_VIEWS.FIRST_PERSON
-    this.events.emit(PLAYER_EVENTS.VIEW_CHANGED, {
-      player: this,
-      view: this.view,
-    })
+    this.view = this.view === PLAYER_VIEWS.FIRST_PERSON ? PLAYER_VIEWS.THIRD_PERSON : PLAYER_VIEWS.FIRST_PERSON
+    this.events.emit(PLAYER_EVENTS.VIEW_CHANGED, { player: this, view: this.view })
     return this.view
   }
 
@@ -366,6 +350,7 @@ export class Player extends Actor {
     if (!VALID_POSTURES.has(posture)) {
       throw new RangeError(`Unknown player posture: "${String(posture)}"`)
     }
+
     this.posture = posture
   }
 
@@ -382,19 +367,19 @@ export class Player extends Actor {
     if (this.guard <= 0 || damage <= 0 || this.isImmune()) {
       return super.isAttacked(damage, source)
     }
+
     const absorbed = Math.min(this.guard, damage)
     this.guard -= absorbed
+
     if (this.guard <= 0) {
       this.events.emit(PLAYER_EVENTS.SHIELD_BROKEN, { player: this })
     }
+
     if (damage > absorbed) {
       return absorbed + super.isAttacked(damage - absorbed, source)
     }
-    this.events.emit(ACTOR_EVENTS.HIT, {
-      actor: this,
-      damage: absorbed,
-      source,
-    })
+
+    this.events.emit(ACTOR_EVENTS.HIT, { actor: this, damage: absorbed, source })
     return absorbed
   }
 
@@ -412,6 +397,7 @@ export class Player extends Actor {
    */
   die() {
     if (!this.alive) return
+
     super.die()
     this.vy = 0
     this.movement.slamming = false
@@ -432,6 +418,7 @@ export class Player extends Actor {
    */
   dispose() {
     if (this.disposed) return
+
     this.alive = false
     this.movement.reset()
     this.weaponry.reset()

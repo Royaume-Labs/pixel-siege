@@ -21,9 +21,7 @@ describe('WeaponPanel', () => {
   })
 
   function render() {
-    rendered = renderElement(
-      <WeaponPanel items={[null, PISTOL]} activeSlot={1} />,
-    )
+    rendered = renderElement(<WeaponPanel items={[null, PISTOL]} activeSlot={1} />)
     return rendered.container.querySelectorAll('.weapon')
   }
 

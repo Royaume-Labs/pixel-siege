@@ -23,19 +23,23 @@ export interface SoldierPreview {
   show: (look: Look) => Promise<void>
   turn: (angle: number) => void
   /** Picture of the soldier wearing `look`, close on the piece of `slot`. */
-  thumbnail: (
-    look: Look,
-    slot: string | null,
-    wanted: () => boolean,
-  ) => Promise<string>
+  thumbnail: (look: Look, slot: string | null, wanted: () => boolean) => Promise<string>
   dispose: () => void
 }
 
 export interface WardrobeCollection {
   id: string
   name: string
-  pieces: readonly { id: string; slot: string; name: string }[]
-  outfits: readonly { number: number; name: string; pieces: Look }[]
+  pieces: readonly {
+    id: string
+    slot: string
+    name: string
+  }[]
+  outfits: readonly {
+    number: number
+    name: string
+    pieces: Look
+  }[]
 }
 
 /** What the game offers to wear. */
@@ -67,13 +71,7 @@ function Card({ label, picture, selected, locked, onClick }: CardProps) {
   return (
     <CardButton
       className={`ui-card wardrobe__card${locked ? ' wardrobe__card--locked' : ''}`}
-      title={
-        picture ? (
-          <img src={picture} alt="" />
-        ) : (
-          <span className="wardrobe__blank" />
-        )
-      }
+      title={picture ? <img src={picture} alt="" /> : <span className="wardrobe__blank" />}
       description={locked ? `🔒 ${label}` : label}
       aria-pressed={selected}
       onClick={onClick}
@@ -94,7 +92,9 @@ function usePictures(preview: SoldierPreview | null, shots: readonly Shot[]) {
 
   useEffect(() => {
     if (!preview) return
+
     let left = false
+
     for (const { key, look, slot } of JSON.parse(list) as Shot[]) {
       preview
         .thumbnail(look, slot, () => !left)
@@ -103,6 +103,7 @@ function usePictures(preview: SoldierPreview | null, shots: readonly Shot[]) {
         })
         .catch((error: unknown) => console.warn('Cannot picture', error))
     }
+
     return () => {
       left = true
     }
@@ -116,10 +117,17 @@ const shortName = (name: string) => name.replace(/ \(.*\)$/, '')
 
 /** Where the player is: around the soldier, or in one of the grids. */
 type View =
-  | { name: 'home' }
-  | { name: 'slot'; slot: string }
-  | { name: 'collections' }
-  | { name: 'outfits'; collection: string }
+  {
+    name: 'home'
+  } | {
+    name: 'slot'
+    slot: string
+  } | {
+    name: 'collections'
+  } | {
+    name: 'outfits'
+    collection: string
+  }
 
 const HOME: View = { name: 'home' }
 
@@ -127,16 +135,7 @@ const HOME: View = { name: 'home' }
  * Wardrobe of the soldier: a square for each part around them opens its grid
  * of pieces, and the collections offer whole outfits.
  */
-export function WardrobeScreen({
-  slots,
-  collections,
-  locked,
-  defaults,
-  createPreview,
-  saved,
-  onChange,
-  onBack,
-}: WardrobeScreenProps) {
+export function WardrobeScreen({ slots, collections, locked, defaults, createPreview, saved, onChange, onBack }: WardrobeScreenProps) {
   const [view, setView] = useState<View>(HOME)
   /** A look with locked pieces: seen, never saved. */
   const [trial, setTrial] = useState<Look | null>(null)
@@ -147,47 +146,31 @@ export function WardrobeScreen({
 
   const look: Look = trial ?? { ...defaults, ...saved.look }
   const pieces = collections.flatMap((c) => c.pieces)
-  const opened =
-    view.name === 'outfits'
-      ? collections.find((c) => c.id === view.collection)
-      : undefined
-  const isLocked = (worn: Look) =>
-    Object.values(worn).some((piece) => locked.has(piece))
-  const same = (other: Look) =>
-    slots.every((slot) => other[slot] === look[slot])
+
+  const opened = view.name === 'outfits' ? collections.find((c) => c.id === view.collection) : undefined
+  const isLocked = (worn: Look) => Object.values(worn).some((piece) => locked.has(piece))
+  const same = (other: Look) => slots.every((slot) => other[slot] === look[slot])
 
   function wear(next: Look) {
     if (isLocked(next)) return setTrial(next)
+
     setTrial(null)
     onChange({ ...saved, look: next })
   }
 
   /** A piece alone on the bare soldier. */
-  const alone = (slot: string, piece: string): Look => ({
-    ...Object.fromEntries(slots.map((id) => [id, ''])),
-    [slot]: piece,
-  })
-  const pieceShot = (slot: string, piece: string): Shot => ({
-    key: piece,
-    look: alone(slot, piece),
-    slot,
-  })
-  const outfitShot = (
-    collection: WardrobeCollection,
-    outfit: WardrobeCollection['outfits'][number],
-  ): Shot => ({
+  const alone = (slot: string, piece: string): Look => ({ ...Object.fromEntries(slots.map((id) => [id, ''])), [slot]: piece })
+  const pieceShot = (slot: string, piece: string): Shot => ({ key: piece, look: alone(slot, piece), slot })
+  const outfitShot = (collection: WardrobeCollection, outfit: WardrobeCollection['outfits'][number]): Shot => ({
     key: `${collection.id}:${outfit.number}`,
     look: outfit.pieces,
     slot: null,
   })
 
-  const choices =
-    view.name === 'slot' ? pieces.filter((p) => p.slot === view.slot) : []
+  const choices = view.name === 'slot' ? pieces.filter((p) => p.slot === view.slot) : []
   const shots: Shot[] =
     view.name === 'home'
-      ? slots
-          .filter((slot) => look[slot])
-          .map((slot) => pieceShot(slot, look[slot]!))
+      ? slots.filter((slot) => look[slot]).map((slot) => pieceShot(slot, look[slot]!))
       : view.name === 'slot'
         ? choices.map(({ id }) => pieceShot(view.slot, id))
         : view.name === 'collections'
@@ -201,6 +184,7 @@ export function WardrobeScreen({
     createPreview(canvas.current!)
       .then((value) => {
         if (left) return value.dispose()
+
         created = value
         setPreview(value)
       })
@@ -217,19 +201,19 @@ export function WardrobeScreen({
 
   const shownLook = JSON.stringify(look)
   useEffect(() => {
-    preview
-      ?.show(JSON.parse(shownLook) as Look)
-      .catch((error: unknown) => console.warn('Cannot dress', error))
+    preview?.show(JSON.parse(shownLook) as Look).catch((error: unknown) => console.warn('Cannot dress', error))
   }, [preview, shownLook])
 
   function drag(event: PointerEvent) {
     if (dragged.current === null) return
+
     preview?.turn((event.clientX - dragged.current) * DRAG_TURN)
     dragged.current = event.clientX
   }
 
   function back() {
     if (view.name === 'home') return onBack()
+
     setView(view.name === 'outfits' ? { name: 'collections' } : HOME)
   }
 
@@ -247,19 +231,11 @@ export function WardrobeScreen({
   )
   const half = Math.ceil(slots.length / 2)
   const heading =
-    view.name === 'slot'
-      ? (SLOT_LABELS[view.slot] ?? view.slot)
-      : view.name === 'collections'
-        ? 'Collections'
-        : opened
-          ? shortName(opened.name)
-          : ''
+    view.name === 'slot' ? (SLOT_LABELS[view.slot] ?? view.slot) : view.name === 'collections' ? 'Collections' : opened ? shortName(opened.name) : ''
 
   return (
     <PageScreen title="VESTIAIRE" subtitle={heading} full onBack={back}>
-      <div
-        className={`wardrobe wardrobe--${view.name === 'home' ? 'home' : 'grid'}`}
-      >
+      <div className={`wardrobe wardrobe--${view.name === 'home' ? 'home' : 'grid'}`}>
         {view.name === 'home' && squares(slots.slice(0, half))}
         <div className="wardrobe__stage">
           <canvas
@@ -281,10 +257,7 @@ export function WardrobeScreen({
             </p>
           )}
           {view.name === 'home' && (
-            <Button
-              className="wardrobe__collections"
-              onClick={() => setView({ name: 'collections' })}
-            >
+            <Button className="wardrobe__collections" onClick={() => setView({ name: 'collections' })}>
               COLLECTIONS
             </Button>
           )}
@@ -295,11 +268,7 @@ export function WardrobeScreen({
           <div key={`${view.name}:${heading}`} className="wardrobe__grid">
             {view.name === 'slot' && (
               <>
-                <Card
-                  label="Aucun"
-                  selected={!look[view.slot]}
-                  onClick={() => wear({ ...look, [view.slot]: '' })}
-                />
+                <Card label="Aucun" selected={!look[view.slot]} onClick={() => wear({ ...look, [view.slot]: '' })} />
                 {choices.map(({ id, name }) => (
                   <Card
                     key={id}

@@ -5,19 +5,11 @@ import { SESSION_ENDPOINT } from '../src/game/net/protocol.ts'
 import { createDiscordAuth, discordConfig } from './discord-auth.ts'
 import { attachSessionRelay } from './session-relay.ts'
 
-const env = {
-  DISCORD_CLIENT_ID: 'client',
-  DISCORD_CLIENT_SECRET: 'hush',
-  PUBLIC_URL: 'https://play.test/',
-}
+const env = { DISCORD_CLIENT_ID: 'client', DISCORD_CLIENT_SECRET: 'hush', PUBLIC_URL: 'https://play.test/' }
 
 let now = 0
 const discord = vi.fn(async (url: string | URL | Request) =>
-  Response.json(
-    String(url).endsWith('/token')
-      ? { access_token: 'token' }
-      : { id: '42', username: 'gael', global_name: 'Gaël', avatar: 'abc' },
-  ),
+  Response.json(String(url).endsWith('/token') ? { access_token: 'token' } : { id: '42', username: 'gael', global_name: 'Gaël', avatar: 'abc' }),
 )
 const auth = createDiscordAuth(discordConfig(env), 'key', {
   fetch: discord as typeof fetch,
@@ -41,7 +33,10 @@ afterAll(() => {
 })
 
 const get = (path: string, cookie = '') =>
-  fetch(url + path, { redirect: 'manual', headers: { cookie } })
+  fetch(url + path, {
+    redirect: 'manual',
+    headers: { cookie },
+  })
 
 const cookieOf = (response: Response, name: string) =>
   response.headers
@@ -51,12 +46,10 @@ const cookieOf = (response: Response, name: string) =>
 
 async function signIn() {
   const login = await get('/api/auth/login')
+
   const state = cookieOf(login, 'pixel_siege_state')
   const to = new URL(login.headers.get('location')!)
-  const back = await get(
-    `/api/auth/callback?code=abc&state=${to.searchParams.get('state')}`,
-    state,
-  )
+  const back = await get(`/api/auth/callback?code=abc&state=${to.searchParams.get('state')}`, state)
   return { to, back }
 }
 
@@ -76,20 +69,14 @@ describe('discord sign-in', () => {
 
   it('signs a member in for seven days', async () => {
     const { to, back } = await signIn()
-    expect(to.searchParams.get('redirect_uri')).toBe(
-      'https://play.test/api/auth/callback',
-    )
+    expect(to.searchParams.get('redirect_uri')).toBe('https://play.test/api/auth/callback')
     expect(to.searchParams.get('scope')).toBe('identify')
     expect(back.headers.get('location')).toBe('https://play.test/')
 
     const session = cookieOf(back, 'pixel_siege_session')
     expect(await (await get('/api/auth/me', session)).json()).toEqual({
       required: true,
-      user: {
-        id: '42',
-        name: 'Gaël',
-        avatarUrl: 'https://cdn.discordapp.com/avatars/42/abc.png?size=32',
-      },
+      user: { id: '42', name: 'Gaël', avatarUrl: 'https://cdn.discordapp.com/avatars/42/abc.png?size=32' },
     })
     expect((await get('/api/games', session)).status).toBe(200)
     expect((await get('/api/games', `${session}x`)).status).toBe(401)

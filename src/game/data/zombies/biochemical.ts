@@ -17,15 +17,9 @@ export const BIOCHEMICAL_ZOMBIE: ZombieSpec = {
     resistances: [],
     spawn: 'Sort de terre.',
     blows: {
-      attack_chemical_spray: [
-        'Jet chimique',
-        'Un jet continu à courte distance.',
-      ],
+      attack_chemical_spray: ['Jet chimique', 'Un jet continu à courte distance.'],
       attack_vial_bomb: ['Fiole explosive', 'Un projectile, à quelques pas.'],
-      attack_reagent_blast: [
-        'Réaction en chaîne',
-        'Une explosion tout autour de lui.',
-      ],
+      attack_reagent_blast: ['Réaction en chaîne', 'Une explosion tout autour de lui.'],
     },
   },
   modelHeight: 2.05,

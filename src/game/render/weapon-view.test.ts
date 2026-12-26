@@ -5,9 +5,7 @@ import { drawOnTop, reachOffScreen } from './weapon-view.ts'
 
 describe('reachOffScreen', () => {
   it('lengthens the sleeve past the shoulder, and only that end', () => {
-    const sleeve = new THREE.Mesh(
-      new THREE.BoxGeometry(0.2, 0.3, 0.2).translate(0, -0.1, 0),
-    )
+    const sleeve = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.3, 0.2).translate(0, -0.1, 0))
     sleeve.name = 'arm_left_cubes'
     const arms = new THREE.Group().add(sleeve)
 
@@ -28,7 +26,9 @@ describe('drawOnTop', () => {
     const mesh = new THREE.Mesh()
     drawOnTop(new THREE.Group().add(mesh))
     const depthRange = vi.fn()
-    const renderer = { getContext: () => ({ depthRange }) }
+    const renderer = {
+      getContext: () => ({ depthRange }),
+    }
 
     for (const draw of [mesh.onBeforeRender, mesh.onAfterRender]) {
       draw.call(mesh, ...([renderer] as unknown as Parameters<typeof draw>))

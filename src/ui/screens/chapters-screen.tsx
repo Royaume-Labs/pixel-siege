@@ -19,12 +19,7 @@ export interface ChaptersScreenProps {
 const COMING = [2, 3]
 
 /** The chapter to play, once solo or online has been chosen. */
-export function ChaptersScreen({
-  progress,
-  waves,
-  onPick,
-  onBack,
-}: ChaptersScreenProps) {
+export function ChaptersScreen({ progress, waves, onPick, onBack }: ChaptersScreenProps) {
   const rootRef = useRef<HTMLDivElement>(null)
   useEffect(() => rootRef.current!.querySelector('button')!.focus(), [])
   useEscape(onBack)
@@ -46,24 +41,14 @@ export function ChaptersScreen({
             description={
               <>
                 Opération Royaume
-                <StatBar
-                  label="Vague max"
-                  current={progress.bestWave}
-                  max={waves}
-                  text={`${progress.bestWave} / ${waves}`}
-                />
+                <StatBar label="Vague max" current={progress.bestWave} max={waves} text={`${progress.bestWave} / ${waves}`} />
                 {progress.completed && <strong>TERMINÉ</strong>}
               </>
             }
             onClick={onPick}
           />
           {COMING.map((number) => (
-            <CardButton
-              key={number}
-              title={`CHAPITRE ${number}`}
-              description="D’autres arrivent"
-              disabled
-            />
+            <CardButton key={number} title={`CHAPITRE ${number}`} description="D’autres arrivent" disabled />
           ))}
         </div>
         <Button className="ui-back" onClick={onBack}>

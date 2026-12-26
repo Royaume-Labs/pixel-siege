@@ -24,11 +24,7 @@ export interface KingdomArm {
 
 type Traits = Omit<KingdomArm, 'model' | 'name'>
 
-const arm = (model: string, name: string, traits: Traits = {}): KingdomArm => ({
-  model,
-  name,
-  ...traits,
-})
+const arm = (model: string, name: string, traits: Traits = {}): KingdomArm => ({ model, name, ...traits })
 
 /** By weapon id of `data/weapons.ts`. */
 export const KINGDOM_ARMS: Readonly<Record<string, KingdomArm>> = deepFreeze({
@@ -58,11 +54,7 @@ export const KINGDOM_ARMS: Readonly<Record<string, KingdomArm>> = deepFreeze({
   'compact-pistol': arm('p226', 'P226'),
   rocket: arm('rpg7', 'RPG-7'),
   'explosive-grenade-launcher': arm('m320', 'M320'),
-  railgun: arm('arbalete', 'ARBALÈTE', {
-    type: 'ARBALÈTE',
-    zoom: 2.2,
-    scope: 'crossbow',
-  }),
+  railgun: arm('arbalete', 'ARBALÈTE', { type: 'ARBALÈTE', zoom: 2.2, scope: 'crossbow' }),
   tesla: arm('impulsion', 'CANON À IMPULSION'),
   axe: arm('couteau', 'COUTEAU', { melee: true }),
   machette: arm('machette', 'MACHETTE', { melee: true }),

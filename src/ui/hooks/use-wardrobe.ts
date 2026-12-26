@@ -21,18 +21,23 @@ function read() {
 
 function parseLook(value: unknown): Look {
   if (!value || typeof value !== 'object') return {}
-  return Object.fromEntries(
-    Object.entries(value).filter(([, option]) => typeof option === 'string'),
-  ) as Look
+
+  return Object.fromEntries(Object.entries(value).filter(([, option]) => typeof option === 'string')) as Look
 }
 
 export function parseWardrobe(text: string): SavedWardrobe {
   try {
-    const saved = JSON.parse(text) as { look?: unknown } | null
-    return { look: parseLook(saved?.look) }
+    const saved = JSON.parse(text) as {
+      look?: unknown
+    } | null
+    return {
+      look: parseLook(saved?.look),
+    }
   } catch {
     // Unreadable: start over.
-    return { look: {} }
+    return {
+      look: {},
+    }
   }
 }
 
@@ -42,6 +47,7 @@ export function saveWardrobe(wardrobe: SavedWardrobe) {
   } catch {
     return
   }
+
   for (const listener of listeners) listener()
 }
 

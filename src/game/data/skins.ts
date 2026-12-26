@@ -12,7 +12,14 @@ import { WEAPONS } from './weapons.ts'
 export type SkinRarity = 'common' | 'rare' | 'epic' | 'legendary'
 
 export const SKIN_RARITIES: Readonly<
-  Record<SkinRarity, { name: string; color: string; price: number }>
+  Record<
+    SkinRarity,
+    {
+      name: string
+      color: string
+      price: number
+    }
+  >
 > = deepFreeze({
   common: { name: 'Commune', color: '#9a9aa5', price: 500 },
   rare: { name: 'Rare', color: '#2d7fe0', price: 1500 },
@@ -47,36 +54,30 @@ const RANK = Object.keys(SKIN_RARITIES)
 const BY_WEAPON: ReadonlyMap<string, readonly SkinDefinition[]> = new Map(
   Object.entries(KINGDOM_ARMS).map(([weapon, { model }]) => {
     const made = (catalogue as Record<string, unknown>)[model]
-    const skins = [...((made ?? []) as SkinDefinition[])].sort(
-      (a, b) => RANK.indexOf(a.rarity) - RANK.indexOf(b.rarity),
-    )
+    const skins = [...((made ?? []) as SkinDefinition[])].sort((a, b) => RANK.indexOf(a.rarity) - RANK.indexOf(b.rarity))
     return [
       weapon,
-      [{ id: COMMON_SKIN, name: 'Standard', rarity: 'common' }, ...skins],
+      [
+        { id: COMMON_SKIN, name: 'Standard', rarity: 'common' },
+        ...skins,
+      ],
     ]
   }),
 )
 
 /** Skins of a weapon in play, commonest first; empty for any other id. */
-export const skinsOf = (weapon: string): readonly SkinDefinition[] =>
-  BY_WEAPON.get(weapon) ?? []
+export const skinsOf = (weapon: string): readonly SkinDefinition[] => BY_WEAPON.get(weapon) ?? []
 
-export const skinOf = (weapon: string, id: string) =>
-  skinsOf(weapon).find((skin) => skin.id === id)
+export const skinOf = (weapon: string, id: string) => skinsOf(weapon).find((skin) => skin.id === id)
 
 /** The files of a skin under `public/`, by `tools/weapons/import-skins.ts`. */
-export function skinFile(
-  weapon: string,
-  id: string,
-  kind: '' | '-glow' | '-icon' = '',
-) {
+export function skinFile(weapon: string, id: string, kind: '' | '-glow' | '-icon' = '') {
   const { model } = KINGDOM_ARMS[weapon]!
   return `/assets/textures/skins/${model}/${id}${kind}.png`
 }
 
 /** How the ownership of a skin is written down. */
-export const skinKey = (weapon: string, id: string) =>
-  `${skinOf(weapon, id)?.universal ? ALL_WEAPONS : weapon}:${id}`
+export const skinKey = (weapon: string, id: string) => `${skinOf(weapon, id)?.universal ? ALL_WEAPONS : weapon}:${id}`
 
 /**
  * Price in ROY, or `null` when this skin is not for sale. A skin of one weapon
@@ -84,11 +85,13 @@ export const skinKey = (weapon: string, id: string) =>
  */
 export function skinPrice(weapon: string, id: string): number | null {
   const skin = skinOf(weapon, id)
+
   if (!skin || id === COMMON_SKIN) return null
+
   const { price } = SKIN_RARITIES[skin.rarity]
+
   if (skin.universal) return price * UNIVERSAL_FACTOR
-  const type =
-    KINGDOM_ARMS[weapon]!.type ??
-    Object.values(WEAPONS).find((entry) => entry.id === weapon)!.type
+
+  const type = KINGDOM_ARMS[weapon]!.type ?? Object.values(WEAPONS).find((entry) => entry.id === weapon)!.type
   return Math.round((price * (TYPE_FACTORS[type] ?? 1)) / 50) * 50
 }

@@ -19,20 +19,14 @@ const CLOSEST = 0.55
 const SPAN = 2.75
 const CENTER = 1.1
 
-export async function createWardrobePreview(
-  canvas: HTMLCanvasElement,
-  models: ModelSource,
-) {
+export async function createWardrobePreview(canvas: HTMLCanvasElement, models: ModelSource) {
   // One soldier to look at, one to picture: a square never changes the former.
   const [soldier, model] = await Promise.all([
     models.create(ASSET_IDS.PLAYER_SOLDIER),
     models.create(ASSET_IDS.PLAYER_SOLDIER),
   ])
-  const renderer = new THREE.WebGLRenderer({
-    canvas,
-    antialias: true,
-    alpha: true,
-  })
+
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true })
   const scene = new THREE.Scene()
   scene.add(new THREE.HemisphereLight(0xfff0ea, 0x40161c, 2.2))
   const key = new THREE.DirectionalLight(0xffffff, 1.8)
@@ -76,7 +70,9 @@ export async function createWardrobePreview(
 
   function render() {
     const { clientWidth, clientHeight } = canvas
+
     if (disposed || !clientWidth || !clientHeight) return
+
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
     shown.rotation.y = yaw
     frame(0, CENTER, 0, SPAN)
@@ -85,13 +81,15 @@ export async function createWardrobePreview(
 
   /** Frame the meshes of one piece, or the whole soldier. */
   function aim(slot: string | null) {
-    const worn = slot
-      ? ((pictured.userData.worn ?? []) as THREE.Object3D[])
-      : []
+    const worn = slot ? ((pictured.userData.worn ?? []) as THREE.Object3D[]) : []
+
     if (!worn.length) return frame(0, CENTER, 0, SPAN)
+
     pictured.updateMatrixWorld(true)
     const box = new THREE.Box3()
+
     for (const node of worn) box.expandByObject(node)
+
     const center = box.getCenter(new THREE.Vector3())
     const size = box.getSize(new THREE.Vector3())
     const span = Math.max(size.x, size.y, size.z) * CLOSE_MARGIN
@@ -111,18 +109,17 @@ export async function createWardrobePreview(
       render()
     },
     /** Picture of the soldier wearing `look`, `''` once nobody waits. */
-    thumbnail(
-      look: SoldierLook,
-      slot: string | null,
-      wanted: () => boolean,
-    ): Promise<string> {
+    thumbnail(look: SoldierLook, slot: string | null, wanted: () => boolean): Promise<string> {
       const key = `${slot ?? ''}:${JSON.stringify(look)}`
       // One after the other: they share the soldier.
       const picture = pictures.then(async () => {
         const known = taken.get(key)
+
         if (known) return known
         if (disposed || !wanted()) return ''
+
         await dressSoldier(pictured, look, models)
+
         if (disposed) return ''
         // What is carried on the back is seen from behind.
         pictured.rotation.y = slot === 'dos' ? TURNED + Math.PI : TURNED
@@ -140,7 +137,9 @@ export async function createWardrobePreview(
     dispose() {
       disposed = true
       resize.disconnect()
+
       for (const mixer of mixers) mixer.stopAllAction()
+
       soldier.dispose()
       model.dispose()
       renderer.dispose()

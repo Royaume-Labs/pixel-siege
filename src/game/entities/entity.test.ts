@@ -15,11 +15,7 @@ describe('Entity', () => {
   })
 
   it('defaults to the world origin', () => {
-    expect(new Entity({ id: 1, type: 'chest' }).position).toEqual({
-      x: 0,
-      y: 0,
-      z: 0,
-    })
+    expect(new Entity({ id: 1, type: 'chest' }).position).toEqual({ x: 0, y: 0, z: 0 })
   })
 
   it('rejects a zero, missing or fractional id', () => {

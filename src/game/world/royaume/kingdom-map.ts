@@ -22,9 +22,7 @@ export class KingdomMap implements WorldGeneratorLike {
 
   generate(seed: unknown): WorldGeneration {
     this.#plan ??= planKingdom()
-    const colliders = [...propBoxes(this.#plan.props), ...reliefBoxes()].map(
-      (box) => new Collider(box),
-    )
+    const colliders = [...propBoxes(this.#plan.props), ...reliefBoxes()].map((box) => new Collider(box))
     return {
       seedStr: String(seed || 'ROYAUME'),
       colliders,

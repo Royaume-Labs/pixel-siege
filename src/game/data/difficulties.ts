@@ -30,9 +30,7 @@ export interface DifficultyDefinition {
 /**
  * Difficulty definitions, keyed by id in the legacy order.
  */
-export const DIFFICULTIES: Readonly<
-  Record<DifficultyId, DifficultyDefinition>
-> = deepFreeze({
+export const DIFFICULTIES: Readonly<Record<DifficultyId, DifficultyDefinition>> = deepFreeze({
   easy: {
     id: 'easy',
     label: 'FACILE',
@@ -90,5 +88,6 @@ export const DIFFICULTIES: Readonly<
 /** Difficulty of a session, set by how many play it. */
 export function squadDifficulty(players: number): keyof typeof DIFFICULTIES {
   if (players > 3) return 'nightmare'
+
   return players === 3 ? 'hard' : 'normal'
 }

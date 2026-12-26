@@ -12,7 +12,9 @@ const SQUASH = 0.09
 const SWELL = 0.06
 const TINT = new THREE.Color(0xff3a2a)
 
-type Lit = THREE.Material & { emissive?: THREE.Color }
+type Lit = THREE.Material & {
+  emissive?: THREE.Color
+}
 
 /** Flashing copies of the materials, shared by every monster. */
 export class FlashPaints {
@@ -20,7 +22,9 @@ export class FlashPaints {
 
   of(material: Lit): THREE.Material {
     if (!material.emissive) return material
+
     let copy = this.#copies.get(material)
+
     if (!copy) {
       const flashing = material.clone() as THREE.MeshStandardMaterial
       flashing.emissive.copy(TINT)
@@ -29,11 +33,13 @@ export class FlashPaints {
       copy = flashing
       this.#copies.set(material, copy)
     }
+
     return copy
   }
 
   dispose() {
     for (const copy of this.#copies.values()) copy.dispose()
+
     this.#copies.clear()
   }
 }
@@ -57,13 +63,16 @@ export class HitReaction {
   update(dt: number, body: THREE.Object3D, damage: number) {
     this.#pending += Math.max(0, damage)
     this.#wait -= dt
+
     if (this.#flash > 0) {
       this.#flash -= dt
       const k = Math.max(0, this.#flash / FLASH_TIME)
       body.scale.set(1 + SWELL * k, 1 - SQUASH * k, 1 + SWELL * k)
       if (this.#flash <= 0) this.restore()
     }
+
     if (this.#pending === 0 || this.#wait > 0) return 0
+
     const shown = this.#pending
     this.#pending = 0
     this.#wait = INTERVAL
@@ -76,6 +85,7 @@ export class HitReaction {
   /** Gives the body back its own materials. */
   restore() {
     for (const [mesh, material] of this.#painted) mesh.material = material
+
     this.#painted.length = 0
   }
 
@@ -83,7 +93,9 @@ export class HitReaction {
     this.restore()
     body.traverse((node) => {
       const mesh = node as THREE.Mesh
+
       if (!mesh.isMesh) return
+
       this.#painted.push([mesh, mesh.material])
       mesh.material = Array.isArray(mesh.material)
         ? mesh.material.map((material) => this.#paints.of(material))

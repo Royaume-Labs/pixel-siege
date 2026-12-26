@@ -8,7 +8,13 @@ export interface VoicePosition {
 
 export interface VoiceScene {
   /** `null` outside a run: everyone is then heard alike. */
-  listener: (VoicePosition & { yaw: number }) | null
+  listener:
+    | (VoicePosition & {
+        yaw: number
+      })
+    | null
   /** The other players, by their id in the session. */
-  speakers: (VoicePosition & { id: number })[]
+  speakers: (VoicePosition & {
+    id: number
+  })[]
 }

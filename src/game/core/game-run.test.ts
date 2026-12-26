@@ -21,17 +21,10 @@ afterAll(() => {
 })
 
 function createStubInput() {
-  const state = {
-    forward: false,
-    aim: false,
-    slot: null as number | null,
-    pressed: new Set(),
-  }
+  const state = { forward: false, aim: false, slot: null as number | null, pressed: new Set() }
   return {
     state,
-    isDown: (action: string) =>
-      (action === 'move-forward' && state.forward) ||
-      (action === INPUT_ACTIONS.AIM && state.aim),
+    isDown: (action: string) => (action === 'move-forward' && state.forward) || (action === INPUT_ACTIONS.AIM && state.aim),
     consumeWheelSteps: () => 0,
     consumeWeaponSlot: () => {
       const { slot } = state
@@ -123,7 +116,9 @@ describe('Game player runtime', () => {
     expect(game.characterLoadError).toBeNull()
     expect(game.characterView!.loaded).toBe(true)
     const names: string[] = []
-    sceneManager.scene.traverse((node: { name: string }) => {
+    sceneManager.scene.traverse((node: {
+      name: string
+    }) => {
       names.push(node.name)
     })
     expect(names).toContain('torso')
@@ -176,6 +171,7 @@ describe('Game player runtime', () => {
     for (const animator of [arms.animator, view.arms]) {
       animator.act([{ action: 'reload', seconds: 1.2 }])
     }
+
     game.update(0.016)
     expect(arms.layer!.clip).toBe('m4a1__reload')
     expect(view.thirdPerson!.upper.clip).toBe('m4a1__reload')
@@ -198,16 +194,8 @@ describe('Game player runtime', () => {
     expect(game.weaponView!.held!.arm.model).toBe('couteau')
     expect(game.weaponView!.layer!.clip).toBe('couteau__equip')
     // The first-person arms follow the camera, pitch included.
-    expect(
-      game.weaponView!.anchor.quaternion.angleTo(
-        cameraManager.camera.quaternion,
-      ),
-    ).toBeCloseTo(0, 6)
-    expect(
-      game.weaponView!.anchor.position.distanceTo(
-        cameraManager.camera.position,
-      ),
-    ).toBeCloseTo(0, 6)
+    expect(game.weaponView!.anchor.quaternion.angleTo(cameraManager.camera.quaternion)).toBeCloseTo(0, 6)
+    expect(game.weaponView!.anchor.position.distanceTo(cameraManager.camera.position)).toBeCloseTo(0, 6)
   })
 
   it('updates the player, the camera and the character view while playing', async () => {
@@ -222,13 +210,8 @@ describe('Game player runtime', () => {
     input.state.forward = false
     expect(game.player!.position.z).toBeGreaterThan(startZ)
     expect(game.player!.moving).toBe(true)
-    expect(game.characterView!.thirdPerson!.root.position.z).toBeCloseTo(
-      game.player!.position.z,
-      6,
-    )
-    expect(cameraManager.camera.position.z).toBeLessThan(
-      game.player!.position.z,
-    )
+    expect(game.characterView!.thirdPerson!.root.position.z).toBeCloseTo(game.player!.position.z, 6)
+    expect(cameraManager.camera.position.z).toBeLessThan(game.player!.position.z)
 
     const cameraBefore = cameraManager.camera.position.clone()
     game.pause()

@@ -13,32 +13,19 @@ export const CRYSTAL_ZOMBIE: ZombieSpec = {
   lore: {
     description: 'Des cristaux ont percé sa chair de part en part.',
     behaviour: 'Fonce sur le joueur et varie ses trois coups.',
-    abilities: [
-      'Certains coups portent au-delà du corps à corps.',
-      'Certains coups vous projettent en l’air.',
-    ],
+    abilities: ['Certains coups portent au-delà du corps à corps.', 'Certains coups vous projettent en l’air.'],
     resistances: [],
     spawn: 'Sort de terre.',
     blows: {
-      attack_crystal_shard: [
-        'Éclat de cristal',
-        'Un projectile, à quelques pas.',
-      ],
-      attack_crystal_spikes: [
-        'Pics de cristal',
-        'Frappe le sol : l’onde vous soulève.',
-      ],
+      attack_crystal_shard: ['Éclat de cristal', 'Un projectile, à quelques pas.'],
+      attack_crystal_spikes: ['Pics de cristal', 'Frappe le sol : l’onde vous soulève.'],
       attack_crystal_ram: ['Bélier de cristal', 'Il se jette sur vous.'],
     },
   },
   modelHeight: 2.22,
   attacks: [
     blow('attack_crystal_shard', 2.1, 1.16, { reach: 3, push: 0.6 }),
-    blow('attack_crystal_spikes', 1.9, 0.81, {
-      reach: 1.6,
-      launch: 6,
-      damage: 1.2,
-    }),
+    blow('attack_crystal_spikes', 1.9, 0.81, { reach: 1.6, launch: 6, damage: 1.2 }),
     blow('attack_crystal_ram', 2, 1.25, { reach: 1.8, push: 2.4 }),
   ],
   clips: {

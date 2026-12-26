@@ -1,35 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { ARSENAL } from '../data/arsenal.ts'
 import { WEAPONS } from '../data/weapons.ts'
-import {
-  LEGACY_COMBAT_TUNING,
-  LEGACY_WEAPON_PROFILES,
-} from '../data/weapon-profiles.ts'
+import { LEGACY_COMBAT_TUNING, LEGACY_WEAPON_PROFILES } from '../data/weapon-profiles.ts'
 import { LEGACY_WEAPON_PRESENTATION } from '../data/weapon-presentation.ts'
-import {
-  buildLegacyWeaponDefinition,
-  buildLegacyWeaponDefinitions,
-  createDefaultCapabilityRegistry,
-  createWeaponRegistry,
-} from './weapon-arsenal.ts'
+import { buildLegacyWeaponDefinition, buildLegacyWeaponDefinitions, createDefaultCapabilityRegistry, createWeaponRegistry } from './weapon-arsenal.ts'
 import { CAPABILITY_KINDS, CapabilityRegistry } from './capability-registry.ts'
 
-const BASE_IDS = [
-  'pistol',
-  'smg',
-  'shotgun',
-  'rifle',
-  'sniper',
-  'railgun',
-  'rocket',
-  'tesla',
-  'axe',
-]
-const ALL_IDS = [
-  ...BASE_IDS,
-  'grenade',
-  ...ARSENAL.map(({ id }) => id),
-]
+const BASE_IDS = ['pistol', 'smg', 'shotgun', 'rifle', 'sniper', 'railgun', 'rocket', 'tesla', 'axe']
+const ALL_IDS = [...BASE_IDS, 'grenade', ...ARSENAL.map(({ id }) => id)]
 
 describe('weapon arsenal', () => {
   it('exposes the legacy weapons in order, then the thrown ones', () => {
@@ -42,27 +20,10 @@ describe('weapon arsenal', () => {
   it('preloads every built-in capability kind', () => {
     const capabilities = createDefaultCapabilityRegistry()
 
-    expect(capabilities.list(CAPABILITY_KINDS.TRIGGER)).toEqual([
-      'tap',
-      'automatic',
-      'knife',
-    ])
-    expect(capabilities.list(CAPABILITY_KINDS.DELIVERY)).toEqual([
-      'hitscan',
-      'melee',
-      'projectile',
-      'chain-lightning',
-    ])
-    expect(capabilities.list(CAPABILITY_KINDS.MODIFIER)).toEqual([
-      'pellet-falloff',
-      'pierce',
-      'explosive-round',
-    ])
-    expect(capabilities.list(CAPABILITY_KINDS.PAYLOAD)).toEqual([
-      'damage',
-      'explode',
-      'knockback',
-    ])
+    expect(capabilities.list(CAPABILITY_KINDS.TRIGGER)).toEqual(['tap', 'automatic', 'knife'])
+    expect(capabilities.list(CAPABILITY_KINDS.DELIVERY)).toEqual(['hitscan', 'melee', 'projectile', 'chain-lightning'])
+    expect(capabilities.list(CAPABILITY_KINDS.MODIFIER)).toEqual(['pellet-falloff', 'pierce', 'explosive-round'])
+    expect(capabilities.list(CAPABILITY_KINDS.PAYLOAD)).toEqual(['damage', 'explode', 'knockback'])
   })
 
   it('mirrors every numeric legacy stat in the SDK definitions', () => {
@@ -98,41 +59,22 @@ describe('weapon arsenal', () => {
       const definition = buildLegacyWeaponDefinition(row)
       const profile = LEGACY_WEAPON_PROFILES[row.id]
 
-      expect(definition.trigger.type).toBe(
-        row.id === 'axe'
-          ? 'knife'
-          : row.auto
-            ? 'automatic'
-            : 'tap',
-      )
+      expect(definition.trigger.type).toBe(row.id === 'axe' ? 'knife' : row.auto ? 'automatic' : 'tap')
       expect(definition.trigger.type).toBe(profile.trigger.type)
       expect(definition.delivery.type).toBe(profile.delivery.type)
-      expect(definition.presentation.modelAssetId).toBe(
-        LEGACY_WEAPON_PRESENTATION[row.id].modelAssetId,
-      )
+      expect(definition.presentation.modelAssetId).toBe(LEGACY_WEAPON_PRESENTATION[row.id].modelAssetId)
       expect(definition.presentation.sfx).toBe(row.sfx)
       expect(definition.presentation.rarityAssets).toEqual({})
     }
   })
 
   it('maps every legacy weapon to its expected capability family', () => {
-    const byId = Object.fromEntries(
-      buildLegacyWeaponDefinitions().map((definition) => [
-        definition.id,
-        definition,
-      ]),
-    )
+    const byId = Object.fromEntries(buildLegacyWeaponDefinitions().map((definition) => [definition.id, definition]))
 
-    for (const id of [
-      'pistol',
-      'smg',
-      'shotgun',
-      'rifle',
-      'sniper',
-      'railgun',
-    ]) {
+    for (const id of ['pistol', 'smg', 'shotgun', 'rifle', 'sniper', 'railgun']) {
       expect(byId[id].delivery.type).toBe('hitscan')
     }
+
     expect(byId.rocket.delivery.type).toBe('projectile')
     expect(byId.tesla.delivery.type).toBe('chain-lightning')
     expect(byId.axe.delivery.type).toBe('melee')
@@ -141,25 +83,17 @@ describe('weapon arsenal', () => {
     for (const id of ['smg', 'rifle', 'tesla']) {
       expect(byId[id].trigger.type).toBe('automatic')
     }
+
     for (const id of ['pistol', 'shotgun', 'sniper', 'railgun', 'rocket']) {
       expect(byId[id].trigger.type).toBe('tap')
     }
   })
 
   it('carries the legacy per-weapon tuning', () => {
-    const byId = Object.fromEntries(
-      buildLegacyWeaponDefinitions().map((definition) => [
-        definition.id,
-        definition,
-      ]),
-    )
+    const byId = Object.fromEntries(buildLegacyWeaponDefinitions().map((definition) => [definition.id, definition]))
 
     expect(byId.shotgun.modifiers).toEqual([
-      {
-        type: 'pellet-falloff',
-        maxDistance: LEGACY_COMBAT_TUNING.shotgunFalloffDistance,
-        minFactor: LEGACY_COMBAT_TUNING.shotgunFalloffFloor,
-      },
+      { type: 'pellet-falloff', maxDistance: LEGACY_COMBAT_TUNING.shotgunFalloffDistance, minFactor: LEGACY_COMBAT_TUNING.shotgunFalloffFloor },
     ])
 
     expect(byId.rocket.delivery).toMatchObject({
@@ -172,11 +106,7 @@ describe('weapon arsenal', () => {
     })
     expect(byId.rocket.payload).toEqual([
       { type: 'damage' },
-      {
-        type: 'explode',
-        radius: 5.5,
-        damagePlayer: 0,
-      },
+      { type: 'explode', radius: 5.5, damagePlayer: 0 },
     ])
 
     expect(byId.tesla.delivery).toMatchObject({
@@ -187,40 +117,30 @@ describe('weapon arsenal', () => {
 
     expect(byId.axe.payload).toEqual([
       { type: 'damage' },
-      {
-        type: 'knockback',
-        strength: 9,
-        duration: LEGACY_COMBAT_TUNING.meleeKnockDuration,
-      },
+      { type: 'knockback', strength: 9, duration: LEGACY_COMBAT_TUNING.meleeKnockDuration },
     ])
 
-    for (const id of [
-      'pistol',
-      'smg',
-      'rifle',
-      'sniper',
-      'railgun',
-    ]) {
+    for (const id of ['pistol', 'smg', 'rifle', 'sniper', 'railgun']) {
       expect(byId[id].modifiers).toEqual([])
       expect(byId[id].payload).toEqual([{ type: 'damage' }])
     }
   })
 
   it('fails explicitly when a legacy row has no SDK profile', () => {
-    expect(() =>
-      buildLegacyWeaponDefinition({ ...WEAPONS[0], id: 'unknown' }),
-    ).toThrow(RangeError)
+    expect(() => buildLegacyWeaponDefinition({ ...WEAPONS[0], id: 'unknown' })).toThrow(RangeError)
   })
 
   it('creates a registry with the 12 legacy weapons and usable runtimes', () => {
     const registry = createWeaponRegistry()
 
     expect(registry.list()).toEqual(ALL_IDS)
+
     for (const id of BASE_IDS) {
       const runtime = registry.createInstance(id)
       expect(runtime.id).toBe(id)
       expect(runtime.rarity.id).toBe('common')
     }
+
     expect(registry.createInstance('axe').mag).toBe(Infinity)
     registry.dispose()
   })
@@ -228,11 +148,13 @@ describe('weapon arsenal', () => {
   it('reuses a caller-provided capability registry and keeps its custom capabilities', () => {
     const capabilities = new CapabilityRegistry()
     const seeded = createDefaultCapabilityRegistry()
+
     for (const kind of Object.values(CAPABILITY_KINDS)) {
       for (const id of seeded.list(kind)) {
         capabilities.register(kind, id, seeded.require(kind, id))
       }
     }
+
     capabilities.register(CAPABILITY_KINDS.DELIVERY, 'stream', {
       execute: () => ({ hit: true }),
     })

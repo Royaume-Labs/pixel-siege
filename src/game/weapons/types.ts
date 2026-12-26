@@ -42,10 +42,23 @@ export interface WeaponStats {
   pierce?: number
   sfx?: string
   color?: string
-  rocket?: { speed: number; radius: number; dmg: number }
-  tesla?: { range?: number; chain?: number }
-  melee?: { range?: number; arc?: number; knock?: number }
-  thrown?: { radius: number }
+  rocket?: {
+    speed: number
+    radius: number
+    dmg: number
+  }
+  tesla?: {
+    range?: number
+    chain?: number
+  }
+  melee?: {
+    range?: number
+    arc?: number
+    knock?: number
+  }
+  thrown?: {
+    radius: number
+  }
 }
 
 export interface BeamConfig {
@@ -90,7 +103,9 @@ export interface WeaponDefinition {
   readonly modifiers: readonly Readonly<CapabilityDescriptor>[]
   readonly payload: readonly Readonly<CapabilityDescriptor>[]
   readonly presentation: Readonly<
-    WeaponPresentation & { rarityAssets: Record<string, RarityAsset> }
+    WeaponPresentation & {
+      rarityAssets: Record<string, RarityAsset>
+    }
   >
   readonly legacy: LegacyWeaponRow | null
   readonly tags: readonly string[]
@@ -104,7 +119,11 @@ export interface HitTarget {
   locateHit?(
     origin: Vec3,
     direction: Vec3,
-  ): (object & { factor: number }) | null
+  ):
+    | (object & {
+        factor: number
+      })
+    | null
   wound?(hit: object, damage: number, shot: unknown): void
 }
 
@@ -140,16 +159,7 @@ export interface EnemyHit {
 }
 
 export interface WorldQueries {
-  rayWorld(
-    ox: number,
-    oy: number,
-    oz: number,
-    dx: number,
-    dy: number,
-    dz: number,
-    maxT: number,
-    skipCollider?: CombatCollider | null,
-  ): WorldHit | null
+  rayWorld(ox: number, oy: number, oz: number, dx: number, dy: number, dz: number, maxT: number, skipCollider?: CombatCollider | null): WorldHit | null
   rayEnemies(
     enemies: readonly EnemyView[],
     ox: number,
@@ -169,7 +179,10 @@ export interface HitDescriptor {
   point?: Vec3 | null
   direction?: Vec3 | null
   amount?: number
-  knockback?: { x: number; z: number } | null
+  knockback?: {
+    x: number
+    z: number
+  } | null
   source?: DamageSource | object | null
   weaponId?: string | null
   damageType?: string
@@ -251,11 +264,16 @@ export interface ShotContext {
 
 /** Context handed to capabilities by the combat system. */
 export interface CombatContext extends ShotContext {
-  shooter: { position: Vec3 }
+  shooter: {
+    position: Vec3
+  }
   world: WorldQueries
   enemies: readonly EnemyView[]
   random(): number
-  fx: { beams: BeamFx[]; particles: ParticleFx[] }
+  fx: {
+    beams: BeamFx[]
+    particles: ParticleFx[]
+  }
   applyDamage(
     target: HitTarget,
     amount: number,
@@ -264,10 +282,7 @@ export interface CombatContext extends ShotContext {
       damageType?: string
     },
   ): number
-  applyPayloads(
-    payloads: readonly CapabilityDescriptor[],
-    hit: HitDescriptor,
-  ): PayloadSummary
+  applyPayloads(payloads: readonly CapabilityDescriptor[], hit: HitDescriptor): PayloadSummary
   explode(spec: ExplosionSpec): void
   spawnProjectile(spec: ProjectileSpec): void
   knockback(target: HitTarget, x: number, z: number, duration: number): void
@@ -335,19 +350,11 @@ export interface TriggerInput {
 }
 
 export interface TriggerCapability {
-  fire(
-    state: TriggerState,
-    input: TriggerInput,
-    config: CapabilityDescriptor,
-  ): number
+  fire(state: TriggerState, input: TriggerInput, config: CapabilityDescriptor): number
 }
 
 export interface DeliveryCapability {
-  execute(
-    context: CombatContext,
-    config: CapabilityDescriptor,
-    shot: Shot,
-  ): DeliveryResult | undefined | void
+  execute(context: CombatContext, config: CapabilityDescriptor, shot: Shot): DeliveryResult | undefined | void
 }
 
 export interface ModifierCapability {
@@ -355,11 +362,7 @@ export interface ModifierCapability {
 }
 
 export interface PayloadCapability {
-  apply(
-    context: CombatContext,
-    config: CapabilityDescriptor,
-    hit: HitDescriptor,
-  ): PayloadResult | null | undefined | void
+  apply(context: CombatContext, config: CapabilityDescriptor, hit: HitDescriptor): PayloadResult | null | undefined | void
 }
 
 export interface CapabilityMap {

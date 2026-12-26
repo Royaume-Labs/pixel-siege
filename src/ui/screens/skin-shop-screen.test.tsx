@@ -17,20 +17,23 @@ describe('SkinShopScreen', () => {
     const buy = vi.fn(async () => 'paid' as const)
     rendered = renderElement(
       <SkinShopScreen
-        account={{ currency: 'test', balance: 9000, owned: [], equipped: {} }}
-        createPreview={() => ({ show, dispose: () => {} })}
+        account={{
+          currency: 'test',
+          balance: 9000,
+          owned: [],
+          equipped: {},
+        }}
+        createPreview={() => ({
+          show,
+          dispose: () => {},
+        })}
         onBuy={buy}
         onWear={() => {}}
         onRefresh={async () => {}}
         onBack={() => {}}
       />,
     )
-    const click = (text: string) =>
-      act(() =>
-        [...document.querySelectorAll('button')]
-          .find((button) => button.textContent!.startsWith(text))!
-          .click(),
-      )
+    const click = (text: string) => act(() => [...document.querySelectorAll('button')].find((button) => button.textContent!.startsWith(text))!.click())
 
     click('Sakura')
     expect(document.body.textContent).toContain('Toutes les armes')

@@ -34,16 +34,17 @@ export function parseChapterProgress(text: string): ChapterProgress {
 /** Progress only ever goes forward: one victory keeps the chapter finished. */
 export function saveChapterProgress(wave: number, completed = false) {
   const before = parseChapterProgress(read())
+
   if (wave <= before.bestWave && (before.completed || !completed)) return
-  const next: ChapterProgress = {
-    bestWave: Math.max(wave, before.bestWave),
-    completed: before.completed || completed,
-  }
+
+  const next: ChapterProgress = { bestWave: Math.max(wave, before.bestWave), completed: before.completed || completed }
+
   try {
     window.localStorage.setItem(KEY, JSON.stringify(next))
   } catch {
     return
   }
+
   for (const listener of listeners) listener()
 }
 

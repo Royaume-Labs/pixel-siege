@@ -1,9 +1,4 @@
-import {
-  DAMAGE_TYPES,
-  applyDamage,
-  createDamageSource,
-  resolveDamageAttacker,
-} from '../../weapons/damage.ts'
+import { DAMAGE_TYPES, applyDamage, createDamageSource, resolveDamageAttacker } from '../../weapons/damage.ts'
 import { WEAPON_EVENTS } from '../../weapons/weapon-events.ts'
 import type { DamageSource, DamageTarget } from '../../weapons/damage.ts'
 import type { ExplosionSpec, Vec3 } from '../../weapons/types.ts'
@@ -70,11 +65,7 @@ export class ExplosionSystem {
    *   damage (legacy `ENEMIES`).
    * @param [options.getPlayer] Player actor, if any.
    */
-  constructor({
-    events = null,
-    getEnemies = () => EMPTY_LIST,
-    getPlayer = () => null,
-  }: ExplosionSystemOptions = {}) {
+  constructor({ events = null, getEnemies = () => EMPTY_LIST, getPlayer = () => null }: ExplosionSystemOptions = {}) {
     this.events = events
     this.getEnemies = getEnemies
     this.getPlayer = getPlayer
@@ -95,11 +86,11 @@ export class ExplosionSystem {
     damageEnemies = 0,
     damagePlayer = 0,
     source = null,
-  }: Omit<ExplosionSpec, 'damageEnemies' | 'damagePlayer'> &
-    Partial<ExplosionSpec>): ExplosionSummary {
+  }: Omit<ExplosionSpec, 'damageEnemies' | 'damagePlayer'> & Partial<ExplosionSpec>): ExplosionSummary {
     if (!Number.isFinite(radius) || radius <= 0) {
       throw new RangeError('Explosion radius must be a positive finite number')
     }
+
     const attacker = resolveDamageAttacker(source)
     const explosionSource = createDamageSource({
       attacker,
@@ -117,9 +108,11 @@ export class ExplosionSystem {
 
     if (damageEnemies > 0) {
       const enemies = [...this.getEnemies()]
+
       for (const enemy of enemies) {
         if (!enemy || enemy.alive === false || hitSet.has(enemy)) continue
         if (typeof enemy.isImmune === 'function' && enemy.isImmune()) continue
+
         const position = enemy.position
         const height = enemy.height ?? 0
         const actorRadius = enemy.radius ?? 0
@@ -127,60 +120,42 @@ export class ExplosionSystem {
         const dz = position.z - z
         const dy = position.y + height * 0.4 - y
         const distance = Math.hypot(dx, dz, dy)
+
         if (distance >= radius + actorRadius) continue
+
         hitSet.add(enemy)
         const falloff = clamp(1 - distance / (radius + actorRadius), 0.25, 1)
         const wasAlive = !isDead(enemy)
-        const applied = applyDamage(
-          enemy,
-          damageEnemies * falloff,
-          explosionSource,
-        )
+        const applied = applyDamage(enemy, damageEnemies * falloff, explosionSource)
         const killed = wasAlive && isDead(enemy)
+
         if (!killed && enemy.knock !== undefined) {
           const inv = 1 / (distance || 1)
-          enemy.knock = {
-            x: dx * inv * 7 * falloff,
-            z: dz * inv * 7 * falloff,
-            t: 0.25,
-          }
+          enemy.knock = { x: dx * inv * 7 * falloff, z: dz * inv * 7 * falloff, t: 0.25 }
         }
+
         summary.hits.push({ actor: enemy, damage: applied, killed })
       }
     }
 
     if (damagePlayer > 0) {
       const player = this.getPlayer()
+
       if (player && player.alive !== false) {
         const px = player.position.x - x
         const pz = player.position.z - z
         const distance = Math.hypot(px, pz)
+
         if (distance < radius) {
           const falloff = clamp(1 - distance / radius, 0.2, 1)
           const wasAlive = !isDead(player)
-          const applied = applyDamage(
-            player,
-            damagePlayer * falloff,
-            explosionSource,
-          )
-          summary.playerHit = {
-            actor: player,
-            damage: applied,
-            killed: wasAlive && isDead(player),
-          }
+          const applied = applyDamage(player, damagePlayer * falloff, explosionSource)
+          summary.playerHit = { actor: player, damage: applied, killed: wasAlive && isDead(player) }
         }
       }
     }
 
-    this.events?.emit(WEAPON_EVENTS.EXPLOSION, {
-      x,
-      y,
-      z,
-      radius,
-      source: explosionSource,
-      hits: summary.hits.length,
-      playerHit: summary.playerHit !== null,
-    })
+    this.events?.emit(WEAPON_EVENTS.EXPLOSION, { x, y, z, radius, source: explosionSource, hits: summary.hits.length, playerHit: summary.playerHit !== null })
     return summary
   }
 
@@ -190,6 +165,7 @@ export class ExplosionSystem {
 
   dispose() {
     if (this.disposed) return
+
     this.reset()
     this.events = null
     this.getEnemies = () => EMPTY_LIST

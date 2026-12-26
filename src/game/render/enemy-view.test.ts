@@ -2,7 +2,9 @@ import { expect, it } from 'vitest'
 import { EnemyView, type EnemyViewSource } from './enemy-view.ts'
 
 it('stands a box in until the model is there, out of the ground', () => {
-  const view = new EnemyView({ heightAt: () => 0 })
+  const view = new EnemyView({
+    heightAt: () => 0,
+  })
   const zombie: EnemyViewSource = {
     id: 1000,
     kind: 'zombie-standard',

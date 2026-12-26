@@ -1,22 +1,9 @@
 import { RARITIES } from '../data/rarities.ts'
-import {
-  TUNE_LEVELS,
-  tuneFactor,
-  type Tunes,
-  type TuneStat,
-} from '../data/stations.ts'
-import {
-  duplicateAmmoRefill,
-  fireRateMultiplier,
-  magazineSize,
-  reloadMultiplier,
-  startingAmmo,
-} from './weapon-modifiers.ts'
+import { TUNE_LEVELS, tuneFactor, type Tunes, type TuneStat } from '../data/stations.ts'
+import { duplicateAmmoRefill, fireRateMultiplier, magazineSize, reloadMultiplier, startingAmmo } from './weapon-modifiers.ts'
 import type { TriggerState, WeaponDefinition } from './types.ts'
 
-const RARITY_INDEX = new Map(
-  RARITIES.map((rarity, index) => [rarity.id, index]),
-)
+const RARITY_INDEX = new Map(RARITIES.map((rarity, index) => [rarity.id, index]))
 
 /**
  * Runtime state of one weapon instance owned by an actor.
@@ -61,7 +48,9 @@ export class WeaponRuntime {
     if (!definition || typeof definition !== 'object') {
       throw new TypeError('WeaponRuntime requires a definition')
     }
+
     const rarity = RARITIES[rarityIdx]
+
     if (!rarity) {
       throw new RangeError(`Unknown rarity index: ${rarityIdx}`)
     }
@@ -104,10 +93,12 @@ export class WeaponRuntime {
    */
   upgradeRarity(rarityIdx: number): boolean {
     const rarity = RARITIES[rarityIdx]
+
     if (!rarity) {
       throw new RangeError(`Unknown rarity index: ${rarityIdx}`)
     }
     if (rarity.mul <= this.damageMul) return false
+
     this.rarityIdx = rarityIdx
     this.rarity = rarity
     this.damageMul = rarity.mul
@@ -122,11 +113,9 @@ export class WeaponRuntime {
    */
   refillDuplicateAmmo(): number {
     if (this.ammoMax === Infinity) return 0
+
     const before = this.ammo
-    this.ammo = Math.min(
-      this.ammoMax,
-      this.ammo + duplicateAmmoRefill(this.ammoMax),
-    )
+    this.ammo = Math.min(this.ammoMax, this.ammo + duplicateAmmoRefill(this.ammoMax))
     return this.ammo - before
   }
 
@@ -141,6 +130,7 @@ export class WeaponRuntime {
     if (!Number.isFinite(amount) || amount < 0) {
       throw new RangeError('Ammo amount must be a non-negative finite number')
     }
+
     const before = this.ammo
     this.ammo = Math.min(this.ammoMax, this.ammo + amount)
     return this.ammo - before
@@ -153,11 +143,7 @@ export class WeaponRuntime {
    * @returns {number}
    */
   shotCooldown(mods: readonly string[]): number {
-    return (
-      this.definition.stats.cooldown *
-      fireRateMultiplier(mods) *
-      tuneFactor(this.tunes, 'rate')
-    )
+    return this.definition.stats.cooldown * fireRateMultiplier(mods) * tuneFactor(this.tunes, 'rate')
   }
 
   /**
@@ -167,20 +153,16 @@ export class WeaponRuntime {
    * @returns {number}
    */
   reloadDuration(mods: readonly string[]): number {
-    return (
-      (this.definition.stats.reload || 1) *
-      reloadMultiplier(mods) *
-      tuneFactor(this.tunes, 'reload')
-    )
+    return (this.definition.stats.reload || 1) * reloadMultiplier(mods) * tuneFactor(this.tunes, 'reload')
   }
 
   /** Magazine of this weapon with its rarity, the mods and its tunes. */
   magazine(mods: readonly string[], tunes: Tunes = this.tunes) {
     const base = this.definition.stats.mag
+
     if (base === undefined) return this.magSize
-    return Math.round(
-      magazineSize(base, this.rarity, mods) * tuneFactor(tunes, 'magazine'),
-    )
+
+    return Math.round(magazineSize(base, this.rarity, mods) * tuneFactor(tunes, 'magazine'))
   }
 
   /**
@@ -190,12 +172,16 @@ export class WeaponRuntime {
    */
   tune(stat: TuneStat, mods: readonly string[]) {
     const level = this.tunes[stat] ?? 0
+
     if (level >= TUNE_LEVELS) return false
+
     this.tunes = { ...this.tunes, [stat]: level + 1 }
+
     if (stat === 'magazine' && this.magSize !== Infinity) {
       this.magSize = this.magazine(mods)
       this.mag = this.magSize
     }
+
     return true
   }
 
@@ -217,9 +203,11 @@ export class WeaponRuntime {
    */
   static rarityIndex(rarityId: string): number {
     const index = RARITY_INDEX.get(rarityId)
+
     if (index === undefined) {
       throw new RangeError(`Unknown rarity identifier: "${rarityId}"`)
     }
+
     return index
   }
 }

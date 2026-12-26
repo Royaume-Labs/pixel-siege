@@ -18,14 +18,8 @@ export const CHROMATIC_ZOMBIE: ZombieSpec = {
     spawn: 'Sort de terre.',
     blows: {
       attack_prism_bolt: ['Trait de prisme', 'Un projectile, à quelques pas.'],
-      attack_rainbow_flash: [
-        'Éclair arc-en-ciel',
-        'Une explosion tout autour de lui.',
-      ],
-      attack_spectrum_beam: [
-        'Rayon spectral',
-        'Un jet continu à courte distance.',
-      ],
+      attack_rainbow_flash: ['Éclair arc-en-ciel', 'Une explosion tout autour de lui.'],
+      attack_spectrum_beam: ['Rayon spectral', 'Un jet continu à courte distance.'],
     },
   },
   modelHeight: 2.16,

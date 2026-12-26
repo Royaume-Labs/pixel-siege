@@ -10,23 +10,14 @@ import { WEAPONS } from './game/data/weapons.ts'
 import type { SavedGame } from './shared/types/saved-game.ts'
 import { PROGRESSION_EVENTS } from './game/systems/progression/progression-system.ts'
 import { bestiaryEntries } from './bestiary-view.ts'
-import {
-  saveZombieKill,
-  saveZombieSeen,
-  useBestiary,
-} from './ui/hooks/use-bestiary.ts'
+import { saveZombieKill, saveZombieSeen, useBestiary } from './ui/hooks/use-bestiary.ts'
 import { DiscoveryPopup } from './ui/components/discovery-popup.tsx'
 import { WAVES } from './game/data/waves.ts'
 import { useProgressReport } from './ui/hooks/use-chapter-stats.ts'
 import { standingLine } from './ui/screens/stats-wording.ts'
 import { saveBestScore, useBestScores } from './ui/hooks/use-best-scores.ts'
 import { saveChapterProgress } from './ui/hooks/use-chapter-progress.ts'
-import {
-  deleteGame,
-  loadGame,
-  saveGame,
-  useSavedGames,
-} from './ui/hooks/use-saved-games.ts'
+import { deleteGame, loadGame, saveGame, useSavedGames } from './ui/hooks/use-saved-games.ts'
 import { saveWeaponKill, useWeaponKills } from './ui/hooks/use-weapon-kills.ts'
 import { useChat } from './ui/hooks/use-chat.ts'
 import { useKey } from './ui/hooks/use-key.ts'
@@ -43,11 +34,7 @@ import { lastCode, useLobby } from './ui/hooks/use-lobby.ts'
 import { useGameState } from './ui/hooks/use-game-state.ts'
 import { useInterfaceSounds } from './ui/hooks/use-interface-sounds.ts'
 import { useKeyLabels } from './ui/hooks/use-key-labels.ts'
-import {
-  currentSettings,
-  saveSettings,
-  useSettings,
-} from './ui/hooks/use-settings.ts'
+import { currentSettings, saveSettings, useSettings } from './ui/hooks/use-settings.ts'
 import { EndScreen } from './ui/screens/end-screen.tsx'
 import { Hud } from './ui/screens/hud.tsx'
 import { DropOverlay, NightVision } from './ui/components/drop-overlay.tsx'
@@ -62,12 +49,7 @@ import { PauseScreen } from './ui/screens/pause-screen.tsx'
 import type { Wardrobe } from './ui/screens/wardrobe-screen.tsx'
 import { useSkins } from './ui/hooks/use-skins.ts'
 import { saveWardrobe, useWardrobe } from './ui/hooks/use-wardrobe.ts'
-import {
-  DEFAULT_LOOK,
-  LOCKED_PIECES,
-  WARDROBE_COLLECTIONS,
-  WARDROBE_SLOTS,
-} from './game/data/wardrobe.ts'
+import { DEFAULT_LOOK, LOCKED_PIECES, WARDROBE_COLLECTIONS, WARDROBE_SLOTS } from './game/data/wardrobe.ts'
 import { WebglScreen } from './ui/screens/webgl-screen.tsx'
 
 function reportSaveError(error: unknown) {
@@ -81,9 +63,7 @@ const MAP_SEED = 'ROYAUME-001'
 const MENU_DIFFICULTIES = Object.values(DIFFICULTIES).map((difficulty) => ({
   id: difficulty.id,
   label: difficulty.label,
-  weapons: difficulty.start.map(
-    (id) => WEAPONS.find((weapon) => weapon.id === id)!.name,
-  ),
+  weapons: difficulty.start.map((id) => WEAPONS.find((weapon) => weapon.id === id)!.name),
   count: difficulty.count,
   health: difficulty.hp,
   damage: difficulty.dmg,
@@ -99,14 +79,7 @@ declare global {
 }
 
 // A run without waves has nothing to show.
-const NO_RUN = {
-  wave: 0,
-  waveCount: 0,
-  score: 0,
-  kills: 0,
-  difficulty: '',
-  seed: '',
-}
+const NO_RUN = { wave: 0, waveCount: 0, score: 0, kills: 0, difficulty: '', seed: '' }
 
 /** Set once an arrival has been watched: it can then be skipped. */
 const DROP_SEEN = 'pixel-siege:arrival-seen'
@@ -114,35 +87,23 @@ const DROP_SEEN = 'pixel-siege:arrival-seen'
 function toggleMute() {
   const settings = currentSettings()
   const { audio } = settings
-  saveSettings({ ...settings, audio: { ...audio, muted: !audio.muted } })
+  saveSettings({
+    ...settings,
+    audio: { ...audio, muted: !audio.muted },
+  })
 }
 
 function saveFullscreen(fullscreen: boolean) {
   const settings = currentSettings()
-  saveSettings({ ...settings, display: { ...settings.display, fullscreen } })
+  saveSettings({
+    ...settings,
+    display: { ...settings.display, fullscreen },
+  })
 }
 
 /** The HUD of a run: only what the game publishes, nothing made up. */
 function hudSnapshot(live: HudUpdate): HudSnapshot {
-  const {
-    heading,
-    position,
-    health,
-    guard,
-    hurt,
-    dead,
-    weapons,
-    pickup,
-    minimap,
-    run,
-    chestInReach,
-    swaps,
-    credits,
-    supplies,
-    station,
-    life,
-    scope,
-  } = live
+  const { heading, position, health, guard, hurt, dead, weapons, pickup, minimap, run, chestInReach, swaps, credits, supplies, station, life, scope } = live
   return {
     scope,
     heading,
@@ -163,11 +124,7 @@ function hudSnapshot(live: HudUpdate): HudSnapshot {
     life,
     vitals: { health, guard },
     hurt,
-    minimap: {
-      ...minimap,
-      chests: run?.chests ?? [],
-      enemies: run?.enemies ?? [],
-    },
+    minimap: { ...minimap, chests: run?.chests ?? [], enemies: run?.enemies ?? [] },
     crosshair: { spread: 0.2 },
   }
 }
@@ -186,16 +143,16 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
   /** A run started over is not flown in again. */
   const onFoot = useRef(false)
   /** Save the next run starts from. */
-  const resumed = useRef<{ id: string; game: SavedGame } | null>(null)
+  const resumed = useRef<{
+    id: string
+    game: SavedGame
+  } | null>(null)
   const [live, setLive] = useState<HudUpdate | null>(null)
   const [settings, setSettings] = useSettings()
   const keyLabel = useKeyLabels()
   const savedWardrobe = useWardrobe()
   const skins = useSkins()
-  const createHandsPreview = useCallback(
-    (canvas: HTMLCanvasElement) => game!.createHandsPreview(canvas),
-    [game],
-  )
+  const createHandsPreview = useCallback((canvas: HTMLCanvasElement) => game!.createHandsPreview(canvas), [game])
   const [wardrobe, setWardrobe] = useState<Wardrobe | null>(null)
   const [difficulty, setDifficulty] = useState('normal')
   const state = useGameState(game)
@@ -230,8 +187,7 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
     if (wave) saveChapterProgress(wave, victory)
   }, [wave, victory])
   const stats = useProgressReport(wave, victory)
-  const standing =
-    stats && wave ? standingLine(stats, wave, victory) : undefined
+  const standing = stats && wave ? standingLine(stats, wave, victory) : undefined
   const { session, lobby, error, host, join, leave } = useLobby((message) => {
     if (message.type === 'start-run') {
       // Still on the end screen of the previous run.
@@ -254,7 +210,10 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
 
   function toggleVoice() {
     const { voice } = settings
-    setSettings({ ...settings, voice: { ...voice, enabled: !voice.enabled } })
+    setSettings({
+      ...settings,
+      voice: { ...voice, enabled: !voice.enabled },
+    })
   }
 
   function openChat() {
@@ -268,14 +227,8 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
   }
 
   // In a run the keys go through the game; the lobby has no run to ask.
-  useKey(
-    settings.controls.bindings['open-chat'],
-    canChat && state === GAME_STATES.MENU ? openChat : undefined,
-  )
-  useKey(
-    settings.controls.bindings['toggle-voice'],
-    online && state === GAME_STATES.MENU ? toggleVoice : undefined,
-  )
+  useKey(settings.controls.bindings['open-chat'], canChat && state === GAME_STATES.MENU ? openChat : undefined)
+  useKey(settings.controls.bindings['toggle-voice'], online && state === GAME_STATES.MENU ? toggleVoice : undefined)
   // Subscribed on every render: the handlers read the current choices.
   useEffect(() => {
     const stops = [
@@ -302,6 +255,7 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
     // Developer helpers: `?seed=ABC&overview&hour=22`.
     const params = new URLSearchParams(window.location.search)
     let created: Game
+
     try {
       created = new Game({
         canvas: canvasRef.current!,
@@ -318,54 +272,46 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
       setFailed(true)
       return undefined
     }
+
     const unsubscribe = created.events.on(CORE_EVENTS.HUD_UPDATED, setLive)
-    const unsubscribeSave = created.events.on(
-      PROGRESSION_EVENTS.WAVE_STARTED,
-      () => {
-        void wallet.refresh()
-        const save = created.snapshotSave()
-        if (!save) return
-        // One after the other: two first saves would make two games.
-        saving.current = saving.current
-          .then(async () => {
-            saveId.current = await saveGame(saveId.current, save)
-          })
-          .catch(reportSaveError)
-      },
-    )
-    const unsubscribeKills = created.events.on(
-      CORE_EVENTS.WEAPON_KILL,
-      ({ weaponId }: { weaponId: string }) => saveWeaponKill(weaponId),
-    )
-    const unsubscribeSeen = created.events.on(
-      CORE_EVENTS.ZOMBIE_SEEN,
-      ({ kind, wave }: { kind: string; wave: number }) => {
-        if (!saveZombieSeen(kind, wave)) return
-        // The base zombie is no variant: it is only recorded.
-        if (kind === 'zombie-standard') return
-        created.playInterfaceSound('discovery')
-        setDiscoveries((queue) => [...queue, kind])
-      },
-    )
-    const unsubscribeZombieKills = created.events.on(
-      CORE_EVENTS.ZOMBIE_KILLED,
-      ({ kind }: { kind: string }) => saveZombieKill(kind),
-    )
-    const handleResize = () =>
-      created.resize(window.innerWidth, window.innerHeight)
+    const unsubscribeSave = created.events.on(PROGRESSION_EVENTS.WAVE_STARTED, () => {
+      void wallet.refresh()
+      const save = created.snapshotSave()
+
+      if (!save) return
+      // One after the other: two first saves would make two games.
+      saving.current = saving.current
+        .then(async () => {
+          saveId.current = await saveGame(saveId.current, save)
+        })
+        .catch(reportSaveError)
+    })
+    const unsubscribeKills = created.events.on(CORE_EVENTS.WEAPON_KILL, ({ weaponId }: { weaponId: string }) => saveWeaponKill(weaponId))
+    const unsubscribeSeen = created.events.on(CORE_EVENTS.ZOMBIE_SEEN, ({ kind, wave }: {
+      kind: string
+      wave: number
+    }) => {
+      if (!saveZombieSeen(kind, wave)) return
+      // The base zombie is no variant: it is only recorded.
+      if (kind === 'zombie-standard') return
+
+      created.playInterfaceSound('discovery')
+      setDiscoveries((queue) => [...queue, kind])
+    })
+    const unsubscribeZombieKills = created.events.on(CORE_EVENTS.ZOMBIE_KILLED, ({ kind }: { kind: string }) => saveZombieKill(kind))
+    const handleResize = () => created.resize(window.innerWidth, window.innerHeight)
     window.addEventListener('resize', handleResize)
-    const unsubscribeMute = created.events.on(
-      CORE_EVENTS.MUTE_TOGGLED,
-      toggleMute,
-    )
+    const unsubscribeMute = created.events.on(CORE_EVENTS.MUTE_TOGGLED, toggleMute)
     // Closing the tab: the last state of an online run goes first.
     const flush = () => created.flushCheckpoint()
     window.addEventListener('pagehide', flush)
     created.start()
+
     if (params.has('overview')) {
       maps.load()
       created.startRun()
     }
+
     setGame(created)
     setWardrobe({
       slots: WARDROBE_SLOTS,
@@ -374,6 +320,7 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
       defaults: DEFAULT_LOOK,
       createPreview: (canvas) => created.createWardrobePreview(canvas),
     })
+
     if (import.meta.env.DEV) {
       // The production build drops the branch.
       window.__pixelSiegeGame = created
@@ -388,9 +335,11 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
       unsubscribeZombieKills()
       unsubscribeSave()
       unsubscribeMute()
+
       if (import.meta.env.DEV && window.__pixelSiegeGame === created) {
         delete window.__pixelSiegeGame
       }
+
       created.dispose()
     }
   }, [maps, wallet])
@@ -398,6 +347,7 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
   // The casino moves the balance too: read again on every return to the menu.
   useEffect(() => {
     if (state !== GAME_STATES.MENU) return
+
     void wallet.refresh().then(() => setRoy(wallet.balance))
   }, [wallet, state])
 
@@ -418,9 +368,8 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
   const { fullscreen } = settings.display
   useEffect(() => {
     if (fullscreen === Boolean(document.fullscreenElement)) return
-    const change = fullscreen
-      ? document.documentElement.requestFullscreen?.()
-      : document.exitFullscreen?.()
+
+    const change = fullscreen ? document.documentElement.requestFullscreen?.() : document.exitFullscreen?.()
     // Refused after a reload: the switch then turns itself off.
     change?.catch(() => saveFullscreen(false))
   }, [fullscreen])
@@ -436,11 +385,7 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
 
   // A menu over the run needs the mouse back.
   useEffect(() => {
-    if (
-      state === GAME_STATES.PAUSED ||
-      state === GAME_STATES.MODS ||
-      state === GAME_STATES.END
-    ) {
+    if (state === GAME_STATES.PAUSED || state === GAME_STATES.MODS || state === GAME_STATES.END) {
       game!.input.exitPointerLock()
     }
   }, [game, state])
@@ -453,6 +398,7 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
     // Asked now: the browser only grants it right after the click.
     if (screen.touch) enterLandscape()
     game!.input.requestPointerLock()
+
     try {
       // The jump track is waited for here so it is ready at the door.
       maps.load()
@@ -462,9 +408,7 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
       const flown = !onFoot.current && !resumed.current
       onFoot.current = false
       game!.startRun(seed, {
-        drop: flown
-          ? { skippable: localStorage.getItem(DROP_SEEN) !== null }
-          : null,
+        drop: flown ? { skippable: localStorage.getItem(DROP_SEEN) !== null } : null,
         difficulty: chosen as keyof typeof DIFFICULTIES,
         session,
       })
@@ -485,13 +429,11 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
   async function resumeGame(id: string) {
     try {
       const saved = await loadGame(id)
+
       if (!saved) return
+
       resumed.current = { id, game: saved }
-      session.send({
-        type: 'start-run',
-        seed: saved.seed,
-        difficulty: saved.difficulty,
-      })
+      session.send({ type: 'start-run', seed: saved.seed, difficulty: saved.difficulty })
     } catch (error) {
       reportSaveError(error)
     }
@@ -503,11 +445,7 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
     game!.input.requestPointerLock()
   }
 
-  const inRun =
-    state === GAME_STATES.PLAYING ||
-    state === GAME_STATES.PAUSED ||
-    state === GAME_STATES.MODS ||
-    state === GAME_STATES.SHOP
+  const inRun = state === GAME_STATES.PLAYING || state === GAME_STATES.PAUSED || state === GAME_STATES.MODS || state === GAME_STATES.SHOP
   const arriving = inRun && !!live?.drop
   const walking = live?.drop?.stage === 'landed'
   // Seen once: from the next run on it may be skipped.
@@ -516,20 +454,16 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
     if (wasArriving.current && !live?.drop) {
       localStorage.setItem(DROP_SEEN, '1')
     }
+
     wasArriving.current = !!live?.drop
   }, [live])
-  useDropMusic(
-    game,
-    live?.drop ?? null,
-    settings.audio,
-    state === GAME_STATES.PAUSED,
-  )
+  useDropMusic(game, live?.drop ?? null, settings.audio, state === GAME_STATES.PAUSED)
 
   const { bindings } = settings.controls
   const badge = profile ? { ...profile, roy } : undefined
-  const firstKey = (codes: readonly string[]) =>
-    codes[0] ? keyLabel(codes[0]).toUpperCase() : '—'
+  const firstKey = (codes: readonly string[]) => (codes[0] ? keyLabel(codes[0]).toUpperCase() : '—')
   const snapshot = live && hudSnapshot(live)
+
   if (snapshot?.announcement) {
     snapshot.announcement = { ...snapshot.announcement, standing }
   }
@@ -561,12 +495,7 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
             grenadeKey={firstKey(bindings['throw-grenade'])}
             medkitKey={firstKey(bindings['use-medkit'])}
             fps={settings.display.showFps ? live.fps : undefined}
-            onSelectWeapon={
-              screen.touch
-                ? (slot) =>
-                    game!.input.pressTouch(`weapon-${slot}` as BindableAction)
-                : undefined
-            }
+            onSelectWeapon={screen.touch ? (slot) => game!.input.pressTouch(`weapon-${slot}` as BindableAction) : undefined}
           />
         </>
       )}
@@ -587,9 +516,7 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
         <TouchControls
           input={game!.input}
           arrival={arriving && !walking ? live.drop!.stage : undefined}
-          interact={
-            !!(live.station || live.pickup || live.chestInReach)
-          }
+          interact={!!(live.station || live.pickup || live.chestInReach)}
           online={!!online}
         />
       )}
@@ -609,13 +536,7 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
           lobby={lobby}
           profile={badge}
           difficulty={DIFFICULTIES[squadDifficulty(lobby.players)]}
-          onStart={() =>
-            session.send({
-              type: 'start-run',
-              seed: MAP_SEED,
-              difficulty: squadDifficulty(lobby.players),
-            })
-          }
+          onStart={() => session.send({ type: 'start-run', seed: MAP_SEED, difficulty: squadDifficulty(lobby.players) })}
           settings={settings}
           onSettingsChange={setSettings}
           chatKey={firstKey(settings.controls.bindings['open-chat'])}
@@ -632,9 +553,7 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
           waves={WAVES.total}
           settings={settings}
           onSettingsChange={setSettings}
-          onPlay={({ difficulty }) =>
-            session.send({ type: 'start-run', seed: MAP_SEED, difficulty })
-          }
+          onPlay={({ difficulty }) => session.send({ type: 'start-run', seed: MAP_SEED, difficulty })}
           savedGames={savedGames}
           onResumeGame={resumeGame}
           onDeleteGame={(id) => deleteGame(id).catch(reportSaveError)}
@@ -663,11 +582,7 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
           weapons={snapshot?.weapons.items.filter((item) => !!item) ?? []}
           run={snapshot?.run}
           mods={live?.run?.mods ?? []}
-          trophies={WEAPONS.map(({ id, name }) => ({
-            id,
-            name,
-            kills: weaponKills[id] ?? 0,
-          }))}
+          trophies={WEAPONS.map(({ id, name }) => ({ id, name, kills: weaponKills[id] ?? 0 }))}
           settings={settings}
           onSettingsChange={setSettings}
           profile={badge}
@@ -713,20 +628,13 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
       {state === GAME_STATES.END && (
         <EndScreen
           standing={standing}
-          result={{
-            ...(live?.run ?? { ...NO_RUN, victory: false }),
-            time: game!.time,
-          }}
+          result={{ ...(live?.run ?? { ...NO_RUN, victory: false }), time: game!.time }}
           onReplay={() => {
             game!.returnToMenu()
             // A session goes back to its lobby, where the host restarts.
             if (!lobby) {
               onFoot.current = true
-              session.send({
-                type: 'start-run',
-                seed: MAP_SEED,
-                difficulty,
-              })
+              session.send({ type: 'start-run', seed: MAP_SEED, difficulty })
             }
           }}
           onMenu={() => {
@@ -737,13 +645,7 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
       )}
       {online && (
         // Out of the run, a menu holds the left of the screen.
-        <div
-          className={
-            state === GAME_STATES.PLAYING
-              ? 'chat-layer'
-              : 'chat-layer chat-layer--menu'
-          }
-        >
+        <div className={state === GAME_STATES.PLAYING ? 'chat-layer' : 'chat-layer chat-layer--menu'}>
           <VoiceStatus
             state={voice}
             pushToTalk={settings.voice.mode === 'push-to-talk'}
@@ -751,14 +653,7 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
             toggleKey={firstKey(bindings['toggle-voice'])}
           />
           {settings.chat.enabled && (
-            <ChatBox
-              lines={chat.lines}
-              open={chatOpen}
-              maxLength={chat.maxLength}
-              settings={settings.chat}
-              onSend={chat.send}
-              onClose={closeChat}
-            />
+            <ChatBox lines={chat.lines} open={chatOpen} maxLength={chat.maxLength} settings={settings.chat} onSend={chat.send} onClose={closeChat} />
           )}
         </div>
       )}

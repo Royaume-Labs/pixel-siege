@@ -15,11 +15,7 @@ const sessions: SocketSession[] = []
 const games: Game[] = []
 
 function createGame(session: SocketSession) {
-  const loop = {
-    start() {},
-    stop() {},
-    dispose() {},
-  } as unknown as GameLoop
+  const loop = { start() {}, stop() {}, dispose() {} } as unknown as GameLoop
   const game = new Game({ loop, world: new World() })
   game.startRun('CO-OP', { session })
   game.startWaves()
@@ -31,9 +27,12 @@ function createGame(session: SocketSession) {
 async function play(done: () => boolean, limit = 400) {
   for (let frame = 0; frame < limit; frame++) {
     for (const game of games) game.update(0.1)
+
     await new Promise((resolve) => setTimeout(resolve, 2))
+
     if (done()) return
   }
+
   throw new Error('The games never got there')
 }
 
@@ -61,18 +60,13 @@ afterAll(() => {
 
 describe('a run shared by two players', () => {
   it('shows each player to the other, and the same enemies', async () => {
-    await play(
-      () =>
-        host.link!.others.length === 1 &&
-        guest.link!.others.length === 1 &&
-        guest.enemySystem!.enemies.length > 0,
-    )
+    await play(() => host.link!.others.length === 1 && guest.link!.others.length === 1 && guest.enemySystem!.enemies.length > 0)
 
     const ids = new Set(host.enemySystem!.enemies.map(({ id }) => id))
+
     for (const { id } of guest.enemySystem!.enemies) expect(ids).toContain(id)
-    expect(guest.loot!.chests.map(({ id }) => id)).toEqual(
-      host.loot!.chests.map(({ id }) => id),
-    )
+
+    expect(guest.loot!.chests.map(({ id }) => id)).toEqual(host.loot!.chests.map(({ id }) => id))
   })
 
   it('counts on the host what the guest kills', async () => {
@@ -84,9 +78,7 @@ describe('a run shared by two players', () => {
 
     await play(() => guest.enemySystem!.kills === 1)
 
-    expect(host.enemySystem!.enemies.some(({ id }) => id === enemy.id)).toBe(
-      false,
-    )
+    expect(host.enemySystem!.enemies.some(({ id }) => id === enemy.id)).toBe(false)
     expect(guest.progression!.score).toBe(host.progression!.score)
   })
 
@@ -115,9 +107,7 @@ describe('a run shared by two players', () => {
 
     extra.leave()
 
-    await play(
-      () => host.link!.others.length === 1 && guest.link!.others.length === 1,
-    )
+    await play(() => host.link!.others.length === 1 && guest.link!.others.length === 1)
   })
 
   it('ends for all once everybody has fallen', async () => {

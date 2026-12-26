@@ -14,34 +14,41 @@ interface Dressed {
   asked?: SoldierLook
 }
 
-export async function dressSoldier(
-  root: THREE.Object3D,
-  look: SoldierLook,
-  models: ModelSource,
-  { castShadow = false } = {},
-) {
+export async function dressSoldier(root: THREE.Object3D, look: SoldierLook, models: ModelSource, { castShadow = false } = {}) {
   const state = root.userData as Dressed
   state.asked = look
   const pieces = Object.values(fullLook(look)).filter(Boolean)
+
   const files = [...new Set(pieces.map((piece) => fileOfPiece(piece)!))]
   const collections = new Map(
     await Promise.all(
       files.map(async (file) => {
         const id = wardrobeAssetId(file)
         const { object } = await models.create(id, { castShadow })
-        return [file, [...object.children]] as const
+        return [
+          file,
+          [...object.children],
+        ] as const
       }),
     ),
   )
+
   if (state.asked !== look) return
+
   for (const node of state.worn ?? []) node.removeFromParent()
+
   state.worn = []
+
   for (const piece of pieces) {
     for (const node of collections.get(fileOfPiece(piece)!)!) {
       const [name, bone] = node.name.split('__')
+
       if (name !== piece) continue
+
       const target = root.getObjectByName(bone!)
+
       if (!target) continue
+
       target.add(node)
       state.worn.push(node)
     }

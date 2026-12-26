@@ -1,20 +1,11 @@
 import { ENEMY_TUNING } from '../../data/enemy-tuning.ts'
 import { INPUT_ACTIONS } from '../input/input-bindings.ts'
-import {
-  PLAYER_EVENTS,
-  PLAYER_LOOK,
-} from '../../entities/player/player-state.ts'
+import { PLAYER_EVENTS, PLAYER_LOOK } from '../../entities/player/player-state.ts'
 import type { EventEmitter } from '../../core/event-bus.ts'
 import type { Player } from '../../entities/player/player.ts'
 import type { InputSystem } from '../input/input-system.ts'
 import type { PlayerPhysicsSystem } from './player-physics-system.ts'
-import {
-  boostSlideJump,
-  evadeSpeed,
-  readEvadeTaps,
-  readSlideKey,
-  slideOnLanding,
-} from './player-evade.ts'
+import { boostSlideJump, evadeSpeed, readEvadeTaps, readSlideKey, slideOnLanding } from './player-evade.ts'
 import { PLAYER_POSTURES } from '../../core/constants.ts'
 
 function clamp(value: number, min: number, max: number) {
@@ -55,7 +46,11 @@ export interface PlayerMovementSystemOptions {
  */
 /** What stands in the way of the player. */
 export interface Body {
-  position: { x: number; y: number; z: number }
+  position: {
+    x: number
+    y: number
+    z: number
+  }
   radius: number
   height: number
   alive: boolean
@@ -66,42 +61,39 @@ export interface Body {
  * Stop the player at the bodies it walked into, on the side it came from
  * (`fromX`, `fromZ`), so that no step or dash carries it through one.
  */
-function blockByBodies(
-  player: Player,
-  bodies: readonly Body[],
-  fromX: number,
-  fromZ: number,
-) {
+function blockByBodies(player: Player, bodies: readonly Body[], fromX: number, fromZ: number) {
   const { position } = player
+
   for (const body of bodies) {
     // Still coming out of the ground, or jumped clean over.
     if (!body.alive || body.spawnT > 0) continue
     if (Math.abs(body.position.y - player.feetY) >= body.height) continue
+
     const min = body.radius + ENEMY_TUNING.playerGap
     let x = position.x - body.position.x
     let z = position.z - body.position.z
     const backX = fromX - body.position.x
     const backZ = fromZ - body.position.z
     const crossed = x * backX + z * backZ < 0
+
     if (!crossed && Math.hypot(x, z) >= min) continue
+
     if (crossed) {
       // Only a step that ran into the body counts, not one passing it by.
       const stepX = position.x - fromX
       const stepZ = position.z - fromZ
-      const share = Math.max(
-        0,
-        Math.min(
-          1,
-          -(backX * stepX + backZ * stepZ) / (stepX * stepX + stepZ * stepZ),
-        ),
-      )
-      if (Math.hypot(backX + stepX * share, backZ + stepZ * share) >= min)
-        continue
+      const share = Math.max(0, Math.min(1, -(backX * stepX + backZ * stepZ) / (stepX * stepX + stepZ * stepZ)))
+
+      if (Math.hypot(backX + stepX * share, backZ + stepZ * share) >= min) continue
+
       x = backX
       z = backZ
     }
+
     const distance = Math.hypot(x, z)
+
     if (distance <= 0.0001) continue
+
     position.x = body.position.x + (x / distance) * min
     position.z = body.position.z + (z / distance) * min
   }
@@ -113,7 +105,10 @@ export class PlayerMovementSystem {
   declare events: EventEmitter | null
   declare physics: PlayerPhysicsSystem | null
   declare input: InputSystem | null
-  declare look: { x: number; y: number }
+  declare look: {
+    x: number
+    y: number
+  }
   declare bodies: () => readonly Body[]
 
   constructor(
@@ -155,6 +150,7 @@ export class PlayerMovementSystem {
    */
   update(dt: number) {
     const player = this.player
+
     if (this.disposed || !player || !player.alive) return
 
     this.#applyLook(player)
@@ -179,14 +175,12 @@ export class PlayerMovementSystem {
     // Going downhill holds a slide up.
     const { evade, onGround } = player.movement
     player.movement.uphill = onGround && player.feetY - height > 0.01
+
     if (evade?.kind === 'slide' && onGround && height - player.feetY > 0.01) {
       evade.time = Math.max(0, evade.time - dt * 0.8)
     }
-    this.#updateSprint(
-      player,
-      dt,
-      Math.hypot(player.position.x - x, player.position.z - z) > step / 2,
-    )
+
+    this.#updateSprint(player, dt, Math.hypot(player.position.x - x, player.position.z - z) > step / 2)
   }
 
   /**
@@ -194,18 +188,18 @@ export class PlayerMovementSystem {
    * `mx = right - left`, `mz = forward - backward`.
    *
    */
-  readAxes(): { mx: number; mz: number } {
-    const mx =
-      (this.input!.isDown(INPUT_ACTIONS.RIGHT) ? 1 : 0) -
-      (this.input!.isDown(INPUT_ACTIONS.LEFT) ? 1 : 0)
-    const mz =
-      (this.input!.isDown(INPUT_ACTIONS.FORWARD) ? 1 : 0) -
-      (this.input!.isDown(INPUT_ACTIONS.BACKWARD) ? 1 : 0)
+  readAxes(): {
+    mx: number
+    mz: number
+  } {
+    const mx = (this.input!.isDown(INPUT_ACTIONS.RIGHT) ? 1 : 0) - (this.input!.isDown(INPUT_ACTIONS.LEFT) ? 1 : 0)
+    const mz = (this.input!.isDown(INPUT_ACTIONS.FORWARD) ? 1 : 0) - (this.input!.isDown(INPUT_ACTIONS.BACKWARD) ? 1 : 0)
     return { mx, mz }
   }
 
   dispose() {
     if (this.disposed) return
+
     this.player = null
     this.input = null
     this.physics = null
@@ -215,13 +209,11 @@ export class PlayerMovementSystem {
 
   #applyLook(player: Player) {
     const look = this.input!.consumeLook(this.look)
+
     if (look.x === 0 && look.y === 0) return
+
     player.yaw -= look.x * PLAYER_LOOK.sensitivity
-    player.pitch = clamp(
-      player.pitch - look.y * PLAYER_LOOK.sensitivity,
-      -PLAYER_LOOK.pitchLimit,
-      PLAYER_LOOK.pitchLimit,
-    )
+    player.pitch = clamp(player.pitch - look.y * PLAYER_LOOK.sensitivity, -PLAYER_LOOK.pitchLimit, PLAYER_LOOK.pitchLimit)
   }
 
   #handleViewToggle(player: Player) {
@@ -232,10 +224,13 @@ export class PlayerMovementSystem {
 
   #handleDash(player: Player) {
     const movement = player.movement
+
     if (movement.canDash || !this.input!.isDown(INPUT_ACTIONS.DASH)) {
       movement.sprintLocked = false
     }
+
     if (!this.input!.wasPressed(INPUT_ACTIONS.DASH)) return
+
     if (!movement.canDash) movement.sprintLocked = true
     if (!player.alive || !movement.canDash || movement.evade) return
 
@@ -244,6 +239,7 @@ export class PlayerMovementSystem {
     const cy = Math.cos(player.yaw)
     let dx
     let dz
+
     if (mx !== 0 || mz !== 0) {
       const length = Math.hypot(mx, mz)
       dx = (mx * cy - mz * sy) / length
@@ -263,14 +259,18 @@ export class PlayerMovementSystem {
 
   #handleJump(player: Player) {
     if (!this.input!.wasPressed(INPUT_ACTIONS.JUMP)) return
+
     const movement = player.movement
     // A jump cuts a slide short and leaves with its speed; a roll finishes.
     const sliding = movement.evade?.kind.startsWith('slide') ?? false
+
     if (movement.evade) {
       if (!sliding) return
+
       movement.evade = null
       movement.evadeCd = movement.config.evadeCooldown
     }
+
     if (this.physics!.jump(player) === 'jump' && sliding) {
       boostSlideJump(player)
     }
@@ -279,8 +279,8 @@ export class PlayerMovementSystem {
   /** The slide key, held outside a slide, crouches. */
   #crouch(player: Player) {
     const { onGround, evade } = player.movement
-    const down =
-      onGround && !evade && this.input!.isDown(INPUT_ACTIONS.SLIDE)
+    const down = onGround && !evade && this.input!.isDown(INPUT_ACTIONS.SLIDE)
+
     if (down && player.posture === PLAYER_POSTURES.STANDING) {
       player.setPosture(PLAYER_POSTURES.CROUCHED)
     } else if (!down && player.posture === PLAYER_POSTURES.CROUCHED) {
@@ -291,19 +291,13 @@ export class PlayerMovementSystem {
   // A blocked player is not running: the run-up starts over.
   #updateSprint(player: Player, dt: number, advanced: boolean) {
     const movement = player.movement
-    movement.sprintTime =
-      movement.sprinting && advanced ? movement.sprintTime + dt : 0
-
+    movement.sprintTime = movement.sprinting && advanced ? movement.sprintTime + dt : 0
   }
 
   #tickTimers(player: Player, dt: number) {
     player.invuln = Math.max(0, player.invuln - dt)
     player.hurtT = Math.max(0, player.hurtT - dt)
-    player.recoil = lerp(
-      player.recoil,
-      0,
-      Math.min(1, dt * player.movement.config.recoilDecay),
-    )
+    player.recoil = lerp(player.recoil, 0, Math.min(1, dt * player.movement.config.recoilDecay))
     player.landingTimer = Math.max(0, player.landingTimer - dt)
     player.movement.tick(dt)
   }
@@ -340,11 +334,7 @@ export class PlayerMovementSystem {
     // Legacy quirk: while dashing the speed multiplier is bypassed
     // (`6.4 * (P.dashT > 0 ? 1 : moveMul())`).
     const baseSpeed =
-      config.baseSpeed *
-      (movement.dashT > 0 ? 1 : movement.speedMultiplier) *
-      (player.posture === PLAYER_POSTURES.CROUCHED
-        ? config.crouchSpeedMultiplier
-        : 1)
+      config.baseSpeed * (movement.dashT > 0 ? 1 : movement.speedMultiplier) * (player.posture === PLAYER_POSTURES.CROUCHED ? config.crouchSpeedMultiplier : 1)
     const sprintSpeed = baseSpeed * config.sprintMultiplier
     const speed = movement.sprinting ? sprintSpeed : baseSpeed
     movement.accelerate(wx * speed, wz * speed, dt)
@@ -352,6 +342,7 @@ export class PlayerMovementSystem {
     let vz = movement.velocity.z
     // An evade replaces the walk, and the walk resumes from a standstill.
     const evade = movement.evade
+
     if (evade) {
       const pace = evadeSpeed(player)
       vx = evade.x * pace
@@ -361,25 +352,26 @@ export class PlayerMovementSystem {
       movement.velocity.x = vx * kept
       movement.velocity.z = vz * kept
     }
+
     if (!movement.onGround) {
       vx *= config.airMoveFactor
       vz *= config.airMoveFactor
     }
+
     if (movement.dashT > 0) {
       vx += movement.dashDir.x * config.dashSpeed
       vz += movement.dashDir.z * config.dashSpeed
     }
+
     if (movement.forwardBoost > 0.01) {
       vx += movement.forwardBoostDir.x * movement.forwardBoost
       vz += movement.forwardBoostDir.z * movement.forwardBoost
-      movement.forwardBoost = Math.max(
-        0,
-        movement.forwardBoost - dt * config.superJumpForwardDecay,
-      )
+      movement.forwardBoost = Math.max(0, movement.forwardBoost - dt * config.superJumpForwardDecay)
     }
 
     // Thrown back by a blast.
     const { knock } = player
+
     if (knock) {
       vx += knock.x
       vz += knock.z
@@ -391,17 +383,14 @@ export class PlayerMovementSystem {
     player.position.z += vz * dt
 
     movement.moving = moving
+
     if (moving && movement.onGround) {
       movement.walkPhase += dt * speed * config.walkPhaseRate
     } else {
-      movement.walkPhase = lerp(
-        movement.walkPhase,
-        0,
-        dt * config.walkPhaseDecay,
-      )
+      movement.walkPhase = lerp(movement.walkPhase, 0, dt * config.walkPhaseDecay)
     }
-    movement.bobT +=
-      dt * (moving ? speed * config.walkPhaseRate : config.idleBobRate)
+
+    movement.bobT += dt * (moving ? speed * config.walkPhaseRate : config.idleBobRate)
     return Math.hypot(vx, vz) * dt
   }
 
@@ -412,8 +401,11 @@ export class PlayerMovementSystem {
         player.gesture = { clip, left: seconds }
       }
     }
+
     const { gesture } = player
+
     if (!gesture) return
+
     gesture.left -= dt
     if (gesture.left <= 0 || player.movement.moving) player.gesture = null
   }

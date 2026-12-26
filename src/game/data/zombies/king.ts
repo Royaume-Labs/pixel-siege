@@ -49,12 +49,7 @@ export const KING_ZOMBIE: ZombieSpec = {
       reach: 8,
       dash: [0.7, 1.75],
     }),
-    blow('attack_tyrant_grab', 4, 3.1, {
-      damage: 1.8,
-      push: 6,
-      launch: 9,
-      reach: 0.6,
-    }),
+    blow('attack_tyrant_grab', 4, 3.1, { damage: 1.8, push: 6, launch: 9, reach: 0.6 }),
   ],
   clips: {
     idle: ['idle', 'idle_menace'],

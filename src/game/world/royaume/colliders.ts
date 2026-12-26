@@ -30,10 +30,7 @@ const OPEN = new Set<ModelName>([
   'throne_dais',
 ] as ModelName[])
 /** Half width of the way through a building. */
-const PASSAGES: Partial<Record<string, number>> = {
-  arch_house: 2.2,
-  castle_gatehouse: 5,
-}
+const PASSAGES: Partial<Record<string, number>> = { arch_house: 2.2, castle_gatehouse: 5 }
 /** Trees only stop a body at their trunk. */
 const TRUNKS = new Set(['dead_tree', 'red_tree'])
 /** Walls are thin but still stop a body. */
@@ -48,10 +45,14 @@ const EAVES = 0.3
 export function propBoxes(props: readonly Prop[]): Solid[] {
   return props.flatMap(({ name, x, y, z, turn, scale }) => {
     let [x0, x1, height, z0, z1]: number[] = [...MODELS[name]]
+
     if (OPEN.has(name)) return []
+
     const low = height! * scale < MIN_HEIGHT
     const thin = Math.min(x1! - x0!, z1! - z0!) * scale < MIN_SIDE
+
     if (low || (thin && !WALLS.has(name))) return []
+
     if (TRUNKS.has(name)) [x0, x1, z0, z1] = [-0.4, 0.4, -0.4, 0.4]
     else if (Math.min(x1! - x0!, z1! - z0!) > 4) {
       ;[x0, x1, z0, z1] = [x0! + EAVES, x1! - EAVES, z0! + EAVES, z1! - EAVES]
@@ -65,7 +66,9 @@ export function propBoxes(props: readonly Prop[]): Solid[] {
       : [[x0!, x1!, z0!, z1!]]
     return parts.map((part) => {
       let [a, b, c, d] = part as [number, number, number, number]
+
       for (let k = 0; k < turn; k++) [a, b, c, d] = [c, d, -b, -a]
+
       return {
         minx: x + a * scale,
         maxx: x + b * scale,
@@ -80,14 +83,7 @@ export function propBoxes(props: readonly Prop[]): Solid[] {
 
 /** The cliffs of the castle hill and of its ramp, and the back of the throne. */
 export function reliefBoxes(): Solid[] {
-  const box = (
-    minx: number,
-    maxx: number,
-    minz: number,
-    maxz: number,
-    maxy: number,
-    miny = 0,
-  ): Solid => ({ minx, maxx, miny, maxy, minz, maxz })
+  const box = (minx: number, maxx: number, minz: number, maxz: number, maxy: number, miny = 0): Solid => ({ minx, maxx, miny, maxy, minz, maxz })
   const { minx, maxx, minz, maxz, h } = HILL
   const boxes = [
     box(minx - 1, maxx + 1, minz - 1, minz, h),
@@ -98,22 +94,18 @@ export function reliefBoxes(): Solid[] {
     box(DAIS.x - 2, DAIS.x + 2, DAIS.z - 5.2, DAIS.z - 4.4, h + 8, h),
   ]
   const length = RAMP.foot - RAMP.top
+
   for (let at = 0; at < length; at += 4) {
     const top = h * (1 - at / length) - 2
+
     if (top <= 0.5) continue
+
     for (const side of [-1, 1]) {
       const inner = side * RAMP.half
       const outer = side * (RAMP.half + 1)
-      boxes.push(
-        box(
-          Math.min(inner, outer),
-          Math.max(inner, outer),
-          RAMP.top + at,
-          RAMP.top + at + 4,
-          top,
-        ),
-      )
+      boxes.push(box(Math.min(inner, outer), Math.max(inner, outer), RAMP.top + at, RAMP.top + at + 4, top))
     }
   }
+
   return boxes
 }

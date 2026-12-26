@@ -41,14 +41,10 @@ describe('WeaponRegistry', () => {
     const registry = createRegistry()
     registry.register(simpleDefinition('custom-gun'))
 
-    expect(() => registry.register(simpleDefinition('custom-gun'))).toThrow(
-      /already registered/,
-    )
+    expect(() => registry.register(simpleDefinition('custom-gun'))).toThrow(/already registered/)
     // Deliberately invalid definitions.
     expect(() => registry.register(null!)).toThrow(TypeError)
-    expect(() => registry.register({ id: '' } as WeaponDefinition)).toThrow(
-      TypeError,
-    )
+    expect(() => registry.register({ id: '' } as WeaponDefinition)).toThrow(TypeError)
     expect(() => registry.require('missing')).toThrow(RangeError)
     expect(registry.unregister('missing')).toBe(false)
   })
@@ -58,22 +54,30 @@ describe('WeaponRegistry', () => {
 
     expect(() =>
       registry.register(
-        simpleDefinition('bad-trigger', { trigger: { type: 'unknown' } }),
+        simpleDefinition('bad-trigger', {
+          trigger: { type: 'unknown' },
+        }),
       ),
     ).toThrow(/Unknown trigger capability "unknown"/)
     expect(() =>
       registry.register(
-        simpleDefinition('bad-delivery', { delivery: { type: 'unknown' } }),
+        simpleDefinition('bad-delivery', {
+          delivery: { type: 'unknown' },
+        }),
       ),
     ).toThrow(/Unknown delivery capability "unknown"/)
     expect(() =>
       registry.register(
-        simpleDefinition('bad-modifier', { modifiers: [{ type: 'unknown' }] }),
+        simpleDefinition('bad-modifier', {
+          modifiers: [{ type: 'unknown' }],
+        }),
       ),
     ).toThrow(/Unknown modifier capability "unknown"/)
     expect(() =>
       registry.register(
-        simpleDefinition('bad-payload', { payload: [{ type: 'unknown' }] }),
+        simpleDefinition('bad-payload', {
+          payload: [{ type: 'unknown' }],
+        }),
       ),
     ).toThrow(/Unknown payload capability "unknown"/)
     expect(registry.list()).toEqual([])
@@ -96,16 +100,16 @@ describe('WeaponRegistry', () => {
     expect(runtime.magSize).toBe(16)
     // Math.round(40 * 0.5 * 1.4) = 28
     expect(runtime.ammo).toBe(28)
-    expect(runtime).not.toBe(
-      registry.createInstance('custom-gun', { rarityIdx: 2 }),
-    )
+    expect(runtime).not.toBe(registry.createInstance('custom-gun', { rarityIdx: 2 }))
     expect(registry.damageOf(runtime, ['hawk'])).toBeCloseTo(10 * 1.26 * 1.15)
   })
 
   it('accepts capabilities registered on the shared capability registry before building', () => {
     const capabilities = new CapabilityRegistry()
     const registry = new WeaponRegistry({ capabilities })
-    capabilities.register(CAPABILITY_KINDS.TRIGGER, 'tap', { fire: () => 1 })
+    capabilities.register(CAPABILITY_KINDS.TRIGGER, 'tap', {
+      fire: () => 1,
+    })
     capabilities.register(CAPABILITY_KINDS.DELIVERY, 'stream', {
       execute: () => ({ hit: true }),
     })
@@ -132,8 +136,6 @@ describe('WeaponRegistry', () => {
 
     expect(registry.disposed).toBe(true)
     expect(registry.has('custom-gun')).toBe(false)
-    expect(() => registry.register(simpleDefinition('other'))).toThrow(
-      /disposed/,
-    )
+    expect(() => registry.register(simpleDefinition('other'))).toThrow(/disposed/)
   })
 })

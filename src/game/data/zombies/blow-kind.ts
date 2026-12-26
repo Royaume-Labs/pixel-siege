@@ -14,7 +14,9 @@ const WORDS: readonly (readonly [BlowKind, RegExp])[] = [
 
 export function blowKind(spec: ZombieSpec, clip: string): BlowKind | null {
   const text = spec.lore.blows[clip]?.[1]
+
   if (!text) return null
+
   return WORDS.find(([, words]) => words.test(text))?.[0] ?? null
 }
 
@@ -23,17 +25,11 @@ const COLOURS: readonly (readonly [RegExp, number])[] = [
   [/fire|ember|cinder|lava|magma|furnace|immol/, 0xff7a1e],
   [/ice|frost|snow|blizzard/, 0xbfe8ff],
   [/blood|gut/, 0xc0182a],
-  [
-    /acid|venom|toxic|poison|slime|mucus|bile|chemical|rot|swamp|gamma|isotope|fume/,
-    0x8fe03a,
-  ],
+  [/acid|venom|toxic|poison|slime|mucus|bile|chemical|rot|swamp|gamma|isotope|fume/, 0x8fe03a],
   [/water|brine/, 0x3aa8e8],
   [/light|thunder|ball_lightning|prism|spectrum/, 0xffe766],
   [/void|shadow|soul|death|rune|spirit|nebula|corrupt/, 0xa35cff],
-  [
-    /sand|dune|mud|rock|stone|boulder|gravel|quake|bone|tremor|slam|stab/,
-    0xb59a74,
-  ],
+  [/sand|dune|mud|rock|stone|boulder|gravel|quake|bone|tremor|slam|stab/, 0xb59a74],
   [/smoke|ash|steam|breath|gust/, 0x8d8d95],
 ]
 

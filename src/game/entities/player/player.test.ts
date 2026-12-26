@@ -4,12 +4,7 @@ import { ACTOR_EVENTS } from '../actor.ts'
 import { EventBus } from '../../core/event-bus.ts'
 import { Player } from './player.ts'
 import { PlayerMovement } from '../../components/player/player-movement.ts'
-import {
-  PLAYER_ANIMATION_STATES,
-  PLAYER_DIMENSIONS,
-  PLAYER_EVENTS,
-  PLAYER_VIEWS,
-} from './player-state.ts'
+import { PLAYER_ANIMATION_STATES, PLAYER_DIMENSIONS, PLAYER_EVENTS, PLAYER_VIEWS } from './player-state.ts'
 
 function createPlayer(options = {}) {
   const events = new EventBus()
@@ -21,7 +16,9 @@ function createPlayer(options = {}) {
 
 describe('Player', () => {
   it('initializes as an Actor with the legacy dimensions and state', () => {
-    const { player } = createPlayer({ position: { x: 2, y: 0, z: -3 } })
+    const { player } = createPlayer({
+      position: { x: 2, y: 0, z: -3 },
+    })
 
     expect(player.id).toBe(1)
     expect(player.type).toBe('player')
@@ -59,13 +56,9 @@ describe('Player', () => {
     expect(() => new Player({ id: 0, events })).toThrow(/id/)
     expect(() => new Player({ id: 1, events, maxHp: 0 })).toThrow(/maxHp/)
     // @ts-expect-error -- deliberately invalid options
-    expect(() => new Player({ id: 1, events, view: 'top-down' })).toThrow(
-      /view/,
-    )
+    expect(() => new Player({ id: 1, events, view: 'top-down' })).toThrow(/view/)
     // @ts-expect-error -- deliberately invalid options
-    expect(() => new Player({ id: 1, events, posture: 'backflip' })).toThrow(
-      /posture/,
-    )
+    expect(() => new Player({ id: 1, events, posture: 'backflip' })).toThrow(/posture/)
     const { player } = createPlayer()
     // @ts-expect-error -- deliberately invalid options
     expect(() => player.setViewMode('top-down')).toThrow(/view/)
@@ -108,7 +101,9 @@ describe('Player', () => {
     player.movement.onGround = false
     player.movement.moving = true
 
-    player.reset({ position: { x: 4, y: 0, z: -2 } })
+    player.reset({
+      position: { x: 4, y: 0, z: -2 },
+    })
 
     expect(player.position).toEqual({ x: 4, y: 0, z: -2 })
     expect(player.alive).toBe(true)
@@ -175,10 +170,7 @@ describe('Player', () => {
 
     expect(player.toggleView()).toBe(PLAYER_VIEWS.FIRST_PERSON)
     expect(player.view).toBe(PLAYER_VIEWS.FIRST_PERSON)
-    expect(changed).toHaveBeenLastCalledWith({
-      player,
-      view: PLAYER_VIEWS.FIRST_PERSON,
-    })
+    expect(changed).toHaveBeenLastCalledWith({ player, view: PLAYER_VIEWS.FIRST_PERSON })
 
     expect(player.toggleView()).toBe(PLAYER_VIEWS.THIRD_PERSON)
     expect(changed).toHaveBeenCalledTimes(2)
@@ -193,11 +185,7 @@ describe('Player', () => {
 
     expect(player.isAttacked(40)).toBe(40)
     expect(player.hp).toBe(60)
-    expect(hit).toHaveBeenCalledWith({
-      actor: player,
-      damage: 40,
-      source: null,
-    })
+    expect(hit).toHaveBeenCalledWith({ actor: player, damage: 40, source: null })
     expect(killed).not.toHaveBeenCalled()
 
     expect(player.isAttacked(60)).toBe(60)

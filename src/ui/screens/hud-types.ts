@@ -1,13 +1,6 @@
 // What the UI reads from the game. The part the game publishes lives in
 // `shared/`, since the game side cannot import from `ui/`.
-import type {
-  HudAnnouncement,
-  HudBoss,
-  HudUpdate,
-  HudWeapons,
-  MapPosition,
-  MapRect,
-} from '../../shared/types/hud.ts'
+import type { HudAnnouncement, HudBoss, HudUpdate, HudWeapons, MapPosition, MapRect } from '../../shared/types/hud.ts'
 
 export type * from '../../shared/types/hud.ts'
 
@@ -19,16 +12,7 @@ export interface HudVitals {
 
 /** The quarter the player stands in. */
 export interface HudZone {
-  kind:
-    | 'town'
-    | 'square'
-    | 'castle'
-    | 'cathedral'
-    | 'market'
-    | 'military'
-    | 'industry'
-    | 'station'
-    | 'forest'
+  kind: 'town' | 'square' | 'castle' | 'cathedral' | 'market' | 'military' | 'industry' | 'station' | 'forest'
   name: string
 }
 
@@ -47,8 +31,16 @@ export interface HudRun {
 
 export interface HudMinimap {
   walls: MapRect[]
-  chests: { x: number; y: number; content: 'weapon' | 'supply' }[]
-  enemies: { x: number; y: number; type: string }[]
+  chests: {
+    x: number
+    y: number
+    content: 'weapon' | 'supply'
+  }[]
+  enemies: {
+    x: number
+    y: number
+    type: string
+  }[]
 }
 
 export interface HudSnapshot {
@@ -57,7 +49,11 @@ export interface HudSnapshot {
   run?: HudRun
   boss?: HudBoss | null
   /** `standing` compares the player with the others, once known. */
-  announcement?: (HudAnnouncement & { standing?: string }) | null
+  announcement?:
+    | (HudAnnouncement & {
+        standing?: string
+      })
+    | null
   vitals: HudVitals
   credits?: number | null
   supplies?: HudUpdate['supplies']
@@ -71,7 +67,9 @@ export interface HudSnapshot {
   zone?: HudZone
   weapons: HudWeapons
   minimap: HudMinimap
-  crosshair: { spread: number }
+  crosshair: {
+    spread: number
+  }
   position?: MapPosition
   dead?: boolean
   pickup?: string | null

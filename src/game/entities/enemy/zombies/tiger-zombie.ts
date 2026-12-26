@@ -2,7 +2,10 @@ import { BOSS } from '../../../data/boss.ts'
 import { blow } from '../../../data/zombies/zombie-spec.ts'
 import { Zombie } from './zombie.ts'
 
-const RISE = blow('intro_rise', 5, 5, { damage: 0, hits: [] })
+const RISE = blow('intro_rise', 5, 5, {
+  damage: 0,
+  hits: [],
+})
 
 /** The pet of the king: it gets up a moment after its master. */
 export class TigerZombie extends Zombie {
@@ -34,6 +37,7 @@ export class TigerZombie extends Zombie {
       this.#delay -= dt
       if (this.#delay <= 0) this.play(RISE)
     }
+
     return super.advanceAttack(dt)
   }
 }

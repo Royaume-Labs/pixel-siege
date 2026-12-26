@@ -29,28 +29,19 @@ const FADE_SECONDS = 0.12
 const SHELL = { start: 0.45, each: 0.62, end: 0.75 }
 
 /** Seconds of each one-shot action; a reload gets its own from the game. */
-const SECONDS = {
-  equip: 0.7,
-  fire: 0.12,
-  aim_fire: 0.12,
-  attack: 0.45,
-  attack_heavy: 0.6,
-}
+const SECONDS = { equip: 0.7, fire: 0.12, aim_fire: 0.12, attack: 0.45, attack_heavy: 0.6 }
 /** A pump gun works its action in the fire clip. */
 const PUMP_FIRE_SECONDS = 0.6
 
 /** The steps of a reload lasting `seconds`, `rounds` shells at a time or not. */
 export function reloadSteps(seconds: number, rounds: number | null): ArmStep[] {
   if (rounds === null) return [{ action: 'reload', seconds }]
+
   const shells = Math.max(1, rounds)
   const scale = seconds / (SHELL.start + SHELL.each * shells + SHELL.end)
   return [
     { action: 'reload_start', seconds: SHELL.start * scale },
-    {
-      action: 'reload_shell',
-      seconds: SHELL.each * shells * scale,
-      cycle: SHELL.each * scale,
-    },
+    { action: 'reload_shell', seconds: SHELL.each * shells * scale, cycle: SHELL.each * scale },
     { action: 'reload_end', seconds: SHELL.end * scale },
   ]
 }
@@ -97,22 +88,21 @@ export class ArmAnimator {
 
   update(dt: number): ArmPose {
     this.#left -= dt
+
     while (this.#steps.length && this.#left <= 0) {
       this.#steps.shift()
       this.#left += this.#steps[0]?.seconds ?? 0
       this.#serial++
     }
+
     const step = this.#steps[0]
+
     if (!step) {
       if (this.stance !== this.#shownStance) this.#serial++
       this.#shownStance = this.stance
-      return {
-        action: this.stance,
-        cycle: null,
-        loop: true,
-        serial: this.#serial,
-      }
+      return { action: this.stance, cycle: null, loop: true, serial: this.#serial }
     }
+
     return {
       action: step.action,
       cycle: step.cycle ?? step.seconds,
@@ -130,10 +120,7 @@ export class ArmLayer {
   readonly mixer: THREE.AnimationMixer
   readonly clips: ReadonlyMap<string, THREE.AnimationClip>
 
-  constructor(
-    mixer: THREE.AnimationMixer,
-    clips: ReadonlyMap<string, THREE.AnimationClip>,
-  ) {
+  constructor(mixer: THREE.AnimationMixer, clips: ReadonlyMap<string, THREE.AnimationClip>) {
     this.mixer = mixer
     this.clips = clips
   }
@@ -145,31 +132,33 @@ export class ArmLayer {
 
   show(name: string | null, pose?: ArmPose) {
     const key = name === null ? '' : `${name}#${pose!.serial}`
+
     if (key === this.#shown) return
+
     this.#shown = key
     const clip = name === null ? undefined : this.clips.get(name)
     const previous = this.#current
+
     if (!clip) {
       previous?.fadeOut(FADE_SECONDS)
       this.#current = null
       return
     }
+
     const action = this.mixer.clipAction(clip)
     action.reset()
-    action.setLoop(
-      pose!.loop ? THREE.LoopRepeat : THREE.LoopOnce,
-      pose!.loop ? Infinity : 1,
-    )
+    action.setLoop(pose!.loop ? THREE.LoopRepeat : THREE.LoopOnce, pose!.loop ? Infinity : 1)
     action.clampWhenFinished = !pose!.loop
     action.setEffectiveTimeScale(pose!.cycle ? clip.duration / pose!.cycle : 1)
     action.setEffectiveWeight(1)
     action.play()
+
     if (previous && previous !== action) {
       action.crossFadeFrom(previous, FADE_SECONDS, false)
     }
+
     this.#current = action
   }
 }
 
-export const clipsByName = (clips: readonly THREE.AnimationClip[] = []) =>
-  new Map(clips.map((clip) => [clip.name, clip]))
+export const clipsByName = (clips: readonly THREE.AnimationClip[] = []) => new Map(clips.map((clip) => [clip.name, clip]))

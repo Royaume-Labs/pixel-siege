@@ -14,10 +14,7 @@ export const HORNED_ZOMBIE: ZombieSpec = {
   lore: {
     description: 'Des cornes lui ont percé le crâne.',
     behaviour: 'Avance au pas lourd et frappe fort.',
-    abilities: [
-      'Certains coups portent au-delà du corps à corps.',
-      'Certains coups vous projettent en l’air.',
-    ],
+    abilities: ['Certains coups portent au-delà du corps à corps.', 'Certains coups vous projettent en l’air.'],
     resistances: [],
     spawn: 'Sort de terre.',
     blows: {

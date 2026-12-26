@@ -18,12 +18,7 @@ export interface MultiplayerScreenProps {
  * Host a game or join one by code. Each action stays disabled until its
  * callback is supplied: the session layer does not exist yet.
  */
-export function MultiplayerScreen({
-  onHost,
-  onJoin,
-  previousCode = '',
-  onBack,
-}: MultiplayerScreenProps) {
+export function MultiplayerScreen({ onHost, onJoin, previousCode = '', onBack }: MultiplayerScreenProps) {
   const [code, setCode] = useState(previousCode)
   const trimmed = code.trim().toUpperCase()
 
@@ -35,22 +30,14 @@ export function MultiplayerScreen({
   }
 
   return (
-    <Screen
-      label="Multijoueur"
-      className="menu-screen"
-      hints={[{ keys: 'Échap', label: 'Retour' }]}
-    >
+    <Screen label="Multijoueur" className="menu-screen" hints={[{ keys: 'Échap', label: 'Retour' }]}>
       <div className="menu-screen__column">
         <Heading title="MULTIJOUEUR" subtitle="Opération en escouade" />
         <Button variant="primary" disabled={!onHost} onClick={onHost}>
           HÉBERGER UNE PARTIE
         </Button>
         <form className="menu-screen__join" onSubmit={handleJoin}>
-          <TextField
-            label="Code de la partie"
-            value={code}
-            onChange={(event) => setCode(event.target.value)}
-          />
+          <TextField label="Code de la partie" value={code} onChange={(event) => setCode(event.target.value)} />
           <Button type="submit" disabled={!onJoin || !trimmed}>
             REJOINDRE
           </Button>

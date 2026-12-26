@@ -1,14 +1,7 @@
 import type { EnemyDefinition } from '../../data/enemy-definition.ts'
 import { ENEMY_TUNING } from '../../data/enemy-tuning.ts'
 import { anatomyOf, WOUND_TUNING } from '../../data/wounds.ts'
-import {
-  createWounds,
-  damageFactor,
-  inflict,
-  locateHit,
-  type Wounds,
-  type WoundHit,
-} from './wounds.ts'
+import { createWounds, damageFactor, inflict, locateHit, type Wounds, type WoundHit } from './wounds.ts'
 import { Actor, type ActorDamageSource } from '../actor.ts'
 import type { EventEmitter } from '../../core/event-bus.ts'
 import type { Vector3Like } from '../entity.ts'
@@ -33,8 +26,7 @@ export interface EnemyOptions {
 }
 
 /** Parts torn off so far. */
-const lost = (wounds: Wounds) =>
-  Object.values(wounds).filter((value) => value === true).length
+const lost = (wounds: Wounds) => Object.values(wounds).filter((value) => value === true).length
 
 /**
  * Runtime state of one enemy. Definitions stay frozen; behaviour lives in the
@@ -89,18 +81,24 @@ export class Enemy extends Actor {
     const anatomy = anatomyOf(this.kind)
     const { legs } = this.wounds
     const hit = locateHit(this, legs, origin, direction, anatomy)
-    return { ...hit, factor: damageFactor(hit.zone) }
+    return {
+      ...hit,
+      factor: damageFactor(hit.zone),
+    }
   }
 
   /** Records what a shot that dealt `damage` tears off. */
   wound(hit: WoundHit, damage: number, shot: unknown) {
     if (!(damage > 0)) return
+
     const killed = !this.alive
     const before = lost(this.wounds)
     const legless = inflict(this.wounds, this, hit, damage, killed, shot)
+
     if (lost(this.wounds) > before) {
       this.events.emit('enemy-dismembered', { position: this.position })
     }
+
     if (legless) {
       this.height *= WOUND_TUNING.crawlHeightFactor
       this.speed *= WOUND_TUNING.crawlSpeedFactor

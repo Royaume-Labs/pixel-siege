@@ -51,13 +51,7 @@ const MAX_RANGE = LEGACY_COMBAT_TUNING.maxRange
 const PIERCE_STEP = LEGACY_COMBAT_TUNING.pierceStep
 const PIERCE_MAX_ITERATIONS = LEGACY_COMBAT_TUNING.pierceMaxIterations
 
-const DEFAULT_BEAM = Object.freeze({
-  color: 0xffe9a8,
-  life: 0.06,
-  thickness: 0.035,
-  pierceLife: 0.18,
-  pierceThickness: 0.07,
-})
+const DEFAULT_BEAM = Object.freeze({ color: 0xffe9a8, life: 0.06, thickness: 0.035, pierceLife: 0.18, pierceThickness: 0.07 })
 
 const aimScratch = { x: 0, y: 0, z: -1 }
 const TAU_DIVISOR = 0.5 // `(random() - 0.5) * 2 * spread`
@@ -73,13 +67,7 @@ function clamp(value: number, min: number, max: number) {
  * @param spread Radians; `0` gives the exact forward direction.
  * @param random Gameplay RNG draw in `[0, 1)`.
  */
-export function aimDirection(
-  yaw: number,
-  pitch: number,
-  spread: number,
-  random: () => number,
-  out: Vec3 = aimScratch,
-) {
+export function aimDirection(yaw: number, pitch: number, spread: number, random: () => number, out: Vec3 = aimScratch) {
   const offsetYaw = spread > 0 ? (random() - TAU_DIVISOR) * 2 * spread : 0
   const offsetPitch = spread > 0 ? (random() - TAU_DIVISOR) * 2 * spread : 0
   const y = yaw + offsetYaw
@@ -98,6 +86,7 @@ export function aimDirection(
 function beamFor(shot: Pick<Shot, 'beam' | 'pierce'>) {
   const beam: BeamConfig = shot.beam ?? {}
   const color = beam.color ?? DEFAULT_BEAM.color
+
   if (shot.pierce > 0) {
     return {
       color,
@@ -105,6 +94,7 @@ function beamFor(shot: Pick<Shot, 'beam' | 'pierce'>) {
       thickness: beam.pierceThickness ?? DEFAULT_BEAM.pierceThickness,
     }
   }
+
   return {
     color,
     life: beam.life ?? DEFAULT_BEAM.life,
@@ -116,21 +106,9 @@ function beamFor(shot: Pick<Shot, 'beam' | 'pierce'>) {
  * World impact FX and the
  * explosive rounds mod (world hits only, non-melee weapons).
  */
-function handleWorldHit(
-  context: CombatContext,
-  shot: Shot,
-  point: Vec3,
-) {
-  context.fx.particles.push({
-    x: point.x,
-    y: point.y,
-    z: point.z,
-    count: 5,
-    color: 0xffd9a0,
-    speed: 3,
-    life: 0.28,
-    gravity: 10,
-  })
+function handleWorldHit(context: CombatContext, shot: Shot, point: Vec3) {
+  context.fx.particles.push({ x: point.x, y: point.y, z: point.z, count: 5, color: 0xffd9a0, speed: 3, life: 0.28, gravity: 10 })
+
   if (shot.explosiveRound) {
     context.explode({
       x: point.x,
@@ -161,40 +139,15 @@ function castRay(context: CombatContext, shot: Shot, direction: Vec3) {
     const ox = origin.x + direction.x * (travelled + 0.01)
     const oy = origin.y + direction.y * (travelled + 0.01)
     const oz = origin.z + direction.z * (travelled + 0.01)
-    const wr = context.world.rayWorld(
-      ox,
-      oy,
-      oz,
-      direction.x,
-      direction.y,
-      direction.z,
-      MAX_RANGE - travelled,
-      null,
-    )
+    const wr = context.world.rayWorld(ox, oy, oz, direction.x, direction.y, direction.z, MAX_RANGE - travelled, null)
     const tw = wr ? wr.t + travelled : MAX_RANGE
-    const er = context.world.rayEnemies(
-      context.enemies,
-      origin.x,
-      origin.y,
-      origin.z,
-      direction.x,
-      direction.y,
-      direction.z,
-      tw,
-      hitList,
-    )
+    const er = context.world.rayEnemies(context.enemies, origin.x, origin.y, origin.z, direction.x, direction.y, direction.z, tw, hitList)
 
     if (er) {
       const view = er.e
       const target = view.actor ?? view
-      const falloff = shot.falloff
-        ? clamp(1 - er.t / shot.falloff.maxDistance, shot.falloff.minFactor, 1)
-        : 1
-      const point = {
-        x: origin.x + direction.x * er.t,
-        y: origin.y + direction.y * er.t,
-        z: origin.z + direction.z * er.t,
-      }
+      const falloff = shot.falloff ? clamp(1 - er.t / shot.falloff.maxDistance, shot.falloff.minFactor, 1) : 1
+      const point = { x: origin.x + direction.x * er.t, y: origin.y + direction.y * er.t, z: origin.z + direction.z * er.t }
       const result = context.applyPayloads(shot.payload, {
         target,
         point,
@@ -208,39 +161,27 @@ function castRay(context: CombatContext, shot: Shot, direction: Vec3) {
       hitEnemy = true
       if (result.killed) killed = true
       if (target.alive === false) view.dead = true
-      context.fx.particles.push({
-        x: point.x,
-        y: point.y,
-        z: point.z,
-        count: 6,
-        color: 0xffe066,
-        speed: 2,
-        life: 0.3,
-        gravity: 2,
-      })
+      context.fx.particles.push({ x: point.x, y: point.y, z: point.z, count: 6, color: 0xffe066, speed: 2, life: 0.3, gravity: 2 })
       hitList.push(view)
       travelled = er.t
+
       if (pierce > 0) {
         pierce -= 1
         travelled += PIERCE_STEP
+
         if (travelled >= MAX_RANGE) break
+
         continue
       }
+
       resT = er.t
       break
     }
 
     if (wr) {
-      handleWorldHit(
-        context,
-        shot,
-        {
-          x: origin.x + direction.x * tw,
-          y: origin.y + direction.y * tw,
-          z: origin.z + direction.z * tw,
-        },
-      )
+      handleWorldHit(context, shot, { x: origin.x + direction.x * tw, y: origin.y + direction.y * tw, z: origin.z + direction.z * tw })
     }
+
     resT = tw
     break
   }
@@ -296,27 +237,25 @@ export const meleeDelivery = Object.freeze({
 
     for (const view of context.enemies) {
       if (view.dead) continue
+
       const ex = view.x - shooter.position.x
       const ez = view.z - shooter.position.z
       const distance = Math.hypot(ex, ez)
+
       if (distance > range + view.radius) continue
+
       const dot = (ex * fx + ez * fz) / (distance || 1)
+
       if (dot < cosArc) continue
+
       hit = true
       const target = view.actor ?? view
       const result = context.applyPayloads(shot.payload, {
         target,
-        point: {
-          x: view.x,
-          y: view.y + view.height * 0.5,
-          z: view.z,
-        },
+        point: { x: view.x, y: view.y + view.height * 0.5, z: view.z },
         direction: { x: fx, y: 0, z: fz },
         amount: shot.damage,
-        knockback: {
-          x: ex / (distance || 1),
-          z: ez / (distance || 1),
-        },
+        knockback: { x: ex / (distance || 1), z: ez / (distance || 1) },
         source: shot.source,
         weaponId: shot.weaponId,
         damageType: 'melee',
@@ -348,13 +287,7 @@ export const projectileDelivery = Object.freeze({
     const life = config.life ?? 4
     const damageMultiplier = config.damageMultiplier ?? 1
     const spread = config.inheritSpread ? shot.spread : 0
-    const direction = aimDirection(
-      shot.yaw,
-      shot.pitch,
-      spread,
-      context.random,
-      { x: 0, y: 0, z: -1 },
-    )
+    const direction = aimDirection(shot.yaw, shot.pitch, spread, context.random, { x: 0, y: 0, z: -1 })
 
     context.spawnProjectile({
       definitionId: shot.weaponId,
@@ -387,29 +320,29 @@ export const chainLightningDelivery = Object.freeze({
     const range = config.range ?? tesla.range ?? 11
     const chain = config.chain ?? tesla.chain ?? 4
     const chainRange = config.chainRange ?? LEGACY_COMBAT_TUNING.teslaChainRange
-    const chainFalloff =
-      config.chainFalloff ?? LEGACY_COMBAT_TUNING.teslaChainFalloff
+    const chainFalloff = config.chainFalloff ?? LEGACY_COMBAT_TUNING.teslaChainFalloff
     const origin = shot.rayOrigin
-    const direction = aimDirection(shot.yaw, shot.pitch, 0, context.random, {
-      x: 0,
-      y: 0,
-      z: -1,
-    })
+    const direction = aimDirection(shot.yaw, shot.pitch, 0, context.random, { x: 0, y: 0, z: -1 })
 
     let primary = null
     let bestScore = -1
+
     for (const view of context.enemies) {
       if (view.dead) continue
+
       const ex = view.x - origin.x
       const ey = view.y + view.height * 0.5 - origin.y
       const ez = view.z - origin.z
       const distance = Math.hypot(ex, ey, ez)
+
       if (distance > range) continue
-      const dot =
-        (ex * direction.x + ey * direction.y + ez * direction.z) /
-        (distance || 1)
+
+      const dot = (ex * direction.x + ey * direction.y + ez * direction.z) / (distance || 1)
+
       if (dot < LEGACY_COMBAT_TUNING.teslaConeDot) continue
+
       const score = dot * 2 - distance * 0.05
+
       if (score > bestScore) {
         bestScore = score
         primary = view
@@ -424,11 +357,7 @@ export const chainLightningDelivery = Object.freeze({
     const hitList = [primary]
     let prev = primary
     let killed = false
-    const prevPoint = {
-      x: prev.x,
-      y: prev.y + prev.height * 0.6,
-      z: prev.z,
-    }
+    const prevPoint = { x: prev.x, y: prev.y + prev.height * 0.6, z: prev.z }
 
     const primaryTarget = primary.actor ?? primary
     const primaryResult = context.applyPayloads(shot.payload, {
@@ -454,21 +383,22 @@ export const chainLightningDelivery = Object.freeze({
     for (let c = 1; c < chain; c++) {
       let next = null
       let nearest = chainRange
+
       for (const view of context.enemies) {
         if (view.dead || hitList.includes(view)) continue
+
         const distance = Math.hypot(view.x - prev.x, view.z - prev.z)
+
         if (distance < nearest) {
           nearest = distance
           next = view
         }
       }
+
       if (!next) break
+
       hitList.push(next)
-      const nextPoint = {
-        x: next.x,
-        y: next.y + next.height * 0.6,
-        z: next.z,
-      }
+      const nextPoint = { x: next.x, y: next.y + next.height * 0.6, z: next.z }
       context.fx.beams.push({
         from: { x: prevPoint.x, y: prevPoint.y, z: prevPoint.z },
         to: { x: nextPoint.x, y: nextPoint.y, z: nextPoint.z },

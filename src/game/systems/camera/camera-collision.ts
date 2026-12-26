@@ -34,7 +34,9 @@ export interface CameraWorld {
     dz: number,
     maxT: number,
     skipCollider: null,
-  ): { t: number } | null
+  ): {
+    t: number
+  } | null
 }
 
 export interface CameraCollisionResult {
@@ -46,10 +48,7 @@ export interface CameraCollisionResult {
   t: number | null
 }
 
-export type CameraCollisionOptions = Record<
-  keyof typeof CAMERA_COLLISION,
-  number
->
+export type CameraCollisionOptions = Record<keyof typeof CAMERA_COLLISION, number>
 
 /**
  * Resolve the third-person camera position along the backward ray.
@@ -73,14 +72,10 @@ export function resolveCameraCollision(
   out: CameraCollisionResult | null = null,
   options: CameraCollisionOptions = CAMERA_COLLISION,
 ): CameraCollisionResult {
-  const result =
-    out ?? (out = { distance: 0, x: 0, y: 0, z: 0, hit: false, t: null })
+  const result = out ?? (out = { distance: 0, x: 0, y: 0, z: 0, hit: false, t: null })
   const { maxDistance, minDistance, margin, floorY } = options
 
-  const hit =
-    world && typeof world.rayWorld === 'function'
-      ? world.rayWorld(ox, oy, oz, bx, by, bz, maxDistance, null)
-      : null
+  const hit = world && typeof world.rayWorld === 'function' ? world.rayWorld(ox, oy, oz, bx, by, bz, maxDistance, null) : null
 
   let distance = maxDistance
   if (hit) distance = Math.max(minDistance, hit.t - margin)

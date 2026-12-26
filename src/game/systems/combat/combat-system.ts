@@ -1,21 +1,11 @@
 import { grenadeArc } from './grenade-arc.ts'
 import { aimDirection } from '../../weapons/capabilities/deliveries.ts'
-import {
-  PLAYER_DIMENSIONS,
-  PLAYER_LOOK,
-} from '../../entities/player/player-state.ts'
+import { PLAYER_DIMENSIONS, PLAYER_LOOK } from '../../entities/player/player-state.ts'
 import { LEGACY_COMBAT_TUNING } from '../../data/weapon-profiles.ts'
 import { MOD_EFFECTS } from '../../weapons/weapon-modifiers.ts'
-import {
-  DAMAGE_TYPES,
-  applyDamage,
-  createDamageSource,
-} from '../../weapons/damage.ts'
+import { DAMAGE_TYPES, applyDamage, createDamageSource } from '../../weapons/damage.ts'
 import { CAPABILITY_KINDS } from '../../weapons/capability-registry.ts'
-import {
-  DELIVERY_DAMAGE_TYPES,
-  WeaponExecutor,
-} from '../../weapons/weapon-executor.ts'
+import { DELIVERY_DAMAGE_TYPES, WeaponExecutor } from '../../weapons/weapon-executor.ts'
 import { WEAPON_EVENTS } from '../../weapons/weapon-events.ts'
 import { INPUT_ACTIONS } from '../input/input-bindings.ts'
 import type { EventEmitter } from '../../core/event-bus.ts'
@@ -25,19 +15,7 @@ import type { CapabilityRegistry } from '../../weapons/capability-registry.ts'
 import type { WeaponRegistry } from '../../weapons/weapon-registry.ts'
 import type { WeaponRuntime } from '../../weapons/weapon-runtime.ts'
 import type { DamageSource, DamageTarget } from '../../weapons/damage.ts'
-import type {
-  BeamFx,
-  CapabilityDescriptor,
-  CombatContext,
-  EnemyView,
-  HitDescriptor,
-  HitTarget,
-  ParticleFx,
-  PayloadSummary,
-  TriggerInput,
-  Vec3,
-  WorldQueries,
-} from '../../weapons/types.ts'
+import type { BeamFx, CapabilityDescriptor, CombatContext, EnemyView, HitDescriptor, HitTarget, ParticleFx, PayloadSummary, TriggerInput, Vec3, WorldQueries } from '../../weapons/types.ts'
 import { shoulderPivot } from '../camera/third-person-framing.ts'
 import type { InputSystem } from '../input/input-system.ts'
 import type { ExplosionSystem } from './explosion-system.ts'
@@ -46,17 +24,9 @@ import type { ProjectileSystem } from './projectile-system.ts'
 const EMPTY_LIST: readonly never[] = Object.freeze([])
 
 /** Horizontal offsets of the default muzzle relative to the eye (first person). */
-const FIRST_PERSON_MUZZLE = Object.freeze({
-  right: 0.34,
-  up: -0.3,
-  forward: 0.62,
-})
+const FIRST_PERSON_MUZZLE = Object.freeze({ right: 0.34, up: -0.3, forward: 0.62 })
 /** Default muzzle relative to the feet in third person (legacy `(0.22, 1.06, -1.2)`). */
-const THIRD_PERSON_MUZZLE = Object.freeze({
-  right: 0.22,
-  up: 1.06,
-  forward: 1.2,
-})
+const THIRD_PERSON_MUZZLE = Object.freeze({ right: 0.22, up: 1.06, forward: 1.2 })
 
 /** Reach of the third-person aim ray, and the closest point it converges on. */
 const AIM_RANGE = 120
@@ -137,7 +107,10 @@ export class CombatSystem {
   declare input: InputSystem | null
   declare player: Player | null
   declare dynamicModifiers: CapabilityDescriptor[]
-  declare fx: { beams: BeamFx[]; particles: ParticleFx[] }
+  declare fx: {
+    beams: BeamFx[]
+    particles: ParticleFx[]
+  }
   declare enemyViews: EnemyView[]
   declare disposed: boolean
   declare impactHit: HitDescriptor
@@ -194,13 +167,11 @@ export class CombatSystem {
     /** Reusable enemy views passed to the ray queries and the deliveries. */
     this.enemyViews = []
     /** FX accumulator of the current shot (`{ beams, particles }`). */
-    this.fx = { beams: [], particles: [] }
-    this.triggerInput = {
-      pressed: false,
-      held: false,
-      altPressed: false,
-      dt: 0,
+    this.fx = {
+      beams: [],
+      particles: [],
     }
+    this.triggerInput = { pressed: false, held: false, altPressed: false, dt: 0 }
     this.muzzle = { x: 0, y: 0, z: 0 }
     this.pivot = { x: 0, y: 0, z: 0 }
     this.rayOrigin = { x: 0, y: 0, z: 0 }
@@ -231,18 +202,18 @@ export class CombatSystem {
    */
   update(dt: number) {
     if (this.disposed) return
+
     const player = this.player
+
     if (!player || !player.alive) return
 
     const weaponry = player.weaponry
     const mods = Array.isArray(player.mods) ? player.mods : EMPTY_LIST
 
     const tick = weaponry.tick(dt)
+
     if (tick.reloadFinished) {
-      this.events?.emit(WEAPON_EVENTS.RELOAD_FINISHED, {
-        player,
-        weaponId: weaponry.current?.id ?? null,
-      })
+      this.events?.emit(WEAPON_EVENTS.RELOAD_FINISHED, { player, weaponId: weaponry.current?.id ?? null })
     }
 
     this.#handleSelection(weaponry)
@@ -257,25 +228,16 @@ export class CombatSystem {
     }
 
     const weapon = weaponry.current
+
     if (weapon) {
-      const trigger = this.capabilities!.require(
-        CAPABILITY_KINDS.TRIGGER,
-        weapon.definition.trigger.type,
-      )
+      const trigger = this.capabilities!.require(CAPABILITY_KINDS.TRIGGER, weapon.definition.trigger.type)
       const triggerInput = this.triggerInput
-      triggerInput.pressed = Boolean(
-        this.input!.wasPressed?.(INPUT_ACTIONS.FIRE),
-      )
+      triggerInput.pressed = Boolean(this.input!.wasPressed?.(INPUT_ACTIONS.FIRE))
       triggerInput.held = Boolean(this.input!.isDown?.(INPUT_ACTIONS.FIRE))
-      triggerInput.altPressed = Boolean(
-        this.input!.wasPressed?.(INPUT_ACTIONS.AIM),
-      )
+      triggerInput.altPressed = Boolean(this.input!.wasPressed?.(INPUT_ACTIONS.AIM))
       triggerInput.dt = dt
-      const requested = trigger.fire(
-        weapon.triggerState,
-        triggerInput,
-        weapon.definition.trigger,
-      )
+      const requested = trigger.fire(weapon.triggerState, triggerInput, weapon.definition.trigger)
+
       for (let i = 0; i < requested; i++) {
         if (this.#tryFire(mods) !== 'fired') break
       }
@@ -293,23 +255,18 @@ export class CombatSystem {
     const enemies = this.getEnemies() ?? EMPTY_LIST
     const views = this.enemyViews
     let count = 0
+
     for (const enemy of enemies) {
       if (!enemy) continue
       // Without a `position`, the enemy carries the coordinates itself.
       const position = enemy.position ?? (enemy as Vec3)
       let view = views[count]
+
       if (!view) {
-        view = {
-          actor: enemy,
-          x: 0,
-          y: 0,
-          z: 0,
-          radius: 0,
-          height: 0,
-          dead: false,
-        }
+        view = { actor: enemy, x: 0, y: 0, z: 0, radius: 0, height: 0, dead: false }
         views[count] = view
       }
+
       view.actor = enemy
       view.x = position.x
       view.y = position.y
@@ -319,6 +276,7 @@ export class CombatSystem {
       view.dead = enemy.alive === false
       count += 1
     }
+
     views.length = count
     return views
   }
@@ -332,7 +290,11 @@ export class CombatSystem {
    */
   handleProjectileImpact(
     projectile: ImpactingProjectile,
-    record: { target: HitTarget | null; point: Vec3; direction: Vec3 },
+    record: {
+      target: HitTarget | null
+      point: Vec3
+      direction: Vec3
+    },
   ): PayloadSummary {
     const hit = this.impactHit
     hit.target = record.target ?? null
@@ -352,10 +314,10 @@ export class CombatSystem {
    */
   throwOnce(weaponId: string) {
     const player = this.player!
+
     if (!player.alive) return false
-    const weapon = this.registry!.createInstance(weaponId, {
-      mods: player.mods,
-    })
+
+    const weapon = this.registry!.createInstance(weaponId, { mods: player.mods })
     const context = this.#prepareShot(player, weapon, player.mods)
     context.damageScale = weapon.triggerState.damageScale
     this.executor!.execute(weapon, context)
@@ -367,7 +329,10 @@ export class CombatSystem {
       killed: false,
       spawned: true,
       empty: false,
-      fx: { beams: [], particles: this.fx.particles.slice() },
+      fx: {
+        beams: [],
+        particles: this.fx.particles.slice(),
+      },
       sfx: weapon.definition.presentation.sfx ?? null,
       attack: weapon.triggerState.attack,
       step: weapon.triggerState.step,
@@ -388,11 +353,7 @@ export class CombatSystem {
     const points = grenadeArc(
       {
         from: { ...this.muzzle },
-        velocity: {
-          x: x * speed,
-          y: y * speed + (config.lift ?? 0),
-          z: z * speed,
-        },
+        velocity: { x: x * speed, y: y * speed + (config.lift ?? 0), z: z * speed },
         gravity: config.gravity!,
         life: config.life!,
         minY: config.minY!,
@@ -400,7 +361,10 @@ export class CombatSystem {
       this.world!,
     )
     const blast = payload.find(({ type }) => type === 'explode')
-    return { points, radius: blast?.radius as number }
+    return {
+      points,
+      radius: blast?.radius as number,
+    }
   }
 
   /**
@@ -420,6 +384,7 @@ export class CombatSystem {
 
   dispose() {
     if (this.disposed) return
+
     this.reset()
     this.player = null
     this.input = null
@@ -451,15 +416,17 @@ export class CombatSystem {
       dynamicModifiers: this.dynamicModifiers,
       fx: this.fx,
       random: () => this.random(),
-      applyDamage: (target, amount, meta) =>
-        applyDamage(target as DamageTarget, amount, meta?.source ?? null),
-      applyPayloads: (payloads, hit) =>
-        this.executor!.applyPayloads(payloads, context, hit),
+      applyDamage: (target, amount, meta) => applyDamage(target as DamageTarget, amount, meta?.source ?? null),
+      applyPayloads: (payloads, hit) => this.executor!.applyPayloads(payloads, context, hit),
       explode: (spec) => this.explosions!.explode(spec),
       spawnProjectile: (spec) => this.projectiles!.spawn(spec),
       knockback: (target, x, z, duration) => {
         const actor = target as HitTarget & {
-          knock?: { x: number; z: number; t: number }
+          knock?: {
+            x: number
+            z: number
+            t: number
+          }
         }
         actor.knock = { x, z, t: duration }
       },
@@ -469,16 +436,21 @@ export class CombatSystem {
 
   #handleSelection(weaponry: Weaponry) {
     const slot = this.input!.consumeWeaponSlot?.()
+
     if (slot !== null && slot !== undefined) {
       this.#select(weaponry, slot - 1)
     }
+
     if (this.input!.wasPressed?.(INPUT_ACTIONS.SWITCH_WEAPON)) {
       this.#cycle(weaponry, 1)
     }
+
     const steps = this.input!.consumeWheelSteps?.() ?? 0
+
     if (steps !== 0) {
       const direction = steps > 0 ? 1 : -1
       const count = Math.abs(steps)
+
       for (let i = 0; i < count; i++) {
         this.#cycle(weaponry, direction)
       }
@@ -487,27 +459,21 @@ export class CombatSystem {
 
   #select(weaponry: Weaponry, index: number, { silent = false } = {}) {
     const changed = weaponry.select(index, { silent })
+
     if (changed) {
-      this.events?.emit(WEAPON_EVENTS.SWITCHED, {
-        player: this.player,
-        weaponId: weaponry.current?.id ?? null,
-        index: weaponry.curW,
-        silent,
-      })
+      this.events?.emit(WEAPON_EVENTS.SWITCHED, { player: this.player, weaponId: weaponry.current?.id ?? null, index: weaponry.curW, silent })
     }
+
     return changed
   }
 
   #cycle(weaponry: Weaponry, direction: number) {
     const changed = weaponry.cycle(direction)
+
     if (changed) {
-      this.events?.emit(WEAPON_EVENTS.SWITCHED, {
-        player: this.player,
-        weaponId: weaponry.current?.id ?? null,
-        index: weaponry.curW,
-        silent: false,
-      })
+      this.events?.emit(WEAPON_EVENTS.SWITCHED, { player: this.player, weaponId: weaponry.current?.id ?? null, index: weaponry.curW, silent: false })
     }
+
     return changed
   }
 
@@ -515,20 +481,15 @@ export class CombatSystem {
     const player = this.player!
     const weaponry = player.weaponry
     const weapon = weaponry.current
+
     if (!weapon) return
+
     const outcome = weaponry.beginReload(mods)
+
     if (outcome.started) {
-      this.events?.emit(WEAPON_EVENTS.RELOAD_STARTED, {
-        player,
-        weaponId: weapon.id,
-        duration: weaponry.reloadDur,
-      })
+      this.events?.emit(WEAPON_EVENTS.RELOAD_STARTED, { player, weaponId: weapon.id, duration: weaponry.reloadDur })
     } else if (outcome.empty) {
-      this.events?.emit(WEAPON_EVENTS.EMPTY, {
-        player,
-        weaponId: weapon.id,
-        outOfAmmo: true,
-      })
+      this.events?.emit(WEAPON_EVENTS.EMPTY, { player, weaponId: weapon.id, outOfAmmo: true })
     }
   }
 
@@ -536,6 +497,7 @@ export class CombatSystem {
     const player = this.player!
     const weaponry = player.weaponry
     const weapon = weaponry.current
+
     if (!weapon || !player.alive) return 'blocked'
     if (weaponry.fireCd > 0 || weaponry.reloadT > 0 || weaponry.swapT > 0) {
       return 'blocked'
@@ -546,20 +508,19 @@ export class CombatSystem {
         this.#beginReload(mods)
         return 'handled'
       }
+
       weaponry.fireCd = LEGACY_COMBAT_TUNING.emptyClickCooldown
-      this.events?.emit(WEAPON_EVENTS.EMPTY, {
-        player,
-        weaponId: weapon.id,
-        outOfAmmo: true,
-      })
+      this.events?.emit(WEAPON_EVENTS.EMPTY, { player, weaponId: weapon.id, outOfAmmo: true })
       // Legacy: automatically switch to a weapon that still has ammunition.
       for (let i = 0; i < weaponry.weapons.length; i++) {
         const other = weaponry.weapons[i]
+
         if (other && other !== weapon && (other.mag > 0 || other.ammo > 0)) {
           this.#select(weaponry, i)
           break
         }
       }
+
       return 'handled'
     }
 
@@ -571,16 +532,15 @@ export class CombatSystem {
     const context = this.#prepareShot(player, weapon, mods)
     context.damageScale = triggerState.damageScale
     const result = this.executor!.execute(weapon, context)
+
     if (definition.delivery.type === 'melee') {
       weaponry.swingT = weaponry.swingDur
     }
+
     if (result.empty) {
-      this.events?.emit(WEAPON_EVENTS.EMPTY, {
-        player,
-        weaponId: weapon.id,
-        outOfAmmo: false,
-      })
+      this.events?.emit(WEAPON_EVENTS.EMPTY, { player, weaponId: weapon.id, outOfAmmo: false })
     }
+
     this.events?.emit(WEAPON_EVENTS.FIRED, {
       player,
       weaponId: weapon.id,
@@ -589,10 +549,7 @@ export class CombatSystem {
       killed: Boolean(result.killed),
       spawned: Boolean(result.spawned),
       empty: Boolean(result.empty),
-      fx: {
-        beams: this.fx.beams.slice(),
-        particles: this.fx.particles.slice(),
-      },
+      fx: { beams: this.fx.beams.slice(), particles: this.fx.particles.slice() },
       sfx: definition.presentation.sfx ?? null,
       attack: triggerState.attack,
       step: triggerState.step,
@@ -601,15 +558,11 @@ export class CombatSystem {
   }
 
   #applyRecoil(player: Player, recoil: number) {
-    player.recoil = Math.min(
-      LEGACY_COMBAT_TUNING.recoilCap,
-      player.recoil + recoil * LEGACY_COMBAT_TUNING.recoilVisualFactor,
-    )
+    player.recoil = Math.min(LEGACY_COMBAT_TUNING.recoilCap, player.recoil + recoil * LEGACY_COMBAT_TUNING.recoilVisualFactor)
     // Legacy always draws the random factor, even for a zero-recoil shot.
     const draw = this.random()
-    const factor =
-      LEGACY_COMBAT_TUNING.recoilPitchMin +
-      draw * LEGACY_COMBAT_TUNING.recoilPitchRange
+    const factor = LEGACY_COMBAT_TUNING.recoilPitchMin + draw * LEGACY_COMBAT_TUNING.recoilPitchRange
+
     if (!recoil) return
     // Up then down, on a random diagonal: the aim shakes without drifting.
     const up = this.#kickUp
@@ -618,11 +571,7 @@ export class CombatSystem {
     player.recoilUp = up
     player.recoilSide = side
     const push = recoil * LEGACY_COMBAT_TUNING.recoilPitchFactor * factor
-    player.pitch = clamp(
-      player.pitch + push * up,
-      -PLAYER_LOOK.pitchLimit,
-      PLAYER_LOOK.pitchLimit,
-    )
+    player.pitch = clamp(player.pitch + push * up, -PLAYER_LOOK.pitchLimit, PLAYER_LOOK.pitchLimit)
     player.yaw += push * side
   }
 
@@ -635,24 +584,12 @@ export class CombatSystem {
 
     this.fx.beams.length = 0
     this.fx.particles.length = 0
-    this.fx.particles.push({
-      x: this.muzzle.x,
-      y: this.muzzle.y,
-      z: this.muzzle.z,
-      count: 3,
-      color: 0xffe066,
-      speed: 1.5,
-      life: 0.12,
-      gravity: 2,
-    })
+    this.fx.particles.push({ x: this.muzzle.x, y: this.muzzle.y, z: this.muzzle.z, count: 3, color: 0xffe066, speed: 1.5, life: 0.12, gravity: 2 })
 
     const dynamicModifiers = this.dynamicModifiers
     dynamicModifiers.length = 0
-    if (
-      Array.isArray(mods) &&
-      mods.includes('explosive') &&
-      definition.delivery.type === 'hitscan'
-    ) {
+
+    if (Array.isArray(mods) && mods.includes('explosive') && definition.delivery.type === 'hitscan') {
       dynamicModifiers.push({
         type: 'explosive-round',
         radius: MOD_EFFECTS.EXPLOSIVE_ROUND_RADIUS,
@@ -669,10 +606,7 @@ export class CombatSystem {
       attacker: player,
       weaponId: definition.id,
       rarity: weapon.rarity.id,
-      damageType:
-        (definition.delivery.damageType as string | undefined) ??
-        DELIVERY_DAMAGE_TYPES[definition.delivery.type] ??
-        DAMAGE_TYPES.HITSCAN,
+      damageType: (definition.delivery.damageType as string | undefined) ?? DELIVERY_DAMAGE_TYPES[definition.delivery.type] ?? DAMAGE_TYPES.HITSCAN,
     })
     return context
   }
@@ -701,6 +635,7 @@ export class CombatSystem {
     const rightZ = -sy
 
     const muzzle = this.muzzle
+
     if (this.getMuzzle) {
       this.getMuzzle(player, muzzle)
     } else if (player.isFirstPersonView()) {
@@ -718,6 +653,7 @@ export class CombatSystem {
     }
 
     const origin = this.rayOrigin
+
     if (player.isFirstPersonView()) {
       origin.x = eyeX
       origin.y = eyeY
@@ -733,32 +669,20 @@ export class CombatSystem {
    * Heading of the shot. Behind the shoulder, the muzzle and the camera are
    * apart: the shot goes from the muzzle to whatever is under the crosshair.
    */
-  #aimFromMuzzle(player: Player): { yaw: number; pitch: number } {
+  #aimFromMuzzle(player: Player): {
+    yaw: number
+    pitch: number
+  } {
     const { yaw, pitch } = player
+
     if (player.isFirstPersonView() || !this.world) return { yaw, pitch }
-    const { x, y, z } = shoulderPivot(
-      this.world,
-      player.position,
-      yaw,
-      player.handling.aiming ? 1 : 0,
-      0,
-      this.pivot,
-    )
+
+    const { x, y, z } = shoulderPivot(this.world, player.position, yaw, player.handling.aiming ? 1 : 0, 0, this.pivot)
     const forward = aimDirection(yaw, pitch, 0, Math.random)
     const { x: dx, y: dy, z: dz } = forward
     const wall = this.world.rayWorld(x, y, z, dx, dy, dz, AIM_RANGE, null)
     const reach = wall ? wall.t : AIM_RANGE
-    const enemy = this.world.rayEnemies(
-      this.enemyViews,
-      x,
-      y,
-      z,
-      dx,
-      dy,
-      dz,
-      reach,
-      null,
-    )
+    const enemy = this.world.rayEnemies(this.enemyViews, x, y, z, dx, dy, dz, reach, null)
     // Closer than this, the muzzle would have to turn back on itself.
     const range = Math.max(MIN_AIM_RANGE, enemy ? enemy.t : reach)
     const toX = x + dx * range - this.muzzle.x
@@ -772,7 +696,9 @@ export class CombatSystem {
 
   #syncSpeedScale() {
     const player = this.player
+
     if (!player?.movement) return
+
     const weapon = player.weaponry?.current ?? null
     player.movement.speedMultiplier = weapon?.definition.stats.moveMul ?? 1
   }

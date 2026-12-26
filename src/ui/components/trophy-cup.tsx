@@ -40,24 +40,10 @@ const CROWN: Partial<Record<TrophyTier, number[][]>> = {
 export function TrophyCup({ tier }: { tier: TrophyTier }) {
   const shades = [...METALS[tier], '#ffffff']
   return (
-    <svg
-      className="trophy__cup"
-      viewBox="0 0 16 16"
-      shapeRendering="crispEdges"
-      aria-hidden="true"
-    >
-      {[...BLOCKS, ...(CROWN[tier] ?? [])].map(
-        ([x, y, width, height, shade]) => (
-          <rect
-            key={`${x}-${y}`}
-            x={x}
-            y={y}
-            width={width}
-            height={height}
-            fill={shades[shade]}
-          />
-        ),
-      )}
+    <svg className="trophy__cup" viewBox="0 0 16 16" shapeRendering="crispEdges" aria-hidden="true">
+      {[...BLOCKS, ...(CROWN[tier] ?? [])].map(([x, y, width, height, shade]) => (
+        <rect key={`${x}-${y}`} x={x} y={y} width={width} height={height} fill={shades[shade]} />
+      ))}
     </svg>
   )
 }

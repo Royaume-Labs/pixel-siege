@@ -41,10 +41,7 @@ export const damagePayload = Object.freeze({
     // Legacy `damageEnemy`: `dmg = Math.max(1, dmg)`.
     const amount = Math.max(config.minDamage ?? 1, hit.amount)
     const wasAlive = hit.target.alive !== false
-    const applied = context.applyDamage(hit.target, amount, {
-      source: hit.source,
-      damageType: hit.damageType,
-    })
+    const applied = context.applyDamage(hit.target, amount, { source: hit.source, damageType: hit.damageType })
     return {
       applied,
       killed: wasAlive && hit.target.alive === false,
@@ -61,10 +58,14 @@ export const explodePayload = Object.freeze({
   apply(
     context: Pick<CombatContext, 'explode'>,
     config: ExplodePayloadConfig = {},
-    hit: Pick<HitDescriptor, 'point' | 'source'> & { amount: number },
+    hit: Pick<HitDescriptor, 'point' | 'source'> & {
+      amount: number
+    },
   ) {
     const point = hit.point
+
     if (!point) return { exploded: false }
+
     context.explode({
       x: point.x,
       y: point.y,
@@ -83,26 +84,14 @@ export const explodePayload = Object.freeze({
  * the legacy melee arc (`melee.knock = 9`, `t = 0.18`).
  */
 export const knockbackPayload = Object.freeze({
-  apply(
-    context: Pick<CombatContext, 'knockback'>,
-    config: KnockbackPayloadConfig = {},
-    hit: Pick<HitDescriptor, 'target' | 'knockback'>,
-  ) {
+  apply(context: Pick<CombatContext, 'knockback'>, config: KnockbackPayloadConfig = {}, hit: Pick<HitDescriptor, 'target' | 'knockback'>) {
     if (!hit.target || !hit.knockback) return { knocked: false }
+
     const strength = config.strength ?? 0
-    context.knockback(
-      hit.target,
-      hit.knockback.x * strength,
-      hit.knockback.z * strength,
-      config.duration ?? 0.18,
-    )
+    context.knockback(hit.target, hit.knockback.x * strength, hit.knockback.z * strength, config.duration ?? 0.18)
     return { knocked: true }
   },
 })
 
 /** Built-in payload capabilities, keyed by capability id. */
-export const BUILTIN_PAYLOADS = Object.freeze({
-  damage: damagePayload,
-  explode: explodePayload,
-  knockback: knockbackPayload,
-})
+export const BUILTIN_PAYLOADS = Object.freeze({ damage: damagePayload, explode: explodePayload, knockback: knockbackPayload })

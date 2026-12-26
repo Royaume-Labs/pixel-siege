@@ -248,11 +248,7 @@ body,
   background: #f01c30;
 }
 .ui-gauge::after {
-  background: repeating-linear-gradient(
-    105deg,
-    transparent 0 calc(14 * var(--ui-unit)),
-    #0c0406 calc(14 * var(--ui-unit)) calc(18 * var(--ui-unit))
-  );
+  background: repeating-linear-gradient(105deg, transparent 0 calc(14 * var(--ui-unit)), #0c0406 calc(14 * var(--ui-unit)) calc(18 * var(--ui-unit)));
 }
 .ui-stat__gauge {
   color: #f01c30;
@@ -260,26 +256,13 @@ body,
 
 /* écrans */
 .ui-screen {
-  background: linear-gradient(
-    95deg,
-    rgb(12 3 7 / 0.94) 22%,
-    rgb(30 6 14 / 0.55) 52%,
-    rgb(12 3 7 / 0.12) 75%
-  );
+  background: linear-gradient(95deg, rgb(12 3 7 / 0.94) 22%, rgb(30 6 14 / 0.55) 52%, rgb(12 3 7 / 0.12) 75%);
 }
 .ui-screen--blur {
-  background: linear-gradient(
-    95deg,
-    rgb(12 3 7 / 0.9) 22%,
-    rgb(12 3 7 / 0.55) 70%
-  );
+  background: linear-gradient(95deg, rgb(12 3 7 / 0.9) 22%, rgb(12 3 7 / 0.55) 70%);
 }
 .ui-screen--dim {
-  background: linear-gradient(
-    95deg,
-    rgb(12 3 7 / 0.86) 22%,
-    rgb(12 3 7 / 0.3) 70%
-  );
+  background: linear-gradient(95deg, rgb(12 3 7 / 0.86) 22%, rgb(12 3 7 / 0.3) 70%);
 }
 .ui-screen--centered.ui-screen--blur,
 .ui-screen--centered.ui-screen--dim {
@@ -428,13 +411,7 @@ body,
   font-family: var(--font-hud);
 }
 .wave-announcement__band {
-  background: linear-gradient(
-    90deg,
-    transparent,
-    rgb(20 4 9 / 0.94) 22%,
-    rgb(20 4 9 / 0.94) 78%,
-    transparent
-  ) !important;
+  background: linear-gradient(90deg, transparent, rgb(20 4 9 / 0.94) 22%, rgb(20 4 9 / 0.94) 78%, transparent) !important;
   border-block: calc(4 * var(--hud-unit, 1px)) solid #f01c30 !important;
 }
 .wave-announcement__kicker,

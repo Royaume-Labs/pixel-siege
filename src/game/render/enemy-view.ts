@@ -30,7 +30,11 @@ export interface EnemyViewSource {
   alive: boolean
   hp: number
   maxHp: number
-  position: { x: number; y: number; z: number }
+  position: {
+    x: number
+    y: number
+    z: number
+  }
   yaw: number
   radius: number
   height: number
@@ -75,6 +79,7 @@ interface View {
 /** The stand-in digs its way out, `p` going from 0 to 1. */
 function climb({ box, height }: View, p: number) {
   if (!box) return
+
   box.position.y = -height * 1.3 * (1 - ramp(p, 0.1, 0.9))
   box.rotation.x = 0.9 * (1 - ramp(p, 0.6, 1))
   box.rotation.z = Math.sin(p * 28) * 0.18 * (1 - p)
@@ -101,14 +106,18 @@ export class EnemyView {
 
   update(dt: number, enemies: readonly EnemyViewSource[]) {
     this.#seen.clear()
+
     for (const enemy of enemies) {
       if (!enemy.alive) continue
+
       this.#seen.add(enemy.id)
       const view = this.#views.get(enemy.id) ?? this.#create(enemy)
       this.#animate(view, enemy, dt)
     }
+
     for (const [id, view] of this.#views) {
       if (this.#seen.has(id)) continue
+
       if (view.corpse === 0) this.#kill(view)
       view.corpse += dt
       view.reaction.update(dt, view.body, 0)
@@ -116,19 +125,23 @@ export class EnemyView {
       const stays = view.zombie?.corpseTime || CORPSE_TIME
       if (view.corpse >= stays || !view.zombie) this.#remove(id, view)
     }
+
     this.effects.update(dt)
     this.gore.update(dt)
   }
 
   dispose() {
     for (const [id, view] of this.#views) this.#remove(id, view)
+
     this.effects.dispose()
     this.gore.dispose()
     this.group.removeFromParent()
     this.#box.dispose()
     this.#bars.dispose()
     this.#flashes.dispose()
+
     for (const material of this.#materials.values()) material.dispose()
+
     this.#materials.clear()
   }
 
@@ -164,6 +177,7 @@ export class EnemyView {
     }
     if (view.bar) group.add(view.bar.group)
     this.#views.set(id, view)
+
     if (enemy.spawnT > 0) {
       this.effects.start({
         x: position.x,
@@ -174,6 +188,7 @@ export class EnemyView {
         duration: enemy.spawnDuration,
       })
     }
+
     this.#dress(view, kind)
     return view
   }
@@ -181,10 +196,14 @@ export class EnemyView {
   /** Swaps the box for the model, as soon as it is loaded. */
   #dress(view: View, kind: string) {
     const { load } = this.#options
+
     if (!load) return
+
     const loaded = this.#models.get(kind)
+
     if (loaded) return this.#attach(view, loaded)
     if (this.#models.has(kind)) return
+
     this.#models.set(kind, null)
     load(kind)
       .then((gltf) => {
@@ -192,6 +211,7 @@ export class EnemyView {
         // them in the horde. Its cubes are joined group by group, once.
         mergeStatic(gltf.scene, gltf.animations ?? [])
         this.#models.set(kind, gltf)
+
         for (const other of this.#views.values()) {
           if (other.box && other.group.userData.kind === kind) {
             this.#attach(other, gltf)
@@ -205,7 +225,9 @@ export class EnemyView {
     const object = cloneSkinned(gltf.scene)
     object.traverse((node) => {
       const mesh = node as THREE.Mesh
+
       if (!mesh.isMesh) return
+
       mesh.castShadow = true
       // The bounds of a skinned mesh ignore its pose.
       mesh.frustumCulled = false
@@ -213,12 +235,7 @@ export class EnemyView {
     if (view.box) view.body.remove(view.box)
     view.box = null
     view.body.add(object)
-    view.zombie = new ZombieAnimator(
-      object,
-      gltf.animations ?? [],
-      view.source.definition as ZombieSpec,
-      view.source,
-    )
+    view.zombie = new ZombieAnimator(object, gltf.animations ?? [], view.source.definition as ZombieSpec, view.source)
   }
 
   #animate(view: View, enemy: EnemyViewSource, dt: number) {
@@ -241,8 +258,11 @@ export class EnemyView {
       view.bar.group.position.y = enemy.height + BAR_GAP
       view.bar.update(dt, enemy.hp, enemy.maxHp)
     }
+
     const damage = view.reaction.update(dt, view.body, view.hp - enemy.hp)
+
     if (damage === 0) return
+
     const drops = HIT_DROPS + (damage / enemy.maxHp) * HIT_DROPS_PER_SHARE
     this.#bleed(view, Math.round(Math.min(MAX_HIT_DROPS, drops)))
   }
@@ -270,10 +290,12 @@ export class EnemyView {
 
   #mesh(colour: number, width: number, height: number, depth: number) {
     let material = this.#materials.get(colour)
+
     if (!material) {
       material = new THREE.MeshBasicMaterial({ color: colour })
       this.#materials.set(colour, material)
     }
+
     const mesh = new THREE.Mesh(this.#box, material)
     mesh.scale.set(width, height, depth)
     return mesh

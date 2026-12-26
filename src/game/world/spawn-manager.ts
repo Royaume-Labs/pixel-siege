@@ -27,11 +27,7 @@ export class SpawnManager {
   readonly #halfExtent: number | undefined
   readonly spawn: Readonly<Point>
 
-  constructor({
-    colliders = [],
-    spawn = DEFAULT_SPAWN,
-    halfExtent,
-  }: SpawnSource = {}) {
+  constructor({ colliders = [], spawn = DEFAULT_SPAWN, halfExtent }: SpawnSource = {}) {
     this.#colliders = colliders
     this.#halfExtent = halfExtent
     this.spawn = spawn
@@ -39,18 +35,16 @@ export class SpawnManager {
 
   isFreeSpot(x: number, z: number, radius: number = SPOT_RADIUS): boolean {
     if (!isInsideWorldBounds(x, z, BOUND_MARGIN, this.#halfExtent)) return false
+
     const room = radius + COLLIDER_MARGIN
+
     for (const box of this.#colliders) {
       if (!box.alive || !box.solid || box.maxy < MIN_COLLIDER_TOP) continue
-      if (
-        x > box.minx - room &&
-        x < box.maxx + room &&
-        z > box.minz - room &&
-        z < box.maxz + room
-      ) {
+      if (x > box.minx - room && x < box.maxx + room && z > box.minz - room && z < box.maxz + room) {
         return false
       }
     }
+
     return true
   }
 
@@ -58,20 +52,16 @@ export class SpawnManager {
    * A free spot between two distances of `origin`, or null when none is found.
    * Each attempt takes two draws, the angle then the distance.
    */
-  randomFreeSpot(
-    random: () => number,
-    origin: Point,
-    minDistance: number,
-    maxDistance: number,
-  ): Point | null {
+  randomFreeSpot(random: () => number, origin: Point, minDistance: number, maxDistance: number): Point | null {
     for (let attempt = 0; attempt < ATTEMPTS; attempt++) {
       const angle = random() * Math.PI * 2
-      const distance =
-        minDistance + (maxDistance - minDistance) * Math.sqrt(random())
+      const distance = minDistance + (maxDistance - minDistance) * Math.sqrt(random())
       const x = origin.x + Math.cos(angle) * distance
       const z = origin.z + Math.sin(angle) * distance
+
       if (this.isFreeSpot(x, z)) return { x, z }
     }
+
     return null
   }
 }

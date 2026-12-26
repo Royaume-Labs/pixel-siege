@@ -19,11 +19,7 @@ export function ProfileBadge({ profile, onSettings }: ProfileBadgeProps) {
     <aside className="profile-badge" aria-label="Profil">
       {profile && (
         <div className="profile-badge__card ui-panel">
-          <img
-            className="profile-badge__avatar"
-            src={profile.avatarUrl}
-            alt=""
-          />
+          <img className="profile-badge__avatar" src={profile.avatarUrl} alt="" />
           <div>
             <p className="profile-badge__name">{profile.name}</p>
             {profile.roy !== null && (
@@ -35,12 +31,7 @@ export function ProfileBadge({ profile, onSettings }: ProfileBadgeProps) {
           </div>
         </div>
       )}
-      <button
-        type="button"
-        className="profile-badge__settings ui-panel"
-        aria-label="Paramètres"
-        onClick={onSettings}
-      >
+      <button type="button" className="profile-badge__settings ui-panel" aria-label="Paramètres" onClick={onSettings}>
         <svg viewBox="0 0 12 12" shapeRendering="crispEdges" aria-hidden="true">
           <path
             fill="currentColor"

@@ -12,10 +12,7 @@ import type { PlayerPosture } from '../../entities/player/player.ts'
 /** Centimetres are enough, and unmoved values cost nothing. */
 export const round = (value: number) => Math.round(value * 100) / 100
 
-const GESTURE_CLIPS = new Set([
-  'anim-gesture-fist-bump',
-  'anim-gesture-middle-finger',
-])
+const GESTURE_CLIPS = new Set(['anim-gesture-fist-bump', 'anim-gesture-middle-finger'])
 
 export function enemyRow(enemy: Enemy): Row {
   return {
@@ -32,10 +29,7 @@ export function enemyRow(enemy: Enemy): Row {
     attackCd: round(Math.max(0, enemy.attackCd)),
     attackSeq: enemy instanceof Zombie ? enemy.attackSeq : 0,
     attackName: enemy instanceof Zombie ? enemy.attackName : '',
-    stage:
-      enemy instanceof KingZombie
-        ? enemy.stage
-        : 0,
+    stage: enemy instanceof KingZombie ? enemy.stage : 0,
     wounds: JSON.stringify({ ...enemy.wounds, burst: undefined }),
   }
 }
@@ -53,11 +47,14 @@ export function applyEnemyRow(enemy: Enemy, row: Row) {
   enemy.spawnDuration = number('spawnDuration')
   enemy.attackCd = number('attackCd')
   enemy.state = enemy.spawnT > 0 ? 'spawning' : 'moving'
+
   if (enemy instanceof Zombie) {
     enemy.attackSeq = number('attackSeq')
     enemy.attackName = String(row.attackName)
   }
+
   if (enemy instanceof KingZombie) enemy.stage = number('stage')
+
   if (row.wounds) {
     Object.assign(enemy.wounds, JSON.parse(row.wounds as string))
   }
@@ -93,10 +90,7 @@ export function playerRow(player: Player): Row {
 
 /** Stand-in for a player who plays on another machine. */
 export function remotePlayer(id: number, row: Row) {
-  const player = new Player({
-    id: id + 1,
-    events: new EventBus(),
-  })
+  const player = new Player({ id: id + 1, events: new EventBus() })
   applyRow(player, row)
   player.kit = String(row.kit ?? '')
   return player
@@ -123,9 +117,7 @@ export function applyRow(player: Player, row: Row) {
   const look = String(row.look ?? '')
   if (look !== encodeLook(player.look)) player.look = decodeLook(look)
   const gesture = String(row.gesture ?? '')
-  player.gesture = GESTURE_CLIPS.has(gesture)
-    ? { clip: gesture, left: 1 }
-    : null
+  player.gesture = GESTURE_CLIPS.has(gesture) ? { clip: gesture, left: 1 } : null
   player.hurtT = number('hurtT')
   const evade = String(row.evade ?? '') as EvadeKind | ''
   if (!evade) player.movement.evade = null

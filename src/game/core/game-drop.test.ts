@@ -7,10 +7,10 @@ import { World } from '../world/world.ts'
 import { Game } from './game.ts'
 
 function kingdomRun(skippable: boolean) {
-  const game = new Game({
-    world: new World({ generator: new KingdomMap() }),
+  const game = new Game({ world: new World({ generator: new KingdomMap() }) })
+  game.startRun('kingdom', {
+    drop: { skippable },
   })
-  game.startRun('kingdom', { drop: { skippable } })
   game.startWaves()
   return game
 }
@@ -22,10 +22,7 @@ function advance(game: Game, seconds: number) {
 describe('arrival in a run', () => {
   it('starts with an assault rifle in hand and a pistol', () => {
     const { weaponry } = kingdomRun(false).player!
-    expect(weaponry.weapons.map((weapon) => weapon?.id)).toEqual([
-      'rifle',
-      'pistol',
-    ])
+    expect(weaponry.weapons.map((weapon) => weapon?.id)).toEqual(['rifle', 'pistol'])
     expect(weaponry.curW).toBe(MAIN_SLOT)
   })
 
@@ -34,10 +31,7 @@ describe('arrival in a run', () => {
     advance(game, DROP.opening.first + DROP.solo.autoJump)
     expect(game.progression!.phase).toBe('idle')
     expect(game.player!.position.y).toBeGreaterThan(50)
-    advance(
-      game,
-      DROP.freefall + DROP.canopy + DROP.wavesAfter + DROP.standUp + 4,
-    )
+    advance(game, DROP.freefall + DROP.canopy + DROP.wavesAfter + DROP.standUp + 4)
     expect(game.progression!.phase).not.toBe('idle')
     expect(game.player!.position.y).toBeLessThan(5)
     expect(game.player!.isFirstPersonView()).toBe(true)
