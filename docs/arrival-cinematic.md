@@ -1,28 +1,18 @@
 # Arrival cinematic (Operation Royaume)
 
-Implemented: `systems/drop/` (clock and players, host-authoritative),
-`render/drop-view.ts` (staging and camera), `ui/components/drop-overlay.tsx`.
-Models from the owner are in `public/assets/models/cinematic/`. The briefing is
-read over the opening shot (22 s the first time, 10 s afterwards).
+Every new run starts in the air, at night: a drone shot around the aircraft, the
+flight in first person, the jump, the fall and the parachute, then wave 1.
 
-The owner's track is streamed from their CDN (`use-drop-music.ts`), never from
-this repository. It is loaded with the run; its intro plays in the cabin and it
-cuts to the drums on the frame the player jumps. If it does not load, the game plays its own
-synthesized theme.
+| Where                              | What                                       |
+| ---------------------------------- | ------------------------------------------ |
+| `systems/drop/`                    | clock and players, run by the host         |
+| `render/drop-view.ts`, `drop-*.ts` | aircraft, camera, flare and crowd          |
+| `run/arrival.ts`                   | ties it to the run                         |
+| `ui/components/drop-overlay.tsx`   | wording and prompts                        |
+| `ui/hooks/use-drop-music.ts`       | the owner's track, streamed from their CDN |
 
-The crowd of zombies seen from the air uses the real model. When the squad is
-down, wave 1 starts at once and those standing 12 to 45 m away become its
-first enemies (`ProgressionSystem.surge`). The player lands in first person
-with an assault rifle and a pistol.
-
-Left to do: health bars over teammates, names once on the ground.
-Player-facing text is in French. The sequence is at night, first person after an exterior opening shot.
-
-## Flow
-
-Briefing (war, zombies took the kingdom, mission) -> flight (helicopter solo,
-cargo plane in multiplayer) -> jump -> free fall -> parachute -> lit drop zone
--> wave 1.
+The models are in `public/assets/models/cinematic/`, their sources in
+`art/cinematic/`. When the track does not load, the game plays its own theme.
 
 ## Opening shot
 
@@ -35,8 +25,6 @@ everyone sees the same flight, then ends in their own character.
 
 The menu mode picks the aircraft, not the player count: a player alone in an
 online game gets the cargo plane, with the other seats empty.
-
-Online games go from 4 to 12 players first (#311).
 
 Large open hold, two facing benches of 6, rear ramp, three-light panel. Seats are random.
 Seated players only turn their head (about 100 degrees each way), see teammates
@@ -65,23 +53,12 @@ jumpmaster says "C'est bon, tu peux sauter" and opens the door, night vision on,
 
 - Star-shaped free fall for 5 s, parachute opens by itself.
 - About 25 s under canopy, steerable within about 60 m of the flare.
-- Zombies seen from the air are scenery.
 - Night vision toggles with L after landing.
-- Loadout: knife and small pistol. Wave 1 starts 5 s after the last landing.
-
-## Night
-
-Every run starts at night, then the day/night cycle advances (10 min per cycle).
+- The player lands with an assault rifle and a pistol. Wave 1 starts once the
+  squad is down, and the crowd standing 12 to 45 m away becomes its first enemies.
 
 ## Skipping
 
 Never skippable the first time. Afterwards, multiplayer needs every player to
 vote and to have seen it. Restarting after a death does not replay it; abandoning
 and starting a new game does.
-
-## Audio
-
-Engines, wind, ramp, light alarm, canopy, flare, loudspeaker. Music builds on
-orange and peaks on the jump. No third-party track goes into this public
-repository: the server may hold an owner-provided file, with an original track as
-fallback.

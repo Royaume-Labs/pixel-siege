@@ -1,5 +1,5 @@
 /*
- * The rest of the weapon catalogue . Each weapon behaves like one of the
+ * The rest of the weapon catalogue. Each weapon behaves like one of the
  * `base` weapons of `weapons.ts`, with its own numbers: its delivery, trigger,
  * sounds and recoil pose are those of the base.
  */

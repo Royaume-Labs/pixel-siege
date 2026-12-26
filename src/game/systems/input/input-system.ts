@@ -34,17 +34,11 @@ interface ListenerEntry {
 }
 
 /**
- * Keyboard, mouse, wheel and pointer-lock input.
+ * Keyboard, mouse, wheel and pointer lock, turned into actions: held keys,
+ * presses of one frame, look and wheel steps. The only system that listens to the
+ * DOM. Losing the pointer emits `pointer-lock-lost`, and `Game` pauses.
  *
- * The only system allowed to register DOM listeners (rules in
- * `src/game/systems/AGENTS.md`). It tracks held keys/buttons, one-frame press
- * edges, mouse look deltas and wheel steps, and exposes them as abstract
- * actions. It never moves the player, never mutates game state and never
- * touches React: losing the pointer lock emits `pointer-lock-lost` so the
- * `Game` orchestrator applies the automatic pause.
- *
- * All browser targets are injectable so the system runs in Node (Vitest)
- * without a DOM. When no target is available, `attach()` is a no-op.
+ * Every browser target can be injected; without one, `attach()` does nothing.
  */
 export class InputSystem {
   declare hadLock: boolean

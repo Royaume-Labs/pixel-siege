@@ -1,7 +1,6 @@
 # UI library
 
-The HUD's pixel style as reusable pieces. Styles: `../styles/ui.css`. Live
-examples: `npm run dev`, then open `/gallery.html` (not part of the build).
+The pixel style of the HUD as reusable pieces. Styles: `../styles/ui.css`.
 
 | Component     | Use it for                                                 |
 | ------------- | ---------------------------------------------------------- |
@@ -17,7 +16,7 @@ examples: `npm run dev`, then open `/gallery.html` (not part of the build).
 | `TextField`   | labelled input (seed)                                      |
 | `Gauge`       | segmented bar, coloured by the parent's `color`            |
 
-```jsx
+```tsx
 <Dialog title="PAUSE" subtitle="Partie en cours" onClose={resume}>
   <MenuList>
     <Button variant="primary" data-autofocus onClick={resume}>
@@ -46,5 +45,3 @@ Interactive components (button, text field, option group, dialog) are built on
 `@base-ui/react`. `../base/` holds the other Base UI parts in the pixel look
 (`bui-` classes, `styles/base-ui.css`). Radio buttons are square tiles
 (`OptionGroup`), never round.
-
-`/screens.html` (dev server) shows the screens the game cannot reach on demand.
