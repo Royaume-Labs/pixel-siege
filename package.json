@@ -10,9 +10,10 @@
     "start": "node server/main.ts",
     "lint": "oxlint",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.tools.json",
-    "format": "prettier --write .",
-    "format:check": "prettier --check .",
-    "test": "vitest run"
+    "format": "node scripts/format.ts --write",
+    "format:check": "node scripts/format.ts --check",
+    "test": "vitest run",
+    "hooks": "git config core.hooksPath .githooks"
   },
   "dependencies": {
     "@base-ui/react": "^1.10.0",

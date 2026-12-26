@@ -1,0 +1,3 @@
+#!/bin/sh
+# Refuses a commit whose files do not follow the formatting style.
+git diff --cached --name-only --diff-filter=ACMR -z | xargs -0 -r node scripts/format.ts --check

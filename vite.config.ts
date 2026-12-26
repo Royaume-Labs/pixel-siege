@@ -4,10 +4,13 @@ import { gameApi } from './server/vite-game-api.ts'
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), gameApi()],
+  plugins: [
+    react(),
+    gameApi(),
+  ],
   test: {
     environment: 'node',
-    include: ['src/**/*.test.{ts,tsx}', 'server/**/*.test.ts'],
+    include: ['src/**/*.test.{ts,tsx}', 'server/**/*.test.ts', 'scripts/**/*.test.ts'],
     passWithNoTests: true,
   },
 })

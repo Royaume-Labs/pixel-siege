@@ -1,0 +1,2 @@
+#!/bin/sh
+exec node scripts/validate-commit-message.ts "$1"

@@ -1,9 +1,6 @@
-node_modules
 dist
 package-lock.json
-legacy
-public/assets/models/environment/manifest.json
-src/game/data/model-bounds.json
-public/assets/models/stations
-public/assets/models/effects
-public/assets/models/items
+public/assets
+art
+src/game/data/wardrobe-catalogue.json
+.github/pull_request_template.md
