@@ -117,6 +117,21 @@ describe('EnemySystem', () => {
     expect(player.hp).toBeLessThan(player.maxHp)
   })
 
+  it('hurts a player running into it, once, without waiting for a swing', () => {
+    const { system, player, run } = setup()
+    const enemy = system.spawn('grunt', { x: 20, z: 0 })
+    run(0.6)
+    const gap = enemy.radius + 0.8
+    player.position.x = enemy.position.x - gap
+    player.position.z = enemy.position.z
+    enemy.attackCd = 5
+    run(0.2)
+    expect(player.maxHp - player.hp).toBeGreaterThan(0)
+    const hp = player.hp
+    run(0.5)
+    expect(player.hp).toBe(hp)
+  })
+
   it('does not shoot through a wall', () => {
     const wall = createBox({
       minx: 3,

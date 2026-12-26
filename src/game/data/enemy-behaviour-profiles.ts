@@ -16,6 +16,19 @@ export const ENEMY_TUNING = deepFreeze({
   turnRate: 6,
   /** Melee reach beyond the enemy radius. */
   meleeReach: 0.9,
+  /**
+   * Closest a body and a player stand, beyond the body radius. Nearer, it fills
+   * the view. Under `meleeReach`, so its blows still land.
+   */
+  playerGap: 0.8,
+  /** How far past its reach a blow already swung still catches a runner. */
+  strikeGrace: 0.6,
+  /**
+   * Running into a melee body costs this share of its blow, when it has not
+   * landed one for `touchCooldown` seconds.
+   */
+  touchShare: 0.5,
+  touchCooldown: 1.2,
   meleeCooldown: 1.15,
   heavyMeleeCooldown: 1.6,
   meleePush: 1.2,

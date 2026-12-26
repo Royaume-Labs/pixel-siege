@@ -13,7 +13,7 @@ import {
   STRUCTURE_CATEGORIES,
 } from '../../world/world-constants.ts'
 import { INPUT_ACTIONS } from '../input/input-bindings.ts'
-import { PlayerMovementSystem } from './player-movement-system.ts'
+import { PlayerMovementSystem, type Body } from './player-movement-system.ts'
 import { PlayerPhysicsSystem } from './player-physics-system.ts'
 import {
   createBox,
@@ -25,6 +25,7 @@ import type { Collider } from '../../world/collision/collider.ts'
 import type { PlayerMovementConfig } from '../../components/player/player-movement.ts'
 
 interface SetupOptions {
+  bodies?: () => Body[]
   box?: Collider | null
   category?: 'building' | 'prop'
   player?: Partial<PlayerOptions>
@@ -36,6 +37,7 @@ function setup({
   category,
   player = {},
   movement,
+  bodies,
 }: SetupOptions = {}) {
   const events = new EventBus()
   const world = createBoxWorld({ box, category })
@@ -57,6 +59,7 @@ function setup({
     input,
     physics,
     events,
+    bodies,
   })
   return { events, world, player: instance, input, physics, system }
 }
@@ -671,5 +674,35 @@ describe('sprinting into a door', () => {
     context.input.down.add(INPUT_ACTIONS.DASH)
     for (let t = 0; t < 1; t += DT) context.system.update(DT)
     expect(context.door.alive).toBe(true)
+  })
+})
+
+describe('PlayerMovementSystem against bodies', () => {
+  const body = (x: number, z: number, spawnT = 0): Body => ({
+    position: { x, y: 0, z },
+    radius: 0.46,
+    height: 1.9,
+    alive: true,
+    spawnT,
+  })
+
+  function walk(bodies: Body[], dt = 1 / 30, steps = 30) {
+    const { player, input, system } = setup({ bodies: () => bodies })
+    player.position.x = player.position.z = 0
+    input.down.add(INPUT_ACTIONS.FORWARD)
+    for (let i = 0; i < steps; i++) system.update(dt)
+    return player.position
+  }
+
+  it('stops the player short of a body it walks into', () => {
+    expect(walk([body(0, 3)]).z).toBeCloseTo(3 - 1.26)
+  })
+
+  it('does not let one long step carry the player through', () => {
+    expect(walk([body(0, 2)], 0.5, 1).z).toBeLessThan(2)
+  })
+
+  it('walks through a body still coming out of the ground', () => {
+    expect(walk([body(0, 3, 0.3)]).z).toBeGreaterThan(4)
   })
 })

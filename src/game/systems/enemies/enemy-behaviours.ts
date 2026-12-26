@@ -103,7 +103,10 @@ const zombieAttack: EnemyBehaviour = {
     const landed = enemy.advanceAttack(dt)
     if (landed?.summons) {
       context.summon(landed.summons.kind, landed.summons.count)
-    } else if (landed && distance <= reach + landed.reach) {
+    } else if (
+      landed &&
+      distance <= reach + landed.reach + ENEMY_TUNING.strikeGrace
+    ) {
       context.strike(landed.damage, landed.push, landed.launch)
     }
     enemy.attackCd -= dt
