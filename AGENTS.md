@@ -157,6 +157,10 @@ only. Four in five are the base one, the rest are variants unlocked by wave
 (`WAVES.spawnSeconds`), grows with the players, and no single hit kills a
 zombie. The legacy wave sizes no longer apply.
 
+The zombie models are the owner's Blockbench exports, never redrawn by hand.
+`tools/zombies/import-zombies.ts` turns them into glb files and keeps the clips
+their `ZombieSpec` plays; a zombie has its own spec and class.
+
 Formulas, thresholds and quirks pinned by tests stay as they are until a task explicitly asks for a change.
 
 ## Performance rules

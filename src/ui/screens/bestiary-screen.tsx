@@ -103,12 +103,16 @@ export function BestiaryScreen({
             <Panel
               key={zombie.id}
               className="bestiary__card bestiary__card--locked"
-              aria-label="Zombie non découvert"
+              aria-label={`${zombie.name}, non découvert`}
             >
-              <span className="bestiary__silhouette" aria-hidden="true">
-                ?
-              </span>
-              <span className="bestiary__name">???</span>
+              <svg
+                className="bestiary__silhouette"
+                viewBox="0 0 12 16"
+                aria-hidden="true"
+              >
+                <path d="M4 0h4v4H4zM2 5h8v6H9V8H8v8H6.5v-4h-1v4H4V8H3v3H2z" />
+              </svg>
+              <span className="bestiary__name">{zombie.name}</span>
             </Panel>
           ),
         )}
