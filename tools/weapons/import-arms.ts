@@ -21,6 +21,7 @@ import {
   type Gltf,
   type Node,
 } from '../character/glb-merge.ts'
+import { playerBlue } from '../character/player-blue.ts'
 
 const MODELS = 'public/assets/models/arms'
 const SCOPES = 'public/assets/ui'
@@ -68,8 +69,11 @@ function clips(
  * The node tree of an export, the cubes under each node merged into one mesh.
  * A cube a clip moves on its own keeps its node.
  */
-function convert(from: string, to: string) {
-  const { gltf, data } = load(from)
+function convert(from: string, to: string, patched = false) {
+  const source = load(from)
+  const { gltf, data } = source
+  // The only red of the arms and of the soldier is their crown patch.
+  if (patched) playerBlue(source)
   const glb = new Glb()
   const nodes: Node[] = []
   const kept = new Map<number, number>()
@@ -120,7 +124,9 @@ function convert(from: string, to: string) {
 
 /** The bones of the soldier and its weapon clips, without any cube. */
 function soldierClips(from: string, to: string) {
-  const { gltf, data } = load(from)
+  const source = load(from)
+  const { gltf, data } = source
+  playerBlue(source)
   const glb = new Glb()
   const nodes: Node[] = []
   const kept = new Map<number, number>()
@@ -154,7 +160,7 @@ const { armes } = JSON.parse(
 
 mkdirSync(MODELS, { recursive: true })
 mkdirSync(SCOPES, { recursive: true })
-convert(join(root, 'fps/fps_arms.gltf'), join(MODELS, 'fps-arms.glb'))
+convert(join(root, 'fps/fps_arms.gltf'), join(MODELS, 'fps-arms.glb'), true)
 soldierClips(
   join(root, 'player/player_soldier_arms.gltf'),
   join(MODELS, 'soldier-clips.glb'),
