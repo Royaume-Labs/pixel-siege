@@ -41,6 +41,8 @@ body {
 
 .app-seed {
   position: fixed;
+  /* Above the menu screens, which would hide it. */
+  z-index: 100;
   top: 9%;
   left: 50%;
   transform: translateX(-50%);
@@ -50,4 +52,12 @@ body {
   color: #fff;
   font: 13px monospace;
   user-select: text;
+}
+
+/* Clear of the titles, and on one line. */
+.app-seed[role='alert'] {
+  top: auto;
+  bottom: 84px;
+  width: max-content;
+  max-width: 92%;
 }
