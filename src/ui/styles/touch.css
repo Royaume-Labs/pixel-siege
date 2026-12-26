@@ -234,3 +234,12 @@ html.touch .interact-prompt kbd {
   padding: 0 24px;
   font-size: 22px;
 }
+
+/* No compass above them on a phone. */
+html.phone .touch-controls__top {
+  top: calc(8 * var(--touch-unit));
+}
+
+html.phone .touch-controls__more {
+  top: calc(48 * var(--touch-unit));
+}
