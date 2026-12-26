@@ -739,3 +739,14 @@
   margin: 0;
   text-align: right;
 }
+
+/* On a computer the bottom corner holds the entry's panel: ask from the top. */
+html:not(.phone) .install-prompt {
+  top: 16px;
+  right: auto;
+  bottom: auto;
+  left: 50%;
+  translate: -50% 0;
+  width: max-content;
+  max-width: 92vw;
+}

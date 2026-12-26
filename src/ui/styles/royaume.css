@@ -516,3 +516,9 @@ body,
   z-index: -1;
   height: auto !important;
 }
+
+/* Nothing of the menu under it shows through while a run loads. */
+.ui-screen.ui-screen--solid {
+  z-index: 50;
+  background: var(--color-background);
+}
