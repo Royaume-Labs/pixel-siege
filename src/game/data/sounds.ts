@@ -39,6 +39,8 @@ export interface LoopDefinition {
   /** Swell per second and its depth, in `[0, 1]`. */
   rate: number
   depth: number
+  /** Seamless recording looped instead of the synthesized bed. */
+  sample?: string
 }
 
 /** Ground and wall materials: each has a step and an impact. */
@@ -126,13 +128,24 @@ const IMPACTS: Record<Material, SoundDefinition> = {
   ]),
 }
 
-/** A gunshot: a crack, a body and a low thump. */
-const shot = (crack: number, body: number, thump: number, length: number) =>
-  sound([
+/**
+ * A gunshot: a real recording, and until it is loaded a crack, a body and a low
+ * thump.
+ */
+const shot = (
+  recording: string,
+  crack: number,
+  body: number,
+  thump: number,
+  length: number,
+): SoundDefinition => ({
+  ...sound([
     noise(crack, crack * 0.25, length * 0.35, { gain: 0.6 }),
     noise(body, body * 0.2, length, { gain: 0.45 }),
     sine(thump, thump * 0.4, length * 0.8, { gain: 0.55 }),
-  ])
+  ]),
+  sample: `/assets/audio/shots/${recording}.mp3`,
+})
 
 /** Magazine out, magazine in, then the bolt. */
 const reload = (pitch: number, length: number) =>
@@ -148,13 +161,13 @@ const reload = (pitch: number, length: number) =>
   )
 
 const SHOTS = {
-  pistol: shot(5000, 1800, 170, 0.16),
-  smg: shot(6000, 2400, 190, 0.1),
-  duals: shot(5500, 2100, 200, 0.12),
-  rifle: shot(4500, 1500, 140, 0.18),
-  shotgun: shot(3500, 900, 110, 0.38),
-  sniper: shot(7000, 1200, 120, 0.55),
-  minigun: shot(4000, 1600, 130, 0.09),
+  pistol: shot('pistol', 5000, 1800, 170, 0.16),
+  smg: shot('smg', 6000, 2400, 190, 0.1),
+  duals: shot('pistol', 5500, 2100, 200, 0.12),
+  rifle: shot('rifle', 4500, 1500, 140, 0.18),
+  shotgun: shot('shotgun', 3500, 900, 110, 0.38),
+  sniper: shot('sniper', 7000, 1200, 120, 0.55),
+  minigun: shot('minigun', 4000, 1600, 130, 0.09),
   railgun: sound([
     saw(2400, 90, 0.45, { gain: 0.35, filter: 'lowpass' }),
     sine(1200, 40, 0.5, { gain: 0.4 }),
@@ -566,7 +579,10 @@ const loop = (
 
 /** Continuous beds: their volume follows the world around the player. */
 export const LOOPS = deepFreeze({
-  rotor: loop('noise', 260, 'lowpass', 0.55, { rate: 11, depth: 0.95 }),
+  rotor: {
+    ...loop('noise', 260, 'lowpass', 0.55, { rate: 11, depth: 0.2 }),
+    sample: '/assets/audio/loops/rotor.mp3',
+  },
   airplane: loop('noise', 190, 'lowpass', 0.6, { rate: 0.6, depth: 0.2 }),
   freefall: loop('noise', 900, 'bandpass', 0.45, {
     q: 0.5,

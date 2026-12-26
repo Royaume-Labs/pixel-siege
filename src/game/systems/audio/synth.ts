@@ -4,6 +4,8 @@
  */
 import {
   LOOPS,
+  SOUNDS,
+  type LoopDefinition,
   type LoopId,
   type SoundBus,
   type SoundDefinition,
@@ -36,6 +38,11 @@ export interface SoundOutput {
    * already waiting: the caller offers the same bar again later.
    */
   queueMusic(bar: SoundDefinition, seconds: number): boolean
+  /**
+   * Loop the recording of a track, `null` for none. `false` while there is no
+   * recording to hear: the caller then writes the music bar by bar.
+   */
+  score?(url: string | null): boolean
   /** Set the level of a continuous bed, 0 to 1. */
   setLoop(id: LoopId, level: number): void
   setMix(mix: AudioMix): void
@@ -51,6 +58,16 @@ const NOISE_SECONDS = 2
 const GLIDE = 0.15
 /** Seconds of music scheduled ahead: a slow frame leaves no hole. */
 const MUSIC_AHEAD = 0.25
+/** Seconds of silence an MP3 loop carries on each side of what repeats. */
+const PRELOADED = [
+  ...new Set([
+    ...Object.values(SOUNDS).flatMap(({ sample }) => sample ?? []),
+    ...Object.values(LOOPS).flatMap((bed: LoopDefinition) => bed.sample ?? []),
+  ]),
+]
+const LOOP_EDGE = 0.5
+/** Seconds a score takes to give way to the next. */
+const CROSSFADE = 0.8
 
 export class Synth implements SoundOutput {
   private context: BaseAudioContext | null = null
@@ -63,6 +80,13 @@ export class Synth implements SoundOutput {
   private voices = 0
   /** Time of the audio clock at which the next bar of music starts. */
   private nextBar = 0
+  /** Recordings by address; `null` while on the way or lost. */
+  private readonly recordings = new Map<string, AudioBuffer | null>()
+  private playing: {
+    url: string
+    source: AudioBufferSourceNode
+    level: GainNode
+  } | null = null
   private readonly create: () => BaseAudioContext | null
 
   constructor(
@@ -83,7 +107,71 @@ export class Synth implements SoundOutput {
       panner.connect(out)
       out = panner
     }
-    this.schedule(context, sound, context.currentTime, gain, rate, out)
+    const recording = sound.sample ? this.recording(sound.sample) : null
+    if (!recording) {
+      this.schedule(context, sound, context.currentTime, gain, rate, out)
+      return
+    }
+    if (this.voices >= MAX_VOICES) return
+    const source = context.createBufferSource()
+    source.buffer = recording
+    source.playbackRate.value = rate
+    const level = context.createGain()
+    level.gain.value = gain
+    source.connect(level).connect(out)
+    this.voices++
+    source.onended = () => {
+      this.voices--
+      level.disconnect()
+    }
+    source.start()
+  }
+
+  score(url: string | null) {
+    // Nothing is opened just to stay silent.
+    if (!url && !this.playing) return false
+    const context = this.ready()
+    if (!context) return false
+    const recording = url ? this.recording(url) : null
+    if (this.playing?.url === url) return true
+    const now = context.currentTime
+    if (this.playing) {
+      const { source, level } = this.playing
+      level.gain.setTargetAtTime(0, now, CROSSFADE / 3)
+      source.stop(now + CROSSFADE)
+      this.playing = null
+    }
+    if (!url || !recording) return false
+    const level = context.createGain()
+    level.gain.setValueAtTime(0, now)
+    level.gain.linearRampToValueAtTime(1, now + CROSSFADE)
+    level.connect(this.buses.get('music')!)
+    const source = loopOf(context, recording)
+    source.connect(level)
+    source.start(0, LOOP_EDGE)
+    this.playing = { url, source, level }
+    return true
+  }
+
+  /** A recording once it has arrived; asking for it starts the download. */
+  private recording(url: string): AudioBuffer | null {
+    const known = this.recordings.get(url)
+    if (known !== undefined) return known
+    this.recordings.set(url, null)
+    const context = this.context
+    if (!context || typeof fetch !== 'function' || !context.decodeAudioData) {
+      return null
+    }
+    void fetch(url)
+      .then((response) => {
+        if (!response.ok) throw new Error(`${response.status} ${url}`)
+        return response.arrayBuffer()
+      })
+      .then((data) => context.decodeAudioData(data))
+      .then((buffer) => this.recordings.set(url, buffer))
+      // Lost: the synthesized version stays.
+      .catch((error: unknown) => console.warn(error))
+    return null
   }
 
   queueMusic(bar: SoundDefinition, seconds: number) {
@@ -187,6 +275,8 @@ export class Synth implements SoundOutput {
     this.nextBar = 0
     this.loops.clear()
     this.buses.clear()
+    this.recordings.clear()
+    this.playing = null
   }
 
   /** The device opens at the first sound; browsers resume it after a click. */
@@ -209,6 +299,7 @@ export class Synth implements SoundOutput {
       node.connect(this.master)
       this.buses.set(bus, node)
     }
+    for (const url of PRELOADED) this.recording(url)
     this.noise = context.createBuffer(
       1,
       context.sampleRate * NOISE_SECONDS,
@@ -236,10 +327,27 @@ export class Synth implements SoundOutput {
   }
 
   private startLoop(context: BaseAudioContext, id: LoopId): GainNode {
-    const { wave, frequency, filter, q, rate, depth, bus } = LOOPS[id]
+    const {
+      wave,
+      frequency,
+      filter,
+      q,
+      rate,
+      depth,
+      bus,
+      sample,
+    }: LoopDefinition = LOOPS[id]
     const level = context.createGain()
     level.gain.value = 0
     level.connect(this.buses.get(bus)!)
+    const recording = sample ? this.recording(sample) : null
+    if (recording) {
+      const source = loopOf(context, recording)
+      source.connect(level)
+      source.start(0, LOOP_EDGE)
+      this.loops.set(id, level)
+      return level
+    }
     const swell = context.createGain()
     swell.gain.value = 1 - depth / 2
     swell.connect(level)
@@ -272,6 +380,15 @@ export class Synth implements SoundOutput {
     this.loops.set(id, level)
     return level
   }
+}
+
+function loopOf(context: BaseAudioContext, recording: AudioBuffer) {
+  const source = context.createBufferSource()
+  source.buffer = recording
+  source.loop = true
+  source.loopStart = LOOP_EDGE
+  source.loopEnd = recording.duration - LOOP_EDGE
+  return source
 }
 
 function sweep(

@@ -164,3 +164,14 @@ export const MUSIC = deepFreeze({
 }) satisfies Record<string, Track>
 
 export type MusicId = keyof typeof MUSIC
+
+/**
+ * The orchestral recordings, written by `scripts/compose-score.py`. A moment
+ * without one, or whose file has not arrived, plays its synthesized bars.
+ */
+export const SCORE: Readonly<Partial<Record<MusicId, string>>> = deepFreeze({
+  menu: '/assets/audio/score/menu.mp3',
+  calm: '/assets/audio/score/calm.mp3',
+  combat: '/assets/audio/score/combat.mp3',
+  boss: '/assets/audio/score/boss.mp3',
+})
