@@ -71,35 +71,39 @@ describe('skin shop', () => {
   it('sells at the price of the server and only then lets it be worn', async () => {
     const shop = await start()
     await shop.account()
-    expect((await shop.wear('camo')).status).toBe(403)
-    const bought = await shop.buy('camo', { price: 0 })
+    expect((await shop.wear('sakura')).status).toBe(403)
+    const bought = await shop.buy('sakura', { price: 0 })
     expect(await bought.json()).toEqual({ result: 'paid' })
-    expect((await shop.wear('camo')).status).toBe(204)
-    expect(shop.worn()).toEqual({ rifle: 'camo' })
+    expect((await shop.wear('sakura')).status).toBe(204)
+    expect(shop.worn()).toEqual({ rifle: 'sakura' })
     expect(await shop.account()).toEqual({
       currency: 'test',
-      balance: 20_000 - skinPrice('rifle', 'camo')!,
-      owned: ['*:camo'],
-      equipped: { rifle: 'camo' },
+      balance: 100_000 - skinPrice('rifle', 'sakura')!,
+      owned: ['*:sakura'],
+      equipped: { rifle: 'sakura' },
     })
   })
 
   it('never sells twice, nor past the balance, nor what does not exist', async () => {
     const shop = await start()
     await shop.account()
-    await shop.buy('royal')
-    expect(await (await shop.buy('royal')).json()).toEqual({ result: 'owned' })
+    await shop.buy('roi-debene')
+    expect(await (await shop.buy('roi-debene')).json()).toEqual({
+      result: 'owned',
+    })
     expect((await shop.buy('base')).status).toBe(400)
     expect((await shop.buy('nope')).status).toBe(400)
-    await shop.buy('neon')
+    await shop.buy('foret-ancienne')
     expect((await shop.account()).balance).toBe(
-      20_000 - skinPrice('rifle', 'royal')! - skinPrice('rifle', 'neon')!,
+      100_000 -
+        skinPrice('rifle', 'roi-debene')! -
+        skinPrice('rifle', 'foret-ancienne')!,
     )
-    const poor = await shop.call('/api/skins/purchases', 'POST', {
-      weapon: 'sniper',
-      skin: 'royal',
+    await shop.buy('braquage')
+    await shop.buy('diamant')
+    expect(await (await shop.buy('or-massif')).json()).toEqual({
+      result: 'insufficient',
     })
-    expect(await poor.json()).toEqual({ result: 'insufficient' })
   })
 
   it('puts a universal skin on every weapon, a special one on its own', async () => {
@@ -107,13 +111,13 @@ describe('skin shop', () => {
     await shop.account()
     const everywhere = (skin: string) =>
       shop.call('/api/skins/worn', 'PUT', { weapon: '*', skin })
-    expect((await everywhere('camo')).status).toBe(403)
-    await shop.buy('camo')
-    await shop.buy('royal')
-    expect((await everywhere('camo')).status).toBe(204)
-    expect(shop.worn()).toMatchObject({ rifle: 'camo', pistol: 'camo' })
-    expect((await everywhere('royal')).status).toBe(403)
-    const other = { weapon: 'pistol', skin: 'royal' }
+    expect((await everywhere('sakura')).status).toBe(403)
+    await shop.buy('sakura')
+    await shop.buy('roi-debene')
+    expect((await everywhere('sakura')).status).toBe(204)
+    expect(shop.worn()).toMatchObject({ rifle: 'sakura', pistol: 'sakura' })
+    expect((await everywhere('roi-debene')).status).toBe(403)
+    const other = { weapon: 'pistol', skin: 'roi-debene' }
     expect((await shop.call('/api/skins/worn', 'PUT', other)).status).toBe(403)
   })
 
@@ -122,7 +126,7 @@ describe('skin shop', () => {
     expect((await closed.call('/api/skins')).status).toBe(200)
     const stranger = await start()
     // No account yet: the shop was never opened.
-    expect((await stranger.buy('camo')).status).toBe(401)
+    expect((await stranger.buy('sakura')).status).toBe(401)
     await stranger.account()
     const form = await stranger.call('/api/skins/purchases', 'POST')
     expect(form.status).toBe(415)
@@ -132,19 +136,19 @@ describe('skin shop', () => {
     const roy = bank(5000)
     const shop = await start({ roy: true, send: roy.send, signIn: true })
     roy.state.lost = true
-    expect((await shop.buy('camo')).status).toBe(502)
+    expect((await shop.buy('sakura')).status).toBe(502)
     expect((await shop.account()).owned).toEqual([])
-    expect((await shop.wear('camo')).status).toBe(403)
+    expect((await shop.wear('sakura')).status).toBe(403)
     roy.state.lost = false
-    expect(await (await shop.buy('camo')).json()).toEqual({ result: 'paid' })
-    expect(roy.state.balance).toBe(5000 - skinPrice('rifle', 'camo')!)
-    expect((await shop.account()).owned).toEqual(['*:camo'])
+    expect(await (await shop.buy('sakura')).json()).toEqual({ result: 'paid' })
+    expect(roy.state.balance).toBe(5000 - skinPrice('rifle', 'sakura')!)
+    expect((await shop.account()).owned).toEqual(['*:sakura'])
   })
 
   it('gives nothing when the bank refuses', async () => {
     const roy = bank(10)
     const shop = await start({ roy: true, send: roy.send, signIn: true })
-    expect(await (await shop.buy('camo')).json()).toEqual({
+    expect(await (await shop.buy('sakura')).json()).toEqual({
       result: 'insufficient',
     })
     expect((await shop.account()).owned).toEqual([])
@@ -153,8 +157,8 @@ describe('skin shop', () => {
   it('makes one purchase at a time', async () => {
     const roy = bank(50_000)
     const shop = await start({ roy: true, send: roy.send, signIn: true })
-    const answers = await Promise.all([shop.buy('camo'), shop.buy('camo')])
+    const answers = await Promise.all([shop.buy('sakura'), shop.buy('sakura')])
     expect(answers.map(({ status }) => status)).toContain(200)
-    expect(roy.state.balance).toBe(50_000 - skinPrice('rifle', 'camo')!)
+    expect(roy.state.balance).toBe(50_000 - skinPrice('rifle', 'sakura')!)
   })
 })

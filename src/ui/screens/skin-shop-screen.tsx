@@ -6,6 +6,8 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { KINGDOM_ARMS } from '../../game/data/kingdom-arms.ts'
 import {
   ALL_WEAPONS,
+  COMMON_SKIN,
+  skinFile,
   SKIN_RARITIES,
   skinKey,
   skinPrice,
@@ -44,17 +46,17 @@ interface Offer {
 
 const WEAPONS = Object.keys(KINGDOM_ARMS)
 
-/** The universal skins once, then the skin of each weapon. */
-const OFFERS: readonly Offer[] = [
-  ...skinsOf(WEAPONS[0]!)
-    .filter((skin) => skin.universal)
-    .map((skin) => ({ weapon: WEAPONS[0]!, skin })),
-  ...WEAPONS.flatMap((weapon) =>
-    skinsOf(weapon)
-      .filter((skin) => !skin.universal && skin.rarity !== 'common')
-      .map((skin) => ({ weapon, skin })),
-  ),
-]
+/** The universal skins, or the ones made for this weapon. */
+function offersOf(filter: string): Offer[] {
+  const weapon = filter === ALL_WEAPONS ? WEAPONS[0]! : filter
+  return skinsOf(weapon)
+    .filter(
+      (skin) =>
+        skin.id !== COMMON_SKIN &&
+        !!skin.universal === (filter === ALL_WEAPONS),
+    )
+    .map((skin) => ({ weapon, skin }))
+}
 
 const REFUSALS: Readonly<Record<string, string>> = {
   insufficient: 'Pas assez de ROY.',
@@ -76,6 +78,8 @@ export function SkinShopScreen({
   onBack,
 }: SkinShopScreenProps) {
   const [offer, setOffer] = useState<Offer | null>(null)
+  /** Weapon whose skins are listed, or the universal ones. */
+  const [filter, setFilter] = useState(ALL_WEAPONS)
   /** Weapon the universal skin is tried on. */
   const [example, setExample] = useState(0)
   const [asking, setAsking] = useState(false)
@@ -140,8 +144,22 @@ export function SkinShopScreen({
         onBack={onBack}
       >
         {balance}
+        <label className="skin-shop__filter">
+          Skins pour
+          <select
+            value={filter}
+            onChange={(event) => setFilter(event.target.value)}
+          >
+            <option value={ALL_WEAPONS}>Toutes les armes</option>
+            {WEAPONS.map((id) => (
+              <option key={id} value={id}>
+                {KINGDOM_ARMS[id]!.name}
+              </option>
+            ))}
+          </select>
+        </label>
         <div className="skin-shop__offers">
-          {OFFERS.map((entry) => {
+          {offersOf(filter).map((entry) => {
             const { color, name } = SKIN_RARITIES[entry.skin.rarity]
             return (
               <CardButton
@@ -151,6 +169,12 @@ export function SkinShopScreen({
                 title={entry.skin.name}
                 description={
                   <>
+                    <img
+                      className="skin-shop__icon"
+                      src={skinFile(entry.weapon, entry.skin.id, '-icon')}
+                      alt=""
+                      loading="lazy"
+                    />
                     <b className="skin-shop__rarity">{name}</b>
                     <br />
                     {appliesTo(entry)}

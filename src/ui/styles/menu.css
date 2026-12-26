@@ -828,3 +828,29 @@ html:not(.phone) .install-prompt {
   width: max-content;
   max-width: 92vw;
 }
+
+.skin-shop__icon {
+  display: block;
+  width: 100%;
+  height: calc(56 * var(--ui-unit));
+  object-fit: contain;
+}
+
+.skin-shop__filter {
+  display: flex;
+  justify-content: center;
+  gap: calc(10 * var(--ui-unit));
+  align-items: center;
+}
+
+.skin-shop__filter select {
+  font: inherit;
+  padding: calc(6 * var(--ui-unit)) calc(12 * var(--ui-unit));
+  color: var(--color-hud-muted);
+  background: rgb(5 4 10 / 0.9);
+  border: calc(2 * var(--ui-unit)) solid var(--color-hud-border);
+}
+
+.locker__skins > * {
+  flex-shrink: 0;
+}

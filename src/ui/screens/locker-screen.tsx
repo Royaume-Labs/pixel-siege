@@ -8,6 +8,7 @@ import {
   ALL_WEAPONS,
   COMMON_SKIN,
   SKIN_RARITIES,
+  skinFile,
   skinKey,
   skinsOf,
 } from '../../game/data/skins.ts'
@@ -138,6 +139,14 @@ export function LockerScreen({
                 title={skin.name}
                 description={
                   <>
+                    {skin.id !== COMMON_SKIN && (
+                      <img
+                        className="skin-shop__icon"
+                        src={skinFile(shown!, skin.id, '-icon')}
+                        alt=""
+                        loading="lazy"
+                      />
+                    )}
                     <b className="skin-shop__rarity">{name}</b>
                     {worn(skin.id) && ' · Équipé'}
                   </>

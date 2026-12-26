@@ -1,23 +1,25 @@
 # Weapon skins
 
-The catalogue and the prices are in `src/game/data/skins.ts`, the shop API in `server/skins-api.ts`.
+The skins are the owner's pack: `tools/weapons/import-skins.ts` copies their textures to `public/assets/textures/skins/` and writes `src/game/data/skin-catalogue.json`. Prices are in `src/game/data/skins.ts`, the shop API in `server/skins-api.ts`.
 
-| Rarity    | Colour | Skin                           | Applies to   | Price (ROY)                   |
-| --------- | ------ | ------------------------------ | ------------ | ----------------------------- |
-| Common    | grey   | the current look of the weapon | that weapon  | free, owned by everyone       |
-| Rare      | blue   | camouflage                     | every weapon | 3000                          |
-| Epic      | violet | neon lines that pulse          | every weapon | 7500                          |
-| Legendary | gold   | one design and name per weapon | that weapon  | 6000 × the factor of its type |
+Each weapon keeps its base look ("Standard", common, free). On top of it, per weapon: the skins made for that weapon, and 19 universal skins, bought once for every weapon.
 
-The factor of each weapon type is `TYPE_FACTORS` in `src/game/data/pricing.ts`.
+| Rarity    | Colour | Base price (ROY) | Skin of one weapon | Universal skin |
+| --------- | ------ | ---------------- | ------------------ | -------------- |
+| Common    | grey   | 500              | × type factor      | × 3            |
+| Rare      | blue   | 1,500            | × type factor      | × 3            |
+| Epic      | violet | 4,000            | × type factor      | × 3            |
+| Legendary | gold   | 10,000           | × type factor      | × 3            |
 
-## Looks
+The base prices are the ones proposed in the pack. The factor of each weapon type is `TYPE_FACTORS` in `src/game/data/pricing.ts`.
 
-`src/game/render/skin-paint.ts` repaints the base texture of a weapon in the browser, on the same unwrapping, so no image is shipped. To use a hand-made image instead, give the skin a `texture` path under `public/`.
+## Textures
+
+Each skin uses the unwrapping of the base texture. An animated one stacks its frames in one image: the game moves the texture, not the UVs. Textures are only loaded for the skins seen; the shop lists small icons.
 
 ## Security
 
 - The client names a weapon and a skin, nothing else. The server picks the price, checks the balance or has the ROY API debit the signed-in Discord member, and records the ownership in SQLite (`GAMES_DB`, to be kept on a volume).
 - A ROY payment is written down before it is sent, and sent again with the same transaction id if its answer is lost: the member pays once.
 - In a session, the relay reads each player's worn skins from the database and tells the others. A player cannot claim a skin. A modified client can only repaint its own screen.
-- Without `ROY_API_KEY`, each player has 20,000 fictive ROY. What was bought with them does not count once the key is set.
+- Without `ROY_API_KEY`, each player has 100,000 fictive ROY. What was bought with them does not count once the key is set.

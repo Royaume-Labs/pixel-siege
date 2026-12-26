@@ -23,7 +23,7 @@ import { createRoyBank, type RoyConfig } from './roy.ts'
 import { anonymousId, PLAYER_COOKIE, PLAYER_SECONDS } from './stats-api.ts'
 
 /** Fictive ROY of each player while no ROY key is set. */
-const TEST_BALANCE = 20_000
+const TEST_BALANCE = 100_000
 
 interface Player {
   key: string

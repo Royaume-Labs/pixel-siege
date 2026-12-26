@@ -22,7 +22,7 @@ describe('LockerScreen', () => {
         account={{
           currency: 'test',
           balance: 0,
-          owned: ['*:camo', 'rifle:royal'],
+          owned: ['*:sakura', 'rifle:roi-debene'],
           equipped: {},
         }}
         createPreview={() => ({ show, dispose: () => {} })}
@@ -39,11 +39,11 @@ describe('LockerScreen', () => {
 
     click('APPLIQUER À TOUTES')
     // A skin of one weapon cannot go on all of them.
-    expect(rendered.container.textContent).not.toContain('Lion couronné')
-    click('Camouflage')
-    expect(wear).toHaveBeenCalledWith('*', 'camo')
-    expect(show).toHaveBeenLastCalledWith('rifle', 'camo')
+    expect(rendered.container.textContent).not.toContain("Roi d'Ébène")
+    click('Sakura')
+    expect(wear).toHaveBeenCalledWith('*', 'sakura')
+    expect(show).toHaveBeenLastCalledWith('rifle', 'sakura')
     act(() => vi.advanceTimersByTime(SHOWN_MS))
-    expect(show).toHaveBeenLastCalledWith('heavy-assault-rifle', 'camo')
+    expect(show).toHaveBeenLastCalledWith('heavy-assault-rifle', 'sakura')
   })
 })

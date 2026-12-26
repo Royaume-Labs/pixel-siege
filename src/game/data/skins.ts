@@ -1,10 +1,11 @@
 /*
  * The weapon skins of the shop: what exists, its rarity and its price. Shared
  * with the server, which alone decides what a player pays, owns and wears.
- * The base look of every weapon is its common skin, owned by everyone.
+ * The base look of every weapon is a common skin owned by everyone.
  */
 import { deepFreeze } from '../../shared/utils/deep-freeze.ts'
 import { KINGDOM_ARMS } from './kingdom-arms.ts'
+import catalogue from './skin-catalogue.json' with { type: 'json' }
 import { TYPE_FACTORS } from './pricing.ts'
 import { WEAPONS } from './weapons.ts'
 
@@ -13,20 +14,23 @@ export type SkinRarity = 'common' | 'rare' | 'epic' | 'legendary'
 export const SKIN_RARITIES: Readonly<
   Record<SkinRarity, { name: string; color: string; price: number }>
 > = deepFreeze({
-  common: { name: 'Commune', color: '#9aa0a8', price: 0 },
-  rare: { name: 'Rare', color: '#3f8cff', price: 1000 },
-  epic: { name: 'Épique', color: '#a65cff', price: 2500 },
-  legendary: { name: 'Légendaire', color: '#f2b632', price: 6000 },
+  common: { name: 'Commune', color: '#9a9aa5', price: 500 },
+  rare: { name: 'Rare', color: '#2d7fe0', price: 1500 },
+  epic: { name: 'Épique', color: '#9b3fd0', price: 4000 },
+  legendary: { name: 'Légendaire', color: '#e8a317', price: 10000 },
 })
 
 export interface SkinDefinition {
   id: string
+  /** Display name (French). */
   name: string
   rarity: SkinRarity
   /** Bought once for every weapon; otherwise made for one weapon only. */
   universal?: boolean
-  /** Hand-made image under `public/`, worn instead of the painted one. */
-  texture?: string
+  /** Has a map of what shines. */
+  glow?: boolean
+  /** Frames stacked in the image, frames a second, and vertical repeat. */
+  anim?: readonly number[]
 }
 
 /** Skin worn on each weapon, by weapon id; the common one is left out. */
@@ -38,55 +42,37 @@ export const ALL_WEAPONS = '*'
 /** A skin for every weapon costs this many times the price for one. */
 const UNIVERSAL_FACTOR = 3
 
-/** One name per legendary: no two weapons share theirs. */
-const LEGENDS: Readonly<Record<string, string>> = {
-  rifle: 'Lion couronné',
-  'heavy-assault-rifle': 'Soleil impérial',
-  'tactical-carbine': 'Griffon d’or',
-  'burst-rifle': 'Trois sceptres',
-  smg: 'Vipère royale',
-  'suppressed-machine-gun': 'Ombre dorée',
-  'high-capacity-machine-gun': 'Ruche d’ambre',
-  vector: 'Comète',
-  shotgun: 'Vieux roi',
-  'semi-automatic-shotgun': 'Dragon de cour',
-  mossberg500: 'Sanglier d’or',
-  'automatic-shotgun': 'Tonnerre sacré',
-  sniper: 'Œil du monarque',
-  'anti-materiel-rifle': 'Briseur de trônes',
-  'semi-automatic-sniper-rifle': 'Aigle doré',
-  'heavy-sniper-rifle': 'Jugement',
-  m249: 'Légion',
-  'belt-fed-machine-gun': 'Forteresse',
-  'heavy-machine-gun': 'Ours couronné',
-  'high-rate-machine-gun': 'Orage d’or',
-  pistol: 'Sceau du roi',
-  'magnum-revolver': 'Main du roi',
-  'semi-automatic-pistol': 'Héraut',
-  'compact-pistol': 'Dague d’or',
-  rocket: 'Phénix',
-  'explosive-grenade-launcher': 'Volcan sacré',
-  railgun: 'Flèche céleste',
-  tesla: 'Foudre royale',
-  axe: 'Croc du roi',
-  machette: 'Lame du désert doré',
-  katana: 'Dynastie',
-  hache: 'Bourreau royal',
-}
+const RANK = Object.keys(SKIN_RARITIES)
+
+const BY_WEAPON: ReadonlyMap<string, readonly SkinDefinition[]> = new Map(
+  Object.entries(KINGDOM_ARMS).map(([weapon, { model }]) => {
+    const made = (catalogue as Record<string, unknown>)[model]
+    const skins = [...((made ?? []) as SkinDefinition[])].sort(
+      (a, b) => RANK.indexOf(a.rarity) - RANK.indexOf(b.rarity),
+    )
+    return [
+      weapon,
+      [{ id: COMMON_SKIN, name: 'Standard', rarity: 'common' }, ...skins],
+    ]
+  }),
+)
 
 /** Skins of a weapon in play, commonest first; empty for any other id. */
-export function skinsOf(weapon: string): readonly SkinDefinition[] {
-  if (!Object.hasOwn(KINGDOM_ARMS, weapon)) return []
-  return [
-    { id: COMMON_SKIN, name: 'Standard', rarity: 'common' },
-    { id: 'camo', name: 'Camouflage', rarity: 'rare', universal: true },
-    { id: 'neon', name: 'Néon violet', rarity: 'epic', universal: true },
-    { id: 'royal', name: LEGENDS[weapon] ?? 'Or royal', rarity: 'legendary' },
-  ]
-}
+export const skinsOf = (weapon: string): readonly SkinDefinition[] =>
+  BY_WEAPON.get(weapon) ?? []
 
 export const skinOf = (weapon: string, id: string) =>
   skinsOf(weapon).find((skin) => skin.id === id)
+
+/** The files of a skin under `public/`, by `tools/weapons/import-skins.ts`. */
+export function skinFile(
+  weapon: string,
+  id: string,
+  kind: '' | '-glow' | '-icon' = '',
+) {
+  const { model } = KINGDOM_ARMS[weapon]!
+  return `/assets/textures/skins/${model}/${id}${kind}.png`
+}
 
 /** How the ownership of a skin is written down. */
 export const skinKey = (weapon: string, id: string) =>
@@ -98,7 +84,7 @@ export const skinKey = (weapon: string, id: string) =>
  */
 export function skinPrice(weapon: string, id: string): number | null {
   const skin = skinOf(weapon, id)
-  if (!skin || skin.rarity === 'common') return null
+  if (!skin || id === COMMON_SKIN) return null
   const { price } = SKIN_RARITIES[skin.rarity]
   if (skin.universal) return price * UNIVERSAL_FACTOR
   const type =

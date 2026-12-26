@@ -5,11 +5,15 @@
 import * as THREE from 'three'
 
 import { KINGDOM_ARMS, type KingdomArm } from '../data/kingdom-arms.ts'
-import { COMMON_SKIN, skinOf, type SkinDefinition } from '../data/skins.ts'
+import {
+  COMMON_SKIN,
+  skinFile,
+  skinOf,
+  type SkinDefinition,
+} from '../data/skins.ts'
 import { WEAPON_MODELS } from '../data/weapon-models.ts'
 import { ArmLayer, clipsByName } from './arm-clips.ts'
 import type { ModelSource } from './model-factory.ts'
-import { paintSkin, seedOf } from './skin-paint.ts'
 
 /** How much of their own colour the hands and weapons keep in the dark. */
 const GLOW = 0.35
@@ -35,57 +39,25 @@ export function brighten(root: THREE.Object3D) {
   })
 }
 
-interface Painted {
-  map: THREE.Texture
-  glow: THREE.Texture | null
-}
+/** Loaded once per file, then shared by every holder. */
+const loaded = new Map<string, Promise<THREE.Texture>>()
 
-/** Painted once per weapon and skin, then shared by every holder. */
-const painted = new Map<string, Promise<Painted>>()
-
-function textureLike(base: THREE.Texture, image: HTMLCanvasElement) {
-  const texture = base.clone()
-  texture.source = new THREE.Source(image)
-  texture.needsUpdate = true
+function skinTexture(url: string, repeat: number) {
+  let texture = loaded.get(url)
+  if (!texture) {
+    texture = new THREE.TextureLoader().loadAsync(url).then((map) => {
+      map.flipY = false
+      map.colorSpace = THREE.SRGBColorSpace
+      map.magFilter = map.minFilter = THREE.NearestFilter
+      map.generateMipmaps = false
+      map.repeat.set(1, repeat)
+      return map
+    })
+    loaded.set(url, texture)
+    // Tried again the next time.
+    texture.catch(() => loaded.delete(url))
+  }
   return texture
-}
-
-async function paint(
-  base: THREE.Texture,
-  weapon: string,
-  { id, rarity, texture, universal }: SkinDefinition,
-): Promise<Painted> {
-  if (texture) {
-    const map = await new THREE.TextureLoader().loadAsync(texture)
-    map.flipY = false
-    map.colorSpace = THREE.SRGBColorSpace
-    map.magFilter = map.minFilter = THREE.NearestFilter
-    return { map, glow: null }
-  }
-  const { width, height } = base.image as ImageBitmap
-  const canvas = () =>
-    Object.assign(document.createElement('canvas'), { width, height })
-  const color = canvas()
-  const context = color.getContext('2d', { willReadFrequently: true })!
-  context.drawImage(base.image as ImageBitmap, 0, 0)
-  const data = context.getImageData(0, 0, width, height)
-  const shining = paintSkin(
-    data.data,
-    width,
-    rarity as Exclude<typeof rarity, 'common'>,
-    // A universal skin looks the same on every weapon.
-    seedOf(universal ? id : `${weapon}:${id}`),
-  )
-  context.putImageData(data, 0, 0)
-  let glow: THREE.Texture | null = null
-  if (shining) {
-    const lit = canvas()
-    lit
-      .getContext('2d')!
-      .putImageData(new ImageData(new Uint8ClampedArray(shining), width), 0, 0)
-    glow = textureLike(base, lit)
-  }
-  return { map: textureLike(base, color), glow }
 }
 
 /**
@@ -96,38 +68,31 @@ async function paint(
 export async function wearSkin(
   object: THREE.Object3D,
   weapon: string,
-  skin: SkinDefinition,
+  { id, glow, anim }: SkinDefinition,
 ): Promise<THREE.Material[]> {
-  const meshes: THREE.Mesh[] = []
+  const [frames = 1, speed = 0, repeat = 1] = anim ?? []
+  const [map, shining] = await Promise.all([
+    skinTexture(skinFile(weapon, id), repeat),
+    glow ? skinTexture(skinFile(weapon, id, '-glow'), repeat) : null,
+  ])
+  const materials: THREE.Material[] = []
   object.traverse((node) => {
-    if ((node as THREE.Mesh).isMesh) meshes.push(node as THREE.Mesh)
-  })
-  const base = (meshes[0]?.material as THREE.MeshStandardMaterial)?.map
-  if (!base) return []
-  const key = `${weapon}:${skin.id}`
-  let textures = painted.get(key)
-  if (!textures) {
-    textures = paint(base, weapon, skin)
-    painted.set(key, textures)
-  }
-  const { map, glow } = await textures
-  return meshes.map((mesh) => {
+    const mesh = node as THREE.Mesh
+    if (!mesh.isMesh) return
     const material = (mesh.material as THREE.MeshStandardMaterial).clone()
     material.map = map
-    material.emissiveMap = glow ?? map
+    material.emissiveMap = shining ?? map
+    material.emissive.setScalar(shining ? 1 : GLOW)
     mesh.material = material
-    if (glow) {
-      // Lines and gems breathe.
-      material.emissive.setScalar(1)
-      mesh.onBeforeRender = () => {
-        material.emissiveIntensity =
-          0.9 + 0.35 * Math.sin(performance.now() / 320)
-      }
-    } else if (material.emissive.r > 0) {
-      material.emissive.setScalar(GLOW)
+    materials.push(material)
+    if (!anim) return
+    mesh.onBeforeRender = () => {
+      const frame = Math.floor((performance.now() / 1000) * speed) % frames
+      map.offset.y = frame / frames
+      if (shining) shining.offset.y = frame / frames
     }
-    return material
   })
+  return materials
 }
 
 /**
@@ -150,8 +115,14 @@ export async function heldWeapon(
   object.rotation.x = Math.PI
   brighten(object)
   const skin = skinOf(id, skinId ?? COMMON_SKIN)
-  const worn =
-    skin && skin.rarity !== 'common' ? await wearSkin(object, id, skin) : []
+  let worn: THREE.Material[] = []
+  if (skin && skin.id !== COMMON_SKIN) {
+    // A skin that cannot load leaves the weapon in its base look.
+    worn = await wearSkin(object, id, skin).catch((error: unknown) => {
+      console.warn('Cannot load a skin', error)
+      return []
+    })
+  }
   const mixer = new THREE.AnimationMixer(object)
   return {
     arm,

@@ -32,11 +32,11 @@ describe('SkinShopScreen', () => {
           .click(),
       )
 
-    click('Camouflage')
+    click('Sakura')
     expect(document.body.textContent).toContain('Toutes les armes')
-    expect(show).toHaveBeenLastCalledWith('rifle', 'camo')
+    expect(show).toHaveBeenLastCalledWith('rifle', 'sakura')
     click('CHANGER')
-    expect(show).toHaveBeenLastCalledWith('heavy-assault-rifle', 'camo')
+    expect(show).toHaveBeenLastCalledWith('heavy-assault-rifle', 'sakura')
     click('ACHETER')
     expect(buy).not.toHaveBeenCalled()
     act(() =>
@@ -44,6 +44,6 @@ describe('SkinShopScreen', () => {
         .find((button) => button.textContent === 'ACHETER')!
         .dispatchEvent(new MouseEvent('click', { bubbles: true })),
     )
-    expect(buy).toHaveBeenCalledWith('rifle', 'camo')
+    expect(buy).toHaveBeenCalledWith('rifle', 'sakura')
   })
 })

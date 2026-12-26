@@ -1,29 +1,33 @@
+import { existsSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { KINGDOM_ARMS } from './kingdom-arms.ts'
-import { skinKey, skinPrice, skinsOf } from './skins.ts'
+import { skinFile, skinKey, skinPrice, skinsOf } from './skins.ts'
 
 describe('weapon skins', () => {
-  it('gives every weapon in play one skin per rarity', () => {
+  it('has the files of every skin of every weapon in play', () => {
     for (const weapon of Object.keys(KINGDOM_ARMS)) {
-      expect(skinsOf(weapon).map((skin) => skin.rarity)).toEqual([
-        'common',
-        'rare',
-        'epic',
-        'legendary',
-      ])
+      const [base, ...skins] = skinsOf(weapon)
+      expect(base!.id).toBe('base')
+      expect(skins.filter((skin) => skin.universal)).toHaveLength(19)
+      for (const { id, glow } of skins) {
+        const kinds = glow
+          ? (['', '-icon', '-glow'] as const)
+          : (['', '-icon'] as const)
+        for (const kind of kinds) {
+          expect(existsSync(`public${skinFile(weapon, id, kind)}`)).toBe(true)
+        }
+      }
     }
-    const legends = Object.keys(KINGDOM_ARMS).map((id) => skinsOf(id)[3]!.name)
-    expect(new Set(legends).size).toBe(legends.length)
   })
 
-  it('prices by type of weapon and rarity, the common one never', () => {
+  it('prices by type of weapon and rarity, the base look never', () => {
     expect(skinPrice('rifle', 'base')).toBeNull()
-    expect(skinPrice('nope', 'camo')).toBeNull()
-    expect(skinPrice('rifle', 'royal')).toBe(6000)
-    expect(skinPrice('pistol', 'royal')).toBeLessThan(6000)
+    expect(skinPrice('rifle', 'nope')).toBeNull()
+    expect(skinPrice('rifle', 'roi-debene')).toBe(10_000)
+    expect(skinPrice('pistol', 'classique')).toBeLessThan(500)
     // A universal skin costs the same whatever weapon it is picked from.
-    expect(skinPrice('pistol', 'camo')).toBe(skinPrice('rifle', 'camo'))
-    expect(skinKey('rifle', 'camo')).toBe('*:camo')
-    expect(skinKey('rifle', 'royal')).toBe('rifle:royal')
+    expect(skinPrice('pistol', 'sakura')).toBe(skinPrice('rifle', 'sakura'))
+    expect(skinKey('rifle', 'sakura')).toBe('*:sakura')
+    expect(skinKey('rifle', 'roi-debene')).toBe('rifle:roi-debene')
   })
 })
