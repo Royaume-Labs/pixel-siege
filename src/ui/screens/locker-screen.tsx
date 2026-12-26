@@ -152,7 +152,7 @@ export function LockerScreen({
         </div>
         <canvas
           ref={canvas}
-          className="locker__preview"
+          className="live-preview"
           role="img"
           aria-label={`Vue à la première personne, ${KINGDOM_ARMS[shown!]!.name}`}
         />

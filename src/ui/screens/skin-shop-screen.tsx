@@ -226,7 +226,7 @@ export function SkinShopScreen({
         <figure className="skin-shop__view">
           <canvas
             ref={canvas}
-            className="locker__preview"
+            className="live-preview"
             role="img"
             aria-label={`${skin.name} sur ${KINGDOM_ARMS[shown!]!.name}`}
           />
