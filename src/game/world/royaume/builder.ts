@@ -3,6 +3,7 @@
  * collisions and the renderer both read it.
  */
 import { SeededRandom } from '../../core/rng.ts'
+import type { DecorName } from '../../data/kingdom-decor.ts'
 
 export interface Box {
   /** Surface: stone, timber, lamp… */
@@ -25,6 +26,11 @@ export class Builder {
   readonly boxes: Box[] = []
   readonly glows: Light[] = []
   readonly pools: Light[] = []
+  readonly props: Prop[] = []
+
+  put(name: DecorName, x: number, z: number, turn = 0, scale = 1, y = 0) {
+    this.props.push({ name, x, y, z, turn: turn & 3, scale })
+  }
 
   box(
     key: string,
@@ -46,6 +52,17 @@ export class Builder {
   pool(x: number, y: number, z: number, size: number) {
     this.pools.push([x, y, z, size])
   }
+}
+
+/** A decor model standing in the town. */
+export interface Prop {
+  name: DecorName
+  x: number
+  y: number
+  z: number
+  /** Quarter turns; at 0 the model faces -z. */
+  turn: number
+  scale: number
 }
 
 export interface Draws {

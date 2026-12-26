@@ -3,6 +3,7 @@
  * ground around, and the forest. Far chunks are left out.
  */
 import * as THREE from 'three'
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import type { Box } from '../world/royaume/builder.ts'
 import {
   CASTLE,
@@ -12,6 +13,7 @@ import {
   valueNoise,
 } from '../world/royaume/ground.ts'
 import type { KingdomScene } from '../world/royaume/plan.ts'
+import { KingdomDecorView } from './kingdom-decor-view.ts'
 import type { Emitter } from './lights-view.ts'
 import { kingdomMaterial } from './kingdom-textures.ts'
 import { farTreeGeometry, indexed, treeGeometry } from './kingdom-trees.ts'
@@ -19,6 +21,7 @@ import { farTreeGeometry, indexed, treeGeometry } from './kingdom-trees.ts'
 /** Side of a chunk of boxes and of trees, in metres. */
 const CHUNK = 160
 const TREE_CHUNK = 250
+const FAR_CHUNK = 1000
 /** Beyond these, the red mist hides everything small. */
 const DRAW_DISTANCE = 420
 const SMALL_DISTANCE = 150
@@ -75,16 +78,23 @@ export class KingdomView {
   readonly emitters: readonly Emitter[] = []
   readonly #chunks: Chunk[] = []
   readonly #materials = new Map<string, THREE.Material>()
+  readonly #decor: KingdomDecorView
+  /** Resolves once the decor models stand in the town. */
+  readonly ready: Promise<void>
 
   constructor(scene: KingdomScene) {
     this.#boxes(scene.boxes)
     this.#ground()
     this.#forest(scene)
     this.#lights(scene)
+    this.#decor = new KingdomDecorView(scene.props)
+    this.group.add(this.#decor.group)
+    this.ready = this.#decor.ready
   }
 
   update(position?: THREE.Vector3) {
     if (!position) return
+    this.#decor.update(position)
     for (const { mesh, x, z, range } of this.#chunks) {
       mesh.visible = Math.hypot(position.x - x, position.z - z) < range
     }
@@ -96,6 +106,7 @@ export class KingdomView {
   dim() {}
 
   dispose() {
+    this.#decor.dispose()
     this.group.removeFromParent()
     this.group.traverse((node) => {
       if (!(node instanceof THREE.Mesh)) return
@@ -295,35 +306,52 @@ export class KingdomView {
       () => new THREE.MeshLambertMaterial({ vertexColors: true }),
     )
     const dummy = new THREE.Object3D()
+    const place = ({ x, y, z, scale, turn }: (typeof trees)[number]) => {
+      dummy.position.set(x, y, z)
+      dummy.rotation.y = (turn * Math.PI) / 2
+      dummy.scale.setScalar(scale)
+      dummy.updateMatrix()
+      return dummy.matrix
+    }
     const groups = group(
-      trees,
+      trees.filter((t) => !t.far),
       (t) =>
-        `${t.species}|${t.size}|${t.far ? 1 : 0}|${Math.floor(t.x / TREE_CHUNK)}|${Math.floor(t.z / TREE_CHUNK)}`,
+        `${t.species}|${t.size}|${Math.floor(t.x / TREE_CHUNK)}|${Math.floor(t.z / TREE_CHUNK)}`,
     )
     for (const list of groups.values()) {
       const first = list[0]!
-      const key = `${first.species}|${first.size}|${first.far}`
+      const key = `${first.species}|${first.size}`
       let geometry = near.get(key)
       if (!geometry) {
-        const make = first.far ? farTreeGeometry : treeGeometry
-        near.set(key, (geometry = make(first.species, first.size)))
+        near.set(key, (geometry = treeGeometry(first.species, first.size)))
       }
-      const mesh = new THREE.InstancedMesh(
-        geometry,
-        first.far ? far : leaves,
-        list.length,
-      )
-      list.forEach(({ x, y, z, scale, turn }, n) => {
-        dummy.position.set(x, y, z)
-        dummy.rotation.y = (turn * Math.PI) / 2
-        dummy.scale.setScalar(scale)
-        dummy.updateMatrix()
-        mesh.setMatrixAt(n, dummy.matrix)
-      })
+      const mesh = new THREE.InstancedMesh(geometry, leaves, list.length)
+      list.forEach((tree, n) => mesh.setMatrixAt(n, place(tree)))
       const x = (Math.floor(first.x / TREE_CHUNK) + 0.5) * TREE_CHUNK
       const z = (Math.floor(first.z / TREE_CHUNK) + 0.5) * TREE_CHUNK
-      this.#add(mesh, x, z, first.far ? HALF : DRAW_DISTANCE + TREE_CHUNK)
+      this.#add(mesh, x, z, DRAW_DISTANCE + TREE_CHUNK)
     }
+    // Far trees are two cubes each: baked into one mesh per chunk.
+    const shapes = new Map<string, THREE.BufferGeometry>()
+    for (const list of group(
+      trees.filter((t) => t.far),
+      (t) => `${Math.floor(t.x / FAR_CHUNK)}|${Math.floor(t.z / FAR_CHUNK)}`,
+    ).values()) {
+      const geometry = mergeGeometries(
+        list.map((tree) => {
+          const key = `${tree.species}|${tree.size}`
+          let shape = shapes.get(key)
+          if (!shape) {
+            shapes.set(key, (shape = farTreeGeometry(tree.species, tree.size)))
+          }
+          return shape.clone().applyMatrix4(place(tree))
+        }),
+      )!
+      const mesh = new THREE.Mesh(geometry, far)
+      mesh.receiveShadow = true
+      this.group.add(mesh)
+    }
+    for (const shape of shapes.values()) shape.dispose()
   }
 
   /** Faked light: a halo around each lamp and a warm patch under it. */

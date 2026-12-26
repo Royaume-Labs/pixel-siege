@@ -3,6 +3,7 @@ import * as S from './buildings.ts'
 import { draws, type Builder } from './builder.ts'
 import { CASTLE, inCity, PLAY } from './ground.ts'
 import * as D from './street-life.ts'
+import * as Q from './dressing.ts'
 
 /** Species and size index of a tree standing in the town. */
 export type PlantedTree = [x: number, z: number, species: number, size: number]
@@ -86,11 +87,16 @@ export function city(B: Builder) {
                   ? r.pick(['cottage', 'cottage', 'burnt'])
                   : undefined
             S.house(B, x, z, bw, bd, face, 5000 + n, detail, kind)
+            Q.facade(B, x, z, bw, bd, face, 7000 + n)
+            // The bare end of a row shows on the street too.
+            if (along && u === -23) Q.facade(B, x, z, bw, bd, 3, 8000 + n)
+            if (along && u + w > end - 6) Q.facade(B, x, z, bw, bd, 2, 8500 + n)
             n++
           }
           u += w
         }
       }
+      if (free(cx, cz, 26, 26) && Math.abs(cx) > 30) Q.courtyard(B, cx, cz)
       if (detail && free(cx, cz, 20, 20) && Math.abs(cx) > 30) {
         trees.push([
           cx + r.range(-6, 6),
@@ -103,6 +109,18 @@ export function city(B: Builder) {
       if (free(cx + 28, cz + 28, 2, 2) && inCity(cx + 28, cz + 28, -30))
         S.lamp(B, cx + 24.6, cz + 24.6)
     }
+
+  /* mobilier des rues près du centre */
+  for (let k = -6; k <= 5; k++) {
+    const c = k * P + 28
+    for (let u = -300; u <= 300; u += 11) {
+      const seed = 20000 + (k + 6) * 100 + u
+      if (inCity(c, u, -14) && free(c, u, 10, 11) && Math.abs(c) > 14)
+        Q.street(B, c, u, false, seed)
+      if (inCity(u, c, -14) && free(u, c, 11, 10) && Math.abs(u) > 14)
+        Q.street(B, u, c, true, seed + 7000)
+    }
+  }
 
   /* désordre des rues, drapeaux et guirlandes */
   const dr = draws(4242)
@@ -191,14 +209,6 @@ export function city(B: Builder) {
   }
   S.cathedral(B, -160, -20)
   S.townHall(B, 120, -88)
-  for (let i = 0; i < 4; i++)
-    for (let j = 0; j < 3; j++)
-      S.stall(
-        B,
-        84 + i * 22,
-        -4 + j * 24,
-        (i + j) % 3 ? 'awningRed' : 'awningBlue',
-      )
   for (const [x, z] of [
     [73, -18],
     [165, -18],
@@ -213,7 +223,7 @@ export function city(B: Builder) {
   S.tower(B, -265, 0, -20, 11, 30, { key: 'stoneLight' })
 
   /* place du lion */
-  S.lion(B, 0, -10, 1.3)
+  B.put('lion_statue', 0, -10, 2, 2.4)
   B.box('stoneLight', 0, 0, 7, 66, 0.09, 84, 3)
   for (const [x, z] of [
     [-13, 6],
@@ -333,9 +343,7 @@ export function city(B: Builder) {
     for (let i = 0; i < 2; i++) {
       const x = 222 + i * 16,
         z = 270 + j * 14
-      for (let k = 0; k < 5; k++)
-        B.box('olive', x, k * 0.6, z, 9 - k * 1.8, 0.6, 9)
-      B.box('black', x, 0, z + 4.55, 2.2, 2, 0.1)
+      B.put((i + j) % 2 ? 'quarantine_tent' : 'military_tent', x, z, 2, 2)
       D.litter(B, x + 7, z, 61000 + j * 3 + i)
     }
   for (let i = 0; i < 90; i++) {
@@ -379,21 +387,6 @@ export function city(B: Builder) {
   S.truck(B, 296, 322, 'x')
   S.truck(B, 240, 322, 'x')
   D.bunting(B, 263, 296, 26, 8)
-  /* cimetière de la cathédrale */
-  for (const e of [-1, 1])
-    for (let i = 0; i < 6; i++)
-      for (let j = 0; j < 6; j++) {
-        const x = -160 + e * (30 + i * 3.4) + mr.range(-0.5, 0.5),
-          z = 4 + j * 6.5 + mr.range(-0.8, 0.8)
-        if (mr() < 0.5) {
-          B.box('stone', x, 0, z, 1.1, 1.4, 0.35)
-          B.box('stone', x, 1.4, z, 0.7, 0.35, 0.35)
-        } else {
-          B.box('stoneDark', x, 0, z, 0.3, 2, 0.3)
-          B.box('stoneDark', x, 1.3, z, 1.2, 0.3, 0.3)
-        }
-        B.box('dirt', x, 0, z + 1.4, 1.4, 0.2, 2.4)
-      }
   B.box('metal', 500, 0, 490, 34, 0.3, 34)
   for (const [x, w, d] of [
     [492, 3, 18],
@@ -401,6 +394,8 @@ export function city(B: Builder) {
     [500, 14, 3],
   ])
     B.box('white', x, 0.3, 490, w, 0.05, d)
+
+  Q.quarters(B)
 
   /* rempart de quarantaine autour de la zone jouable */
   const pts: [number, number][] = [

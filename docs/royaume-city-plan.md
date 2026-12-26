@@ -1,6 +1,8 @@
 # Kingdom town dressing plan
 
-Status: proposal. The map is not changed until the owner approves it.
+Status: in the game. The models are packed by
+`tools/environment/import-kingdom-decor.ts` into `public/assets/models/kingdom-decor/`
+(sources stay with the owner); placements are in `world/royaume/dressing.ts`.
 
 ## Why the town looks empty
 
