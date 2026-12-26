@@ -118,6 +118,7 @@ import {
   directionOf,
 } from '../systems/destruction-system.ts'
 import { AudioSystem, type Scene } from '../systems/audio/audio-system.ts'
+import type { MusicId } from '../data/music.ts'
 import {
   groundAt,
   materialOfKind,
@@ -317,7 +318,6 @@ const NIGHT_START = 23
 /** The knife of the arrival, carried where the big weapon will go. */
 const KNIFE_ID = 'axe'
 /** Seconds between two bars of the theme of the jump. */
-const RIFF_SECONDS = 1.68
 
 const SESSION_STATES: ReadonlySet<string> = new Set([
   GAME_STATES.PAUSED,
@@ -450,7 +450,7 @@ export class Game {
   #dropLook = { yaw: 0, pitch: 0 }
   #dropLookDelta = { x: 0, y: 0 }
   #dropSkips = new Set<number>()
-  #dropSeen = { light: '', stage: '', flare: false, low: false, riff: 0 }
+  #dropSeen = { light: '', stage: '', flare: false, low: false }
   #dropDone = false
   #wavesDue: { save?: SavedGame } | null = null
   declare events: EventBus
@@ -1015,6 +1015,7 @@ export class Game {
    */
   update(dt: number) {
     if (this.disposed) return
+    this.audio?.music(this.#track())
     const playing = this.state === GAME_STATES.PLAYING
     // In a session the others play on while this player is in a menu.
     if (!playing && !(this.link && SESSION_STATES.has(this.state))) return
@@ -1228,7 +1229,6 @@ export class Game {
       stage: '',
       flare: false,
       low: false,
-      riff: 0,
     }
     if (!this.modelFactory || !this.sceneManager) return
     const world = this.world
@@ -1338,7 +1338,7 @@ export class Game {
     // The mist would hide the land from that high.
     if (flying && this.renderer?.fog) this.renderer.fog.density *= 0.3
     this.#updateAudio(dt)
-    this.#soundDrop(dt)
+    this.#soundDrop()
     this.#dropLowVision()
 
     const since = drop.sinceLanded
@@ -1434,8 +1434,8 @@ export class Game {
     if (due) this.startWaves(due.save)
   }
 
-  /** The sounds of the arrival, and its theme. */
-  #soundDrop(dt: number) {
+  /** The sounds of the arrival. */
+  #soundDrop() {
     const drop = this.drop!
     const { audio } = this
     if (!audio) return
@@ -1467,11 +1467,27 @@ export class Game {
       if (stage === 'canopy') audio.play('drop-chute')
       if (stage === 'landing') audio.play('drop-land')
     }
-    const loud = drop.light !== 'red' && stage !== 'landed' && !this.ownMusic
-    if (loud && (seen.riff -= dt) <= 0) {
-      seen.riff = RIFF_SECONDS
-      audio.play('drop-riff', null, stage === 'canopy' ? 0.5 : 0.9)
+  }
+
+  /** The score follows what the player is going through. */
+  #track(): MusicId | null {
+    const { state, drop } = this
+    if (state === GAME_STATES.MENU) return 'menu'
+    if (state === GAME_STATES.END) return null
+    if (drop && !this.#dropDone) {
+      // The briefing stays quiet; a track of the owner replaces the theme.
+      const { stage } = drop.stage(drop.localId)
+      const loud = drop.cabinTime >= 0 && drop.light !== 'red'
+      if (!loud || stage === 'landed') return 'calm'
+      return this.ownMusic ? null : 'drop'
     }
+    let fighting = false
+    for (const enemy of this.enemySystem?.enemies ?? []) {
+      if (!enemy.alive) continue
+      if (enemy.kind === BOSS.king) return 'boss'
+      fighting = true
+    }
+    return fighting ? 'combat' : 'calm'
   }
 
   #dropHud(): HudUpdate['drop'] {
@@ -2204,6 +2220,10 @@ export class Game {
       gunfire: ({ weapon, aim, beams, particles }) => {
         // Sent by another machine: only lists are drawn, and short ones.
         if (!Array.isArray(beams) || !Array.isArray(particles)) return
+        const from = beams[0]?.from ?? particles[0]
+        if (from && [from.x, from.y, from.z].every(Number.isFinite)) {
+          this.audio?.play(`shot-${weapon}`, from, 0.8)
+        }
         this.remoteShotView?.fire({
           effects: {
             ...(SHOT_EFFECTS[weapon] ?? DEFAULT_SHOT_EFFECTS),
