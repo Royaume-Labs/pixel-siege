@@ -3,7 +3,7 @@ import { THIRD_PERSON_CAMERA } from '../../core/constants.ts'
 import { CAMERA_COLLISION, resolveCameraCollision } from './camera-collision.ts'
 
 describe('CAMERA_COLLISION', () => {
-  it('mirrors the legacy third-person camera constants', () => {
+  it('follows the third-person camera constants', () => {
     expect(CAMERA_COLLISION.shoulderOffset).toBe(
       THIRD_PERSON_CAMERA.SHOULDER_OFFSET,
     )
@@ -11,7 +11,7 @@ describe('CAMERA_COLLISION', () => {
     expect(CAMERA_COLLISION.minDistance).toBe(THIRD_PERSON_CAMERA.MIN_DISTANCE)
     expect(CAMERA_COLLISION.margin).toBe(THIRD_PERSON_CAMERA.OCCLUSION_MARGIN)
     expect(CAMERA_COLLISION.floorY).toBe(THIRD_PERSON_CAMERA.MIN_HEIGHT)
-    expect(CAMERA_COLLISION.maxDistance).toBe(4.9)
+    expect(CAMERA_COLLISION.maxDistance).toBe(3.3)
     expect(CAMERA_COLLISION.minDistance).toBe(0.6)
     expect(CAMERA_COLLISION.margin).toBe(0.35)
     expect(CAMERA_COLLISION.floorY).toBe(0.35)

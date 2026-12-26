@@ -23,6 +23,8 @@ export interface DisplaySettings {
   showFps: boolean
   /** Camera shake, 0 to 100 percent. */
   screenShake: number
+  /** The head moves with the steps, walking and running. */
+  headBob: boolean
   blood: boolean
 }
 

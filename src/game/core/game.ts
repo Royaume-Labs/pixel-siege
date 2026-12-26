@@ -1306,6 +1306,7 @@ export class Game {
         this.cameraManager?.camera,
       )
       // The scope goes up and down with the sights, not at the HUD's pace.
+      this.player.scoped = Boolean(this.weaponView?.scope)
       const scope = this.weaponView?.scope ?? null
       if (scope !== this.#scope) {
         this.#scope = scope
@@ -1750,12 +1751,16 @@ export class Game {
     if (!this.cameraController) return
     this.cameraController.fov = this.display.fov
     this.cameraController.shakeScale = this.display.screenShake / 100
+    this.cameraController.headBob = this.display.headBob
   }
 
   #applyView() {
     const { player } = this
     if (!player) return
-    if (player.isFirstPersonView() !== (this.display.view === 'first')) {
+    if (
+      (player.view === PLAYER_VIEWS.FIRST_PERSON) !==
+      (this.display.view === 'first')
+    ) {
       player.toggleView()
     }
   }

@@ -785,8 +785,9 @@ describe('CombatSystem', () => {
       const beam = ctx.fired[0].fx.beams[0]
       expect(beam.from).toEqual({ x: 1, y: 2, z: 3 })
       // The ray starts at the muzzle: nothing was hit along +Z from z = 3.
-      expect(beam.to.x).toBeCloseTo(1)
       expect(beam.to.z).toBeGreaterThan(3)
+      // It leans from the muzzle towards the line under the crosshair.
+      expect(beam.to.x).toBeLessThan(1)
     })
 
     it('uses the legacy third-person muzzle anchor without an override', () => {

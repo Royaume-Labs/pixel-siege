@@ -101,6 +101,8 @@ export class Player extends Actor {
   declare movement: PlayerMovement
   declare posture: PlayerPosture
   declare view: PlayerView
+  /** Looking through a scope, which puts the camera at the eye. */
+  declare scoped: boolean
   declare hairDye: string
   /** Ids of the equipment worn, and the camouflage of the pieces. */
   outfit: readonly string[] = []
@@ -163,6 +165,7 @@ export class Player extends Actor {
     this.vy = 0
     this.yaw = yaw
     this.pitch = pitch
+    this.scoped = false
     this.view = validateView(view)
     this.posture = PLAYER_POSTURES.STANDING
     this.setPosture(posture)
@@ -298,6 +301,7 @@ export class Player extends Actor {
     this.position.z = position.z ?? 0
     this.yaw = yaw
     this.pitch = pitch
+    this.scoped = false
     this.view = validateView(view)
     this.posture = PLAYER_POSTURES.STANDING
     this.vy = 0
@@ -355,10 +359,11 @@ export class Player extends Actor {
   /**
    * Whether the camera and the character representation are in first-person
    * mode. A dead player always uses the first-person view, as in the legacy
-   * `updateCamera` (`G.view === 0 || P.dead`).
+   * `updateCamera` (`G.view === 0 || P.dead`). A scope is looked through from
+   * the eye, whatever view was chosen.
    */
   isFirstPersonView(): boolean {
-    return this.view === PLAYER_VIEWS.FIRST_PERSON || !this.alive
+    return this.view === PLAYER_VIEWS.FIRST_PERSON || this.scoped || !this.alive
   }
 
   /**

@@ -11,9 +11,9 @@ import { THIRD_PERSON_CAMERA } from '../../core/constants.ts'
  * here: the distances are the legacy `THIRD_PERSON_CAMERA` constants.
  */
 export const CAMERA_COLLISION = Object.freeze({
-  /** Shoulder pivot lateral offset (`cy * 0.75`). */
+  /** Shoulder pivot lateral offset. */
   shoulderOffset: THIRD_PERSON_CAMERA.SHOULDER_OFFSET,
-  /** Legacy maximum third-person distance (`maxDist`). */
+  /** Maximum third-person distance, from the hip. */
   maxDistance: THIRD_PERSON_CAMERA.DISTANCE,
   /** Legacy minimum distance after a hit (`Math.max(0.6, ...)`). */
   minDistance: THIRD_PERSON_CAMERA.MIN_DISTANCE,

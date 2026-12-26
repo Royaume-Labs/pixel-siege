@@ -1,10 +1,14 @@
 import {
   PLAYER_DIMENSIONS,
+  PLAYER_MOVEMENT,
   PLAYER_VIEWS,
 } from '../../entities/player/player-state.ts'
 import { THIRD_PERSON_CAMERA } from '../../core/constants.ts'
 import { CAMERA_DEFAULTS } from '../../render/camera-manager.ts'
 import { CAMERA_COLLISION, resolveCameraCollision } from './camera-collision.ts'
+import { shoulderPivot } from './third-person-framing.ts'
+import { HeadBob } from './head-bob.ts'
+import type { ShoulderPivot } from './third-person-framing.ts'
 import type { CameraCollisionResult, CameraWorld } from './camera-collision.ts'
 import type { CameraManager } from '../../render/camera-manager.ts'
 import type { Player, PlayerView } from '../../entities/player/player.ts'
@@ -25,7 +29,6 @@ export const CAMERA = Object.freeze({
   shakeAmplitude: 0.35,
   shakeDecay: 2.4,
   shakeThreshold: 0.001,
-  /** Distance of the look-at target in front of the head (`fx * 12`). */
   /** Degrees added to the field of view while sprinting. */
   sprintFov: 7,
   sprintFovRate: 8,
@@ -43,12 +46,14 @@ export const CAMERA = Object.freeze({
   slideFov: 9,
   /** Radians of lean per metre per second of sideways speed. */
   strafeTilt: 0.004,
+  /** Share of the head bob kept behind the shoulder, and with sights up. */
+  thirdPersonBobFactor: 0.6,
+  aimBobFactor: 0.2,
   /** Kerbs and stairs are smoothed out of the eye height, up to this step. */
   stepSmoothingLimit: 0.6,
   stepSmoothingRate: 18,
+  /** Distance of the look-at target in front of the camera. */
   lookAheadDistance: THIRD_PERSON_CAMERA.LOOK_AHEAD,
-  /** Shoulder focus factor of the look-at target (`rx * 0.4`). */
-  shoulderFocusFactor: THIRD_PERSON_CAMERA.LOOK_SHOULDER_FACTOR,
 })
 
 function lerp(from: number, to: number, t: number) {
@@ -98,7 +103,8 @@ export interface CameraControllerOptions {
  *
  * `zoom` is the weapon zoom integration point (1 = none, sniper zoom is
  * `78 / zoom`): the future weapon system sets it, this controller only applies
- * the legacy smoothing in first person.
+ * the legacy smoothing, and in third person also brings the camera in over the
+ * shoulder.
  */
 export class CameraController {
   declare cameraManager: CameraManager | null
@@ -112,11 +118,17 @@ export class CameraController {
   declare view: PlayerView
   declare zoomT: number
   declare zoom: number
+  /** How far the third-person camera is in its aiming pose, from 0 to 1. */
+  declare aimT: number
+  declare pivot: ShoulderPivot
   declare shake: number
   /** Field of view without zoom, in degrees. */
   declare fov: number
   /** Multiplier of every shake, 0 disables them. */
   declare shakeScale: number
+  /** The player's choice: the head moves with the steps. */
+  declare headBob: boolean
+  declare bob: HeadBob
   declare world: CameraWorld | null
   declare appliedFov: number | null
   /** Smoothed height of the feet the camera follows, `null` before a frame. */
@@ -149,11 +161,15 @@ export class CameraController {
     this.random = random
     this.fov = CAMERA.fov
     this.shakeScale = 1
+    this.headBob = true
+    this.bob = new HeadBob()
     this.shake = 0
     this.shakeX = 0
     this.shakeY = 0
     this.zoom = 1
     this.zoomT = 0
+    this.aimT = 0
+    this.pivot = { x: 0, y: 0, z: 0 }
     this.view = PLAYER_VIEWS.THIRD_PERSON
     this.appliedFov = null
     this.eyeBase = null
@@ -254,9 +270,11 @@ export class CameraController {
     this.shakeY = 0
     this.zoom = 1
     this.zoomT = 0
+    this.aimT = 0
     this.eyeBase = null
     this.sprintBlend = 0
     this.stanceDrop = 0
+    this.bob.reset()
     this.view = PLAYER_VIEWS.THIRD_PERSON
   }
 
@@ -278,14 +296,20 @@ export class CameraController {
 
     const camera = this.#resolveCamera()
     let fov: number = this.fov
-    const zoomActive =
-      this.zoom > 1 && view === PLAYER_VIEWS.FIRST_PERSON && player.alive
+    const firstPerson = view === PLAYER_VIEWS.FIRST_PERSON
+    const zoomActive = this.zoom > 1 && player.alive
     if (zoomActive) {
       this.zoomT = Math.min(1, this.zoomT + dt * CAMERA.zoomInSpeed)
-      fov = lerp(this.fov, this.fov / this.zoom, this.zoomT)
+      const zoom = firstPerson
+        ? this.zoom
+        : Math.min(this.zoom, THIRD_PERSON_CAMERA.AIM_MAX_ZOOM)
+      fov = lerp(this.fov, this.fov / zoom, this.zoomT)
     } else {
       this.zoomT = Math.max(0, this.zoomT - dt * CAMERA.zoomOutSpeed)
     }
+    this.aimT = zoomActive
+      ? Math.min(1, this.aimT + dt * CAMERA.zoomInSpeed)
+      : Math.max(0, this.aimT - dt * CAMERA.zoomOutSpeed)
 
     const sprinting = player.movement.sprinting && player.alive ? 1 : 0
     this.sprintBlend = lerp(
@@ -335,6 +359,21 @@ export class CameraController {
       this.shakeY = 0
     }
 
+    const walking = player.alive && player.grounded && !evade
+    this.bob.update(
+      dt,
+      walking && velocity ? Math.hypot(velocity.x, velocity.z) : 0,
+      PLAYER_MOVEMENT.baseSpeed,
+    )
+    const bobShare = this.headBob
+      ? lerp(1, CAMERA.aimBobFactor, this.aimT) *
+        (view === PLAYER_VIEWS.FIRST_PERSON ? 1 : CAMERA.thirdPersonBobFactor)
+      : 0
+    const bobX = Math.cos(player.yaw) * this.bob.side * bobShare
+    const bobY = this.bob.lift * bobShare
+    const bobZ = -Math.sin(player.yaw) * this.bob.side * bobShare
+    const bobRoll = this.bob.roll * bobShare
+
     const pose = this.pose
     pose.view = view
     pose.fov = fov
@@ -342,15 +381,15 @@ export class CameraController {
 
     if (view === PLAYER_VIEWS.FIRST_PERSON) {
       const eyeY = feetY + PLAYER_DIMENSIONS.eyeHeight - dip
-      const px = player.position.x + this.shakeX
-      const py = eyeY + this.shakeY
-      const pz = player.position.z
+      const px = player.position.x + this.shakeX + bobX
+      const py = eyeY + this.shakeY + bobY
+      const pz = player.position.z + bobZ
       const jolt = player.recoil * CAMERA.recoilPitchFactor
       const rx =
         player.pitch + jolt * (player.recoilUp ?? 1) + this.shakeY * 0.3 - nod
       const ry =
         player.yaw + jolt * (player.recoilSide ?? 0) + this.shakeX * 0.3
-      const rz = this.shakeX * 0.4 + tilt
+      const rz = this.shakeX * 0.4 + tilt + bobRoll
 
       pose.mode = 'rotation'
       pose.position.x = px
@@ -374,13 +413,18 @@ export class CameraController {
     const sp = Math.sin(player.pitch)
     const sy = Math.sin(player.yaw)
     const cy = Math.cos(player.yaw)
-    const headY =
-      feetY + PLAYER_DIMENSIONS.headHeight - dip * CAMERA.thirdPersonDipFactor
-    const rx = cy * CAMERA_COLLISION.shoulderOffset
-    const rz = -sy * CAMERA_COLLISION.shoulderOffset
-    const ox = player.position.x + rx
-    const oy = headY
-    const oz = player.position.z + rz
+    const {
+      x: ox,
+      y: oy,
+      z: oz,
+    } = shoulderPivot(
+      this.world,
+      { x: player.position.x, y: feetY, z: player.position.z },
+      player.yaw,
+      this.aimT,
+      dip * CAMERA.thirdPersonDipFactor,
+      this.pivot,
+    )
     const bx = sy * cp
     const by = -sp
     const bz = cy * cp
@@ -394,25 +438,25 @@ export class CameraController {
       by,
       bz,
       this.collision,
-      CAMERA_COLLISION,
+      {
+        ...CAMERA_COLLISION,
+        maxDistance: lerp(
+          CAMERA_COLLISION.maxDistance,
+          THIRD_PERSON_CAMERA.AIM_DISTANCE,
+          this.aimT,
+        ),
+      },
     )
-    const px = collision.x + this.shakeX
-    const py = collision.y + this.shakeY
-    const pz = collision.z
+    const px = collision.x + this.shakeX + bobX
+    const py = collision.y + this.shakeY + bobY
+    const pz = collision.z + bobZ
 
-    const fx = -sy * cp
-    const fy = sp
-    const fz = -cy * cp
-    const tx =
-      player.position.x +
-      rx * CAMERA.shoulderFocusFactor +
-      fx * CAMERA.lookAheadDistance
-    const ty = headY + fy * CAMERA.lookAheadDistance
-    const tz =
-      player.position.z +
-      rz * CAMERA.shoulderFocusFactor +
-      fz * CAMERA.lookAheadDistance
-    const roll = this.shakeX * 0.4
+    // Parallel to the aim: the screen centre stays on the line of the pivot.
+    const ahead = CAMERA.lookAheadDistance
+    const tx = px - bx * ahead
+    const ty = py - by * ahead
+    const tz = pz - bz * ahead
+    const roll = this.shakeX * 0.4 + bobRoll
 
     pose.mode = 'lookAt'
     pose.position.x = px

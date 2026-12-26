@@ -41,6 +41,7 @@ import type {
   Vec3,
   WorldQueries,
 } from '../../weapons/types.ts'
+import { shoulderPivot } from '../camera/third-person-framing.ts'
 import type { InputSystem } from '../input/input-system.ts'
 import type { ExplosionSystem } from './explosion-system.ts'
 import type { ProjectileSystem } from './projectile-system.ts'
@@ -60,6 +61,10 @@ const THIRD_PERSON_MUZZLE = Object.freeze({
   up: 1.06,
   forward: 1.2,
 })
+
+/** Reach of the third-person aim ray, and the closest point it converges on. */
+const AIM_RANGE = 120
+const MIN_AIM_RANGE = 3
 
 function clamp(value: number, min: number, max: number) {
   return value < min ? min : value > max ? max : value
@@ -163,6 +168,7 @@ export class CombatSystem {
   declare impactHit: HitDescriptor
   declare rayOrigin: Vec3
   declare muzzle: Vec3
+  declare pivot: Vec3
   #triggered: WeaponRuntime | null = null
   /** Vertical way of the next kick: each shot answers the one before. */
   #kickUp = 1
@@ -229,6 +235,7 @@ export class CombatSystem {
       dt: 0,
     }
     this.muzzle = { x: 0, y: 0, z: 0 }
+    this.pivot = { x: 0, y: 0, z: 0 }
     this.rayOrigin = { x: 0, y: 0, z: 0 }
     this.dynamicModifiers = []
     this.impactHit = {
@@ -421,7 +428,9 @@ export class CombatSystem {
     const { delivery, payload } = this.registry!.require(weaponId)
     const config = delivery as unknown as Record<string, number>
     this.#computeOrigins(player)
-    const { x, y, z } = aimDirection(player.yaw, player.pitch, 0, Math.random)
+    this.collectEnemyViews()
+    const aim = this.#aimFromMuzzle(player)
+    const { x, y, z } = aimDirection(aim.yaw, aim.pitch, 0, Math.random)
     const speed = config.speed!
     const points = grenadeArc(
       {
@@ -733,8 +742,9 @@ export class CombatSystem {
     }
 
     context.mods = mods
-    context.yaw = player.yaw
-    context.pitch = player.pitch
+    const aim = definition.stats.melee ? player : this.#aimFromMuzzle(player)
+    context.yaw = aim.yaw
+    context.pitch = aim.pitch
     context.source = createDamageSource({
       attacker: player,
       weaponId: definition.id,
@@ -773,7 +783,7 @@ export class CombatSystem {
     const muzzle = this.muzzle
     if (this.getMuzzle) {
       this.getMuzzle(player, muzzle)
-    } else if (player.view === PLAYER_VIEWS.FIRST_PERSON) {
+    } else if (player.isFirstPersonView()) {
       const anchor = FIRST_PERSON_MUZZLE
       muzzle.x = eyeX + rightX * anchor.right + forwardX * anchor.forward
       muzzle.y = eyeY + anchor.up + forwardY * anchor.forward
@@ -788,7 +798,7 @@ export class CombatSystem {
     }
 
     const origin = this.rayOrigin
-    if (player.view === PLAYER_VIEWS.FIRST_PERSON) {
+    if (player.isFirstPersonView()) {
       origin.x = eyeX
       origin.y = eyeY
       origin.z = eyeZ
@@ -796,6 +806,47 @@ export class CombatSystem {
       origin.x = muzzle.x
       origin.y = muzzle.y
       origin.z = muzzle.z
+    }
+  }
+
+  /**
+   * Heading of the shot. Behind the shoulder, the muzzle and the camera are
+   * apart: the shot goes from the muzzle to whatever is under the crosshair.
+   */
+  #aimFromMuzzle(player: Player): { yaw: number; pitch: number } {
+    const { yaw, pitch } = player
+    if (player.isFirstPersonView() || !this.world) return { yaw, pitch }
+    const { x, y, z } = shoulderPivot(
+      this.world,
+      player.position,
+      yaw,
+      player.handling.aiming ? 1 : 0,
+      0,
+      this.pivot,
+    )
+    const forward = aimDirection(yaw, pitch, 0, Math.random)
+    const { x: dx, y: dy, z: dz } = forward
+    const wall = this.world.rayWorld(x, y, z, dx, dy, dz, AIM_RANGE, null)
+    const reach = wall ? wall.t : AIM_RANGE
+    const enemy = this.world.rayEnemies(
+      this.enemyViews,
+      x,
+      y,
+      z,
+      dx,
+      dy,
+      dz,
+      reach,
+      null,
+    )
+    // Closer than this, the muzzle would have to turn back on itself.
+    const range = Math.max(MIN_AIM_RANGE, enemy ? enemy.t : reach)
+    const toX = x + dx * range - this.muzzle.x
+    const toY = y + dy * range - this.muzzle.y
+    const toZ = z + dz * range - this.muzzle.z
+    return {
+      yaw: Math.atan2(-toX, -toZ),
+      pitch: Math.atan2(toY, Math.hypot(toX, toZ)),
     }
   }
 
