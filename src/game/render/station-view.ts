@@ -26,6 +26,18 @@ export class StationView {
   readonly #models = new Map<StationKind, Promise<GLTF>>()
   readonly #standing = new Map<StationKind, Standing>()
   #shown: readonly Station[] = []
+  /**
+   * The lamps of the stations, always in the scene and dark between the breaks:
+   * a change in the number of lights rebuilds every shader, and the game stops
+   * for a moment.
+   */
+  readonly #lamps = Object.keys(LIGHTS).map(
+    () => new THREE.PointLight(0xffffff, 0, 9),
+  )
+
+  constructor() {
+    this.group.add(...this.#lamps)
+  }
 
   update(dt: number, stations: readonly Station[]) {
     if (stations !== this.#shown) this.#stand(stations)
@@ -54,8 +66,9 @@ export class StationView {
 
   #stand(stations: readonly Station[]) {
     this.#shown = stations
-    this.group.clear()
+    for (const { root } of this.#standing.values()) root.removeFromParent()
     this.#standing.clear()
+    for (const lamp of this.#lamps) lamp.intensity = 0
     if (typeof document === 'undefined') return
     for (const station of stations) {
       const { kind, x, y, z, yaw } = station
@@ -63,9 +76,13 @@ export class StationView {
       root.position.set(x, y, z)
       // The models face -Z, the station yaw is where their front looks.
       root.rotation.y = yaw + Math.PI
-      const light = new THREE.PointLight(LIGHTS[kind], 12, 9)
-      light.position.set(0, 2, -1.6)
-      root.add(light)
+      const lamp = this.#lamps[stations.indexOf(station)]
+      if (lamp) {
+        lamp.color.setHex(LIGHTS[kind])
+        lamp.intensity = 12
+        root.updateMatrix()
+        lamp.position.set(0, 2, -1.6).applyMatrix4(root.matrix)
+      }
       this.group.add(root)
       const standing: Standing = { root, mixer: null, use: null }
       this.#standing.set(kind, standing)
