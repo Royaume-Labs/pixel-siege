@@ -2168,6 +2168,7 @@ export class Game {
       input: this.input,
       physics: this.physics,
       events: this.events,
+      bodies: () => this.enemySystem?.enemies ?? [],
     })
     this.#createCombatSystems(seed)
 

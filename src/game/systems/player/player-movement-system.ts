@@ -1,3 +1,4 @@
+import { ENEMY_TUNING } from '../../data/enemy-behaviour-profiles.ts'
 import { INPUT_ACTIONS } from '../input/input-bindings.ts'
 import {
   PLAYER_EVENTS,
@@ -31,6 +32,8 @@ const GESTURES = [
 ] as const
 
 export interface PlayerMovementSystemOptions {
+  /** The enemies on the field, which the player cannot walk through. */
+  bodies?: () => readonly Body[]
   player: Player
   input: InputSystem
   physics: PlayerPhysicsSystem
@@ -50,6 +53,60 @@ export interface PlayerMovementSystemOptions {
  * The system never duplicates collision formulas: it always goes through
  * `World.collideCircle` via the physics system.
  */
+/** What stands in the way of the player. */
+export interface Body {
+  position: { x: number; y: number; z: number }
+  radius: number
+  height: number
+  alive: boolean
+  spawnT: number
+}
+
+/**
+ * Stop the player at the bodies it walked into, on the side it came from
+ * (`fromX`, `fromZ`), so that no step or dash carries it through one.
+ */
+function blockByBodies(
+  player: Player,
+  bodies: readonly Body[],
+  fromX: number,
+  fromZ: number,
+) {
+  const { position } = player
+  for (const body of bodies) {
+    // Still coming out of the ground, or jumped clean over.
+    if (!body.alive || body.spawnT > 0) continue
+    if (Math.abs(body.position.y - player.feetY) >= body.height) continue
+    const min = body.radius + ENEMY_TUNING.playerGap
+    let x = position.x - body.position.x
+    let z = position.z - body.position.z
+    const backX = fromX - body.position.x
+    const backZ = fromZ - body.position.z
+    const crossed = x * backX + z * backZ < 0
+    if (!crossed && Math.hypot(x, z) >= min) continue
+    if (crossed) {
+      // Only a step that ran into the body counts, not one passing it by.
+      const stepX = position.x - fromX
+      const stepZ = position.z - fromZ
+      const share = Math.max(
+        0,
+        Math.min(
+          1,
+          -(backX * stepX + backZ * stepZ) / (stepX * stepX + stepZ * stepZ),
+        ),
+      )
+      if (Math.hypot(backX + stepX * share, backZ + stepZ * share) >= min)
+        continue
+      x = backX
+      z = backZ
+    }
+    const distance = Math.hypot(x, z)
+    if (distance <= 0.0001) continue
+    position.x = body.position.x + (x / distance) * min
+    position.z = body.position.z + (z / distance) * min
+  }
+}
+
 export class PlayerMovementSystem {
   declare player: Player | null
   declare disposed: boolean
@@ -57,6 +114,7 @@ export class PlayerMovementSystem {
   declare physics: PlayerPhysicsSystem | null
   declare input: InputSystem | null
   declare look: { x: number; y: number }
+  declare bodies: () => readonly Body[]
 
   constructor(
     {
@@ -64,6 +122,7 @@ export class PlayerMovementSystem {
       input,
       physics,
       events,
+      bodies = () => [],
       // All are required: the empty default only serves the checks.
     }: PlayerMovementSystemOptions = {} as PlayerMovementSystemOptions,
   ) {
@@ -85,6 +144,7 @@ export class PlayerMovementSystem {
     this.physics = physics
     this.events = events
     this.look = { x: 0, y: 0 }
+    this.bodies = bodies
     this.disposed = false
   }
 
@@ -110,6 +170,8 @@ export class PlayerMovementSystem {
     const { x, z } = player.position
     const step = this.#moveHorizontal(player, dt)
 
+    // Before the walls, which have the last word.
+    blockByBodies(player, this.bodies(), x, z)
     const height = player.feetY
     const support = this.physics!.resolveHorizontal(player)
     const landing = this.physics!.updateVertical(player, dt, support)

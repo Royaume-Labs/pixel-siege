@@ -68,11 +68,6 @@ export interface EnemySystemOptions {
 }
 
 const MAX_COLLISION_RADIUS = 1
-/**
- * Closest a body comes to a player, beyond its own radius: nearer, it fills the
- * view. Under `meleeReach`, so its blows still land.
- */
-const PLAYER_GAP = 0.8
 /** Gap between a boss and the monsters it calls. */
 const SUMMON_DISTANCE = 2
 
@@ -112,6 +107,8 @@ function damageOf(enemy: Enemy) {
  * belong to the listeners of `ENEMY_EVENTS`.
  */
 export class EnemySystem {
+  readonly #lastSeen = new WeakMap<Vector3Like, { x: number; z: number }>()
+  readonly #moving = new WeakSet<Vector3Like>()
   readonly registry: EnemyRegistry
   readonly orbs: EnemyOrb[] = []
   /** Enemies killed during the run. */
@@ -176,6 +173,7 @@ export class EnemySystem {
   update(dt: number) {
     this.#time += dt
     const players = this.#players()
+    for (const player of players) this.#track(player, dt)
     this.#removeDead()
     if (players.length) {
       for (const enemy of this.#enemies) {
@@ -302,6 +300,7 @@ export class EnemySystem {
         random,
         meleeHit: (push) => {
           if (slips(enemy, random)) return
+          enemy.touchCd = ENEMY_TUNING.touchCooldown
           this.#hurt(player, damageOf(enemy), enemy, DAMAGE_TYPES.MELEE)
           // Legacy quirk: the push moves the player towards the attacker.
           player.position.x += away.x * push
@@ -309,6 +308,7 @@ export class EnemySystem {
         },
         strike: (share, push, launch) => {
           if (slips(enemy, random)) return
+          enemy.touchCd = ENEMY_TUNING.touchCooldown
           const damage = damageOf(enemy) * share
           if (this.#hurt(player, damage, enemy, DAMAGE_TYPES.MELEE)) {
             player.shove(-away.x * push, -away.z * push, launch)
@@ -323,6 +323,7 @@ export class EnemySystem {
       for (const id of enemy.behaviours) {
         this.#behaviours.require(id).update(context)
       }
+      this.#touch(context, player)
     }
 
     this.#move(enemy, move, dt, players)
@@ -354,10 +355,39 @@ export class EnemySystem {
     return { ...aim, visible: !blocked }
   }
 
+  /** Note whether a player is on the move, from where it was last. */
+  #track({ position }: Player, dt: number) {
+    const last = this.#lastSeen.get(position)
+    const speed = last
+      ? Math.hypot(position.x - last.x, position.z - last.z) / dt
+      : 0
+    if (speed > 1) this.#moving.add(position)
+    else this.#moving.delete(position)
+    this.#lastSeen.set(position, { x: position.x, z: position.z })
+  }
+
+  /**
+   * The player walked into a melee body: it hurts at once, without waiting for
+   * a swing the player would have run past.
+   */
+  #touch({ enemy, distance, dt, strike }: BehaviourContext, player: Player) {
+    enemy.touchCd -= dt
+    const melee = enemy.behaviours.some(
+      (id) => id === 'zombie-attack' || id === 'melee-attack',
+    )
+    if (!melee || enemy.touchCd > 0 || !this.#moving.has(player.position))
+      return
+    if (enemy instanceof Zombie && enemy.dormant) return
+    if (Math.abs(enemy.position.y - player.position.y) >= enemy.height) return
+    // Just past the gap, and short of where it stops to swing on its own.
+    if (distance > enemy.radius + ENEMY_TUNING.playerGap + 0.03) return
+    strike(ENEMY_TUNING.touchShare, 0, 0)
+  }
+
   /** Push a body out of the players it walked, or was shoved, into. */
   #keepOff(enemy: Enemy, players: readonly Player[]) {
     const { position, radius, height } = enemy
-    const min = radius + PLAYER_GAP
+    const min = radius + ENEMY_TUNING.playerGap
     for (const player of players) {
       if (!player.alive) continue
       if (Math.abs(position.y - player.position.y) >= height) continue

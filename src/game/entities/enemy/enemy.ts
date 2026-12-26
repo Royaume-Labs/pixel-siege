@@ -58,6 +58,8 @@ export class Enemy extends Actor {
   /** Length of the entrance `spawnT` counts down. */
   declare spawnDuration: number
   declare attackCd: number
+  /** Seconds before running into it can hurt again. */
+  touchCd = 0
   declare fireCd: number
   declare yaw: number
   declare strafe: number
