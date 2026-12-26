@@ -1,4 +1,5 @@
 import { kitOf } from './kit.ts'
+import { decodeLook, encodeLook } from '../../data/soldier-cosmetics.ts'
 import { validateEquipmentList } from '../../data/character-equipment.ts'
 /* Players as rows of the replicated tables, both ways. */
 import type { EvadeKind } from '../../components/player/player-movement.ts'
@@ -31,6 +32,7 @@ export function playerRow(player: Player): Row {
     hairDye: player.hairDye,
     outfit: player.outfit.join(','),
     camo: player.camo,
+    look: encodeLook(player.look),
     gesture: player.gesture?.clip ?? '',
     hurtT: round(player.hurtT),
     kit: player.kit ?? JSON.stringify(kitOf(player)),
@@ -76,6 +78,8 @@ export function applyRow(player: Player, row: Row) {
     if (validateEquipmentList(ids).length === 0) player.outfit = ids
   }
   player.camo = String(row.camo ?? '')
+  const look = String(row.look ?? '')
+  if (look !== encodeLook(player.look)) player.look = decodeLook(look)
   const gesture = String(row.gesture ?? '')
   player.gesture = GESTURE_CLIPS.has(gesture)
     ? { clip: gesture, left: 1 }

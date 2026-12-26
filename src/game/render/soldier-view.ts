@@ -9,6 +9,8 @@ import { PLAYER_POSTURES } from '../core/constants.ts'
 import { PLAYER_DIMENSIONS } from '../entities/player/player-state.ts'
 import { ASSET_IDS } from './asset-registry.ts'
 import { selectCharacterClip, slideTurn } from './character-view.ts'
+import { applySoldierLook } from './soldier-look.ts'
+import type { SoldierLook } from '../data/soldier-cosmetics.ts'
 import type { Player } from '../entities/player/player.ts'
 import type { ModelSource } from './model-factory.ts'
 
@@ -76,6 +78,8 @@ export class SoldierView {
   loaded = false
   /** Read by the run between two waves: the soldier has no such pose. */
   relaxed = false
+  /** The look its models currently show. */
+  #worn: SoldierLook | null = null
   armsVisible = true
   disposed = false
   #modelFactory: ModelSource
@@ -135,6 +139,10 @@ export class SoldierView {
     if (!this.loaded || !player) return
     const fps = this.firstPerson!
     const tps = this.thirdPerson!
+    if (player.look !== this.#worn) {
+      this.#worn = player.look
+      for (const body of [fps, tps]) applySoldierLook(body.root, player.look)
+    }
     const firstPerson = player.isFirstPersonView()
     fps.root.visible = firstPerson && player.posture !== PLAYER_POSTURES.PRONE
     tps.root.visible = !firstPerson
