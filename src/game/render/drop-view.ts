@@ -31,8 +31,8 @@ const TO_LINE = 1.6
 const TO_DOOR = 0.7
 /** Share of the way to the door walked by a lone player once up. */
 const SOLO_DOOR_STEP = 0.55
-/** How far a head turns, seated or hanging under the canopy. */
-export const DROP_HEAD_TURN = 1.75
+/** How far a head turns, on board. */
+const DROP_HEAD_TURN = 1.75
 /** The camera at the door, in model units out of it, aside and up. */
 const DOOR_SHOT = { out: 5.5, side: 2.2, up: 2.2 }
 /** The camera behind a falling player, in metres. */
@@ -646,9 +646,9 @@ export class DropView {
     for (const part of rig.root.children) {
       if (part !== rig.chute!.root) part.visible = !hanging
     }
-    // So close to the eyes, a riser is a black slab.
+    // So close to the eyes, the lines and risers are beams across the view.
     rig.chute!.root.traverse((part) => {
-      if (part.name.startsWith('riser_')) part.visible = !hanging
+      if (/^(lines$|riser_)/.test(part.name)) part.visible = !hanging
     })
     rig.mixer.update(0)
   }
@@ -833,7 +833,6 @@ export class DropView {
       turn = Math.min(DROP_HEAD_TURN, Math.max(-DROP_HEAD_TURN, turn))
       pitch = -0.08
     } else if (stage === 'canopy' || stage === 'landing') {
-      turn = Math.min(DROP_HEAD_TURN, Math.max(-DROP_HEAD_TURN, turn))
       pitch = -0.35
     }
     yaw += turn
