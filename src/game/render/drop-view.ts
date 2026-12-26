@@ -11,7 +11,8 @@ import { dressSoldier } from './soldier-look.ts'
 import type { SoldierLook } from '../data/wardrobe.ts'
 import { heldWeapon } from './arm-weapon.ts'
 import { ASSET_IDS } from './asset-registry.ts'
-import { DropHorde } from './drop-horde.ts'
+import { bakeZombie, DropHorde } from './drop-horde.ts'
+import type { GltfResource } from './model-loader.ts'
 import { mergeStatic } from './merge-static.ts'
 import type {
   DropStage,
@@ -120,6 +121,7 @@ export class DropView {
   #smoke: THREE.Sprite[] = []
   #horde: DropHorde | null = null
   #free: (x: number, z: number) => boolean
+  #zombieModel: (() => Promise<GltfResource>) | undefined
   #anchors = new Map<string, Anchor>()
   #lamp = new THREE.PointLight(0xff3020, 6, 14, 1.2)
   #fill = new THREE.PointLight(0x9fb4d8, 2.2, 16, 1.1)
@@ -132,13 +134,17 @@ export class DropView {
     system,
     heightAt,
     freeAt = () => true,
+    zombie,
   }: {
     modelFactory: ModelSource
     system: DropSystem
     heightAt: (x: number, z: number) => number
     /** Open ground, where the zombies seen from the air may stand. */
     freeAt?: (x: number, z: number) => boolean
+    /** Model of the crowd seen from the air. */
+    zombie?: (() => Promise<GltfResource>) | undefined
   }) {
+    this.#zombieModel = zombie
     this.#factory = modelFactory
     this.#system = system
     this.#ground = heightAt
@@ -219,6 +225,7 @@ export class DropView {
       zone,
       heightAt: this.#ground,
       free: this.#free,
+      model: await this.#zombie(),
     })
     this.#horde = horde
     this.#owned.push(horde)
@@ -668,19 +675,30 @@ export class DropView {
     this.#glow.intensity = 18 + Math.sin(this.#clock * 23) * 6
   }
 
-  /** Gone near the ground, where the real wave takes over. */
+  /** The real zombie for the crowd, or nothing: boxes stand in for it. */
+  async #zombie() {
+    try {
+      const gltf = await this.#zombieModel?.()
+      return gltf ? bakeZombie(gltf.scene, gltf.animations ?? []) : null
+    } catch (error) {
+      console.warn(error)
+      return null
+    }
+  }
+
+  /** Zombies of the crowd around a point, to hand over to the first wave. */
+  hordeNear(point: { x: number; z: number }, min: number, max: number) {
+    return this.#horde?.near(point, min, max) ?? []
+  }
+
+  /** Stays until the squad is down: the wave takes over in the same frame. */
   #showHorde() {
-    const { mesh } = this.#horde!
     const system = this.#system
-    const { stage } = system.stage(system.localId)
-    const at = system.airPosition(this.#groundBelow())
-    const low =
-      stage === 'landed' ||
-      ((stage === 'canopy' || stage === 'landing') &&
-        !!at &&
-        at.y - this.#groundBelow() <= DROP.lowAltitude)
-    mesh.visible = !low
-    if (!low) this.#horde!.update(this.#clock)
+    const ground = this.#groundBelow()
+    const at = system.airPosition(ground)
+    const landed = system.stage(system.localId).stage === 'landed'
+    this.#horde!.mesh.visible = true
+    this.#horde!.update(this.#clock, landed || !at ? 0 : at.y - ground)
   }
 
   /** A drone circles the aircraft, closes in and goes through its side. */

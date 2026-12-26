@@ -5,8 +5,15 @@ Implemented: `systems/drop/` (clock and players, host-authoritative),
 Models from the owner are in `public/assets/models/cinematic/`. The briefing is
 read over the opening shot (22 s the first time, 10 s afterwards).
 
-The owner's track is optional: `public/assets/audio/drop-music.mp3`, ignored by
-git. Without it the game plays its own synthesized theme.
+The owner's track is streamed from their CDN (`use-drop-music.ts`), never from
+this repository. It is loaded with the run; its intro plays in the cabin and it
+cuts to the drums on the frame the player jumps. If it does not load, the game plays its own
+synthesized theme.
+
+The crowd of zombies seen from the air uses the real model. When the squad is
+down, wave 1 starts at once and those standing 12 to 45 m away become its
+first enemies (`ProgressionSystem.surge`). The player lands in first person
+with an assault rifle and a pistol.
 
 Left to do: health bars over teammates, names once on the ground.
 Player-facing text is in French. The sequence is at night, first person after an exterior opening shot.

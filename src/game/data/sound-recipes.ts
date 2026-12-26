@@ -23,6 +23,8 @@ export interface SoundDefinition {
   layers: readonly SoundLayer[]
   /** Random pitch spread, so a repeated sound does not tire. */
   jitter: number
+  /** Recording played instead of the layers once it is loaded. */
+  sample?: string
 }
 
 export interface LoopDefinition {

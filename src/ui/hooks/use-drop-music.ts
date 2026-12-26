@@ -4,47 +4,109 @@ import type { Game } from '../../game/core/game.ts'
 import type { DropHud } from '../../shared/types/hud.ts'
 import type { Settings } from '../../shared/types/settings.ts'
 
-/** A track the owner puts on the server, never in the repository. */
-const TRACK = '/assets/audio/drop-music.mp3'
+/** The owner's track, served from their CDN and never from the repository. */
+const TRACK = 'https://cdn.gaetanhus.fr/thunderstruck.mp3'
+/** First big drum hit: the intro riff is for the cabin, this for the jump. */
+const JUMP_AT = 29.7
+/** A slow or silent CDN never holds the run longer than this. */
+const PATIENCE = 8000
+
+type Tracks = { riff: HTMLAudioElement; drums: HTMLAudioElement }
+
+let shared: Tracks | null = null
 
 /**
- * Plays that track from the orange light to the ground. Without the file the
- * game keeps its own theme.
+ * The same file twice: the drums wait already cued, so the jump only has to
+ * press play instead of seeking through a download.
+ */
+function dropTracks() {
+  if (!shared) {
+    const riff = new Audio(TRACK)
+    const drums = new Audio(TRACK)
+    riff.preload = drums.preload = 'auto'
+    drums.currentTime = JUMP_AT
+    shared = { riff, drums }
+  }
+  return shared
+}
+
+/** Resolves once the track can play through, failed or ran out of time. */
+function ready(element: HTMLAudioElement): Promise<void> {
+  if (element.readyState >= 4) return Promise.resolve()
+  return new Promise((resolve) => {
+    const done = () => {
+      clearTimeout(timer)
+      element.removeEventListener('canplaythrough', done)
+      element.removeEventListener('error', done)
+      resolve()
+    }
+    const timer = setTimeout(done, PATIENCE)
+    element.addEventListener('canplaythrough', done)
+    element.addEventListener('error', done)
+    // A track that failed or was never fetched starts over.
+    const { networkState: state } = element
+    if (element.error || state === 0 || state === 3) element.load()
+  })
+}
+
+/** Fetches both cues, to be waited for before the run starts. */
+export async function loadDropTrack(): Promise<void> {
+  const { riff, drums } = dropTracks()
+  await Promise.all([ready(riff), ready(drums)])
+  if (drums.paused) drums.currentTime = JUMP_AT
+}
+
+/**
+ * Plays the riff from the orange light, then the drums the very frame the
+ * player jumps, down to the ground. If the track does not load, the game keeps
+ * its own theme.
  */
 export function useDropMusic(
   game: Game | null,
   drop: DropHud | null,
   audio: Settings['audio'],
 ) {
-  const track = useRef<HTMLAudioElement | null>(null)
+  const jumped = useRef(false)
   const playing =
     !!drop && !drop.opening && drop.light !== 'red' && drop.stage !== 'landed'
   const volume = audio.muted ? 0 : (audio.master * audio.music) / 10000
 
   useEffect(() => {
     if (!game) return
-    const element = new Audio(TRACK)
-    element.preload = 'auto'
+    const { riff, drums } = dropTracks()
     const found = () => {
       game.ownMusic = true
     }
-    element.addEventListener('canplay', found)
-    track.current = element
+    if (riff.readyState >= 3) found()
+    riff.addEventListener('canplay', found)
+    // Heard from the game itself: the HUD comes a tenth of a second late.
+    const off = game.events.on('drop-jumped', () => {
+      if (!game.ownMusic) return
+      jumped.current = true
+      drums.volume = riff.volume
+      riff.pause()
+      void drums.play().catch(() => {})
+    })
     return () => {
-      element.removeEventListener('canplay', found)
-      element.pause()
-      track.current = null
+      off()
+      riff.removeEventListener('canplay', found)
+      riff.pause()
+      drums.pause()
     }
   }, [game])
 
   useEffect(() => {
-    const element = track.current
-    if (!element || !game?.ownMusic) return
-    element.volume = volume
-    if (playing) void element.play().catch(() => {})
-    else {
-      element.pause()
-      element.currentTime = 0
+    if (!game?.ownMusic) return
+    const { riff, drums } = dropTracks()
+    riff.volume = drums.volume = volume
+    if (playing) {
+      void (jumped.current ? drums : riff).play().catch(() => {})
+      return
     }
+    jumped.current = false
+    riff.pause()
+    drums.pause()
+    riff.currentTime = 0
+    drums.currentTime = JUMP_AT
   }, [game, playing, volume])
 }

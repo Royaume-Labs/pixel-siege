@@ -52,6 +52,8 @@ export interface ProgressionSystemOptions {
   getPlayer: () => Player | null
   /** Where waves spawn while this player is down, in a session. */
   getTarget?: () => Player | null
+  /** Everyone playing, so that the wave comes at each of them. */
+  getPlayers?: () => readonly Player[]
   /** Players the waves are sized for. */
   playerCount?: () => number
   difficulty: DifficultyDefinition
@@ -203,6 +205,21 @@ export class ProgressionSystem {
     if (this.phase === 'choosing' && !this.offer.length) this.#startBreak()
   }
 
+  /**
+   * Bring in at once, where given, up to as many zombies of the wave as there
+   * are spots: they were already standing there.
+   */
+  surge(spots: readonly { x: number; z: number; yaw: number }[]) {
+    if (this.phase !== 'fighting' || this.wave >= WAVES.total) return
+    for (const { x, z, yaw } of spots.slice(0, WAVES.liveCap)) {
+      const kind = this.#queue.shift()
+      if (!kind) return
+      const enemy = this.#options.enemies.spawn(kind, { x, z }, this.wave)
+      enemy.spawnT = 0
+      enemy.yaw = yaw
+    }
+  }
+
   /** Start the waves, from the first one unless told otherwise. */
   start(wave = 1) {
     if (this.phase === 'idle') this.#startWave(wave)
@@ -341,7 +358,14 @@ export class ProgressionSystem {
     if (this.#timer > 0) return
     const alive = this.#options.enemies.enemies.filter((enemy) => enemy.alive)
     if (alive.length >= WAVES.liveCap) return
-    const spot = this.#spawnSpot(player)
+    // With others, each zombie comes up around one of them, not all on one.
+    const squad =
+      this.#options.getPlayers?.().filter(({ alive }) => alive) ?? []
+    const around =
+      squad.length > 1
+        ? squad[Math.floor(this.#options.random() * squad.length)]!
+        : player
+    const spot = this.#spawnSpot(around)
     if (!spot) return
     const { enemies, random } = this.#options
     const kind = this.#queue.shift()!

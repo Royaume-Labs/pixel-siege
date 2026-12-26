@@ -1,16 +1,17 @@
 /*
  * The zombies seen from the air: scenery only, to show that the city is
- * overrun. They are neither enemies nor obstacles, and go before the landing.
+ * overrun. They are neither enemies nor obstacles. They stay until the squad is
+ * down, when those nearby turn into the first zombies of wave 1.
  */
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 
-const COUNT = 1600
+const COUNT = 1000
 /** Metres around the landing zone: the nearest, and the farthest. */
 const NEAR = 9
 const FAR = 190
-/** Above life size, to be read from the aircraft. */
-const SIZE = 1.7
+/** Above life size, to be read from the aircraft; life size near the ground. */
+const SIZE = 1.6
 
 type Box = [w: number, h: number, d: number, x: number, y: number, z: number]
 
@@ -49,6 +50,41 @@ function figure(): THREE.BufferGeometry {
   return merged
 }
 
+export interface HordeModel {
+  geometry: THREE.BufferGeometry
+  material: THREE.Material
+}
+
+/**
+ * One pose of a rigid zombie model as a single mesh, so that a thousand of
+ * them cost one draw call. `null` if the model cannot be merged.
+ */
+export function bakeZombie(
+  scene: THREE.Object3D,
+  clips: readonly THREE.AnimationClip[],
+): HordeModel | null {
+  const model = scene.clone(true)
+  const walk = clips.find(({ name }) => name.startsWith('walk'))
+  if (walk) {
+    const mixer = new THREE.AnimationMixer(model)
+    mixer.clipAction(walk).play()
+    mixer.setTime(walk.duration / 4)
+  }
+  model.updateMatrixWorld(true)
+  const parts: THREE.BufferGeometry[] = []
+  let material: THREE.Material | null = null
+  model.traverse((node) => {
+    const mesh = node as THREE.Mesh
+    if (!mesh.isMesh) return
+    material ??= mesh.material as THREE.Material
+    parts.push(mesh.geometry.clone().applyMatrix4(mesh.matrixWorld))
+  })
+  const geometry = parts.length ? mergeGeometries(parts) : null
+  for (const part of parts) part.dispose()
+  if (!geometry || !material) return null
+  return { geometry, material: (material as THREE.Material).clone() }
+}
+
 export class DropHorde {
   readonly mesh: THREE.InstancedMesh
   #walkers: Walker[] = []
@@ -58,11 +94,14 @@ export class DropHorde {
     zone,
     heightAt,
     free,
+    model,
   }: {
     zone: { x: number; z: number }
     heightAt: (x: number, z: number) => number
     /** Whether open ground is found there. */
     free: (x: number, z: number) => boolean
+    /** The real zombie; plain boxes without it. */
+    model?: HordeModel | null
   }) {
     // Golden angle spiral: an even crowd, the same for the whole squad.
     for (let i = 0; this.#walkers.length < COUNT && i < COUNT * 4; i++) {
@@ -80,8 +119,8 @@ export class DropHorde {
       })
     }
     this.mesh = new THREE.InstancedMesh(
-      figure(),
-      new THREE.MeshBasicMaterial({ vertexColors: true }),
+      model?.geometry ?? figure(),
+      model?.material ?? new THREE.MeshBasicMaterial({ vertexColors: true }),
       this.#walkers.length,
     )
     this.mesh.name = 'arrival-horde'
@@ -89,8 +128,24 @@ export class DropHorde {
     this.update(0)
   }
 
-  /** A slow shamble around their own spot. */
-  update(time: number) {
+  /** Where those standing `min` to `max` metres from a point are, nearest first. */
+  near(point: { x: number; z: number }, min: number, max: number) {
+    const matrix = new THREE.Matrix4()
+    const at = new THREE.Vector3()
+    return this.#walkers
+      .map((walker, index) => {
+        this.mesh.getMatrixAt(index, matrix)
+        at.setFromMatrixPosition(matrix)
+        const distance = Math.hypot(at.x - point.x, at.z - point.z)
+        return { x: at.x, z: at.z, yaw: walker.yaw, distance }
+      })
+      .filter(({ distance }) => distance >= min && distance <= max)
+      .sort((a, b) => a.distance - b.distance)
+  }
+
+  /** A slow shamble around their own spot; `height` above the ground. */
+  update(time: number, height = Infinity) {
+    const size = 1 + (SIZE - 1) * Math.min(1, height / 60)
     const dummy = this.#dummy
     this.#walkers.forEach((walker, index) => {
       const step = Math.sin(time * 0.35 + walker.phase) * 1.4
@@ -104,7 +159,7 @@ export class DropHorde {
         walker.yaw,
         Math.sin(time * 3 + walker.phase) * 0.08,
       )
-      dummy.scale.setScalar(SIZE)
+      dummy.scale.setScalar(size)
       dummy.updateMatrix()
       this.mesh.setMatrixAt(index, dummy.matrix)
     })

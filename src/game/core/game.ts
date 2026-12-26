@@ -2,6 +2,7 @@ import type { GameEventName } from '../../shared/types/events.ts'
 import type * as THREE from 'three'
 import type { Enemy } from '../entities/enemy/enemy.ts'
 import { ZOMBIES } from '../data/zombies/index.ts'
+import { BASE_ZOMBIE } from '../data/zombies/spawn-rules.ts'
 import { kitOf, sentKit } from '../systems/multiplayer/kit.ts'
 import {
   captureRun,
@@ -46,6 +47,7 @@ import { MAIN_SLOT, SIDE_SLOT } from '../components/player/weaponry.ts'
 import {
   PLAYER_DIMENSIONS,
   PLAYER_EVENTS,
+  PLAYER_VIEWS,
 } from '../entities/player/player-state.ts'
 import { createWeaponRegistry } from '../weapons/weapon-arsenal.ts'
 import { WEAPON_EVENTS } from '../weapons/weapon-events.ts'
@@ -450,7 +452,7 @@ export class Game {
   #dropLook = { yaw: 0, pitch: 0 }
   #dropLookDelta = { x: 0, y: 0 }
   #dropSkips = new Set<number>()
-  #dropSeen = { light: '', stage: '', flare: false, low: false }
+  #dropSeen = { light: '', stage: '', flare: false, low: false, out: false }
   #dropDone = false
   #wavesDue: { save?: SavedGame } | null = null
   declare events: EventBus
@@ -1234,11 +1236,14 @@ export class Game {
       stage: '',
       flare: false,
       low: false,
+      out: false,
     }
     if (!this.modelFactory || !this.sceneManager) return
     const world = this.world
+    const zombies = this.#enemyModels()
     const view = new DropView({
       modelFactory: this.modelFactory,
+      zombie: zombies && (() => zombies(BASE_ZOMBIE)),
       system: this.drop,
       heightAt: (ax, az) => world.heightAt(ax, az),
       freeAt: (x, z) =>
@@ -1419,6 +1424,7 @@ export class Game {
     player.position.x = x
     player.position.z = z
     player.position.y = this.world.heightAt(x, z)
+    player.setViewMode(PLAYER_VIEWS.FIRST_PERSON)
     player.yaw = Math.atan2(x - drop.zone.x, z - drop.zone.z)
     player.pitch = 0
   }
@@ -1430,13 +1436,27 @@ export class Game {
     this.#dropDone = true
     // Skipped before the ground: the goggles stay off.
     if (!this.#dropSeen.low) this.nightVision = false
+    // The crowd seen from the air near the squad becomes the first zombies.
+    const squad = [this.player!, ...(this.link?.others ?? [])]
+    const spots = drop.skipped
+      ? []
+      : (this.dropView?.hordeNear(this.player!.position, 12, 45) ?? [])
+          .filter(({ x, z }) =>
+            squad.every(
+              ({ position }) =>
+                Math.hypot(position.x - x, position.z - z) >= 12,
+            ),
+          )
+          .slice(0, 24)
     // Whoever joins from now on starts on the ground.
     drop.skip()
     this.dropView?.clear()
     this.cameraController?.reset?.()
     const due = this.#wavesDue
     this.#wavesDue = null
-    if (due) this.startWaves(due.save)
+    if (!due) return
+    this.startWaves(due.save)
+    this.progression?.surge(spots)
   }
 
   /** The sounds of the arrival. */
@@ -1455,6 +1475,11 @@ export class Game {
       stage === 'freefall' ? 1 : stage === 'canopy' ? 0.3 : 0,
     )
     if (drop.cabinTime < 0) return
+    // The frame the player leaves the door, asked or pushed: the music lands on it.
+    if (!seen.out && stage === 'exiting') {
+      seen.out = true
+      this.events.emit('drop-jumped')
+    }
     if (drop.light !== seen.light) {
       seen.light = drop.light
       audio.play('drop-light')
@@ -2030,12 +2055,11 @@ export class Game {
         }),
       )
     }
-    // The kingdom is reached with a knife and a small pistol. The knife takes
-    // the big place, so that the first big weapon found replaces it.
+    // The kingdom is reached with an assault rifle and a pistol.
     if (this.world?.kingdom && this.runWeapons.join() === KNIFE_ID) {
       weaponry.reset()
       for (const [id, slot] of [
-        [KNIFE_ID, MAIN_SLOT],
+        ['rifle', MAIN_SLOT],
         ['pistol', SIDE_SLOT],
       ] as const) {
         weaponry.pushStartingWeapon(
@@ -2047,7 +2071,7 @@ export class Game {
           slot,
         )
       }
-      weaponry.select(SIDE_SLOT, { silent: true })
+      weaponry.select(MAIN_SLOT, { silent: true })
     }
   }
 
@@ -2500,6 +2524,8 @@ export class Game {
       enemies: this.enemySystem!,
       getPlayer: () => this.player,
       getTarget: () => this.link?.others.find(({ alive }) => alive) ?? null,
+      getPlayers: () =>
+        this.player ? [this.player, ...(this.link?.others ?? [])] : [],
       playerCount: () => 1 + (this.link?.others.length ?? 0),
       difficulty,
       random: () => waveRng.next(),

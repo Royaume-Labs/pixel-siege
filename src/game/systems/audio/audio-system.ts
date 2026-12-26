@@ -13,7 +13,7 @@ import {
   type SoundDefinition,
   type Voice,
 } from '../../data/sounds.ts'
-import { MUSIC, type MusicId } from '../../data/music.ts'
+import { MUSIC, SCORE, type MusicId } from '../../data/music.ts'
 import type { AudioMix, SoundOutput } from './synth.ts'
 
 export interface Position {
@@ -221,7 +221,8 @@ export class AudioSystem {
       this.track = track
       this.bar = 0
     }
-    if (!track) return
+    const recorded = this.output.score?.((track && SCORE[track]) || null)
+    if (!track || recorded) return
     const { bars, seconds } = MUSIC[track]
     if (this.output.queueMusic(bars[this.bar % bars.length], seconds)) {
       this.bar++
