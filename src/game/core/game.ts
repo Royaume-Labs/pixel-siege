@@ -293,6 +293,8 @@ const TRANSITIONS = Object.freeze({
 
 /** Highest pixel ratio of each quality. */
 const QUALITY_PIXEL_RATIO = { high: 1.5, medium: 1, low: 0.6 }
+/** Point lights of the town at once: each costs on every pixel. */
+const QUALITY_LIGHTS = { high: 12, medium: 8, low: 3 }
 
 /** Camera shake of a shoulder charge breaking a door. */
 const DOOR_BREACH_SHAKE = 0.35
@@ -1729,6 +1731,7 @@ export class Game {
       Math.min(devicePixelRatio, QUALITY_PIXEL_RATIO[display.quality]),
       display.quality !== 'low',
     )
+    this.lightsView?.setLimit(QUALITY_LIGHTS[display.quality])
     this.#applyCameraSettings()
     if (this.enemyView) this.enemyView.gore.bloody = display.blood
     if (viewChanged) this.#applyView()
@@ -3648,6 +3651,7 @@ export class Game {
   #updateLights(sky: { hour: number; sun: number }, dt: number) {
     if (!this.lightsView) {
       this.lightsView = new LightsView(this.worldView?.emitters ?? [])
+      this.lightsView.setLimit(QUALITY_LIGHTS[this.display.quality])
       this.sceneManager!.add(this.lightsView.group)
       // The character loads later than the world and casts a shadow too.
       this.characterReady?.then(() =>

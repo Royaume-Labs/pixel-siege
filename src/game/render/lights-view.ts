@@ -54,6 +54,7 @@ export class LightsView {
   )
   private readonly chosen: Emitter[] = []
   private refresh = 0
+  private limit = POOL
 
   private readonly emitters: readonly Emitter[]
   private readonly broken = new Set<string>()
@@ -65,6 +66,13 @@ export class LightsView {
   constructor(emitters: readonly Emitter[]) {
     this.emitters = emitters
     this.group.add(...this.pool)
+  }
+
+  /** Light at most `count` sources at once, for the lower graphic qualities. */
+  setLimit(count: number): void {
+    this.limit = Math.min(POOL, Math.max(0, count))
+    this.pool.forEach((light, i) => (light.visible = i < this.limit))
+    this.refresh = 0
   }
 
   /** The structure is destroyed: its light goes out for good. */
@@ -118,7 +126,7 @@ export class LightsView {
         ...this.emitters
           .filter((at) => this.on(hour, at) && this.working(at))
           .sort((a, b) => away(a) - away(b))
-          .slice(0, POOL),
+          .slice(0, this.limit),
       )
     }
     this.time += dt
