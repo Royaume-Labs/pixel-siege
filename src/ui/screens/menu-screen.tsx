@@ -20,6 +20,7 @@ import {
   type SavedGamesScreenProps,
 } from './saved-games-screen.tsx'
 import { SettingsScreen } from './settings-screen.tsx'
+import { StatisticsScreen } from './statistics-screen.tsx'
 import {
   WardrobeScreen,
   type Wardrobe,
@@ -124,6 +125,8 @@ export function MenuScreen({
       />,
     )
   }
+
+  if (view === 'statistics') return framed(<StatisticsScreen onBack={home} />)
 
   if (view === 'saved' && onResumeGame && onDeleteGame) {
     return framed(
@@ -230,6 +233,11 @@ export function MenuScreen({
             label: 'RECORDS',
             brief: 'Vos meilleurs scores par difficulté.',
             onSelect: () => setView('records'),
+          },
+          {
+            label: 'STATISTIQUES',
+            brief: 'Jusqu’où sont allés les joueurs.',
+            onSelect: () => setView('statistics'),
           },
           {
             label: 'CRÉDITS',

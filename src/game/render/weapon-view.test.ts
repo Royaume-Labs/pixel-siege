@@ -1,7 +1,7 @@
 import * as THREE from 'three'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
-import { reachOffScreen } from './weapon-view.ts'
+import { drawOnTop, reachOffScreen } from './weapon-view.ts'
 
 describe('reachOffScreen', () => {
   it('lengthens the sleeve past the shoulder, and only that end', () => {
@@ -20,5 +20,23 @@ describe('reachOffScreen', () => {
 
     reachOffScreen(arms, 'arm_left_cubes', 0.05)
     expect(sleeve.geometry.boundingBox!.max.y).toBeCloseTo(0.05)
+  })
+})
+
+describe('drawOnTop', () => {
+  it('squeezes the depth of what is held, then gives it back', () => {
+    const mesh = new THREE.Mesh()
+    drawOnTop(new THREE.Group().add(mesh))
+    const depthRange = vi.fn()
+    const renderer = { getContext: () => ({ depthRange }) }
+
+    for (const draw of [mesh.onBeforeRender, mesh.onAfterRender]) {
+      draw.call(mesh, ...([renderer] as unknown as Parameters<typeof draw>))
+    }
+
+    expect(depthRange.mock.calls).toEqual([
+      [0, 0.05],
+      [0, 1],
+    ])
   })
 })

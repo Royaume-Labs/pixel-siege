@@ -18,6 +18,8 @@ import {
 } from './ui/hooks/use-bestiary.ts'
 import { DiscoveryPopup } from './ui/components/discovery-popup.tsx'
 import { WAVES } from './game/data/waves.ts'
+import { useProgressReport } from './ui/hooks/use-chapter-stats.ts'
+import { standingLine } from './ui/screens/stats-wording.ts'
 import { saveBestScore, useBestScores } from './ui/hooks/use-best-scores.ts'
 import { saveChapterProgress } from './ui/hooks/use-chapter-progress.ts'
 import {
@@ -230,10 +232,13 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
     if (state === GAME_STATES.END && score) saveBestScore(difficulty, score)
   }, [state, score, difficulty])
   const wave = live?.run?.wave
-  const victory = state === GAME_STATES.END && live?.run?.victory
+  const victory = state === GAME_STATES.END && !!live?.run?.victory
   useEffect(() => {
     if (wave) saveChapterProgress(wave, victory)
   }, [wave, victory])
+  const stats = useProgressReport(wave, victory)
+  const standing =
+    stats && wave ? standingLine(stats, wave, victory) : undefined
   const { session, lobby, error, host, join, leave } = useLobby((message) => {
     if (message.type === 'start-run') {
       // Still on the end screen of the previous run.
@@ -539,6 +544,9 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
   const firstKey = (codes: readonly string[]) =>
     codes[0] ? keyLabel(codes[0]).toUpperCase() : '—'
   const snapshot = live && hudSnapshot(live)
+  if (snapshot?.announcement) {
+    snapshot.announcement = { ...snapshot.announcement, standing }
+  }
 
   if (failed) return <WebglScreen />
 
@@ -735,6 +743,7 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
       )}
       {state === GAME_STATES.END && (
         <EndScreen
+          standing={standing}
           result={{
             ...(live?.run ?? { ...NO_RUN, victory: false }),
             time: game!.time,

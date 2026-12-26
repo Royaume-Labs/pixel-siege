@@ -8,6 +8,7 @@ import {
 } from './games-api.ts'
 import type { GameStore } from './game-store.ts'
 import { createRoyApi, royConfig } from './roy.ts'
+import { createStatsApi } from './stats-api.ts'
 import { handleMapRequest } from './map-api.ts'
 import { attachSessionRelay } from './session-relay.ts'
 
@@ -19,9 +20,11 @@ function middleware(auth: Auth, games: GameStore): Connect.NextHandleFunction {
     royConfig(process.env, signIn),
     auth.userOf,
   )
+  const handleStatsRequest = createStatsApi(games, auth.userOf, signIn)
   return (request, response, next) => {
     if (auth.handle(request, response)) return
     if (handleRoyRequest(request, response)) return
+    if (handleStatsRequest(request, response)) return
     if (handleMapRequest(request, response)) return
     if (!handleGameRequest(games, request, response)) next()
   }

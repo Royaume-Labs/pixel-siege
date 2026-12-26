@@ -403,6 +403,30 @@
   line-height: 1.2;
 }
 
+.stats-list {
+  display: flex;
+  flex-direction: column;
+  gap: calc(8 * var(--ui-unit));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stats-row {
+  display: grid;
+  grid-template-columns: 1.2fr 2fr 1.2fr;
+  align-items: center;
+  gap: calc(16 * var(--ui-unit));
+}
+
+.stats-row__gauge {
+  color: var(--color-hud-green);
+}
+
+.stats-row__value {
+  text-align: right;
+}
+
 .ui-card-grid {
   display: grid;
   grid-template-columns: repeat(

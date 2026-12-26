@@ -54,3 +54,10 @@ npm start            # PORT=8080 npm start for another port
 ## Online
 
 Put the server behind a proxy that ends TLS and lets WebSocket upgrades through: the client then uses `wss` on its own, and voice chat, which browsers only allow on HTTPS, works. `GET /health` answers `ok`. Sessions and cached maps live in memory, so run a single instance.
+
+## Player statistics
+
+`/api/stats/:chapter` counts how far each player got (`server/stats-api.ts`), in
+the same database as the saved games. It is never purged. A player is their
+Discord account, or an anonymous cookie when sign-in is off: without sign-in,
+one person on two browsers counts twice. The wave is the one the game reports.

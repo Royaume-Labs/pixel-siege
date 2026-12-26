@@ -6,11 +6,14 @@ import { createHmac, randomBytes } from 'node:crypto'
 import { mkdirSync } from 'node:fs'
 import { dirname } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
+import type { ChapterStats } from '../src/shared/types/stats.ts'
 
 /** Refuse new rooms past this. */
 export const MAX_ROOMS = 2_000
 /** Refuse new games past this, against someone filling the disk. */
 export const MAX_GAMES = 20_000
+/** Count no new player past this. */
+export const MAX_PLAYERS = 200_000
 const DAY = 24 * 60 * 60 * 1000
 
 export interface GameStore {
@@ -29,6 +32,14 @@ export interface GameStore {
   removeRoom(code: string): void
   /** Delete the rooms nobody played in for more than `days`. */
   purgeRooms(days: number): number
+  /** Keep the best a player ever did in a chapter; never purged. */
+  recordProgress(
+    chapter: string,
+    player: string,
+    wave: number,
+    completed: boolean,
+  ): void
+  chapterStats(chapter: string): ChapterStats
   close(): void
 }
 
@@ -53,6 +64,21 @@ export function openGameStore(
   )
   database.exec(
     'CREATE TABLE IF NOT EXISTS rooms (code TEXT PRIMARY KEY, data TEXT NOT NULL, used_at INTEGER NOT NULL)',
+  )
+  database.exec(
+    'CREATE TABLE IF NOT EXISTS progress (chapter TEXT NOT NULL, player TEXT NOT NULL, wave INTEGER NOT NULL, completed INTEGER NOT NULL, PRIMARY KEY (chapter, player))',
+  )
+  const progressCount = database.prepare(
+    'SELECT COUNT(*) AS total FROM progress',
+  )
+  const progressSelect = database.prepare(
+    'SELECT 1 FROM progress WHERE chapter = ? AND player = ?',
+  )
+  const progressWrite = database.prepare(
+    'INSERT INTO progress VALUES (?, ?, ?, ?) ON CONFLICT(chapter, player) DO UPDATE SET wave = MAX(wave, excluded.wave), completed = MAX(completed, excluded.completed)',
+  )
+  const progressWaves = database.prepare(
+    'SELECT wave, COUNT(*) AS players, SUM(completed) AS completed FROM progress WHERE chapter = ? GROUP BY wave ORDER BY wave',
   )
   const roomCount = database.prepare('SELECT COUNT(*) AS total FROM rooms')
   const roomSelect = database.prepare('SELECT data FROM rooms WHERE code = ?')
@@ -99,6 +125,20 @@ export function openGameStore(
     },
     removeRoom: (code) => void roomDrop.run(key(code)),
     purgeRooms: (days) => Number(roomExpire.run(now() - days * DAY).changes),
+    recordProgress(chapter, player, wave, completed) {
+      const full = Number(progressCount.get()!.total) >= MAX_PLAYERS
+      if (full && !progressSelect.get(chapter, key(player))) return
+      progressWrite.run(chapter, key(player), wave, Number(completed))
+    },
+    chapterStats(chapter) {
+      const stats: ChapterStats = { players: 0, completed: 0, waves: [] }
+      for (const row of progressWaves.all(chapter)) {
+        stats.players += Number(row.players)
+        stats.completed += Number(row.completed)
+        stats.waves.push([Number(row.wave), Number(row.players)])
+      }
+      return stats
+    },
     close: () => database.close(),
   }
 }
