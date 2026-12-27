@@ -1,20 +1,25 @@
 # UI library
 
-The pixel style of the HUD as reusable pieces. Styles: `../styles/ui.css`.
+The tactical look of the game as reusable pieces: charcoal plates, hairlines,
+one amber accent, display type. Styles: `../styles/ui.css`,
+`../styles/choices.css`, `../styles/pages.css`, `../styles/base-ui.css`. The
+tokens (colours, fonts, motion) are in `../styles/global.css`.
 
 | Component     | Use it for                                                 |
 | ------------- | ---------------------------------------------------------- |
-| `Panel`       | the pixel frame; `as` picks the element                    |
-| `Heading`     | titles and subtitles, `victory` / `defeat` tones           |
-| `Button`      | `primary` (one per screen), `secondary` or `nav`           |
-| `MenuList`    | a vertical stack of actions, arrow key navigation          |
+| `Panel`       | a plate of the interface; `as` picks the element           |
+| `Heading`     | a title with a kicker and a subtitle, `victory` / `defeat` |
+| `Button`      | `primary` (one per screen), `secondary`, `nav`, `small`    |
+| `MenuList`    | a vertical stack of actions, numbered, arrow keys          |
 | `Screen`      | full-screen view with a key hint bar                       |
-| `StatBar`     | a labelled value on a gauge                                |
+| `PageScreen`  | a titled page reached from a menu, with RETOUR             |
 | `Dialog`      | modal, or sheet with `placement="right"`, `left`, `bottom` |
-| `OptionGroup` | one choice among a few (difficulty)                        |
-| `CardButton`  | one-shot picks in a `ui-card-grid` (mods)                  |
-| `TextField`   | labelled input (seed)                                      |
-| `Gauge`       | segmented bar, coloured by the parent's `color`            |
+| `ConfirmDialog` | a question before an action that loses something        |
+| `OptionGroup` | one choice among a few (difficulty, crosshair)             |
+| `CardButton`  | one-shot picks in a `ui-card-grid` (mods, stations)        |
+| `TextField`   | labelled input (seed, code)                                |
+| `Gauge`       | a bar filled to a share, coloured by the parent's `color`  |
+| `StatBar`     | a labelled value on a gauge                                |
 
 ```tsx
 <Dialog title="PAUSE" subtitle="Partie en cours" onClose={resume}>
@@ -35,13 +40,30 @@ The pixel style of the HUD as reusable pieces. Styles: `../styles/ui.css`.
 - Escape keydown is `preventDefault`ed by the dialog; global key handlers should
   skip events with `defaultPrevented`.
 - Sizes are multiples of `--ui-unit` (one pixel at 1280 x 720). `.hud` scales it
-  with the window; `Dialog` also clamps it so it stays readable. Outside those,
-  set it on the screen root if the default is too small.
+  with the window; `Dialog` and `Screen` also clamp it so it stays readable.
+  Outside those, set it on the screen root if the default is too small.
 - Components take French text from the caller and never talk to the game.
+- One primary button per screen: what the screen is for. What destroys
+  (abandon, delete) is `secondary` too, never the accent.
+- A label over a control is `.ui-label`; a sentence is `.ui-note`; a section
+  title is `.ui-section`.
+- Keys are shown with `.ui-kbd` (a monospace cap), never written in a
+  sentence.
 
 ## Base UI
 
 Interactive components (button, text field, option group, dialog) are built on
-`@base-ui/react`. `../base/` holds the other Base UI parts in the pixel look
-(`bui-` classes, `styles/base-ui.css`). Radio buttons are square tiles
-(`OptionGroup`), never round.
+`@base-ui/react`. `../base/` holds the other Base UI parts (tabs, switch,
+slider, select) in the same look (`bui-` classes, `styles/base-ui.css`). Radio
+buttons are square tiles (`OptionGroup`), never round.
+
+## Type and colour
+
+- Titles are set in the display font (Bebas Neue) by `.ui-heading__title` or
+  `.ui-title`; the small labels over them are `.ui-heading__kicker`.
+- Text is Saira Semi Condensed; figures, codes and keys are Share Tech Mono
+  (`.hud-figure`, `.ui-kbd`).
+- Colours come from the variables of `styles/global.css`: `--color-accent`
+  (amber) for what is picked or for ROY, `--color-danger` for health and
+  defeat, `--color-info` for the shield and the squad, `--color-success` for
+  victory and what is owned.

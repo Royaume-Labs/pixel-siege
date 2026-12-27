@@ -538,6 +538,17 @@ html:not(.phone) .ui-screen:has(.ui-page--full) .ui-screen__body {
   color: var(--color-text-dim);
 }
 
+/* The name of a setting over its control. */
+.ui-label {
+  display: block;
+  margin: 0 0 calc(4 * var(--ui-unit));
+  font-size: calc(12 * var(--ui-unit));
+  font-weight: 600;
+  letter-spacing: var(--track-wide);
+  text-transform: uppercase;
+  color: var(--color-text-dim);
+}
+
 .ui-form {
   display: flex;
   flex-direction: column;

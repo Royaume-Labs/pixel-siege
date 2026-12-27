@@ -21,7 +21,7 @@ export interface TrophiesScreenProps {
 export function TrophiesScreen({ weapons, veil, onBack }: TrophiesScreenProps) {
   const sorted = [...weapons].sort((a, b) => b.kills - a.kills)
   return (
-    <PageScreen title="TROPHÉES" subtitle="Une coupe par arme, à force d’éliminations" veil={veil} wide onBack={onBack}>
+    <PageScreen title="TROPHÉES" subtitle="Une coupe par arme, à force d’éliminations" veil={veil} full onBack={onBack}>
       <div className="ui-card-grid trophies">
         {sorted.map(({ id, name, kills }) => {
           const { tier, next } = trophyOf(kills)

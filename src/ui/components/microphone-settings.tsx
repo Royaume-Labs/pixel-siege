@@ -105,7 +105,7 @@ export function MicrophoneSettings({ settings, onDeviceChange }: MicrophoneSetti
   return (
     <>
       <div>
-        <span className="ui-note">Micro utilisé</span>
+        <span className="ui-label">Micro utilisé</span>
         <BaseSelect
           label="Micro utilisé"
           items={items}
@@ -113,8 +113,8 @@ export function MicrophoneSettings({ settings, onDeviceChange }: MicrophoneSetti
           onValueChange={(value) => onDeviceChange(!value || value === DEFAULT_DEVICE ? '' : (value as string))}
         />
       </div>
-      <label className="ui-note">
-        {passes ? 'Test du micro : votre voix passe' : 'Test du micro : parlez'}
+      <label>
+        <span className="ui-label">{passes ? 'Test du micro : votre voix passe' : 'Test du micro : parlez'}</span>
         <meter className="ui-meter" min={0} max={100} value={heard} />
       </label>
     </>

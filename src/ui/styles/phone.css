@@ -198,21 +198,61 @@ html.phone .deployment .menu-screen__brief > p:not(.menu-screen__line) {
 
 /* The wardrobe holds in the height left under its title. */
 html.phone .wardrobe {
-  --wardrobe-height: calc(100dvh - 90px);
+  --wardrobe-height: calc(100dvh - 84px);
+  gap: 6px;
+}
+
+/* Narrow columns of slots around the soldier: a thumbnail and the slot's name. */
+html.phone .wardrobe--home {
+  grid-template-columns: 104px minmax(0, 1fr) 104px;
+}
+
+html.phone .wardrobe--grid {
+  grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
+}
+
+html.phone .wardrobe__stage {
+  padding: 2px 2px 6px;
 }
 
 html.phone .wardrobe__collections {
   min-height: 34px;
 }
 
+html.phone .wardrobe__squares {
+  gap: 4px;
+}
+
 html.phone .wardrobe__squares .wardrobe__card {
   grid-template-columns: 1fr;
+  gap: 2px;
+  padding: 4px;
   text-align: center;
 }
 
 html.phone .wardrobe__squares .wardrobe__card img {
   width: 40px;
   margin: 0 auto;
+}
+
+html.phone .wardrobe__squares .wardrobe__card .ui-card__description {
+  align-items: center;
+  font-size: 11px;
+}
+
+html.phone .wardrobe__actions {
+  gap: 6px;
+  margin-top: 6px;
+}
+
+html.phone .wardrobe__actions .ui-button {
+  min-height: 32px;
+  padding: 4px 10px;
+  font-size: 13px;
+}
+
+html.phone .wardrobe__grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
 /* The counts sit above the health, clear of the thumb buttons. */

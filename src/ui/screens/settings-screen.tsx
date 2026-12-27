@@ -120,7 +120,7 @@ export function SettingsScreen({ settings, onChange, veil, onBack }: SettingsScr
         onChange={(value) => display.set('view')(value as Settings['display']['view'])}
       />
       <div>
-        <span className="ui-note">Qualité graphique</span>
+        <span className="ui-label">Qualité graphique</span>
         <BaseSelect
           label="Qualité graphique"
           items={QUALITIES}

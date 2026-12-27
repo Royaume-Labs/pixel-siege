@@ -325,7 +325,7 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
           }}
         />
       )}
-      {!screen.touch && state === GAME_STATES.PLAYING && !mouseHeld && !talk.chatOpen && <MousePrompt />}
+      {!screen.touch && state === GAME_STATES.PLAYING && !mouseHeld && !talk.chatOpen && !snapshot?.life?.offer && <MousePrompt />}
       {screen.touch && state === GAME_STATES.PLAYING && live && (
         <TouchControls
           input={game!.input}

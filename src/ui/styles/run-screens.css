@@ -276,8 +276,10 @@
 
 /* A mod on offer: its rarity, its level on offer, the votes so far. */
 .bonus__rarity {
-  display: inline-block;
-  margin-top: calc(10 * var(--ui-unit));
+  display: block;
+  align-self: center;
+  width: max-content;
+  margin: calc(10 * var(--ui-unit)) auto calc(2 * var(--ui-unit));
   padding: calc(1 * var(--ui-unit)) calc(8 * var(--ui-unit));
   font-size: calc(11 * var(--ui-unit));
   font-weight: 700;
