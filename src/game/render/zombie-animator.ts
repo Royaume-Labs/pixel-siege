@@ -65,9 +65,9 @@ export class ZombieAnimator {
 
     if ((source.attackSeq ?? 0) > this.#attackSeq) {
       this.#play(source.attackName!)
-    } else if (source.hp < this.#hp && !this.#once?.isRunning()) {
-      if (source.spawnT <= 0) this.#play(this.#spec.clips.hit ?? 'hit_front')
     }
+    // A shot does not make a zombie step back: it keeps coming. The flash and
+    // the squash of the hit are drawn by the view, the walk is not interrupted.
 
     this.#attackSeq = source.attackSeq ?? 0
     this.#hp = source.hp

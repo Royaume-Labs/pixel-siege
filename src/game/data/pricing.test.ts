@@ -27,7 +27,7 @@ describe('the stations of the kingdom', () => {
     expect(purchasePrice('grenade', 3)).toBe(30)
     expect(purchasePrice('medkit', 400)).toBe(160)
     // A wave pays 100 ROY and the loot: its supplies must be within reach.
-    expect(purchasePrice('ammo', 1) + purchasePrice('medkit', 1) + purchasePrice('grenade', 1)).toBeLessThanOrEqual(150)
+    expect(purchasePrice('ammo', 1)! + purchasePrice('medkit', 1)! + purchasePrice('grenade', 1)!).toBeLessThanOrEqual(150)
   })
 
   it('price weapons, tunes and rarity by the weapon and the wave', () => {
