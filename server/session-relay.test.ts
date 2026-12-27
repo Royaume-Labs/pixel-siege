@@ -396,6 +396,109 @@ describe('what the relay says about rooms', () => {
   })
 })
 
+describe('public games', () => {
+  const opened = (store = openGameStore(':memory:')) => {
+    const served = createServer()
+    const relay = attachSessionRelay(served, undefined, store)
+
+    return {
+      served,
+      relay,
+      store,
+      listen: () =>
+        new Promise<string>((resolve) => served.listen(0, () => resolve(`ws://localhost:${(served.address() as AddressInfo).port}${SESSION_ENDPOINT}`))),
+    }
+  }
+  const checkpoint = (wave: number) =>
+    ({
+      type: 'checkpoint',
+      data: {
+        progression: { wave },
+      },
+    }) as const
+
+  it('lists the public ones alone, with their players, their wave and whether a run is under way', async () => {
+    const { served, relay, listen, store } = opened()
+    const address = await listen()
+
+    const host = new SocketSession(address)
+    const code = await host.host(true)
+
+    await new SocketSession(address).join(await new SocketSession(address).host())
+    const guest = new SocketSession(address)
+
+    await guest.join(code)
+    expect(relay.list()).toEqual([{ code, players: 2, wave: 0, underway: false }])
+
+    host.send({ type: 'start-run', seed: 'A', difficulty: 'normal' })
+    host.send(checkpoint(4))
+    await eventually(() => expect(relay.list()).toEqual([{ code, players: 2, wave: 4, underway: true }]))
+
+    guest.leave()
+    await eventually(() => expect(relay.list()).toEqual([{ code, players: 1, wave: 4, underway: true }]))
+    host.leave()
+    served.close()
+    await store.close()
+  })
+
+  it('keeps an empty public game listed and open, across a restart', async () => {
+    const store = openGameStore(':memory:')
+    const first = opened(store)
+    const host = new SocketSession(await first.listen())
+    const code = await host.host(true)
+
+    // A lobby nobody sits in any more is still a game to join.
+    host.leave()
+    await eventually(() => expect(first.relay.list()).toEqual([{ code, players: 0, wave: 0, underway: false }]))
+    expect(await store.loadRoom(code)).toContain('"public":true')
+    first.served.close()
+
+    const second = opened(store)
+    const again = await second.listen()
+
+    await eventually(() => expect(second.relay.list()).toEqual([{ code, players: 0, wave: 0, underway: false }]))
+
+    // The game stays public, whoever hosts it now.
+    const back = new SocketSession(again)
+    await back.join(code)
+    expect(back.isHost).toBe(true)
+    expect(second.relay.list()).toEqual([{ code, players: 1, wave: 0, underway: false }])
+
+    back.send({ type: 'start-run', seed: 'A', difficulty: 'normal' })
+    back.leave()
+    await eventually(() => expect(second.relay.list()).toEqual([{ code, players: 0, wave: 0, underway: true }]))
+    second.served.close()
+    await store.close()
+  })
+
+  it('never lists a private one', async () => {
+    const store = openGameStore(':memory:')
+    const first = opened(store)
+    const address = await first.listen()
+
+    const host = new SocketSession(address)
+    const code = await host.host()
+
+    host.send({ type: 'start-run', seed: 'A', difficulty: 'normal' })
+    host.send(checkpoint(2))
+    const guest = new SocketSession(address)
+
+    await guest.join(code)
+    expect(first.relay.list()).toEqual([])
+    host.leave()
+    guest.leave()
+    await vi.waitFor(async () => expect(await store.loadRoom(code)).toContain('"public":false'))
+    first.served.close()
+
+    const second = opened(store)
+    await second.listen()
+    await new Promise((resolve) => setTimeout(resolve, 50))
+    expect(second.relay.list()).toEqual([])
+    second.served.close()
+    await store.close()
+  })
+})
+
 describe('skins of a session', () => {
   it('shows what the server read, never what a player claims', async () => {
     const guarded = createServer()

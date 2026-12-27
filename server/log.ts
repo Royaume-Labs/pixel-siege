@@ -38,7 +38,9 @@ export function createLog({ now = Date.now, write = (line) => process.stdout.wri
 let clock = Date.now
 
 /** The log of the server, on its standard output. */
-export const log = createLog({ now: () => clock() })
+export const log = createLog({
+  now: () => clock(),
+})
 
 /** The clock the server's log reads: tests give it their own. */
 export const setLogClock = (now: () => number) => void (clock = now)

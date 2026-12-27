@@ -54,6 +54,8 @@ export interface GameStore {
   saveRoom(code: string, data: string): Promise<void>
   loadRoom(code: string): Promise<string | null>
   removeRoom(code: string): Promise<void>
+  /** Every room kept, as saved. */
+  loadRooms(): Promise<string[]>
   /** Delete the rooms nobody played in for more than `days`. */
   purgeRooms(days: number): Promise<number>
   /** ROY won by a player on a UTC day: persisted, a restart must not reset the caps. */
@@ -216,6 +218,7 @@ export function openGameStore(path: string, { now = Date.now, secret = '' }: Gam
   const roomSelect = database.prepare('SELECT data FROM rooms WHERE code = ?')
   const roomWrite = database.prepare('INSERT INTO rooms VALUES (?, ?, ?) ON CONFLICT(code) DO UPDATE SET data = excluded.data, used_at = excluded.used_at')
   const roomDrop = database.prepare('DELETE FROM rooms WHERE code = ?')
+  const roomAll = database.prepare('SELECT data FROM rooms')
   const roomEvict = database.prepare('DELETE FROM rooms WHERE used_at = (SELECT MIN(used_at) FROM rooms)')
   const roomExpire = database.prepare('DELETE FROM rooms WHERE used_at < ?')
   const count = database.prepare('SELECT COUNT(*) AS total FROM games')
@@ -290,6 +293,7 @@ export function openGameStore(path: string, { now = Date.now, secret = '' }: Gam
       return row ? String(row.data) : null
     },
     removeRoom: async (code) => void roomDrop.run(key(code)),
+    loadRooms: async () => (roomAll.all() as { data: string }[]).map((row) => String(row.data)),
     purgeRooms: async (days) => Number(roomExpire.run(now() - days * DAY).changes),
     royEarned: async (day, player) => Number((royEarnedSelect.get(day, player) as { won?: number } | undefined)?.won ?? 0),
     royEarn: async (day, player, amount) => void royEarnedWrite.run(day, player, amount),

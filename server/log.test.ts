@@ -4,7 +4,10 @@ import { createLog, log, setLogClock } from './log.ts'
 describe('the log', () => {
   it('writes one line per action, stamped, with its fields', () => {
     const lines: string[] = []
-    const write = createLog({ now: () => Date.UTC(2026, 11, 27, 19, 42, 10), write: (line) => lines.push(line) })
+    const write = createLog({
+      now: () => Date.UTC(2026, 11, 27, 19, 42, 10),
+      write: (line) => lines.push(line),
+    })
 
     write('roy purchase', { discord: '1234', item: 'armory', wave: 7, price: 340, result: 'paid' })
     write('server listening', { port: 4173 })
@@ -19,7 +22,10 @@ describe('the log', () => {
 
   it('quotes a value that would read as several fields', () => {
     const lines: string[] = []
-    const write = createLog({ now: () => 0, write: (line) => lines.push(line) })
+    const write = createLog({
+      now: () => 0,
+      write: (line) => lines.push(line),
+    })
 
     write('skin purchase', { item: 'skin Sakura (légendaire)', note: 'say "hi"', plain: 'rifle:sakura-2' })
 

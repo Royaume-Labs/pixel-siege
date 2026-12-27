@@ -60,6 +60,13 @@ void bot.start()
 
 const server = createServer((request, response) => {
   if (bot.handle(request, response)) return
+  // Before the sign-in, which refuses the rest of the API: a public game is there to be found by all.
+  if (new URL(request.url ?? '/', 'http://localhost').pathname === '/api/sessions') {
+    if (request.method !== 'GET') return void response.writeHead(405).end()
+
+    response.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }).end(JSON.stringify({ rooms: relay.list() }))
+    return
+  }
   if (auth.handle(request, response)) return
   if (handleRoyRequest(request, response)) return
   if (handleStatsRequest(request, response)) return

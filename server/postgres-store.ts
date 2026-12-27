@@ -194,6 +194,7 @@ export async function openPostgresStore(url: string, options: PostgresStoreOptio
         return row === undefined ? null : String(row.data)
       }),
     removeRoom: (code) => alone(() => written('DELETE FROM rooms WHERE code = $1', [key(code)])),
+    loadRooms: () => alone(async () => (await rows('SELECT data FROM rooms')).map((row) => String(row.data))),
     purgeRooms: (days) => {
       const before = now() - days * DAY
 
