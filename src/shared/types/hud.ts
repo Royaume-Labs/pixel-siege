@@ -184,7 +184,7 @@ export interface HudRarity {
 }
 
 export interface HudTune {
-  stat: 'damage' | 'accuracy' | 'magazine' | 'rate' | 'reload' | 'crit'
+  stat: 'damage' | 'accuracy' | 'magazine' | 'rate' | 'reload' | 'crit' | 'pierce'
   name: string
   level: number
   /** Levels the rarity of this weapon opens: the last is closed until it is forged. */

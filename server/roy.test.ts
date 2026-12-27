@@ -134,12 +134,14 @@ describe('ROY', () => {
     expect(sent(2).transactionID).toBe(sent(1).transactionID)
   })
 
-  it('names the second chance and the critical tunes at the bank', async () => {
+  it('names the second chance and the tunes at the bank', async () => {
     royApi.mockResolvedValue(applied())
     await buy({ item: 'second-chance', wave: 1 })
     await buy({ item: 'tune-crit', wave: 1, weapon: rifle })
+    await buy({ item: 'tune-pierce', wave: 1, weapon: rifle })
     expect(sent(0).reason).toBe('Pixel Siege : seconde chance (vague 1)')
     expect(sent(1).reason).toBe('Pixel Siege : amélioration des coups critiques (vague 1)')
+    expect(sent(2).reason).toBe('Pixel Siege : amélioration perçante (vague 1)')
   })
 
   it.each([

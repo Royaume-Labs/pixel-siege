@@ -4,7 +4,7 @@ import type { Game } from '../core/game.ts'
 import { armIcon, KINGDOM_ARMS } from '../data/kingdom-arms.ts'
 import { rerollPrice, supplyPrice, tunePrice, upgradePrice, weaponPrice } from '../data/pricing.ts'
 import { RARITIES } from '../data/rarities.ts'
-import { critChance, SUPPLIES, TUNE_LEVELS, tuneCap, tuneFactor, TUNES, tunesOf, type SupplyKind, type Tunes, type TuneStat } from '../data/stations.ts'
+import { critChance, pierceChance, SUPPLIES, TUNE_LEVELS, tuneCap, tuneFactor, TUNES, tunesOf, type SupplyKind, type Tunes, type TuneStat } from '../data/stations.ts'
 import { WEAPONS } from '../data/weapons.ts'
 import type { Player } from '../entities/player/player.ts'
 import type { WeaponRuntime } from '../weapons/weapon-runtime.ts'
@@ -33,6 +33,7 @@ function hudTunes(weapon: WeaponRuntime, mods: readonly string[], wave: number):
     rate: (tunes) => `${Math.round(60 / (weapon.definition.stats.cooldown * tuneFactor(tunes, 'rate')))} T/m`,
     reload: (tunes) => `${decimal.format((weapon.definition.stats.reload || 1) * tuneFactor(tunes, 'reload'))} s`,
     crit: (tunes) => `${Math.round(critChance(tunes) * 100)} % de coups critiques`,
+    pierce: (tunes) => `${Math.round(pierceChance(tunes) * 100)} % de chance de traverser`,
   }
   // The tiers the rarity of this weapon opens; the last ones wait for a better one.
   const cap = tuneCap(weapon.rarityIdx)

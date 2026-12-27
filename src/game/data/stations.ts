@@ -8,7 +8,7 @@ export type StationKind = 'supply' | 'workbench' | 'armory'
 
 export type SupplyKind = 'ammo' | 'medkit' | 'grenade'
 
-export type TuneStat = 'damage' | 'accuracy' | 'magazine' | 'rate' | 'reload' | 'crit'
+export type TuneStat = 'damage' | 'accuracy' | 'magazine' | 'rate' | 'reload' | 'crit' | 'pierce'
 
 /** Footprint in metres of each model, front towards -Z. */
 export const STATIONS: Readonly<
@@ -84,12 +84,17 @@ export const TUNES: Readonly<
   reload: { name: 'RECHARGEMENT', step: 0.08, price: 2000 },
   // Blades alone: without a level, a blow is never critical.
   crit: { name: 'COUPS CRITIQUES', step: 0.1, price: 2500 },
+  // Firearms alone: the step is the chance a level adds that a bullet goes on through a zombie.
+  pierce: { name: 'PERÇANT', step: 0.25, price: 2500 },
 })
 
 export type Tunes = Partial<Record<TuneStat, number>>
 
 /** Chance of a critical blow, by the level bought: a quarter of the levels, so 40% at most. */
 export const critChance = (tunes: Tunes | undefined) => Math.min(0.4, (tunes?.crit ?? 0) * TUNES.crit.step)
+
+/** Chance that a bullet goes on through a zombie, by the level bought: a quarter a level, so certain at the fourth. */
+export const pierceChance = (tunes: Tunes | undefined) => Math.min(1, (tunes?.pierce ?? 0) * TUNES.pierce.step)
 
 /** What a critical blow deals, as a multiple of a plain one. */
 export const CRITICAL_MULTIPLIER = 2
@@ -107,8 +112,9 @@ export type Tuneable = {
 
 /**
  * The characteristics a kind of weapon has: a blade has no magazine to fill
- * nor to reload, a thrown weapon has no cadence to raise, and only a firearm
- * that scatters has a precision to improve.
+ * nor to reload, a thrown weapon has no cadence to raise, only a firearm
+ * that scatters has a precision to improve, and only a firearm has bullets
+ * to send through a zombie.
  */
 export function tunesOf(weapon: { definition: Tuneable }): TuneStat[] {
   const { stats, delivery } = weapon.definition
@@ -121,6 +127,7 @@ export function tunesOf(weapon: { definition: Tuneable }): TuneStat[] {
 
   if (fed) tunes.push('magazine', 'reload')
   if (delivery.type === 'hitscan' && (stats.spread ?? 0) > 0) tunes.push('accuracy')
+  if (delivery.type === 'hitscan') tunes.push('pierce')
 
   return tunes
 }

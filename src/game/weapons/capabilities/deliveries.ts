@@ -138,12 +138,14 @@ function castRay(context: CombatContext, shot: Shot, direction: Vec3) {
   const origin = shot.rayOrigin
   let travelled = 0
   let pierce = shot.pierce
+  let tune = shot.pierceTune
   let hitEnemy = false
   let killed = false
   let resT = MAX_RANGE
   const hitList: EnemyView[] = []
 
-  for (let iter = 0; iter < PIERCE_MAX_ITERATIONS; iter++) {
+  // A level of the tune lets the bullet through one zombie more.
+  for (let iter = 0, last = PIERCE_MAX_ITERATIONS + shot.pierceTune; iter < last; iter++) {
     const ox = origin.x + direction.x * (travelled + 0.01)
     const oy = origin.y + direction.y * (travelled + 0.01)
     const oz = origin.z + direction.z * (travelled + 0.01)
@@ -175,18 +177,24 @@ function castRay(context: CombatContext, shot: Shot, direction: Vec3) {
 
       if (pierce > 0) {
         pierce -= 1
-        travelled += PIERCE_STEP
+      } else if (tune > 0 && context.random() < shot.pierceChance) {
+        // The pierces of the weapon are used up. The tune is drawn once a
+        // bullet: through this zombie, then one more a level, at full damage.
+        pierce = tune - 1
+        tune = 0
+      } else {
+        // The bullet stops here: an explosive round goes off around what it hit.
+        detonate(context, shot, point)
 
-        if (travelled >= MAX_RANGE) break
-
-        continue
+        resT = er.t
+        break
       }
 
-      // The bullet stops here: an explosive round goes off around what it hit.
-      detonate(context, shot, point)
+      travelled += PIERCE_STEP
 
-      resT = er.t
-      break
+      if (travelled >= MAX_RANGE) break
+
+      continue
     }
 
     if (wr) {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { buildWeaponDefinitions } from '../weapons/weapon-arsenal.ts'
-import { CRITICAL_MULTIPLIER, TUNE_LEVELS, TUNES, critChance, tuneFactor, tunesOf } from './stations.ts'
+import { CRITICAL_MULTIPLIER, TUNE_LEVELS, TUNES, critChance, pierceChance, tuneFactor, tunesOf } from './stations.ts'
 
 const definition = (id: string) => buildWeaponDefinitions().find((entry) => entry.id === id)!
 
@@ -14,10 +14,15 @@ describe('the workbench', () => {
     expect(tunesOf({ definition: definition('axe') })).toEqual(['damage', 'crit', 'rate'])
     expect(tunesOf({ definition: definition('katana') })).toEqual(['damage', 'crit', 'rate'])
     expect(tunesOf({ definition: definition('grenade') })).toEqual(['damage'])
-    // A hitscan with spread has a precision; one without, none.
-    expect(tunesOf({ definition: definition('pistol') })).toEqual(['damage', 'rate', 'magazine', 'reload', 'accuracy'])
+    // A hitscan with spread has a precision; one without, none. Every firearm has bullets to send through a zombie.
+    expect(tunesOf({ definition: definition('pistol') })).toEqual(['damage', 'rate', 'magazine', 'reload', 'accuracy', 'pierce'])
     expect(tunesOf({ definition: definition('sniper') })).toContain('accuracy')
+    expect(tunesOf({ definition: definition('sniper') })).toContain('pierce')
     expect(tunesOf({ definition: definition('rocket') })).not.toContain('accuracy')
+
+    for (const id of ['rocket', 'tesla', 'grenade', 'axe', 'katana']) {
+      expect(tunesOf({ definition: definition(id) }), id).not.toContain('pierce')
+    }
     // A firearm that scatters not has no precision to improve; one without a magazine, none to fill.
     const pistol = definition('pistol')
     expect(
@@ -27,7 +32,7 @@ describe('the workbench', () => {
           stats: { ...pistol.stats, spread: 0 },
         },
       }),
-    ).toEqual(['damage', 'rate', 'magazine', 'reload'])
+    ).toEqual(['damage', 'rate', 'magazine', 'reload', 'pierce'])
     expect(
       tunesOf({
         definition: {
@@ -35,7 +40,7 @@ describe('the workbench', () => {
           stats: { ...pistol.stats, mag: undefined },
         },
       }),
-    ).toEqual(['damage', 'rate', 'accuracy'])
+    ).toEqual(['damage', 'rate', 'accuracy', 'pierce'])
 
     for (const { id } of buildWeaponDefinitions()) {
       const tunes = tunesOf({ definition: definition(id) })
@@ -51,6 +56,13 @@ describe('the workbench', () => {
     expect(critChance({ crit: 4 })).toBe(0.4)
     expect(critChance({ crit: 9 })).toBe(0.4)
     expect(CRITICAL_MULTIPLIER).toBe(2)
+  })
+
+  it('lets a bullet go through by the level bought, a quarter a level, and never without one', () => {
+    expect(TUNES.pierce).toEqual({ name: 'PERÇANT', step: 0.25, price: TUNES.damage.price })
+    expect(pierceChance(undefined)).toBe(0)
+    expect(pierceChance({})).toBe(0)
+    expect([1, 2, 3, 4, 9].map((pierce) => pierceChance({ pierce }))).toEqual([0.25, 0.5, 0.75, 1, 1])
   })
 
   it('turns a level into a factor of the characteristic', () => {

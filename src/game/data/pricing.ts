@@ -44,7 +44,7 @@ const MAX_WAVE_FACTOR = 2
 /** Share of the price of the better weapon that an upgrade costs. */
 const UPGRADE_SHARE = 0.4
 /** Share of the price of the weapon that one level of a tune costs. */
-const TUNE_SHARES: Readonly<Record<TuneStat, number>> = { damage: 0.75, accuracy: 0.5, magazine: 0.75, rate: 0.75, reload: 0.5, crit: 0.75 }
+const TUNE_SHARES: Readonly<Record<TuneStat, number>> = { damage: 0.75, accuracy: 0.5, magazine: 0.75, rate: 0.75, reload: 0.5, crit: 0.75, pierce: 0.75 }
 /**
  * A second chance: cheap at the first waves, out of reach late in a run. A
  * life at wave 499 is worth a console, and the curve says so.

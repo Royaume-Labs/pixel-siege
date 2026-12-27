@@ -283,6 +283,10 @@ export interface Shot {
   spread: number
   pellets: number
   pierce: number
+  /** Levels of the `pierce` tune: a bullet may go through as many zombies more, `0` without the tune. */
+  pierceTune: number
+  /** Chance that lets it: drawn once a bullet, when its `pierce` is used up. `0` without the tune. */
+  pierceChance: number
   yaw: number
   pitch: number
   rayOrigin: Vec3

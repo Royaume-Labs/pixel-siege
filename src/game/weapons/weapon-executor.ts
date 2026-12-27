@@ -3,7 +3,7 @@ import { DAMAGE_TYPES } from './damage.ts'
 import type { WeaponRegistry } from './weapon-registry.ts'
 import type { WeaponRuntime } from './weapon-runtime.ts'
 import type { CapabilityDescriptor, CombatContext, DeliveryResult, HitDescriptor, PayloadSummary, Shot, ShotContext } from './types.ts'
-import { tuneFactor } from '../data/stations.ts'
+import { pierceChance, tuneFactor } from '../data/stations.ts'
 import { spreadMultiplier, weaponDamage } from './weapon-modifiers.ts'
 
 /**
@@ -59,6 +59,8 @@ export class WeaponExecutor {
       spread: (stats.spread ?? 0) * spreadMultiplier(mods) * tuneFactor(runtime.tunes, 'accuracy'),
       pellets: Math.max(1, stats.pellets ?? 1),
       pierce: stats.pierce ?? 0,
+      pierceTune: runtime.tunes.pierce ?? 0,
+      pierceChance: pierceChance(runtime.tunes),
       yaw: context.yaw,
       pitch: context.pitch,
       rayOrigin: context.rayOrigin,

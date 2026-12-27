@@ -65,6 +65,7 @@ const ITEM_NAMES: Readonly<Record<string, string>> = {
   'tune-rate': 'amélioration de la cadence',
   'tune-reload': 'amélioration du rechargement',
   'tune-crit': 'amélioration des coups critiques',
+  'tune-pierce': 'amélioration perçante',
 }
 
 export interface RoyConfig {

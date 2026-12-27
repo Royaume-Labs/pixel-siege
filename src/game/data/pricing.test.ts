@@ -41,6 +41,9 @@ describe('the stations of the kingdom', () => {
     expect(purchasePrice('tune-luck', 3, common)).toBeNull()
     expect(purchasePrice('tune-crit', 3, common)).toBe(150)
     expect(purchasePrice('tune-crit', 3, legendary)).toBe(600)
+    // The pierce tune sells as dear as the damage and the critical ones.
+    expect(purchasePrice('tune-pierce', 3, common)).toBe(150)
+    expect(purchasePrice('tune-pierce', 3, legendary)).toBe(600)
   })
 
   it('price a second chance without a weapon: cheap early, out of reach late', () => {
