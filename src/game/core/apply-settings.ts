@@ -1,7 +1,7 @@
 /* What the settings of the player change in the game. */
-import type { Settings } from '../../shared/types/settings.ts'
-import { PLAYER_VIEWS } from '../entities/player/player-state.ts'
-import type { Game } from './game.ts'
+import type { Settings } from '@/shared/types/settings'
+import { PLAYER_VIEWS } from '@/game/entities/player/player-state'
+import type { Game } from '@/game/core/game'
 
 /** Highest pixel ratio of each quality. */
 const QUALITY_PIXEL_RATIO = { high: 1.5, medium: 1, low: 0.6 }

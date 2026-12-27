@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { CHEST_STYLES, CHEST_VARIANTS, ITEM_MODELS, chestModel } from '../data/loot-models.ts'
-import { LootView } from './loot-view.ts'
+import { CHEST_STYLES, CHEST_VARIANTS, ITEM_MODELS, chestModel } from '@/game/data/loot-models'
+import { LootView } from '@/game/render/loot-view'
 
 const FOLDER = 'public/assets/models/loot/'
 

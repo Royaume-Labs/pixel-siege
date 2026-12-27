@@ -1,8 +1,8 @@
-import { BOSS } from '../../../data/boss.ts'
-import { blow, type ZombieAttack } from '../../../data/zombies/zombie-spec.ts'
-import type { ActorDamageSource } from '../../actor.ts'
-import { BOSS_STAGE_CHANGED, type BossStageEvent, type StagedBoss } from '../staged-boss.ts'
-import { Zombie } from './zombie.ts'
+import { BOSS } from '@/game/data/boss'
+import { blow, type ZombieAttack } from '@/game/data/zombies/zombie-spec'
+import type { ActorDamageSource } from '@/game/entities/actor'
+import { BOSS_STAGE_CHANGED, type BossStageEvent, type StagedBoss } from '@/game/entities/enemy/staged-boss'
+import { Zombie } from '@/game/entities/enemy/zombies/zombie'
 
 /** A moment of the fight which is not a blow: no damage, no interruption. */
 const scene = (clip: string, duration: number) =>

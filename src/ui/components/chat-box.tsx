@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
-import type { ChatSettings } from '../../shared/types/settings.ts'
-import type { ChatLine } from '../hooks/use-chat.ts'
+import type { ChatSettings } from '@/shared/types/settings'
+import type { ChatLine } from '@/ui/hooks/use-chat'
 
 /** Milliseconds a new line stays on screen while the chat is closed. */
 const FADE_AFTER = 10_000

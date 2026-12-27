@@ -1,5 +1,5 @@
-import { Heading } from '../components/heading.tsx'
-import { Screen } from '../components/screen.tsx'
+import { Heading } from '@/ui/components/heading'
+import { Screen } from '@/ui/components/screen'
 
 /** The browser cannot render the game. */
 export function WebglScreen() {

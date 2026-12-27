@@ -1,5 +1,5 @@
-import { ARSENAL } from './arsenal.ts'
-import { deepFreeze } from '../../shared/utils/deep-freeze.ts'
+import { ARSENAL } from '@/game/data/arsenal'
+import { deepFreeze } from '@/shared/utils/deep-freeze'
 
 const DEFAULT_BEAM = Object.freeze({ color: 0xffe9a8, life: 0.06, thickness: 0.035, pierceLife: 0.18, pierceThickness: 0.07 })
 

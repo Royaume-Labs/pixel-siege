@@ -1,11 +1,11 @@
 import * as THREE from 'three'
-import { AssetManager } from '../render/asset-manager.ts'
-import { ASSET_TYPES, registerKnownAssets } from '../render/asset-registry.ts'
-import { CameraManager } from '../render/camera-manager.ts'
-import { ModelFactory } from '../render/model-factory.ts'
-import { ModelLoader } from '../render/model-loader.ts'
-import { Renderer } from '../render/renderer.ts'
-import { SceneManager } from '../render/scene-manager.ts'
+import { AssetManager } from '@/game/render/asset-manager'
+import { ASSET_TYPES, registerKnownAssets } from '@/game/render/asset-registry'
+import { CameraManager } from '@/game/render/camera-manager'
+import { ModelFactory } from '@/game/render/model-factory'
+import { ModelLoader } from '@/game/render/model-loader'
+import { Renderer } from '@/game/render/renderer'
+import { SceneManager } from '@/game/render/scene-manager'
 
 /** Rendering collaborators; `null` in a headless game. */
 export interface RenderingDependencies {

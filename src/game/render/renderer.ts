@@ -1,7 +1,7 @@
-import type { SkyTarget } from './sky-view.ts'
+import type { SkyTarget } from '@/game/render/sky-view'
 import * as THREE from 'three'
-import type { RendererTheme } from './theme.ts'
-import { SceneManager } from './scene-manager.ts'
+import type { RendererTheme } from '@/game/render/theme'
+import { SceneManager } from '@/game/render/scene-manager'
 
 /** Highest device pixel ratio drawn. */
 export const MAX_PIXEL_RATIO = 1.5

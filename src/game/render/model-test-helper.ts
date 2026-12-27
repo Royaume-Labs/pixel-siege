@@ -2,10 +2,10 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
-import { AssetManager } from './asset-manager.ts'
-import { ASSET_TYPES, registerKnownAssets } from './asset-registry.ts'
-import { ModelFactory } from './model-factory.ts'
-import { ModelLoader } from './model-loader.ts'
+import { AssetManager } from '@/game/render/asset-manager'
+import { ASSET_TYPES, registerKnownAssets } from '@/game/render/asset-registry'
+import { ModelFactory } from '@/game/render/model-factory'
+import { ModelLoader } from '@/game/render/model-loader'
 
 /**
  * Test helper that loads the real models of `public/`

@@ -2,7 +2,7 @@
  * WebAudio synthesis of the recipes of `data/sounds.ts`. The only file that
  * talks to the audio device; the game runs without it in Node.
  */
-import { LOOPS, SOUNDS, type LoopDefinition, type LoopId, type SoundBus, type SoundDefinition } from '../../data/sounds.ts'
+import { LOOPS, SOUNDS, type LoopDefinition, type LoopId, type SoundBus, type SoundDefinition } from '@/game/data/sounds'
 
 /** Volumes of the player, 0 to 100. */
 export interface AudioMix {

@@ -1,6 +1,6 @@
-import type { HudMinimap, HudZone } from '../screens/hud-types.ts'
-import { HudFrame } from './hud-frame.tsx'
-import { ZoneIcon } from './zone-icon.tsx'
+import type { HudMinimap, HudZone } from '@/ui/screens/hud-types'
+import { HudFrame } from '@/ui/components/hud-frame'
+import { ZoneIcon } from '@/ui/components/zone-icon'
 
 const SIZE = 128
 const FRAME_SHAPE = '34,0 666,0 700,34 700,838 660,878 0,878 0,34'

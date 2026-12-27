@@ -1,14 +1,14 @@
 /* What the screen of a station shows of its offers. */
-import type { HudStation, HudTune } from '../../shared/types/hud.ts'
-import type { Game } from '../core/game.ts'
-import { armIcon, KINGDOM_ARMS } from '../data/kingdom-arms.ts'
-import { rerollPrice, supplyPrice, tunePrice, upgradePrice, weaponPrice } from '../data/pricing.ts'
-import { RARITIES } from '../data/rarities.ts'
-import { critChance, pierceChance, SUPPLIES, TUNE_LEVELS, tuneCap, tuneFactor, TUNES, tunesOf, type SupplyKind, type Tunes, type TuneStat } from '../data/stations.ts'
-import { WEAPONS } from '../data/weapons.ts'
-import type { Player } from '../entities/player/player.ts'
-import type { WeaponRuntime } from '../weapons/weapon-runtime.ts'
-import { KNIFE_ID } from './kit.ts'
+import type { HudStation, HudTune } from '@/shared/types/hud'
+import type { Game } from '@/game/core/game'
+import { armIcon, KINGDOM_ARMS } from '@/game/data/kingdom-arms'
+import { rerollPrice, supplyPrice, tunePrice, upgradePrice, weaponPrice } from '@/game/data/pricing'
+import { RARITIES } from '@/game/data/rarities'
+import { critChance, pierceChance, SUPPLIES, TUNE_LEVELS, tuneCap, tuneFactor, TUNES, tunesOf, type SupplyKind, type Tunes, type TuneStat } from '@/game/data/stations'
+import { WEAPONS } from '@/game/data/weapons'
+import type { Player } from '@/game/entities/player/player'
+import type { WeaponRuntime } from '@/game/weapons/weapon-runtime'
+import { KNIFE_ID } from '@/game/run/kit'
 
 function weaponIcon(id: string) {
   const model = KINGDOM_ARMS[id]?.model ?? id

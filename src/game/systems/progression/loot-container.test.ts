@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { LOOT_CONTAINERS } from '../../data/loot-containers.ts'
-import { LootContainer } from './loot-container.ts'
+import { LOOT_CONTAINERS } from '@/game/data/loot-containers'
+import { LootContainer } from '@/game/systems/progression/loot-container'
 
 describe('LootContainer', () => {
   it('goes through every state in order, once', () => {

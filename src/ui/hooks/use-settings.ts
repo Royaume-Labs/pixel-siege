@@ -1,8 +1,8 @@
 import { useSyncExternalStore } from 'react'
-import { DEFAULT_BINDINGS } from '../../shared/constants/controls.ts'
-import type { BindableAction, Bindings } from '../../shared/constants/controls.ts'
-import { DEFAULT_SETTINGS, SETTING_RANGES } from '../../shared/constants/settings.ts'
-import type { Settings } from '../../shared/types/settings.ts'
+import { DEFAULT_BINDINGS } from '@/shared/constants/controls'
+import type { BindableAction, Bindings } from '@/shared/constants/controls'
+import { DEFAULT_SETTINGS, SETTING_RANGES } from '@/shared/constants/settings'
+import type { Settings } from '@/shared/types/settings'
 
 const KEY = 'pixel-siege:settings'
 const listeners = new Set<() => void>()

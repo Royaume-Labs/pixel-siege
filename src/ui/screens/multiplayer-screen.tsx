@@ -1,12 +1,12 @@
 import { useState, type FormEvent } from 'react'
-import { Heading } from '../components/heading.tsx'
-import { Panel } from '../components/panel.tsx'
-import { Button } from '../components/button.tsx'
-import { Screen } from '../components/screen.tsx'
-import { TextField } from '../components/text-field.tsx'
-import { useEscape } from '../hooks/use-escape.ts'
-import { usePublicRooms } from '../hooks/use-public-rooms.ts'
-import { EntryMenu } from './entry-menu.tsx'
+import { Heading } from '@/ui/components/heading'
+import { Panel } from '@/ui/components/panel'
+import { Button } from '@/ui/components/button'
+import { Screen } from '@/ui/components/screen'
+import { TextField } from '@/ui/components/text-field'
+import { useEscape } from '@/ui/hooks/use-escape'
+import { usePublicRooms } from '@/ui/hooks/use-public-rooms'
+import { EntryMenu } from '@/ui/screens/entry-menu'
 
 export interface MultiplayerScreenProps {
   /** Host a game anybody can join, or one joined by its code only. */

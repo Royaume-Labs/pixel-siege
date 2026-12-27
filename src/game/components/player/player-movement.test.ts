@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { PlayerMovement } from './player-movement.ts'
-import { PLAYER_MOVEMENT } from '../../entities/player/player-state.ts'
+import { PlayerMovement } from '@/game/components/player/player-movement'
+import { PLAYER_MOVEMENT } from '@/game/entities/player/player-state'
 
 describe('PlayerMovement', () => {
   it('starts grounded with the movement configuration', () => {

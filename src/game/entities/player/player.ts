@@ -1,10 +1,10 @@
-import type { SoldierLook } from '../../data/wardrobe.ts'
-import { PLAYER_POSTURES } from '../../core/constants.ts'
-import type { EventEmitter } from '../../core/event-bus.ts'
-import { ACTOR_EVENTS, Actor, type ActorDamageSource } from '../actor.ts'
-import { PlayerMovement } from '../../components/player/player-movement.ts'
-import { Weaponry } from '../../components/player/weaponry.ts'
-import { PLAYER_DIMENSIONS, PLAYER_EVENTS, PLAYER_LANDING_ANIMATION_TIME, PLAYER_MOVEMENT, PLAYER_VIEWS } from './player-state.ts'
+import type { SoldierLook } from '@/game/data/wardrobe'
+import { PLAYER_POSTURES } from '@/game/core/constants'
+import type { EventEmitter } from '@/game/core/event-bus'
+import { ACTOR_EVENTS, Actor, type ActorDamageSource } from '@/game/entities/actor'
+import { PlayerMovement } from '@/game/components/player/player-movement'
+import { Weaponry } from '@/game/components/player/weaponry'
+import { PLAYER_DIMENSIONS, PLAYER_EVENTS, PLAYER_LANDING_ANIMATION_TIME, PLAYER_MOVEMENT, PLAYER_VIEWS } from '@/game/entities/player/player-state'
 
 export type PlayerView = (typeof PLAYER_VIEWS)[keyof typeof PLAYER_VIEWS]
 export type PlayerPosture = (typeof PLAYER_POSTURES)[keyof typeof PLAYER_POSTURES]

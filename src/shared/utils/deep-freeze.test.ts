@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { deepFreeze } from './deep-freeze.ts'
+import { deepFreeze } from '@/shared/utils/deep-freeze'
 
 describe('deepFreeze', () => {
   it('returns the same reference', () => {

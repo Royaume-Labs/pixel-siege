@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import type { Actor } from '../../entities/actor.ts'
-import { createEnemy, pressFire, setup } from './combat-test-helper.ts'
+import type { Actor } from '@/game/entities/actor'
+import { createEnemy, pressFire, setup } from '@/game/systems/combat/combat-test-helper'
 
 describe('the pierce tune', () => {
   /** Tough zombies in a line down the ray of the tests. */

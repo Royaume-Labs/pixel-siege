@@ -1,8 +1,8 @@
-import { Collider } from '../../world/collision/collider.ts'
-import type { ColliderConfig } from '../../world/collision/collider.ts'
-import type { InputAction } from '../input/input-bindings.ts'
-import type { InputSystem } from '../input/input-system.ts'
-import { World } from '../../world/world.ts'
+import { Collider } from '@/game/world/collision/collider'
+import type { ColliderConfig } from '@/game/world/collision/collider'
+import type { InputAction } from '@/game/systems/input/input-bindings'
+import type { InputSystem } from '@/game/systems/input/input-system'
+import { World } from '@/game/world/world'
 
 /**
  * Test helper building a real `World` around one collider box so the player

@@ -3,12 +3,12 @@
  * put on at once and shown on the right as its owner will see it in game.
  */
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
-import { KINGDOM_ARMS } from '../../game/data/kingdom-arms.ts'
-import { ALL_WEAPONS, COMMON_SKIN, SKIN_RARITIES, skinFile, skinKey, skinsOf } from '../../game/data/skins.ts'
-import type { SkinAccount } from '../../shared/types/skins.ts'
-import { CardButton } from '../components/card-button.tsx'
-import { PageScreen } from '../components/page-screen.tsx'
-import type { SkinPreview } from './skin-shop-screen.tsx'
+import { KINGDOM_ARMS } from '@/game/data/kingdom-arms'
+import { ALL_WEAPONS, COMMON_SKIN, SKIN_RARITIES, skinFile, skinKey, skinsOf } from '@/game/data/skins'
+import type { SkinAccount } from '@/shared/types/skins'
+import { CardButton } from '@/ui/components/card-button'
+import { PageScreen } from '@/ui/components/page-screen'
+import type { SkinPreview } from '@/ui/screens/skin-shop-screen'
 
 export interface LockerScreenProps {
   account: SkinAccount | null

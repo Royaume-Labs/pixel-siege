@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { Collider } from './collider.ts'
+import { Collider } from '@/game/world/collision/collider'
 
 const BOX = { minx: 0, maxx: 2, miny: 0, maxy: 1, minz: -1, maxz: 1 }
 

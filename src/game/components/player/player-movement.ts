@@ -1,4 +1,4 @@
-import { PLAYER_MOVEMENT } from '../../entities/player/player-state.ts'
+import { PLAYER_MOVEMENT } from '@/game/entities/player/player-state'
 
 /** Movement constants, `PLAYER_MOVEMENT` by default. */
 export type PlayerMovementConfig = { [Key in keyof typeof PLAYER_MOVEMENT]: number }

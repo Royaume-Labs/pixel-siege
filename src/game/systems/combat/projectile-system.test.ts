@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from 'vitest'
-import { EventBus } from '../../core/event-bus.ts'
-import { WEAPON_EVENTS } from '../../weapons/weapon-events.ts'
-import { ProjectileSystem } from './projectile-system.ts'
-import type { ProjectileImpact, ProjectileRecord, ProjectileSystemOptions } from './projectile-system.ts'
-import type { EnemyHit, WorldHit } from '../../weapons/types.ts'
+import { EventBus } from '@/game/core/event-bus'
+import { WEAPON_EVENTS } from '@/game/weapons/weapon-events'
+import { ProjectileSystem } from '@/game/systems/combat/projectile-system'
+import type { ProjectileImpact, ProjectileRecord, ProjectileSystemOptions } from '@/game/systems/combat/projectile-system'
+import type { EnemyHit, WorldHit } from '@/game/weapons/types'
 
 function createWorld() {
   return {

@@ -1,6 +1,6 @@
 /* The named quarters of the kingdom, as the minimap shows them. */
-import { ZONES } from '../../data/kingdom-map.ts'
-import { inCity } from './ground.ts'
+import { ZONES } from '@/game/data/kingdom-map'
+import { inCity } from '@/game/world/royaume/ground'
 
 export type ZoneKind = 'town' | 'square' | 'castle' | 'cathedral' | 'market' | 'military' | 'industry' | 'station' | 'forest'
 

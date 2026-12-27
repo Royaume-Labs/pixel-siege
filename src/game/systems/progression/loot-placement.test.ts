@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { EventBus } from '../../core/event-bus.ts'
-import { SeededRandom } from '../../core/rng.ts'
-import { DIFFICULTIES } from '../../data/difficulties.ts'
-import { WEAPONS } from '../../data/weapons.ts'
-import { SpawnManager } from '../../world/spawn-manager.ts'
-import { pickWeaponId, rollChestContent, tierCap } from './loot-rolls.ts'
-import { LootSystem } from './loot-system.ts'
+import { EventBus } from '@/game/core/event-bus'
+import { SeededRandom } from '@/game/core/rng'
+import { DIFFICULTIES } from '@/game/data/difficulties'
+import { WEAPONS } from '@/game/data/weapons'
+import { SpawnManager } from '@/game/world/spawn-manager'
+import { pickWeaponId, rollChestContent, tierCap } from '@/game/systems/progression/loot-rolls'
+import { LootSystem } from '@/game/systems/progression/loot-system'
 
 /** The chests of a map of 640 m without a wall. */
 function place(players: number) {

@@ -1,6 +1,6 @@
-import { clamp } from '../../../shared/utils/math.ts'
-import { WORLD_HALF_EXTENT } from '../world-constants.ts'
-import type { ColliderBounds, ColliderData } from './collider.ts'
+import { clamp } from '@/shared/utils/math'
+import { WORLD_HALF_EXTENT } from '@/game/world/world-constants'
+import type { ColliderBounds, ColliderData } from '@/game/world/collision/collider'
 
 /**
  * Collision queries over boxes. They keep no state and change no collider; only

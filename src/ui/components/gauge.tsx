@@ -1,6 +1,6 @@
-import { toPercent } from '../screens/hud-format.ts'
-import { classNames } from './class-names.ts'
-import { Panel } from './panel.tsx'
+import { toPercent } from '@/ui/screens/hud-format'
+import { classNames } from '@/ui/components/class-names'
+import { Panel } from '@/ui/components/panel'
 
 export interface GaugeProps {
   label: string

@@ -1,9 +1,9 @@
 import * as THREE from 'three'
 import { describe, expect, it, vi } from 'vitest'
-import { SHOT_EFFECTS } from '../data/shot-effects.ts'
-import { WEAPONS } from '../data/weapons.ts'
-import { ShotEffectsView } from './shot-effects-view.ts'
-import { WeaponRecoil } from './weapon-recoil.ts'
+import { SHOT_EFFECTS } from '@/game/data/shot-effects'
+import { WEAPONS } from '@/game/data/weapons'
+import { ShotEffectsView } from '@/game/render/shot-effects-view'
+import { WeaponRecoil } from '@/game/render/weapon-recoil'
 
 const AIM = { x: 0, y: 0, z: -1 }
 const MUZZLE = new THREE.Vector3(0, 1.5, -1)

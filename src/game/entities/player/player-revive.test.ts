@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { EventBus } from '../../core/event-bus.ts'
-import { createWeaponRegistry } from '../../weapons/weapon-arsenal.ts'
-import { Player, REVIVE_GRACE } from './player.ts'
+import { EventBus } from '@/game/core/event-bus'
+import { createWeaponRegistry } from '@/game/weapons/weapon-arsenal'
+import { Player, REVIVE_GRACE } from '@/game/entities/player/player'
 
 describe('Player second winds', () => {
   /** Down with the one second wind a run can hold, the one that was bought. */

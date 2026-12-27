@@ -1,5 +1,5 @@
-import { zoneAt } from '../game/world/royaume/zones.ts'
-import type { HudSnapshot, HudUpdate } from '../ui/screens/hud-types.ts'
+import { zoneAt } from '@/game/world/royaume/zones'
+import type { HudSnapshot, HudUpdate } from '@/ui/screens/hud-types'
 
 // A run without waves has nothing to show.
 export const NO_RUN = { wave: 0, waveCount: 0, score: 0, kills: 0, ownKills: 0, difficulty: '', seed: '' }

@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { describe, expect, it, vi } from 'vitest'
-import { SceneManager } from './scene-manager.ts'
+import { SceneManager } from '@/game/render/scene-manager'
 
 describe('SceneManager', () => {
   it('owns a root scene and attaches/removes objects', () => {

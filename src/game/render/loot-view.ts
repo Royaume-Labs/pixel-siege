@@ -5,8 +5,8 @@
 import * as THREE from 'three'
 import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js'
 
-import { chestModel, ITEM_MODELS, type ChestStyle } from '../data/loot-models.ts'
-import type { GltfResource } from './model-loader.ts'
+import { chestModel, ITEM_MODELS, type ChestStyle } from '@/game/data/loot-models'
+import type { GltfResource } from '@/game/render/model-loader'
 
 /** Past this distance loot is not worth a draw call. */
 const VIEW_DISTANCE = 60

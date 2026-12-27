@@ -1,8 +1,8 @@
-import type { HudVitals } from '../screens/hud-types.ts'
-import { HealthBar } from './health-bar.tsx'
-import { HudFrame } from './hud-frame.tsx'
-import { RoyIcon } from './roy-icon.tsx'
-import { formatNumber } from '../screens/hud-format.ts'
+import type { HudVitals } from '@/ui/screens/hud-types'
+import { HealthBar } from '@/ui/components/health-bar'
+import { HudFrame } from '@/ui/components/hud-frame'
+import { RoyIcon } from '@/ui/components/roy-icon'
+import { formatNumber } from '@/ui/screens/hud-format'
 
 const SHAPE = '118,0 348,0 373,50 378,56 773,56 798,88 813,143 1168,143 1168,258 1518,268 1518,378 1496,406 1128,406 1108,436 33,436 0,403 0,108 38,66 68,33'
 

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Panel, type PanelProps } from './panel.tsx'
+import { Panel, type PanelProps } from '@/ui/components/panel'
 
 export type CardButtonProps = Omit<PanelProps, 'as' | 'title'> & {
   title: ReactNode

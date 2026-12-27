@@ -1,8 +1,8 @@
-import { Button } from '../components/button.tsx'
-import { PageScreen } from '../components/page-screen.tsx'
-import { Panel } from '../components/panel.tsx'
-import type { SaveEntry } from '../hooks/use-saved-games.ts'
-import { formatNumber } from './hud-format.ts'
+import { Button } from '@/ui/components/button'
+import { PageScreen } from '@/ui/components/page-screen'
+import { Panel } from '@/ui/components/panel'
+import type { SaveEntry } from '@/ui/hooks/use-saved-games'
+import { formatNumber } from '@/ui/screens/hud-format'
 
 export interface SavedGamesScreenProps {
   games: readonly SaveEntry[]

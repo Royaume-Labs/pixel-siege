@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { DIFFICULTIES } from './difficulties.ts'
-import { expectDeeplyFrozen } from './frozen.test-helper.ts'
+import { DIFFICULTIES } from '@/game/data/difficulties'
+import { expectDeeplyFrozen } from '@/game/data/frozen.test-helper'
 
 describe('DIFFICULTIES', () => {
   it('contains the four difficulties in order', () => {

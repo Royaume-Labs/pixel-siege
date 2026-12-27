@@ -1,5 +1,5 @@
-import { ARSENAL } from './arsenal.ts'
-import { deepFreeze } from '../../shared/utils/deep-freeze.ts'
+import { ARSENAL } from '@/game/data/arsenal'
+import { deepFreeze } from '@/shared/utils/deep-freeze'
 
 /** A catalogue weapon fires as its base does. */
 function withArsenal(profiles: Record<string, WeaponProfile>) {

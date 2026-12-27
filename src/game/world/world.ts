@@ -1,10 +1,10 @@
-import type { KingdomScene } from './royaume/plan.ts'
-import { groundHeight, PLAY } from './royaume/ground.ts'
-import { collideCircle, rayEnemies, rayWorld, type CircleHit, type EnemyHit, type EnemyView, type RayHit } from './collision/collision-queries.ts'
-import type { Collider } from './collision/collider.ts'
-import { ColliderGrid } from './collision/collider-grid.ts'
-import { SpawnManager } from './spawn-manager.ts'
-import { DEFAULT_SPAWN, WORLD_HALF_EXTENT, type Point } from './world-constants.ts'
+import type { KingdomScene } from '@/game/world/royaume/plan'
+import { groundHeight, PLAY } from '@/game/world/royaume/ground'
+import { collideCircle, rayEnemies, rayWorld, type CircleHit, type EnemyHit, type EnemyView, type RayHit } from '@/game/world/collision/collision-queries'
+import type { Collider } from '@/game/world/collision/collider'
+import { ColliderGrid } from '@/game/world/collision/collider-grid'
+import { SpawnManager } from '@/game/world/spawn-manager'
+import { DEFAULT_SPAWN, WORLD_HALF_EXTENT, type Point } from '@/game/world/world-constants'
 
 /** Sampling distance of rays against the relief, in metres. */
 const TERRAIN_RAY_STEP = 0.25

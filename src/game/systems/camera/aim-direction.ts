@@ -1,5 +1,5 @@
 /* Which way the camera looks, for the ray of a shot. */
-import type { Vector3Like } from '../../entities/entity.ts'
+import type { Vector3Like } from '@/game/entities/entity'
 
 /** A pose of the camera controller. */
 export interface AimPose {

@@ -1,5 +1,5 @@
-import type { Player } from '../../entities/player/player.ts'
-import { parseSavedKit, type SavedKit } from '../../../shared/types/saved-game.ts'
+import type { Player } from '@/game/entities/player/player'
+import { parseSavedKit, type SavedKit } from '@/shared/types/saved-game'
 
 /** `null` stands for "unlimited": JSON has no infinity. */
 const count = (value: number) => (Number.isFinite(value) ? value : null) as number

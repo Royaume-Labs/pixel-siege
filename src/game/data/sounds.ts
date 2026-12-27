@@ -2,13 +2,13 @@
  * Every sound of the game, as synthesis recipes: there is no audio file to
  * load or to license. The audio system picks an id, the synth plays it.
  */
-import { ARSENAL } from './arsenal.ts'
-import { deepFreeze } from '../../shared/utils/deep-freeze.ts'
+import { ARSENAL } from '@/game/data/arsenal'
+import { deepFreeze } from '@/shared/utils/deep-freeze'
 
-import { click, noise, notes, saw, sine, sound, square, tri, ui, type SoundBus, type SoundDefinition, type SoundLayer, type Wave } from './sound-recipes.ts'
-import { ZOMBIE_SOUNDS } from './zombie-sounds.ts'
+import { click, noise, notes, saw, sine, sound, square, tri, ui, type SoundBus, type SoundDefinition, type SoundLayer, type Wave } from '@/game/data/sound-recipes'
+import { ZOMBIE_SOUNDS } from '@/game/data/zombie-sounds'
 
-export type { SoundBus, SoundDefinition, SoundLayer, Wave } from './sound-recipes.ts'
+export type { SoundBus, SoundDefinition, SoundLayer, Wave } from '@/game/data/sound-recipes'
 
 export interface LoopDefinition {
   bus: SoundBus

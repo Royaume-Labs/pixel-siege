@@ -1,7 +1,7 @@
-import { armIcon } from '../../game/data/kingdom-arms.ts'
-import type { HudWeapon, HudWeapons } from '../screens/hud-types.ts'
-import { formatNumber } from '../screens/hud-format.ts'
-import { HudFrame } from './hud-frame.tsx'
+import { armIcon } from '@/game/data/kingdom-arms'
+import type { HudWeapon, HudWeapons } from '@/ui/screens/hud-types'
+import { formatNumber } from '@/ui/screens/hud-format'
+import { HudFrame } from '@/ui/components/hud-frame'
 
 const MAIN_SHAPE = '57,6 985,6 995,30 1010,30 1020,53 1020,248 997,263 975,300 300,300 260,258 85,258 65,281 35,281 25,253 0,248 0,53 25,40 35,23'
 const SIDE_SHAPE = '27,0 230,0 260,29 260,212 237,239 25,239 0,214 0,29'

@@ -4,16 +4,16 @@
  * health, its wounds and its pace, and digs its way out of the ground again as
  * at its spawn, so that the player sees it come rather than see it pop.
  */
-import { ENEMY_TUNING } from '../../data/enemy-tuning.ts'
-import { WAVES } from '../../data/waves.ts'
-import { KingZombie, TigerZombie, Zombie } from '../../entities/enemy/zombies/index.ts'
-import { PLAYER_DIMENSIONS } from '../../entities/player/player-state.ts'
-import { randomSpotInSight } from '../../world/spot-in-sight.ts'
-import type { CircleHit } from '../../world/collision/collision-queries.ts'
-import type { Point } from '../../world/world-constants.ts'
-import type { Enemy } from '../../entities/enemy/enemy.ts'
-import type { Player } from '../../entities/player/player.ts'
-import type { EnemyWorld } from './enemy-system.ts'
+import { ENEMY_TUNING } from '@/game/data/enemy-tuning'
+import { WAVES } from '@/game/data/waves'
+import { KingZombie, TigerZombie, Zombie } from '@/game/entities/enemy/zombies/index'
+import { PLAYER_DIMENSIONS } from '@/game/entities/player/player-state'
+import { randomSpotInSight } from '@/game/world/spot-in-sight'
+import type { CircleHit } from '@/game/world/collision/collision-queries'
+import type { Point } from '@/game/world/world-constants'
+import type { Enemy } from '@/game/entities/enemy/enemy'
+import type { Player } from '@/game/entities/player/player'
+import type { EnemyWorld } from '@/game/systems/enemies/enemy-system'
 
 /** What one zombie endured since it last got somewhere. */
 interface Patience {

@@ -2,18 +2,18 @@
  * The host runs the run: it simulates enemies, waves and loot for everyone,
  * publishes them, and takes what the others report about themselves.
  */
-import { replicationHost } from '../../net/replication.ts'
-import { emptyState, type Row, type WorldState } from '../../net/world-delta.ts'
-import { createDamageSource, DAMAGE_TYPES } from '../../weapons/damage.ts'
-import { LOOT } from '../../data/loot.ts'
-import { PROGRESSION_EVENTS } from '../progression/progression-system.ts'
-import type { Player } from '../../entities/player/player.ts'
-import type { Link, LinkContext } from './context.ts'
-import type { GuestMessage, HostEvent, SceneAction } from './messages.ts'
-import { applyRow, enemyRow, playerRow, remotePlayer, round } from './rows.ts'
-import { createScene } from './scene.ts'
-import { parkedPlayer } from './checkpoint.ts'
-import { createPauseVote } from './pause-vote.ts'
+import { replicationHost } from '@/game/net/replication'
+import { emptyState, type Row, type WorldState } from '@/game/net/world-delta'
+import { createDamageSource, DAMAGE_TYPES } from '@/game/weapons/damage'
+import { LOOT } from '@/game/data/loot'
+import { PROGRESSION_EVENTS } from '@/game/systems/progression/progression-system'
+import type { Player } from '@/game/entities/player/player'
+import type { Link, LinkContext } from '@/game/systems/multiplayer/context'
+import type { GuestMessage, HostEvent, SceneAction } from '@/game/systems/multiplayer/messages'
+import { applyRow, enemyRow, playerRow, remotePlayer, round } from '@/game/systems/multiplayer/rows'
+import { createScene } from '@/game/systems/multiplayer/scene'
+import { parkedPlayer } from '@/game/systems/multiplayer/checkpoint'
+import { createPauseVote } from '@/game/systems/multiplayer/pause-vote'
 
 /** Seconds between two snapshots. */
 export const SNAPSHOT_INTERVAL = 1 / 15

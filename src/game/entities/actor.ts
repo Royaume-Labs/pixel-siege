@@ -1,5 +1,5 @@
-import type { EventEmitter } from '../core/event-bus.ts'
-import { Entity, type EntityOptions } from './entity.ts'
+import type { EventEmitter } from '@/game/core/event-bus'
+import { Entity, type EntityOptions } from '@/game/entities/entity'
 
 /**
  * Facts emitted by every actor on the injected event bus.

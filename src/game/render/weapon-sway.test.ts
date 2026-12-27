@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import type { Player } from '../entities/player/player.ts'
-import { WeaponSway } from './weapon-sway.ts'
+import type { Player } from '@/game/entities/player/player'
+import { WeaponSway } from '@/game/render/weapon-sway'
 
 const player = (over: object = {}) =>
   ({

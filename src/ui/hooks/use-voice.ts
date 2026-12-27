@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
-import { INPUT_ACTIONS } from '../../game/systems/input/input-bindings.ts'
-import type { Session } from '../../game/net/session.ts'
-import type { VoiceSettings } from '../../shared/types/settings.ts'
-import type { VoiceScene } from '../../shared/types/voice.ts'
-import { iceServers, openBrowserAudio, type BrowserAudio } from '../voice/browser-audio.ts'
-import { spatialize } from '../voice/spatialize.ts'
-import { createVoiceDetector } from '../voice/voice-detection.ts'
-import { VoiceChat } from '../voice/voice-chat.ts'
+import { INPUT_ACTIONS } from '@/game/systems/input/input-bindings'
+import type { Session } from '@/game/net/session'
+import type { VoiceSettings } from '@/shared/types/settings'
+import type { VoiceScene } from '@/shared/types/voice'
+import { iceServers, openBrowserAudio, type BrowserAudio } from '@/ui/voice/browser-audio'
+import { spatialize } from '@/ui/voice/spatialize'
+import { createVoiceDetector } from '@/ui/voice/voice-detection'
+import { VoiceChat } from '@/ui/voice/voice-chat'
 
 /** Milliseconds between two updates of the voices. */
 const UPDATE_MS = 50

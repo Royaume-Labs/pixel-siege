@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { act, useState } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { renderElement } from '../test-helpers/render-element.ts'
-import { WardrobeScreen, type WardrobeScreenProps } from './wardrobe-screen.tsx'
+import { renderElement } from '@/ui/test-helpers/render-element'
+import { WardrobeScreen, type WardrobeScreenProps } from '@/ui/screens/wardrobe-screen'
 
 const piece = (id: string, slot: string, name: string) => ({ id, slot, name })
 

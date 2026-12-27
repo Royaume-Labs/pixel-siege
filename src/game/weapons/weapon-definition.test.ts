@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import type { WeaponConfig } from './types.ts'
-import { defineWeapon, normalizePayloads } from './weapon-definition.ts'
+import type { WeaponConfig } from '@/game/weapons/types'
+import { defineWeapon, normalizePayloads } from '@/game/weapons/weapon-definition'
 
 function minimalConfig(overrides = {}) {
   return {

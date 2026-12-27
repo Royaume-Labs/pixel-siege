@@ -1,12 +1,12 @@
 /* What the players of a session tell each other, above the replicated tables. */
-import type { Tunes } from '../../data/stations.ts'
-import type { Rejoin } from './checkpoint.ts'
-import type { BodyZone, WoundHit } from '../../entities/enemy/wounds.ts'
-import type { ChestContent } from '../progression/loot-rolls.ts'
-import type { ProjectileInput } from '../combat/projectile-system.ts'
-import type { BeamFx, ParticleFx } from '../../weapons/types.ts'
-import type { Row } from '../../net/world-delta.ts'
-import type { DropMirror } from '../drop/drop-system.ts'
+import type { Tunes } from '@/game/data/stations'
+import type { Rejoin } from '@/game/systems/multiplayer/checkpoint'
+import type { BodyZone, WoundHit } from '@/game/entities/enemy/wounds'
+import type { ChestContent } from '@/game/systems/progression/loot-rolls'
+import type { ProjectileInput } from '@/game/systems/combat/projectile-system'
+import type { BeamFx, ParticleFx } from '@/game/weapons/types'
+import type { Row } from '@/game/net/world-delta'
+import type { DropMirror } from '@/game/systems/drop/drop-system'
 
 export type Point = {
   x: number

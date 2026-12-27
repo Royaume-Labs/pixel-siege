@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { describe, expect, it, vi } from 'vitest'
-import { ModelLoader } from './model-loader.ts'
+import { ModelLoader } from '@/game/render/model-loader'
 
 describe('ModelLoader', () => {
   it('loads glTF resources through loadAsync', async () => {

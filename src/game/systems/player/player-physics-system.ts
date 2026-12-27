@@ -1,9 +1,9 @@
-import { clamp } from '../../../shared/utils/math.ts'
-import { PLAYER_EVENTS, PLAYER_MOVEMENT } from '../../entities/player/player-state.ts'
-import { WORLD_HALF_EXTENT } from '../../world/world-constants.ts'
-import type { EventEmitter } from '../../core/event-bus.ts'
-import type { Player } from '../../entities/player/player.ts'
-import type { CircleHit } from '../../world/collision/collision-queries.ts'
+import { clamp } from '@/shared/utils/math'
+import { PLAYER_EVENTS, PLAYER_MOVEMENT } from '@/game/entities/player/player-state'
+import { WORLD_HALF_EXTENT } from '@/game/world/world-constants'
+import type { EventEmitter } from '@/game/core/event-bus'
+import type { Player } from '@/game/entities/player/player'
+import type { CircleHit } from '@/game/world/collision/collision-queries'
 
 /** The queries of `World` the player systems use. */
 export interface PhysicsWorld {

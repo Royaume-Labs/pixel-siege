@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { playersAtWave, shareOfPlayers, type ChapterStats } from './stats.ts'
+import { playersAtWave, shareOfPlayers, type ChapterStats } from '@/shared/types/stats'
 
 const stats: ChapterStats = {
   players: 400,

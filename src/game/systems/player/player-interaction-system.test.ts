@@ -1,12 +1,12 @@
 import { describe, expect, it, vi } from 'vitest'
-import { EventBus } from '../../core/event-bus.ts'
-import { Player } from '../../entities/player/player.ts'
-import { PLAYER_EVENTS } from '../../entities/player/player-state.ts'
-import { INPUT_ACTIONS } from '../input/input-bindings.ts'
-import { PlayerInteractionSystem } from './player-interaction-system.ts'
-import type { InteractionContext, PlayerInteractionSystemOptions } from './player-interaction-system.ts'
-import type { World } from '../../world/world.ts'
-import { createStubInput } from './player-test-world.ts'
+import { EventBus } from '@/game/core/event-bus'
+import { Player } from '@/game/entities/player/player'
+import { PLAYER_EVENTS } from '@/game/entities/player/player-state'
+import { INPUT_ACTIONS } from '@/game/systems/input/input-bindings'
+import { PlayerInteractionSystem } from '@/game/systems/player/player-interaction-system'
+import type { InteractionContext, PlayerInteractionSystemOptions } from '@/game/systems/player/player-interaction-system'
+import type { World } from '@/game/world/world'
+import { createStubInput } from '@/game/systems/player/player-test-world'
 
 function setup(options: Partial<PlayerInteractionSystemOptions> = {}) {
   const events = new EventBus()

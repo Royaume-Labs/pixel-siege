@@ -1,11 +1,11 @@
 import * as THREE from 'three'
 import { describe, expect, it, vi } from 'vitest'
 
-import { bareArms, dressArms, dressSoldier, MOUTH, MOUTH_NAME } from './soldier-look.ts'
-import { ASSET_IDS } from './asset-registry.ts'
-import { DEFAULT_LOOK, type SoldierLook } from '../data/wardrobe.ts'
-import { createTestModelFactory } from './model-test-helper.ts'
-import type { ModelSource } from './model-factory.ts'
+import { bareArms, dressArms, dressSoldier, MOUTH, MOUTH_NAME } from '@/game/render/soldier-look'
+import { ASSET_IDS } from '@/game/render/asset-registry'
+import { DEFAULT_LOOK, type SoldierLook } from '@/game/data/wardrobe'
+import { createTestModelFactory } from '@/game/render/model-test-helper'
+import type { ModelSource } from '@/game/render/model-factory'
 
 function collection() {
   const object = new THREE.Group()

@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { PLAYER_VIEWS } from '../../core/constants.ts'
-import { EventBus } from '../../core/event-bus.ts'
-import { COMBAT_TUNING } from '../../data/weapon-profiles.ts'
-import { ACTOR_EVENTS } from '../../entities/actor.ts'
-import type { ActorHitEvent, ActorKilledEvent } from '../../entities/actor.ts'
-import type { DamageSource } from '../../weapons/damage.ts'
-import { createBox, createBoxWorld } from '../player/player-test-world.ts'
-import { createEnemy, setup, pressFire } from './combat-test-helper.ts'
+import { PLAYER_VIEWS } from '@/game/core/constants'
+import { EventBus } from '@/game/core/event-bus'
+import { COMBAT_TUNING } from '@/game/data/weapon-profiles'
+import { ACTOR_EVENTS } from '@/game/entities/actor'
+import type { ActorHitEvent, ActorKilledEvent } from '@/game/entities/actor'
+import type { DamageSource } from '@/game/weapons/damage'
+import { createBox, createBoxWorld } from '@/game/systems/player/player-test-world'
+import { createEnemy, setup, pressFire } from '@/game/systems/combat/combat-test-helper'
 
 describe('CombatSystem shots', () => {
   describe('hitscan', () => {

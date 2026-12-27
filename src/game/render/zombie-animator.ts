@@ -4,7 +4,7 @@
  */
 import * as THREE from 'three'
 
-import type { ZombieSpec } from '../data/zombies/index.ts'
+import type { ZombieSpec } from '@/game/data/zombies/index'
 
 /** What has been shot off, as the game records it. */
 export interface WoundSource {

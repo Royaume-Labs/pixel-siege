@@ -4,8 +4,8 @@
  */
 import type { PerspectiveCamera } from 'three'
 
-import { BOSS } from '../data/boss.ts'
-import { HILL } from '../world/royaume/ground.ts'
+import { BOSS } from '@/game/data/boss'
+import { HILL } from '@/game/world/royaume/ground'
 
 /** Seconds into the sequence when the flags start to turn, and how long. */
 const TURN_AT = 2

@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 import { act } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { renderElement } from '../test-helpers/render-element.ts'
-import { Button } from './button.tsx'
-import { Dialog, type DialogProps } from './dialog.tsx'
+import { renderElement } from '@/ui/test-helpers/render-element'
+import { Button } from '@/ui/components/button'
+import { Dialog, type DialogProps } from '@/ui/components/dialog'
 
 describe('Dialog', () => {
   let rendered: ReturnType<typeof renderElement> | null = null

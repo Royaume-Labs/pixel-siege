@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isFacing } from './is-facing.ts'
+import { isFacing } from '@/shared/utils/is-facing'
 
 describe('isFacing', () => {
   it('designates what is ahead or at the feet, not what is behind', () => {

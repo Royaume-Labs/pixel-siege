@@ -1,4 +1,4 @@
-import { deepFreeze } from '../../shared/utils/deep-freeze.ts'
+import { deepFreeze } from '@/shared/utils/deep-freeze'
 
 /** Tuning shared by every enemy behaviour. */
 export const ENEMY_TUNING = deepFreeze({

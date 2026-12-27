@@ -1,4 +1,4 @@
-import { THIRD_PERSON_CAMERA } from '../../core/constants.ts'
+import { THIRD_PERSON_CAMERA } from '@/game/core/constants'
 
 /**
  * Keeps the third-person camera out of the walls: one ray from the shoulder

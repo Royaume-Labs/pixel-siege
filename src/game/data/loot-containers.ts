@@ -1,4 +1,4 @@
-import { deepFreeze } from '../../shared/utils/deep-freeze.ts'
+import { deepFreeze } from '@/shared/utils/deep-freeze'
 
 export interface LootContainerDefinition {
   /** Clip of the model that opens the container. */

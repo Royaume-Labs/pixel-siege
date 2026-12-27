@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { act } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { renderElement } from '../test-helpers/render-element.ts'
-import { SkinShopScreen } from './skin-shop-screen.tsx'
+import { renderElement } from '@/ui/test-helpers/render-element'
+import { SkinShopScreen } from '@/ui/screens/skin-shop-screen'
 
 describe('SkinShopScreen', () => {
   let rendered: ReturnType<typeof renderElement> | null = null

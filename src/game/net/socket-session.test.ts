@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
 
-import { SocketSession } from './socket-session.ts'
+import { SocketSession } from '@/game/net/socket-session'
 
 type Listener = (event: { data?: unknown }) => void
 

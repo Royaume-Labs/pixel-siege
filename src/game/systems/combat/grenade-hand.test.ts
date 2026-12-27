@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { GrenadeHand, PIN_SECONDS, THROW_SECONDS } from './grenade-hand.ts'
+import { GrenadeHand, PIN_SECONDS, THROW_SECONDS } from '@/game/systems/combat/grenade-hand'
 
 const idle = { pressed: false, held: false }
 const press = { pressed: true, held: true }

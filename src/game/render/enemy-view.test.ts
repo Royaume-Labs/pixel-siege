@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { EnemyView, type EnemyViewSource } from './enemy-view.ts'
+import { EnemyView, type EnemyViewSource } from '@/game/render/enemy-view'
 
 it('stands a box in until the model is there, out of the ground', () => {
   const view = new EnemyView({

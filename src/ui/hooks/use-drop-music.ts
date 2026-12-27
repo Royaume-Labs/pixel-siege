@@ -1,8 +1,8 @@
 import { useEffect, useRef } from 'react'
 
-import type { Game } from '../../game/core/game.ts'
-import type { DropHud } from '../../shared/types/hud.ts'
-import type { Settings } from '../../shared/types/settings.ts'
+import type { Game } from '@/game/core/game'
+import type { DropHud } from '@/shared/types/hud'
+import type { Settings } from '@/shared/types/settings'
 
 /** The owner's track, served from their CDN and never from the repository. */
 const TRACK = 'https://cdn.gaetanhus.fr/thunderstruck.mp3'

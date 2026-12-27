@@ -1,7 +1,7 @@
-import { SIDEARMS } from '../../data/sidearms.ts'
-import { COMBAT_TUNING } from '../../data/weapon-profiles.ts'
-import type { WeaponRegistry } from '../../weapons/weapon-registry.ts'
-import type { WeaponRuntime } from '../../weapons/weapon-runtime.ts'
+import { SIDEARMS } from '@/game/data/sidearms'
+import { COMBAT_TUNING } from '@/game/data/weapon-profiles'
+import type { WeaponRegistry } from '@/game/weapons/weapon-registry'
+import type { WeaponRuntime } from '@/game/weapons/weapon-runtime'
 
 /** Slot of the big weapon. */
 export const MAIN_SLOT = 0

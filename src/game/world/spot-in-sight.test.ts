@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { SeededRandom } from '../core/rng.ts'
-import { createBox, createBoxWorld } from '../systems/player/player-test-world.ts'
-import { randomSpotInSight } from './spot-in-sight.ts'
+import { SeededRandom } from '@/game/core/rng'
+import { createBox, createBoxWorld } from '@/game/systems/player/player-test-world'
+import { randomSpotInSight } from '@/game/world/spot-in-sight'
 
 const EYE = 1.64
 const RING = { min: 5, max: 10 }

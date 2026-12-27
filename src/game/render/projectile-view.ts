@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
-import type { ProjectileRecord } from '../systems/combat/projectile-system.ts'
+import type { ProjectileRecord } from '@/game/systems/combat/projectile-system'
 
 /** Edge of the cube standing for a round in flight, in metres. */
 const SIZE = 0.22

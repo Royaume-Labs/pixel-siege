@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { TUNES, tuneCap } from '../data/stations.ts'
-import { RARITIES } from '../data/rarities.ts'
-import { defineWeapon } from './weapon-definition.ts'
-import { WeaponRuntime } from './weapon-runtime.ts'
+import { TUNES, tuneCap } from '@/game/data/stations'
+import { RARITIES } from '@/game/data/rarities'
+import { defineWeapon } from '@/game/weapons/weapon-definition'
+import { WeaponRuntime } from '@/game/weapons/weapon-runtime'
 
 function createDefinition(overrides = {}) {
   return defineWeapon({

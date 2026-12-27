@@ -5,14 +5,14 @@
 import * as THREE from 'three'
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js'
 
-import type { ZombieSpec } from '../data/zombies/index.ts'
-import { GoreEffects } from './gore-effects.ts'
-import { HealthBarPaints, HealthBarView } from './health-bar-view.ts'
-import { FlashPaints, HitReaction } from './hit-reaction.ts'
-import { mergeStatic } from './merge-static.ts'
-import type { GltfResource } from './model-loader.ts'
-import { ramp, SpawnEffects } from './spawn-effects.ts'
-import { ZombieAnimator, type WoundSource } from './zombie-animator.ts'
+import type { ZombieSpec } from '@/game/data/zombies/index'
+import { GoreEffects } from '@/game/render/gore-effects'
+import { HealthBarPaints, HealthBarView } from '@/game/render/health-bar-view'
+import { FlashPaints, HitReaction } from '@/game/render/hit-reaction'
+import { mergeStatic } from '@/game/render/merge-static'
+import type { GltfResource } from '@/game/render/model-loader'
+import { ramp, SpawnEffects } from '@/game/render/spawn-effects'
+import { ZombieAnimator, type WoundSource } from '@/game/render/zombie-animator'
 
 /** Seconds a dead zombie stays, when its death clip does not tell. */
 const CORPSE_TIME = 1.8

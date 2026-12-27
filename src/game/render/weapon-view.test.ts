@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { describe, expect, it, vi } from 'vitest'
 
-import { drawOnTop, reachOffScreen } from './weapon-view.ts'
+import { drawOnTop, reachOffScreen } from '@/game/render/weapon-view'
 
 describe('reachOffScreen', () => {
   /** The bone of an arm, with a sleeve mesh under it. */

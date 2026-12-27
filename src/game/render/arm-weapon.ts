@@ -4,10 +4,10 @@
  */
 import * as THREE from 'three'
 
-import { armAssetId, KINGDOM_ARMS, type KingdomArm } from '../data/kingdom-arms.ts'
-import { COMMON_SKIN, skinFile, skinOf, type SkinDefinition } from '../data/skins.ts'
-import { ArmLayer, clipsByName } from './arm-clips.ts'
-import type { ModelSource } from './model-factory.ts'
+import { armAssetId, KINGDOM_ARMS, type KingdomArm } from '@/game/data/kingdom-arms'
+import { COMMON_SKIN, skinFile, skinOf, type SkinDefinition } from '@/game/data/skins'
+import { ArmLayer, clipsByName } from '@/game/render/arm-clips'
+import type { ModelSource } from '@/game/render/model-factory'
 
 /** How much of their own colour the hands and weapons keep in the dark. */
 const GLOW = 0.35

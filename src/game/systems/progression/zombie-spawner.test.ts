@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
 
-import { WAVES } from '../../data/waves.ts'
-import { GOLD_ZOMBIE_KIND } from '../../data/zombies/gold.ts'
-import { ZOMBIE_ROSTER } from '../../data/zombies/roster.ts'
-import { SeededRandom, hashSeed } from '../../core/rng.ts'
-import { composeWave, unlockedVariants } from './zombie-spawner.ts'
+import { WAVES } from '@/game/data/waves'
+import { GOLD_ZOMBIE_KIND } from '@/game/data/zombies/gold'
+import { ZOMBIE_ROSTER } from '@/game/data/zombies/roster'
+import { SeededRandom, hashSeed } from '@/game/core/rng'
+import { composeWave, unlockedVariants } from '@/game/systems/progression/zombie-spawner'
 
 function stream(seed: string) {
   const rng = new SeededRandom(hashSeed(seed))

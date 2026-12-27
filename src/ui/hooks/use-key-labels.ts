@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { keyLabel } from '../key-label.ts'
-import type { KeyLayout } from '../key-label.ts'
+import { keyLabel } from '@/ui/key-label'
+import type { KeyLayout } from '@/ui/key-label'
 
 interface LayoutKeyboard {
   keyboard?: { getLayoutMap(): Promise<KeyLayout> }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { anatomyOf } from '../../data/wounds.ts'
-import { createWounds, inflict, locateHit, type WoundHit } from './wounds.ts'
+import { anatomyOf } from '@/game/data/wounds'
+import { createWounds, inflict, locateHit, type WoundHit } from '@/game/entities/enemy/wounds'
 
 const body = {
   position: { x: 0, y: 0, z: 0 },

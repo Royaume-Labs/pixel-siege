@@ -1,7 +1,7 @@
 /* What the menu shows of the game data. */
-import { DIFFICULTIES } from '../game/data/difficulties.ts'
-import { WEAPONS } from '../game/data/weapons.ts'
-import { KINGDOM_START } from '../game/run/kit.ts'
+import { DIFFICULTIES } from '@/game/data/difficulties'
+import { WEAPONS } from '@/game/data/weapons'
+import { KINGDOM_START } from '@/game/run/kit'
 
 // The map of the kingdom is always the same one.
 export const MAP_SEED = 'ROYAUME-001'

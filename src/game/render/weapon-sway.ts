@@ -3,7 +3,7 @@
  * with the stride, cants into a slide, tucks into a roll, rocks in a crawl
  * and floats through a jump. Visual only.
  */
-import type { Player } from '../entities/player/player.ts'
+import type { Player } from '@/game/entities/player/player'
 
 /** How fast the weapon catches up with where it should be. */
 const FOLLOW_RATE = 14

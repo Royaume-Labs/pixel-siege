@@ -1,5 +1,5 @@
-import { useInstallPrompt } from '../hooks/use-install-prompt.ts'
-import { Button } from './button.tsx'
+import { useInstallPrompt } from '@/ui/hooks/use-install-prompt'
+import { Button } from '@/ui/components/button'
 
 /** Proposes to keep the game on the home screen, where it has all of it. */
 export function InstallPrompt() {

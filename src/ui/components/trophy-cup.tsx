@@ -1,4 +1,4 @@
-import type { TrophyTier } from '../screens/trophies.ts'
+import type { TrophyTier } from '@/ui/screens/trophies'
 
 /** `[light, dark]` metal of each tier. */
 const METALS: Record<TrophyTier, [string, string]> = {

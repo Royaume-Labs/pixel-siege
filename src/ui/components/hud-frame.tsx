@@ -1,5 +1,5 @@
 import type { ComponentPropsWithoutRef, ElementType } from 'react'
-import { classNames } from './class-names.ts'
+import { classNames } from '@/ui/components/class-names'
 
 export type HudFrameProps = ComponentPropsWithoutRef<'div'> & {
   as?: ElementType

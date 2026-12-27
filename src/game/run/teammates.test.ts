@@ -1,14 +1,14 @@
 import { describe, expect, it, vi } from 'vitest'
 
-import type { Game } from '../core/game.ts'
-import { EventBus } from '../core/event-bus.ts'
-import type { SkinLoadout } from '../data/skins.ts'
-import { Player } from '../entities/player/player.ts'
-import { createTestModelFactory } from '../render/model-test-helper.ts'
-import { SceneManager } from '../render/scene-manager.ts'
-import { SoldierView } from '../render/soldier-view.ts'
-import { playerRow, remotePlayer } from '../systems/multiplayer/rows.ts'
-import { Teammates } from './teammates.ts'
+import type { Game } from '@/game/core/game'
+import { EventBus } from '@/game/core/event-bus'
+import type { SkinLoadout } from '@/game/data/skins'
+import { Player } from '@/game/entities/player/player'
+import { createTestModelFactory } from '@/game/render/model-test-helper'
+import { SceneManager } from '@/game/render/scene-manager'
+import { SoldierView } from '@/game/render/soldier-view'
+import { playerRow, remotePlayer } from '@/game/systems/multiplayer/rows'
+import { Teammates } from '@/game/run/teammates'
 
 /** A seat is a player number minus one. */
 const SEAT_SKINS: Record<number, SkinLoadout> = {

@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { currentSettings, saveSettings } from '../ui/hooks/use-settings.ts'
+import { currentSettings, saveSettings } from '@/ui/hooks/use-settings'
 
 function saveFullscreen(fullscreen: boolean) {
   const settings = currentSettings()

@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest'
 
-import { BOSS } from '../../../data/boss.ts'
-import { WAVES } from '../../../data/waves.ts'
-import { ZOMBIES } from '../../../data/zombies/index.ts'
-import { waveQueue } from '../../../systems/progression/progression-system.ts'
-import { EventBus } from '../../../core/event-bus.ts'
-import { KingZombie } from './king-zombie.ts'
+import { BOSS } from '@/game/data/boss'
+import { WAVES } from '@/game/data/waves'
+import { ZOMBIES } from '@/game/data/zombies/index'
+import { waveQueue } from '@/game/systems/progression/progression-system'
+import { EventBus } from '@/game/core/event-bus'
+import { KingZombie } from '@/game/entities/enemy/zombies/king-zombie'
 
 /** A king already set on his throne, as the last wave places him. */
 function king() {

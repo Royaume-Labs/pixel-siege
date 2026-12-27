@@ -1,7 +1,7 @@
 import { Dialog as BaseDialog } from '@base-ui/react/dialog'
 import { useRef } from 'react'
-import { classNames } from './class-names.ts'
-import { Heading } from './heading.tsx'
+import { classNames } from '@/ui/components/class-names'
+import { Heading } from '@/ui/components/heading'
 
 export interface DialogProps {
   title: React.ReactNode

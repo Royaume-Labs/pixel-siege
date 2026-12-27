@@ -1,7 +1,7 @@
-import { RARITIES } from '../data/rarities.ts'
-import { tuneCap, tuneFactor, type Tunes, type TuneStat } from '../data/stations.ts'
-import { duplicateAmmoRefill, fireRateMultiplier, magazineSize, reloadMultiplier, startingAmmo } from './weapon-modifiers.ts'
-import type { TriggerState, WeaponDefinition } from './types.ts'
+import { RARITIES } from '@/game/data/rarities'
+import { tuneCap, tuneFactor, type Tunes, type TuneStat } from '@/game/data/stations'
+import { duplicateAmmoRefill, fireRateMultiplier, magazineSize, reloadMultiplier, startingAmmo } from '@/game/weapons/weapon-modifiers'
+import type { TriggerState, WeaponDefinition } from '@/game/weapons/types'
 
 const RARITY_INDEX = new Map(RARITIES.map((rarity, index) => [rarity.id, index]))
 

@@ -1,9 +1,9 @@
-import type { HudMod, HudVote } from '../../shared/types/hud.ts'
+import type { HudMod, HudVote } from '@/shared/types/hud'
 import { useEffect, useRef } from 'react'
-import { CardButton } from '../components/card-button.tsx'
-import { Heading } from '../components/heading.tsx'
-import { Screen } from '../components/screen.tsx'
-import { formatNumber } from './hud-format.ts'
+import { CardButton } from '@/ui/components/card-button'
+import { Heading } from '@/ui/components/heading'
+import { Screen } from '@/ui/components/screen'
+import { formatNumber } from '@/ui/screens/hud-format'
 
 export interface ModsScreenProps {
   mods: readonly HudMod[]

@@ -3,9 +3,9 @@
  * the game only says what is bought, and at which wave. Everything rises with
  * the wave; what goes on a weapon also rises with its rarity.
  */
-import { SUPPLIES, TUNES, type SupplyKind, type TuneStat } from './stations.ts'
-import { RARITIES } from './rarities.ts'
-import { WEAPONS } from './weapons.ts'
+import { SUPPLIES, TUNES, type SupplyKind, type TuneStat } from '@/game/data/stations'
+import { RARITIES } from '@/game/data/rarities'
+import { WEAPONS } from '@/game/data/weapons'
 
 /** What the price of a weapon or of its upgrade depends on. */
 export interface PricedWeapon {

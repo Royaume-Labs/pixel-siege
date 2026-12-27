@@ -1,8 +1,8 @@
 // What the UI reads from the game. The part the game publishes lives in
 // `shared/`, since the game side cannot import from `ui/`.
-import type { HudAnnouncement, HudBoss, HudUpdate, HudWeapons, HudWholeMap, MapPosition, MapRect } from '../../shared/types/hud.ts'
+import type { HudAnnouncement, HudBoss, HudUpdate, HudWeapons, HudWholeMap, MapPosition, MapRect } from '@/shared/types/hud'
 
-export type * from '../../shared/types/hud.ts'
+export type * from '@/shared/types/hud'
 
 export interface HudVitals {
   /** Shield points joined to the health bar. */

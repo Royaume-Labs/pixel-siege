@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import type { SkinAccount, SkinPurchase } from '../../shared/types/skins.ts'
+import type { SkinAccount, SkinPurchase } from '@/shared/types/skins'
 
 const json = (method: string, body: object) => ({
   method,

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
-import { DROP } from '../../data/drop.ts'
-import { DropSystem, type DropOptions } from './drop-system.ts'
+import { DROP } from '@/game/data/drop'
+import { DropSystem, type DropOptions } from '@/game/systems/drop/drop-system'
 
 const zone = { x: 10, y: 0, z: -20 }
 

@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { AssetManager } from './asset-manager.ts'
-import { ASSET_IDS, ASSET_PATHS, registerKnownAssets } from './asset-registry.ts'
+import { AssetManager } from '@/game/render/asset-manager'
+import { ASSET_IDS, ASSET_PATHS, registerKnownAssets } from '@/game/render/asset-registry'
 
 describe('asset registry', () => {
   it('ships the model of every known asset', () => {

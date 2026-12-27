@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { atmosphereAt, DAY_SECONDS } from './atmosphere.ts'
+import { atmosphereAt, DAY_SECONDS } from '@/game/world/environment/atmosphere'
 
 describe('atmosphereAt', () => {
   it('starts by night and goes through a whole day', () => {

@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { EventBus } from '../../core/event-bus.ts'
-import { hashSeed, SeededRandom } from '../../core/rng.ts'
-import { Player } from '../../entities/player/player.ts'
-import { createBoxWorld } from '../player/player-test-world.ts'
-import { ENEMY_EVENTS, EnemySystem } from './enemy-system.ts'
+import { EventBus } from '@/game/core/event-bus'
+import { hashSeed, SeededRandom } from '@/game/core/rng'
+import { Player } from '@/game/entities/player/player'
+import { createBoxWorld } from '@/game/systems/player/player-test-world'
+import { ENEMY_EVENTS, EnemySystem } from '@/game/systems/enemies/enemy-system'
 
 const DT = 0.05
 

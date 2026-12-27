@@ -1,5 +1,5 @@
-import type { HudBoss } from '../screens/hud-types.ts'
-import { formatNumber, toPercent } from '../screens/hud-format.ts'
+import type { HudBoss } from '@/ui/screens/hud-types'
+import { formatNumber, toPercent } from '@/ui/screens/hud-format'
 
 /**
  * Health of the mega boss, under the compass. Each boss has its own look

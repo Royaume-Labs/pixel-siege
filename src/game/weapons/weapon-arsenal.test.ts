@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { ARSENAL } from '../data/arsenal.ts'
-import { WEAPONS } from '../data/weapons.ts'
-import { COMBAT_TUNING, WEAPON_PROFILES } from '../data/weapon-profiles.ts'
-import { buildWeaponDefinition, buildWeaponDefinitions, createDefaultCapabilityRegistry, createWeaponRegistry } from './weapon-arsenal.ts'
-import { CAPABILITY_KINDS, CapabilityRegistry } from './capability-registry.ts'
+import { ARSENAL } from '@/game/data/arsenal'
+import { WEAPONS } from '@/game/data/weapons'
+import { COMBAT_TUNING, WEAPON_PROFILES } from '@/game/data/weapon-profiles'
+import { buildWeaponDefinition, buildWeaponDefinitions, createDefaultCapabilityRegistry, createWeaponRegistry } from '@/game/weapons/weapon-arsenal'
+import { CAPABILITY_KINDS, CapabilityRegistry } from '@/game/weapons/capability-registry'
 
 const BASE_IDS = ['pistol', 'smg', 'shotgun', 'rifle', 'sniper', 'railgun', 'rocket', 'tesla', 'axe']
 const ALL_IDS = [...BASE_IDS, 'grenade', ...ARSENAL.map(({ id }) => id)]

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { spatialize } from './spatialize.ts'
+import { spatialize } from '@/ui/voice/spatialize'
 
 const listener = { x: 0, y: 0, z: 0, yaw: 0 }
 

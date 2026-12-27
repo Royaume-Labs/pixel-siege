@@ -1,9 +1,9 @@
-import type { HudUpdate } from '../../shared/types/hud.ts'
-import { Button } from './button.tsx'
-import { Heading } from './heading.tsx'
-import { Panel } from './panel.tsx'
-import { RoyIcon } from './roy-icon.tsx'
-import { Screen } from './screen.tsx'
+import type { HudUpdate } from '@/shared/types/hud'
+import { Button } from '@/ui/components/button'
+import { Heading } from '@/ui/components/heading'
+import { Panel } from '@/ui/components/panel'
+import { RoyIcon } from '@/ui/components/roy-icon'
+import { Screen } from '@/ui/components/screen'
 
 export interface SecondChanceOfferProps {
   offer: NonNullable<HudUpdate['life']['offer']>

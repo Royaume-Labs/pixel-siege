@@ -1,8 +1,8 @@
 /* The weapons lying near the player, drawn from their rigged models. */
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
-import { armAssetId } from '../data/kingdom-arms.ts'
-import type { ModelSource } from './model-factory.ts'
+import { armAssetId } from '@/game/data/kingdom-arms'
+import type { ModelSource } from '@/game/render/model-factory'
 
 /** Past this distance a weapon on the ground is not worth a draw call. */
 const VIEW_DISTANCE = 50

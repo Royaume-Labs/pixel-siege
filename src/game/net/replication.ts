@@ -2,8 +2,8 @@
  * Host-authoritative replication over a `Session`. The host publishes the
  * world; a player sends what it wants and mirrors what comes back.
  */
-import type { Session } from './session.ts'
-import { applyDelta, diffState, emptyState, type WorldDelta, type WorldState } from './world-delta.ts'
+import type { Session } from '@/game/net/session'
+import { applyDelta, diffState, emptyState, type WorldDelta, type WorldState } from '@/game/net/world-delta'
 
 interface Snapshot {
   /** A full snapshot replaces the state, the others change it. */

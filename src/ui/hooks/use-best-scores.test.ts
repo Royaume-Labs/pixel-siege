@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from 'vitest'
-import { parseBestScores, saveBestScore } from './use-best-scores.ts'
+import { parseBestScores, saveBestScore } from '@/ui/hooks/use-best-scores'
 
 const stored = () => parseBestScores(window.localStorage.getItem('pixel-siege:best-scores') ?? '[]')
 

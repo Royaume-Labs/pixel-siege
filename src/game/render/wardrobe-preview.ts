@@ -4,10 +4,10 @@
  */
 import * as THREE from 'three'
 
-import type { SoldierLook } from '../data/wardrobe.ts'
-import { ASSET_IDS } from './asset-registry.ts'
-import { dressSoldier } from './soldier-look.ts'
-import type { ModelSource } from './model-factory.ts'
+import type { SoldierLook } from '@/game/data/wardrobe'
+import { ASSET_IDS } from '@/game/render/asset-registry'
+import { dressSoldier } from '@/game/render/soldier-look'
+import type { ModelSource } from '@/game/render/model-factory'
 
 const FOV = 30
 const TURNED = 0.45

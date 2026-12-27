@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { iceServersFrom, STUN_SERVER, webrtcConfig } from './ice-servers.ts'
+import { iceServersFrom, STUN_SERVER, webrtcConfig } from '@/ui/voice/ice-servers'
 
 describe('webrtcConfig', () => {
   it('only names STUN without a TURN', () => {

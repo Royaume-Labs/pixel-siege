@@ -1,5 +1,5 @@
-import { armAssetId, KINGDOM_ARMS } from '../data/kingdom-arms.ts'
-import { WARDROBE_COLLECTIONS } from '../data/wardrobe.ts'
+import { armAssetId, KINGDOM_ARMS } from '@/game/data/kingdom-arms'
+import { WARDROBE_COLLECTIONS } from '@/game/data/wardrobe'
 
 /** Asset of the pieces of one collection of the wardrobe. */
 export const wardrobeAssetId = (file: string) => `WARDROBE_${file}`

@@ -1,5 +1,5 @@
-import type { DropHud } from '../../shared/types/hud.ts'
-import '../styles/drop.css'
+import type { DropHud } from '@/shared/types/hud'
+import '@/ui/styles/drop.css'
 
 export interface DropOverlayProps {
   drop: DropHud

@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
-import type { HudStation, StationOrder } from '../../shared/types/hud.ts'
-import { Button } from '../components/button.tsx'
-import { CardButton } from '../components/card-button.tsx'
-import { Heading } from '../components/heading.tsx'
-import { RoyIcon } from '../components/roy-icon.tsx'
-import { Screen } from '../components/screen.tsx'
-import { useEscape } from '../hooks/use-escape.ts'
-import { formatNumber } from './hud-format.ts'
+import type { HudStation, StationOrder } from '@/shared/types/hud'
+import { Button } from '@/ui/components/button'
+import { CardButton } from '@/ui/components/card-button'
+import { Heading } from '@/ui/components/heading'
+import { RoyIcon } from '@/ui/components/roy-icon'
+import { Screen } from '@/ui/components/screen'
+import { useEscape } from '@/ui/hooks/use-escape'
+import { formatNumber } from '@/ui/screens/hud-format'
 
 export interface StationScreenProps {
   station: HudStation

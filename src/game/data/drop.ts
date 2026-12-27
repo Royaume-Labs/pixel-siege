@@ -2,7 +2,7 @@
  * Timings and distances of the arrival: helicopter alone, cargo plane online.
  * Times are seconds, distances metres. Model anchors are in Blockbench units.
  */
-import { deepFreeze } from '../../shared/utils/deep-freeze.ts'
+import { deepFreeze } from '@/shared/utils/deep-freeze'
 
 export type DropMode = 'solo' | 'online'
 

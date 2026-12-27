@@ -1,5 +1,5 @@
-import type { WEAPONS } from '../data/weapons.ts'
-import type { DamageSource } from './damage.ts'
+import type { WEAPONS } from '@/game/data/weapons'
+import type { DamageSource } from '@/game/weapons/damage'
 
 /**
  * Shared contracts of the weapons: definitions, capability handlers and the

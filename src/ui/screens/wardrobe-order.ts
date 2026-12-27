@@ -1,5 +1,5 @@
-import { canWear, rarityOfPiece, WARDROBE_RARITIES } from '../../game/data/wardrobe.ts'
-import type { Look } from '../hooks/use-wardrobe.ts'
+import { canWear, rarityOfPiece, WARDROBE_RARITIES } from '@/game/data/wardrobe'
+import type { Look } from '@/ui/hooks/use-wardrobe'
 
 const RANK = Object.keys(WARDROBE_RARITIES)
 const AT = Object.fromEntries(RANK.map((rarity, at) => [rarity, at]))

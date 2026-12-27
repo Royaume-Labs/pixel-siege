@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import type { VoiceState } from '../hooks/use-voice.ts'
-import { talkHintOptions, talkHints } from './talk-hints-keys.ts'
-import { voiceStatusLines } from './voice-status-lines.ts'
+import type { VoiceState } from '@/ui/hooks/use-voice'
+import { talkHintOptions, talkHints } from '@/ui/components/talk-hints-keys'
+import { voiceStatusLines } from '@/ui/components/voice-status-lines'
 
 const keys = { chatKey: 'T', talkKey: 'B', toggleKey: 'N' }
 

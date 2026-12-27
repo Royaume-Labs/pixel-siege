@@ -1,5 +1,5 @@
 /* How a voice is heard from where the player stands. */
-import type { VoicePosition, VoiceScene } from '../../shared/types/voice.ts'
+import type { VoicePosition, VoiceScene } from '@/shared/types/voice'
 
 /** Metres within which a voice keeps its full level. */
 export const FULL_VOICE_DISTANCE = 4

@@ -1,7 +1,7 @@
 /* The flare that marks where to land: its smoke and its glow. */
 import * as THREE from 'three'
-import type { Point } from '../systems/drop/drop-system.ts'
-import { SOLDIER_SCALE } from './drop-rigs.ts'
+import type { Point } from '@/game/systems/drop/drop-system'
+import { SOLDIER_SCALE } from '@/game/render/drop-rigs'
 
 const SMOKE = 36
 

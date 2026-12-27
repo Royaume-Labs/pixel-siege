@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it } from 'vitest'
 
-import { parseChapterProgress, saveChapterProgress } from './use-chapter-progress.ts'
+import { parseChapterProgress, saveChapterProgress } from '@/ui/hooks/use-chapter-progress'
 
 const saved = () => parseChapterProgress(window.localStorage.getItem('pixel-siege:chapter-1')!)
 

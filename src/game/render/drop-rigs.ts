@@ -1,11 +1,11 @@
 /* The models of the arrival, with their clips: aircraft, soldiers and what they wear. */
 import * as THREE from 'three'
-import { PLAYER_DIMENSIONS } from '../entities/player/player-state.ts'
-import type { SoldierLook } from '../data/wardrobe.ts'
-import { heldWeapon, type HeldModel } from './arm-weapon.ts'
-import { ASSET_IDS } from './asset-registry.ts'
-import type { ModelSource } from './model-factory.ts'
-import { dressSoldier } from './soldier-look.ts'
+import { PLAYER_DIMENSIONS } from '@/game/entities/player/player-state'
+import type { SoldierLook } from '@/game/data/wardrobe'
+import { heldWeapon, type HeldModel } from '@/game/render/arm-weapon'
+import { ASSET_IDS } from '@/game/render/asset-registry'
+import type { ModelSource } from '@/game/render/model-factory'
+import { dressSoldier } from '@/game/render/soldier-look'
 
 /** Size of the soldier in the game against its export, 2.05 m tall. */
 export const SOLDIER_SCALE = PLAYER_DIMENSIONS.height / 2.05

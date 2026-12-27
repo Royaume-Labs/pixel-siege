@@ -13,7 +13,7 @@
  * (the handler must expose the methods its kind requires).
  */
 
-import type { CapabilityKind, CapabilityMap } from './types.ts'
+import type { CapabilityKind, CapabilityMap } from '@/game/weapons/types'
 
 export const CAPABILITY_KINDS = Object.freeze({ TRIGGER: 'trigger', DELIVERY: 'delivery', MODIFIER: 'modifier', PAYLOAD: 'payload' })
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { purchasePrice, secondChancePrice, upgradePrice, waveReward, weaponPrice } from './pricing.ts'
+import { purchasePrice, secondChancePrice, upgradePrice, waveReward, weaponPrice } from '@/game/data/pricing'
 
 describe('pricing', () => {
   it('rises with the rarity and the type of weapon', () => {

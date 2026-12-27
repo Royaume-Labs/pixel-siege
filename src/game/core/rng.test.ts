@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { SeededRandom, hashSeed, mulberry32 } from './rng.ts'
+import { SeededRandom, hashSeed, mulberry32 } from '@/game/core/rng'
 
 const drawNext = (rng: SeededRandom, count: number) => Array.from({ length: count }, () => rng.next())
 

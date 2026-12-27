@@ -1,10 +1,10 @@
-import type { Game } from '../core/game.ts'
-import { SHOT_EFFECTS } from '../data/shot-effects.ts'
-import { AIM_ZOOM } from '../data/weapon-models.ts'
-import type { Player } from '../entities/player/player.ts'
-import { INPUT_ACTIONS } from '../systems/input/input-bindings.ts'
-import { announceWeapon } from './kit.ts'
-import { updateRespawn, watchedPlayer } from './revival.ts'
+import type { Game } from '@/game/core/game'
+import { SHOT_EFFECTS } from '@/game/data/shot-effects'
+import { AIM_ZOOM } from '@/game/data/weapon-models'
+import type { Player } from '@/game/entities/player/player'
+import { INPUT_ACTIONS } from '@/game/systems/input/input-bindings'
+import { announceWeapon } from '@/game/run/kit'
+import { updateRespawn, watchedPlayer } from '@/game/run/revival'
 
 /**
  * One frame of a run: the player, what they do, the world, the camera, then

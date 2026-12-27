@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
-import { LocalSession } from './local-session.ts'
-import type { SessionMessage } from './session.ts'
+import { LocalSession } from '@/game/net/local-session'
+import type { SessionMessage } from '@/game/net/session'
 
 const START: SessionMessage = { type: 'start-run', seed: 'ABC', difficulty: 'normal' }
 

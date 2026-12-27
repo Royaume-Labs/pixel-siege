@@ -4,7 +4,7 @@
  */
 import * as THREE from 'three'
 
-import type { ArcPoint } from '../systems/combat/grenade-arc.ts'
+import type { ArcPoint } from '@/game/systems/combat/grenade-arc'
 
 const DOTS = 40
 const COLOUR = 0xffd23f

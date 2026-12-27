@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
-import { SeededRandom } from '../core/rng.ts'
-import { Collider } from './collision/collider.ts'
-import { SpawnManager } from './spawn-manager.ts'
+import { SeededRandom } from '@/game/core/rng'
+import { Collider } from '@/game/world/collision/collider'
+import { SpawnManager } from '@/game/world/spawn-manager'
 
 const box = (options = {}) => new Collider({ minx: 10, maxx: 12, miny: 0, maxy: 3, minz: 10, maxz: 12, ...options })
 

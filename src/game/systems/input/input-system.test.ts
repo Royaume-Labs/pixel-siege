@@ -1,9 +1,9 @@
-import { DEFAULT_SETTINGS } from '../../../shared/constants/settings.ts'
-import type { ControlSettings } from '../../../shared/types/settings.ts'
+import { DEFAULT_SETTINGS } from '@/shared/constants/settings'
+import type { ControlSettings } from '@/shared/types/settings'
 import { describe, expect, it, vi } from 'vitest'
-import { EventBus } from '../../core/event-bus.ts'
-import { INPUT_ACTIONS, parseWeaponSlot } from './input-bindings.ts'
-import { INPUT_EVENTS, InputSystem } from './input-system.ts'
+import { EventBus } from '@/game/core/event-bus'
+import { INPUT_ACTIONS, parseWeaponSlot } from '@/game/systems/input/input-bindings'
+import { INPUT_EVENTS, InputSystem } from '@/game/systems/input/input-system'
 
 function createTarget(extra = {}) {
   const listeners = new Map<string, ((event: Event) => void)[]>()

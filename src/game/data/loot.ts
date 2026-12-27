@@ -1,5 +1,5 @@
-import { deepFreeze } from '../../shared/utils/deep-freeze.ts'
-import type { ChestStyle } from './loot-models.ts'
+import { deepFreeze } from '@/shared/utils/deep-freeze'
+import type { ChestStyle } from '@/game/data/loot-models'
 
 export type PickupKind = 'health' | 'apple' | 'ammo' | 'shield'
 export type ChestRewardType = 'weapon' | 'ammo' | 'health' | 'shield' | 'points' | 'maxhp'

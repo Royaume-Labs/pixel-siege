@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { describe, expect, it, vi } from 'vitest'
-import { PARTICLE_POOL_CAPACITY, ParticlePool } from './particle-pool.ts'
+import { PARTICLE_POOL_CAPACITY, ParticlePool } from '@/game/render/particle-pool'
 
 describe('ParticlePool', () => {
   it('preallocates the pool capacity and buffers', () => {

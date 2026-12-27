@@ -1,4 +1,4 @@
-import { PLAYER_CONSTANTS, PLAYER_VIEWS, THIRD_PERSON_CAMERA } from '../../core/constants.ts'
+import { PLAYER_CONSTANTS, PLAYER_VIEWS, THIRD_PERSON_CAMERA } from '@/game/core/constants'
 
 export { PLAYER_VIEWS }
 

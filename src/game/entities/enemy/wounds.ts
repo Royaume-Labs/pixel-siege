@@ -2,8 +2,8 @@
  * Where a shot lands on a body and what it tears off. Pure rules: the view
  * only reads the resulting `Wounds`.
  */
-import { WOUND_TUNING, type Anatomy } from '../../data/wounds.ts'
-import type { Vector3Like } from '../entity.ts'
+import { WOUND_TUNING, type Anatomy } from '@/game/data/wounds'
+import type { Vector3Like } from '@/game/entities/entity'
 
 export type BodyZone = 'head' | 'torso' | 'armLeft' | 'armRight' | 'legs'
 

@@ -4,8 +4,8 @@
  * `tools/character/import-wardrobe.ts`. Shared with the server, which alone
  * decides what a player pays and owns.
  */
-import { deepFreeze } from '../../shared/utils/deep-freeze.ts'
-import catalogue from './wardrobe-catalogue.json' with { type: 'json' }
+import { deepFreeze } from '@/shared/utils/deep-freeze'
+import catalogue from '@/game/data/wardrobe-catalogue.json' with { type: 'json' }
 
 export const WARDROBE_SLOTS: readonly string[] = catalogue.slots
 export const WARDROBE_COLLECTIONS = catalogue.collections

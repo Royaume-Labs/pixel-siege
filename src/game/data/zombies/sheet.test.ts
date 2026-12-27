@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
 
-import { createEnemyRegistry } from '../../systems/enemies/enemy-registry.ts'
-import { EventBus } from '../../core/event-bus.ts'
-import { DIFFICULTIES } from '../difficulties.ts'
-import { ZOMBIES, type ZombieKind } from './index.ts'
-import { zombieSheet } from './sheet.ts'
+import { createEnemyRegistry } from '@/game/systems/enemies/enemy-registry'
+import { EventBus } from '@/game/core/event-bus'
+import { DIFFICULTIES } from '@/game/data/difficulties'
+import { ZOMBIES, type ZombieKind } from '@/game/data/zombies/index'
+import { zombieSheet } from '@/game/data/zombies/sheet'
 
 describe('zombie sheet', () => {
   it.each(Object.keys(ZOMBIES) as ZombieKind[])('%s announces the health it really has and names every blow', (kind) => {

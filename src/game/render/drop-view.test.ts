@@ -14,11 +14,11 @@ vi.mock('three', async (original) => {
   }
 })
 
-import { COMMON_SKIN, skinFile, skinsOf } from '../data/skins.ts'
-import { WARDROBE_COLLECTIONS, WARDROBE_SLOTS, type SoldierLook } from '../data/wardrobe.ts'
-import { DropSystem } from '../systems/drop/drop-system.ts'
-import { createTestModelFactory } from './model-test-helper.ts'
-import { DropView, type DropActor } from './drop-view.ts'
+import { COMMON_SKIN, skinFile, skinsOf } from '@/game/data/skins'
+import { WARDROBE_COLLECTIONS, WARDROBE_SLOTS, type SoldierLook } from '@/game/data/wardrobe'
+import { DropSystem } from '@/game/systems/drop/drop-system'
+import { createTestModelFactory } from '@/game/render/model-test-helper'
+import { DropView, type DropActor } from '@/game/render/drop-view'
 
 let pipeline: Awaited<ReturnType<typeof createTestModelFactory>>
 

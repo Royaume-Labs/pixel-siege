@@ -10,7 +10,7 @@
  * cooldown exactly like the `tryFire()`.
  */
 
-import type { TriggerInput, TriggerState } from '../types.ts'
+import type { TriggerInput, TriggerState } from '@/game/weapons/types'
 
 /** One shot per press. */
 export const tapTrigger = Object.freeze({

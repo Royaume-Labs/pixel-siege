@@ -1,4 +1,4 @@
-import type { LootContainerDefinition } from '../../data/loot-containers.ts'
+import type { LootContainerDefinition } from '@/game/data/loot-containers'
 
 export type ContainerState = 'closed' | 'opening' | 'open' | 'emptied'
 

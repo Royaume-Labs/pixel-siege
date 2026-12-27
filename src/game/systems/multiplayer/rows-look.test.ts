@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest'
 
-import { EventBus } from '../../core/event-bus.ts'
-import { DEFAULT_LOOK, encodeLook, fullLook, WARDROBE_COLLECTIONS, WARDROBE_SLOTS, type SoldierLook } from '../../data/wardrobe.ts'
-import { Player } from '../../entities/player/player.ts'
-import { createWeaponRegistry } from '../../weapons/weapon-arsenal.ts'
-import { sentKit } from './kit.ts'
-import { applyRow, playerRow, remotePlayer } from './rows.ts'
+import { EventBus } from '@/game/core/event-bus'
+import { DEFAULT_LOOK, encodeLook, fullLook, WARDROBE_COLLECTIONS, WARDROBE_SLOTS, type SoldierLook } from '@/game/data/wardrobe'
+import { Player } from '@/game/entities/player/player'
+import { createWeaponRegistry } from '@/game/weapons/weapon-arsenal'
+import { sentKit } from '@/game/systems/multiplayer/kit'
+import { applyRow, playerRow, remotePlayer } from '@/game/systems/multiplayer/rows'
 
 const [KINGDOM, GENDARMERIE, BOTS] = WARDROBE_COLLECTIONS
 

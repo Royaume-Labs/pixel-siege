@@ -5,8 +5,8 @@
 import * as THREE from 'three'
 import { GLTFLoader, type GLTF } from 'three/addons/loaders/GLTFLoader.js'
 
-import { STATION_SCALE, type StationKind } from '../data/stations.ts'
-import type { Station } from '../systems/progression/station-system.ts'
+import { STATION_SCALE, type StationKind } from '@/game/data/stations'
+import type { Station } from '@/game/systems/progression/station-system'
 
 const ROOT = '/assets/models/stations'
 const LIGHTS: Record<StationKind, number> = { supply: 0x7dff5a, workbench: 0x4aa8ff, armory: 0xff4a3a }

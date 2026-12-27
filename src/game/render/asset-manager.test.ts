@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { describe, expect, it, vi } from 'vitest'
-import { ASSET_TYPES, DEFAULT_ASSET_BASE_PATH } from './asset-registry.ts'
-import { AssetManager, resolveAssetPath } from './asset-manager.ts'
+import { ASSET_TYPES, DEFAULT_ASSET_BASE_PATH } from '@/game/render/asset-registry'
+import { AssetManager, resolveAssetPath } from '@/game/render/asset-manager'
 
 function createLoader(overrides = {}) {
   return {

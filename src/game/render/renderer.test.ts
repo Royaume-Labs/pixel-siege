@@ -1,9 +1,9 @@
 import * as THREE from 'three'
 import { describe, expect, it, vi } from 'vitest'
-import { KINGDOM_THEME } from './theme.ts'
-import { CameraManager } from './camera-manager.ts'
-import { Renderer, clampPixelRatio, MAX_PIXEL_RATIO } from './renderer.ts'
-import { SceneManager } from './scene-manager.ts'
+import { KINGDOM_THEME } from '@/game/render/theme'
+import { CameraManager } from '@/game/render/camera-manager'
+import { Renderer, clampPixelRatio, MAX_PIXEL_RATIO } from '@/game/render/renderer'
+import { SceneManager } from '@/game/render/scene-manager'
 
 function createFakeWebGL() {
   return {

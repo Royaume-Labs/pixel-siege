@@ -1,10 +1,10 @@
 import { describe, expect, it, vi } from 'vitest'
-import { PLAYER_POSTURES } from '../../core/constants.ts'
-import { ACTOR_EVENTS } from '../actor.ts'
-import { EventBus } from '../../core/event-bus.ts'
-import { Player } from './player.ts'
-import { PlayerMovement } from '../../components/player/player-movement.ts'
-import { PLAYER_DIMENSIONS, PLAYER_EVENTS, PLAYER_VIEWS } from './player-state.ts'
+import { PLAYER_POSTURES } from '@/game/core/constants'
+import { ACTOR_EVENTS } from '@/game/entities/actor'
+import { EventBus } from '@/game/core/event-bus'
+import { Player } from '@/game/entities/player/player'
+import { PlayerMovement } from '@/game/components/player/player-movement'
+import { PLAYER_DIMENSIONS, PLAYER_EVENTS, PLAYER_VIEWS } from '@/game/entities/player/player-state'
 
 function createPlayer(options = {}) {
   const events = new EventBus()

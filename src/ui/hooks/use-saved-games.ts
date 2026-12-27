@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react'
-import { parseSavedGame, type SavedGame } from '../../shared/types/saved-game.ts'
+import { parseSavedGame, type SavedGame } from '@/shared/types/saved-game'
 
 const KEY = 'pixel-siege:saved-games'
 const MAX_LISTED = 8

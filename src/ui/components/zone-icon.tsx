@@ -1,4 +1,4 @@
-import type { HudZone } from '../screens/hud-types.ts'
+import type { HudZone } from '@/ui/screens/hud-types'
 
 /** Pixel drawings on an 11 x 8 grid, all centred. */
 const PATHS: Readonly<Record<HudZone['kind'], string>> = Object.freeze({

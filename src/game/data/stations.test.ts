@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { buildWeaponDefinitions } from '../weapons/weapon-arsenal.ts'
-import { CRITICAL_MULTIPLIER, TUNE_LEVELS, TUNES, critChance, pierceChance, tuneFactor, tunesOf } from './stations.ts'
+import { buildWeaponDefinitions } from '@/game/weapons/weapon-arsenal'
+import { CRITICAL_MULTIPLIER, TUNE_LEVELS, TUNES, critChance, pierceChance, tuneFactor, tunesOf } from '@/game/data/stations'
 
 const definition = (id: string) => buildWeaponDefinitions().find((entry) => entry.id === id)!
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { DEFAULT_BINDINGS } from '../shared/constants/controls.ts'
-import { rebind } from './rebind.ts'
+import { DEFAULT_BINDINGS } from '@/shared/constants/controls'
+import { rebind } from '@/ui/rebind'
 
 describe('rebind', () => {
   it('moves a key from its former action', () => {

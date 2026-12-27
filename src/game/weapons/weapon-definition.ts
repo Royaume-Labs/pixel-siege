@@ -1,5 +1,5 @@
-import { deepFreeze } from '../../shared/utils/deep-freeze.ts'
-import type { CapabilityDescriptor, WeaponConfig, WeaponDefinition, WeaponStats } from './types.ts'
+import { deepFreeze } from '@/shared/utils/deep-freeze'
+import type { CapabilityDescriptor, WeaponConfig, WeaponDefinition, WeaponStats } from '@/game/weapons/types'
 
 /**
  * What a weapon is, apart from its state in a hand (`WeaponRuntime`):

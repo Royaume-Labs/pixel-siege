@@ -2,8 +2,8 @@
  * Scenery kept alike on every machine: what one player breaks or moves is
  * done again by the others.
  */
-import type { LinkContext } from './context.ts'
-import type { SceneAction } from './messages.ts'
+import type { LinkContext } from '@/game/systems/multiplayer/context'
+import type { SceneAction } from '@/game/systems/multiplayer/messages'
 
 export function createScene(context: LinkContext, act: (action: SceneAction) => void) {
   /** Ground weapons every machine knows of. */

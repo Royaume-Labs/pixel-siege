@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import * as THREE from 'three'
-import { ENEMY_TUNING } from '../data/enemy-tuning.ts'
-import { ZOMBIES } from '../data/zombies/index.ts'
-import { ZombieAnimator, type ZombieSource } from './zombie-animator.ts'
+import { ENEMY_TUNING } from '@/game/data/enemy-tuning'
+import { ZOMBIES } from '@/game/data/zombies/index'
+import { ZombieAnimator, type ZombieSource } from '@/game/render/zombie-animator'
 
 const DT = 0.05
 const ON_ITS_FEET = 1.6

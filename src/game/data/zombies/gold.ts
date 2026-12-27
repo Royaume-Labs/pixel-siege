@@ -1,5 +1,5 @@
-import { STANDARD_ZOMBIE } from './standard.ts'
-import type { ZombieSpec } from './zombie-spec.ts'
+import { STANDARD_ZOMBIE } from '@/game/data/zombies/standard'
+import type { ZombieSpec } from '@/game/data/zombies/zombie-spec'
 
 /** The kind of the gilded body. */
 export const GOLD_ZOMBIE_KIND = 'zombie-gold'

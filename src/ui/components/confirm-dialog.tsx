@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
-import { Button } from './button.tsx'
-import { Dialog } from './dialog.tsx'
+import { Button } from '@/ui/components/button'
+import { Dialog } from '@/ui/components/dialog'
 
 export interface ConfirmDialogProps {
   title: string

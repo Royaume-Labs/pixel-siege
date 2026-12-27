@@ -16,9 +16,9 @@
  * - `fx` accumulator (`{ beams: [], particles: [] }`).
  */
 
-import { clamp } from '../../../shared/utils/math.ts'
-import { COMBAT_TUNING } from '../../data/weapon-profiles.ts'
-import type { BeamConfig, CapabilityConfig, CombatContext, EnemyView, Shot, Vec3 } from '../types.ts'
+import { clamp } from '@/shared/utils/math'
+import { COMBAT_TUNING } from '@/game/data/weapon-profiles'
+import type { BeamConfig, CapabilityConfig, CombatContext, EnemyView, Shot, Vec3 } from '@/game/weapons/types'
 
 export interface MeleeConfig extends CapabilityConfig {
   range?: number

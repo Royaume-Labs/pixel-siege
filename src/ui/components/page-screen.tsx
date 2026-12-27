@@ -1,9 +1,9 @@
 import { useEffect, useRef } from 'react'
-import { useEscape } from '../hooks/use-escape.ts'
-import { Button } from './button.tsx'
-import { classNames } from './class-names.ts'
-import { Heading } from './heading.tsx'
-import { Screen, type ScreenVeil } from './screen.tsx'
+import { useEscape } from '@/ui/hooks/use-escape'
+import { Button } from '@/ui/components/button'
+import { classNames } from '@/ui/components/class-names'
+import { Heading } from '@/ui/components/heading'
+import { Screen, type ScreenVeil } from '@/ui/components/screen'
 
 export interface PageScreenProps {
   title: string

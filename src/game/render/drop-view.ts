@@ -5,19 +5,19 @@
  */
 import * as THREE from 'three'
 
-import { DROP } from '../data/drop.ts'
-import type { SkinLoadout } from '../data/skins.ts'
-import type { SoldierLook } from '../data/wardrobe.ts'
-import type { DropStage, DropSystem, Point } from '../systems/drop/drop-system.ts'
-import { ASSET_IDS } from './asset-registry.ts'
-import { doorYaw, film, follow, see, type DropLook } from './drop-camera.ts'
-import { DropFlare } from './drop-flare.ts'
-import { bakeZombie, DropHorde } from './drop-horde.ts'
-import { DropModels, LEAVE, pose, smooth, SOLDIER_SCALE, type Anchor, type Model, type Rig } from './drop-rigs.ts'
-import { mergeStatic } from './merge-static.ts'
-import type { ModelSource } from './model-factory.ts'
-import type { GltfResource } from './model-loader.ts'
-import { dressSoldier } from './soldier-look.ts'
+import { DROP } from '@/game/data/drop'
+import type { SkinLoadout } from '@/game/data/skins'
+import type { SoldierLook } from '@/game/data/wardrobe'
+import type { DropStage, DropSystem, Point } from '@/game/systems/drop/drop-system'
+import { ASSET_IDS } from '@/game/render/asset-registry'
+import { doorYaw, film, follow, see, type DropLook } from '@/game/render/drop-camera'
+import { DropFlare } from '@/game/render/drop-flare'
+import { bakeZombie, DropHorde } from '@/game/render/drop-horde'
+import { DropModels, LEAVE, pose, smooth, SOLDIER_SCALE, type Anchor, type Model, type Rig } from '@/game/render/drop-rigs'
+import { mergeStatic } from '@/game/render/merge-static'
+import type { ModelSource } from '@/game/render/model-factory'
+import type { GltfResource } from '@/game/render/model-loader'
+import { dressSoldier } from '@/game/render/soldier-look'
 
 const UNIT = 1 / 16
 /** How far `sit_stand_up` carries the soldier forward. */

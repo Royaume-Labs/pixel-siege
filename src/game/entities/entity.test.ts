@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { Entity } from './entity.ts'
+import { Entity } from '@/game/entities/entity'
 
 describe('Entity', () => {
   it('stores its identity, a copy of its position and starts alive', () => {

@@ -1,4 +1,4 @@
-import type { Enemy } from './enemy.ts'
+import type { Enemy } from '@/game/entities/enemy/enemy'
 
 /** A boss whose health bar is cut in stages. */
 export interface StagedBoss extends Enemy {

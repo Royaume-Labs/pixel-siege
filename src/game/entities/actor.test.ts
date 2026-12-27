@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
-import { EventBus } from '../core/event-bus.ts'
-import { Actor, ACTOR_EVENTS, type ActorHitEvent, type ActorKilledEvent } from './actor.ts'
+import { EventBus } from '@/game/core/event-bus'
+import { Actor, ACTOR_EVENTS, type ActorHitEvent, type ActorKilledEvent } from '@/game/entities/actor'
 
 function createActor({ maxHp = 100, id = 1 } = {}) {
   const events = new EventBus()

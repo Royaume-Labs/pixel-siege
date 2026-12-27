@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
-import type { PlayerMessage, SessionMessage } from '../../game/net/session.ts'
-import { RETRY_MS, VoiceChat } from './voice-chat.ts'
+import type { PlayerMessage, SessionMessage } from '@/game/net/session'
+import { RETRY_MS, VoiceChat } from '@/ui/voice/voice-chat'
 
 /** Sessions of one room, delivering signals as the relay does. */
 function room(late = false) {

@@ -1,4 +1,4 @@
-import type { GameEventName } from '../../shared/types/events.ts'
+import type { GameEventName } from '@/shared/types/events'
 
 /**
  * Minimal synchronous event emitter used to decouple the game layers.

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { ARSENAL } from './arsenal.ts'
-import { WEAPONS } from './weapons.ts'
-import { expectDeeplyFrozen } from './frozen.test-helper.ts'
+import { ARSENAL } from '@/game/data/arsenal'
+import { WEAPONS } from '@/game/data/weapons'
+import { expectDeeplyFrozen } from '@/game/data/frozen.test-helper'
 
 describe('WEAPONS', () => {
   it('lists the base weapons, the grenade, then the catalogue', () => {

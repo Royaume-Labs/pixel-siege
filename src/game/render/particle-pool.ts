@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { SeededRandom } from '../core/rng.ts'
+import { SeededRandom } from '@/game/core/rng'
 
 /** Most particles alive at once. */
 export const PARTICLE_POOL_CAPACITY = 1400

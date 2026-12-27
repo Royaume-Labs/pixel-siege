@@ -1,6 +1,6 @@
-import { ARSENAL, type ArsenalEntry } from './arsenal.ts'
-import { KINGDOM_ARMS } from './kingdom-arms.ts'
-import { deepFreeze } from '../../shared/utils/deep-freeze.ts'
+import { ARSENAL, type ArsenalEntry } from '@/game/data/arsenal'
+import { KINGDOM_ARMS } from '@/game/data/kingdom-arms'
+import { deepFreeze } from '@/shared/utils/deep-freeze'
 
 /** One row of the weapon table. */
 export interface WeaponDefinition {

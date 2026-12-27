@@ -1,4 +1,4 @@
-import { Zombie } from './zombie.ts'
+import { Zombie } from '@/game/entities/enemy/zombies/zombie'
 
 /** Wounded, it only throws the blows that shake the ground or launch. */
 export class MutantZombie extends Zombie {

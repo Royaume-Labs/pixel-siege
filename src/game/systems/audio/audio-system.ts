@@ -3,11 +3,11 @@
  * world and the steps of the player going. Gameplay
  * never asks for a sound: it only says what happened.
  */
-import { CORE_EVENTS, GAME_STATES } from '../../core/constants.ts'
-import type { EventBus } from '../../core/event-bus.ts'
-import { SOUNDS, type LoopId, type Material, type SoundDefinition, type Voice } from '../../data/sounds.ts'
-import { MUSIC, SCORE, type MusicId } from '../../data/music.ts'
-import type { AudioMix, SoundOutput } from './synth.ts'
+import { CORE_EVENTS, GAME_STATES } from '@/game/core/constants'
+import type { EventBus } from '@/game/core/event-bus'
+import { SOUNDS, type LoopId, type Material, type SoundDefinition, type Voice } from '@/game/data/sounds'
+import { MUSIC, SCORE, type MusicId } from '@/game/data/music'
+import type { AudioMix, SoundOutput } from '@/game/systems/audio/synth'
 
 export interface Position {
   x: number

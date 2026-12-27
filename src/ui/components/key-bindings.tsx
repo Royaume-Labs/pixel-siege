@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
-import { DEFAULT_BINDINGS } from '../../shared/constants/controls.ts'
-import type { BindableAction, Bindings } from '../../shared/constants/controls.ts'
-import { useKeyLabels } from '../hooks/use-key-labels.ts'
-import { rebind } from '../rebind.ts'
-import { Button } from './button.tsx'
+import { DEFAULT_BINDINGS } from '@/shared/constants/controls'
+import type { BindableAction, Bindings } from '@/shared/constants/controls'
+import { useKeyLabels } from '@/ui/hooks/use-key-labels'
+import { rebind } from '@/ui/rebind'
+import { Button } from '@/ui/components/button'
 
 /** Keys offered per action. */
 const SLOTS = [0, 1]

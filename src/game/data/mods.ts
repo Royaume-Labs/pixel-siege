@@ -1,4 +1,4 @@
-import { deepFreeze } from '../../shared/utils/deep-freeze.ts'
+import { deepFreeze } from '@/shared/utils/deep-freeze'
 
 export type ModRarity = 'common' | 'rare' | 'epic' | 'legendary'
 

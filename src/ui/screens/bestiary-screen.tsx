@@ -1,12 +1,12 @@
 import { useState, type CSSProperties } from 'react'
-import { PageScreen } from '../components/page-screen.tsx'
-import { Panel } from '../components/panel.tsx'
-import { RoyIcon } from '../components/roy-icon.tsx'
-import type { ScreenVeil } from '../components/screen.tsx'
-import { TextField } from '../components/text-field.tsx'
-import { ZombiePortrait } from '../components/zombie-portrait.tsx'
-import type { BestiaryEntry, DiscoveredZombie } from './bestiary-types.ts'
-import { formatNumber } from './hud-format.ts'
+import { PageScreen } from '@/ui/components/page-screen'
+import { Panel } from '@/ui/components/panel'
+import { RoyIcon } from '@/ui/components/roy-icon'
+import type { ScreenVeil } from '@/ui/components/screen'
+import { TextField } from '@/ui/components/text-field'
+import { ZombiePortrait } from '@/ui/components/zombie-portrait'
+import type { BestiaryEntry, DiscoveredZombie } from '@/ui/screens/bestiary-types'
+import { formatNumber } from '@/ui/screens/hud-format'
 
 export interface BestiaryScreenProps {
   zombies: readonly BestiaryEntry[]

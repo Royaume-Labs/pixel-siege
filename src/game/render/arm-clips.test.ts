@@ -1,9 +1,9 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
-import { KINGDOM_ARMS } from '../data/kingdom-arms.ts'
-import { WEAPONS } from '../data/weapons.ts'
-import { ArmAnimator, reloadSteps } from './arm-clips.ts'
+import { KINGDOM_ARMS } from '@/game/data/kingdom-arms'
+import { WEAPONS } from '@/game/data/weapons'
+import { ArmAnimator, reloadSteps } from '@/game/render/arm-clips'
 
 function clipsOf(file: string): Set<string> {
   const data = readFileSync(`public/assets/models/arms/${file}.glb`)

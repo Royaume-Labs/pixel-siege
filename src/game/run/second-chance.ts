@@ -2,11 +2,11 @@
  * The second chance: a run starts with none, and a player down has a few
  * seconds to buy one, once in a run. Declined or lost, the run is over.
  */
-import { MAX_SECOND_WINDS, REVIVE_GRACE } from '../entities/player/player.ts'
-import type { Game } from '../core/game.ts'
-import { secondChancePrice } from '../data/pricing.ts'
-import { modLevel } from '../weapons/weapon-modifiers.ts'
-import type { PaymentResult } from '../../shared/types/wallet.ts'
+import { MAX_SECOND_WINDS, REVIVE_GRACE } from '@/game/entities/player/player'
+import type { Game } from '@/game/core/game'
+import { secondChancePrice } from '@/game/data/pricing'
+import { modLevel } from '@/game/weapons/weapon-modifiers'
+import type { PaymentResult } from '@/shared/types/wallet'
 
 /** Seconds a player down has to make up their mind. */
 export const CHANCE_SECONDS = 20

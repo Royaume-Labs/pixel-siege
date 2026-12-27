@@ -19,10 +19,10 @@ vi.mock('three', async (original) => {
   }
 })
 
-import { armAssetId, KINGDOM_ARMS } from '../data/kingdom-arms.ts'
-import { COMMON_SKIN, skinFile, skinOf, skinsOf } from '../data/skins.ts'
-import { createTestModelFactory } from './model-test-helper.ts'
-import { heldWeapon, wearSkin } from './arm-weapon.ts'
+import { armAssetId, KINGDOM_ARMS } from '@/game/data/kingdom-arms'
+import { COMMON_SKIN, skinFile, skinOf, skinsOf } from '@/game/data/skins'
+import { createTestModelFactory } from '@/game/render/model-test-helper'
+import { heldWeapon, wearSkin } from '@/game/render/arm-weapon'
 
 let pipeline: Awaited<ReturnType<typeof createTestModelFactory>>
 

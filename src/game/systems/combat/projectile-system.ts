@@ -1,7 +1,7 @@
-import { WORLD_HALF_EXTENT } from '../../world/world-constants.ts'
-import { WEAPON_EVENTS } from '../../weapons/weapon-events.ts'
-import type { EnemyView, HitTarget, ProjectileSpec, Vec3, WorldQueries } from '../../weapons/types.ts'
-import type { EventEmitter } from '../../core/event-bus.ts'
+import { WORLD_HALF_EXTENT } from '@/game/world/world-constants'
+import { WEAPON_EVENTS } from '@/game/weapons/weapon-events'
+import type { EnemyView, HitTarget, ProjectileSpec, Vec3, WorldQueries } from '@/game/weapons/types'
+import type { EventEmitter } from '@/game/core/event-bus'
 
 const EMPTY_LIST = Object.freeze([])
 /** What `spawn` accepts: a position, the rest has a default. */

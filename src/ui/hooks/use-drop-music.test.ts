@@ -3,10 +3,10 @@ import { act, createElement } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, expect, test, vi } from 'vitest'
 
-import type { Game } from '../../game/core/game.ts'
-import type { DropHud } from '../../shared/types/hud.ts'
-import type { Settings } from '../../shared/types/settings.ts'
-import { useDropMusic } from './use-drop-music.ts'
+import type { Game } from '@/game/core/game'
+import type { DropHud } from '@/shared/types/hud'
+import type { Settings } from '@/shared/types/settings'
+import { useDropMusic } from '@/ui/hooks/use-drop-music'
 
 class Track {
   static all: Track[] = []

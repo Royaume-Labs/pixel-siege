@@ -2,7 +2,7 @@
  * The models of the loot: the styles of container, by the place they stand in,
  * and what lies inside. Built by `tools/loot/build.py`.
  */
-import { deepFreeze } from '../../shared/utils/deep-freeze.ts'
+import { deepFreeze } from '@/shared/utils/deep-freeze'
 
 /** Where a chest stands, which gives it its look and what it holds. */
 export const CHEST_STYLES = ['home', 'farm', 'military', 'medical', 'shop', 'bank', 'industrial'] as const

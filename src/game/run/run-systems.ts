@@ -1,15 +1,15 @@
 /* Builds the systems of a run, in the order they depend on each other. */
-import type { Game } from '../core/game.ts'
-import { hashSeed, SeededRandom } from '../core/rng.ts'
-import { INPUT_ACTIONS } from '../systems/input/input-bindings.ts'
-import { CombatSystem } from '../systems/combat/combat-system.ts'
-import { ExplosionSystem } from '../systems/combat/explosion-system.ts'
-import { ProjectileSystem } from '../systems/combat/projectile-system.ts'
-import { EnemySystem } from '../systems/enemies/enemy-system.ts'
-import type { Player } from '../entities/player/player.ts'
-import { PlayerMovementSystem } from '../systems/player/player-movement-system.ts'
-import { LootSystem } from '../systems/progression/loot-system.ts'
-import { ProgressionSystem } from '../systems/progression/progression-system.ts'
+import type { Game } from '@/game/core/game'
+import { hashSeed, SeededRandom } from '@/game/core/rng'
+import { INPUT_ACTIONS } from '@/game/systems/input/input-bindings'
+import { CombatSystem } from '@/game/systems/combat/combat-system'
+import { ExplosionSystem } from '@/game/systems/combat/explosion-system'
+import { ProjectileSystem } from '@/game/systems/combat/projectile-system'
+import { EnemySystem } from '@/game/systems/enemies/enemy-system'
+import type { Player } from '@/game/entities/player/player'
+import { PlayerMovementSystem } from '@/game/systems/player/player-movement-system'
+import { LootSystem } from '@/game/systems/progression/loot-system'
+import { ProgressionSystem } from '@/game/systems/progression/progression-system'
 
 /** The player must exist, with the weapons of the run. */
 export function createRunSystems(game: Game, seed: string) {

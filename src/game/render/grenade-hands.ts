@@ -6,8 +6,8 @@
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 
-import { PIN_SECONDS, THROW_SECONDS, RELEASE_SECONDS, type GrenadePhase } from '../systems/combat/grenade-hand.ts'
-import type { ArmStep } from './arm-clips.ts'
+import { PIN_SECONDS, THROW_SECONDS, RELEASE_SECONDS, type GrenadePhase } from '@/game/systems/combat/grenade-hand'
+import type { ArmStep } from '@/game/render/arm-clips'
 
 const MODEL = '/assets/models/items/grenade.gltf'
 /** Metres for one unit of the model, about 14 cm tall. */

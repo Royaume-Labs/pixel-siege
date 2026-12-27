@@ -3,8 +3,8 @@
  * length, what it is made of gives the colour, and its name sets it apart from
  * the others of the same build.
  */
-import { click, noise, saw, sine, sound, square, tri, type SoundDefinition, type SoundLayer } from './sound-recipes.ts'
-import { ZOMBIES } from './zombies/index.ts'
+import { click, noise, saw, sine, sound, square, tri, type SoundDefinition, type SoundLayer } from '@/game/data/sound-recipes'
+import { ZOMBIES } from '@/game/data/zombies/index'
 
 interface Throat {
   /** Hz at the start of a moan. */

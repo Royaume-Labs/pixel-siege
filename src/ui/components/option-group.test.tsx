@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { act } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { renderElement } from '../test-helpers/render-element.ts'
-import { OptionGroup } from './option-group.tsx'
+import { renderElement } from '@/ui/test-helpers/render-element'
+import { OptionGroup } from '@/ui/components/option-group'
 
 const OPTIONS = [
   { value: 'easy', label: 'FACILE' },

@@ -4,11 +4,11 @@
  */
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { HALF, HILL, inCity, RAMP, sceneryHeight, valueNoise } from '../world/royaume/ground.ts'
-import type { KingdomScene } from '../world/royaume/plan.ts'
-import { KingdomTownView } from './kingdom-town-view.ts'
-import { kingdomMaterial } from './kingdom-textures.ts'
-import { farTreeGeometry, indexed, treeGeometry } from './kingdom-trees.ts'
+import { HALF, HILL, inCity, RAMP, sceneryHeight, valueNoise } from '@/game/world/royaume/ground'
+import type { KingdomScene } from '@/game/world/royaume/plan'
+import { KingdomTownView } from '@/game/render/kingdom-town-view'
+import { kingdomMaterial } from '@/game/render/kingdom-textures'
+import { farTreeGeometry, indexed, treeGeometry } from '@/game/render/kingdom-trees'
 
 /** Side of a chunk of lights and of trees, in metres. */
 const CHUNK = 160

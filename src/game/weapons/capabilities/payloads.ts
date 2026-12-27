@@ -8,7 +8,7 @@
  * routed through the systems that own it.
  */
 
-import type { CapabilityConfig, CombatContext, HitDescriptor } from '../types.ts'
+import type { CapabilityConfig, CombatContext, HitDescriptor } from '@/game/weapons/types'
 
 export interface DamagePayloadConfig extends CapabilityConfig {
   minDamage?: number

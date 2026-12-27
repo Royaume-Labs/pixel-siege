@@ -1,8 +1,8 @@
 import * as THREE from 'three'
 import { describe, expect, it, vi } from 'vitest'
-import { AssetManager } from './asset-manager.ts'
-import { ModelFactory, ModelInstance } from './model-factory.ts'
-import { ModelLoader } from './model-loader.ts'
+import { AssetManager } from '@/game/render/asset-manager'
+import { ModelFactory, ModelInstance } from '@/game/render/model-factory'
+import { ModelLoader } from '@/game/render/model-loader'
 
 function createSourceGltf() {
   const scene = new THREE.Group()

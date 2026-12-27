@@ -1,4 +1,4 @@
-import { formatNumber } from '../screens/hud-format.ts'
+import { formatNumber } from '@/ui/screens/hud-format'
 
 const CELLS = 10
 /** A heart made of blocks: rows of the 9 x 8 pixel drawing. */

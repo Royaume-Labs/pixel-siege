@@ -3,8 +3,8 @@ import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { expect, test } from 'vitest'
 
-import { Hud } from './hud.tsx'
-import type { HudSnapshot } from './hud-types.ts'
+import { Hud } from '@/ui/screens/hud'
+import type { HudSnapshot } from '@/ui/screens/hud-types'
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 

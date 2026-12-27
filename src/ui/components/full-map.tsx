@@ -1,4 +1,4 @@
-import type { HudWholeMap } from '../../shared/types/hud.ts'
+import type { HudWholeMap } from '@/shared/types/hud'
 
 export interface FullMapProps {
   map: HudWholeMap

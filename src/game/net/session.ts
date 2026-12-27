@@ -3,7 +3,7 @@
  * sends messages to the session and applies only what the session hands back.
  */
 
-import type { SkinLoadout } from '../data/skins.ts'
+import type { SkinLoadout } from '@/game/data/skins'
 
 /** Sent by the host to every player, itself included. */
 export type StartRunMessage = {

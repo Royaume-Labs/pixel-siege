@@ -1,4 +1,4 @@
-import { DEFAULT_DELTA_TIME, MAX_DELTA_TIME } from './constants.ts'
+import { DEFAULT_DELTA_TIME, MAX_DELTA_TIME } from '@/game/core/constants'
 
 const MILLISECONDS_PER_SECOND = 1000
 

@@ -1,8 +1,8 @@
 /* What the player carries: at the start, from a save, and when it changes. */
-import type { SavedKit } from '../../shared/types/saved-game.ts'
-import { MAIN_SLOT, SIDE_SLOT } from '../components/player/weaponry.ts'
-import type { Game } from '../core/game.ts'
-import { WEAPON_EVENTS } from '../weapons/weapon-events.ts'
+import type { SavedKit } from '@/shared/types/saved-game'
+import { MAIN_SLOT, SIDE_SLOT } from '@/game/components/player/weaponry'
+import type { Game } from '@/game/core/game'
+import { WEAPON_EVENTS } from '@/game/weapons/weapon-events'
 
 /** The knife of the arrival, carried where the big weapon will go. */
 export const KNIFE_ID = 'axe'

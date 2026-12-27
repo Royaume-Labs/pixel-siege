@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
-import { canWear, decodeLook, DEFAULT_LOOK, encodeLook, FREE_PIECES, fullLook, ownedLook, piecePrice, rarityOfPiece, WARDROBE_COLLECTIONS, WARDROBE_RARITIES, WARDROBE_SLOTS, type WardrobeRarity } from './wardrobe.ts'
+import { canWear, decodeLook, DEFAULT_LOOK, encodeLook, FREE_PIECES, fullLook, ownedLook, piecePrice, rarityOfPiece, WARDROBE_COLLECTIONS, WARDROBE_RARITIES, WARDROBE_SLOTS, type WardrobeRarity } from '@/game/data/wardrobe'
 
 function nodesOf(path: string) {
   const glb = readFileSync(`public/assets/models/${path}`)

@@ -1,9 +1,9 @@
 /* A fallen player: the second winds, the second chance bought, the end. */
-import { RESPAWN_SECONDS } from '../core/constants.ts'
-import type { Game } from '../core/game.ts'
-import { REVIVE_GRACE } from '../entities/player/player.ts'
-import { modLevel } from '../weapons/weapon-modifiers.ts'
-import { announceWeapon, giveStartingWeapons } from './kit.ts'
+import { RESPAWN_SECONDS } from '@/game/core/constants'
+import type { Game } from '@/game/core/game'
+import { REVIVE_GRACE } from '@/game/entities/player/player'
+import { modLevel } from '@/game/weapons/weapon-modifiers'
+import { announceWeapon, giveStartingWeapons } from '@/game/run/kit'
 
 /** Immunity a level of Dernier souffle adds to the one of every second wind. */
 const LASTSTAND_GRACE = 2

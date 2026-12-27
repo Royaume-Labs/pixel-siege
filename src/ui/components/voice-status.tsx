@@ -1,6 +1,6 @@
-import { voiceStatusLines, type VoiceStatusProps } from './voice-status-lines.ts'
+import { voiceStatusLines, type VoiceStatusProps } from '@/ui/components/voice-status-lines'
 
-export type { VoiceStatusProps } from './voice-status-lines.ts'
+export type { VoiceStatusProps } from '@/ui/components/voice-status-lines'
 
 /** What the voice chat is doing, in a corner of the screen. */
 export function VoiceStatus(props: VoiceStatusProps) {

@@ -2,8 +2,8 @@
  * The forest around the walls: where every tree stands. What a species looks
  * like belongs to the renderer.
  */
-import { draws } from './builder.ts'
-import { HALF, inCity, isWater, PLAY, sceneryHeight } from './ground.ts'
+import { draws } from '@/game/world/royaume/builder'
+import { HALF, inCity, isWater, PLAY, sceneryHeight } from '@/game/world/royaume/ground'
 
 export interface Tree {
   species: number

@@ -1,13 +1,13 @@
-import { clamp } from '../../../shared/utils/math.ts'
-import { ENEMY_TUNING } from '../../data/enemy-tuning.ts'
-import { INPUT_ACTIONS } from '../input/input-bindings.ts'
-import { PLAYER_EVENTS, PLAYER_LOOK } from '../../entities/player/player-state.ts'
-import type { EventEmitter } from '../../core/event-bus.ts'
-import type { Player } from '../../entities/player/player.ts'
-import type { InputSystem } from '../input/input-system.ts'
-import type { PlayerPhysicsSystem } from './player-physics-system.ts'
-import { boostSlideJump, evadeSpeed, readEvadeTaps, readSlideKey, slideOnLanding } from './player-evade.ts'
-import { PLAYER_POSTURES } from '../../core/constants.ts'
+import { clamp } from '@/shared/utils/math'
+import { ENEMY_TUNING } from '@/game/data/enemy-tuning'
+import { INPUT_ACTIONS } from '@/game/systems/input/input-bindings'
+import { PLAYER_EVENTS, PLAYER_LOOK } from '@/game/entities/player/player-state'
+import type { EventEmitter } from '@/game/core/event-bus'
+import type { Player } from '@/game/entities/player/player'
+import type { InputSystem } from '@/game/systems/input/input-system'
+import type { PlayerPhysicsSystem } from '@/game/systems/player/player-physics-system'
+import { boostSlideJump, evadeSpeed, readEvadeTaps, readSlideKey, slideOnLanding } from '@/game/systems/player/player-evade'
+import { PLAYER_POSTURES } from '@/game/core/constants'
 
 function lerp(from: number, to: number, t: number) {
   return from + (to - from) * t

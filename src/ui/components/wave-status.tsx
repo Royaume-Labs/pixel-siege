@@ -1,6 +1,6 @@
-import type { HudRun } from '../screens/hud-types.ts'
-import { formatNumber } from '../screens/hud-format.ts'
-import { HudFrame } from './hud-frame.tsx'
+import type { HudRun } from '@/ui/screens/hud-types'
+import { formatNumber } from '@/ui/screens/hud-format'
+import { HudFrame } from '@/ui/components/hud-frame'
 
 const WAVE_SHAPE = '88,0 1163,0 1163,32 1216,32 1208,127 1190,127 1190,152 1206,152 1198,232 1163,232 1163,265 0,265 10,205 38,205 43,167 63,162 68,127 88,117'
 const ZOMBIES_SHAPE = '6,0 1200,0 1208,28 1228,28 1228,303 1210,323 1193,338 483,338 448,303 418,173 0,173 -12,150 -12,28'

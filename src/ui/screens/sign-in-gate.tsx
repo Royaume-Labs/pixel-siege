@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react'
-import { Button } from '../components/button.tsx'
-import { GameLogo } from '../components/game-logo.tsx'
-import { Heading } from '../components/heading.tsx'
-import { Panorama } from '../components/panorama.tsx'
-import { Screen } from '../components/screen.tsx'
-import { useDiscordSession, type DiscordProfile } from '../hooks/use-discord-session.ts'
+import { Button } from '@/ui/components/button'
+import { GameLogo } from '@/ui/components/game-logo'
+import { Heading } from '@/ui/components/heading'
+import { Panorama } from '@/ui/components/panorama'
+import { Screen } from '@/ui/components/screen'
+import { useDiscordSession, type DiscordProfile } from '@/ui/hooks/use-discord-session'
 
 function signIn() {
   window.location.assign('/api/auth/login')

@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
-import type { VoiceSettings } from '../../shared/types/settings.ts'
-import { BaseSelect } from '../base/select.tsx'
-import { createMeter, openMicrophone } from '../voice/browser-audio.ts'
-import { Button } from './button.tsx'
+import type { VoiceSettings } from '@/shared/types/settings'
+import { BaseSelect } from '@/ui/base/select'
+import { createMeter, openMicrophone } from '@/ui/voice/browser-audio'
+import { Button } from '@/ui/components/button'
 
 /** Milliseconds between two readings of the level. */
 const UPDATE_MS = 50

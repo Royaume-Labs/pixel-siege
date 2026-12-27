@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 
-import { WORLD_HALF_EXTENT } from '../world-constants.ts'
-import { Collider } from './collider.ts'
-import { GROUND_Y, INSIDE_EPSILON, SUPPORT_BAND_ABOVE, SUPPORT_BAND_BELOW, VERTICAL_STEP, VERTICAL_TOP_MARGIN, collideCircle, isInsideWorldBounds, rayAABB, rayEnemies, rayWorld } from './collision-queries.ts'
+import { WORLD_HALF_EXTENT } from '@/game/world/world-constants'
+import { Collider } from '@/game/world/collision/collider'
+import { GROUND_Y, INSIDE_EPSILON, SUPPORT_BAND_ABOVE, SUPPORT_BAND_BELOW, VERTICAL_STEP, VERTICAL_TOP_MARGIN, collideCircle, isInsideWorldBounds, rayAABB, rayEnemies, rayWorld } from '@/game/world/collision/collision-queries'
 
 function makeCollider(overrides = {}) {
   return new Collider({ minx: 1, maxx: 3, miny: 0, maxy: 2, minz: 1, maxz: 3, ...overrides })

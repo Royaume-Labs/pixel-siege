@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from 'vitest'
-import { renderElement } from '../test-helpers/render-element.ts'
-import { WeaponPanel } from './weapon-panel.tsx'
+import { renderElement } from '@/ui/test-helpers/render-element'
+import { WeaponPanel } from '@/ui/components/weapon-panel'
 
 const PISTOL = {
   name: 'PIOCHE-9',

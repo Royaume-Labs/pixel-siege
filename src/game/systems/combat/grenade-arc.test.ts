@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { grenadeArc } from './grenade-arc.ts'
+import { grenadeArc } from '@/game/systems/combat/grenade-arc'
 
 const open = {
   rayWorld: () => null,

@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 import { act, type ComponentProps } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { renderElement } from '../test-helpers/render-element.ts'
-import { MenuScreen } from './menu-screen.tsx'
-import { DEFAULT_SETTINGS } from '../../shared/constants/settings.ts'
+import { renderElement } from '@/ui/test-helpers/render-element'
+import { MenuScreen } from '@/ui/screens/menu-screen'
+import { DEFAULT_SETTINGS } from '@/shared/constants/settings'
 
 const stats = { count: 1, health: 1, damage: 1, loot: 1, score: 1 }
 const DIFFICULTIES = [

@@ -1,7 +1,7 @@
-import { CHEST_RARITY_BOUNDS, CHEST_TABLE, ENEMY_DROPS, LOOT, PLACE_FAVOUR, PLACE_LOOT, PLACE_WEAPONS, type ChestRewardType, type PickupKind } from '../../data/loot.ts'
-import { WEAPONS } from '../../data/weapons.ts'
-import { isInPlay } from '../../data/kingdom-arms.ts'
-import type { ChestStyle } from '../../data/loot-models.ts'
+import { CHEST_RARITY_BOUNDS, CHEST_TABLE, ENEMY_DROPS, LOOT, PLACE_FAVOUR, PLACE_LOOT, PLACE_WEAPONS, type ChestRewardType, type PickupKind } from '@/game/data/loot'
+import { WEAPONS } from '@/game/data/weapons'
+import { isInPlay } from '@/game/data/kingdom-arms'
+import type { ChestStyle } from '@/game/data/loot-models'
 
 /** Pure reward resolution; every draw comes from the caller's stream. */
 export type Draw = () => number

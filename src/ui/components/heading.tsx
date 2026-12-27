@@ -1,4 +1,4 @@
-import { classNames } from './class-names.ts'
+import { classNames } from '@/ui/components/class-names'
 
 export interface HeadingProps {
   title: React.ReactNode

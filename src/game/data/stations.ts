@@ -2,7 +2,7 @@
  * The three stations of the kingdom. They only stand during the break after a
  * wave, near each player, and sell for ROY.
  */
-import { deepFreeze } from '../../shared/utils/deep-freeze.ts'
+import { deepFreeze } from '@/shared/utils/deep-freeze'
 
 export type StationKind = 'supply' | 'workbench' | 'armory'
 

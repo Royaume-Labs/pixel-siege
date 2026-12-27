@@ -3,8 +3,8 @@
  * casing. Visual only. A weapon takes the look of its class, so that a new one
  * needs no entry; `OVERRIDES` holds what makes a weapon stand out.
  */
-import { WEAPONS } from './weapons.ts'
-import { deepFreeze } from '../../shared/utils/deep-freeze.ts'
+import { WEAPONS } from '@/game/data/weapons'
+import { deepFreeze } from '@/shared/utils/deep-freeze'
 
 export interface FlashLook {
   /** Length of the flame in front of the muzzle, in metres. */
