@@ -137,10 +137,10 @@ html:not(.phone) .ui-screen:has(.ui-back) .ui-screen__body {
   cursor: pointer;
 }
 
-.ui-bindings__key:hover,
 .ui-bindings__key:focus-visible,
 .ui-bindings__key[aria-pressed='true'] {
-  outline: calc(2 * var(--ui-unit)) solid var(--color-hud-cyan);
+  outline: none;
+  border-color: var(--color-hud-cyan);
 }
 
 .trophy {

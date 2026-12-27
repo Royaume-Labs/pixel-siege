@@ -43,11 +43,7 @@
   text-align: center;
 }
 
-.ui-option:hover,
-.ui-card:hover {
-  border-color: var(--color-hud-yellow);
-  color: var(--color-text);
-}
+/* A card is lit by the keyboard focus or by being picked, never by the pointer passing over it. */
 
 .ui-option[data-checked] {
   border-color: var(--color-hud-yellow);

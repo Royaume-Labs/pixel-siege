@@ -165,33 +165,27 @@ describe('MenuScreen', () => {
     expect(button(container, 'DÉPLOYER')).toBeDefined()
   })
 
-  it('keeps online actions disabled until a session layer is given', async () => {
-    publicRooms([])
+  it('keeps the ways into a session disabled until a session layer is given', () => {
     const container = render()
 
     click(button(container, 'JOUER')!)
     click(button(container, 'MULTIJOUEUR')!)
-    await settle()
 
-    expect(button(container, 'HÉBERGER')!.disabled).toBe(true)
-    expect(button(container, 'REJOINDRE')!.disabled).toBe(true)
+    // Tagged as still to come, so their text does not match exactly.
+    const entries = [...container.querySelectorAll('button')].filter(
+      (element) => element.textContent!.startsWith('HÉBERGER UNE PARTIE') || element.textContent!.startsWith('REJOINDRE PAR CODE'),
+    )
+    expect(entries.map((element) => element.disabled)).toEqual([true, true])
     expect(container.textContent).toContain('Bientôt')
-    expect(container.textContent).toContain('Aucune partie publique')
   })
 
-  it('hosts, private then public, and joins by code through the supplied callbacks', async () => {
-    publicRooms([])
-    const multiplayer = { onHost: vi.fn(), onJoin: vi.fn(), previousCode: 'ABC123' }
+  it('hosts, private then public, through the supplied callback', () => {
+    const multiplayer = { onHost: vi.fn(), onJoin: vi.fn() }
     const container = render({ multiplayer })
 
     click(button(container, 'JOUER')!)
     click(button(container, 'MULTIJOUEUR')!)
-    await settle()
-
-    // The code of the last game is offered again, as the server gave it.
-    expect(container.querySelector('input')!.value).toBe('ABC123')
-    click(button(container, 'REPRENDRE')!)
-    expect(multiplayer.onJoin).toHaveBeenLastCalledWith('ABC123')
+    click(button(container, 'HÉBERGER UNE PARTIE')!)
 
     const privacy = container.querySelector('[aria-label="Visibilité de la partie"]')!
     expect([...privacy.querySelectorAll('button')].map((element) => element.getAttribute('aria-pressed'))).toEqual(['true', 'false'])
@@ -203,6 +197,20 @@ describe('MenuScreen', () => {
     click(button(container, 'HÉBERGER')!)
     expect(multiplayer.onHost).toHaveBeenLastCalledWith(true)
     expect(multiplayer.onHost).toHaveBeenCalledTimes(2)
+  })
+
+  it('joins by code, offering the last game to resume, and goes back one screen per Escape', () => {
+    const multiplayer = { onHost: vi.fn(), onJoin: vi.fn(), previousCode: 'ABC123' }
+    const container = render({ multiplayer })
+
+    click(button(container, 'JOUER')!)
+    click(button(container, 'MULTIJOUEUR')!)
+    click(button(container, 'REJOINDRE PAR CODE')!)
+
+    // The code of the last game is offered again, as the server gave it.
+    expect(container.querySelector('input')!.value).toBe('ABC123')
+    click(button(container, 'REPRENDRE')!)
+    expect(multiplayer.onJoin).toHaveBeenLastCalledWith('ABC123')
 
     const input = container.querySelector('input')!
     const setValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!
@@ -219,9 +227,15 @@ describe('MenuScreen', () => {
       input.dispatchEvent(new Event('input', { bubbles: true }))
     })
     expect(button(container, 'REJOINDRE')!.disabled).toBe(true)
+
+    // Back to the ways in, then back to the mode.
+    press('Escape')
+    expect(button(container, 'REJOINDRE PAR CODE')).toBeDefined()
+    press('Escape')
+    expect(button(container, 'MULTIJOUEUR')).toBeDefined()
   })
 
-  it('lists the public games and joins one with a click', async () => {
+  it('lists the public games on their own screen and joins one with a click', async () => {
     publicRooms([
       { code: 'LMNOP', players: 1, wave: 0, underway: false },
       { code: 'STUVW', players: 3, wave: 12, underway: true },
@@ -231,6 +245,7 @@ describe('MenuScreen', () => {
 
     click(button(container, 'JOUER')!)
     click(button(container, 'MULTIJOUEUR')!)
+    click(button(container, 'PARTIES PUBLIQUES')!)
     await settle()
 
     const rooms = [...container.querySelectorAll('.rooms__room')]
@@ -246,11 +261,11 @@ describe('MenuScreen', () => {
 
     click(button(container, 'JOUER')!)
     click(button(container, 'MULTIJOUEUR')!)
+    click(button(container, 'PARTIES PUBLIQUES')!)
     await settle()
 
     expect(container.textContent).toContain('Impossible de lire la liste des parties.')
   })
-
   it('opens the settings from the corner of a menu', () => {
     const container = render()
 

@@ -49,9 +49,9 @@ button.bestiary__card {
   cursor: pointer;
 }
 
-button.bestiary__card:hover,
 button.bestiary__card:focus-visible {
-  outline: calc(3 * var(--ui-unit)) solid var(--rarity);
+  outline: none;
+  border-color: var(--rarity);
 }
 
 .bestiary__card--locked {

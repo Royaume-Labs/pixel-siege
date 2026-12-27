@@ -156,7 +156,13 @@ body,
 .ui-card:focus-visible,
 .ui-field__input:focus-visible,
 .ui-option:focus-visible {
-  outline: calc(2 * var(--ui-unit)) solid #ffd81a;
+  outline: none;
+}
+
+.ui-card:focus-visible,
+.ui-option:focus-visible {
+  border-image-source: var(--frame-gold);
+  color: #fff;
 }
 
 /* Cards and choices */
@@ -166,11 +172,6 @@ body,
   background: none;
   color: var(--color-hud-muted);
   padding: calc(4 * var(--ui-unit));
-}
-.ui-option:hover,
-.ui-card:hover {
-  border-image-source: var(--frame-gold);
-  color: #fff;
 }
 .ui-option[data-checked] {
   border-image-source: var(--frame-gold);

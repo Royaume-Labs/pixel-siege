@@ -269,12 +269,18 @@
   cursor: default;
 }
 
+/* The keyboard position shows in the frame itself: no ring around the element. */
 .ui-button:focus-visible,
 .ui-card:focus-visible,
 .ui-field__input:focus-visible,
 .ui-option:focus-visible {
-  outline: calc(2 * var(--ui-unit)) solid var(--color-hud-cyan);
-  outline-offset: calc(2 * var(--ui-unit));
+  outline: none;
+}
+
+.ui-card:focus-visible,
+.ui-option:focus-visible {
+  border-color: var(--color-hud-yellow);
+  color: var(--color-text);
 }
 
 /* Navigation entry: bare text with an accent bar when active. */
