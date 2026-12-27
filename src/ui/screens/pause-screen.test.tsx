@@ -17,7 +17,7 @@ describe('PauseScreen', () => {
     const handlers = { onResume: vi.fn(), onQuit: vi.fn(), onAbandon: vi.fn(), onChangeView: vi.fn(), onRestart: vi.fn() }
     rendered = renderElement(
       <PauseScreen
-        run={{ wave: 2, waveCount: 10, difficulty: 'NORMAL', score: 0, kills: 0 }}
+        run={{ wave: 2, waveCount: 10, difficulty: 'NORMAL', score: 0, kills: 0, ownKills: 0 }}
         weapons={[]}
         mods={[]}
         settings={DEFAULT_SETTINGS}

@@ -21,6 +21,39 @@
   box-sizing: border-box;
 }
 
+/*
+ * Scrollbars of every scroll area (menus, panels, lists): thin, square, in the
+ * HUD's colours, without arrow buttons. Chrome 121+ and Firefox use these two
+ * properties and then ignore the `::-webkit-` rules below, which serve Safari
+ * and older WebKit.
+ */
+* {
+  scrollbar-width: thin;
+}
+
+:root {
+  scrollbar-color: var(--color-hud-muted) var(--color-hud-shadow);
+}
+
+::-webkit-scrollbar {
+  width: max(6px, calc(8 * var(--ui-unit)));
+  height: max(6px, calc(8 * var(--ui-unit)));
+}
+
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: var(--color-hud-shadow);
+}
+
+::-webkit-scrollbar-thumb {
+  border-radius: 0;
+  background: var(--color-hud-muted);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-ui-button-hover);
+}
+
 html,
 body,
 #root {

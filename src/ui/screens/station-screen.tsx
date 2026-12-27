@@ -56,7 +56,7 @@ export function StationScreen({ station, credits, seconds = null, multiplayer = 
                 key: tune.stat as string,
                 name: tune.name,
                 image: null,
-                detail: full ? 'MAX' : '■'.repeat(tune.level) + '□'.repeat(tune.levels - tune.level),
+                detail: full ? tune.locked : '■'.repeat(tune.level) + '□'.repeat(tune.levels - tune.level),
                 price: full ? null : tune.price,
                 change: `${tune.now} → ${tune.next}`,
                 order: { type: 'tune', slot: weapon.slot, stat: tune.stat } as StationOrder,
@@ -146,6 +146,19 @@ export function StationScreen({ station, credits, seconds = null, multiplayer = 
           )}
           <Button onClick={onClose}>Fermer</Button>
         </div>
+        {station.kind === 'armory' && !!station.resale?.length && (
+          <>
+            <h2 className="ui-section">Revendre</h2>
+            <p className="ui-note">Jusqu’à la prochaine vague, l’armurerie reprend une arme achetée pendant cette pause.</p>
+            <div className="ui-station__row" role="group" aria-label="Revendre">
+              {station.resale.map((weapon) => (
+                <Button key={weapon.slot} onClick={() => buy({ type: 'sell', slot: weapon.slot })}>
+                  REVENDRE {weapon.name} <Price value={weapon.price} />
+                </Button>
+              ))}
+            </div>
+          </>
+        )}
       </div>
     </Screen>
   )

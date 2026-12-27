@@ -15,7 +15,7 @@ import { TrophiesScreen, type TrophiesScreenProps } from './trophies-screen.tsx'
 
 export interface PauseScreenProps {
   /** Absent while the game has no waves. */
-  run?: Pick<HudRun, 'wave' | 'waveCount' | 'difficulty' | 'score' | 'kills'>
+  run?: Pick<HudRun, 'wave' | 'waveCount' | 'difficulty' | 'score' | 'kills' | 'ownKills'>
   multiplayer?: boolean
   profile?: Profile
   weapons: InventoryScreenProps['weapons']
@@ -79,7 +79,9 @@ export function PauseScreen({
   }
 
   const progress = run
-    ? `Vague ${run.wave} sur ${run.waveCount}, ${run.difficulty}. Score ${formatNumber(run.score)}, ${formatNumber(run.kills)} éliminations.`
+    ? `Vague ${run.wave} sur ${run.waveCount}, ${run.difficulty}. Score ${formatNumber(run.score)}, ${formatNumber(multiplayer ? run.ownKills : run.kills)} éliminations${
+        multiplayer ? ` (${formatNumber(run.kills)} pour l’escouade)` : ''
+      }.`
     : 'Revenir à la partie.'
 
   return (

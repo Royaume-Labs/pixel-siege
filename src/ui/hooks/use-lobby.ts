@@ -111,7 +111,7 @@ export function useLobby(onMessage: (message: SessionMessage) => void) {
     return stop
   })
 
-  async function open(code?: string) {
+  async function open(code?: string, isPublic = false) {
     setError(null)
     const online = new SocketSession(sessionUrl(), playerKey())
     // Listening before connecting: the players already there are announced.
@@ -126,7 +126,7 @@ export function useLobby(onMessage: (message: SessionMessage) => void) {
 
     try {
       if (code) await online.join(code)
-      else await online.host()
+      else await online.host(isPublic)
       // Lets the announcements that follow the welcome arrive.
       await new Promise((resolve) => setTimeout(resolve, 100))
       counted = true
@@ -138,14 +138,18 @@ export function useLobby(onMessage: (message: SessionMessage) => void) {
       console.error('Cannot open the session', cause)
       setError(code ? 'Impossible de rejoindre : code inconnu ou partie complète.' : "Impossible d'héberger une partie.")
       stop()
+      return false
     }
+
+    return true
   }
 
   return {
     session,
     lobby,
     error,
-    host: () => open(),
+    dismissError: () => setError(null),
+    host: (isPublic = false) => open(undefined, isPublic),
     join: (code: string) => open(code),
     leave,
   }

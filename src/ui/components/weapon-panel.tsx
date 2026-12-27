@@ -12,26 +12,33 @@ export interface WeaponPanelProps extends HudWeapons {
 }
 
 /**
- * The two weapons at the bottom right: the big one in the wide frame, the small
- * one on its right. The one in hand is lit.
+ * The two weapons at the bottom right: the one in hand in the wide frame on
+ * the left, with its ammunition, the other small on its right. Each keeps the
+ * number of its key.
  */
 export function WeaponPanel({ items, activeSlot, onSelect }: WeaponPanelProps) {
+  // The slot in hand first, the other one after.
+  const shown = [activeSlot, ...items.map((_, slot) => slot).filter((slot) => slot !== activeSlot)]
+
   return (
     <section className="weapons" aria-label="Armes">
-      {[items[0], items[1]].map((weapon, index) => (
-        <HudFrame
-          key={index}
-          className={['weapon', index === 0 ? 'weapon--main' : 'weapon--side', index === activeSlot ? 'weapon--active' : ''].join(' ')}
-          shape={index === 0 ? MAIN_SHAPE : SIDE_SHAPE}
-          size={index === 0 ? [1020, 300] : [260, 239]}
-          aria-current={index === activeSlot ? 'true' : undefined}
-          aria-label={weapon?.name ?? 'vide'}
-          onPointerDown={onSelect && (() => onSelect(index + 1))}
-        >
-          {weapon && <WeaponContent {...weapon} />}
-          <kbd className="weapon__key">{index + 1}</kbd>
-        </HudFrame>
-      ))}
+      {shown.map((slot, index) => {
+        const weapon = items[slot]
+        return (
+          <HudFrame
+            key={slot}
+            className={['weapon', index === 0 ? 'weapon--main' : 'weapon--side', slot === activeSlot ? 'weapon--active' : ''].join(' ')}
+            shape={index === 0 ? MAIN_SHAPE : SIDE_SHAPE}
+            size={index === 0 ? [1020, 300] : [260, 239]}
+            aria-current={slot === activeSlot ? 'true' : undefined}
+            aria-label={weapon?.name ?? 'vide'}
+            onPointerDown={onSelect && (() => onSelect(slot + 1))}
+          >
+            {weapon && <WeaponContent {...weapon} />}
+            <kbd className="weapon__key">{slot + 1}</kbd>
+          </HudFrame>
+        )
+      })}
     </section>
   )
 }

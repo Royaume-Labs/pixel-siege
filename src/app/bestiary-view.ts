@@ -6,6 +6,7 @@ import { ZOMBIES, type ZombieKind } from '../game/data/zombies/index.ts'
 import { ZOMBIE_FAMILIES, ZOMBIE_ROSTER } from '../game/data/zombies/roster.ts'
 import { zombieSheet } from '../game/data/zombies/sheet.ts'
 import { MAX_HIT_SHARE } from '../game/data/zombies/spawn-rules.ts'
+import { GOLD_ZOMBIE_KIND } from '../game/data/zombies/gold.ts'
 import type { BestiaryEntry, LockedZombie } from '../ui/screens/bestiary-types.ts'
 import type { BestiaryRecord } from '../ui/hooks/use-bestiary.ts'
 
@@ -37,8 +38,10 @@ export function bestiaryEntries({ kills, bestWave }: BestiaryRecord): BestiaryEn
         ['Détection', `${number(sheet.detection)} m`],
         ['Portée', `${number(sheet.reach)} m`],
         ['Récupération', `${number(sheet.cooldown)} s`],
-        ['Récompense', `${number(sheet.reward)} points`],
       ],
+      // What a kill pays at the end of the wave, drawn by the server; the gilded body up to 500.
+      loot: id === GOLD_ZOMBIE_KIND ? { min: 1, max: 500 } : { min: 1, max: 10 },
+      score: sheet.reward,
       attacks: sheet.attacks.map((attack) => ({
         name: attack.name,
         description: attack.description,

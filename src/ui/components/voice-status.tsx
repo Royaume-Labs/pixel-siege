@@ -1,24 +1,20 @@
-import type { VoiceState } from '../hooks/use-voice.ts'
+import { voiceStatusLines, type VoiceStatusProps } from './voice-status-lines.ts'
 
-export interface VoiceStatusProps {
-  state: Readonly<VoiceState>
-  pushToTalk: boolean
-  /** Names of the bound keys. */
-  talkKey: string
-  toggleKey: string
-}
+export type { VoiceStatusProps } from './voice-status-lines.ts'
 
 /** What the voice chat is doing, in a corner of the screen. */
-export function VoiceStatus({ state, pushToTalk, talkKey, toggleKey }: VoiceStatusProps) {
-  const labels = {
-    off: `VOCAL COUPÉ (${toggleKey})`,
-    starting: 'MICRO…',
-    failed: 'MICRO INDISPONIBLE',
-    on: state.talking ? 'VOUS PARLEZ' : pushToTalk ? `${talkKey} : PARLER` : 'MICRO : PARLEZ',
-  }
+export function VoiceStatus(props: VoiceStatusProps) {
+  const [status, ...speakers] = voiceStatusLines(props)
+  const talking = props.state.talking
+
   return (
-    <p className={state.talking ? 'voice-status voice-status--talking' : 'voice-status'} role="status">
-      {labels[state.status]}
-    </p>
+    <div className={talking ? 'voice-status voice-status--talking' : 'voice-status'} role="status">
+      <p>{status}</p>
+      {speakers.map((line) => (
+        <p key={line} className="voice-status__speaker">
+          {line}
+        </p>
+      ))}
+    </div>
   )
 }

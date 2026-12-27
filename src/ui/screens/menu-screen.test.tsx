@@ -27,7 +27,25 @@ describe('MenuScreen', () => {
   afterEach(() => {
     rendered?.unmount()
     rendered = null
+    vi.unstubAllGlobals()
   })
+
+  /** The server answers with these public games, or cannot be reached. */
+  const publicRooms = (rooms: object[] | null) => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => {
+        if (rooms === null) throw new Error('offline')
+
+        return {
+          ok: true,
+          json: async () => ({ rooms }),
+        } as Response
+      }),
+    )
+  }
+
+  const settle = () => act(async () => {})
 
   function render(props?: Partial<ComponentProps<typeof MenuScreen>>) {
     rendered = renderElement(
@@ -111,7 +129,7 @@ describe('MenuScreen', () => {
     expect(document.activeElement!.textContent).toBe('VESTIAIRE')
     press('ArrowUp')
     press('ArrowUp')
-    expect(document.activeElement!.textContent).toBe('CRÉDITS')
+    expect(document.activeElement!.textContent).toBe('STATISTIQUES')
   })
 
   it('deploys with the picked difficulty and nothing else', () => {
@@ -142,36 +160,94 @@ describe('MenuScreen', () => {
     expect(button(container, 'JOUER')).toBeDefined()
   })
 
-  it('keeps online actions disabled until a session layer is given', () => {
+  it('keeps online actions disabled until a session layer is given', async () => {
+    publicRooms([])
     const container = render()
 
     click(button(container, 'JOUER')!)
     click(button(container, 'MULTIJOUEUR')!)
     click(container.querySelector('.ui-card')!)
+    await settle()
 
-    expect(button(container, 'HÉBERGER UNE PARTIE')!.disabled).toBe(true)
+    expect(button(container, 'HÉBERGER')!.disabled).toBe(true)
+    expect(button(container, 'REJOINDRE')!.disabled).toBe(true)
+    expect(container.textContent).toContain('Bientôt')
+    expect(container.textContent).toContain('Aucune partie publique')
+  })
+
+  it('hosts, private then public, and joins by code through the supplied callbacks', async () => {
+    publicRooms([])
+    const multiplayer = { onHost: vi.fn(), onJoin: vi.fn(), previousCode: 'ABC123' }
+    const container = render({ multiplayer })
+
+    click(button(container, 'JOUER')!)
+    click(button(container, 'MULTIJOUEUR')!)
+    click(container.querySelector('.ui-card')!)
+    await settle()
+
+    // The code of the last game is offered again, as the server gave it.
+    expect(container.querySelector('input')!.value).toBe('ABC123')
+    click(button(container, 'REPRENDRE')!)
+    expect(multiplayer.onJoin).toHaveBeenLastCalledWith('ABC123')
+
+    const privacy = container.querySelector('[aria-label="Visibilité de la partie"]')!
+    expect([...privacy.querySelectorAll('button')].map((element) => element.getAttribute('aria-pressed'))).toEqual(['true', 'false'])
+    click(button(container, 'HÉBERGER')!)
+    expect(multiplayer.onHost).toHaveBeenLastCalledWith(false)
+
+    click(button(container, 'PUBLIQUE')!)
+    expect([...privacy.querySelectorAll('button')].map((element) => element.getAttribute('aria-pressed'))).toEqual(['false', 'true'])
+    click(button(container, 'HÉBERGER')!)
+    expect(multiplayer.onHost).toHaveBeenLastCalledWith(true)
+    expect(multiplayer.onHost).toHaveBeenCalledTimes(2)
+
+    const input = container.querySelector('input')!
+    const setValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!
+    act(() => {
+      setValue.call(input, ' xyz789 ')
+      input.dispatchEvent(new Event('input', { bubbles: true }))
+    })
+    click(button(container, 'REJOINDRE')!)
+    expect(multiplayer.onJoin).toHaveBeenLastCalledWith('XYZ789')
+
+    // No code, no join.
+    act(() => {
+      setValue.call(input, '   ')
+      input.dispatchEvent(new Event('input', { bubbles: true }))
+    })
     expect(button(container, 'REJOINDRE')!.disabled).toBe(true)
   })
 
-  it('hosts and joins through the supplied callbacks', () => {
+  it('lists the public games and joins one with a click', async () => {
+    publicRooms([
+      { code: 'LMNOP', players: 1, wave: 0, underway: false },
+      { code: 'STUVW', players: 3, wave: 12, underway: true },
+    ])
     const multiplayer = { onHost: vi.fn(), onJoin: vi.fn() }
     const container = render({ multiplayer })
 
     click(button(container, 'JOUER')!)
     click(button(container, 'MULTIJOUEUR')!)
     click(container.querySelector('.ui-card')!)
-    click(button(container, 'HÉBERGER UNE PARTIE')!)
+    await settle()
 
-    const input = container.querySelector('input')!
-    const setValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!
-    act(() => {
-      setValue.call(input, ' abc123 ')
-      input.dispatchEvent(new Event('input', { bubbles: true }))
-    })
-    click(button(container, 'REJOINDRE')!)
+    const rooms = [...container.querySelectorAll('.rooms__room')]
+    expect(rooms.map((room) => room.textContent)).toEqual(['LMNOP1 joueur · en attenteREJOINDRE', 'STUVW3 joueurs · vague 12REJOINDRE'])
+    click(rooms[1].querySelector('button')!)
+    expect(multiplayer.onJoin).toHaveBeenCalledOnce()
+    expect(multiplayer.onJoin).toHaveBeenCalledWith('STUVW')
+  })
 
-    expect(multiplayer.onHost).toHaveBeenCalledOnce()
-    expect(multiplayer.onJoin).toHaveBeenCalledWith('ABC123')
+  it('says the public games cannot be read', async () => {
+    publicRooms(null)
+    const container = render()
+
+    click(button(container, 'JOUER')!)
+    click(button(container, 'MULTIJOUEUR')!)
+    click(container.querySelector('.ui-card')!)
+    await settle()
+
+    expect(container.textContent).toContain('Impossible de lire la liste des parties.')
   })
 
   it('opens the settings from the corner of a menu', () => {

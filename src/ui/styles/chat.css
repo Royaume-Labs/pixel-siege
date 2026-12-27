@@ -79,6 +79,42 @@
   opacity: 1;
 }
 
+.voice-status p {
+  margin: 0;
+}
+
+.voice-status__speaker {
+  color: #ffe066;
+}
+
+.talk-hints {
+  --chat-unit: min(calc(100vw / 1280), calc(100vh / 720));
+
+  position: fixed;
+  left: calc(16 * var(--chat-unit));
+  bottom: calc(100 * var(--chat-unit));
+  z-index: 100;
+  margin: 0;
+  font-family: var(--font-hud);
+  font-size: calc(15 * var(--chat-unit));
+  color: var(--color-text);
+  text-shadow: 0 calc(2 * var(--chat-unit)) 0 #000;
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+.talk-hints__key {
+  display: inline-block;
+  min-width: calc(22 * var(--chat-unit));
+  padding: calc(1 * var(--chat-unit)) calc(5 * var(--chat-unit));
+  background: #fff;
+  border-bottom: calc(3 * var(--chat-unit)) solid #9aa4b2;
+  color: #12161c;
+  text-align: center;
+  text-shadow: none;
+  font-family: inherit;
+}
+
 .chat-layer--menu .chat-box {
   right: calc(72 * var(--chat-unit));
   bottom: calc(250 * var(--chat-unit));

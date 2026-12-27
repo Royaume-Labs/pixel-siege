@@ -1,4 +1,5 @@
 import { playersAtWave, type ChapterStats } from '../../shared/types/stats.ts'
+import { BaseTabs } from '../base/tabs.tsx'
 import { Gauge } from '../components/gauge.tsx'
 import { PageScreen } from '../components/page-screen.tsx'
 import { useChapterStats } from '../hooks/use-chapter-stats.ts'
@@ -8,6 +9,24 @@ import { formatShare } from './stats-wording.ts'
 const MILESTONES = [5, 10, 25, 50, 100, 200, 300, 400, 500]
 
 const players = (count: number) => `${formatNumber(count)} joueur${count > 1 ? 's' : ''}`
+
+/** What a difficulty is called on the page. */
+export interface StatsDifficulty {
+  id: string
+  label: string
+}
+
+/** Best score of the player on a difficulty. */
+export interface BestScore {
+  difficulty: string
+  score: number
+}
+
+export interface StatisticsScreenProps {
+  difficulties: readonly StatsDifficulty[]
+  bestScores: readonly BestScore[]
+  onBack: () => void
+}
 
 function Share({ label, stats, count }: { label: string; stats: ChapterStats; count: number }) {
   return (
@@ -21,26 +40,57 @@ function Share({ label, stats, count }: { label: string; stats: ChapterStats; co
   )
 }
 
-/** How far all the players got in the chapter. */
-export function StatisticsScreen({ onBack }: { onBack: () => void }) {
+/**
+ * The statistics in two pages: what this browser achieved (its records by
+ * difficulty), and how far all the players got in the chapter together.
+ */
+export function StatisticsScreen({ difficulties, bestScores, onBack }: StatisticsScreenProps) {
   const stats = useChapterStats()
+
   return (
-    <PageScreen title="STATISTIQUES" subtitle="Chapitre 1 : Opération Royaume" onBack={onBack} wide>
-      {stats ? (
-        <>
-          <p className="ui-note">{players(stats.players)} sur ce chapitre</p>
-          <ul className="stats-list">
-            <Share label="Chapitre terminé" stats={stats} count={stats.completed} />
-            {MILESTONES.map((wave) => (
-              <Share key={wave} label={`Vague ${wave} atteinte`} stats={stats} count={playersAtWave(stats, wave)} />
-            ))}
-          </ul>
-        </>
-      ) : (
-        <p className="ui-note" role="status">
-          {stats === null ? 'Statistiques indisponibles.' : 'Chargement…'}
-        </p>
-      )}
+    <PageScreen title="STATISTIQUES" subtitle="Vos records, et le chapitre vu par tous" onBack={onBack} wide>
+      <BaseTabs
+        tabs={[
+          {
+            label: 'PERSONNEL',
+            content: (
+              <dl className="ui-list">
+                {difficulties.map((difficulty) => {
+                  const best = bestScores.find((entry) => entry.difficulty === difficulty.id)
+                  return (
+                    <div key={difficulty.id}>
+                      <dt>{difficulty.label}</dt>
+                      <dd>{best ? formatNumber(best.score) : 'Aucun record'}</dd>
+                    </div>
+                  )
+                })}
+              </dl>
+            ),
+          },
+          {
+            label: 'GLOBAL',
+            content: (
+              <>
+                {stats ? (
+                  <>
+                    <p className="ui-note">{players(stats.players)} sur ce chapitre</p>
+                    <ul className="stats-list">
+                      <Share label="Chapitre terminé" stats={stats} count={stats.completed} />
+                      {MILESTONES.map((wave) => (
+                        <Share key={wave} label={`Vague ${wave} atteinte`} stats={stats} count={playersAtWave(stats, wave)} />
+                      ))}
+                    </ul>
+                  </>
+                ) : (
+                  <p className="ui-note" role="status">
+                    {stats === null ? 'Statistiques indisponibles.' : 'Chargement…'}
+                  </p>
+                )}
+              </>
+            ),
+          },
+        ]}
+      />
     </PageScreen>
   )
 }

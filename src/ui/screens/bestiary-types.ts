@@ -19,6 +19,13 @@ export interface DiscoveredZombie {
   description: string
   behaviour: string
   stats: readonly (readonly [label: string, value: string])[]
+  /** ROY a kill can pay at the end of the wave, between these two. */
+  loot: {
+    min: number
+    max: number
+  }
+  /** Points of the in-game score a kill gives. */
+  score: number
   attacks: readonly BestiaryAttack[]
   abilities: readonly string[]
   weaknesses: readonly string[]

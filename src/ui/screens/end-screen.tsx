@@ -9,6 +9,8 @@ export interface RunResult {
   waveCount: number
   score: number
   kills: number
+  /** Kills of the local player; `undefined` for a squad of one. */
+  ownKills?: number
   /** In seconds. */
   time: number
 }
@@ -27,10 +29,11 @@ export interface EndScreenProps {
  * `time` is in seconds.
  */
 export function EndScreen({ result, standing, onReplay, onMenu }: EndScreenProps) {
-  const { victory } = result
+  const { victory, ownKills } = result
   const stats = [
     ['Vague', `${result.wave} / ${result.waveCount}`],
-    ['Éliminations', formatNumber(result.kills)],
+    ['Vos éliminations', formatNumber(ownKills ?? result.kills)],
+    ...(ownKills === undefined ? [] : ([['Éliminations de l’escouade', formatNumber(result.kills)]] as [string, string][])),
     ['Score', formatNumber(result.score)],
     ['Temps', formatTime(result.time)],
   ]

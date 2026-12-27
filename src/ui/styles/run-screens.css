@@ -126,6 +126,44 @@
   }
 }
 
+/* A vote: the level on offer, the votes so far, and the card voted for. */
+.bonus__level,
+.bonus__votes {
+  display: block;
+  margin-top: calc(6 * var(--ui-unit));
+  font-family: var(--font-hud);
+}
+
+.bonus__level {
+  color: var(--color-hud-muted);
+}
+
+.bonus__votes {
+  color: var(--color-hud-yellow);
+}
+
+.bonus .ui-card[aria-pressed='true'] {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 calc(2 * var(--ui-unit)) var(--color-accent) inset;
+}
+
+.bonus .ui-card:disabled {
+  cursor: default;
+}
+
+.bonus .ui-card:disabled:not([aria-pressed='true']) {
+  opacity: 0.55;
+}
+
+/* Second chance: the seconds left, big enough to be read from the floor. */
+.chance__countdown {
+  font-family: var(--font-hud);
+  font-size: calc(96 * var(--ui-unit));
+  line-height: 1;
+  color: var(--color-hud-yellow);
+  text-align: center;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .bonus * {
     animation: none !important;

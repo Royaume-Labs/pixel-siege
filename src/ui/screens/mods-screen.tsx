@@ -1,23 +1,47 @@
-import type { PickedMod } from './inventory-screen.tsx'
+import type { HudMod, HudVote } from '../../shared/types/hud.ts'
 import { useEffect, useRef } from 'react'
 import { CardButton } from '../components/card-button.tsx'
 import { Heading } from '../components/heading.tsx'
 import { Screen } from '../components/screen.tsx'
+import { formatNumber } from './hud-format.ts'
 
 export interface ModsScreenProps {
-  mods: readonly (PickedMod & { col: string })[]
+  mods: readonly HudMod[]
+  /** The vote of the squad, `null` or absent when the player chooses alone. */
+  vote?: HudVote | null
   multiplayer?: boolean
   onPick: (id: string) => void
 }
 
+/** What a mod gives and will give: its level on offer against the last one. */
+function levelLine(mod: HudMod) {
+  if (mod.level === undefined || !mod.levels) return mod.desc
+
+  const gain = mod.level > 1 ? `Niveau ${mod.level - 1} → ${mod.level}` : `Niveau 1 sur ${mod.levels}`
+
+  return (
+    <>
+      {mod.desc}
+      <span className="bonus__level">{gain}</span>
+    </>
+  )
+}
+
 /**
  * Pick one mod between two waves, in the middle of the dimmed run. Solo freezes
- * the game, so the run is also blurred.
+ * the game, so the run is also blurred; in a session the squad votes and the
+ * most voted mod goes to everybody.
  */
-export function ModsScreen({ mods, multiplayer = false, onPick }: ModsScreenProps) {
+export function ModsScreen({ mods, vote, multiplayer = false, onPick }: ModsScreenProps) {
   const gridRef = useRef<HTMLDivElement>(null)
 
-  useEffect(() => gridRef.current!.querySelector('button')!.focus(), [])
+  useEffect(() => (gridRef.current!.querySelector('button:not(:disabled)') as HTMLButtonElement | null)?.focus(), [vote?.voted])
+
+  const waiting = vote?.voted
+    ? vote.voters < vote.players
+      ? `En attente de ${formatNumber(vote.players - vote.voters)} vote${vote.players - vote.voters > 1 ? 's' : ''} — ${Math.floor(vote.seconds / 60)}:${String(vote.seconds % 60).padStart(2, '0')}`
+      : 'La partie reprend…'
+    : null
 
   return (
     <Screen
@@ -26,15 +50,42 @@ export function ModsScreen({ mods, multiplayer = false, onPick }: ModsScreenProp
       className="ui-screen--centered bonus"
       hints={[
         { keys: 'Tab', label: 'Naviguer' },
-        { keys: 'Entrée', label: 'Choisir' },
+        { keys: 'Entrée', label: vote ? 'Voter' : 'Choisir' },
       ]}
     >
-      <Heading level={1} title="VAGUE TERMINÉE" subtitle="Choisissez votre prochain bonus" />
+      <Heading level={1} title="VAGUE TERMINÉE" subtitle={vote ? 'Votez pour le bonus de toute l’escouade' : 'Choisissez votre prochain bonus'} />
       <div className="ui-card-grid ui-card-grid--picks" ref={gridRef}>
-        {mods.map((mod) => (
-          <CardButton key={mod.id} title={mod.name} description={mod.desc} style={{ borderTopColor: mod.col }} onClick={() => onPick(mod.id)} />
-        ))}
+        {mods.map((mod, index) => {
+          const count = vote?.tally[index]
+          const picked = vote?.voted === mod.id
+
+          return (
+            <CardButton
+              key={mod.id}
+              title={mod.name}
+              description={
+                <>
+                  {levelLine(mod)}
+                  {count !== undefined && (
+                    <span className="bonus__votes">
+                      {formatNumber(count)} vote{count > 1 ? 's' : ''}
+                    </span>
+                  )}
+                </>
+              }
+              style={{ borderTopColor: mod.rarity?.color ?? mod.col }}
+              aria-pressed={vote ? picked : undefined}
+              disabled={vote ? !!vote.voted : undefined}
+              onClick={() => onPick(mod.id)}
+            />
+          )
+        })}
       </div>
+      {waiting && (
+        <p className="ui-note" role="status">
+          {waiting}
+        </p>
+      )}
     </Screen>
   )
 }

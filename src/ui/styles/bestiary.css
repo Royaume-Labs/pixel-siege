@@ -80,17 +80,33 @@ button.bestiary__card:focus-visible {
   color: var(--color-hud-yellow);
 }
 
+/* The sheet fills the height left under the title: a column scrolls only when
+   its content is taller than that. */
+.ui-screen__body:has(.sheet) {
+  display: flex;
+  flex-direction: column;
+}
+
+.ui-page:has(.sheet) {
+  flex: 1;
+  min-height: 0;
+}
+
 .sheet {
   display: grid;
-  grid-template-rows: 100%;
-  grid-template-columns: 1fr 1fr 1.2fr;
+  /* `minmax(0, …)`: a column may be narrower than its content, which would
+     otherwise push a horizontal scrollbar into the panel. */
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.2fr);
   gap: calc(10 * var(--ui-unit));
-  height: 58vh;
+  flex: 1;
+  min-height: 0;
   margin-block: calc(10 * var(--ui-unit));
 }
 
 .sheet > * {
+  min-width: 0;
   overflow-y: auto;
+  padding: 0 calc(14 * var(--ui-unit)) calc(10 * var(--ui-unit));
   border-top-color: var(--rarity);
 }
 
@@ -112,7 +128,16 @@ button.bestiary__card:focus-visible {
 }
 
 .sheet__identity .zombie-portrait {
-  width: calc(230 * var(--ui-unit));
+  /* Sized by its height: the width follows the 3 / 4 ratio, so the portrait
+     shrinks with the column instead of overflowing it. */
+  width: auto;
+  height: calc(230 * var(--ui-unit) * 4 / 3);
+  max-width: 100%;
+  min-height: 0;
+}
+
+.sheet__identity p {
+  flex-shrink: 0;
 }
 
 .sheet dl {
@@ -127,6 +152,14 @@ button.bestiary__card:focus-visible {
 
 .sheet dd {
   margin: 0;
+}
+
+/* The loot of a kill: the coin of the game, then the figures. */
+.sheet__loot {
+  display: flex;
+  gap: calc(8 * var(--ui-unit));
+  align-items: center;
+  color: var(--color-hud-yellow);
 }
 
 .sheet__attack {
@@ -202,8 +235,13 @@ button.bestiary__card:focus-visible {
 }
 
 @media (max-width: 800px) {
+  /* One column: the whole sheet scrolls, no panel on its own. */
   .sheet {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     overflow-y: auto;
+  }
+
+  .sheet > * {
+    overflow-y: visible;
   }
 }

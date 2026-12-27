@@ -388,6 +388,86 @@
   fill: #fff;
 }
 
+/* The whole map, opened over the run. */
+.full-map {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgb(5 4 10 / 0.82);
+  pointer-events: none;
+}
+
+.full-map__map {
+  width: min(78vmin, calc(900 * var(--ui-unit)));
+  height: min(78vmin, calc(900 * var(--ui-unit)));
+  background: #14101f;
+  border: calc(3 * var(--ui-unit)) solid var(--color-hud-border);
+  box-shadow: 0 0 0 calc(6 * var(--ui-unit)) rgb(8 6 18 / 0.7);
+}
+
+.full-map__mate {
+  fill: var(--color-hud-cyan);
+  stroke: #0b3a44;
+  stroke-width: 1;
+}
+
+.full-map__point {
+  position: absolute;
+  font-family: var(--font-hud);
+  font-size: calc(28 * var(--ui-unit));
+  color: var(--color-hud-muted);
+  transform: translate(-50%, -50%);
+}
+
+.full-map__legend,
+.full-map__hint {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  font-family: var(--font-hud);
+  white-space: nowrap;
+}
+
+.full-map__legend {
+  top: calc(24 * var(--ui-unit));
+  display: flex;
+  gap: calc(18 * var(--ui-unit));
+  font-size: calc(22 * var(--ui-unit));
+  color: var(--color-text);
+}
+
+.full-map__swatch {
+  display: inline-block;
+  width: calc(14 * var(--ui-unit));
+  height: calc(14 * var(--ui-unit));
+  margin-right: calc(6 * var(--ui-unit));
+  vertical-align: baseline;
+}
+
+.full-map__swatch--you {
+  background: #fff;
+}
+
+.full-map__swatch--mate {
+  background: var(--color-hud-cyan);
+}
+
+.full-map__swatch--enemy {
+  background: #ff2a20;
+}
+
+.full-map__swatch--chest {
+  background: var(--color-hud-yellow);
+}
+
+.full-map__hint {
+  bottom: calc(28 * var(--ui-unit));
+  font-size: calc(24 * var(--ui-unit));
+  color: var(--color-hud-muted);
+}
+
 /* Down a scope: the lens at the centre, black around it. */
 
 .hud__scope {

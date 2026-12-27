@@ -35,4 +35,29 @@ describe('parseSettings', () => {
     expect(bindings.reload).toEqual(['KeyT'])
     expect(bindings['open-chat']).toEqual([])
   })
+
+  it('gives the station key its default to an older save, unless that key is taken', () => {
+    const saved = (bindings: Record<string, string[]>) =>
+      parseSettings(
+        JSON.stringify({
+          controls: { bindings },
+        }),
+      ).controls.bindings
+
+    expect(
+      saved({
+        reload: ['KeyT'],
+      })['use-station'],
+    ).toEqual(['KeyU'])
+    expect(
+      saved({
+        reload: ['KeyU'],
+      })['use-station'],
+    ).toEqual([])
+    expect(
+      saved({
+        'use-station': ['KeyK'],
+      })['use-station'],
+    ).toEqual(['KeyK'])
+  })
 })

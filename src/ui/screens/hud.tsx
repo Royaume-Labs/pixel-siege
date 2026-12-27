@@ -24,8 +24,10 @@ export interface HudProps {
   /** Name on the player card. */
   playerName?: string
   settings?: Readonly<HudSettings>
-  /** Name of the key that picks up and opens. */
+  /** Name of the key that picks up and opens chests. */
   interactKey?: string
+  /** Name of the key that opens the stations. */
+  stationKey?: string
   grenadeKey?: string
   medkitKey?: string
   /** Frames per second, shown when given. */
@@ -44,6 +46,7 @@ export function Hud({
   playerName = 'Soldat',
   settings = DEFAULT_SETTINGS.hud,
   interactKey = 'F',
+  stationKey = 'U',
   grenadeKey = 'A',
   medkitKey = 'X',
   fps,
@@ -70,7 +73,7 @@ export function Hud({
       {snapshot.boss && <BossBar {...snapshot.boss} />}
       {snapshot.announcement && <WaveAnnouncement key={snapshot.announcement.wave} {...snapshot.announcement} />}
       {snapshot.station ? (
-        <InteractPrompt keyName={interactKey} label="ouvrir" detail={STATION_NAMES[snapshot.station.kind]} />
+        <InteractPrompt keyName={stationKey} label="ouvrir" detail={STATION_NAMES[snapshot.station.kind]} />
       ) : snapshot.pickup ? (
         <InteractPrompt keyName={interactKey} label={snapshot.swaps ? 'échanger' : 'ramasser'} detail={snapshot.pickup} />
       ) : (

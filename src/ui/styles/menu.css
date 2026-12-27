@@ -72,6 +72,46 @@
   margin-top: calc(32 * var(--ui-unit));
 }
 
+/* Public games: one line each, joined with a click. */
+.rooms {
+  display: flex;
+  flex-direction: column;
+  gap: calc(8 * var(--ui-unit));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-height: calc(260 * var(--ui-unit));
+  overflow-y: auto;
+}
+
+.rooms__room {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: calc(16 * var(--ui-unit));
+  align-items: center;
+  padding: calc(8 * var(--ui-unit)) calc(14 * var(--ui-unit));
+  border: calc(2 * var(--ui-unit)) solid var(--color-hud-border);
+  background: var(--color-hud-panel);
+}
+
+.rooms__code {
+  font-family: var(--font-hud);
+  font-size: calc(32 * var(--ui-unit));
+  letter-spacing: 0.2em;
+  color: var(--color-accent);
+}
+
+.rooms__detail {
+  font-family: var(--font-hud);
+  font-size: calc(22 * var(--ui-unit));
+  color: var(--color-hud-muted);
+}
+
+.rooms__privacy {
+  display: flex;
+  gap: calc(12 * var(--ui-unit));
+}
+
 /* End of run */
 
 .end-banner {

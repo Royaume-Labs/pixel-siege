@@ -1,6 +1,6 @@
 // What the UI reads from the game. The part the game publishes lives in
 // `shared/`, since the game side cannot import from `ui/`.
-import type { HudAnnouncement, HudBoss, HudUpdate, HudWeapons, MapPosition, MapRect } from '../../shared/types/hud.ts'
+import type { HudAnnouncement, HudBoss, HudUpdate, HudWeapons, HudWholeMap, MapPosition, MapRect } from '../../shared/types/hud.ts'
 
 export type * from '../../shared/types/hud.ts'
 
@@ -20,7 +20,10 @@ export interface HudRun {
   wave: number
   waveCount: number
   score: number
+  /** Zombies the whole squad killed. */
   kills: number
+  /** Zombies the local player killed. */
+  ownKills: number
   /** Enemies of the wave not yet dead. */
   remaining: number
   /** Seconds before the next wave, `null` while one is being fought. */
@@ -63,6 +66,7 @@ export interface HudSnapshot {
   zone?: HudZone
   weapons: HudWeapons
   minimap: HudMinimap
+  wholeMap?: HudWholeMap | null
   crosshair: { spread: number }
   position?: MapPosition
   dead?: boolean

@@ -5,7 +5,7 @@ import { Heading } from '../components/heading.tsx'
 import { Panel } from '../components/panel.tsx'
 import { Squad } from '../components/squad.tsx'
 import { ProfileBadge, type Profile } from '../components/profile-badge.tsx'
-import { Screen } from '../components/screen.tsx'
+import { Screen, type KeyHint } from '../components/screen.tsx'
 import { difficultyImage } from '../difficulty-image.ts'
 import { useEscape } from '../hooks/use-escape.ts'
 import type { Lobby } from '../hooks/use-lobby.ts'
@@ -23,11 +23,28 @@ export interface LobbyScreenProps {
   settings: Readonly<Settings>
   onSettingsChange: (settings: Settings) => void
   chatKey: string
+  /** The key of the voice chat, as bound. */
+  voiceHint?: KeyHint
   onLeave: () => void
+  /** Whether the theme of the menus is cut, and what cuts or restores it. */
+  menuMuted?: boolean
+  onMenuMusic?: () => void
 }
 
 /** Where the squad waits for the host to start, and comes back between runs. */
-export function LobbyScreen({ lobby, profile, difficulty, onStart, settings, onSettingsChange, chatKey, onLeave }: LobbyScreenProps) {
+export function LobbyScreen({
+  lobby,
+  profile,
+  difficulty,
+  onStart,
+  settings,
+  onSettingsChange,
+  chatKey,
+  voiceHint,
+  onLeave,
+  menuMuted,
+  onMenuMusic,
+}: LobbyScreenProps) {
   const [settingsOpen, setSettingsOpen] = useState(false)
   useEscape(settingsOpen ? undefined : onLeave)
 
@@ -43,6 +60,7 @@ export function LobbyScreen({ lobby, profile, difficulty, onStart, settings, onS
         className="lobby"
         hints={[
           { keys: chatKey, label: 'Tchat' },
+          ...(voiceHint ? [voiceHint] : []),
           { keys: 'Échap', label: 'Quitter' },
         ]}
       >
@@ -68,7 +86,7 @@ export function LobbyScreen({ lobby, profile, difficulty, onStart, settings, onS
           </Button>
         </div>
       </Screen>
-      <ProfileBadge profile={profile} onSettings={() => setSettingsOpen(true)} />
+      <ProfileBadge profile={profile} onSettings={() => setSettingsOpen(true)} menuMuted={menuMuted} onMenuMusic={onMenuMusic} />
     </>
   )
 }

@@ -3,7 +3,7 @@ import { INPUT_ACTIONS } from '../../game/systems/input/input-bindings.ts'
 import type { Session } from '../../game/net/session.ts'
 import type { VoiceSettings } from '../../shared/types/settings.ts'
 import type { VoiceScene } from '../../shared/types/voice.ts'
-import { openBrowserAudio, type BrowserAudio } from '../voice/browser-audio.ts'
+import { iceServers, openBrowserAudio, type BrowserAudio } from '../voice/browser-audio.ts'
 import { spatialize } from '../voice/spatialize.ts'
 import { createVoiceDetector } from '../voice/voice-detection.ts'
 import { VoiceChat } from '../voice/voice-chat.ts'
@@ -18,23 +18,30 @@ export interface VoiceSource {
 }
 
 export interface VoiceState {
-  status: 'off' | 'starting' | 'on' | 'failed'
+  /** `off`: cut, or on but not opened yet. `refused`: the browser was not allowed to. */
+  status: 'off' | 'starting' | 'on' | 'failed' | 'refused'
   talking: boolean
+  /** Seats of the players heard speaking. */
+  speakers: number[]
 }
 
+/** DOMException name when the player, or the browser, said no to the microphone. */
+const REFUSED = ['NotAllowedError', 'PermissionDeniedError', 'SecurityError']
+
 /**
- * Proximity voice chat of a session, open while `settings.enabled`. `session`
- * is `null` alone.
+ * Proximity voice chat of a session, open while `active`. `session` is `null`
+ * alone; `attempt` asks for the microphone again when it was refused.
  */
-export function useVoice(game: VoiceSource | null, session: Session | null, settings: Readonly<VoiceSettings>): VoiceState {
+export function useVoice(game: VoiceSource | null, session: Session | null, settings: Readonly<VoiceSettings>, active: boolean, attempt = 0): VoiceState {
   const [status, setStatus] = useState<VoiceState['status']>('off')
   const [talking, setTalking] = useState(false)
+  const [speakers, setSpeakers] = useState<number[]>([])
   const latest = useRef(settings)
   useEffect(() => {
     latest.current = settings
   }, [settings])
 
-  const { enabled: active, microphone } = settings
+  const { microphone } = settings
   useEffect(() => {
     if (!active || !game || !session) return undefined
 
@@ -62,10 +69,13 @@ export function useVoice(game: VoiceSource | null, session: Session | null, sett
           pan,
         }
       })
+      const heard = chat!.speaking(threshold)
+      setSpeakers((current) => (current.join() === heard.join() ? current : heard))
     }
 
     setStatus('starting')
-    openBrowserAudio(microphone)
+    iceServers()
+      .then((servers) => openBrowserAudio(microphone ?? '', servers))
       .then((opened) => {
         if (closed) return opened.close()
 
@@ -76,7 +86,7 @@ export function useVoice(game: VoiceSource | null, session: Session | null, sett
       })
       .catch((error: unknown) => {
         console.error('Cannot open the voice chat', error)
-        if (!closed) setStatus('failed')
+        if (!closed) setStatus(REFUSED.includes((error as { name?: string }).name ?? '') ? 'refused' : 'failed')
       })
 
     return () => {
@@ -92,8 +102,9 @@ export function useVoice(game: VoiceSource | null, session: Session | null, sett
       audio?.close()
       setStatus('off')
       setTalking(false)
+      setSpeakers([])
     }
-  }, [active, microphone, game, session])
+  }, [active, attempt, microphone, game, session])
 
-  return { status, talking }
+  return { status, talking, speakers }
 }

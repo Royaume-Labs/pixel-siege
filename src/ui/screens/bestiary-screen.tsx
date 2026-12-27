@@ -1,6 +1,7 @@
 import { useState, type CSSProperties } from 'react'
 import { PageScreen } from '../components/page-screen.tsx'
 import { Panel } from '../components/panel.tsx'
+import { RoyIcon } from '../components/roy-icon.tsx'
 import type { ScreenVeil } from '../components/screen.tsx'
 import { TextField } from '../components/text-field.tsx'
 import { ZombiePortrait } from '../components/zombie-portrait.tsx'
@@ -98,7 +99,7 @@ function Lines({ title, lines }: { title: string; lines: readonly string[] }) {
 
 function ZombieSheet({ zombie, veil, onBack }: { zombie: DiscoveredZombie; veil?: ScreenVeil; onBack: () => void }) {
   return (
-    <PageScreen title={zombie.name.toLocaleUpperCase('fr')} subtitle={`${zombie.rarity} · ${zombie.category}`} veil={veil} wide onBack={onBack}>
+    <PageScreen title={zombie.name.toLocaleUpperCase('fr')} subtitle={`${zombie.rarity} · ${zombie.category}`} veil={veil} full onBack={onBack}>
       <div className="sheet" style={rarityStyle(zombie.color)}>
         <Panel className="sheet__identity">
           <ZombiePortrait image={zombie.image} name={zombie.name} turning />
@@ -114,7 +115,15 @@ function ZombieSheet({ zombie, veil, onBack }: { zombie: DiscoveredZombie; veil?
                 <dd>{value}</dd>
               </div>
             ))}
+            <div>
+              <dt>Score par élimination</dt>
+              <dd>{formatNumber(zombie.score)} points</dd>
+            </div>
           </dl>
+          <h3>Butin</h3>
+          <p className="sheet__loot">
+            <RoyIcon /> {formatNumber(zombie.loot.min)} à {formatNumber(zombie.loot.max)} ROY à la fin de la vague
+          </p>
           <Lines title="Comportement" lines={[zombie.behaviour]} />
           <Lines title="Apparition" lines={[zombie.spawn]} />
         </Panel>

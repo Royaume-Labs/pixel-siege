@@ -47,6 +47,40 @@
   color: var(--rarity);
 }
 
+/* What a skin does beyond its colour: said in a badge, on the card and on its page. */
+.skin-shop__badge {
+  display: inline-flex;
+  gap: calc(4 * var(--ui-unit));
+  align-items: center;
+  margin-right: calc(6 * var(--ui-unit));
+  padding: calc(1 * var(--ui-unit)) calc(6 * var(--ui-unit));
+  border: calc(2 * var(--ui-unit)) solid currentColor;
+  font-family: var(--font-hud);
+  font-size: 0.75em;
+  letter-spacing: 0.08em;
+  vertical-align: middle;
+}
+
+.skin-shop__badge svg {
+  width: calc(12 * var(--ui-unit));
+  height: calc(12 * var(--ui-unit));
+}
+
+.skin-shop__badge--anim {
+  color: var(--color-hud-cyan);
+}
+
+.skin-shop__badge--glow {
+  color: var(--color-hud-yellow);
+}
+
+/* From one skin to the next without closing the preview. */
+.skin-shop__nav {
+  display: flex;
+  gap: calc(12 * var(--ui-unit));
+  margin-bottom: calc(12 * var(--ui-unit));
+}
+
 .skin-shop__card[aria-pressed='true'] {
   outline: calc(3 * var(--ui-unit)) solid var(--rarity);
 }

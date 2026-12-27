@@ -16,9 +16,12 @@ import { KingdomMap } from './game/world/royaume/kingdom-map.ts'
 import type { BindableAction } from './shared/constants/controls.ts'
 import type { SavedGame } from './shared/types/saved-game.ts'
 import { DiscoveryPopup } from './ui/components/discovery-popup.tsx'
+import { FullMap } from './ui/components/full-map.tsx'
 import { DropOverlay, NightVision } from './ui/components/drop-overlay.tsx'
 import { Panorama } from './ui/components/panorama.tsx'
 import { RotateScreen } from './ui/components/rotate-screen.tsx'
+import { SecondChanceOffer } from './ui/components/second-chance-offer.tsx'
+import { talkHintOptions, talkHints } from './ui/components/talk-hints.ts'
 import { MousePrompt } from './ui/components/mouse-prompt.tsx'
 import { usePointerLocked } from './ui/hooks/use-pointer-locked.ts'
 import { TouchControls } from './ui/components/touch-controls.tsx'
@@ -106,7 +109,7 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
   }, [wave, victory])
   const stats = useProgressReport(wave, victory)
   const standing = stats && wave ? standingLine(stats, wave, victory) : undefined
-  const { session, lobby, error, host, join, leave } = useLobby((message) => {
+  const { session, lobby, error, host, join, leave, dismissError } = useLobby((message) => {
     if (message.type === 'start-run') {
       // Still on the end screen of the previous run.
       if (game!.state === GAME_STATES.END) game!.returnToMenu()
@@ -222,6 +225,12 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
       if (!saved) return
 
       resumed.current = { id, game: saved }
+      // An online run goes back to its room, where the others find it again.
+      if (saved.code && (await join(saved.code))) return
+
+      // The room is gone: the run goes on alone.
+      dismissError()
+      resumed.current = { id, game: saved }
       session.send({ type: 'start-run', seed: saved.seed, difficulty: saved.difficulty })
     } catch (error) {
       reportSaveError(error)
@@ -250,6 +259,12 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
 
   const { bindings } = settings.controls
   const badge = profile ? { ...profile, roy } : undefined
+  // The theme of the menus alone: a run keeps its music, and the choice outlives a reload.
+  const toggleMenuMusic = () =>
+    setSettings({
+      ...settings,
+      audio: { ...settings.audio, menuMuted: !settings.audio.menuMuted },
+    })
   const firstKey = (codes: readonly string[]) => (codes[0] ? keyLabel(codes[0]).toUpperCase() : '—')
   const snapshot = live && hudSnapshot(live, standing)
 
@@ -278,12 +293,25 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
             playerName={profile?.name}
             settings={settings.hud}
             interactKey={firstKey(bindings.interact)}
+            stationKey={firstKey(bindings['use-station'])}
             grenadeKey={firstKey(bindings['throw-grenade'])}
             medkitKey={firstKey(bindings['use-medkit'])}
             fps={settings.display.showFps ? live.fps : undefined}
             onSelectWeapon={screen.touch ? (slot) => game!.input.pressTouch(`weapon-${slot}` as BindableAction) : undefined}
           />
         </>
+      )}
+      {inRun && snapshot?.wholeMap && <FullMap map={snapshot.wholeMap} closeKey={firstKey(bindings['open-map'])} />}
+      {state === GAME_STATES.PLAYING && snapshot?.life?.offer && (
+        <SecondChanceOffer
+          key="second-chance"
+          offer={snapshot.life.offer}
+          left={game!.chances.left}
+          buyKey={firstKey(bindings.jump)}
+          declineKey={firstKey(bindings.reload)}
+          onBuy={() => void game!.chances.accept()}
+          onDecline={() => game!.chances.decline()}
+        />
       )}
       {state === GAME_STATES.PLAYING && announced?.discovered && (
         <DiscoveryPopup
@@ -303,7 +331,8 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
         <TouchControls
           input={game!.input}
           arrival={arriving && !walking ? live.drop!.stage : undefined}
-          interact={!!(live.station || live.pickup || live.chestInReach)}
+          interact={!!(live.pickup || live.chestInReach)}
+          station={!!live.station}
           online={!!online}
         />
       )}
@@ -327,7 +356,10 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
           settings={settings}
           onSettingsChange={setSettings}
           chatKey={firstKey(settings.controls.bindings['open-chat'])}
+          voiceHint={talkHints(talkHintOptions(settings, firstKey)).find(({ label }) => label !== 'Tchat')}
           onLeave={leave}
+          menuMuted={settings.audio.menuMuted}
+          onMenuMusic={toggleMenuMusic}
         />
       )}
       {state === GAME_STATES.MENU && game && !lobby && (
@@ -335,6 +367,8 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
           bestiary={bestiary}
           multiplayer={{ onHost: host, onJoin: join, previousCode: lastCode() }}
           profile={badge}
+          menuMuted={settings.audio.menuMuted}
+          onMenuMusic={toggleMenuMusic}
           difficulties={MENU_DIFFICULTIES}
           bestScores={bestScores}
           waves={WAVES.total}
@@ -406,6 +440,8 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
       {state === GAME_STATES.MODS && live?.run && (
         <ModsScreen
           mods={live.run.offer}
+          vote={live.run.vote ?? null}
+          multiplayer={!!lobby}
           onPick={(id) => {
             game!.chooseMod(id)
             game!.input.requestPointerLock()
@@ -415,7 +451,7 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
       {state === GAME_STATES.END && (
         <EndScreen
           standing={standing}
-          result={{ ...(live?.run ?? { ...NO_RUN, victory: false }), time: game!.time }}
+          result={{ ...(live?.run ?? { ...NO_RUN, victory: false }), ownKills: lobby ? live?.run?.ownKills : undefined, time: game!.time }}
           onReplay={() => {
             game!.returnToMenu()
             // A session goes back to its lobby, where the host restarts.

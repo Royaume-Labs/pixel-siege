@@ -23,7 +23,8 @@ export const CONTROL_GROUPS: {
       ['fire', 'Tirer'],
       ['aim', 'Viser'],
       ['reload', 'Recharger'],
-      ['interact', 'Ramasser une arme, utiliser'],
+      ['interact', 'Ramasser une arme, ouvrir un coffre'],
+      ['use-station', 'Utiliser une station (acheter, améliorer)'],
       ['drop-weapon', 'Déposer l’arme en main'],
       ['throw-grenade', 'Prendre une grenade'],
       ['use-medkit', 'Utiliser un soin'],
@@ -48,6 +49,7 @@ export const CONTROL_GROUPS: {
       ['toggle-audio', 'Couper le son'],
       ['toggle-night-vision', 'Vision nocturne'],
       ['toggle-pause', 'Pause (Échap aussi)'],
+      ['open-map', 'Ouvrir la carte en grand'],
     ],
   },
 ]

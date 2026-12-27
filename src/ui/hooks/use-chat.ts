@@ -15,7 +15,7 @@ export interface ChatLine {
 }
 
 /** Players are numbered in the order they joined, the host first. */
-function playerName(id: number) {
+export function playerName(id: number) {
   return `Joueur ${id + 1}`
 }
 

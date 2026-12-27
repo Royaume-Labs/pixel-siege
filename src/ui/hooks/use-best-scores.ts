@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react'
-import type { BestScore } from '../screens/records-screen.tsx'
+import type { BestScore } from '../screens/statistics-screen.tsx'
 
 const KEY = 'pixel-siege:best-scores'
 const listeners = new Set<() => void>()

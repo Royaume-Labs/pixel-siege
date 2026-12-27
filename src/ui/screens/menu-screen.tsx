@@ -7,14 +7,12 @@ import { useChapterProgress } from '../hooks/use-chapter-progress.ts'
 import { BestiaryScreen } from './bestiary-screen.tsx'
 import type { BestiaryEntry } from './bestiary-types.ts'
 import { ChaptersScreen } from './chapters-screen.tsx'
-import { CreditsScreen } from './credits-screen.tsx'
 import { DeploymentScreen, type MenuDifficulty } from './deployment-screen.tsx'
 import { EntryMenu } from './entry-menu.tsx'
 import { MultiplayerScreen, type MultiplayerScreenProps } from './multiplayer-screen.tsx'
-import { RecordsScreen, type BestScore } from './records-screen.tsx'
 import { SavedGamesScreen, type SavedGamesScreenProps } from './saved-games-screen.tsx'
 import { SettingsScreen } from './settings-screen.tsx'
-import { StatisticsScreen } from './statistics-screen.tsx'
+import { BestScore, StatisticsScreen } from './statistics-screen.tsx'
 import { WardrobeScreen, type WardrobeScreenProps } from './wardrobe-screen.tsx'
 import { SkinShopScreen, type SkinShopScreenProps } from './skin-shop-screen.tsx'
 import { LockerScreen, type LockerScreenProps } from './locker-screen.tsx'
@@ -27,6 +25,9 @@ export interface MenuScreenProps {
   onDeleteGame?: (id: string) => void
   multiplayer?: Pick<MultiplayerScreenProps, 'onHost' | 'onJoin' | 'previousCode'>
   profile?: Profile
+  /** Whether the theme of the menus is cut, and what cuts or restores it. */
+  menuMuted?: boolean
+  onMenuMusic?: () => void
   bestiary?: readonly BestiaryEntry[]
   bestScores?: BestScore[]
   /** Waves of a whole chapter. */
@@ -54,6 +55,8 @@ export function MenuScreen({
   onDeleteGame,
   multiplayer,
   profile,
+  menuMuted,
+  onMenuMusic,
   bestScores = [],
   waves = 500,
   bestiary = [],
@@ -80,7 +83,7 @@ export function MenuScreen({
   const framed = (page: ReactNode) => (
     <>
       {page}
-      <ProfileBadge profile={profile} onSettings={() => setView('settings')} />
+      <ProfileBadge profile={profile} onSettings={() => setView('settings')} menuMuted={menuMuted} onMenuMusic={onMenuMusic} />
     </>
   )
 
@@ -104,17 +107,11 @@ export function MenuScreen({
     return framed(<BestiaryScreen zombies={bestiary} onBack={home} />)
   }
 
-  if (view === 'records') {
-    return framed(<RecordsScreen difficulties={difficulties} bestScores={bestScores} onBack={home} />)
-  }
-
-  if (view === 'statistics') return framed(<StatisticsScreen onBack={home} />)
+  if (view === 'statistics') return framed(<StatisticsScreen difficulties={difficulties} bestScores={bestScores} onBack={home} />)
 
   if (view === 'saved' && onResumeGame && onDeleteGame) {
     return framed(<SavedGamesScreen games={savedGames} difficulties={difficulties} onResume={onResumeGame} onDelete={onDeleteGame} onBack={home} />)
   }
-
-  if (view === 'credits') return framed(<CreditsScreen onBack={home} />)
 
   if (view === 'mode') {
     return framed(
@@ -132,7 +129,7 @@ export function MenuScreen({
           },
           {
             label: 'MULTIJOUEUR',
-            brief: 'Formez une escouade : hébergez ou rejoignez par code.',
+            brief: 'Formez une escouade : rejoignez une partie publique, ou par code.',
             onSelect: () => chooseChapter('multiplayer'),
           },
         ]}
@@ -171,7 +168,7 @@ export function MenuScreen({
         entries={[
           {
             label: 'JOUER',
-            brief: 'Survivez aux vagues avec trois seconds souffles. Tenez la position.',
+            brief: 'Survivez aux vagues. Une seconde chance est incluse, tenez la position.',
             onSelect: () => setView('mode'),
           },
           ...(savedGames.length > 0
@@ -209,19 +206,9 @@ export function MenuScreen({
             onSelect: () => setView('bestiary'),
           },
           {
-            label: 'RECORDS',
-            brief: 'Vos meilleurs scores par difficulté.',
-            onSelect: () => setView('records'),
-          },
-          {
             label: 'STATISTIQUES',
             brief: 'Jusqu’où sont allés les joueurs.',
             onSelect: () => setView('statistics'),
-          },
-          {
-            label: 'CRÉDITS',
-            brief: 'Qui a construit le siège.',
-            onSelect: () => setView('credits'),
           },
         ]}
       />

@@ -14,6 +14,9 @@ const stats = {
   ] as [number, number][],
 }
 
+const difficulties = [{ id: 'normal', label: 'NORMAL' }]
+const bestScores = [{ difficulty: 'normal', score: 1234 }]
+
 describe('StatisticsScreen', () => {
   let rendered: ReturnType<typeof renderElement> | null = null
 
@@ -26,20 +29,32 @@ describe('StatisticsScreen', () => {
   async function render(response: Response) {
     vi.stubGlobal('fetch', async () => response)
     await act(async () => {
-      rendered = renderElement(<StatisticsScreen onBack={() => {}} />)
+      rendered = renderElement(<StatisticsScreen difficulties={difficulties} bestScores={bestScores} onBack={() => {}} />)
     })
-    return rendered!.container.textContent
+    return rendered!.container
   }
 
-  it('shows the share of players at each milestone', async () => {
-    const text = await render(Response.json(stats))
-    expect(text).toContain('4 joueurs sur ce chapitre')
-    expect(text).toContain('Vague 500 atteinte25\u00a0% · 1 joueur')
+  it('shows the records of the browser on the personal page', async () => {
+    const { textContent } = await render(Response.json(stats))
+    expect(textContent).toContain('NORMAL')
+    expect(textContent).toContain('1\u202f234')
+  })
+
+  it('shows the share of players at each milestone on the global page', async () => {
+    const container = await render(Response.json(stats))
+    await act(async () => {
+      container.querySelector('[role="tab"]:last-of-type')!.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+    })
+    expect(container.textContent).toContain('4 joueurs sur ce chapitre')
+    expect(container.textContent).toContain('Vague 500 atteinte25\u00a0% · 1 joueur')
   })
 
   it('says so when the server does not answer', async () => {
-    const text = await render(new Response(null, { status: 502 }))
-    expect(text).toContain('Statistiques indisponibles.')
+    const container = await render(new Response(null, { status: 502 }))
+    await act(async () => {
+      container.querySelector('[role="tab"]:last-of-type')!.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+    })
+    expect(container.textContent).toContain('Statistiques indisponibles.')
   })
 })
 

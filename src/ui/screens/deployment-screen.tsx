@@ -1,4 +1,4 @@
-import type { BestScore } from './records-screen.tsx'
+import type { BestScore } from './statistics-screen.tsx'
 import { useEffect, useRef, type FormEvent, type KeyboardEvent } from 'react'
 import { Button } from '../components/button.tsx'
 import { Heading } from '../components/heading.tsx'

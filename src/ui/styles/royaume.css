@@ -412,10 +412,6 @@ body,
 .menu-screen__column .ui-menu {
   margin-top: calc(18 * var(--ui-unit));
 }
-.ui-screen__body {
-  min-height: 0;
-}
-
 .wave-announcement {
   display: flex;
   flex-direction: column;

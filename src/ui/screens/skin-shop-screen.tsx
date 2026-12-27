@@ -53,10 +53,43 @@ const REFUSALS: Readonly<Record<string, string>> = {
 
 const tint = (color: string) => ({ '--rarity': color }) as CSSProperties
 
+/** A reel of film, for a skin that moves. */
+const FILM = 'M1 2h10v1H1zM1 9h10v1H1zM2 3h2v2H2zM6 3h2v2H6zM10 3h1v2h-1zM2 7h2v2H2zM6 7h2v2H6zM10 7h1v2h-1z'
+/** A spark, for a skin that shines. */
+const SPARK = 'M5 0h2v4h4v2H7v6H5V6H1V4h4z'
+
 const appliesTo = ({ weapon, skin }: Offer) => (skin.universal ? 'Toutes les armes' : KINGDOM_ARMS[weapon]!.name)
 
+/** What makes a skin more than a colour: it moves, or it shines. */
+const BADGES: Readonly<
+  Record<
+    'anim' | 'glow',
+    {
+      label: string
+      title: string
+    }
+  >
+> = {
+  anim: { label: 'ANIMÉ', title: 'Skin animé' },
+  glow: { label: 'LUMINEUX', title: 'Skin lumineux' },
+}
+
+function badges(skin: SkinDefinition) {
+  return (Object.keys(BADGES) as ('anim' | 'glow')[])
+    .filter((effect) => skin[effect])
+    .map((effect) => (
+      <span key={effect} className={`skin-shop__badge skin-shop__badge--${effect}`} title={BADGES[effect].title}>
+        <svg viewBox="0 0 12 12" shapeRendering="crispEdges" aria-hidden="true">
+          <path fill="currentColor" fillRule="evenodd" d={effect === 'anim' ? FILM : SPARK} />
+        </svg>
+        {BADGES[effect].label}
+      </span>
+    ))
+}
+
 export function SkinShopScreen({ account, createPreview, onBuy, onWear, onRefresh, onBack }: SkinShopScreenProps) {
-  const [offer, setOffer] = useState<Offer | null>(null)
+  /** Place of the skin shown, in the list of the filter; -1 while the list is shown. */
+  const [offerAt, setOfferAt] = useState(-1)
   /** Weapon whose skins are listed, or the universal ones. */
   const [filter, setFilter] = useState(ALL_WEAPONS)
   /** Weapon the universal skin is tried on. */
@@ -72,6 +105,9 @@ export function SkinShopScreen({ account, createPreview, onBuy, onWear, onRefres
     onRefresh()
   }, [onRefresh])
 
+  const offers = offersOf(filter)
+  // Shown again from the list when the filter changed under it.
+  const offer = offers[offerAt] ?? null
   const open = offer !== null
   const shown = offer?.skin.universal ? WEAPONS[example]! : offer?.weapon
   const skinId = offer?.skin.id
@@ -125,7 +161,7 @@ export function SkinShopScreen({ account, createPreview, onBuy, onWear, onRefres
           </select>
         </label>
         <div className="skin-shop__offers">
-          {offersOf(filter).map((entry) => {
+          {offers.map((entry, at) => {
             const { color, name } = SKIN_RARITIES[entry.skin.rarity]
             return (
               <CardButton
@@ -136,7 +172,7 @@ export function SkinShopScreen({ account, createPreview, onBuy, onWear, onRefres
                 description={
                   <>
                     <img className="skin-shop__icon" src={skinFile(entry.weapon, entry.skin.id, '-icon')} alt="" loading="lazy" />
-                    <b className="skin-shop__rarity">{name}</b>
+                    <b className="skin-shop__rarity">{name}</b> {badges(entry.skin)}
                     <br />
                     {appliesTo(entry)}
                     <br />
@@ -144,7 +180,7 @@ export function SkinShopScreen({ account, createPreview, onBuy, onWear, onRefres
                   </>
                 }
                 onClick={() => {
-                  setOffer(entry)
+                  setOfferAt(at)
                   setExample(0)
                   setNote('')
                 }}
@@ -160,6 +196,13 @@ export function SkinShopScreen({ account, createPreview, onBuy, onWear, onRefres
   const rarity = SKIN_RARITIES[skin.rarity]
   const target = skin.universal ? ALL_WEAPONS : weapon
 
+  // From one skin to the next without closing its preview.
+  const step = (way: number) => {
+    setExample(0)
+    setNote('')
+    setOfferAt((offerAt + way + offers.length) % offers.length)
+  }
+
   const buy = async () => {
     setAsking(false)
     setBuying(true)
@@ -169,7 +212,7 @@ export function SkinShopScreen({ account, createPreview, onBuy, onWear, onRefres
   }
 
   return (
-    <PageScreen title={skin.name} subtitle={rarity.name} full onBack={() => setOffer(null)}>
+    <PageScreen title={skin.name} subtitle={rarity.name} full onBack={() => setOfferAt(-1)}>
       {balance}
       <div className="locker" style={tint(rarity.color)}>
         <div className="locker__skins skin-shop__info">
@@ -180,9 +223,19 @@ export function SkinShopScreen({ account, createPreview, onBuy, onWear, onRefres
             </dd>
             <dt>Applicable sur</dt>
             <dd>{appliesTo(offer)}</dd>
+            {(skin.anim || skin.glow) && (
+              <>
+                <dt>Effet</dt>
+                <dd>{badges(skin)}</dd>
+              </>
+            )}
             <dt>Prix</dt>
             <dd>{price(offer)}</dd>
           </dl>
+          <div className="skin-shop__nav" role="group" aria-label="Parcourir les skins">
+            <Button onClick={() => step(-1)}>PRÉCÉDENT</Button>
+            <Button onClick={() => step(1)}>SUIVANT</Button>
+          </div>
           {skin.universal && <Button onClick={() => setExample((at) => (at + 1) % WEAPONS.length)}>CHANGER L’ARME D’EXEMPLE</Button>}
           <Button variant="primary" disabled={!account || buying || worn(offer)} onClick={() => (owns(offer) ? onWear(target, skin.id) : setAsking(true))}>
             {worn(offer) ? 'ÉQUIPÉ' : owns(offer) ? 'ÉQUIPER' : 'ACHETER'}

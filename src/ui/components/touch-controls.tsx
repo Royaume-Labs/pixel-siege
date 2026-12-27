@@ -21,8 +21,10 @@ export interface TouchControlsProps {
   input: TouchInput
   /** Stage of the arrival while it is flown in: only what it takes shows. */
   arrival?: string
-  /** Something in reach can be picked up, opened or bought. */
+  /** A weapon on the ground or a chest is in reach. */
   interact: boolean
+  /** A station is in reach: it has its own key, and comes first like its prompt. */
+  station: boolean
   online: boolean
 }
 
@@ -130,7 +132,7 @@ function Stick({ input }: { input: TouchInput }) {
  * On-screen controls of a run: a stick on the left, the view dragged anywhere
  * else and the actions under the right thumb.
  */
-export function TouchControls({ input, arrival, interact, online }: TouchControlsProps) {
+export function TouchControls({ input, arrival, interact, station, online }: TouchControlsProps) {
   const drag = useDrag(input)
   const [more, setMore] = useState(false)
   const [aiming, setAiming] = useState(() => input.isDown('aim'))
@@ -195,7 +197,7 @@ export function TouchControls({ input, arrival, interact, online }: TouchControl
           {button('shield', 'BOUCL.')}
           {button('throw-grenade', 'GREN.')}
           {button('use-medkit', 'SOIN')}
-          {interact && button('interact', 'ACTION')}
+          {station ? button('use-station', 'STATION') : interact && button('interact', 'ACTION')}
         </>
       )}
       <div className="touch-controls__top">

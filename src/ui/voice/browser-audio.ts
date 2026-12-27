@@ -1,11 +1,27 @@
 /* The microphone and the speakers of the browser. */
+import { iceServersFrom, STUN_SERVER } from './ice-servers.ts'
 import type { Speaker } from './voice-chat.ts'
-
-/** Finds the address others can reach, behind most home routers. */
-const ICE_SERVERS = [{ urls: 'stun:stun.l.google.com:19302' }]
 
 /** Seconds over which a level moves, so that it never clicks. */
 const SMOOTHING = 0.05
+/** Where the server says which STUN and TURN servers to use. */
+export const WEBRTC_ENDPOINT = '/api/webrtc'
+
+/** Asked once: the list does not change while the page is open. */
+let asked: Promise<RTCIceServer[]> | null = null
+
+/** The servers the server names, STUN alone when it answers nothing usable. */
+export function iceServers(): Promise<RTCIceServer[]> {
+  asked ??= fetch(WEBRTC_ENDPOINT, { signal: AbortSignal.timeout(5000) })
+    .then((answer) => (answer.ok ? answer.json() : null))
+    .then(iceServersFrom)
+    .catch(() => {
+      // Asked again next time: the server may have been unreachable.
+      asked = null
+      return [STUN_SERVER]
+    })
+  return asked
+}
 
 export interface BrowserAudio {
   stream: MediaStream
@@ -55,7 +71,7 @@ export function createMeter(source: AudioNode) {
   }
 }
 
-export async function openBrowserAudio(name: string): Promise<BrowserAudio> {
+export async function openBrowserAudio(name: string, servers: RTCIceServer[]): Promise<BrowserAudio> {
   const microphone = await openMicrophone(name)
 
   const context = new AudioContext()
@@ -68,26 +84,40 @@ export async function openBrowserAudio(name: string): Promise<BrowserAudio> {
   const sent = output.stream.getAudioTracks()[0]
   sent.enabled = false
 
+  // Sound only leaves a browser that has seen a click or a key: each one wakes the context and the voices.
+  const elements = new Set<HTMLAudioElement>()
+  const unlock = () => {
+    if (context.state === 'suspended') void context.resume().catch(() => {})
+
+    for (const element of elements) void element.play().catch(() => {})
+  }
+  window.addEventListener('pointerdown', unlock)
+  window.addEventListener('keydown', unlock)
+
   return {
     stream: output.stream,
-    createPeer: () => new RTCPeerConnection({ iceServers: ICE_SERVERS }),
+    createPeer: () => new RTCPeerConnection({ iceServers: servers }),
     createSpeaker(stream) {
       // Chrome only feeds the audio graph a remote stream that also plays.
       const element = new Audio()
       element.muted = true
       element.srcObject = stream
       void element.play().catch(() => {})
+      elements.add(element)
       const source = context.createMediaStreamSource(stream)
       const level = context.createGain()
       const side = context.createStereoPanner()
       level.gain.value = 0
       source.connect(level).connect(side).connect(context.destination)
+      const heard = createMeter(source)
       return {
         hear(gain, pan) {
           level.gain.setTargetAtTime(gain, context.currentTime, SMOOTHING)
           side.pan.setTargetAtTime(pan, context.currentTime, SMOOTHING)
         },
+        level: heard,
         close() {
+          elements.delete(element)
           element.srcObject = null
           source.disconnect()
           side.disconnect()
@@ -100,6 +130,9 @@ export async function openBrowserAudio(name: string): Promise<BrowserAudio> {
     },
     level,
     close() {
+      window.removeEventListener('pointerdown', unlock)
+      window.removeEventListener('keydown', unlock)
+
       for (const track of microphone.getTracks()) track.stop()
 
       void context.close()

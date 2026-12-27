@@ -11,10 +11,21 @@ export interface ProfileBadgeProps {
   /** Absent without a Discord session. */
   profile?: Profile
   onSettings: () => void
+  /** Whether the theme of the menus is cut, and what cuts or restores it. */
+  menuMuted?: boolean
+  onMenuMusic?: () => void
 }
 
-/** Top right corner of every menu: who is playing, and the settings. */
-export function ProfileBadge({ profile, onSettings }: ProfileBadgeProps) {
+/** A speaker in pixels; `waves` are its three bars of sound, a cross when it is cut. */
+const SPEAKER = 'M1 4h2v4H1zM3 3h1v6H3zM4 2h1v8H4zM5 1h1v10H5z'
+const WAVES = 'M7 4h1v4H7zM9 3h1v6H9zM11 2h1v8h-1z'
+const CROSS = 'M7 3h2v2H7zM10 3h2v2h-2zM8 5h2v2H8zM7 7h2v2H7zM10 7h2v2h-2z'
+
+/**
+ * Top right corner of every menu: who is playing, the music of the menus
+ * and the settings.
+ */
+export function ProfileBadge({ profile, onSettings, menuMuted, onMenuMusic }: ProfileBadgeProps) {
   return (
     <aside className="profile-badge" aria-label="Profil">
       {profile && (
@@ -30,6 +41,20 @@ export function ProfileBadge({ profile, onSettings }: ProfileBadgeProps) {
             )}
           </div>
         </div>
+      )}
+      {onMenuMusic && (
+        <button
+          type="button"
+          className="profile-badge__settings ui-panel"
+          aria-label={menuMuted ? 'Remettre la musique des menus' : 'Couper la musique des menus'}
+          aria-pressed={menuMuted}
+          onClick={onMenuMusic}
+        >
+          <svg viewBox="0 0 12 12" shapeRendering="crispEdges" aria-hidden="true">
+            <path fill="currentColor" fillRule="evenodd" d={SPEAKER} />
+            <path fill="currentColor" fillRule="evenodd" d={menuMuted ? CROSS : WAVES} />
+          </svg>
+        </button>
       )}
       <button type="button" className="profile-badge__settings ui-panel" aria-label="Paramètres" onClick={onSettings}>
         <svg viewBox="0 0 12 12" shapeRendering="crispEdges" aria-hidden="true">

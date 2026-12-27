@@ -4,6 +4,7 @@ import { Game } from '../game/core/game.ts'
 import { DEFAULT_LOOK, WARDROBE_COLLECTIONS, WARDROBE_SLOTS } from '../game/data/wardrobe.ts'
 import type { RoyWallet } from '../game/net/roy-wallet.ts'
 import { PROGRESSION_EVENTS } from '../game/systems/progression/progression-system.ts'
+import { PLAYER_EVENTS } from '../game/entities/player/player-state.ts'
 import type { KingdomMap } from '../game/world/royaume/kingdom-map.ts'
 import { World } from '../game/world/world.ts'
 import { saveZombieKill, saveZombieSeen } from '../ui/hooks/use-bestiary.ts'
@@ -35,6 +36,25 @@ function toggleMute() {
     ...settings,
     audio: { ...audio, muted: !audio.muted },
   })
+}
+
+const VIEW_KEY = 'pixel-siege:view'
+
+/** The view the player last played in: the eyes, or behind the shoulder. */
+function savedView(): 'first-person' | 'third-person' {
+  try {
+    return window.localStorage.getItem(VIEW_KEY) === 'first-person' ? 'first-person' : 'third-person'
+  } catch {
+    return 'third-person'
+  }
+}
+
+function saveView(view: string) {
+  try {
+    window.localStorage.setItem(VIEW_KEY, view)
+  } catch {
+    // Storage refused: the view lasts the visit.
+  }
 }
 
 /** Creates the game of the page on its canvas, and follows what it publishes. */
@@ -69,6 +89,9 @@ export function useGame(canvasRef: RefObject<HTMLCanvasElement | null>, { maps, 
     }
 
     const unsubscribe = created.events.on(CORE_EVENTS.HUD_UPDATED, setLive)
+    // First or third person: kept from one visit to the next, and followed when a run is taken up again.
+    created.viewMode = savedView()
+    const unsubscribeView = created.events.on(PLAYER_EVENTS.VIEW_CHANGED, ({ view }: { view: string }) => saveView(view))
     // The zombies this player killed, said to the server wave by wave.
     const killed = new Map<string, number>()
 
@@ -152,6 +175,7 @@ export function useGame(canvasRef: RefObject<HTMLCanvasElement | null>, { maps, 
       window.removeEventListener('resize', handleResize)
       window.removeEventListener('pagehide', flush)
       unsubscribe()
+      unsubscribeView()
       unsubscribePlayerKills()
       unsubscribeEnded()
       unsubscribeKills()
