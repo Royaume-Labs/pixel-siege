@@ -61,6 +61,8 @@ annoncée qu'une fois.
 - Les vagues comptent 70 % de zombies classiques et 30 % de mutants.
 - Les derniers zombies d'une vague qui se cachent finissent par se montrer à
   travers les murs, de plus en plus visiblement, pour ne plus les chercher.
+- Un zombie coincé derrière un mur ou un meuble, ou resté trop loin derrière
+  vous, ressort du sol un peu plus près, là où vous le voyez venir.
 - Les zombies tués rapportent des ROY à la fin de la vague (1, 5, 10, et
   rarement 500 pour un corps doré). Ce butin n'était plus crédité : il l'est
   de nouveau, et le total s'affiche à l'écran.

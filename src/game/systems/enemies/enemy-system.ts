@@ -10,6 +10,7 @@ import { DAMAGE_TYPES, applyDamage, createDamageSource, resolveDamageAttacker } 
 import { modLevel } from '../../weapons/weapon-modifiers.ts'
 import { createEnemyBehaviourRegistry, type BehaviourContext, type EnemyBehaviourRegistry } from './enemy-behaviours.ts'
 import { createEnemyRegistry, type EnemyRegistry } from './enemy-registry.ts'
+import { EnemyRelocation } from './enemy-relocation.ts'
 import type { DifficultyDefinition } from '../../data/difficulties.ts'
 import type { EventBus } from '../../core/event-bus.ts'
 import type { Player } from '../../entities/player/player.ts'
@@ -18,7 +19,7 @@ import type { World } from '../../world/world.ts'
 
 export const ENEMY_EVENTS = Object.freeze({ SPAWNED: 'enemy-spawned', KILLED: 'enemy-killed', PLAYER_HURT: 'enemy-hurt-player' })
 
-export type EnemyWorld = Pick<World, 'collideCircle' | 'rayWorld' | 'heightAt' | 'halfExtent'>
+export type EnemyWorld = Pick<World, 'collideCircle' | 'rayWorld' | 'heightAt' | 'halfExtent' | 'spawnManager'>
 
 export interface EnemySystemOptions {
   events: EventBus
@@ -81,6 +82,7 @@ export class EnemySystem {
   kills = 0
   #enemies: Enemy[] = []
   #behaviours: EnemyBehaviourRegistry
+  #relocation: EnemyRelocation
   #options: EnemySystemOptions
   #difficulty: DifficultyDefinition
   #nextId = FIRST_ENEMY_ID
@@ -93,6 +95,7 @@ export class EnemySystem {
     this.#difficulty = options.difficulty ?? DIFFICULTIES.normal
     this.registry = options.registry ?? createEnemyRegistry()
     this.#behaviours = options.behaviours ?? createEnemyBehaviourRegistry()
+    this.#relocation = new EnemyRelocation({ world: options.world, random: options.random })
     const context = (this.#context = {
       enemy: null as unknown as Enemy,
       others: this.#enemies,
@@ -155,6 +158,7 @@ export class EnemySystem {
     for (const player of players) this.#track(player, dt)
 
     this.#removeDead()
+    this.#relocation.tick(dt)
 
     if (players.length) {
       for (const enemy of this.#enemies) {
@@ -200,6 +204,7 @@ export class EnemySystem {
   reset() {
     this.#enemies.length = 0
     this.kills = 0
+    this.#relocation.reset()
   }
 
   dispose() {
@@ -272,7 +277,8 @@ export class EnemySystem {
       this.#touch(context, player)
     }
 
-    this.#move(enemy, move, dt, players)
+    const blocked = this.#move(enemy, move, dt, players)
+    this.#relocation.watch(enemy, players, player, distance, blocked, dt)
   }
 
   /** A blow of the enemy of the frame, thrown by `strike`. */
@@ -377,7 +383,7 @@ export class EnemySystem {
     position.x += move.x * dt
     position.z += move.z * dt
     this.#keepOff(enemy, players)
-    const { support } = world.collideCircle(
+    const { support, hit } = world.collideCircle(
       position,
       // Capped so that the biggest still fit between the buildings.
       Math.min(enemy.radius * 0.82, MAX_COLLISION_RADIUS),
@@ -405,6 +411,9 @@ export class EnemySystem {
     position.x = clamp(position.x, -limit, limit)
     position.z = clamp(position.z, -limit, limit)
     position.y = support ?? world.heightAt(position.x, position.z)
+
+    // Catching on the world: leaning on a box, or sliding along one after a bump.
+    return wanted > 0.004 && (hit || enemy.avoidT > 0)
   }
 
   /** Ring of monsters around a boss, within its own and the live caps. */

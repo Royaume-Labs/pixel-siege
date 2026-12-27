@@ -40,6 +40,7 @@ export class ZombieAnimator {
   #loop: THREE.AnimationAction | null = null
   #once: THREE.AnimationAction | null = null
   #attackSeq: number
+  #spawnT: number
   #hp: number
   #headless = false
   #legless = false
@@ -52,6 +53,7 @@ export class ZombieAnimator {
     this.#id = source.id
     this.#hp = source.hp
     this.#attackSeq = source.attackSeq ?? 0
+    this.#spawnT = source.spawnT
     this.#scale = spec.height / spec.modelHeight
     model.scale.setScalar(this.#scale)
     this.mixer = new THREE.AnimationMixer(model)
@@ -71,6 +73,9 @@ export class ZombieAnimator {
 
     this.#attackSeq = source.attackSeq ?? 0
     this.#hp = source.hp
+    // Time under the ground again: the zombie was brought back, and digs out as it first did.
+    if (source.spawnT > this.#spawnT) this.#emerge(source)
+    this.#spawnT = source.spawnT
     if (source.spawnT <= 0 && !this.#once?.isRunning()) this.#move(speed)
     this.mixer.update(dt)
   }

@@ -76,6 +76,8 @@ interface View {
   mark: THREE.Sprite | null
   bob: number
   zombie: ZombieAnimator | null
+  /** Spawn time seen last: it rises when the zombie is brought back. */
+  spawnT: number
   source: EnemyViewSource
 }
 
@@ -181,21 +183,13 @@ export class EnemyView {
       mark: null,
       bob: 0,
       zombie: null,
+      spawnT: enemy.spawnT,
       source: enemy,
     }
     if (view.bar) group.add(view.bar.group)
     this.#views.set(id, view)
 
-    if (enemy.spawnT > 0) {
-      this.effects.start({
-        x: position.x,
-        y: this.#options.heightAt(position.x, position.z),
-        z: position.z,
-        yaw: enemy.yaw,
-        radius,
-        duration: enemy.spawnDuration,
-      })
-    }
+    if (enemy.spawnT > 0) this.#unearth(enemy)
 
     this.#dress(view, kind)
     return view
@@ -258,6 +252,23 @@ export class EnemyView {
     view.zombie?.update(dt, enemy, dt > 0 ? moved / dt : 0)
     climb(view, 1 - Math.max(0, enemy.spawnT) / enemy.spawnDuration)
     view.hp = enemy.hp
+    // Out of the ground again: the zombie was brought back within sight of the player.
+    if (enemy.spawnT > view.spawnT) this.#unearth(enemy)
+    view.spawnT = enemy.spawnT
+  }
+
+  /** The hole a zombie digs its way out of, at its feet. */
+  #unearth(enemy: EnemyViewSource) {
+    const { position, radius } = enemy
+
+    this.effects.start({
+      x: position.x,
+      y: this.#options.heightAt(position.x, position.z),
+      z: position.z,
+      yaw: enemy.yaw,
+      radius,
+      duration: enemy.spawnDuration,
+    })
   }
 
   /** Health bar, flash and blood of the damage taken since the last frame. */

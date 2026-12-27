@@ -43,6 +43,31 @@ export const ENEMY_TUNING = deepFreeze({
   avoidTime: 1.3,
   stuckTime: 0.18,
   worldMargin: 1.5,
+  /**
+   * Seconds a zombie pushes on the world, or slides along it, without getting
+   * `relocateProgress` metres closer to a player, before it is brought back.
+   * Seconds spent free undo them.
+   */
+  stuckRelocate: 8,
+  /** Metres closer to a player that count as getting somewhere. */
+  relocateProgress: 3,
+  /**
+   * Beyond this distance of every living player a zombie is left behind. The
+   * reach of its own sight (`sightDistance`): past it, it walks at a player
+   * it cannot see.
+   */
+  relocateDistance: 60,
+  /** Seconds spent that far before a zombie is brought back. */
+  farRelocate: 6,
+  /**
+   * Ring around the player a zombie is brought back into: nearer than where
+   * waves come up, so that it is seen at once, far enough to be met.
+   */
+  relocateRing: { min: 12, max: 22 },
+  /** Metres a brought-back zombie keeps from every player. */
+  relocateKeepOff: 10,
+  /** Seconds between two zombies brought back: three a second at most, so that a horde does not pop at once. */
+  relocateInterval: 0.4,
   /** How long a corpse stays visible, for the presentation layer. */
   corpseTime: 1.6,
   playerInvulnerability: 0.25,
