@@ -67,7 +67,7 @@ export function Hud({
       {snapshot.scope && <img className="hud__scope" src={`/assets/ui/scope-${snapshot.scope}.png`} alt="" />}
       <DamageOverlay hurt={snapshot.hurt ?? 0} health={vitals.health} />
       {fps !== undefined && <p className="hud__fps">{Math.round(fps)} IPS</p>}
-      <div className="hud__top-left">{settings.minimap && <Minimap heading={heading} {...minimap} zone={snapshot.zone} />}</div>
+      <div className="hud__map">{settings.minimap && <Minimap heading={heading} {...minimap} zone={snapshot.zone} />}</div>
       {run && <WaveStatus {...run} />}
       {settings.compass && <CompassBar heading={heading} />}
       {snapshot.boss && <BossBar {...snapshot.boss} />}

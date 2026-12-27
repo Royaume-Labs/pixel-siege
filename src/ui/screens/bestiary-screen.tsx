@@ -45,7 +45,7 @@ export function BestiaryScreen({ zombies, initialId, veil, onBack }: BestiaryScr
     : zombies
 
   return (
-    <PageScreen title="BESTIAIRE" subtitle={`Zombies découverts : ${known.length} / ${zombies.length}`} veil={veil} wide onBack={onBack}>
+    <PageScreen title="BESTIAIRE" subtitle={`Zombies découverts : ${known.length} / ${zombies.length}`} veil={veil} full onBack={onBack}>
       <div className="bestiary__filters">
         <TextField label="Rechercher" value={search} onChange={(event) => setSearch(event.currentTarget.value)} />
         <Filter label="Catégorie" value={category} options={unique(known.map((zombie) => zombie.category))} onChange={setCategory} />
@@ -62,6 +62,7 @@ export function BestiaryScreen({ zombies, initialId, veil, onBack }: BestiaryScr
             </Panel>
           ) : (
             <Panel key={zombie.id} className="bestiary__card bestiary__card--locked" aria-label={`${zombie.name}, non découvert`}>
+              <span className="bestiary__locked">Dossier non identifié</span>
               <svg className="bestiary__silhouette" viewBox="0 0 12 16" aria-hidden="true">
                 <path d="M4 0h4v4H4zM2 5h8v6H9V8H8v8H6.5v-4h-1v4H4V8H3v3H2z" />
               </svg>

@@ -1,10 +1,7 @@
+import { formatNumber } from '../screens/hud-format.ts'
 import type { HudVitals } from '../screens/hud-types.ts'
 import { HealthBar } from './health-bar.tsx'
-import { HudFrame } from './hud-frame.tsx'
 import { RoyIcon } from './roy-icon.tsx'
-import { formatNumber } from '../screens/hud-format.ts'
-
-const SHAPE = '118,0 348,0 373,50 378,56 773,56 798,88 813,143 1168,143 1168,258 1518,268 1518,378 1496,406 1128,406 1108,436 33,436 0,403 0,108 38,66 68,33'
 
 export interface VitalsProps {
   name: string
@@ -16,27 +13,34 @@ export interface VitalsProps {
   winds?: number
 }
 
+/** Three chevrons at most: the second winds of a run. */
+const WINDS = 3
+
 /**
- * The player card at the bottom left: head, name, ROY, second winds,
- * health and shield.
+ * The player card at the bottom left: the head, the name, the health and the
+ * shield, the second winds and the ROY.
  */
 export function Vitals({ name, health, guard = 0, credits, winds }: VitalsProps) {
   return (
-    <HudFrame as="section" className="vitals" shape={SHAPE} size={[1518, 436]} aria-label="Vitalité">
+    <section className="vitals" aria-label="Vitalité">
       <img className="vitals__head" src="/assets/ui/hud/soldier.webp" alt="" />
-      <p className="vitals__name">{name}</p>
-      <p className="vitals__credits">
-        <RoyIcon />
-        {credits == null ? '–' : formatNumber(credits)} <small>ROY</small>
-      </p>
-      {winds !== undefined && (
-        <p className="vitals__winds" aria-label={`Seconds souffles : ${winds}`}>
-          {Array.from({ length: Math.max(3, winds) }, (_, index) => (
-            <span key={index} className={index < winds ? 'vitals__wind' : 'vitals__wind is-spent'} />
-          ))}
+      <div className="vitals__body">
+        <p className="vitals__name">{name}</p>
+        <HealthBar health={health} guard={guard} />
+        <p className="vitals__meta">
+          {winds !== undefined && (
+            <span className="vitals__winds" aria-label={`Second souffles : ${formatNumber(winds)}`}>
+              {Array.from({ length: Math.max(WINDS, winds) }, (_, index) => (
+                <span key={index} className={index < winds ? 'vitals__wind' : 'vitals__wind is-spent'} />
+              ))}
+            </span>
+          )}
+          <span className="vitals__credits hud-figure">
+            <RoyIcon />
+            {credits == null ? '–' : formatNumber(credits)} <small>ROY</small>
+          </span>
         </p>
-      )}
-      <HealthBar health={health} guard={guard} />
-    </HudFrame>
+      </div>
+    </section>
   )
 }

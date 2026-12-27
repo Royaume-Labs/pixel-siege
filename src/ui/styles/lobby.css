@@ -1,6 +1,6 @@
 /* Lobby: the run on the left, the squad walking in the street behind. */
 .lobby.ui-screen {
-  background: linear-gradient(90deg, rgb(12 3 7 / 0.92) 20%, transparent 42%);
+  background: linear-gradient(90deg, rgb(6 7 9 / 0.94) 0%, rgb(6 7 9 / 0.7) 28%, transparent 55%);
 }
 
 .lobby.ui-screen .ui-screen__body {
@@ -12,7 +12,7 @@
   flex-direction: column;
   align-items: stretch;
   gap: calc(14 * var(--ui-unit));
-  width: calc(330 * var(--ui-unit));
+  width: calc(340 * var(--ui-unit));
 }
 
 .lobby__column .ui-back {
@@ -23,25 +23,53 @@
   display: flex;
   align-items: center;
   gap: calc(14 * var(--ui-unit));
+  padding: calc(8 * var(--ui-unit)) calc(14 * var(--ui-unit)) calc(8 * var(--ui-unit)) calc(8 * var(--ui-unit));
 }
 
 .lobby__difficulty img {
-  width: calc(90 * var(--ui-unit));
+  width: calc(84 * var(--ui-unit));
+  border: 1px solid var(--color-line-strong);
+}
+
+.lobby__difficulty p {
+  margin: 0;
+  font-size: calc(13 * var(--ui-unit));
+  font-weight: 600;
+  letter-spacing: var(--track-wide);
+  text-transform: uppercase;
+  color: var(--color-text-dim);
 }
 
 .lobby__difficulty strong,
 .lobby__code strong {
   display: block;
-  font-size: calc(36 * var(--ui-unit));
-  color: var(--color-hud-yellow);
+  font-family: var(--font-display);
+  font-size: calc(34 * var(--ui-unit));
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.05em;
+  color: var(--color-text);
+}
+
+.lobby__code {
+  font-size: calc(13 * var(--ui-unit));
+  font-weight: 600;
+  letter-spacing: var(--track-wide);
+  text-transform: uppercase;
+  color: var(--color-text-dim);
 }
 
 .lobby__code strong {
-  letter-spacing: 0.12em;
+  margin-top: calc(2 * var(--ui-unit));
+  font-family: var(--font-mono);
+  font-size: calc(44 * var(--ui-unit));
+  letter-spacing: 0.3em;
+  color: var(--color-accent);
 }
 
 .lobby__column .ui-button--primary {
-  min-height: calc(76 * var(--ui-unit));
+  min-height: calc(60 * var(--ui-unit));
+  font-size: calc(19 * var(--ui-unit));
 }
 
 /* Over the canvas and under the screen, like the panorama. */
@@ -50,6 +78,13 @@
   inset: 0;
   z-index: 1;
   overflow: hidden;
+}
+
+.squad::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgb(6 7 9 / 0.7), transparent 40%);
 }
 
 .squad__street {
@@ -72,7 +107,6 @@
   flex-direction: column;
   align-items: center;
   text-transform: uppercase;
-  text-shadow: 0 2px 0 #0c0406;
 }
 
 .squad__member {
@@ -108,7 +142,8 @@
 
 .squad__more {
   right: 2vw;
-  font-size: 4vh;
+  font-family: var(--font-display);
+  font-size: 6vh;
 }
 
 .squad__walk {
@@ -116,6 +151,7 @@
   aspect-ratio: 300 / 520;
   background-size: 1200% 100%;
   animation: squad-walk 1s steps(12, jump-none) infinite;
+  filter: drop-shadow(0 0 20px rgb(0 0 0 / 0.6));
 }
 
 .squad__member--1 .squad__walk {
@@ -131,11 +167,13 @@
 }
 
 .squad__name {
-  padding: 0 10px;
-  font-size: calc(10px + 1.4vh);
-  color: #fff;
-  background: rgb(12 3 7 / 0.8);
-  border-bottom: 3px solid #f01c30;
+  padding: 2px 12px;
+  font-size: calc(10px + 1.2vh);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--color-text);
+  background: rgb(8 9 11 / 0.85);
+  border-left: 3px solid var(--color-accent);
 }
 
 @keyframes squad-walk {
@@ -145,11 +183,5 @@
 
   to {
     background-position-x: 100%;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .squad__walk {
-    animation: none;
   }
 }

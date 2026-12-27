@@ -1,9 +1,8 @@
 import type { HudMinimap, HudZone } from '../screens/hud-types.ts'
-import { HudFrame } from './hud-frame.tsx'
 import { ZoneIcon } from './zone-icon.tsx'
 
 const SIZE = 128
-const FRAME_SHAPE = '34,0 666,0 700,34 700,838 660,878 0,878 0,34'
+const POINTS = ['N', 'E', 'S', 'O'] as const
 
 export interface MinimapProps extends HudMinimap {
   heading: number
@@ -11,14 +10,14 @@ export interface MinimapProps extends HudMinimap {
 }
 
 /**
- * Square pixel minimap with the name of the quarter under it, in one frame:
- * walls, chests, enemies and the player arrow, north up. Positions are
- * in a 128 x 128 map space.
+ * Square tactical minimap, the name of the quarter under it: walls, chests,
+ * enemies and the player arrow, north up. Positions are in a 128 x 128 map
+ * space.
  */
 export function Minimap({ heading, walls, chests, enemies, zone }: MinimapProps) {
   return (
-    <HudFrame className="minimap" shape={FRAME_SHAPE} size={[700, 878]}>
-      <div className="minimap__screen">
+    <div className="minimap">
+      <div className="minimap__screen hud-frame">
         <svg className="minimap__map" viewBox={`0 0 ${SIZE} ${SIZE}`} shapeRendering="crispEdges" role="img" aria-label="Carte">
           {walls.map((wall, index) => (
             <rect key={index} className="minimap__wall" {...wall} />
@@ -37,7 +36,7 @@ export function Minimap({ heading, walls, chests, enemies, zone }: MinimapProps)
             d="M0 -9L7 8L0 4L-7 8Z"
           />
         </svg>
-        {['N', 'E', 'S', 'O'].map((point) => (
+        {POINTS.map((point) => (
           <span key={point} className={`minimap__point minimap__point--${point}`} aria-hidden="true">
             {point}
           </span>
@@ -52,6 +51,6 @@ export function Minimap({ heading, walls, chests, enemies, zone }: MinimapProps)
           </p>
         </div>
       )}
-    </HudFrame>
+    </div>
   )
 }

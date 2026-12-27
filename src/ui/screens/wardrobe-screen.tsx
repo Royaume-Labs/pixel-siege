@@ -4,6 +4,7 @@ import type { WardrobeAccount, WardrobePurchase } from '../../shared/types/wardr
 import { Button } from '../components/button.tsx'
 import { CardButton } from '../components/card-button.tsx'
 import { PageScreen } from '../components/page-screen.tsx'
+import { PadlockIcon } from '../components/padlock-icon.tsx'
 import { RoyIcon } from '../components/roy-icon.tsx'
 import { WardrobeOffer } from '../components/wardrobe-offer.tsx'
 import { formatNumber } from './hud-format.ts'
@@ -70,6 +71,8 @@ export interface WardrobeScreenProps extends Wardrobe {
 
 interface CardProps {
   label: string
+  /** The piece worn, under the name of its slot. */
+  detail?: string
   picture?: string
   selected?: boolean
   /** Greyed, with a padlock; `price` is then the one to pay. */
@@ -79,7 +82,7 @@ interface CardProps {
 }
 
 /** A square of the wardrobe: a picture and its name. */
-function Card({ label, picture, selected, locked, price, onClick }: CardProps) {
+function Card({ label, detail, picture, selected, locked, price, onClick }: CardProps) {
   return (
     <CardButton
       className={`ui-card wardrobe__card${locked ? ' wardrobe__card--locked' : ''}`}
@@ -87,17 +90,20 @@ function Card({ label, picture, selected, locked, price, onClick }: CardProps) {
       description={
         locked ? (
           <>
-            🔒 {label}
+            <PadlockIcon />
+            {label}
             {price != null && (
               <>
-                <br />
                 <RoyIcon />
                 {formatNumber(price)}
               </>
             )}
           </>
         ) : (
-          label
+          <>
+            {label}
+            {detail && <small className="wardrobe__piece">{detail}</small>}
+          </>
         )
       }
       aria-pressed={selected}
@@ -284,6 +290,7 @@ export function WardrobeScreen({
         <Card
           key={slot}
           label={SLOT_LABELS[slot] ?? slot}
+          detail={pieces.find(({ id }) => id === look[slot])?.name}
           picture={look[slot] ? pictures[look[slot]] : undefined}
           onClick={() => setView({ name: 'slot', slot })}
         />
@@ -317,7 +324,7 @@ export function WardrobeScreen({
           {failed && <p className="wardrobe__note">Aperçu indisponible.</p>}
           {trial && !shown && (
             <p className="wardrobe__note" role="status">
-              🔒 Essai seulement : achetez ses pièces une à une, dans leur emplacement.
+              <PadlockIcon /> Essai seulement : achetez ses pièces une à une, dans leur emplacement.
             </p>
           )}
           {shown && shownRarity && (

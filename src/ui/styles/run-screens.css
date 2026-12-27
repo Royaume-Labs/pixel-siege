@@ -19,21 +19,78 @@
   grid-row: 2;
   align-self: end;
   grid-template-columns: repeat(4, 1fr);
-  width: calc(720 * var(--ui-unit));
+  width: calc(760 * var(--ui-unit));
+  gap: calc(10 * var(--ui-unit));
 }
 
+/* A difficulty: the horde in the picture, its name over a dark base. */
 .deployment .ui-option {
+  position: relative;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  height: calc(230 * var(--ui-unit));
+  height: calc(260 * var(--ui-unit));
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-line-strong);
+  background: var(--color-bg-raised);
+}
+
+.deployment .ui-option::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 45%;
+  background: linear-gradient(180deg, transparent, rgb(6 7 9 / 0.92));
+  pointer-events: none;
+}
+
+.deployment .ui-option[data-checked]::after {
+  inset: auto 0 0;
+  height: 4px;
+  background: var(--color-accent);
+}
+
+.deployment .ui-option__image {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 400ms var(--ease-out);
+}
+
+.deployment .ui-option:hover .ui-option__image {
+  transform: scale(1.05);
+}
+
+.deployment .ui-option[data-checked] {
+  background: none;
+  outline: 2px solid var(--color-accent);
+  outline-offset: -2px;
+}
+
+.deployment .ui-option__label {
+  position: relative;
+  padding: calc(10 * var(--ui-unit)) calc(10 * var(--ui-unit)) calc(12 * var(--ui-unit));
+  font-family: var(--font-display);
+  font-size: calc(30 * var(--ui-unit));
+  letter-spacing: 0.08em;
+  text-align: left;
+  color: var(--color-text);
+}
+
+.deployment .ui-option[data-checked] .ui-option__label {
+  color: var(--color-accent);
 }
 
 .deployment .menu-screen__brief {
   grid-column: 2;
   grid-row: 2 / 4;
+  align-self: stretch;
   width: auto;
-  justify-self: stretch;
+  margin: 0;
 }
 
 .deployment__bar {
@@ -41,12 +98,13 @@
   grid-row: 3;
   display: flex;
   align-items: flex-end;
-  gap: calc(16 * var(--ui-unit));
+  gap: calc(12 * var(--ui-unit));
 }
 
 .deployment__bar .ui-button--primary {
-  min-width: calc(260 * var(--ui-unit));
-  min-height: calc(70 * var(--ui-unit));
+  min-width: calc(240 * var(--ui-unit));
+  min-height: calc(56 * var(--ui-unit));
+  font-size: calc(20 * var(--ui-unit));
 }
 
 @media (max-width: 1000px) {
@@ -57,72 +115,76 @@
 
   .deployment .ui-option {
     height: auto;
+    aspect-ratio: 4 / 3;
   }
 }
 
 /* One navigation on the left, its page on the right. */
 .side-nav {
   display: grid;
-  grid-template-columns: calc(220 * var(--ui-unit)) minmax(0, 1fr);
-  align-items: start;
+  grid-template-columns: calc(200 * var(--ui-unit)) minmax(0, 1fr);
+  align-items: stretch;
   gap: calc(24 * var(--ui-unit));
 }
 
 .side-nav > .bui-bar {
   flex-direction: column;
   flex-wrap: nowrap;
+  align-self: start;
 }
 
 .side-nav > .bui-bar .bui-tab {
   text-align: left;
 }
 
-/* A grid of two or three offers must not stretch their pictures. */
-.ui-card-grid--picks {
-  grid-template-columns: repeat(auto-fit, minmax(0, calc(260 * var(--ui-unit))));
-  justify-content: center;
+@media (max-width: 1000px) {
+  .side-nav,
+  .arsenal {
+    grid-template-columns: 140px minmax(0, 1fr);
+  }
 }
 
 /* Bonus between two waves: the title first, then the offers one by one. */
-.bonus .ui-heading__title {
-  animation: bonus-title 500ms cubic-bezier(0.2, 1.6, 0.4, 1) both;
+.bonus .ui-heading {
+  animation: bonus-title 500ms var(--ease-out) both;
 }
 
 .bonus .ui-heading__subtitle {
-  animation: bonus-rise 300ms 700ms ease-out both;
+  animation: bonus-rise 300ms 500ms ease-out both;
 }
 
 .bonus .ui-card {
-  animation: bonus-rise 350ms cubic-bezier(0.2, 1.5, 0.4, 1) both;
+  animation: bonus-rise 350ms var(--ease-out) both;
 }
 
 .bonus .ui-card:nth-child(1) {
-  animation-delay: 1000ms;
+  animation-delay: 700ms;
 }
 
 .bonus .ui-card:nth-child(2) {
-  animation-delay: 1160ms;
+  animation-delay: 840ms;
 }
 
 .bonus .ui-card:nth-child(3) {
-  animation-delay: 1320ms;
+  animation-delay: 980ms;
 }
 
 .bonus .ui-card:nth-child(n + 4) {
-  animation-delay: 1480ms;
+  animation-delay: 1120ms;
 }
 
 @keyframes bonus-title {
   from {
     opacity: 0;
-    transform: scale(1.8);
+    transform: scale(1.4);
+    filter: blur(calc(6 * var(--ui-unit)));
   }
 }
 
 @keyframes bonus-rise {
   from {
     opacity: 0;
-    transform: translateY(calc(40 * var(--ui-unit)));
+    transform: translateY(calc(30 * var(--ui-unit)));
   }
 }
 
@@ -130,21 +192,23 @@
 .bonus__level,
 .bonus__votes {
   display: block;
-  margin-top: calc(6 * var(--ui-unit));
-  font-family: var(--font-hud);
+  margin-top: calc(8 * var(--ui-unit));
+  font-family: var(--font-mono);
+  font-size: calc(14 * var(--ui-unit));
 }
 
 .bonus__level {
-  color: var(--color-hud-muted);
+  color: var(--color-text-dim);
 }
 
 .bonus__votes {
-  color: var(--color-hud-yellow);
+  color: var(--color-accent);
 }
 
+/* The card voted for: brackets of the accent. */
 .bonus .ui-card[aria-pressed='true'] {
-  border-color: var(--color-accent);
-  box-shadow: 0 0 0 calc(2 * var(--ui-unit)) var(--color-accent) inset;
+  background: var(--color-accent-soft);
+  box-shadow: 0 0 0 1px var(--color-accent) inset;
 }
 
 .bonus .ui-card:disabled {
@@ -152,28 +216,23 @@
 }
 
 .bonus .ui-card:disabled:not([aria-pressed='true']) {
-  opacity: 0.55;
+  opacity: 0.5;
 }
 
 /* Second chance: the seconds left, big enough to be read from the floor. */
 .chance__countdown {
-  font-family: var(--font-hud);
-  font-size: calc(96 * var(--ui-unit));
+  padding: calc(10 * var(--ui-unit)) calc(40 * var(--ui-unit));
+  font-family: var(--font-display);
+  font-size: calc(120 * var(--ui-unit));
   line-height: 1;
-  color: var(--color-hud-yellow);
+  color: var(--color-accent);
   text-align: center;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .bonus * {
-    animation: none !important;
-  }
 }
 
 /* Inventory: the weapons on the left, the picked one in large on the right. */
 .arsenal {
   display: grid;
-  grid-template-columns: calc(260 * var(--ui-unit)) minmax(0, 1fr);
+  grid-template-columns: calc(240 * var(--ui-unit)) minmax(0, 1fr);
   gap: calc(16 * var(--ui-unit));
 }
 
@@ -185,54 +244,25 @@
 
 .arsenal__list [aria-pressed='true'],
 .arsenal__detail {
-  padding: calc(12 * var(--ui-unit)) calc(16 * var(--ui-unit));
+  padding: calc(14 * var(--ui-unit)) calc(16 * var(--ui-unit));
+}
+
+.arsenal__detail {
+  display: flex;
+  flex-direction: column;
+  gap: calc(6 * var(--ui-unit));
 }
 
 .arsenal__preview {
   display: block;
   width: 100%;
-  height: calc(130 * var(--ui-unit));
+  height: calc(150 * var(--ui-unit));
   object-fit: contain;
   image-rendering: pixelated;
-}
-
-/* Wardrobe: categories, their pieces, then the piece in large. */
-@media (max-width: 1000px) {
-  .side-nav,
-  .arsenal {
-    grid-template-columns: 140px minmax(0, 1fr);
-  }
-}
-
-.ui-page--full {
-  width: 100%;
-}
-
-/* Difficulty cards: the horde, its name over the bottom. */
-.deployment .ui-option {
-  position: relative;
-  overflow: hidden;
-}
-
-.ui-option__image {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.ui-option__image ~ .ui-option__label {
-  position: relative;
-  text-shadow: 0 calc(3 * var(--ui-unit)) 0 #0c0406;
+  filter: drop-shadow(0 calc(6 * var(--ui-unit)) calc(10 * var(--ui-unit)) rgb(0 0 0 / 0.6));
 }
 
 @media (max-width: 1000px) {
-  .deployment .ui-option {
-    height: 90px;
-  }
-
   .lobby__difficulty img {
     display: none;
   }

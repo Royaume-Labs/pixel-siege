@@ -1,87 +1,204 @@
 /*
- * Shared UI library (`ui-` classes): the HUD's pixel style, usable anywhere.
- * Every length is `calc(N * var(--ui-unit))`. Import before `hud.css` so that
- * component rules can override the base look with equal specificity.
+ * Shared interface library (`ui-` classes): tactical panels, chamfered
+ * buttons, display headings. Every length is `calc(N * var(--ui-unit))`.
+ * Import before the sheets of the screens, so that a screen can override a
+ * rule of the library with equal specificity.
  */
 :root {
   --ui-unit: min(calc(100vw / 1280), calc(100vh / 720));
 }
 
-/* Buttons and fields share one height, so they line up side by side. */
+/* Readable on small and huge windows, unlike the HUD's pure scaling. */
+.ui-dialog,
+.ui-screen,
+.ui-floating {
+  --ui-unit: clamp(0.75px, min(calc(100vw / 1280), calc(100vh / 720)), 2px);
+  --cut: calc(10 * var(--ui-unit));
+}
 
-/* Panel */
+/* Panel: a charcoal plate with a hairline, one cut corner, a soft shadow. */
 
 .ui-panel {
-  background: var(--color-hud-panel);
-  border: calc(2 * var(--ui-unit)) solid var(--color-hud-border);
-  box-shadow: 0 calc(4 * var(--ui-unit)) 0 var(--color-hud-shadow);
-}
-
-/* Gauge: the fill takes the current text colour. */
-
-.ui-gauge {
   position: relative;
-  height: calc(22 * var(--ui-unit));
-  overflow: hidden;
+  background: linear-gradient(180deg, var(--color-bg-overlay), var(--color-bg-raised));
+  border: 1px solid var(--color-line);
+  box-shadow: 0 calc(10 * var(--ui-unit)) calc(30 * var(--ui-unit)) rgb(0 0 0 / 0.45);
 }
 
-.ui-gauge__fill {
-  position: absolute;
-  inset: 0 auto 0 0;
-  transition: width 120ms linear;
-  background: currentcolor;
-}
-
-/* Segment notches over the fill */
-.ui-gauge::after {
+/* Viewfinder brackets on two corners, for what is picked or watched. */
+.ui-panel--bracket::before,
+.ui-panel--bracket::after {
   content: '';
   position: absolute;
-  inset: 0;
-  background: repeating-linear-gradient(to right, transparent 0 calc(9.5% - 2px), var(--color-hud-shadow) calc(9.5% - 2px) 10%);
+  width: calc(12 * var(--ui-unit));
+  height: calc(12 * var(--ui-unit));
+  border: 0 solid var(--color-accent);
+  pointer-events: none;
 }
 
-/* Heading */
+.ui-panel--bracket::before {
+  top: -1px;
+  left: -1px;
+  border-top-width: 2px;
+  border-left-width: 2px;
+}
+
+.ui-panel--bracket::after {
+  right: -1px;
+  bottom: -1px;
+  border-right-width: 2px;
+  border-bottom-width: 2px;
+}
+
+/* Heading: a kicker over a display title, a subtitle under. */
+
+.ui-heading {
+  display: grid;
+  gap: calc(2 * var(--ui-unit));
+}
+
+.ui-heading__kicker {
+  margin: 0;
+  font-size: calc(13 * var(--ui-unit));
+  font-weight: 600;
+  letter-spacing: var(--track-wide);
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
 
 .ui-title {
-  line-height: 1;
-  color: var(--color-hud-yellow);
-  text-shadow: 0 calc(4 * var(--ui-unit)) 0 var(--color-hud-yellow-shadow);
-}
-
-.ui-title--victory {
-  color: var(--color-hud-green);
-  text-shadow: 0 calc(4 * var(--ui-unit)) 0 #145a2e;
-}
-
-.ui-title--defeat {
-  color: #ff6a6a;
-  text-shadow: 0 calc(4 * var(--ui-unit)) 0 #6a1414;
-}
-
-.ui-title__accent {
-  color: var(--color-hud-cyan);
-  text-shadow: 0 calc(4 * var(--ui-unit)) 0 #1c5a78;
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  line-height: 0.95;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--color-text);
 }
 
 .ui-heading__title {
-  margin: 0;
-  font-size: calc(54 * var(--ui-unit));
-  font-weight: 400;
+  font-size: calc(64 * var(--ui-unit));
 }
 
 .ui-heading__subtitle {
-  margin: calc(6 * var(--ui-unit)) 0 0;
-  font-size: calc(18 * var(--ui-unit));
-  letter-spacing: 0.12em;
-  color: var(--color-hud-muted);
+  margin: 0;
+  font-size: calc(15 * var(--ui-unit));
+  font-weight: 500;
+  letter-spacing: var(--track);
+  text-transform: uppercase;
+  color: var(--color-text-dim);
+}
+
+/* A rule under a heading group: the accent, short. */
+.ui-heading--rule {
+  padding-bottom: calc(12 * var(--ui-unit));
+  border-bottom: 1px solid var(--color-line);
+}
+
+.ui-heading--rule::after {
+  content: '';
+  display: block;
+  width: calc(56 * var(--ui-unit));
+  height: 2px;
+  margin-top: calc(10 * var(--ui-unit));
+  background: var(--color-accent);
+}
+
+.ui-title--victory {
+  color: var(--color-success);
+}
+
+.ui-title--defeat {
+  color: var(--color-danger);
+}
+
+.ui-title__accent {
+  color: var(--color-accent);
+}
+
+/* Screen: a full view over the canvas, its body, the bar of hints. */
+
+.ui-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  font-family: var(--font-body);
+  font-size: calc(16 * var(--ui-unit));
+  line-height: 1.4;
+  color: var(--color-text);
+  /* Dark on the side of the menu, clear on the other. */
+  background: linear-gradient(90deg, rgb(6 7 9 / 0.94) 0%, rgb(6 7 9 / 0.78) 38%, rgb(6 7 9 / 0.25) 70%, rgb(6 7 9 / 0.45) 100%);
+}
+
+/* Over a run: blurred when the game is frozen, only dimmed when it goes on. */
+.ui-screen--blur {
+  backdrop-filter: blur(calc(10 * var(--ui-unit))) saturate(0.6);
+  background: linear-gradient(90deg, rgb(6 7 9 / 0.9) 22%, rgb(6 7 9 / 0.55) 70%);
+}
+
+.ui-screen--dim {
+  background: linear-gradient(90deg, rgb(6 7 9 / 0.85) 22%, rgb(6 7 9 / 0.3) 70%);
+}
+
+.ui-screen--solid {
+  background: var(--color-bg);
+}
+
+.ui-screen__body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: calc(36 * var(--ui-unit)) calc(64 * var(--ui-unit)) calc(28 * var(--ui-unit));
+}
+
+.ui-screen__hints {
+  flex-shrink: 0;
+  display: flex;
+  justify-content: flex-end;
+  gap: calc(28 * var(--ui-unit));
+  padding: calc(9 * var(--ui-unit)) calc(64 * var(--ui-unit));
+  background: rgb(8 9 11 / 0.88);
+  border-top: 1px solid var(--color-line);
+  font-size: calc(13 * var(--ui-unit));
+  font-weight: 600;
+  letter-spacing: var(--track);
+  text-transform: uppercase;
+  color: var(--color-text-dim);
+}
+
+.ui-screen__hints > span {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(8 * var(--ui-unit));
+}
+
+/* Keys: a monospace cap, pressed look at the bottom. */
+.ui-kbd {
+  display: inline-block;
+  min-width: 1.6em;
+  padding: 0.05em 0.45em 0.15em;
+  background: var(--color-bg-overlay);
+  border: 1px solid var(--color-line-strong);
+  border-bottom-width: 2px;
+  font-family: var(--font-mono);
+  font-size: 0.95em;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  text-transform: none;
+  color: var(--color-text);
 }
 
 /* Dialog and sheet */
 
-/* Readable on small and huge windows, unlike the HUD's pure scaling. */
-.ui-dialog,
-.ui-screen {
-  --ui-unit: clamp(0.75px, min(calc(100vw / 1280), calc(100vh / 720)), 2px);
+.ui-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  background: rgb(4 5 6 / 0.7);
+  backdrop-filter: blur(calc(4 * var(--ui-unit)));
 }
 
 .ui-dialog {
@@ -90,23 +207,19 @@
   z-index: 31;
   height: fit-content;
   margin: auto;
-  width: min(calc(560 * var(--ui-unit)), calc(100vw * 0.92));
+  width: min(calc(520 * var(--ui-unit)), calc(100vw * 0.92));
   max-height: calc(100vh * 0.92);
-  padding: calc(22 * var(--ui-unit)) calc(26 * var(--ui-unit));
+  padding: calc(22 * var(--ui-unit)) calc(26 * var(--ui-unit)) calc(24 * var(--ui-unit));
   overflow: auto;
-  font-family: var(--font-hud);
-  font-size: calc(18 * var(--ui-unit));
-  line-height: 1.3;
+  font-family: var(--font-body);
+  font-size: calc(16 * var(--ui-unit));
+  line-height: 1.4;
   color: var(--color-text);
-  /* Opaque: a dialog covers gameplay and carries long text. */
-  background: #120e22;
-}
-
-.ui-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 30;
-  background: rgb(5 4 10 / 0.75);
+  background: linear-gradient(180deg, #1a1d21, #111316);
+  border: 1px solid var(--color-line-strong);
+  border-top: 3px solid var(--color-accent);
+  box-shadow: 0 calc(30 * var(--ui-unit)) calc(80 * var(--ui-unit)) rgb(0 0 0 / 0.6);
+  animation: ui-dialog-in var(--duration) var(--ease-out) both;
 }
 
 .ui-dialog--wide {
@@ -115,18 +228,21 @@
 
 .ui-dialog--right,
 .ui-dialog--left {
-  width: min(calc(400 * var(--ui-unit)), calc(100vw * 0.92));
+  width: min(calc(420 * var(--ui-unit)), calc(100vw * 0.92));
   height: 100%;
   max-height: 100%;
   margin-block: 0;
+  border-top-width: 1px;
 }
 
 .ui-dialog--right {
   margin-right: 0;
+  border-left: 3px solid var(--color-accent);
 }
 
 .ui-dialog--left {
   margin-left: 0;
+  border-right: 3px solid var(--color-accent);
 }
 
 .ui-dialog--bottom {
@@ -135,33 +251,16 @@
   margin-bottom: 0;
 }
 
-/* Full-screen view */
-
-.ui-screen {
-  position: fixed;
-  inset: 0;
-  z-index: 20;
-  display: flex;
-  flex-direction: column;
-  /* Only the body scrolls: the hints stay at the bottom of the window. */
-  overflow: hidden;
-  font-family: var(--font-hud);
-  font-size: calc(18 * var(--ui-unit));
-  line-height: 1.3;
-  /* Darker on the menu side, scanlines over whatever the canvas shows. */
-  background:
-    repeating-linear-gradient(to bottom, transparent 0 3px, rgb(0 0 0 / 0.18) 3px 4px),
-    linear-gradient(100deg, rgb(5 4 10 / 0.97) 30%, rgb(40 27 80 / 0.55) 65%, rgb(5 4 10 / 0.85));
+.ui-dialog .ui-heading__title {
+  font-size: calc(44 * var(--ui-unit));
 }
 
-/* Over a run: blurred when the game is frozen, only dimmed when it goes on. */
-.ui-screen--blur {
-  backdrop-filter: blur(calc(7 * var(--ui-unit)));
-  background: linear-gradient(90deg, rgb(5 4 10 / 0.92) 25%, rgb(5 4 10 / 0.6) 60%);
-}
-
-.ui-screen--dim {
-  background: linear-gradient(90deg, rgb(5 4 10 / 0.85) 25%, rgb(5 4 10 / 0.35) 60%);
+.ui-dialog .ui-heading__subtitle {
+  margin-top: calc(6 * var(--ui-unit));
+  color: var(--color-text-dim);
+  text-transform: none;
+  letter-spacing: 0.02em;
+  font-size: calc(15 * var(--ui-unit));
 }
 
 .ui-actions {
@@ -171,30 +270,262 @@
   margin-top: calc(20 * var(--ui-unit));
 }
 
-.ui-screen__body {
-  flex: 1;
-  /* Its padding ends the page above the hints. */
-  min-height: 0;
-  overflow-y: auto;
-  padding: calc(40 * var(--ui-unit)) calc(72 * var(--ui-unit));
+@keyframes ui-dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(calc(10 * var(--ui-unit)));
+  }
 }
 
-.ui-screen__hints {
-  flex-shrink: 0;
+/* Buttons */
+
+.ui-button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4em;
+  min-height: calc(42 * var(--ui-unit));
+  padding: calc(7 * var(--ui-unit)) calc(20 * var(--ui-unit));
+  font-family: var(--font-body);
+  font-size: calc(15 * var(--ui-unit));
+  font-weight: 700;
+  letter-spacing: var(--track-wide);
+  text-transform: uppercase;
+  color: var(--color-text);
+  background: rgb(255 255 255 / 0.04);
+  border: 1px solid var(--color-line-strong);
+  clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, var(--cut) 100%, 0 calc(100% - var(--cut)));
+  cursor: pointer;
+  transition:
+    background var(--duration),
+    color var(--duration),
+    border-color var(--duration);
+}
+
+.ui-button:hover {
+  color: var(--color-accent);
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+}
+
+.ui-button:active {
+  transform: translateY(1px);
+}
+
+.ui-button--primary {
+  color: var(--color-accent-ink);
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  font-size: calc(17 * var(--ui-unit));
+  min-height: calc(48 * var(--ui-unit));
+}
+
+.ui-button--primary:hover {
+  color: #000;
+  background: #ffc75a;
+  border-color: #ffc75a;
+}
+
+.ui-button--small {
+  min-height: calc(32 * var(--ui-unit));
+  padding: calc(4 * var(--ui-unit)) calc(12 * var(--ui-unit));
+  font-size: calc(13 * var(--ui-unit));
+  --cut: calc(6 * var(--ui-unit));
+}
+
+.ui-button:disabled,
+.ui-button:disabled:hover {
+  color: var(--color-text-faint);
+  background: rgb(255 255 255 / 0.02);
+  border-color: var(--color-line);
+  cursor: default;
+  transform: none;
+}
+
+/* An action that destroys: the outline turns red. */
+.ui-button--danger {
+  color: var(--color-danger);
+  border-color: rgb(229 72 77 / 0.5);
+}
+
+.ui-button--danger:hover {
+  color: #fff;
+  background: var(--color-danger);
+  border-color: var(--color-danger);
+}
+
+/* Square button of an icon. */
+.ui-button--icon {
+  min-width: calc(42 * var(--ui-unit));
+  padding: 0;
+  --cut: calc(8 * var(--ui-unit));
+}
+
+.ui-button--icon svg {
+  width: 55%;
+  height: 55%;
+}
+
+/* Navigation entry: a numbered line, lit by an accent bar when active. */
+.ui-button--nav,
+.ui-button--nav:active {
+  justify-content: flex-start;
+  min-height: calc(46 * var(--ui-unit));
+  padding: calc(6 * var(--ui-unit)) calc(14 * var(--ui-unit)) calc(6 * var(--ui-unit)) calc(18 * var(--ui-unit));
+  font-size: calc(19 * var(--ui-unit));
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-align: left;
+  background: none;
+  border: 0;
+  border-left: 3px solid transparent;
+  clip-path: none;
+  box-shadow: none;
+  transform: none;
+  transition:
+    background var(--duration),
+    border-color var(--duration),
+    color var(--duration);
+}
+
+.ui-button--nav::before {
+  content: attr(data-index);
+  min-width: 2.2em;
+  margin-right: 0.5em;
+  font-family: var(--font-mono);
+  font-size: 0.75em;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  color: var(--color-text-faint);
+}
+
+.ui-button--nav:hover,
+.ui-button--nav:focus,
+.ui-button--nav[data-active='true'] {
+  color: var(--color-text);
+  background: linear-gradient(90deg, rgb(255 255 255 / 0.08), rgb(255 255 255 / 0.02));
+  border-left-color: var(--color-accent);
+  outline: none;
+}
+
+.ui-button--nav:hover::before,
+.ui-button--nav:focus::before,
+.ui-button--nav[data-active='true']::before {
+  color: var(--color-accent);
+}
+
+.ui-button--nav:disabled,
+.ui-button--nav:disabled:hover {
+  color: var(--color-text-faint);
+  background: none;
+  border-left-color: transparent;
+}
+
+.ui-button__tag {
+  margin-left: auto;
+  padding: 0.1em 0.5em;
+  font-family: var(--font-mono);
+  font-size: 0.6em;
+  letter-spacing: 0.1em;
+  color: var(--color-text-dim);
+  border: 1px solid var(--color-line-strong);
+}
+
+/* A navigation entry shows its focus by its bar and its lit number, not by a ring. */
+.ui-button--nav:focus-visible {
+  outline: none;
+}
+
+.ui-button:focus-visible,
+.ui-card:focus-visible,
+.ui-field__input:focus-visible,
+.ui-option:focus-visible,
+.bui-tab:focus-visible,
+.bui-item:focus-visible,
+.bui-switch:focus-visible {
+  outline: 2px solid var(--color-text);
+  outline-offset: 2px;
+}
+
+/* Page: a titled content of a fixed width, reached from a menu. */
+.ui-page {
   display: flex;
-  justify-content: flex-end;
-  gap: calc(24 * var(--ui-unit));
-  padding: calc(10 * var(--ui-unit)) calc(72 * var(--ui-unit));
-  background: rgb(5 4 10 / 0.85);
-  border-top: calc(2 * var(--ui-unit)) solid var(--color-hud-border);
-  color: var(--color-hud-muted);
+  flex-direction: column;
+  align-items: stretch;
+  gap: calc(16 * var(--ui-unit));
+  width: min(calc(560 * var(--ui-unit)), 100%);
 }
 
-.ui-kbd {
-  padding: 0 calc(5 * var(--ui-unit));
-  font: inherit;
-  color: var(--color-hud-yellow);
-  background: #241b47;
+.ui-page--wide {
+  width: min(calc(820 * var(--ui-unit)), 100%);
+}
+
+.ui-page--full {
+  width: 100%;
+}
+
+.ui-page__back {
+  align-self: flex-start;
+}
+
+/* The way back sits at the bottom left of every page. Phones keep their own
+   layout (phone.css). */
+html:not(.phone) .ui-back {
+  position: fixed;
+  left: calc(48 * var(--ui-unit));
+  bottom: calc(56 * var(--ui-unit));
+  z-index: 2;
+}
+
+html:not(.phone) .ui-screen:has(.ui-back) .ui-screen__body {
+  padding-bottom: calc(110 * var(--ui-unit));
+}
+
+.ui-section {
+  margin: calc(8 * var(--ui-unit)) 0 0;
+  padding-bottom: calc(6 * var(--ui-unit));
+  font-family: var(--font-display);
+  font-size: calc(24 * var(--ui-unit));
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text);
+  border-bottom: 1px solid var(--color-line);
+}
+
+.ui-note {
+  margin: 0;
+  color: var(--color-text-dim);
+}
+
+.ui-form {
+  display: flex;
+  flex-direction: column;
+  gap: calc(14 * var(--ui-unit));
+}
+
+.ui-list {
+  margin: 0;
+}
+
+.ui-list div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: calc(8 * var(--ui-unit)) 0;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.ui-list dt {
+  color: var(--color-text-dim);
+}
+
+.ui-list dd {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 1.1em;
+  color: var(--color-accent);
 }
 
 /* Briefing values */
@@ -208,107 +539,133 @@
 
 .ui-stat__label {
   width: calc(150 * var(--ui-unit));
-  color: var(--color-hud-muted);
+  font-size: calc(14 * var(--ui-unit));
+  font-weight: 600;
+  letter-spacing: var(--track);
+  text-transform: uppercase;
+  color: var(--color-text-dim);
 }
 
 .ui-stat__gauge {
   flex: 1;
-  height: calc(12 * var(--ui-unit));
-  color: var(--color-hud-yellow);
+  height: calc(6 * var(--ui-unit));
+  color: var(--color-accent);
 }
 
 .ui-stat__value {
-  width: calc(48 * var(--ui-unit));
+  min-width: calc(56 * var(--ui-unit));
   text-align: right;
+  font-family: var(--font-mono);
+  font-size: calc(15 * var(--ui-unit));
 }
 
-/* Buttons */
-
-.ui-button {
-  min-height: calc(48 * var(--ui-unit));
-  padding: calc(10 * var(--ui-unit)) calc(18 * var(--ui-unit));
-  font-family: var(--font-hud);
-  font-size: calc(22 * var(--ui-unit));
-  letter-spacing: 0.12em;
-  color: var(--color-text);
-  background: var(--color-hud-border);
-  border: 0;
-  box-shadow: 0 calc(5 * var(--ui-unit)) 0 var(--color-ui-button-shadow);
-  cursor: pointer;
-}
-
-.ui-button:hover {
-  background: var(--color-ui-button-hover);
-}
-
-.ui-button:active {
-  transform: translateY(calc(3 * var(--ui-unit)));
-}
-
-.ui-button--primary {
-  font-size: calc(28 * var(--ui-unit));
-  color: #201400;
-  background: var(--color-hud-yellow);
-  box-shadow: 0 calc(5 * var(--ui-unit)) 0 var(--color-hud-yellow-shadow);
-}
-
-.ui-button--primary:hover {
-  background: #ffe680;
-}
-
-.ui-button--small {
-  min-height: calc(36 * var(--ui-unit));
-  padding: calc(6 * var(--ui-unit)) calc(12 * var(--ui-unit));
-  font-size: calc(18 * var(--ui-unit));
-}
-
-.ui-button:disabled {
-  color: var(--color-hud-muted);
-  background: #1c1538;
+/* Gauge: a hairline track, a fill in the current text colour. */
+.ui-gauge {
+  position: relative;
+  height: calc(8 * var(--ui-unit));
+  overflow: hidden;
+  background: var(--color-bg-sunken);
+  border: 1px solid var(--color-line);
   box-shadow: none;
-  cursor: default;
 }
 
-.ui-button:focus-visible,
-.ui-card:focus-visible,
-.ui-field__input:focus-visible,
-.ui-option:focus-visible {
-  outline: calc(2 * var(--ui-unit)) solid var(--color-hud-cyan);
-  outline-offset: calc(2 * var(--ui-unit));
+.ui-gauge__fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: currentcolor;
+  transition: width 160ms linear;
 }
 
-/* Navigation entry: bare text with an accent bar when active. */
+/* Key bindings */
+.ui-bindings h3 {
+  margin: 0 0 calc(4 * var(--ui-unit));
+  font-weight: 600;
+}
 
-.ui-button--nav,
-.ui-button--nav:active {
-  display: flex;
+.ui-bindings__row {
+  display: grid;
+  grid-template-columns: 1fr repeat(2, calc(150 * var(--ui-unit)));
+  gap: calc(8 * var(--ui-unit));
   align-items: center;
-  justify-content: space-between;
-  padding: calc(6 * var(--ui-unit)) calc(14 * var(--ui-unit));
-  font-size: calc(38 * var(--ui-unit));
-  text-align: left;
-  background: none;
-  border-left: calc(6 * var(--ui-unit)) solid transparent;
-  box-shadow: none;
-  transform: none;
+  padding: calc(4 * var(--ui-unit)) 0;
+  border-bottom: 1px solid var(--color-line);
 }
 
-.ui-button--nav:hover,
-.ui-button--nav:focus,
-.ui-button--nav[data-active='true'] {
-  color: #201400;
-  background: var(--color-hud-yellow);
-  border-left-color: #fff;
+.ui-bindings__key {
+  cursor: pointer;
+  transition:
+    border-color var(--duration),
+    color var(--duration);
+}
+
+.ui-bindings__key:hover,
+.ui-bindings__key:focus-visible,
+.ui-bindings__key[aria-pressed='true'] {
+  color: var(--color-accent);
+  border-color: var(--color-accent);
   outline: none;
 }
 
-.ui-button--nav:disabled,
-.ui-button--nav:disabled:hover {
-  color: var(--color-hud-muted);
-  background: none;
-  border-left-color: transparent;
+/* Profile: who plays, top right of every menu. */
+.profile-badge {
+  position: fixed;
+  z-index: 21;
+  top: calc(20 * var(--ui-unit));
+  right: calc(28 * var(--ui-unit));
+  display: flex;
+  align-items: stretch;
+  gap: calc(8 * var(--ui-unit));
+  font-family: var(--font-body);
+  font-size: calc(14 * var(--ui-unit));
 }
 
-.ui-button__tag {
-  font-size: calc(16 * var(--ui-unit));
+.profile-badge__card {
+  display: flex;
+  align-items: center;
+  gap: calc(12 * var(--ui-unit));
+  padding: calc(6 * var(--ui-unit)) calc(16 * var(--ui-unit)) calc(6 * var(--ui-unit)) calc(6 * var(--ui-unit));
+}
+
+.profile-badge__settings {
+  display: grid;
+  place-items: center;
+  width: calc(44 * var(--ui-unit));
+  min-height: calc(44 * var(--ui-unit));
+  padding: 0;
+  color: var(--color-text-dim);
+  cursor: pointer;
+}
+
+.profile-badge__settings svg {
+  width: calc(22 * var(--ui-unit));
+}
+
+.profile-badge__settings:hover,
+.profile-badge__settings:focus-visible {
+  color: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+.profile-badge p {
+  margin: 0;
+  line-height: 1.2;
+}
+
+.profile-badge__avatar {
+  width: calc(40 * var(--ui-unit));
+  height: calc(40 * var(--ui-unit));
+  object-fit: cover;
+  border: 1px solid var(--color-line-strong);
+}
+
+.profile-badge__name {
+  font-weight: 700;
+  letter-spacing: var(--track);
+  text-transform: uppercase;
+  color: var(--color-text);
+}
+
+.profile-badge__roy {
+  font-family: var(--font-mono);
+  color: var(--color-accent);
 }

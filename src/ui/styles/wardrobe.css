@@ -1,27 +1,59 @@
-/* Wardrobe: squares around the soldier, or the soldier beside a grid. */
+/*
+ * Wardrobe: the eight slots in a column on each side of the soldier, or the
+ * soldier beside the grid of a slot, of the collections or of the outfits.
+ */
 .wardrobe {
-  --wardrobe-height: calc(500 * var(--ui-unit));
+  --wardrobe-height: calc(540 * var(--ui-unit));
 
   display: grid;
-  gap: calc(24 * var(--ui-unit));
+  gap: calc(20 * var(--ui-unit));
   height: var(--wardrobe-height);
 }
 
 .wardrobe--home {
-  grid-template-columns:
-    calc(270 * var(--ui-unit)) minmax(0, 1fr)
-    calc(270 * var(--ui-unit));
+  grid-template-columns: calc(260 * var(--ui-unit)) minmax(0, 1fr) calc(260 * var(--ui-unit));
 }
 
 .wardrobe--grid {
-  grid-template-columns: minmax(0, 1fr) calc(720 * var(--ui-unit));
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
 }
 
+/* The stage: the soldier drawn by the game on a dark plate, what is said of it under. */
 .wardrobe__stage {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   min-height: 0;
+  padding: calc(8 * var(--ui-unit)) calc(8 * var(--ui-unit)) calc(12 * var(--ui-unit));
+  background:
+    radial-gradient(ellipse at 50% 20%, rgb(255 255 255 / 0.05), transparent 60%),
+    linear-gradient(180deg, var(--color-bg-overlay), var(--color-bg-sunken));
+  border: 1px solid var(--color-line);
+}
+
+.wardrobe__stage::before,
+.wardrobe__stage::after {
+  content: '';
+  position: absolute;
+  width: calc(16 * var(--ui-unit));
+  height: calc(16 * var(--ui-unit));
+  border: 0 solid var(--color-line-strong);
+  pointer-events: none;
+}
+
+.wardrobe__stage::before {
+  top: -1px;
+  left: -1px;
+  border-top-width: 2px;
+  border-left-width: 2px;
+}
+
+.wardrobe__stage::after {
+  right: -1px;
+  bottom: -1px;
+  border-right-width: 2px;
+  border-bottom-width: 2px;
 }
 
 .wardrobe__canvas {
@@ -33,18 +65,24 @@
 }
 
 .wardrobe__note {
-  margin: 0;
-  color: var(--color-hud-yellow);
+  margin: calc(6 * var(--ui-unit)) 0 0;
+  font-size: calc(14 * var(--ui-unit));
+  font-weight: 600;
+  letter-spacing: var(--track);
+  text-transform: uppercase;
+  color: var(--color-accent);
+  text-align: center;
 }
 
 .wardrobe__collections {
-  min-width: calc(260 * var(--ui-unit));
+  min-width: calc(200 * var(--ui-unit));
 }
 
-/* Around the soldier: the collections, and the bare soldier in one click. */
+/* The collections, and the bare soldier in one click. */
 .wardrobe__actions {
   display: flex;
-  gap: calc(12 * var(--ui-unit));
+  gap: calc(10 * var(--ui-unit));
+  margin-top: calc(10 * var(--ui-unit));
 }
 
 /* A piece for sale: its rarity, its price, the buy button. */
@@ -53,25 +91,42 @@
   flex-direction: column;
   align-items: center;
   gap: calc(6 * var(--ui-unit));
+  margin-top: calc(10 * var(--ui-unit));
+  padding: calc(10 * var(--ui-unit)) calc(16 * var(--ui-unit));
+  width: min(calc(360 * var(--ui-unit)), 100%);
+  background: rgb(8 9 11 / 0.8);
+  border: 1px solid var(--rarity);
 }
 
 .wardrobe__line {
   margin: 0;
+  font-size: calc(15 * var(--ui-unit));
 }
 
 .wardrobe__balance {
-  color: var(--color-hud-muted);
+  font-family: var(--font-mono);
+  font-size: calc(13 * var(--ui-unit));
+  color: var(--color-text-dim);
 }
 
 .wardrobe__rarity {
+  font-weight: 700;
+  letter-spacing: var(--track);
+  text-transform: uppercase;
   color: var(--rarity);
 }
 
+.wardrobe__price {
+  font-family: var(--font-mono);
+  color: var(--color-accent);
+}
+
+/* The slots: a line per slot, the piece worn as a thumbnail. */
 .wardrobe__squares {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-content: center;
-  gap: calc(10 * var(--ui-unit));
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: calc(8 * var(--ui-unit));
 }
 
 .wardrobe__grid {
@@ -81,12 +136,25 @@
   gap: calc(8 * var(--ui-unit));
   min-height: 0;
   overflow-y: auto;
+  padding: calc(2 * var(--ui-unit)) calc(6 * var(--ui-unit)) calc(6 * var(--ui-unit)) calc(2 * var(--ui-unit));
 }
 
 .wardrobe__card {
   min-width: 0;
-  padding: calc(2 * var(--ui-unit));
-  border-width: calc(8 * var(--ui-unit));
+  padding: calc(6 * var(--ui-unit));
+  border-left: 1px solid var(--color-line);
+  text-align: center;
+}
+
+/* In a column of slots: the picture beside the names. */
+.wardrobe__squares .wardrobe__card {
+  display: grid;
+  grid-template-columns: calc(64 * var(--ui-unit)) minmax(0, 1fr);
+  align-items: center;
+  gap: calc(10 * var(--ui-unit));
+  padding: calc(6 * var(--ui-unit)) calc(10 * var(--ui-unit)) calc(6 * var(--ui-unit)) calc(6 * var(--ui-unit));
+  text-align: left;
+  background: rgb(18 20 23 / 0.85);
 }
 
 .wardrobe__card img,
@@ -95,6 +163,11 @@
   width: 100%;
   aspect-ratio: 1;
   object-fit: contain;
+  background: radial-gradient(circle at 50% 40%, rgb(255 255 255 / 0.06), transparent 70%);
+}
+
+.wardrobe__blank {
+  border: 1px dashed var(--color-line-strong);
 }
 
 .wardrobe__card .ui-card__title {
@@ -102,21 +175,60 @@
 }
 
 .wardrobe__card .ui-card__description {
-  font-size: calc(15 * var(--ui-unit));
-  line-height: 1.1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: calc(2 * var(--ui-unit)) calc(6 * var(--ui-unit));
+  margin-top: calc(6 * var(--ui-unit));
+  font-size: calc(14 * var(--ui-unit));
+  font-weight: 600;
+  letter-spacing: var(--track);
+  text-transform: uppercase;
+  line-height: 1.2;
+  color: var(--color-text);
   text-align: center;
 }
 
+.wardrobe__squares .wardrobe__card .ui-card__description {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: calc(2 * var(--ui-unit));
+  text-align: left;
+}
+
+/* The piece worn in the slot, under the name of the slot. */
+.wardrobe__piece {
+  font-family: var(--font-body);
+  font-size: calc(13 * var(--ui-unit));
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: var(--color-text-dim);
+}
+
 .wardrobe__card[aria-pressed='true'] {
-  border-image-source: var(--frame-gold);
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
 }
 
 .wardrobe__card--locked img {
-  filter: grayscale(1) brightness(0.6);
+  filter: grayscale(1) brightness(0.5);
 }
 
 .wardrobe__card--locked .ui-card__description {
-  color: var(--color-hud-muted);
+  color: var(--color-text-dim);
+}
+
+.wardrobe__card--locked .roy-icon {
+  opacity: 0.8;
+}
+
+.wardrobe__lock {
+  width: 1em;
+  height: 1em;
+  fill: currentcolor;
 }
 
 @media (max-width: 1000px) {
@@ -125,11 +237,11 @@
   }
 
   .wardrobe--home {
-    grid-template-columns: 140px minmax(0, 1fr) 140px;
+    grid-template-columns: 170px minmax(0, 1fr) 170px;
   }
 
-  .wardrobe--grid {
-    grid-template-columns: minmax(0, 1fr) 420px;
+  .wardrobe__squares .wardrobe__card {
+    grid-template-columns: 40px minmax(0, 1fr);
   }
 
   .wardrobe__grid {

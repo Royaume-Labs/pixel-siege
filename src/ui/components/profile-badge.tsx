@@ -16,10 +16,13 @@ export interface ProfileBadgeProps {
   onMenuMusic?: () => void
 }
 
-/** A speaker in pixels; `waves` are its three bars of sound, a cross when it is cut. */
-const SPEAKER = 'M1 4h2v4H1zM3 3h1v6H3zM4 2h1v8H4zM5 1h1v10H5z'
-const WAVES = 'M7 4h1v4H7zM9 3h1v6H9zM11 2h1v8h-1z'
-const CROSS = 'M7 3h2v2H7zM10 3h2v2h-2zM8 5h2v2H8zM7 7h2v2H7zM10 7h2v2h-2z'
+/** A line drawing of a speaker; `waves` are heard, `cross` says it is cut. */
+const SPEAKER = 'M11 5 6 9H2v6h4l5 4z'
+const WAVES = 'M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14'
+const CROSS = 'M17 9l6 6M23 9l-6 6'
+/** A gear of eight teeth. */
+const GEAR =
+  'M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z'
 
 /**
  * Top right corner of every menu: who is playing, the music of the menus
@@ -50,19 +53,15 @@ export function ProfileBadge({ profile, onSettings, menuMuted, onMenuMusic }: Pr
           aria-pressed={menuMuted}
           onClick={onMenuMusic}
         >
-          <svg viewBox="0 0 12 12" shapeRendering="crispEdges" aria-hidden="true">
-            <path fill="currentColor" fillRule="evenodd" d={SPEAKER} />
-            <path fill="currentColor" fillRule="evenodd" d={menuMuted ? CROSS : WAVES} />
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d={SPEAKER} />
+            <path d={menuMuted ? CROSS : WAVES} />
           </svg>
         </button>
       )}
       <button type="button" className="profile-badge__settings ui-panel" aria-label="Paramètres" onClick={onSettings}>
-        <svg viewBox="0 0 12 12" shapeRendering="crispEdges" aria-hidden="true">
-          <path
-            fill="currentColor"
-            fillRule="evenodd"
-            d="M5 0h2v2h1V1h2v1h1v2h-1v1h2v2h-2v1h1v2h-1v1H8v-1H7v2H5v-2H4v1H2v-1H1V8h1V7H0V5h2V4H1V2h1V1h2v1h1zM4 4v4h4V4z"
-          />
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d={GEAR} />
         </svg>
       </button>
     </aside>

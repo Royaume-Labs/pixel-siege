@@ -75,8 +75,9 @@ describe('WardrobeScreen', () => {
   it('lists the default piece first, then the owned ones, then the others with a padlock and their price', () => {
     show()
 
-    expect(cards().map((card) => card.textContent)).toEqual(['Casque tactique', 'Casque SWAT', '🔒 Heaume700'])
+    expect(cards().map((card) => card.textContent)).toEqual(['Casque tactique', 'Casque SWAT', 'Heaume700'])
     expect(cards()[2]!.className).toContain('wardrobe__card--locked')
+    expect(cards()[2]!.querySelector('.wardrobe__lock')).not.toBeNull()
     expect(cards()[2]!.textContent).toContain('700')
   })
 

@@ -1,20 +1,30 @@
-/* Menu list */
+/* Choices: the menu list, the option tiles, the cards, the text field. */
 
+/* Menu list: numbered lines separated by hairlines. */
 .ui-menu {
   display: flex;
   flex-direction: column;
-  gap: calc(12 * var(--ui-unit));
-  margin: calc(16 * var(--ui-unit)) 0 0;
-  padding: 0 0 calc(5 * var(--ui-unit));
+  margin: 0;
+  padding: 0;
   list-style: none;
+  counter-reset: entry;
+}
+
+.ui-menu > li {
+  counter-increment: entry;
+  border-bottom: 1px solid var(--color-line);
 }
 
 .ui-menu .ui-button {
   width: 100%;
+  --cut: 0;
 }
 
-/* Option group and choice cards */
+.ui-menu .ui-button--nav::before {
+  content: counter(entry, decimal-leading-zero);
+}
 
+/* Option group: square tiles, the game's radio buttons (Base UI). */
 .ui-options {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(calc(150 * var(--ui-unit)), 1fr));
@@ -22,21 +32,33 @@
   margin: calc(12 * var(--ui-unit)) 0;
   padding: 0;
   border: 0;
+  background: none;
+  box-shadow: none;
 }
 
 .ui-options__legend {
   grid-column: 1 / -1;
   padding: 0;
   margin-bottom: calc(6 * var(--ui-unit));
-  color: var(--color-hud-muted);
+  font-size: calc(12 * var(--ui-unit));
+  font-weight: 600;
+  letter-spacing: var(--track-wide);
+  text-transform: uppercase;
+  color: var(--color-text-dim);
 }
 
 .ui-option,
 .ui-card {
   display: block;
-  padding: calc(10 * var(--ui-unit));
-  color: var(--color-hud-muted);
+  padding: calc(12 * var(--ui-unit));
+  font-family: var(--font-body);
+  color: var(--color-text-dim);
   cursor: pointer;
+  transition:
+    border-color var(--duration),
+    color var(--duration),
+    background var(--duration),
+    transform var(--duration) var(--ease-out);
 }
 
 .ui-option {
@@ -45,30 +67,114 @@
 
 .ui-option:hover,
 .ui-card:hover {
-  border-color: var(--color-hud-yellow);
+  border-color: var(--color-line-strong);
   color: var(--color-text);
 }
 
 .ui-option[data-checked] {
-  border-color: var(--color-hud-yellow);
-  background: #241b47;
-  color: var(--color-hud-yellow);
+  border-color: var(--color-accent);
+  color: var(--color-text);
+  background: linear-gradient(180deg, var(--color-accent-soft), rgb(240 180 60 / 0.03));
+}
+
+/* A marker on the tile that is checked, top left. */
+.ui-option[data-checked]::after {
+  content: '';
+  position: absolute;
+  top: calc(6 * var(--ui-unit));
+  left: calc(6 * var(--ui-unit));
+  width: calc(8 * var(--ui-unit));
+  height: calc(8 * var(--ui-unit));
+  background: var(--color-accent);
 }
 
 .ui-option__label,
 .ui-card__title {
   display: block;
-  font-size: calc(22 * var(--ui-unit));
+  font-size: calc(17 * var(--ui-unit));
+  font-weight: 700;
+  letter-spacing: var(--track);
+  text-transform: uppercase;
 }
 
 .ui-option__description,
 .ui-card__description {
   display: block;
   margin-top: calc(4 * var(--ui-unit));
-  font-size: calc(16 * var(--ui-unit));
-  line-height: 1.2;
+  font-size: calc(14 * var(--ui-unit));
+  font-weight: 400;
+  line-height: 1.35;
+  text-transform: none;
+  letter-spacing: 0.01em;
 }
 
+.ui-card {
+  text-align: left;
+  border-left: 3px solid var(--color-line-strong);
+}
+
+.ui-card:hover {
+  transform: translateY(calc(-2 * var(--ui-unit)));
+}
+
+.ui-card[aria-pressed='true'] {
+  border-color: var(--color-accent);
+  border-left-color: var(--color-accent);
+  color: var(--color-text);
+  background: linear-gradient(180deg, var(--color-accent-soft), rgb(240 180 60 / 0.02));
+}
+
+.ui-card:disabled {
+  opacity: 0.4;
+  cursor: default;
+  transform: none;
+}
+
+.ui-card__title {
+  color: var(--color-text);
+}
+
+.ui-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(calc(190 * var(--ui-unit)), 1fr));
+  gap: calc(10 * var(--ui-unit));
+  margin-top: calc(12 * var(--ui-unit));
+  padding-bottom: calc(4 * var(--ui-unit));
+}
+
+/* A grid of one-shot picks: bigger cards, the colour of their rarity on top. */
+.ui-card-grid--picks {
+  grid-template-columns: repeat(auto-fit, minmax(0, calc(240 * var(--ui-unit))));
+  justify-content: center;
+  width: min(calc(840 * var(--ui-unit)), 100%);
+  margin-top: 0;
+}
+
+.ui-card-grid--picks .ui-card {
+  min-height: calc(170 * var(--ui-unit));
+  padding: calc(16 * var(--ui-unit));
+  border-left-width: 1px;
+  border-top: 3px solid var(--color-line-strong);
+  font: inherit;
+  text-align: center;
+}
+
+.ui-card-grid--picks .ui-card__title {
+  font-family: var(--font-display);
+  font-size: calc(28 * var(--ui-unit));
+  letter-spacing: 0.05em;
+}
+
+.ui-card-grid--picks .ui-card:hover {
+  transform: translateY(calc(-3 * var(--ui-unit))) scale(1.01);
+}
+
+/* A small square tile with a picture. */
+.ui-tile {
+  border-left-width: 3px;
+}
+
+/* Statistics: a label, a gauge, a share. */
 .stats-list {
   display: flex;
   flex-direction: column;
@@ -80,57 +186,66 @@
 
 .stats-row {
   display: grid;
-  grid-template-columns: 1.2fr 2fr 1.2fr;
+  grid-template-columns: 1.4fr 2fr 1.4fr;
   align-items: center;
   gap: calc(16 * var(--ui-unit));
+  padding: calc(4 * var(--ui-unit)) 0;
+  border-bottom: 1px solid var(--color-line);
 }
 
 .stats-row__gauge {
-  color: var(--color-hud-green);
+  color: var(--color-info);
 }
 
 .stats-row__value {
   text-align: right;
-}
-
-.ui-card-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(calc(190 * var(--ui-unit)), 1fr));
-  gap: calc(10 * var(--ui-unit));
-  margin-top: calc(12 * var(--ui-unit));
-  padding-bottom: calc(4 * var(--ui-unit));
-}
-
-.ui-card {
-  font-family: var(--font-hud);
-  text-align: left;
-}
-
-.ui-card__title {
-  color: var(--color-text);
+  font-family: var(--font-mono);
+  font-size: calc(15 * var(--ui-unit));
 }
 
 /* Text field */
-
 .ui-field {
   display: flex;
   flex-direction: column;
-  gap: calc(4 * var(--ui-unit));
-  color: var(--color-hud-muted);
+  gap: calc(6 * var(--ui-unit));
+  font-size: calc(12 * var(--ui-unit));
+  font-weight: 600;
+  letter-spacing: var(--track-wide);
+  text-transform: uppercase;
+  color: var(--color-text-dim);
 }
 
 .ui-field__input {
-  height: calc(48 * var(--ui-unit));
+  height: calc(44 * var(--ui-unit));
   min-width: 0;
   padding: 0 calc(12 * var(--ui-unit));
-  font-family: var(--font-hud);
-  font-size: calc(22 * var(--ui-unit));
+  font-family: var(--font-mono);
+  font-size: calc(17 * var(--ui-unit));
   letter-spacing: 0.12em;
-  color: var(--color-hud-yellow);
+  text-transform: none;
+  color: var(--color-text);
+  background: var(--color-bg-sunken);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .ui-button:active {
-    transform: none;
-  }
+.ui-field__input::placeholder {
+  color: var(--color-text-faint);
+}
+
+.ui-field__input:focus-visible {
+  border-color: var(--color-accent);
+}
+
+select.ui-field__input {
+  appearance: none;
+  padding-right: calc(30 * var(--ui-unit));
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--color-text-dim) 50%),
+    linear-gradient(135deg, var(--color-text-dim) 50%, transparent 50%);
+  background-position:
+    calc(100% - 16 * var(--ui-unit)) 55%,
+    calc(100% - 11 * var(--ui-unit)) 55%;
+  background-size:
+    calc(5 * var(--ui-unit)) calc(5 * var(--ui-unit)),
+    calc(5 * var(--ui-unit)) calc(5 * var(--ui-unit));
+  background-repeat: no-repeat;
 }

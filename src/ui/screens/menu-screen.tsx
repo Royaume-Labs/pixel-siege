@@ -16,6 +16,7 @@ import { BestScore, StatisticsScreen } from './statistics-screen.tsx'
 import { WardrobeScreen, type WardrobeScreenProps } from './wardrobe-screen.tsx'
 import { SkinShopScreen, type SkinShopScreenProps } from './skin-shop-screen.tsx'
 import { LockerScreen, type LockerScreenProps } from './locker-screen.tsx'
+import { formatNumber } from './hud-format.ts'
 
 export interface MenuScreenProps {
   difficulties: MenuDifficulty[]
@@ -165,6 +166,25 @@ export function MenuScreen({
         label="Menu principal"
         level={1}
         title={<GameLogo />}
+        intel={
+          <>
+            <span>Opération Royaume</span>
+            <span>
+              Chapitre <b>1</b>
+            </span>
+            <span>
+              <b>{formatNumber(waves)}</b> vagues
+            </span>
+            <span>
+              Record : <b>{progress.bestWave > 0 ? `vague ${formatNumber(progress.bestWave)}` : 'aucune'}</b>
+            </span>
+            {progress.completed && (
+              <span>
+                <b>Chapitre terminé</b>
+              </span>
+            )}
+          </>
+        }
         entries={[
           {
             label: 'JOUER',
@@ -187,7 +207,7 @@ export function MenuScreen({
           },
           {
             label: 'CASIER',
-            brief: 'Équipez vos skins et voyez-les en main.',
+            brief: '�?quipez vos skins et voyez-les en main.',
             onSelect: () => setView('locker'),
           },
           // Skins are only sold for real ROY.
@@ -207,7 +227,7 @@ export function MenuScreen({
           },
           {
             label: 'STATISTIQUES',
-            brief: 'Jusqu’où sont allés les joueurs.',
+            brief: 'Jusqu�?Toù sont allés les joueurs.',
             onSelect: () => setView('statistics'),
           },
         ]}

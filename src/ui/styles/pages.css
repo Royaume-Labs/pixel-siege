@@ -1,43 +1,25 @@
 /* Pages and centred screens */
 
-.ui-page {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: calc(16 * var(--ui-unit));
-  width: min(calc(520 * var(--ui-unit)), 100%);
-}
-
-.ui-page--wide {
-  width: min(calc(760 * var(--ui-unit)), 100%);
-}
-
-.ui-page__back {
-  align-self: flex-start;
-}
-
 .game-logo {
   display: block;
-  width: min(calc(440 * var(--ui-unit)), 80vw);
+  width: min(calc(400 * var(--ui-unit)), 80vw);
   height: auto;
+  /* A soft glow under the logo, like a lit sign in the dark. */
+  filter: drop-shadow(0 calc(10 * var(--ui-unit)) calc(24 * var(--ui-unit)) rgb(0 0 0 / 0.6));
 }
 
-/* The way back sits at the bottom left of every page. Phones keep their own
-   layout (phone.css). */
-html:not(.phone) .ui-back {
-  position: fixed;
-  left: calc(48 * var(--ui-unit));
-  bottom: calc(56 * var(--ui-unit));
-  z-index: 2;
-}
-
-html:not(.phone) .ui-screen:has(.ui-back) .ui-screen__body {
-  padding-bottom: calc(120 * var(--ui-unit));
-}
-
-/* The victory banner zooms in from wider than the window. */
 .ui-screen--centered {
   overflow-x: hidden;
+  background: radial-gradient(ellipse at center, rgb(8 9 11 / 0.55) 0%, rgb(6 7 9 / 0.92) 100%);
+}
+
+.ui-screen--centered.ui-screen--blur,
+.ui-screen--centered.ui-screen--dim {
+  background: rgb(6 7 9 / 0.7);
+}
+
+.ui-screen--centered.ui-screen--dim {
+  background: rgb(6 7 9 / 0.5);
 }
 
 .ui-screen--centered .ui-screen__body {
@@ -46,103 +28,20 @@ html:not(.phone) .ui-screen:has(.ui-back) .ui-screen__body {
   align-items: center;
   /* `safe`: a page taller than the window keeps a reachable top. */
   justify-content: safe center;
-  gap: calc(28 * var(--ui-unit));
+  gap: calc(24 * var(--ui-unit));
   text-align: center;
 }
 
-/* Centred screens darken everywhere, not on the menu side only. */
-.ui-screen--centered.ui-screen--blur,
-.ui-screen--centered.ui-screen--dim {
-  background: rgb(5 4 10 / 0.72);
-}
-
-.ui-screen--centered.ui-screen--dim {
-  background: rgb(5 4 10 / 0.55);
-}
-
-.ui-screen--solid {
-  background: var(--color-background);
-}
-
-.ui-section {
-  margin: 0;
-  font-size: calc(26 * var(--ui-unit));
-  font-weight: 400;
-  color: var(--color-hud-yellow);
-}
-
-.ui-note {
-  margin: 0;
-  color: var(--color-hud-muted);
-}
-
-.ui-form {
+/* A column of offers in the middle of a screen. */
+.ui-shop {
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: calc(16 * var(--ui-unit));
-}
-
-.ui-list {
-  margin: 0;
-}
-
-.ui-list div {
-  display: flex;
-  justify-content: space-between;
-  padding: calc(5 * var(--ui-unit)) 0;
-  border-bottom: 1px solid var(--color-hud-border);
-}
-
-.ui-list dd {
-  margin: 0;
-}
-
-.ui-card-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(calc(200 * var(--ui-unit)), 1fr));
-  gap: calc(12 * var(--ui-unit));
-}
-
-.ui-card-grid--picks {
   width: min(calc(840 * var(--ui-unit)), 100%);
 }
 
-.ui-card-grid--picks .ui-card {
-  min-height: calc(180 * var(--ui-unit));
-  border-top-width: calc(6 * var(--ui-unit));
-  font: inherit;
-  text-align: center;
-}
-
-.ui-tile {
-  padding: calc(10 * var(--ui-unit));
-  border-top-width: calc(4 * var(--ui-unit));
-}
-
-.ui-bindings h3 {
-  margin: 0 0 calc(4 * var(--ui-unit));
-  font-weight: 400;
-}
-
-.ui-bindings__row {
-  display: grid;
-  grid-template-columns: 1fr repeat(2, calc(150 * var(--ui-unit)));
-  gap: calc(8 * var(--ui-unit));
-  align-items: center;
-  padding: calc(3 * var(--ui-unit)) 0;
-}
-
-.ui-bindings__key {
-  border: 0;
-  cursor: pointer;
-}
-
-.ui-bindings__key:hover,
-.ui-bindings__key:focus-visible,
-.ui-bindings__key[aria-pressed='true'] {
-  outline: calc(2 * var(--ui-unit)) solid var(--color-hud-cyan);
-}
-
+/* Trophies: a cup by weapon, the tier as a plate of metal. */
 .trophy {
   display: flex;
   flex-direction: column;
@@ -152,145 +51,116 @@ html:not(.phone) .ui-screen:has(.ui-back) .ui-screen__body {
 }
 
 .trophy__cup {
-  width: calc(64 * var(--ui-unit));
-  height: calc(64 * var(--ui-unit));
+  width: calc(56 * var(--ui-unit));
+  height: calc(56 * var(--ui-unit));
+  margin-top: calc(6 * var(--ui-unit));
 }
 
 .trophy--none .trophy__cup {
-  opacity: 0.6;
+  opacity: 0.5;
 }
 
 .trophy--platinum .trophy__cup {
-  filter: drop-shadow(0 0 calc(8 * var(--ui-unit)) #8ff4ff);
+  filter: drop-shadow(0 0 calc(10 * var(--ui-unit)) rgb(143 244 255 / 0.6));
 }
 
 .trophy__tier {
+  font-family: var(--font-mono);
+  font-size: calc(12 * var(--ui-unit));
+  letter-spacing: var(--track-wide);
   text-transform: uppercase;
+  color: var(--color-text-dim);
 }
 
 .trophy--bronze {
-  border-top-color: #d08a4e;
+  --tier: #d08a4e;
 }
 
 .trophy--silver {
-  border-top-color: #e6ecf2;
+  --tier: #e6ecf2;
 }
 
 .trophy--gold {
-  border-top-color: #ffd23f;
+  --tier: #ffd23f;
 }
 
 .trophy--platinum {
-  border-top-color: #8ff4ff;
+  --tier: #8ff4ff;
+}
+
+.trophy:not(.trophy--none) .trophy__tier {
+  color: var(--tier);
 }
 
 .trophy__bar {
   width: 100%;
-  height: calc(8 * var(--ui-unit));
-  background: rgb(0 0 0 / 45%);
+  height: calc(6 * var(--ui-unit));
+  margin-top: calc(4 * var(--ui-unit));
+  background: var(--color-bg-sunken);
+  border: 1px solid var(--color-line);
 }
 
 .trophy__bar span {
   display: block;
   height: 100%;
   max-width: 100%;
-  background: #ff9a2e;
+  background: var(--tier, var(--color-line-strong));
 }
 
+/* Saved games: one line per game, the actions on its right. */
 .saved-game {
-  display: flex;
-  flex-direction: column;
-  gap: calc(6 * var(--ui-unit));
-  margin-bottom: calc(10 * var(--ui-unit));
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: calc(6 * var(--ui-unit)) calc(16 * var(--ui-unit));
+  padding: calc(12 * var(--ui-unit)) calc(16 * var(--ui-unit));
 }
 
 .saved-game__actions {
   display: flex;
-  gap: calc(10 * var(--ui-unit));
-}
-
-.ui-card:disabled {
-  opacity: 0.45;
-  cursor: default;
-}
-
-.ui-shop {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: calc(16 * var(--ui-unit));
-  width: min(calc(840 * var(--ui-unit)), 100%);
-}
-
-/* Placeholder ROY coin, sized by the text around it. */
-
-/* The ROY coin, sized by the text around it. */
-
-.roy-icon {
-  width: 1.2em;
-  height: 1.2em;
-  margin-right: 0.3em;
-  vertical-align: -0.2em;
-  image-rendering: pixelated;
-}
-
-/* Signed-in player, top right of the menu. */
-
-.profile-badge {
-  --ui-unit: clamp(0.75px, min(calc(100vw / 1280), calc(100vh / 720)), 2px);
-  position: fixed;
-  z-index: 21;
-  font-family: var(--font-hud);
-  font-size: calc(18 * var(--ui-unit));
-  top: calc(24 * var(--ui-unit));
-  right: calc(32 * var(--ui-unit));
-  display: flex;
-  align-items: stretch;
+  grid-row: 1 / -1;
   gap: calc(8 * var(--ui-unit));
 }
 
-.profile-badge__card {
+/* The offer to install the game, in the free corner of the home menu. */
+.install-prompt {
+  position: fixed;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  z-index: 3;
   display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   align-items: center;
-  gap: calc(12 * var(--ui-unit));
-  padding: calc(8 * var(--ui-unit)) calc(18 * var(--ui-unit)) calc(8 * var(--ui-unit)) calc(8 * var(--ui-unit));
+  gap: 8px;
+  max-width: min(420px, 60vw);
+  padding: 10px 14px;
+  border: 1px solid var(--color-line-strong);
+  background: rgb(12 13 15 / 0.92);
+  font-family: var(--font-body);
 }
 
-.profile-badge__settings {
-  display: grid;
-  place-items: center;
-  width: calc(76 * var(--ui-unit));
-  min-height: calc(76 * var(--ui-unit));
-  padding: 0;
-  color: #fff;
-  cursor: pointer;
-}
-
-.profile-badge__settings svg {
-  width: calc(34 * var(--ui-unit));
-}
-
-.profile-badge__settings:hover,
-.profile-badge__settings:focus-visible {
-  color: var(--color-hud-yellow);
-}
-
-.profile-badge p {
+.install-prompt p {
+  flex-basis: 100%;
   margin: 0;
+  text-align: right;
 }
 
-.profile-badge__avatar {
-  width: calc(56 * var(--ui-unit));
-  height: calc(56 * var(--ui-unit));
-  border: calc(2 * var(--ui-unit)) solid #7ee8ff;
-  image-rendering: pixelated;
+/* On a computer the bottom corner holds the entry's panel: ask from the top. */
+html:not(.phone) .install-prompt {
+  top: 16px;
+  right: auto;
+  bottom: auto;
+  left: 50%;
+  translate: -50% 0;
+  width: max-content;
+  max-width: 92vw;
 }
 
-.profile-badge__name {
-  font-size: calc(24 * var(--ui-unit));
-  color: #fff;
-}
-
-.profile-badge__roy {
-  color: #ffd23f;
+/* The ROY coin, sized by the text around it. */
+.roy-icon {
+  width: 1.1em;
+  height: 1.1em;
+  margin-right: 0.3em;
+  vertical-align: -0.2em;
 }

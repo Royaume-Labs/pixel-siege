@@ -41,7 +41,7 @@ export class PlayerTag {
     if (!context) return
 
     context.clearRect(0, 0, WIDTH, HEIGHT)
-    context.font = 'bold 34px "Barlow Condensed", sans-serif'
+    context.font = 'bold 34px "Saira Semi Condensed", sans-serif'
     context.textAlign = 'center'
     context.textBaseline = 'middle'
     context.lineWidth = 6

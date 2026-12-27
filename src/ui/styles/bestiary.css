@@ -1,3 +1,5 @@
+/* Bestiary: a military encyclopedia of the threats. */
+
 .zombie-portrait {
   display: block;
   width: calc(120 * var(--ui-unit));
@@ -15,12 +17,6 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .zombie-portrait--turning {
-    animation: none;
-  }
-}
-
 .bestiary__filters {
   display: grid;
   grid-template-columns: 2fr 1fr 1fr;
@@ -31,18 +27,23 @@
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(calc(150 * var(--ui-unit)), 1fr));
   gap: calc(8 * var(--ui-unit));
-  max-height: 50vh;
+  max-height: 56vh;
   overflow-y: auto;
   margin-block: calc(10 * var(--ui-unit));
+  padding: calc(2 * var(--ui-unit)) calc(6 * var(--ui-unit)) calc(6 * var(--ui-unit)) calc(2 * var(--ui-unit));
 }
 
 .bestiary__card {
   display: flex;
   flex-direction: column;
   align-items: center;
-  min-height: calc(210 * var(--ui-unit));
+  min-height: calc(230 * var(--ui-unit));
+  padding: calc(10 * var(--ui-unit)) calc(6 * var(--ui-unit)) calc(10 * var(--ui-unit));
   color: var(--color-text);
   font: inherit;
+  background:
+    radial-gradient(ellipse at 50% 30%, rgb(255 255 255 / 0.07), transparent 65%),
+    linear-gradient(180deg, var(--color-bg-overlay), var(--color-bg-raised));
 }
 
 button.bestiary__card {
@@ -51,33 +52,58 @@ button.bestiary__card {
 
 button.bestiary__card:hover,
 button.bestiary__card:focus-visible {
-  outline: calc(3 * var(--ui-unit)) solid var(--rarity);
+  outline: 2px solid var(--rarity);
+  outline-offset: -2px;
 }
 
 .bestiary__card--locked {
   justify-content: center;
-  color: var(--color-hud-muted);
-  opacity: 0.45;
+  color: var(--color-text-faint);
+  background: var(--color-bg-raised);
+  border-style: dashed;
+}
+
+/* Not met yet: a file number instead of a portrait. */
+.bestiary__locked {
+  margin-bottom: calc(10 * var(--ui-unit));
+  font-family: var(--font-mono);
+  font-size: calc(10 * var(--ui-unit));
+  letter-spacing: var(--track-wide);
 }
 
 .bestiary__silhouette {
-  width: calc(120 * var(--ui-unit));
+  width: calc(100 * var(--ui-unit));
   aspect-ratio: 3 / 4;
   fill: currentcolor;
 }
 
 .bestiary__name {
-  font-size: calc(17 * var(--ui-unit));
+  margin-top: calc(8 * var(--ui-unit));
+  font-family: var(--font-display);
+  font-size: calc(20 * var(--ui-unit));
+  line-height: 1;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
+  text-align: center;
 }
 
 .bestiary__rarity {
-  color: var(--rarity);
+  margin-top: calc(2 * var(--ui-unit));
+  font-size: calc(11 * var(--ui-unit));
+  font-weight: 700;
+  letter-spacing: var(--track-wide);
   text-transform: uppercase;
+  color: var(--rarity);
 }
 
 .bestiary__kills {
-  color: var(--color-hud-yellow);
+  margin-top: calc(4 * var(--ui-unit));
+  padding: calc(2 * var(--ui-unit)) calc(8 * var(--ui-unit));
+  font-family: var(--font-mono);
+  font-size: calc(12 * var(--ui-unit));
+  color: var(--color-text-dim);
+  background: var(--color-bg-sunken);
+  border: 1px solid var(--color-line);
 }
 
 /* The sheet fills the height left under the title: a column scrolls only when
@@ -97,7 +123,7 @@ button.bestiary__card:focus-visible {
   /* `minmax(0, …)`: a column may be narrower than its content, which would
      otherwise push a horizontal scrollbar into the panel. */
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.2fr);
-  gap: calc(10 * var(--ui-unit));
+  gap: calc(12 * var(--ui-unit));
   flex: 1;
   min-height: 0;
   margin-block: calc(10 * var(--ui-unit));
@@ -106,14 +132,18 @@ button.bestiary__card:focus-visible {
 .sheet > * {
   min-width: 0;
   overflow-y: auto;
-  padding: 0 calc(14 * var(--ui-unit)) calc(10 * var(--ui-unit));
-  border-top-color: var(--rarity);
+  padding: calc(12 * var(--ui-unit)) calc(16 * var(--ui-unit)) calc(10 * var(--ui-unit));
+  border-top: 3px solid var(--rarity);
 }
 
 .sheet h3 {
-  margin: calc(8 * var(--ui-unit)) 0 calc(4 * var(--ui-unit));
-  color: var(--color-accent);
+  margin: calc(12 * var(--ui-unit)) 0 calc(6 * var(--ui-unit));
+  font-family: var(--font-display);
+  font-size: calc(22 * var(--ui-unit));
+  font-weight: 400;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
+  color: var(--color-text);
 }
 
 .sheet p {
@@ -147,11 +177,22 @@ button.bestiary__card:focus-visible {
 .sheet dl > div {
   display: flex;
   justify-content: space-between;
-  border-bottom: 1px solid var(--color-hud-border);
+  padding: calc(5 * var(--ui-unit)) 0;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.sheet dt {
+  font-size: calc(13 * var(--ui-unit));
+  font-weight: 600;
+  letter-spacing: var(--track);
+  text-transform: uppercase;
+  color: var(--color-text-dim);
 }
 
 .sheet dd {
   margin: 0;
+  font-family: var(--font-mono);
+  color: var(--color-text);
 }
 
 /* The loot of a kill: the coin of the game, then the figures. */
@@ -159,25 +200,36 @@ button.bestiary__card:focus-visible {
   display: flex;
   gap: calc(8 * var(--ui-unit));
   align-items: center;
-  color: var(--color-hud-yellow);
+  font-family: var(--font-mono);
+  color: var(--color-accent);
 }
 
 .sheet__attack {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  border-bottom: 1px solid var(--color-hud-border);
+  padding: calc(6 * var(--ui-unit)) 0;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.sheet__attack strong {
+  font-weight: 700;
+  letter-spacing: var(--track);
+  text-transform: uppercase;
 }
 
 .sheet__attack span {
-  color: var(--color-hud-yellow);
+  font-family: var(--font-mono);
+  font-size: calc(13 * var(--ui-unit));
+  color: var(--color-accent);
 }
 
 .sheet__attack p {
   width: 100%;
-  color: var(--color-hud-muted);
+  color: var(--color-text-dim);
 }
 
+/* A variant met for the first time: a banner under the compass. */
 .discovery {
   position: fixed;
   z-index: 30;
@@ -186,9 +238,11 @@ button.bestiary__card:focus-visible {
   display: flex;
   align-items: center;
   gap: calc(8 * var(--ui-unit));
+  padding: calc(6 * var(--ui-unit)) calc(10 * var(--ui-unit)) calc(6 * var(--ui-unit)) calc(8 * var(--ui-unit));
   color: var(--color-text);
   translate: -50% 0;
-  animation: discovery-in 0.35s ease-out;
+  border-top: 2px solid var(--rarity);
+  animation: discovery-in 0.35s var(--ease-out);
 }
 
 .discovery button {
@@ -202,7 +256,7 @@ button.bestiary__card:focus-visible {
 .discovery__open {
   display: flex;
   align-items: center;
-  gap: calc(8 * var(--ui-unit));
+  gap: calc(10 * var(--ui-unit));
   padding: 0;
   text-align: left;
 }
@@ -210,7 +264,7 @@ button.bestiary__card:focus-visible {
 .discovery__open > span:last-child {
   display: flex;
   flex-direction: column;
-  line-height: 1.15;
+  line-height: 1.2;
 }
 
 .discovery .zombie-portrait {
@@ -218,13 +272,30 @@ button.bestiary__card:focus-visible {
 }
 
 .discovery__title {
-  color: var(--color-hud-yellow);
-  font-size: calc(13 * var(--ui-unit));
+  font-family: var(--font-mono);
+  font-size: calc(12 * var(--ui-unit));
+  letter-spacing: var(--track-wide);
+  color: var(--color-accent);
   text-transform: uppercase;
 }
 
+.discovery__open .bestiary__name {
+  margin: 0;
+  font-size: calc(20 * var(--ui-unit));
+}
+
 .discovery__open .bestiary__rarity {
-  font-size: calc(13 * var(--ui-unit));
+  font-size: calc(11 * var(--ui-unit));
+}
+
+.discovery__close {
+  padding: 0 calc(6 * var(--ui-unit));
+  font-size: calc(20 * var(--ui-unit));
+  color: var(--color-text-dim) !important;
+}
+
+.discovery__close:hover {
+  color: var(--color-text) !important;
 }
 
 @keyframes discovery-in {

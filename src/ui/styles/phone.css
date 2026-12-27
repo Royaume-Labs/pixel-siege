@@ -20,37 +20,21 @@ html.phone .ui-screen__hints {
 
 html.phone .ui-heading__title,
 html.phone .menu-screen__column .ui-heading__title {
-  font-size: 32px;
+  font-size: 36px;
 }
 
 html.phone .ui-heading__subtitle {
   margin-top: 2px;
 }
 
-/* Menus in two columns, without the panel that explains the pointed entry. */
+/* The home in two columns, without the panel that explains the pointed entry. */
 html.phone .menu-screen__column:has(.ui-menu) {
   width: 100%;
 }
 
-html.phone .menu-screen__column .ui-menu {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 260px));
-  gap: 6px 14px;
-  margin-top: 14px;
-}
-
-html.phone .ui-button--nav {
-  min-height: 40px;
-  font-size: 22px;
-}
-
-html.phone .menu-screen__column:has(.ui-menu) ~ .menu-screen__brief {
-  display: none;
-}
-
-/* Deployment and lobby: both columns, side by side. */
 html.phone .menu-screen .ui-screen__body {
-  align-items: flex-start;
+  display: flex;
+  align-items: center;
   gap: 20px;
 }
 
@@ -58,9 +42,31 @@ html.phone .menu-screen__column {
   width: 56%;
 }
 
+html.phone .menu-screen__column .ui-menu {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 260px));
+  gap: 0 14px;
+  margin-top: 14px;
+}
+
+html.phone .ui-button--nav {
+  min-height: 40px;
+  font-size: 20px;
+}
+
 html.phone .menu-screen__brief {
-  align-self: flex-start;
+  align-self: center;
+  justify-self: stretch;
   width: 40%;
+  margin: 0;
+}
+
+html.phone .menu-screen__column:has(.ui-menu) ~ .menu-screen__brief {
+  display: block;
+}
+
+html.phone .menu-screen__intel {
+  display: none;
 }
 
 html.phone .menu-screen__column .ui-options {
@@ -109,6 +115,7 @@ html.phone .ui-card-grid--picks {
 
 html.phone .ui-card-grid--picks .ui-card {
   min-height: 0;
+  padding: 8px;
 }
 
 html.phone .ui-shop__preview {
@@ -137,6 +144,7 @@ html.phone .deployment .ui-options {
 
 html.phone .deployment .ui-option {
   height: 72px;
+  aspect-ratio: auto;
 }
 
 html.phone .deployment .menu-screen__brief {
@@ -160,6 +168,16 @@ html.phone .wardrobe {
 
 html.phone .wardrobe__collections {
   min-height: 34px;
+}
+
+html.phone .wardrobe__squares .wardrobe__card {
+  grid-template-columns: 1fr;
+  text-align: center;
+}
+
+html.phone .wardrobe__squares .wardrobe__card img {
+  width: 40px;
+  margin: 0 auto;
 }
 
 /* The counts sit above the health, clear of the thumb buttons. */
@@ -193,11 +211,11 @@ html.phone .ui-station__weapon {
 }
 
 html.phone .ui-station__change {
-  font-size: 16px;
+  font-size: 14px;
 }
 
 html.phone .ui-station .ui-shop__price {
-  font-size: 14px;
+  font-size: 13px;
   white-space: nowrap;
 }
 

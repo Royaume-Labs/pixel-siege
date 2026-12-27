@@ -1,50 +1,57 @@
-/* The offer to install the game, in the free corner of the home menu. */
-.install-prompt {
-  position: fixed;
-  right: max(16px, env(safe-area-inset-right));
-  bottom: max(16px, env(safe-area-inset-bottom));
-  z-index: 3;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  align-items: center;
-  gap: 8px;
-  max-width: min(420px, 60vw);
-  padding: 10px 14px;
-  border: 2px solid var(--color-hud-border);
-  background: rgb(20 7 10 / 92%);
-  font-family: var(--font-hud);
-}
+/* BOUTIQUE and CASIER: the skins on the left, the weapon in hand drawn behind by the game. */
 
-.install-prompt p {
-  flex-basis: 100%;
-  margin: 0;
-  text-align: right;
-}
-
-/* BOUTIQUE: the weapons, then the four skins of one. */
 .skin-shop__balance,
 .skin-shop__note {
-  text-align: center;
   margin: 0;
+  text-align: center;
+}
+
+.skin-shop__balance {
+  display: inline-flex;
+  align-items: center;
+  padding: calc(4 * var(--ui-unit)) calc(14 * var(--ui-unit));
+  font-family: var(--font-mono);
+  font-size: calc(18 * var(--ui-unit));
+  color: var(--color-accent);
+  border: 1px solid var(--color-line);
 }
 
 .skin-shop__weapons,
 .skin-shop__offers {
   display: grid;
   gap: calc(10 * var(--ui-unit));
-  grid-template-columns: repeat(auto-fill, minmax(calc(160 * var(--ui-unit)), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(calc(190 * var(--ui-unit)), 1fr));
   width: 100%;
   max-height: 60vh;
   overflow-y: auto;
+  padding: calc(2 * var(--ui-unit)) calc(6 * var(--ui-unit)) calc(6 * var(--ui-unit)) calc(2 * var(--ui-unit));
+}
+
+.skin-shop__weapons {
+  grid-template-columns: repeat(auto-fill, minmax(calc(150 * var(--ui-unit)), 1fr));
+}
+
+.skin-shop__card.ui-card {
+  border-left: 1px solid var(--color-line);
+  border-top: 3px solid var(--rarity);
 }
 
 .skin-shop__card .ui-card__title {
-  border-bottom: calc(4 * var(--ui-unit)) solid var(--rarity);
+  font-family: var(--font-display);
+  font-size: calc(24 * var(--ui-unit));
+  letter-spacing: 0.04em;
 }
 
 .skin-shop__rarity {
+  font-size: calc(12 * var(--ui-unit));
+  font-weight: 700;
+  letter-spacing: var(--track-wide);
+  text-transform: uppercase;
   color: var(--rarity);
+}
+
+.skin-shop__card .ui-card__description {
+  line-height: 1.5;
 }
 
 /* What a skin does beyond its colour: said in a badge, on the card and on its page. */
@@ -54,9 +61,9 @@
   align-items: center;
   margin-right: calc(6 * var(--ui-unit));
   padding: calc(1 * var(--ui-unit)) calc(6 * var(--ui-unit));
-  border: calc(2 * var(--ui-unit)) solid currentColor;
-  font-family: var(--font-hud);
-  font-size: 0.75em;
+  border: 1px solid currentcolor;
+  font-family: var(--font-mono);
+  font-size: 0.8em;
   letter-spacing: 0.08em;
   vertical-align: middle;
 }
@@ -67,47 +74,63 @@
 }
 
 .skin-shop__badge--anim {
-  color: var(--color-hud-cyan);
+  color: var(--color-info);
 }
 
 .skin-shop__badge--glow {
-  color: var(--color-hud-yellow);
+  color: var(--color-accent);
 }
 
 /* From one skin to the next without closing the preview. */
 .skin-shop__nav {
   display: flex;
-  gap: calc(12 * var(--ui-unit));
-  margin-bottom: calc(12 * var(--ui-unit));
+  gap: calc(8 * var(--ui-unit));
 }
 
 .skin-shop__card[aria-pressed='true'] {
-  outline: calc(3 * var(--ui-unit)) solid var(--rarity);
+  outline: 2px solid var(--rarity);
+  outline-offset: -2px;
+}
+
+.skin-shop__info {
+  align-items: flex-start;
 }
 
 .skin-shop__info dl {
+  width: 100%;
   margin: 0;
+  font-size: calc(15 * var(--ui-unit));
 }
 
 .skin-shop__info dt {
-  opacity: 0.7;
+  font-size: calc(12 * var(--ui-unit));
+  font-weight: 600;
+  letter-spacing: var(--track-wide);
+  text-transform: uppercase;
+  color: var(--color-text-dim);
 }
 
 .skin-shop__info dd {
-  margin: 0 0 calc(12 * var(--ui-unit));
-  font-size: 1.2em;
+  margin: 0 0 calc(10 * var(--ui-unit));
+  font-size: 1.15em;
 }
 
 .skin-shop__view {
-  align-self: flex-start;
-  margin: 0 0 0 auto;
+  position: absolute;
+  right: calc(28 * var(--ui-unit));
+  bottom: calc(28 * var(--ui-unit));
+  margin: 0;
   padding: calc(6 * var(--ui-unit)) calc(16 * var(--ui-unit));
-  background: rgb(5 4 10 / 0.72);
-  border-bottom: calc(4 * var(--ui-unit)) solid var(--rarity);
+  background: rgb(8 9 11 / 0.8);
+  border-left: 3px solid var(--rarity);
+  font-family: var(--font-display);
+  font-size: calc(26 * var(--ui-unit));
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
-/* CASIER and BOUTIQUE: the choices on the left, the game running behind. */
 .locker {
+  position: relative;
   display: flex;
   height: 60vh;
   width: 100%;
@@ -116,13 +139,19 @@
 .locker__skins {
   display: flex;
   flex-direction: column;
-  gap: calc(10 * var(--ui-unit));
-  width: calc(280 * var(--ui-unit));
+  gap: calc(8 * var(--ui-unit));
+  width: min(calc(320 * var(--ui-unit)), 40%);
   overflow-y: auto;
   padding: calc(12 * var(--ui-unit));
-  background: rgb(5 4 10 / 0.72);
+  background: linear-gradient(90deg, rgb(6 7 9 / 0.92), rgb(6 7 9 / 0.6));
+  border-left: 1px solid var(--color-line);
 }
 
+.locker__skins > * {
+  flex-shrink: 0;
+}
+
+/* The weapon in hand, drawn by the game over the whole window. */
 .live-preview {
   position: fixed;
   inset: 0;
@@ -131,22 +160,14 @@
   height: 100%;
 }
 
-/* On a computer the bottom corner holds the entry's panel: ask from the top. */
-html:not(.phone) .install-prompt {
-  top: 16px;
-  right: auto;
-  bottom: auto;
-  left: 50%;
-  translate: -50% 0;
-  width: max-content;
-  max-width: 92vw;
-}
-
 .skin-shop__icon {
   display: block;
   width: 100%;
-  height: calc(56 * var(--ui-unit));
+  height: calc(64 * var(--ui-unit));
+  margin-bottom: calc(4 * var(--ui-unit));
   object-fit: contain;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 calc(4 * var(--ui-unit)) calc(6 * var(--ui-unit)) rgb(0 0 0 / 0.6));
 }
 
 .skin-shop__filter {
@@ -154,16 +175,19 @@ html:not(.phone) .install-prompt {
   justify-content: center;
   gap: calc(10 * var(--ui-unit));
   align-items: center;
+  font-size: calc(12 * var(--ui-unit));
+  font-weight: 600;
+  letter-spacing: var(--track-wide);
+  text-transform: uppercase;
+  color: var(--color-text-dim);
 }
 
 .skin-shop__filter select {
-  font: inherit;
-  padding: calc(6 * var(--ui-unit)) calc(12 * var(--ui-unit));
-  color: var(--color-hud-muted);
-  background: rgb(5 4 10 / 0.9);
-  border: calc(2 * var(--ui-unit)) solid var(--color-hud-border);
-}
-
-.locker__skins > * {
-  flex-shrink: 0;
+  font: 600 calc(15 * var(--ui-unit)) var(--font-body);
+  letter-spacing: var(--track);
+  text-transform: uppercase;
+  padding: calc(8 * var(--ui-unit)) calc(36 * var(--ui-unit)) calc(8 * var(--ui-unit)) calc(12 * var(--ui-unit));
+  color: var(--color-text);
+  background: var(--color-bg-sunken);
+  border: 1px solid var(--color-line-strong);
 }

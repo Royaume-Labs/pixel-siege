@@ -2,7 +2,6 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Button } from '../components/button.tsx'
 import { Heading } from '../components/heading.tsx'
 import { MenuList } from '../components/menu-list.tsx'
-import { Panel } from '../components/panel.tsx'
 import { Screen, type KeyHint, type ScreenVeil } from '../components/screen.tsx'
 import { useEscape } from '../hooks/use-escape.ts'
 
@@ -18,6 +17,8 @@ export interface EntryMenuProps {
   subtitle?: string
   level?: 1 | 2
   entries: MenuEntry[]
+  /** What the chapter is, told under the entries of the home. */
+  intel?: ReactNode
   onBack?: () => void
   veil?: ScreenVeil
   hints?: KeyHint[]
@@ -25,12 +26,12 @@ export interface EntryMenuProps {
 }
 
 /**
- * A screen made of large menu entries on the left and the briefing of the
- * focused one on the right. Entries without `onSelect` are still to come:
- * disabled and tagged.
+ * A screen made of large numbered entries on the left and the briefing of
+ * the focused one on the right. Entries without `onSelect` are still to
+ * come: disabled and tagged.
  */
-export function EntryMenu({ label, title, subtitle, level, entries, onBack, veil, hints = [], children }: EntryMenuProps) {
-  const [focused, setFocused] = useState(entries[0].label)
+export function EntryMenu({ label, title, subtitle, level, entries, intel, onBack, veil, hints = [], children }: EntryMenuProps) {
+  const [focused, setFocused] = useState(entries[0]?.label)
   const columnRef = useRef<HTMLDivElement>(null)
   const current = entries.find((entry) => entry.label === focused)
 
@@ -75,10 +76,12 @@ export function EntryMenu({ label, title, subtitle, level, entries, onBack, veil
           )}
         </MenuList>
       </div>
-      <Panel className="menu-screen__brief">
-        <h2 className="menu-screen__brief-title">{current!.label}</h2>
-        <p>{current!.brief}</p>
-      </Panel>
+      <aside className="menu-screen__brief ui-panel" aria-label="Briefing">
+        <p className="ui-heading__kicker">Briefing</p>
+        <h2 className="menu-screen__brief-title">{current?.label}</h2>
+        {current?.brief && <p>{current.brief}</p>}
+      </aside>
+      {intel && <div className="menu-screen__intel">{intel}</div>}
       {children}
     </Screen>
   )
