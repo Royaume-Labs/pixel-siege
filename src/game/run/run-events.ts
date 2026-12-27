@@ -20,7 +20,6 @@ import { LOOT_EVENTS, type Chest } from '../systems/progression/loot-system.ts'
 import { PROGRESSION_EVENTS } from '../systems/progression/progression-system.ts'
 import { resolveDamageAttacker, type DamageSource } from '../weapons/damage.ts'
 import { WEAPON_EVENTS } from '../weapons/weapon-events.ts'
-import { reviveForWave } from './revival.ts'
 
 /** Seconds the title of a new wave stays, its animation included. */
 const ANNOUNCEMENT_SECONDS = 3.5
@@ -94,7 +93,6 @@ export function wireRunEvents(game: Game) {
   game.events.on(PROGRESSION_EVENTS.WAVE_STARTED, ({ wave }: {
     wave: number
   }) => {
-    reviveForWave(game)
     const headline = wave >= WAVES.total ? 'LE ROI VOUS ATTEND DEVANT LE CHÂTEAU' : null
     game.announcement = { wave, total: WAVES.total, headline, left: ANNOUNCEMENT_SECONDS }
     game.hudTimer = 0

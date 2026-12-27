@@ -313,10 +313,17 @@ describe('Game run flow', () => {
     expect(game.progression!.wave).toBe(2)
   })
 
-  it('ends the run when the player dies during the waves', () => {
+  it('offers a second chance when the player dies during the waves, and ends the run without it', () => {
     const { game, huds } = startWaves()
-    game.player!.winds = 0
     game.player!.isAttacked(1e6)
+
+    for (let i = 0; i < 90; i++) game.update(0.05)
+
+    // Down, with the one second chance of the run on offer.
+    expect(game.state).toBe(GAME_STATES.PLAYING)
+    expect(game.chances.offer).not.toBeNull()
+
+    game.chances.decline()
 
     for (let i = 0; i < 400 && game.state === GAME_STATES.PLAYING; i++) {
       game.update(0.05)

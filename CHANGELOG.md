@@ -34,8 +34,10 @@ annoncée qu'une fois.
 
 ### Jeu
 
-- Seconde chance : une incluse au départ, deux autres achetables pendant la
-  partie. 15 secondes pour décider, 5 secondes d'immunité une fois relevé.
+- Seconde chance : elle s'achète quand vous tombez, une seule par partie, et
+  elle coûte d'autant plus cher que la vague est haute. 20 secondes pour
+  décider, 5 secondes d'immunité une fois relevé; sans elle, la partie
+  s'arrête là.
 - Les bonus ont des niveaux et des raretés (commun, rare, épique,
   légendaire). Les raretés les plus fortes apparaissent davantage à mesure
   que les vagues avancent, et on peut améliorer un bonus déjà pris.

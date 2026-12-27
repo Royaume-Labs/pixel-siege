@@ -43,12 +43,14 @@ describe('the stations of the kingdom', () => {
     expect(purchasePrice('tune-crit', 3, legendary)).toBe(600)
   })
 
-  it('price a second chance without a weapon, dearer as the waves go', () => {
-    expect(purchasePrice('second-chance', 3)).toBe(800)
-    expect(purchasePrice('second-chance', 3, common)).toBe(800)
-    expect(secondChancePrice(1)).toBe(800)
-    expect(secondChancePrice(11)).toBe(880)
-    expect(secondChancePrice(101)).toBe(1600)
-    expect(secondChancePrice(499)).toBe(1600)
+  it('price a second chance without a weapon: cheap early, out of reach late', () => {
+    expect(purchasePrice('second-chance', 3)).toBe(120)
+    expect(purchasePrice('second-chance', 3, common)).toBe(120)
+    expect(secondChancePrice(1)).toBe(110)
+    expect(secondChancePrice(11)).toBe(210)
+    expect(secondChancePrice(101)).toBe(2120)
+    // Past the daily cap of 5000 ROY from about wave 200: a life there costs a console.
+    expect(secondChancePrice(499)).toBeGreaterThan(15000)
+    expect(secondChancePrice(1)).toBeLessThan(secondChancePrice(499))
   })
 })

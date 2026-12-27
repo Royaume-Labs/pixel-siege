@@ -35,10 +35,10 @@ export interface PlayerOptions extends PlayerSpawn {
 
 /** Most shield points a player carries. */
 export const MAX_GUARD = 100
-/** Second winds a run starts with: one is included, two more can be bought. */
-export const SECOND_WINDS = 1
-/** Second winds a run holds at most, the first included. */
-export const MAX_SECOND_WINDS = 3
+/** Second winds a run starts with: none. The first is bought when the player falls. */
+export const SECOND_WINDS = 0
+/** Second winds a run holds at most: one, bought. */
+export const MAX_SECOND_WINDS = 1
 /** Seconds of immunity after getting back up: time to step out of the crowd. */
 export const REVIVE_GRACE = 5
 

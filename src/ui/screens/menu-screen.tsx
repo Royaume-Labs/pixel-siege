@@ -152,7 +152,7 @@ export function MenuScreen({
         entries={[
           {
             label: 'JOUER',
-            brief: 'Survivez aux vagues. Une seconde chance est incluse, tenez la position.',
+            brief: "Survivez aux vagues. Tombez, et votre seconde chance s'achete.",
             onSelect: () => setView('mode'),
           },
           ...(savedGames.length > 0

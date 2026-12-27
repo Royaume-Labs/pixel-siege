@@ -1,15 +1,25 @@
 import { describe, expect, it } from 'vitest'
 import { EventBus } from '../../core/event-bus.ts'
 import { createWeaponRegistry } from '../../weapons/weapon-arsenal.ts'
-import { Player, REVIVE_GRACE, SECOND_WINDS } from './player.ts'
+import { Player, REVIVE_GRACE } from './player.ts'
 
 describe('Player second winds', () => {
+  /** Down with the one second wind a run can hold, the one that was bought. */
   const fallen = () => {
     const player = new Player({ events: new EventBus() })
     player.weaponry.giveWeapon(createWeaponRegistry(), 'pistol')
     player.die()
+    player.winds = 1
     return player
   }
+
+  it('starts a run with no second wind', () => {
+    const player = new Player({ events: new EventBus() })
+
+    expect(player.winds).toBe(0)
+    player.die()
+    expect(player.out).toBe(true)
+  })
 
   it('gets back up with its weapons and a short immunity', () => {
     const player = fallen()
@@ -18,16 +28,14 @@ describe('Player second winds', () => {
     expect(player.hp).toBe(player.maxHp)
     expect(player.invuln).toBe(REVIVE_GRACE)
     expect(player.weaponry.length).toBe(1)
-    expect(player.winds).toBe(SECOND_WINDS - 1)
+    expect(player.winds).toBe(0)
   })
 
-  it('is out once they are spent', () => {
+  it('is out once its second wind is spent', () => {
     const player = fallen()
 
-    for (let used = 0; used < SECOND_WINDS; used++) {
-      player.revive()
-      player.die()
-    }
+    player.revive()
+    player.die()
 
     expect(player.out).toBe(true)
     expect(player.revive()).toBe(false)

@@ -54,20 +54,6 @@ export function updateRespawn(game: Game, dt: number) {
   announceWeapon(game)
 }
 
-/** A player who fell is back, with what they carry, when the next wave starts. */
-export function reviveForWave(game: Game) {
-  const player = game.player
-
-  if (!player || !game.link || player.alive) return
-
-  const { x = 0, z = 0 } = game.world.spawn ?? {}
-  player.getUp({ x, y: game.world.heightAt(x, z), z })
-  // Back on their feet, with no second wind to spare.
-  player.winds = 0
-  game.deadTimer = 0
-  game.chances.decline()
-}
-
 /**
  * Who the camera follows: the player, or one still standing once they are
  * out. A shot moves on to the next.

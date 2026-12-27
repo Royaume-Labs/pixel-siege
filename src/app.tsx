@@ -305,7 +305,6 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
         <SecondChanceOffer
           key="second-chance"
           offer={snapshot.life.offer}
-          left={game!.chances.left}
           buyKey={firstKey(bindings.jump)}
           declineKey={firstKey(bindings.reload)}
           onBuy={() => void game!.chances.accept()}

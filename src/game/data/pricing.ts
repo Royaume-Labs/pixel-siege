@@ -45,8 +45,13 @@ const MAX_WAVE_FACTOR = 2
 const UPGRADE_SHARE = 0.4
 /** Share of the price of the weapon that one level of a tune costs. */
 const TUNE_SHARES: Readonly<Record<TuneStat, number>> = { damage: 0.75, accuracy: 0.5, magazine: 0.75, rate: 0.75, reload: 0.5, crit: 0.75 }
-/** A second chance: dearer than a medkit, a life is worth more than a bandage. */
-const SECOND_CHANCE_PRICE = 800
+/**
+ * A second chance: cheap at the first waves, out of reach late in a run. A
+ * life at wave 499 is worth a console, and the curve says so.
+ */
+const SECOND_CHANCE_BASE = 100
+const SECOND_CHANCE_PER_WAVE = 5
+const SECOND_CHANCE_EXPONENT = 1.3
 
 const waveFactor = (wave: number) => Math.min(MAX_WAVE_FACTOR, 1 + RISE * Math.floor(Math.max(0, wave - 1) / WAVES_PER_RISE))
 
@@ -79,7 +84,7 @@ export const rerollPrice = (wave: number) => round(100 * waveFactor(wave))
 export const supplyPrice = (kind: SupplyKind, wave: number) => round(SUPPLIES[kind].price * waveFactor(wave))
 
 /** Price of one more second chance during a run. */
-export const secondChancePrice = (wave: number) => round(SECOND_CHANCE_PRICE * waveFactor(wave))
+export const secondChancePrice = (wave: number) => round(SECOND_CHANCE_BASE + SECOND_CHANCE_PER_WAVE * Math.max(1, wave) ** SECOND_CHANCE_EXPONENT)
 
 /** Price of `item`, or `null` when it cannot be bought as described. */
 export function purchasePrice(item: string, wave: number, weapon?: PricedWeapon) {
