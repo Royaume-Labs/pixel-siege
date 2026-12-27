@@ -50,9 +50,13 @@ does not know yet cannot pay.
 | Variable           | Default | Value                                                   |
 | ------------------ | ------- | ------------------------------------------------------- |
 | `ROY_API_KEY`      | none    | key of the bank                                         |
-| `ROY_API_URL`      | casino  | another address, for tests                              |
+| `ROY_API_BASE_URL` | `roy`   | `roy`, `dev-roy`, or another address, for tests         |
 | `ROY_DAILY_REWARD` | 3000    | most ROY a player earns per UTC day                     |
 | `ROY_BANK_SHARE`   | 0.02    | share of the bank all players together can earn per day |
+
+The bank has two addresses, one per kind of key: `roy` is the real one and
+`dev-roy` its twin for development. Set `ROY_API_BASE_URL=dev-roy` when the key
+comes from there; the key decides which address the server must talk to.
 
 - **Spending**: three stations stand near each player during the break after a
   wave: supplies, workbench and armoury. The server sets the prices
@@ -61,9 +65,11 @@ does not know yet cannot pay.
 - **Earning**: a cleared wave pays `100 + wave - 1` ROY, 500 at most, one payout a
   minute per player.
 
-The server keeps these counts in memory, and believes the wave and the rarity the
-game reports. What players buy is in the database of the saved games and never
-purged: back that volume up.
+The server keeps the caps and the counted waves in the same database as the saved
+games: a restart forgets nothing. It counts the waves of each run itself, one new
+wave at a time: a wave a client claims out of thin air is neither paid nor priced,
+and a run may only resume at a wave its player already reached. What players buy is
+in that database too and never purged: back that volume up.
 
 ## Without Docker
 

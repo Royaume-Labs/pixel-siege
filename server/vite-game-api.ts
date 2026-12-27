@@ -13,7 +13,7 @@ type Auth = ReturnType<typeof createDiscordAuth>
 function api(auth: Auth, games: GameStore) {
   const signIn = discordConfig(process.env) !== null
   const roy = royConfig(process.env, signIn)
-  const handleRoyRequest = createRoyApi(roy, auth.userOf)
+  const handleRoyRequest = createRoyApi(roy, auth.userOf, games)
   const skins = createSkinsApi(games, auth.userOf, signIn, roy)
   const handleStatsRequest = createStatsApi(games, auth.userOf, signIn)
   const middleware: Connect.NextHandleFunction = (request, response, next) => {

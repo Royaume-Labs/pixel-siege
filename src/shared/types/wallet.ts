@@ -8,8 +8,9 @@ export interface Wallet {
   /** `null` while unknown. */
   readonly balance: number | null
   /**
-   * Buys `item` during `wave`; the server decides the price. A weapon or an
-   * upgrade says which weapon, and at which rarity.
+   * Buys `item` during `wave`, as the game knows it: the server counts the
+   * waves of the run itself and decides the price. A weapon or an upgrade
+   * says which weapon, and at which rarity.
    */
   pay(
     item: string,

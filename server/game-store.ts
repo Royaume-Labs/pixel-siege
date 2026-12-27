@@ -53,6 +53,28 @@ export interface GameStore {
   removeRoom(code: string): void
   /** Delete the rooms nobody played in for more than `days`. */
   purgeRooms(days: number): number
+  /** ROY won by a player on a UTC day: persisted, a restart must not reset the caps. */
+  royEarned(day: string, player: string): number
+  royEarn(day: string, player: string, amount: number): void
+  /** What the bank can still pay out that day, `null` until it is read. */
+  royBudget(day: string): number | null
+  roySpendBudget(day: string, left: number): void
+  /** The counted wave of a player's run, the best ever reached and when: the anti-farm memory. */
+  royRun(player: string): {
+    tracked: number
+    reached: number
+    advancedAt: number
+    rewardedAt: number
+  } | null
+  royTrackRun(player: string, tracked: number, reached: number, advancedAt: number): void
+  royRewardedAt(player: string, at: number): void
+  /** The purchase whose answer is missing, kept to be sent again with its transaction. */
+  royOrder(player: string): {
+    key: string
+    transaction: string
+  } | null
+  royRememberOrder(player: string, key: string, transaction: string): void
+  royForgetOrder(player: string): void
   /** Keep the best a player ever did in a chapter; never purged. */
   recordProgress(chapter: string, player: string, wave: number, completed: boolean): void
   chapterStats(chapter: string): ChapterStats
@@ -84,11 +106,18 @@ export function openGameStore(path: string, { now = Date.now, secret = '' }: Gam
   const progressWaves = database.prepare(
     'SELECT wave, COUNT(*) AS players, SUM(completed) AS completed FROM progress WHERE chapter = ? GROUP BY wave ORDER BY wave',
   )
+  database.exec('CREATE TABLE IF NOT EXISTS worn (player TEXT NOT NULL, weapon TEXT NOT NULL, skin TEXT NOT NULL, PRIMARY KEY (player, weapon))')
   // Not hashed: a new server key must not lose what was paid for.
   database.exec(
     'CREATE TABLE IF NOT EXISTS skins (player TEXT NOT NULL, currency TEXT NOT NULL, weapon TEXT NOT NULL, skin TEXT NOT NULL, price INTEGER NOT NULL, tx TEXT NOT NULL, owned INTEGER NOT NULL, PRIMARY KEY (player, currency, weapon, skin))',
   )
-  database.exec('CREATE TABLE IF NOT EXISTS worn (player TEXT NOT NULL, weapon TEXT NOT NULL, skin TEXT NOT NULL, PRIMARY KEY (player, weapon))')
+  // The ROY caps and the counted waves of a run: a restart must not forget them.
+  database.exec('CREATE TABLE IF NOT EXISTS roy_days (day TEXT NOT NULL, player TEXT NOT NULL, won INTEGER NOT NULL, PRIMARY KEY (day, player))')
+  database.exec('CREATE TABLE IF NOT EXISTS roy_budget (day TEXT PRIMARY KEY, budget INTEGER NOT NULL)')
+  database.exec(
+    'CREATE TABLE IF NOT EXISTS roy_runs (player TEXT PRIMARY KEY, tracked INTEGER NOT NULL, reached INTEGER NOT NULL, advanced_at INTEGER NOT NULL, rewarded_at INTEGER NOT NULL)',
+  )
+  database.exec('CREATE TABLE IF NOT EXISTS roy_orders (player TEXT PRIMARY KEY, key TEXT NOT NULL, tx TEXT NOT NULL)')
   const skinCount = database.prepare('SELECT COUNT(*) AS total FROM skins')
   const skinSelect = database.prepare('SELECT weapon, skin, price, tx, owned FROM skins WHERE player = ? AND currency = ?')
   const skinWrite = database.prepare(
@@ -98,6 +127,18 @@ export function openGameStore(path: string, { now = Date.now, secret = '' }: Gam
   const wornSelect = database.prepare('SELECT weapon, skin FROM worn WHERE player = ?')
   const wornWrite = database.prepare('INSERT INTO worn VALUES (?, ?, ?) ON CONFLICT(player, weapon) DO UPDATE SET skin = excluded.skin')
   const wornDrop = database.prepare('DELETE FROM worn WHERE player = ? AND weapon = ?')
+  const royEarnedSelect = database.prepare('SELECT won FROM roy_days WHERE day = ? AND player = ?')
+  const royEarnedWrite = database.prepare('INSERT INTO roy_days VALUES (?, ?, ?) ON CONFLICT(day, player) DO UPDATE SET won = won + excluded.won')
+  const royBudgetSelect = database.prepare('SELECT budget FROM roy_budget WHERE day = ?')
+  const royBudgetWrite = database.prepare('INSERT INTO roy_budget VALUES (?, ?) ON CONFLICT(day) DO UPDATE SET budget = excluded.budget')
+  const royRunSelect = database.prepare('SELECT tracked, reached, advanced_at, rewarded_at FROM roy_runs WHERE player = ?')
+  const royRunWrite = database.prepare(
+    'INSERT INTO roy_runs VALUES (?, ?, ?, ?, 0) ON CONFLICT(player) DO UPDATE SET tracked = excluded.tracked, reached = excluded.reached, advanced_at = excluded.advanced_at',
+  )
+  const royRewardedWrite = database.prepare('UPDATE roy_runs SET rewarded_at = ? WHERE player = ?')
+  const royOrderSelect = database.prepare('SELECT key, tx FROM roy_orders WHERE player = ?')
+  const royOrderWrite = database.prepare('INSERT INTO roy_orders VALUES (?, ?, ?) ON CONFLICT(player) DO UPDATE SET key = excluded.key, tx = excluded.tx')
+  const royOrderDrop = database.prepare('DELETE FROM roy_orders WHERE player = ?')
   const roomCount = database.prepare('SELECT COUNT(*) AS total FROM rooms')
   const roomSelect = database.prepare('SELECT data FROM rooms WHERE code = ?')
   const roomWrite = database.prepare('INSERT INTO rooms VALUES (?, ?, ?) ON CONFLICT(code) DO UPDATE SET data = excluded.data, used_at = excluded.used_at')
@@ -176,6 +217,42 @@ export function openGameStore(path: string, { now = Date.now, secret = '' }: Gam
     },
     removeRoom: (code) => void roomDrop.run(key(code)),
     purgeRooms: (days) => Number(roomExpire.run(now() - days * DAY).changes),
+    royEarned: (day, player) => Number((royEarnedSelect.get(day, player) as { won?: number } | undefined)?.won ?? 0),
+    royEarn: (day, player, amount) => void royEarnedWrite.run(day, player, amount),
+    royBudget: (day) => {
+      const row = royBudgetSelect.get(day) as { budget?: number } | undefined
+
+      return row === undefined ? null : Number(row.budget)
+    },
+    roySpendBudget: (day, left) => void royBudgetWrite.run(day, left),
+    royRun: (player) => {
+      const row = royRunSelect.get(player) as
+        | {
+            tracked?: number
+            reached?: number
+            advanced_at?: number
+            rewarded_at?: number
+          }
+        | undefined
+
+      return row === undefined
+        ? null
+        : { tracked: Number(row.tracked), reached: Number(row.reached), advancedAt: Number(row.advanced_at), rewardedAt: Number(row.rewarded_at) }
+    },
+    royTrackRun: (player, tracked, reached, advancedAt) => void royRunWrite.run(player, tracked, reached, advancedAt),
+    royRewardedAt: (player, at) => void royRewardedWrite.run(at, player),
+    royOrder: (player) => {
+      const row = royOrderSelect.get(player) as
+        | {
+            key?: string
+            tx?: string
+          }
+        | undefined
+
+      return row === undefined ? null : { key: String(row.key), transaction: String(row.tx) }
+    },
+    royRememberOrder: (player, key, transaction) => void royOrderWrite.run(player, key, transaction),
+    royForgetOrder: (player) => void royOrderDrop.run(player),
     recordProgress(chapter, player, wave, completed) {
       const full = Number(progressCount.get()!.total) >= MAX_PLAYERS
 

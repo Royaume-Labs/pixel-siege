@@ -1,16 +1,31 @@
 import { createServer, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { openGameStore, type GameStore } from './game-store.ts'
 import { createRoyApi, royConfig } from './roy.ts'
 
 /** A fake ROY API: the real one is never called by tests. */
 const royApi = vi.fn<(url: string, init: RequestInit) => Promise<Response>>()
 const config = royConfig({ ROY_API_KEY: 'roy_test' }, true)
-let day = 0
-const handle = createRoyApi(config, () => ({ id: '42', name: 'Gaël', avatarUrl: '' }), {
-  fetch: royApi as unknown as typeof fetch,
-  now: () => day * 24 * 60 * 60 * 1000,
-})
+
+const player = () => ({ id: '42', name: 'Gaël', avatarUrl: '' })
+
+const DAY = 24 * 60 * 60 * 1000
+let clock = DAY
+/** One closing per store, whatever goes through `build`. */
+const stops = new Map<GameStore, () => void>()
+
+/** Each test gets a server of its own: nothing of a run survives it. */
+const build = (store: GameStore = openGameStore(':memory:')) => {
+  if (!stops.has(store)) stops.set(store, () => store.close())
+
+  return createRoyApi(config, player, store, {
+    fetch: royApi as unknown as typeof fetch,
+    now: () => clock,
+  })
+}
+
+let handle = build()
 
 let server: Server
 let url: string
@@ -27,9 +42,16 @@ afterAll(() => {
   server.close()
 })
 
+afterEach(() => {
+  for (const close of stops.values()) close()
+
+  stops.clear()
+})
+
 beforeEach(() => {
   royApi.mockReset()
-  day++
+  clock += DAY
+  handle = build()
 })
 
 const buy = (order: object, type = 'application/json') =>
@@ -42,9 +64,19 @@ const buy = (order: object, type = 'application/json') =>
 const sent = (call: number) => JSON.parse(String(royApi.mock.calls[call][1].body))
 
 describe('ROY', () => {
-  it('needs a key and sign-in', () => {
+  it('needs a key, sign-in and clean settings', () => {
     expect(royConfig({}, true)).toBeNull()
     expect(() => royConfig({ ROY_API_KEY: 'k' }, false)).toThrow()
+    expect(() => royConfig({ ROY_API_KEY: 'k', ROY_DAILY_REWARD: 'abc' }, true)).toThrow()
+    expect(() => royConfig({ ROY_API_KEY: 'k', ROY_BANK_SHARE: '0' }, true)).toThrow()
+    expect(() => royConfig({ ROY_API_KEY: 'k', ROY_API_BASE_URL: 'http://roy.example' }, true)).toThrow()
+    expect(royConfig({ ROY_API_KEY: 'k', ROY_API_BASE_URL: 'http://localhost:9' }, true)).not.toBeNull()
+  })
+
+  it('addresses the bank the key belongs to', () => {
+    expect(royConfig({ ROY_API_KEY: 'k' }, true)?.url).toBe('https://roy.leroyaume.fun')
+    expect(royConfig({ ROY_API_KEY: 'k', ROY_API_BASE_URL: 'dev-roy' }, true)?.url).toBe('https://dev-roy.leroyaume.fun')
+    expect(royConfig({ ROY_API_KEY: 'k', ROY_API_BASE_URL: 'https://dev-roy.leroyaume.fun/' }, true)?.url).toBe('https://dev-roy.leroyaume.fun')
   })
 
   it('reads the balance of the member', async () => {
@@ -60,7 +92,7 @@ describe('ROY', () => {
 
   it('debits the member at its own price, not the one asked', async () => {
     royApi.mockResolvedValueOnce(applied())
-    const response = await buy({ ...order(), amount: 1 })
+    const response = await buy({ ...order(500), amount: 1 })
     expect(await response.json()).toEqual({ result: 'paid', balance: 550 })
     expect(sent(0)).toMatchObject({ discordID: '42', amount: 200 })
   })
@@ -73,6 +105,15 @@ describe('ROY', () => {
     const response = await buy(order())
     expect(await response.json()).toEqual({ result: 'paid', balance: 10 })
     expect(sent(1).transactionID).toBe(sent(0).transactionID)
+  })
+
+  it('retries a purchase that lost its answer with the same transaction', async () => {
+    royApi.mockRejectedValue(new Error('cut'))
+    await buy(order())
+    royApi.mockResolvedValueOnce(Response.json({ status: 'duplicate', balance: 550 }))
+    const response = await buy(order())
+    expect(await response.json()).toEqual({ result: 'paid', balance: 550 })
+    expect(sent(2).transactionID).toBe(sent(1).transactionID)
   })
 
   it.each([
@@ -101,9 +142,65 @@ describe('ROY', () => {
     expect(royApi).toHaveBeenCalledTimes(2)
   })
 
+  it('pays the wave the server reached, not the one claimed', async () => {
+    royApi.mockResolvedValueOnce(Response.json({ balance: 100_000 })).mockResolvedValueOnce(Response.json({ balance: 700 }))
+    expect(await win(500)).toMatchObject({ amount: 100 })
+    expect(sent(1)).toMatchObject({ amount: 100 })
+  })
+
+  it('keeps the caps across a restart', async () => {
+    const store = openGameStore(':memory:')
+
+    royApi.mockResolvedValueOnce(Response.json({ balance: 100_000 })).mockResolvedValueOnce(Response.json({ balance: 700 }))
+    handle = build(store)
+    expect(await win(1)).toMatchObject({ amount: 100 })
+    // A restart: a fresh relay on the same store, on the same day.
+    handle = build(store)
+    const day = new Date(clock).toISOString().slice(0, 10)
+
+    expect(store.royEarned(day, '42')).toBe(100)
+    expect(store.royBudget(day)).toBe(1900)
+    expect(store.royRun('42')).toEqual({ tracked: 1, reached: 1, advancedAt: clock, rewardedAt: clock })
+  })
+
+  it('climbs one wave at a time', async () => {
+    royApi
+      .mockResolvedValueOnce(Response.json({ balance: 100_000 }))
+      .mockResolvedValueOnce(Response.json({ balance: 700 }))
+      .mockResolvedValueOnce(Response.json({ balance: 701 }))
+    expect(await win(1)).toMatchObject({ amount: 100 })
+    clock += 61_000
+    expect(await win(2)).toMatchObject({ amount: 101 })
+    expect(sent(1)).toMatchObject({ amount: 100 })
+    expect(sent(2)).toMatchObject({ amount: 101 })
+  })
+
+  it('pays one wave at a time', async () => {
+    royApi.mockResolvedValueOnce(Response.json({ balance: 100_000 })).mockResolvedValueOnce(Response.json({ balance: 700 }))
+    const [first, second] = await Promise.all([
+      win(1),
+      win(1),
+    ])
+    expect(first.amount + second.amount).toBe(100)
+    expect(royApi).toHaveBeenCalledTimes(2)
+  })
+
+  it('pays nothing out of an empty bank', async () => {
+    royApi.mockResolvedValueOnce(Response.json({ balance: -100 }))
+    expect(await win(1)).toEqual({ amount: 0, balance: null })
+    expect(royApi).toHaveBeenCalledTimes(1)
+  })
+
+  it('slows a member down', async () => {
+    royApi.mockResolvedValue(Response.json({ balance: 1 }))
+    const answers = await Promise.all(Array.from({ length: 11 }, () => fetch(`${url}/api/roy/wallet`)))
+    expect(answers.filter(({ status }) => status === 429)).toHaveLength(1)
+  })
+
   it('refuses what is not an order', async () => {
     expect((await buy({ item: 'shield', wave: 9 })).status).toBe(400)
     expect((await buy(order(9.5))).status).toBe(400)
+    expect((await buy(order(0))).status).toBe(400)
     expect((await buy(order(), 'text/plain')).status).toBe(415)
     expect(royApi).not.toHaveBeenCalled()
   })
