@@ -41,7 +41,6 @@ export class ZombieAnimator {
   #once: THREE.AnimationAction | null = null
   #attackSeq: number
   #spawnT: number
-  #hp: number
   #headless = false
   #legless = false
   /** Seconds the body stays after its death. */
@@ -51,7 +50,6 @@ export class ZombieAnimator {
     this.#model = model
     this.#spec = spec
     this.#id = source.id
-    this.#hp = source.hp
     this.#attackSeq = source.attackSeq ?? 0
     this.#spawnT = source.spawnT
     this.#scale = spec.height / spec.modelHeight
@@ -72,7 +70,6 @@ export class ZombieAnimator {
     // the squash of the hit are drawn by the view, the walk is not interrupted.
 
     this.#attackSeq = source.attackSeq ?? 0
-    this.#hp = source.hp
     // Time under the ground again: the zombie was brought back, and digs out as it first did.
     if (source.spawnT > this.#spawnT) this.#emerge(source)
     this.#spawnT = source.spawnT
