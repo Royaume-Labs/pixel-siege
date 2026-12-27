@@ -140,6 +140,41 @@ describe('the Discord bot', () => {
     expect(data.embeds[0]!.description).toBe('1. **Gaël** — 30 zombies\n2. **Autre** — 20 zombies')
   })
 
+  it('keeps the anonymous, who cannot be named, off the board', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    const { bot, store } = await startedBot()
+
+    const url = await served(bot)
+
+    // More of them than places: a player nobody signed in never hides a member.
+    for (let player = 1; player <= 12; player++) {
+      await store.recordKills(`anonymous:${player}`, 'zombie-standard', 100 - player)
+      await store.recordRun(`anonymous:${player}`, 500 - player, true)
+    }
+
+    await store.recordKills('discord:1', 'zombie-standard', 1)
+    await store.recordRun('discord:1', 2, false)
+    discord.mockImplementation(() => Promise.resolve(Response.json({ username: 'u', global_name: 'Gaël' })))
+
+    for (const [by, expected] of [
+      ['zombies', '1. **Gaël** — 1 zombies'],
+      ['vagues', '1. **Gaël** — vague 2'],
+      ['victoires', '1. **Gaël** — 0 victoires'],
+    ]) {
+      const answer = await ask(url, {
+        type: 2,
+        data: {
+          name: 'classement',
+          options: [{ name: 'par', value: by }],
+        },
+      })
+
+      const { data } = (await answer.json()) as { data: { embeds: { description: string }[] } }
+
+      expect(data.embeds[0]!.description).toBe(expected)
+    }
+  })
+
   it('answers a command that came over the gateway', async () => {
     vi.spyOn(console, 'log').mockImplementation(() => {})
     const gateway = new WebSocketServer({ port: 0 })

@@ -301,23 +301,21 @@ export function createDiscordBot(
     }
     // classement, the only command left.
     const by = option(interaction, 'par')
-    const board = by === 'zombies' ? store.topKills : by === 'victories' ? store.topVictories : store.topWaves
+    const board = by === 'zombies' ? store.topKills : by === 'victoires' ? store.topVictories : store.topWaves
     const members = await board(10)
 
     const lines = await Promise.all(
-      members
-        .filter(({ player }) => player.startsWith('discord:'))
-        .map(async ({ player, ...counters }, index) => {
-          const name = await nameOf(player.slice('discord:'.length))
+      members.map(async ({ player, ...counters }, index) => {
+        const name = await nameOf(player.slice('discord:'.length))
 
-          const score =
-            'kills' in counters
-              ? `${nf.format(counters.kills)} zombies`
-              : 'victories' in counters
-                ? `${nf.format(counters.victories)} victoires`
-                : `vague ${nf.format(counters.wave)}`
-          return `${index + 1}. **${name}** — ${score}`
-        }),
+        const score =
+          'kills' in counters
+            ? `${nf.format(counters.kills)} zombies`
+            : 'victories' in counters
+              ? `${nf.format(counters.victories)} victoires`
+              : `vague ${nf.format(counters.wave)}`
+        return `${index + 1}. **${name}** — ${score}`
+      }),
     )
 
     const title = by === 'zombies' ? 'Classement — Zombies' : by === 'victoires' ? 'Classement — Victoires' : 'Classement — Vagues'
