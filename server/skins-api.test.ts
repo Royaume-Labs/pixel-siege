@@ -33,7 +33,7 @@ function bank(balance: number) {
   return { state, send }
 }
 
-async function start({ roy = true, send = bank(100_000).send, signIn = true } = {}) {
+async function start({ roy = true, send = bank(45_000).send, signIn = true } = {}) {
   const store = openGameStore(':memory:')
   const api = createSkinsApi(
     store,
@@ -79,7 +79,7 @@ describe('skin shop', () => {
     expect(shop.worn()).toEqual({ rifle: 'sakura' })
     expect(await shop.account()).toEqual({
       currency: 'roy',
-      balance: 100_000 - skinPrice('rifle', 'sakura')!,
+      balance: 45_000 - skinPrice('rifle', 'sakura')!,
       owned: ['*:sakura'],
       equipped: { rifle: 'sakura' },
     })
@@ -93,7 +93,7 @@ describe('skin shop', () => {
     expect((await shop.buy('base')).status).toBe(400)
     expect((await shop.buy('nope')).status).toBe(400)
     await shop.buy('foret-ancienne')
-    expect((await shop.account()).balance).toBe(100_000 - skinPrice('rifle', 'roi-debene')! - skinPrice('rifle', 'foret-ancienne')!)
+    expect((await shop.account()).balance).toBe(45_000 - skinPrice('rifle', 'roi-debene')! - skinPrice('rifle', 'foret-ancienne')!)
     await shop.buy('braquage')
     await shop.buy('diamant')
     expect(await (await shop.buy('or-massif')).json()).toEqual({ result: 'insufficient' })
@@ -124,7 +124,7 @@ describe('skin shop', () => {
     expect(form.status).toBe(415)
   })
 
-  it('sells nothing for fictive ROY', async () => {
+  it('sells nothing without a ROY key', async () => {
     const shop = await start({ roy: false, signIn: false })
     expect(await shop.account()).toMatchObject({ currency: 'test', balance: null })
     expect((await shop.buy('sakura')).status).toBe(403)

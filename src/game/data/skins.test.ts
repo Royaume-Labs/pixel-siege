@@ -23,8 +23,8 @@ describe('weapon skins', () => {
   it('prices by type of weapon and rarity, the base look never', () => {
     expect(skinPrice('rifle', 'base')).toBeNull()
     expect(skinPrice('rifle', 'nope')).toBeNull()
-    expect(skinPrice('rifle', 'roi-debene')).toBe(10_000)
-    expect(skinPrice('pistol', 'classique')).toBeLessThan(500)
+    expect(skinPrice('rifle', 'roi-debene')).toBe(5_000)
+    expect(skinPrice('pistol', 'classique')).toBeLessThan(250)
     // A universal skin costs the same whatever weapon it is picked from.
     expect(skinPrice('pistol', 'sakura')).toBe(skinPrice('rifle', 'sakura'))
     expect(skinKey('rifle', 'sakura')).toBe('*:sakura')

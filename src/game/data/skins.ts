@@ -21,10 +21,10 @@ export const SKIN_RARITIES: Readonly<
     }
   >
 > = deepFreeze({
-  common: { name: 'Commune', color: '#9a9aa5', price: 500 },
-  rare: { name: 'Rare', color: '#2d7fe0', price: 1500 },
-  epic: { name: 'Épique', color: '#9b3fd0', price: 4000 },
-  legendary: { name: 'Légendaire', color: '#e8a317', price: 10000 },
+  common: { name: 'Commune', color: '#9a9aa5', price: 250 },
+  rare: { name: 'Rare', color: '#2d7fe0', price: 750 },
+  epic: { name: 'Épique', color: '#9b3fd0', price: 2000 },
+  legendary: { name: 'Légendaire', color: '#e8a317', price: 5000 },
 })
 
 export interface SkinDefinition {
