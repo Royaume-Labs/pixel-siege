@@ -215,6 +215,65 @@ describe('a run the server lost', () => {
   })
 })
 
+describe('what the relay says about rooms', () => {
+  it('tells the members of a room, and when it is gone for good', async () => {
+    const gaël = { id: '42', name: 'Gaël', avatarUrl: 'https://cdn.example/g.png?size=32' }
+    const said: {
+      code: string
+      members: (typeof gaël)[]
+    }[] = []
+    const gone: string[] = []
+    const guarded = createServer()
+
+    attachSessionRelay(guarded, undefined, undefined, undefined, {
+      playerOf: () => gaël,
+      players: (code, members) => said.push({ code, members }),
+      closed: (code) => gone.push(code),
+    })
+    await new Promise<void>((resolve) => guarded.listen(0, resolve))
+    const { port } = guarded.address() as AddressInfo
+    const address = `ws://localhost:${port}${SESSION_ENDPOINT}`
+    const host = new SocketSession(address)
+    const guest = new SocketSession(address)
+    const code = await host.host()
+
+    await guest.join(code)
+    await eventually(() =>
+      expect(said.at(-1)).toEqual({
+        code,
+        members: [gaël, gaël],
+      }),
+    )
+
+    guest.leave()
+    await eventually(() =>
+      expect(said.at(-1)).toEqual({
+        code,
+        members: [gaël],
+      }),
+    )
+
+    host.leave()
+    await eventually(() => expect(gone).toEqual([code]))
+    guarded.close()
+  })
+
+  it('reserves a room the first player to join hosts', async () => {
+    const guarded = createServer()
+    const relay = attachSessionRelay(guarded)
+
+    await new Promise<void>((resolve) => guarded.listen(0, resolve))
+    const { port } = guarded.address() as AddressInfo
+    const player = new SocketSession(`ws://localhost:${port}${SESSION_ENDPOINT}`)
+    const code = relay.reserve()
+
+    await player.join(code)
+    expect(player.isHost).toBe(true)
+    player.leave()
+    guarded.close()
+  })
+})
+
 describe('skins of a session', () => {
   it('shows what the server read, never what a player claims', async () => {
     const guarded = createServer()

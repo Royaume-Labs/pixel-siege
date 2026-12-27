@@ -1,12 +1,26 @@
 /* Serves the API and the sessions from the Vite dev and preview servers. */
+import { existsSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import type { Connect, Plugin } from 'vite'
 import { createDiscordAuth, discordConfig } from './discord-auth.ts'
+import { createDiscordBot } from './discord-bot.ts'
 import { handleGameRequest, openConfiguredStore, serverSecret } from './games-api.ts'
 import type { GameStore } from './game-store.ts'
 import { createRoyApi, royConfig } from './roy.ts'
 import { createSkinsApi } from './skins-api.ts'
 import { createStatsApi } from './stats-api.ts'
-import { attachSessionRelay } from './session-relay.ts'
+import { createTelemetryApi } from './telemetry-api.ts'
+import { attachSessionRelay, type RoomHooks } from './session-relay.ts'
+
+// Local runs keep their secrets in `.env`, beside the repository.
+const ENV_FILE = fileURLToPath(new URL('../.env', import.meta.url))
+
+/** Vitest goes through the dev hooks too: it must neither load secrets nor call Discord. */
+const loadLocalEnv = () => {
+  if (process.env.VITEST) return
+
+  if (existsSync(ENV_FILE)) process.loadEnvFile(ENV_FILE)
+}
 
 type Auth = ReturnType<typeof createDiscordAuth>
 
@@ -16,15 +30,24 @@ function api(auth: Auth, games: GameStore) {
   const handleRoyRequest = createRoyApi(roy, auth.userOf, games)
   const skins = createSkinsApi(games, auth.userOf, signIn, roy)
   const handleStatsRequest = createStatsApi(games, auth.userOf, signIn)
+  const handleTelemetryRequest = createTelemetryApi(games, auth.userOf, signIn)
+  const bot = createDiscordBot(process.env.BOT_TOKEN, process.env.PUBLIC_URL, games)
+
+  // Nothing depends on the answer: the bot starts on its own.
+  if (!process.env.VITEST) void bot.start()
+
+  const relay: RoomHooks = { playerOf: auth.userOf, players: bot.playersChanged, closed: bot.roomClosed }
   const middleware: Connect.NextHandleFunction = (request, response, next) => {
+    if (bot.handle(request, response)) return
     if (auth.handle(request, response)) return
     if (handleRoyRequest(request, response)) return
     if (handleStatsRequest(request, response)) return
+    if (handleTelemetryRequest(request, response)) return
     if (skins.handle(request, response)) return
 
     if (!handleGameRequest(games, request, response)) next()
   }
-  return { middleware, wornBy: skins.wornBy }
+  return { middleware, wornBy: skins.wornBy, relay, bot }
 }
 
 const discordAuth = () => createDiscordAuth(discordConfig(process.env), serverSecret())
@@ -33,21 +56,25 @@ export function gameApi(): Plugin {
   return {
     name: 'pixel-siege-api',
     configureServer: (server) => {
+      loadLocalEnv()
       const auth = discordAuth()
       const games = openConfiguredStore()
-      const { middleware, wornBy } = api(auth, games)
+      const { middleware, wornBy, relay, bot } = api(auth, games)
       server.middlewares.use(middleware)
 
       if (server.httpServer) {
-        attachSessionRelay(server.httpServer, auth.allows, games, wornBy)
+        const attached = attachSessionRelay(server.httpServer, auth.allows, games, wornBy, relay)
+        bot.setReserve(attached.reserve)
       }
     },
     configurePreviewServer: (server) => {
+      loadLocalEnv()
       const auth = discordAuth()
       const games = openConfiguredStore()
-      const { middleware, wornBy } = api(auth, games)
+      const { middleware, wornBy, relay, bot } = api(auth, games)
       server.middlewares.use(middleware)
-      attachSessionRelay(server.httpServer, auth.allows, games, wornBy)
+      const attached = attachSessionRelay(server.httpServer, auth.allows, games, wornBy, relay)
+      bot.setReserve(attached.reserve)
     },
   }
 }

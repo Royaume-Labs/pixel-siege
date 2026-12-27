@@ -20,6 +20,23 @@ const CHAT_WINDOW_MS = 5000
 const CODE_FAILS = 10
 const CODE_WINDOW_MS = 10 * 60 * 1000
 
+/** Who plays in a room, as the sign-in knows them. */
+export interface RoomMember {
+  id: string
+  name: string
+  avatarUrl: string
+}
+
+/** What the relay tells about the rooms: the Discord bot listens. */
+export interface RoomHooks {
+  /** The member behind a connection, when signed in. */
+  playerOf?: (request: IncomingMessage) => RoomMember | null
+  /** The members of a room, whenever they change. */
+  players?: (code: string, members: RoomMember[]) => void
+  /** The room is gone for good: nobody can join it again. */
+  closed?: (code: string) => void
+}
+
 /** What outlives the players: enough to open the session again. */
 interface SavedRoom {
   nextId: number
@@ -37,6 +54,8 @@ interface Room extends SavedRoom {
   players: Map<number, WebSocket>
   /** What each seated player wears, read from the store as they came in. */
   skins: Map<number, Record<string, string>>
+  /** Who each seated player is, when the sign-in knows them. */
+  members: Map<number, RoomMember | null>
   host: number
 }
 
@@ -67,6 +86,7 @@ export function attachSessionRelay(
   store: RoomStore = memoryRooms(),
   /** The skins of the player behind a connection, as this server knows them. */
   skinsOf: (request: IncomingMessage) => Record<string, string> = () => ({}),
+  hooks: RoomHooks = {},
 ) {
   const rooms = new Map<string, Room>()
   const sockets = new WebSocketServer({ noServer: true, maxPayload: MAX_CHECKPOINT_BYTES })
@@ -108,7 +128,7 @@ export function attachSessionRelay(
     if (data === null) return undefined
 
     const saved = JSON.parse(data) as SavedRoom
-    const room: Room = { ...saved, players: new Map(), skins: new Map(), host: 0 }
+    const room: Room = { ...saved, players: new Map(), skins: new Map(), members: new Map(), host: 0 }
     rooms.set(code, room)
     return room
   }
@@ -125,7 +145,7 @@ export function attachSessionRelay(
     return id
   }
 
-  const enter = (socket: WebSocket, text: string, skins: Record<string, string>, address: string) => {
+  const enter = (socket: WebSocket, text: string, skins: Record<string, string>, address: string, member: RoomMember | null) => {
     const hello = parseHello(text)
 
     if (!hello) return void refuse(socket, 'Malformed message')
@@ -138,6 +158,7 @@ export function attachSessionRelay(
       rooms.set(code, {
         players: new Map(),
         skins: new Map(),
+        members: new Map(),
         host: 0,
         nextId: 0,
         seats: {},
@@ -169,6 +190,7 @@ export function attachSessionRelay(
 
     room.players.set(id, socket)
     room.skins.set(id, skins)
+    room.members.set(id, member)
 
     for (const peer of room.players.values()) {
       send(peer, { type: 'peer-skins', id, skins })
@@ -177,6 +199,10 @@ export function attachSessionRelay(
     if (room.run) send(socket, { type: 'start-run', ...room.run })
     // The room was found: whatever was guessed at before no longer counts.
     wrongCodes.delete(address)
+    hooks.players?.(
+      code,
+      [...room.members.values()].filter((member): member is RoomMember => member !== null),
+    )
     return { code, room, id }
   }
 
@@ -185,6 +211,7 @@ export function attachSessionRelay(
     if (!room.players.delete(id)) return
 
     room.skins.delete(id)
+    room.members.delete(id)
 
     for (const peer of room.players.values()) {
       send(peer, { type: 'peer-left', id })
@@ -193,11 +220,21 @@ export function attachSessionRelay(
     if (room.players.size === 0) {
       rooms.delete(code)
       // A lobby that never started has nothing to come back to.
-      if (room.run === null && room.checkpoint === null) store.removeRoom(code)
+      if (room.run === null && room.checkpoint === null) {
+        store.removeRoom(code)
+        hooks.closed?.(code)
+      }
       // The week it is kept starts now.
       else save(code, room)
+
       return
     }
+
+    hooks.players?.(
+      code,
+      [...room.members.values()].filter((member): member is RoomMember => member !== null),
+    )
+
     if (id !== room.host) return
 
     const present = [...room.players.keys()]
@@ -252,6 +289,7 @@ export function attachSessionRelay(
       if (message.data === null) {
         room.run = null
         store.removeRoom(code)
+        hooks.closed?.(code)
       } else save(code, room)
 
       return
@@ -275,6 +313,7 @@ export function attachSessionRelay(
 
   sockets.on('connection', (socket: WebSocket, request: IncomingMessage) => {
     const skins = skinsOf(request)
+    const member = hooks.playerOf?.(request) ?? null
     let seat:
       | {
           code: string
@@ -287,7 +326,7 @@ export function attachSessionRelay(
     socket.on('error', (error) => console.error('Session socket', error))
     socket.on('message', (data) => {
       if (seat) forward(seat.code, seat.room, seat.id, String(data), chatTimes)
-      else seat = enter(socket, String(data), skins, request.socket.remoteAddress ?? '')
+      else seat = enter(socket, String(data), skins, request.socket.remoteAddress ?? '', member)
     })
     socket.on('close', () => {
       if (seat) leave(seat.code, seat.room, seat.id)
@@ -307,10 +346,27 @@ export function attachSessionRelay(
     sockets.handleUpgrade(request, socket, head, (client) => sockets.emit('connection', client, request))
   })
 
+  /** Reserves a room nobody is in: the first player to join it hosts it. */
+  const reserve = () => {
+    const code = newCode()
+
+    store.saveRoom(
+      code,
+      JSON.stringify({
+        nextId: 0,
+        seats: {},
+        run: null,
+        checkpoint: null,
+      }),
+    )
+    return code
+  }
+
   return {
     /** Sessions currently open. */
     get size() {
       return rooms.size
     },
+    reserve,
   }
 }

@@ -1,17 +1,24 @@
 /* Production server: the API, the sessions and the built client of `dist/`. */
-import { createReadStream, statSync } from 'node:fs'
+import { createReadStream, existsSync, statSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { extname, join, normalize, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createGzip } from 'node:zlib'
 import { createDiscordAuth, discordConfig } from './discord-auth.ts'
+import { createDiscordBot } from './discord-bot.ts'
 import { handleGameRequest, openConfiguredStore, serverSecret } from './games-api.ts'
 import { createRoyApi, royConfig } from './roy.ts'
 import { createSkinsApi } from './skins-api.ts'
 import { createStatsApi } from './stats-api.ts'
+import { createTelemetryApi } from './telemetry-api.ts'
 import { attachSessionRelay } from './session-relay.ts'
 
 const ROOT = fileURLToPath(new URL('../dist', import.meta.url))
+// Local runs keep their secrets in `.env`, beside the repository.
+const ENV_FILE = fileURLToPath(new URL('../.env', import.meta.url))
+
+if (existsSync(ENV_FILE)) process.loadEnvFile(ENV_FILE)
+
 const PORT = Number(process.env.PORT ?? 4173)
 const TYPES: Readonly<Record<string, string>> = {
   '.html': 'text/html; charset=utf-8',
@@ -40,15 +47,22 @@ if (!signIn) console.warn('Discord sign-in is not configured: open to anyone')
 
 const auth = createDiscordAuth(signIn, serverSecret())
 const roy = royConfig(process.env, signIn !== null)
+const bot = createDiscordBot(process.env.BOT_TOKEN, process.env.PUBLIC_URL, games)
 const handleRoyRequest = createRoyApi(roy, auth.userOf, games)
 const skins = createSkinsApi(games, auth.userOf, signIn !== null, roy)
 
 const handleStatsRequest = createStatsApi(games, auth.userOf, signIn !== null)
+const handleTelemetryRequest = createTelemetryApi(games, auth.userOf, signIn !== null)
+
+// Nothing depends on the answer: the bot starts on its own.
+void bot.start()
 
 const server = createServer((request, response) => {
+  if (bot.handle(request, response)) return
   if (auth.handle(request, response)) return
   if (handleRoyRequest(request, response)) return
   if (handleStatsRequest(request, response)) return
+  if (handleTelemetryRequest(request, response)) return
   if (skins.handle(request, response)) return
   if (handleGameRequest(games, request, response)) return
 
@@ -89,7 +103,9 @@ const server = createServer((request, response) => {
   }
 })
 
-attachSessionRelay(server, auth.allows, games, skins.wornBy)
+const relay = attachSessionRelay(server, auth.allows, games, skins.wornBy, { playerOf: auth.userOf, players: bot.playersChanged, closed: bot.roomClosed })
+
+bot.setReserve(relay.reserve)
 server.listen(PORT, () => {
   console.log(`Pixel Siege server listening on http://localhost:${PORT}`)
 })

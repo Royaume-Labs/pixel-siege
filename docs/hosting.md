@@ -74,6 +74,37 @@ wave at a time: a wave a client claims out of thin air is neither paid nor price
 and a run may only resume at a wave its player already reached. What players buy is
 in that database too and never purged: back that volume up.
 
+## The Discord bot
+
+With `BOT_TOKEN`, the same server runs a Discord bot over the REST API alone: no
+gateway, no extra dependency. It answers the public statistics — the zombies each
+player killed, the runs played and won, the furthest waves — and says every
+multiplayer room in the channel the community gave to the game, built with
+Components V2: the code, big, and a gallery of the players in it, kept up to date
+as they come and go. The announcement goes away with the room.
+
+The commands, in French: `/stats` for the totals of the game, `/classement` for
+the best players by waves, zombies or victories, `/profil` for a player —
+yours without a parameter, the named member otherwise — and `/jouer`, which
+reserves a room and answers with its code and a `Jouer` button that opens the
+game straight into it: the first one who clicks hosts.
+
+| Variable    | Default | Value            |
+| ----------- | ------- | ---------------- |
+| `BOT_TOKEN` | none    | token of the bot |
+
+1. Create the application on <https://discord.com/developers/applications>, add a
+   bot to it and copy its token.
+2. Invite it to your server with the `bot` and `applications.commands` scopes, and
+   let it speak in the announcement channel.
+3. In the application settings, set the Interactions Endpoint URL to
+   `<PUBLIC_URL>/bot/interactions`: the commands arrive there, each one signed
+   and verified by the server.
+
+The commands — `/stats`, `/classement`, `/profil` and `/jouer` — are declared
+when the server starts and appear on Discord a moment later. Global commands can
+take up to an hour to show up the very first time.
+
 ## Without Docker
 
 ```bash
@@ -81,6 +112,11 @@ npm ci
 npm run build
 npm start            # PORT=8080 npm start for another port
 ```
+
+The server reads a `.env` file beside the repository when there is one: that is
+where `BOT_TOKEN` and the Discord sign-in values go for a local run. The API,
+the sessions and the bot work without `npm run build`; only the client pages
+need the built `dist/`.
 
 ## Online
 

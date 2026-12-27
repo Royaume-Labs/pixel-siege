@@ -111,6 +111,21 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
     }
   })
 
+  // A room said by the Discord bot brings its code in the address: join it at once.
+  const joined = useRef(false)
+  useEffect(() => {
+    if (joined.current) return
+
+    joined.current = true
+
+    const code = new URLSearchParams(window.location.search).get('code')
+
+    if (!code || !/^[A-Z2-9]{5}$/i.test(code)) return
+    // The link must not rejoin on every refresh.
+    window.history.replaceState(null, '', window.location.pathname)
+    void join(code.toUpperCase())
+  }, [join])
+
   // Chat and voice only exist between players.
   const online = lobby ? session : null
   const mouseHeld = usePointerLocked()
