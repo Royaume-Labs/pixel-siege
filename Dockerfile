@@ -1,35 +1,43 @@
-FROM node:22-slim AS build
+# One image serves everything: the built client, the API, the sessions, the bot
+# and the static assets. Each dependency stage is cached on its own, so a source
+# change reruns neither `npm ci` nor the client build.
+
+# The client build needs the dev dependencies: Vite, React types and the game API plugin.
+FROM node:22-slim AS build-deps
 WORKDIR /app
 COPY package.json package-lock.json ./
-# A reset connection must not fail the deployment: npm retries each request, the
-# whole install is run again if needed, and the cache keeps what was downloaded.
 RUN --mount=type=cache,target=/root/.npm \
-  for attempt in 1 2 3 4 5; do \
-    npm ci --no-audit --no-fund --prefer-offline \
-      --fetch-retries=5 --fetch-retry-mintimeout=10000 --fetch-retry-maxtimeout=60000 \
-      && exit 0; \
-    echo "npm ci failed (attempt $attempt of 5)"; sleep $((attempt * 10)); \
-  done; exit 1
-COPY . .
-RUN npm run build && npm prune --omit=dev
+  npm ci --no-audit --no-fund --prefer-offline
 
-# The front of `compose.yaml`: the built client, the rest passed to the server.
-FROM nginx:1.29-alpine AS web
-COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
-COPY --from=build /app/dist /usr/share/nginx/html
+# The server runs with production dependencies only.
+FROM node:22-slim AS prod-deps
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN --mount=type=cache,target=/root/.npm \
+  npm ci --omit=dev --no-audit --no-fund --prefer-offline
 
-# The default target: one image that serves everything by itself.
+FROM build-deps AS build
+WORKDIR /app
+# Only the files of the build are copied: changing the docs or the art does not
+# invalidate the client build.
+COPY index.html tsconfig.json vite.config.ts ./
+COPY public ./public
+COPY server ./server
+COPY src ./src
+RUN npm run build
+
+# The server itself, small enough to keep only what its imports reach.
 FROM node:22-slim AS server
 WORKDIR /app
 ENV NODE_ENV=production PORT=4173 GAMES_DB=/data/games.sqlite
-# Saved games and the key drawn at first start.
 RUN mkdir /data && chown node:node /data
-COPY --from=build /app/package.json ./
-COPY --from=build /app/node_modules ./node_modules
+COPY --from=prod-deps /app/package.json ./
+COPY --from=prod-deps /app/node_modules ./node_modules
 COPY --from=build /app/dist ./dist
 COPY --from=build /app/server ./server
-# The server shares the rules, prices and catalogues of the game.
-COPY --from=build /app/src ./src
+COPY --from=build /app/src/game/data ./src/game/data
+COPY --from=build /app/src/game/net ./src/game/net
+COPY --from=build /app/src/shared ./src/shared
 USER node
 VOLUME /data
 EXPOSE 4173

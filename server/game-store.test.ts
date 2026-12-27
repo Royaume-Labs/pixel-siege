@@ -1,3 +1,6 @@
+import { mkdtempSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { MAX_GAMES, MAX_ROOMS, openGameStore } from './game-store.ts'
 
@@ -42,6 +45,20 @@ describe('game store', () => {
     expect(store.loadRoom('room-1')).toBe('{}')
     expect(store.loadRoom('room-new')).toBe('{}')
     store.close()
+  })
+
+  it('keeps the maintenance switch across restarts', () => {
+    const folder = mkdtempSync(join(tmpdir(), 'pixel-siege-'))
+    const store = openGameStore(join(folder, 'games.sqlite'))
+
+    expect(store.maintenance()).toBe(false)
+    store.setMaintenance(true)
+    store.close()
+
+    const reopened = openGameStore(join(folder, 'games.sqlite'))
+    expect(reopened.maintenance()).toBe(true)
+    reopened.close()
+    rmSync(folder, { recursive: true })
   })
 
   it('counts the kills and the runs of every player', () => {

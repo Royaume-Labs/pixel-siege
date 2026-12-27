@@ -5,12 +5,12 @@ One Node server (`server/main.ts`) serves the built client, the saved games (`/a
 ## With Docker
 
 ```bash
-docker compose up -d --build     # http://localhost:8080
+docker compose up -d --build     # http://localhost:4173
 ```
 
-`compose.yaml` runs two services: `web` (nginx, the built client) and `server` (Node: sessions, saved games, sign-in, ROY). `WEB_PORT` changes the published port.
+`compose.yaml` runs one service: the Node server. It serves the built client, the saved games, the sessions, sign-in, ROY and the bot. `WEB_PORT` changes the published port.
 
-The server alone can also serve everything:
+The image can also be built and run alone:
 
 ```bash
 docker build -t pixel-siege .
@@ -76,12 +76,13 @@ in that database too and never purged: back that volume up.
 
 ## The Discord bot
 
-With `BOT_TOKEN`, the same server runs a Discord bot over the REST API alone: no
-gateway, no extra dependency. It answers the public statistics — the zombies each
-player killed, the runs played and won, the furthest waves — and says every
-multiplayer room in the channel the community gave to the game, built with
-Components V2: the code, big, and a gallery of the players in it, kept up to date
-as they come and go. The announcement goes away with the room.
+With `BOT_TOKEN`, the same server runs a Discord bot: the slash commands arrive
+at `/bot/interactions`, and the gateway keeps the bot online. It answers the
+public statistics — the zombies each player killed, the runs played and won, the
+furthest waves — and says every multiplayer room in the channel the community
+gave to the game, built with Components V2: the code, big, and a gallery of the
+players in it, kept up to date as they come and go. The announcement goes away
+with the room.
 
 The commands, in French: `/stats` for the totals of the game, `/classement` for
 the best players by waves, zombies or victories, `/profil` for a player —
@@ -89,9 +90,14 @@ yours without a parameter, the named member otherwise — and `/jouer`, which
 reserves a room and answers with its code and a `Jouer` button that opens the
 game straight into it: the first one who clicks hosts.
 
-| Variable    | Default | Value            |
-| ----------- | ------- | ---------------- |
-| `BOT_TOKEN` | none    | token of the bot |
+| Variable               | Default          | Value                  |
+| ---------------------- | ---------------- | ---------------------- |
+| `BOT_TOKEN`            | none             | token of the bot       |
+| `MAINTENANCE_ADMIN_ID` | owner Discord id | who may close the game |
+
+The `/maintenance on` and `/maintenance off` commands belong to the Discord member
+whose id `MAINTENANCE_ADMIN_ID` names. They close the game behind the
+maintenance screen and reopen it.
 
 1. Create the application on <https://discord.com/developers/applications>, add a
    bot to it and copy its token.

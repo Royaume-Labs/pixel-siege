@@ -1,10 +1,12 @@
-# docker compose up -d --build, then http://localhost:8080
+# docker compose up -d --build, then http://localhost:4173
 services:
   server:
     build:
       context: .
       target: server
     restart: unless-stopped
+    ports:
+      - '${WEB_PORT:-4173}:4173'
     environment:
       # A year: a returning player finds their save, a squad its room.
       GAME_TTL_DAYS: ${GAME_TTL_DAYS:-365}
@@ -25,19 +27,10 @@ services:
       ROY_BANK_SHARE: ${ROY_BANK_SHARE:-0.02}
       # The Discord bot: statistics commands and room announcements.
       BOT_TOKEN: ${BOT_TOKEN:-}
+      # The Discord id allowed to open and close the game with /maintenance.
+      MAINTENANCE_ADMIN_ID: ${MAINTENANCE_ADMIN_ID:-504392983244832780}
     volumes:
       - data:/data
-
-  web:
-    build:
-      context: .
-      target: web
-    restart: unless-stopped
-    ports:
-      - '${WEB_PORT:-8080}:80'
-    depends_on:
-      server:
-        condition: service_healthy
 
 volumes:
   data:

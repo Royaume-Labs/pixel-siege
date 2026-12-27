@@ -22,6 +22,7 @@ afterEach(() => {
 /** A started bot, with its application and its commands declared. */
 async function startedBot({
   gateway = false,
+  maintenanceAdminId = '42',
 }: {
   gateway?:
     | false
@@ -29,11 +30,13 @@ async function startedBot({
         url?: string
         retryMs?: number
       }
+  maintenanceAdminId?: string
 } = {}) {
   const store = openGameStore(':memory:')
   const bot = createDiscordBot('bot-token', 'https://play.example', store, {
     fetch: discord as unknown as typeof fetch,
     reserve: () => 'ABCDE',
+    maintenanceAdminId,
     gateway,
   })
 
@@ -78,7 +81,7 @@ describe('the Discord bot', () => {
     expect(discord.mock.calls[0][0]).toBe('https://discord.com/api/v10/oauth2/applications/@me')
     expect(discord.mock.calls[1]).toEqual(['https://discord.com/api/v10/applications/777/commands', expect.objectContaining({ method: 'PUT' })])
     const declared = JSON.parse(String(discord.mock.calls[1][1]?.body)) as { name: string }[]
-    expect(declared.map(({ name }) => name)).toEqual(['stats', 'jouer', 'classement', 'profil'])
+    expect(declared.map(({ name }) => name)).toEqual(['stats', 'jouer', 'maintenance', 'classement', 'profil'])
   })
 
   it('answers a ping, and refuses a forged interaction', async () => {
@@ -206,6 +209,49 @@ describe('the Discord bot', () => {
       },
     })
     bot.stop()
+  })
+
+  it('lets the owner open and close the game, and nobody else', async () => {
+    const { bot, store } = await startedBot({ maintenanceAdminId: '42' })
+
+    const url = await served(bot)
+
+    const askMaintenance = (id: string, state: 'on' | 'off') =>
+      ask(url, {
+        type: 2,
+        member: {
+          user: { id, username: 'u', global_name: 'Gaël' },
+        },
+        data: {
+          name: 'maintenance',
+          options: [{ name: 'état', value: state }],
+        },
+      })
+
+    const open = await askMaintenance('42', 'on')
+
+    expect(await open.json()).toMatchObject({
+      data: {
+        embeds: [{ description: 'Le jeu est fermé.' }],
+      },
+    })
+    expect(store.maintenance()).toBe(true)
+
+    const close = await askMaintenance('42', 'off')
+    expect(await close.json()).toMatchObject({
+      data: {
+        embeds: [{ description: 'Le jeu est rouvert.' }],
+      },
+    })
+    expect(store.maintenance()).toBe(false)
+
+    const stranger = await askMaintenance('7', 'on')
+    expect(await stranger.json()).toMatchObject({
+      data: {
+        embeds: [{ description: 'Seul l’administrateur peut faire ça.' }],
+      },
+    })
+    expect(store.maintenance()).toBe(false)
   })
 
   it('hands out a room with a button to play', async () => {

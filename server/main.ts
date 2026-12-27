@@ -47,7 +47,7 @@ if (!signIn) console.warn('Discord sign-in is not configured: open to anyone')
 
 const auth = createDiscordAuth(signIn, serverSecret())
 const roy = royConfig(process.env, signIn !== null)
-const bot = createDiscordBot(process.env.BOT_TOKEN, process.env.PUBLIC_URL, games)
+const bot = createDiscordBot(process.env.BOT_TOKEN, process.env.PUBLIC_URL, games, { maintenanceAdminId: process.env.MAINTENANCE_ADMIN_ID })
 const handleRoyRequest = createRoyApi(roy, auth.userOf, games)
 const skins = createSkinsApi(games, auth.userOf, signIn !== null, roy)
 
@@ -70,6 +70,10 @@ const server = createServer((request, response) => {
 
   if (pathname === '/health') {
     response.writeHead(200, { 'Content-Type': 'text/plain' }).end('ok')
+    return
+  }
+  if (pathname === '/api/maintenance') {
+    response.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }).end(JSON.stringify({ enabled: games.maintenance() }))
     return
   }
 

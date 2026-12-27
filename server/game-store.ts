@@ -77,6 +77,9 @@ export interface GameStore {
   } | null
   royRememberOrder(player: string, key: string, transaction: string): void
   royForgetOrder(player: string): void
+  /** Whether the game is closed by an administrator. */
+  maintenance(): boolean
+  setMaintenance(enabled: boolean): void
   /** Zombies killed by a player, one row per kind. */
   recordKills(player: string, kind: string, count: number): void
   /** A finished run, won or lost, and the wave it reached. */
@@ -153,6 +156,8 @@ export function openGameStore(path: string, { now = Date.now, secret = '' }: Gam
     'CREATE TABLE IF NOT EXISTS roy_runs (player TEXT PRIMARY KEY, tracked INTEGER NOT NULL, reached INTEGER NOT NULL, advanced_at INTEGER NOT NULL, rewarded_at INTEGER NOT NULL)',
   )
   database.exec('CREATE TABLE IF NOT EXISTS roy_orders (player TEXT PRIMARY KEY, key TEXT NOT NULL, tx TEXT NOT NULL)')
+  // The maintenance switch: one row only, so that a restart keeps the state.
+  database.exec('CREATE TABLE IF NOT EXISTS maintenance (id INTEGER PRIMARY KEY CHECK (id = 1), enabled INTEGER NOT NULL)')
   // The public counters of the game: zombies killed and runs played.
   database.exec('CREATE TABLE IF NOT EXISTS kills (player TEXT NOT NULL, kind TEXT NOT NULL, count INTEGER NOT NULL, PRIMARY KEY (player, kind))')
   database.exec('CREATE TABLE IF NOT EXISTS runs (player TEXT PRIMARY KEY, runs INTEGER NOT NULL, victories INTEGER NOT NULL, wave INTEGER NOT NULL DEFAULT 0)')
@@ -182,6 +187,8 @@ export function openGameStore(path: string, { now = Date.now, secret = '' }: Gam
   const royOrderSelect = database.prepare('SELECT key, tx FROM roy_orders WHERE player = ?')
   const royOrderWrite = database.prepare('INSERT INTO roy_orders VALUES (?, ?, ?) ON CONFLICT(player) DO UPDATE SET key = excluded.key, tx = excluded.tx')
   const royOrderDrop = database.prepare('DELETE FROM roy_orders WHERE player = ?')
+  const maintenanceSelect = database.prepare('SELECT enabled FROM maintenance WHERE id = 1')
+  const maintenanceWrite = database.prepare('INSERT INTO maintenance VALUES (1, ?) ON CONFLICT(id) DO UPDATE SET enabled = excluded.enabled')
   const killWrite = database.prepare('INSERT INTO kills VALUES (?, ?, ?) ON CONFLICT(player, kind) DO UPDATE SET count = count + excluded.count')
   const killKnown = database.prepare('SELECT 1 FROM kills WHERE player = ? AND kind = ?')
   const killCount = database.prepare('SELECT COUNT(*) AS total FROM kills')
@@ -311,6 +318,8 @@ export function openGameStore(path: string, { now = Date.now, secret = '' }: Gam
     },
     royRememberOrder: (player, key, transaction) => void royOrderWrite.run(player, key, transaction),
     royForgetOrder: (player) => void royOrderDrop.run(player),
+    maintenance: () => Boolean((maintenanceSelect.get() as { enabled?: number } | undefined)?.enabled),
+    setMaintenance: (enabled) => void maintenanceWrite.run(Number(enabled)),
     recordKills(player, kind, count) {
       if (!killKnown.get(player, kind) && Number(killCount.get()!.total) >= MAX_KILL_ROWS) return
 

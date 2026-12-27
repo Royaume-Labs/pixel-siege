@@ -32,6 +32,7 @@ import { useGameState } from './ui/hooks/use-game-state.ts'
 import { useInterfaceSounds } from './ui/hooks/use-interface-sounds.ts'
 import { useKeyLabels } from './ui/hooks/use-key-labels.ts'
 import { lastCode, useLobby } from './ui/hooks/use-lobby.ts'
+import { useMaintenance } from './ui/hooks/use-maintenance.ts'
 import { deleteGame, loadGame, useSavedGames } from './ui/hooks/use-saved-games.ts'
 import { useSettings } from './ui/hooks/use-settings.ts'
 import { useSkins } from './ui/hooks/use-skins.ts'
@@ -42,6 +43,7 @@ import { EndScreen } from './ui/screens/end-screen.tsx'
 import { Hud } from './ui/screens/hud.tsx'
 import { LoadingScreen } from './ui/screens/loading-screen.tsx'
 import { LobbyScreen } from './ui/screens/lobby-screen.tsx'
+import { MaintenanceScreen } from './ui/screens/maintenance-screen.tsx'
 import { MenuScreen } from './ui/screens/menu-screen.tsx'
 import { ModsScreen } from './ui/screens/mods-screen.tsx'
 import { PauseScreen } from './ui/screens/pause-screen.tsx'
@@ -77,6 +79,7 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
   const [difficulty, setDifficulty] = useState('normal')
   const state = useGameState(game)
   const bestiary = bestiaryEntries(useBestiary())
+  const maintenance = useMaintenance()
   const [focusZombie, setFocusZombie] = useState<string>()
   // The sheet asked for is opened once: the next pause starts on its menu.
   if (focusZombie && state === GAME_STATES.PLAYING) setFocusZombie(undefined)
@@ -248,6 +251,7 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
   const snapshot = live && hudSnapshot(live, standing)
 
   if (failed) return <WebglScreen />
+  if (maintenance) return <MaintenanceScreen />
 
   return (
     <>

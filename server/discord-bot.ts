@@ -47,6 +47,22 @@ const COMMANDS = [
   { name: 'stats', description: 'Les statistiques publiques de Pixel Siege' },
   { name: 'jouer', description: 'Créer une partie et la rejoindre' },
   {
+    name: 'maintenance',
+    description: 'Ouvrir ou fermer le jeu',
+    options: [
+      {
+        type: 3,
+        name: 'état',
+        description: 'L’état voulu',
+        required: true,
+        choices: [
+          { name: 'Activer', value: 'on' },
+          { name: 'Désactiver', value: 'off' },
+        ],
+      },
+    ],
+  },
+  {
     name: 'classement',
     description: 'Les meilleurs joueurs de Pixel Siege',
     options: [
@@ -90,11 +106,14 @@ export function createDiscordBot(
     fetch: send = fetch,
     now = Date.now,
     reserve = () => '',
+    /** The Discord id of the one who may toggle maintenance. */
+    maintenanceAdminId = process.env.MAINTENANCE_ADMIN_ID,
     gateway: gatewayOptions = {},
   }: {
     fetch?: typeof fetch
     now?: () => number
     reserve?: () => string
+    maintenanceAdminId?: string
     /** A local gateway in tests, or `false` to stay off the gateway. */
     gateway?:
       | false
@@ -219,6 +238,18 @@ export function createDiscordBot(
   async function command(interaction: Interaction): Promise<object> {
     const name = interaction.data?.name ?? ''
 
+    if (name === 'maintenance') {
+      const member = interaction.member?.user ?? interaction.user
+
+      if (member?.id !== maintenanceAdminId) {
+        return embed('Pixel Siege — Maintenance', 'Seul l’administrateur peut faire ça.', [])
+      }
+
+      const enabled = option(interaction, 'état') === 'on'
+      store.setMaintenance(enabled)
+
+      return embed('Pixel Siege — Maintenance', enabled ? 'Le jeu est fermé.' : 'Le jeu est rouvert.', [])
+    }
     if (name === 'jouer') {
       const code = reserveRoom()
 

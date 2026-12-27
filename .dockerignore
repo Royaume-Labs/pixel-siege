@@ -1,8 +1,31 @@
 node_modules
 dist
+logs
+*.log
+
 .git
-.data
 .github
+.githooks
+.claude
+.data
+
+# The built client does not belong in the build context.
 art
 docs
+docker
+scripts
 tools
+
+# Tests and their fixtures are not used by the image.
+**/*.test.ts
+**/*.test.tsx
+**/__snapshots__/
+
+# Files the Dockerfile does not copy.
+.env
+AGENTS.md
+README.md
+compose.yaml
+.oxlintrc.json
+.prettierignore
+.prettierrc.json
