@@ -11,7 +11,11 @@
     "verbatimModuleSyntax": true,
     "skipLibCheck": true,
     "types": ["node"],
-    "paths": { "/node_modules/.vite/deps/three.js": ["./node_modules/@types/three/index.d.ts"], "/src/*": ["./src/*"] }
+    "paths": {
+      "/node_modules/.vite/deps/three.js": ["./node_modules/@types/three/index.d.ts"],
+      "/src/*": ["./src/*"],
+      "@/*": ["./src/*.ts", "./src/*.tsx", "./src/*.json", "./src/*/index.ts", "./src/*"]
+    }
   },
   "include": ["scripts", "server", "tools", "vite.config.ts"]
 }

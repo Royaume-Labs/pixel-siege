@@ -40,8 +40,11 @@ COPY CHANGELOG.md ./CHANGELOG.md
 COPY --from=build /app/src/game/data ./src/game/data
 COPY --from=build /app/src/game/net ./src/game/net
 COPY --from=build /app/src/shared ./src/shared
+# The WebRTC addresses the server hands out at /api/webrtc.
+COPY --from=build /app/src/ui/voice/ice-servers.ts ./src/ui/voice/ice-servers.ts
 USER node
 VOLUME /data
 EXPOSE 4173
 HEALTHCHECK CMD node -e "fetch('http://localhost:'+process.env.PORT+'/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"
-CMD ["node", "server/main.ts"]
+# The server reaches `src/` through the `@/` alias, which only the loader knows (server/alias.mjs).
+CMD ["node", "--import", "./server/alias.mjs", "server/main.ts"]

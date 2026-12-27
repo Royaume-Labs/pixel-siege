@@ -1,3 +1,4 @@
+import { fileURLToPath, URL } from 'node:url'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vitest/config'
 import { gameApi } from './server/vite-game-api.ts'
@@ -8,6 +9,10 @@ export default defineConfig({
     react(),
     gameApi(),
   ],
+  resolve: {
+    // Every import of `src/` goes through `@/`: `@/game/core/game` is `src/game/core/game.ts`.
+    alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
+  },
   build: {
     // three.js and the map are over the default limit alone.
     chunkSizeWarningLimit: 1000,

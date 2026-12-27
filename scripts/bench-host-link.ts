@@ -1,6 +1,6 @@
 /*
  * Frame time of a host of an online run: N guests sending their pose and
- * their hits, M zombies. Run with `node scripts/bench-host-link.ts`.
+ * their hits, M zombies. Run with `node --import ./server/alias.mjs scripts/bench-host-link.ts`.
  */
 import { performance } from 'node:perf_hooks'
 import { Game } from '../src/game/core/game.ts'

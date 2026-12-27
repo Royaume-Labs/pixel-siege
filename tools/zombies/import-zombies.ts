@@ -2,7 +2,7 @@
  * Turns the Blockbench exports of the zombies into the models of the game, and
  * keeps only the clips their `ZombieSpec` plays.
  *
- *   node tools/zombies/import-zombies.ts <folder of zombie_* exports>
+ *   node --import ./server/alias.mjs tools/zombies/import-zombies.ts <folder of zombie_* exports>
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
