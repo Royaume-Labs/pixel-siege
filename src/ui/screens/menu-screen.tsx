@@ -3,10 +3,8 @@ import { useState, type ReactNode } from 'react'
 import { GameLogo } from '../components/game-logo.tsx'
 import { InstallPrompt } from '../components/install-prompt.tsx'
 import { ProfileBadge, type Profile } from '../components/profile-badge.tsx'
-import { useChapterProgress } from '../hooks/use-chapter-progress.ts'
 import { BestiaryScreen } from './bestiary-screen.tsx'
 import type { BestiaryEntry } from './bestiary-types.ts'
-import { ChaptersScreen } from './chapters-screen.tsx'
 import { DeploymentScreen, type MenuDifficulty } from './deployment-screen.tsx'
 import { EntryMenu } from './entry-menu.tsx'
 import { MultiplayerScreen, type MultiplayerScreenProps } from './multiplayer-screen.tsx'
@@ -30,8 +28,6 @@ export interface MenuScreenProps {
   onMenuMusic?: () => void
   bestiary?: readonly BestiaryEntry[]
   bestScores?: BestScore[]
-  /** Waves of a whole chapter. */
-  waves?: number
   settings: Readonly<Settings>
   onSettingsChange: (settings: Settings) => void
   shop: Omit<SkinShopScreenProps, 'onBack'>
@@ -58,7 +54,6 @@ export function MenuScreen({
   menuMuted,
   onMenuMusic,
   bestScores = [],
-  waves = 500,
   bestiary = [],
   settings,
   onSettingsChange,
@@ -70,13 +65,6 @@ export function MenuScreen({
 }: MenuScreenProps) {
   const [view, setView] = useState('home')
   const [difficulty, setDifficulty] = useState('normal')
-  /** Where the chosen chapter leads: a solo run or the multiplayer screen. */
-  const [mode, setMode] = useState('solo')
-  const progress = useChapterProgress()
-  const chooseChapter = (picked: string) => {
-    setMode(picked)
-    setView('chapters')
-  }
   const home = () => setView('home')
 
   // Every menu keeps the player and the settings in its top right corner.
@@ -125,20 +113,16 @@ export function MenuScreen({
           {
             label: 'SOLO',
             brief: 'Seul contre les vagues, à la difficulté de votre choix.',
-            onSelect: () => chooseChapter('solo'),
+            onSelect: () => setView('solo'),
           },
           {
             label: 'MULTIJOUEUR',
             brief: 'Formez une escouade : rejoignez une partie publique, ou par code.',
-            onSelect: () => chooseChapter('multiplayer'),
+            onSelect: () => setView('multiplayer'),
           },
         ]}
       />,
     )
-  }
-
-  if (view === 'chapters') {
-    return framed(<ChaptersScreen progress={progress} waves={waves} onPick={() => setView(mode)} onBack={() => setView('mode')} />)
   }
 
   if (view === 'solo') {
@@ -148,14 +132,14 @@ export function MenuScreen({
         difficulty={difficulty}
         onDifficultyChange={setDifficulty}
         bestScores={bestScores}
-        onBack={() => setView('chapters')}
+        onBack={() => setView('mode')}
         onDeploy={() => onPlay({ difficulty })}
       />,
     )
   }
 
   if (view === 'multiplayer') {
-    return framed(<MultiplayerScreen {...multiplayer} onBack={() => setView('chapters')} />)
+    return framed(<MultiplayerScreen {...multiplayer} onBack={() => setView('mode')} />)
   }
 
   return framed(

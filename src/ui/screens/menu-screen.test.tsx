@@ -138,7 +138,6 @@ describe('MenuScreen', () => {
 
     click(button(container, 'JOUER')!)
     click(button(container, 'SOLO')!)
-    click(container.querySelector('.ui-card')!)
     click(container.querySelectorAll('[role="radio"]')[1])
     click(button(container, 'DÉPLOYER')!)
 
@@ -150,14 +149,20 @@ describe('MenuScreen', () => {
 
     click(button(container, 'JOUER')!)
     click(button(container, 'SOLO')!)
-    click(container.querySelector('.ui-card')!)
-    press('Escape')
-    expect(container.textContent).toContain('CHAPITRE 1')
     press('Escape')
     expect(button(container, 'SOLO')).toBeDefined()
     press('Escape')
 
     expect(button(container, 'JOUER')).toBeDefined()
+  })
+
+  it('goes from the mode straight to the deployment, without a chapter to pick', () => {
+    const container = render()
+
+    click(button(container, 'JOUER')!)
+    click(button(container, 'SOLO')!)
+
+    expect(button(container, 'DÉPLOYER')).toBeDefined()
   })
 
   it('keeps online actions disabled until a session layer is given', async () => {
@@ -166,7 +171,6 @@ describe('MenuScreen', () => {
 
     click(button(container, 'JOUER')!)
     click(button(container, 'MULTIJOUEUR')!)
-    click(container.querySelector('.ui-card')!)
     await settle()
 
     expect(button(container, 'HÉBERGER')!.disabled).toBe(true)
@@ -182,7 +186,6 @@ describe('MenuScreen', () => {
 
     click(button(container, 'JOUER')!)
     click(button(container, 'MULTIJOUEUR')!)
-    click(container.querySelector('.ui-card')!)
     await settle()
 
     // The code of the last game is offered again, as the server gave it.
@@ -228,7 +231,6 @@ describe('MenuScreen', () => {
 
     click(button(container, 'JOUER')!)
     click(button(container, 'MULTIJOUEUR')!)
-    click(container.querySelector('.ui-card')!)
     await settle()
 
     const rooms = [...container.querySelectorAll('.rooms__room')]
@@ -244,7 +246,6 @@ describe('MenuScreen', () => {
 
     click(button(container, 'JOUER')!)
     click(button(container, 'MULTIJOUEUR')!)
-    click(container.querySelector('.ui-card')!)
     await settle()
 
     expect(container.textContent).toContain('Impossible de lire la liste des parties.')

@@ -9,7 +9,6 @@ import { useGame } from './app/use-game.ts'
 import { useTalk } from './app/use-talk.ts'
 import { GAME_STATES } from './game/core/constants.ts'
 import { DIFFICULTIES, squadDifficulty } from './game/data/difficulties.ts'
-import { WAVES } from './game/data/waves.ts'
 import { WEAPONS } from './game/data/weapons.ts'
 import { RoyWallet } from './game/net/roy-wallet.ts'
 import { KingdomMap } from './game/world/royaume/kingdom-map.ts'
@@ -371,7 +370,6 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
           onMenuMusic={toggleMenuMusic}
           difficulties={MENU_DIFFICULTIES}
           bestScores={bestScores}
-          waves={WAVES.total}
           settings={settings}
           onSettingsChange={setSettings}
           onPlay={({ difficulty }) => session.send({ type: 'start-run', seed: MAP_SEED, difficulty })}
