@@ -8,9 +8,9 @@ One Node server (`server/main.ts`) serves the built client, the saved games (`/a
 docker compose up -d --build     # http://localhost:4173
 ```
 
-`compose.yaml` runs one service: the Node server. It serves the built client, the saved games, the sessions, sign-in, ROY and the bot. `WEB_PORT` changes the published port.
+`compose.yaml` runs two services: the Node server and the PostgreSQL it keeps its data in. The server serves the built client, the saved games, the sessions, sign-in, ROY and the bot. `WEB_PORT` changes the published port, `POSTGRES_PASSWORD` the password of the database.
 
-The image can also be built and run alone:
+The image can also be built and run alone, on its SQLite file:
 
 ```bash
 docker build -t pixel-siege .
@@ -19,13 +19,27 @@ docker run -p 4173:4173 -v pixel-siege-data:/data pixel-siege
 
 ## Saved games
 
-Each run is saved at the start of every wave in a SQLite file (`GAMES_DB`, `.data/games.sqlite` by default, `/data/games.sqlite` in Docker), and can be resumed from the menu of the browser that played it. A game unused for `GAME_TTL_DAYS` days (365) is deleted, and a store full of them makes room by dropping the least recently used one: a save is never refused.
+Each run is saved at the start of every wave, and can be resumed from the menu of the browser that played it. Without `DATABASE_URL`, the server writes a SQLite file (`GAMES_DB`, `.data/games.sqlite` by default, `/data/games.sqlite` in Docker); with it, PostgreSQL ([below](#postgresql)). A game unused for `GAME_TTL_DAYS` days (365) is deleted, and a store full of them makes room by dropping the least recently used one: a save is never refused.
 
-The id that opens a game is only stored as a keyed hash. The key is drawn at the first start and kept in a `secret` file beside the database; `GAMES_SECRET` overrides it. There is nothing to configure.
+The id that opens a game is only stored as a keyed hash. The key is drawn at the first start and kept in a `secret` file beside the SQLite file, whatever the store; `GAMES_SECRET` overrides it. There is nothing to configure.
 
 ## Online games
 
-A player who leaves an online game can join it again with the same code, and finds their kit and their place. If the host leaves, another player takes over. Once nobody is left the run is frozen, saved in the same SQLite file and kept for `ROOM_TTL_DAYS` days (365); the first player back becomes the host.
+A player who leaves an online game can join it again with the same code, and finds their kit and their place. If the host leaves, another player takes over. Once nobody is left the run is frozen, saved in the same store as the games and kept for `ROOM_TTL_DAYS` days (365); the first player back becomes the host.
+
+## PostgreSQL
+
+With `DATABASE_URL` set, such as `postgres://user:password@host:5432/database`, the server keeps everything in that database instead of the SQLite file: saved games, rooms, skins bought with ROY, the caps and counted waves of ROY, progress, kills and runs. It creates its tables at the first start, and asks again for a minute while the database is still starting.
+
+At that first start, if the SQLite file is there and the database does not hold its data yet, the server copies every table of the file into the database, in one transaction, and writes down in the database (`meta`) that it did: the copy never runs again. It logs what it copied, table by table. The file is never written again, and it is not deleted: it stays in the volume as a backup, with a dated copy beside it (`/data/games.backup-2026-12-27T10-00-00.sqlite`). Back the PostgreSQL volume up as well: it is the store from then on.
+
+In Coolify, the compose file is enough: it declares the `postgres` service, the server waits for it, and `DATABASE_URL` points at it by default. Set `POSTGRES_PASSWORD` before the first deployment. To use another database instead, a PostgreSQL service of Coolify for instance:
+
+1. Create the PostgreSQL service in the same project, and make sure the game can reach it (same Docker network).
+2. Copy its internal connection string on its page.
+3. Paste it as `DATABASE_URL` in **Environment variables** of the game, then redeploy.
+
+Keep the `data` volume mounted: the migration reads the SQLite file from it, and the backup stays there.
 
 ## Discord sign-in
 
@@ -134,3 +148,15 @@ Put the server behind a proxy that ends TLS and lets WebSocket upgrades through:
 the same database as the saved games. It is never purged. A player is their
 Discord account, or an anonymous cookie when sign-in is off: without sign-in,
 one person on two browsers counts twice. The wave is the one the game reports.
+
+## Voice relay (TURN)
+
+Voices go from one browser to the other; a server only helps them find each other. Two players behind strict networks (double NAT, some offices and mobile carriers) cannot reach each other directly and stay silent: a TURN server relays their voice. The game ships none: set your own (for instance [coturn](https://github.com/coturn/coturn), or a hosted one) with these variables, in Coolify under **Environment** of the service, then redeploy:
+
+| Variable           | Default | Value                                                                                                           |
+| ------------------ | ------- | --------------------------------------------------------------------------------------------------------------- |
+| `TURN_URLS`        | none    | TURN addresses, comma-separated, such as `turn:turn.example.com:3478?transport=udp,turns:turn.example.com:5349` |
+| `TURN_USERNAME`    | none    | user the TURN server accepts                                                                                    |
+| `TURN_CREDENTIALS` | none    | its password                                                                                                    |
+
+With `TURN_URLS` unset, the game only uses a public STUN server, as before. `GET /api/webrtc` answers the list the browsers are given, which tells you what the server read. The TURN server needs its own TLS certificate for `turns:` on port 5349 when the game is served over HTTPS.
