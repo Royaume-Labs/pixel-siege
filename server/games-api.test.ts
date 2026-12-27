@@ -13,7 +13,6 @@ const game: SavedGame = {
   difficulty: 'normal',
   wave: 4,
   score: 900,
-  spent: 20,
   weapons: [{ id: 'pistol', rarity: 1, mag: 7, ammo: 30 }],
   mods: ['vampire'],
   guard: 25,
