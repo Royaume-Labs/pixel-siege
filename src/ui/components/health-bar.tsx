@@ -1,4 +1,4 @@
-import { formatNumber } from '../screens/hud-format.ts'
+import { formatNumber } from '@/ui/screens/hud-format'
 
 export interface HealthBarProps {
   health: {

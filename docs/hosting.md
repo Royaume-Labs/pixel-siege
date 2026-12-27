@@ -1,6 +1,6 @@
 # Hosting
 
-One Node server (`server/main.ts`) serves the built client, the saved games (`/api/games`) and the multiplayer sessions (`/api/session`, WebSocket). It needs Node 22.18 or later.
+One Node server (`server/main.ts`) serves the built client, the saved games (`/api/games`) and the multiplayer sessions (`/api/session`, WebSocket). It needs Node 22.18 or later, and `npm start` runs it as `node --import ./server/alias.mjs server/main.ts`: the loader resolves the `@/` alias of `src/` ([architecture.md](architecture.md#imports)). `npm run dev` and `npm run preview` load the API the same way.
 
 ## With Docker
 
@@ -8,7 +8,7 @@ One Node server (`server/main.ts`) serves the built client, the saved games (`/a
 docker compose up -d --build     # http://localhost:4173
 ```
 
-`compose.yaml` runs two services: the Node server and the PostgreSQL it keeps its data in. The server serves the built client, the saved games, the sessions, sign-in, ROY and the bot. `WEB_PORT` changes the published port, `POSTGRES_PASSWORD` the password of the database.
+`compose.yaml` runs three services: the Node server, the PostgreSQL it keeps its data in, and the voice relay (TURN). The server serves the built client, the saved games, the sessions, sign-in, ROY and the bot. `WEB_PORT` changes the published port, `POSTGRES_PASSWORD` the password of the database.
 
 The image can also be built and run alone, on its SQLite file:
 
@@ -29,7 +29,7 @@ A player who leaves an online game can join it again with the same code, and fin
 
 ## PostgreSQL
 
-With `DATABASE_URL` set, such as `postgres://user:password@host:5432/database`, the server keeps everything in that database instead of the SQLite file: saved games, rooms, skins bought with ROY, the caps and counted waves of ROY, progress, kills and runs. It creates its tables at the first start, and asks again for a minute while the database is still starting.
+With `DATABASE_URL` set, such as `postgres://user:password@host:5432/database`, the server keeps everything in that database instead of the SQLite file: saved games, rooms, skins bought with ROY, the caps and counted waves of ROY, progress, kills and runs. It creates its tables at the first start, and asks again for a minute while the database is still starting. It talks to PostgreSQL through [Drizzle](https://orm.drizzle.team): the tables are declared in `server/schema.ts`, and nothing else is to be installed or run.
 
 At that first start, if the SQLite file is there and the database does not hold its data yet, the server copies every table of the file into the database, in one transaction, and writes down in the database (`meta`) that it did: the copy never runs again. It logs what it copied, table by table. The file is never written again, and it is not deleted: it stays in the volume as a backup, with a dated copy beside it (`/data/games.backup-2026-12-27T10-00-00.sqlite`). Back the PostgreSQL volume up as well: it is the store from then on.
 
@@ -65,7 +65,7 @@ does not know yet cannot pay.
 | ------------------ | ------- | ------------------------------------------------------- |
 | `ROY_API_KEY`      | none    | key of the bank                                         |
 | `ROY_API_BASE_URL` | `roy`   | `roy`, `dev-roy`, or another address, for tests         |
-| `ROY_DAILY_REWARD` | 5000    | most ROY a player earns per UTC day                     |
+| `ROY_DAILY_REWARD` | 12000   | most ROY a player earns per UTC day                     |
 | `ROY_BANK_SHARE`   | 0.02    | share of the bank all players together can earn per day |
 
 The bank has two addresses, one per kind of key: `roy` is the real one and
@@ -104,10 +104,27 @@ yours without a parameter, the named member otherwise — and `/jouer`, which
 reserves a room and answers with its code and a `Jouer` button that opens the
 game straight into it: the first one who clicks hosts.
 
-| Variable               | Default          | Value                  |
-| ---------------------- | ---------------- | ---------------------- |
-| `BOT_TOKEN`            | none             | token of the bot       |
-| `MAINTENANCE_ADMIN_ID` | owner Discord id | who may close the game |
+The boards and `/profil` name Discord players only: a player is their Discord
+account when sign-in is configured, and an anonymous cookie otherwise, whom
+nobody can name. Without sign-in, `/classement` stays empty while `/stats`
+counts the games.
+
+| Variable               | Default          | Value                   |
+| ---------------------- | ---------------- | ----------------------- |
+| `BOT_TOKEN`            | none             | token of the bot        |
+| `MAINTENANCE_ADMIN_ID` | owner Discord id | who may close the game  |
+| `CHANGELOG_CHANNEL_ID` | none             | channel of the releases |
+
+### New versions on Discord
+
+At each start of the server, the bot reads `CHANGELOG.md` and announces on
+`CHANGELOG_CHANNEL_ID` the latest version that was not announced yet: one
+message with the version and its date, then one message per bullet of that
+version, as they are written in the file. A version is announced when its
+heading `## [x.y.z] - YYYY-MM-DD` is in the file: add the heading when the
+version goes live, never before. Each version is announced once and remembered
+in the database. Without the channel, or without the token, nothing is sent and
+nothing is remembered: the version waits for the first start that has both.
 
 The `/maintenance on` and `/maintenance off` commands belong to the Discord member
 whose id `MAINTENANCE_ADMIN_ID` names. They close the game behind the
@@ -151,7 +168,17 @@ one person on two browsers counts twice. The wave is the one the game reports.
 
 ## Voice relay (TURN)
 
-Voices go from one browser to the other; a server only helps them find each other. Two players behind strict networks (double NAT, some offices and mobile carriers) cannot reach each other directly and stay silent: a TURN server relays their voice. The game ships none: set your own (for instance [coturn](https://github.com/coturn/coturn), or a hosted one) with these variables, in Coolify under **Environment** of the service, then redeploy:
+Voices go from one browser to the other; a server only helps them find each other. Two players behind strict networks (double NAT, some offices and mobile carriers) cannot reach each other directly and stay silent: a TURN server relays their voice.
+
+`compose.yaml` deploys one, [coturn](https://github.com/coturn/coturn), as a third service, and there is nothing to configure:
+
+- It is reached at the address of the game: `PUBLIC_URL` gives its public address. The domain must point at the server itself, not at a proxy or a CDN: the relay speaks UDP and TCP, which neither of them carries. Set `PUBLIC_URL` before the first deployment, or redeploy once it is set.
+- It publishes `3478` (UDP and TCP) and the relay endpoints `49160` to `49200` (UDP): let them through the firewall of the host.
+- Its credentials are drawn by the game server at its first start, kept in the database and written into the `data` volume, where the relay reads them. `GET /api/webrtc` hands them to the browsers with the two addresses `turn:<host>:3478?transport=udp` and `turn:<host>:3478?transport=tcp`, `<host>` being the one the browser reached the game at.
+
+At the first deployment, the server starts, draws the pair and writes `/data/turn-users.db`; the relay waits for that file and starts a few seconds later. Nothing else is to be done. The image run alone (`docker run`, [above](#with-docker)) has no relay: the server then logs the pair it drew, once, for a relay you run yourself.
+
+To use another relay, a hosted one for instance, name it with these variables, in Coolify under **Environment variables**, then redeploy:
 
 | Variable           | Default | Value                                                                                                           |
 | ------------------ | ------- | --------------------------------------------------------------------------------------------------------------- |
@@ -159,4 +186,4 @@ Voices go from one browser to the other; a server only helps them find each othe
 | `TURN_USERNAME`    | none    | user the TURN server accepts                                                                                    |
 | `TURN_CREDENTIALS` | none    | its password                                                                                                    |
 
-With `TURN_URLS` unset, the game only uses a public STUN server, as before. `GET /api/webrtc` answers the list the browsers are given, which tells you what the server read. The TURN server needs its own TLS certificate for `turns:` on port 5349 when the game is served over HTTPS.
+With `TURN_URLS` set, the game gives the browsers that relay with that pair, and the shipped one is left alone. `GET /api/webrtc` answers the list the browsers are given, which tells you what the server read. A TURN server needs its own TLS certificate for `turns:` on port 5349; the shipped one serves `turn:` only.

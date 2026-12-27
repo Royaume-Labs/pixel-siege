@@ -1,10 +1,10 @@
-import type { Game } from '../core/game.ts'
-import { KINGDOM_ARMS } from '../data/kingdom-arms.ts'
-import { WEAPONS } from '../data/weapons.ts'
-import type { Player } from '../entities/player/player.ts'
-import { reloadSteps } from '../render/arm-clips.ts'
-import { PlayerTag, TAG_HEIGHT } from '../render/player-tag.ts'
-import { SoldierView } from '../render/soldier-view.ts'
+import type { Game } from '@/game/core/game'
+import { KINGDOM_ARMS } from '@/game/data/kingdom-arms'
+import { WEAPONS } from '@/game/data/weapons'
+import type { Player } from '@/game/entities/player/player'
+import { reloadSteps } from '@/game/render/arm-clips'
+import { PlayerTag, TAG_HEIGHT } from '@/game/render/player-tag'
+import { SoldierView } from '@/game/render/soldier-view'
 
 /** The players of the other machines, as this one draws them. */
 export class Teammates {

@@ -1,7 +1,7 @@
 /* Online play through the relay of `server/session-relay.ts`. */
-import type { SkinLoadout } from '../data/skins.ts'
-import type { Hello, Welcome } from './protocol.ts'
-import type { PlayerMessage, Session, SessionMessage } from './session.ts'
+import type { SkinLoadout } from '@/game/data/skins'
+import type { Hello, Welcome } from '@/game/net/protocol'
+import type { PlayerMessage, Session, SessionMessage } from '@/game/net/session'
 
 export class SocketSession implements Session {
   code: string | null = null

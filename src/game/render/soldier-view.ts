@@ -6,17 +6,17 @@
  */
 import * as THREE from 'three'
 
-import { PLAYER_POSTURES } from '../core/constants.ts'
-import { PLAYER_DIMENSIONS } from '../entities/player/player-state.ts'
-import { ASSET_IDS } from './asset-registry.ts'
-import { ArmAnimator, ArmLayer, clipsByName, type ArmPose } from './arm-clips.ts'
-import { heldWeapon, type HeldModel } from './arm-weapon.ts'
-import { selectCharacterClip, slideTurn } from './soldier-clips.ts'
-import { dressSoldier } from './soldier-look.ts'
-import type { SkinLoadout } from '../data/skins.ts'
-import type { SoldierLook } from '../data/wardrobe.ts'
-import type { Player } from '../entities/player/player.ts'
-import type { ModelSource } from './model-factory.ts'
+import { PLAYER_POSTURES } from '@/game/core/constants'
+import { PLAYER_DIMENSIONS } from '@/game/entities/player/player-state'
+import { ASSET_IDS } from '@/game/render/asset-registry'
+import { ArmAnimator, ArmLayer, clipsByName, type ArmPose } from '@/game/render/arm-clips'
+import { heldWeapon, type HeldModel } from '@/game/render/arm-weapon'
+import { selectCharacterClip, slideTurn } from '@/game/render/soldier-clips'
+import { dressSoldier } from '@/game/render/soldier-look'
+import type { SkinLoadout } from '@/game/data/skins'
+import type { SoldierLook } from '@/game/data/wardrobe'
+import type { Player } from '@/game/entities/player/player'
+import type { ModelSource } from '@/game/render/model-factory'
 
 /** Height of the model as exported, in metres. */
 const MODEL_HEIGHT = 2.05

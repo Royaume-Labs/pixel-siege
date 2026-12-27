@@ -1,10 +1,10 @@
 /* What a run sets up on the world, and what it leaves nothing of when over. */
-import { hashSeed, SeededRandom } from '../core/rng.ts'
-import type { Game } from '../core/game.ts'
-import { Player } from '../entities/player/player.ts'
-import { GroundWeaponSystem } from '../systems/ground-weapon-system.ts'
-import { giveStartingWeapons } from './kit.ts'
-import { createRunSystems, disposeRunSystems } from './run-systems.ts'
+import { hashSeed, SeededRandom } from '@/game/core/rng'
+import type { Game } from '@/game/core/game'
+import { Player } from '@/game/entities/player/player'
+import { GroundWeaponSystem } from '@/game/systems/ground-weapon-system'
+import { giveStartingWeapons } from '@/game/run/kit'
+import { createRunSystems, disposeRunSystems } from '@/game/run/run-systems'
 
 /** The player, the systems and the views of a run, before its arrival. */
 export function prepareRun(game: Game, seed: string) {

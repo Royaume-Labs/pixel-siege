@@ -1,15 +1,15 @@
-import { WAVES } from '../data/waves.ts'
+import { WAVES } from '@/game/data/waves'
 import { describe, expect, it, vi } from 'vitest'
-import { CORE_EVENTS, GAME_STATES } from './constants.ts'
-import type { HudUpdate } from '../../shared/types/hud.ts'
-import { Game } from './game.ts'
-import { World } from '../world/world.ts'
-import { hashSeed, SeededRandom } from './rng.ts'
-import { WEAPON_EVENTS } from '../weapons/weapon-events.ts'
-import { INPUT_ACTIONS } from '../systems/input/input-bindings.ts'
-import { createBoxWorld, createStubInput } from '../systems/player/player-test-world.ts'
-import type { StubInput } from '../systems/player/player-test-world.ts'
-import type { CameraController } from '../systems/camera/camera-controller.ts'
+import { CORE_EVENTS, GAME_STATES } from '@/game/core/constants'
+import type { HudUpdate } from '@/shared/types/hud'
+import { Game } from '@/game/core/game'
+import { World } from '@/game/world/world'
+import { hashSeed, SeededRandom } from '@/game/core/rng'
+import { WEAPON_EVENTS } from '@/game/weapons/weapon-events'
+import { INPUT_ACTIONS } from '@/game/systems/input/input-bindings'
+import { createBoxWorld, createStubInput } from '@/game/systems/player/player-test-world'
+import type { StubInput } from '@/game/systems/player/player-test-world'
+import type { CameraController } from '@/game/systems/camera/camera-controller'
 
 function createInput() {
   const input = createStubInput()
@@ -313,10 +313,17 @@ describe('Game run flow', () => {
     expect(game.progression!.wave).toBe(2)
   })
 
-  it('ends the run when the player dies during the waves', () => {
+  it('offers a second chance when the player dies during the waves, and ends the run without it', () => {
     const { game, huds } = startWaves()
-    game.player!.winds = 0
     game.player!.isAttacked(1e6)
+
+    for (let i = 0; i < 90; i++) game.update(0.05)
+
+    // Down, with the one second chance of the run on offer.
+    expect(game.state).toBe(GAME_STATES.PLAYING)
+    expect(game.chances.offer).not.toBeNull()
+
+    game.chances.decline()
 
     for (let i = 0; i < 400 && game.state === GAME_STATES.PLAYING; i++) {
       game.update(0.05)

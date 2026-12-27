@@ -1,6 +1,6 @@
 /** Effects of the mods on the weapons. */
 
-import { tuneFactor, type Tunes } from '../data/stations.ts'
+import { tuneFactor, type Tunes } from '@/game/data/stations'
 
 export const MOD_EFFECTS = Object.freeze({
   /** `reloadMul()`: fast reload takes this share off the reload duration. */

@@ -1,7 +1,7 @@
-import { INPUT_ACTIONS } from '../input/input-bindings.ts'
-import type { Player } from '../../entities/player/player.ts'
-import type { InputSystem } from '../input/input-system.ts'
-import type { EvadeKind } from '../../components/player/player-movement.ts'
+import { INPUT_ACTIONS } from '@/game/systems/input/input-bindings'
+import type { Player } from '@/game/entities/player/player'
+import type { InputSystem } from '@/game/systems/input/input-system'
+import type { EvadeKind } from '@/game/components/player/player-movement'
 
 /** Each direction key, the evade its double tap starts and its local heading. */
 const TAPS: readonly [string, EvadeKind, number, number][] = [

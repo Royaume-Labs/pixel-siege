@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
-import { CORE_EVENTS, GAME_STATES, type GameState } from '../game/core/constants.ts'
-import type { Game } from '../game/core/game.ts'
-import type { Session } from '../game/net/session.ts'
-import type { Settings } from '../shared/types/settings.ts'
-import { useChat } from '../ui/hooks/use-chat.ts'
-import { useKey } from '../ui/hooks/use-key.ts'
-import { useVoice } from '../ui/hooks/use-voice.ts'
+import { CORE_EVENTS, GAME_STATES, type GameState } from '@/game/core/constants'
+import type { Game } from '@/game/core/game'
+import type { Session } from '@/game/net/session'
+import type { Settings } from '@/shared/types/settings'
+import { useChat } from '@/ui/hooks/use-chat'
+import { useKey } from '@/ui/hooks/use-key'
+import { useVoice } from '@/ui/hooks/use-voice'
 
 export interface TalkOptions {
   game: Game | null

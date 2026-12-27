@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { StationSystem, type StationWorld } from './station-system.ts'
+import { StationSystem, type StationWorld } from '@/game/systems/progression/station-system'
 
 const world = (free: (x: number, z: number) => boolean): StationWorld => ({
   heightAt: () => 0,

@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 
-import { blowKind } from '../data/zombies/blow-kind.ts'
-import { ABYSSAL_ZOMBIE } from '../data/zombies/abyssal.ts'
-import { ZombieShotsView, type Thrower } from './zombie-shots-view.ts'
+import { blowKind } from '@/game/data/zombies/blow-kind'
+import { ABYSSAL_ZOMBIE } from '@/game/data/zombies/abyssal'
+import { ZombieShotsView, type Thrower } from '@/game/render/zombie-shots-view'
 
 const thrower = (): Thrower => ({
   position: { x: 0, y: 0, z: 0 },

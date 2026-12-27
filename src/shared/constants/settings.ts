@@ -1,6 +1,6 @@
-import type { Settings } from '../types/settings.ts'
-import { deepFreeze } from '../utils/deep-freeze.ts'
-import { DEFAULT_BINDINGS } from './controls.ts'
+import type { Settings } from '@/shared/types/settings'
+import { deepFreeze } from '@/shared/utils/deep-freeze'
+import { DEFAULT_BINDINGS } from '@/shared/constants/controls'
 
 /** Numeric settings: smallest, largest and step offered. */
 export const SETTING_RANGES = deepFreeze({

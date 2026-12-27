@@ -2,7 +2,7 @@
  * Voices travel directly between players over WebRTC; the session only carries
  * the messages that set the connections up.
  */
-import type { Session } from '../../game/net/session.ts'
+import type { Session } from '@/game/net/session'
 
 type Signal =
   /** "My voice chat is on": `reply` answers another's hello. */

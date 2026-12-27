@@ -40,6 +40,13 @@ request, and say what you could not check.
   good reason.
 - A comment says why, or what a name cannot. It does not repeat the code nor tell
   its history.
+- Nothing in the repository is in French, file names included: what the player
+  reads alone is. The models of a delivery take English names as the import
+  tool brings them in.
+- Under `src/`, an import goes through the `@/` alias, without extension:
+  `import { WAVES } from '@/game/data/waves'`. `server/`, `tools/` and
+  `scripts/` keep their relative imports with extensions: Node runs them
+  directly, with `server/alias.mjs` when they reach `src/`.
 - Tests sit beside the code they cover and run in Node. One that needs a DOM asks
   for it in its first line.
 - The look of the code (line width, blank lines, broken-up objects) is the
@@ -85,5 +92,6 @@ an import tool in `tools/` turns a delivery into what `public/` serves.
 | weapon skins       | `tools/weapons/import-skins.ts`           |
 | wardrobe           | `tools/character/import-wardrobe.ts`      |
 | zombies and king   | `tools/zombies/import-zombies.ts`         |
+| chests             | `tools/loot/import-chests.ts`             |
 
 `public/` only holds what the game loads. Sources we own go to `art/`.

@@ -1,15 +1,15 @@
-import { kitOf } from './kit.ts'
-import { decodeLook, encodeLook } from '../../data/wardrobe.ts'
-import { KingZombie, Zombie } from '../../entities/enemy/zombies/index.ts'
-import { createWounds, type Wounds } from '../../entities/enemy/wounds.ts'
-import type { Enemy } from '../../entities/enemy/enemy.ts'
+import { kitOf } from '@/game/systems/multiplayer/kit'
+import { decodeLook, encodeLook } from '@/game/data/wardrobe'
+import { KingZombie, Zombie } from '@/game/entities/enemy/zombies/index'
+import { createWounds, type Wounds } from '@/game/entities/enemy/wounds'
+import type { Enemy } from '@/game/entities/enemy/enemy'
 /* Players as rows of the replicated tables, both ways. */
-import type { EvadeKind } from '../../components/player/player-movement.ts'
-import { Player } from '../../entities/player/player.ts'
-import { EventBus } from '../../core/event-bus.ts'
-import type { Row } from '../../net/world-delta.ts'
-import type { WeaponRegistry } from '../../weapons/weapon-registry.ts'
-import type { PlayerPosture } from '../../entities/player/player.ts'
+import type { EvadeKind } from '@/game/components/player/player-movement'
+import { Player } from '@/game/entities/player/player'
+import { EventBus } from '@/game/core/event-bus'
+import type { Row } from '@/game/net/world-delta'
+import type { WeaponRegistry } from '@/game/weapons/weapon-registry'
+import type { PlayerPosture } from '@/game/entities/player/player'
 
 /** Centimetres are enough, and unmoved values cost nothing. */
 export const round = (value: number) => Math.round(value * 100) / 100

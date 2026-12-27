@@ -1,11 +1,11 @@
 /* The models of the arrival, with their clips: aircraft, soldiers and what they wear. */
 import * as THREE from 'three'
-import { PLAYER_DIMENSIONS } from '../entities/player/player-state.ts'
-import type { SoldierLook } from '../data/wardrobe.ts'
-import { heldWeapon, type HeldModel } from './arm-weapon.ts'
-import { ASSET_IDS } from './asset-registry.ts'
-import type { ModelSource } from './model-factory.ts'
-import { dressSoldier } from './soldier-look.ts'
+import { PLAYER_DIMENSIONS } from '@/game/entities/player/player-state'
+import type { SoldierLook } from '@/game/data/wardrobe'
+import { heldWeapon, type HeldModel } from '@/game/render/arm-weapon'
+import { ASSET_IDS } from '@/game/render/asset-registry'
+import type { ModelSource } from '@/game/render/model-factory'
+import { dressSoldier } from '@/game/render/soldier-look'
 
 /** Size of the soldier in the game against its export, 2.05 m tall. */
 export const SOLDIER_SCALE = PLAYER_DIMENSIONS.height / 2.05
@@ -29,7 +29,10 @@ export interface Rig extends Model {
   gun: HeldModel | null
   sidearmSkin: string | undefined
   /** Last lateral place under the canopy, and when the turn started. */
-  glide: { x: number; turning: number } | null
+  glide: {
+    x: number
+    turning: number
+  } | null
   /** The look its meshes currently show. */
   worn?: SoldierLook
 }
@@ -40,7 +43,15 @@ export interface Anchor {
 }
 
 /** Set a clip at a time of its own: the same frame for the same instant. */
-export function pose(target: { actions: Model['actions']; current?: THREE.AnimationAction | null }, name: string, time: number, loop: boolean) {
+export function pose(
+  target: {
+    actions: Model['actions']
+    current?: THREE.AnimationAction | null
+  },
+  name: string,
+  time: number,
+  loop: boolean,
+) {
   const action = target.actions.get(name)
 
   if (!action) return

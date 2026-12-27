@@ -1,8 +1,8 @@
 import { useEffect, useEffectEvent, type CSSProperties } from 'react'
-import type { DiscoveredZombie } from '../screens/bestiary-types.ts'
-import { useKey } from '../hooks/use-key.ts'
-import { Panel } from './panel.tsx'
-import { ZombiePortrait } from './zombie-portrait.tsx'
+import type { DiscoveredZombie } from '@/ui/screens/bestiary-types'
+import { useKey } from '@/ui/hooks/use-key'
+import { Panel } from '@/ui/components/panel'
+import { ZombiePortrait } from '@/ui/components/zombie-portrait'
 
 export interface DiscoveryPopupProps {
   zombie: DiscoveredZombie

@@ -1,5 +1,5 @@
-import type { WEAPONS } from '../data/weapons.ts'
-import type { DamageSource } from './damage.ts'
+import type { WEAPONS } from '@/game/data/weapons'
+import type { DamageSource } from '@/game/weapons/damage'
 
 /**
  * Shared contracts of the weapons: definitions, capability handlers and the
@@ -283,6 +283,10 @@ export interface Shot {
   spread: number
   pellets: number
   pierce: number
+  /** Levels of the `pierce` tune: a bullet may go through as many zombies more, `0` without the tune. */
+  pierceTune: number
+  /** Chance that lets it: drawn once a bullet, when its `pierce` is used up. `0` without the tune. */
+  pierceChance: number
   yaw: number
   pitch: number
   rayOrigin: Vec3

@@ -1,7 +1,7 @@
-import { CAPABILITY_KINDS, type CapabilityRegistry } from './capability-registry.ts'
-import type { CapabilityDescriptor, CapabilityKind, WeaponDefinition } from './types.ts'
-import { weaponDamage } from './weapon-modifiers.ts'
-import { WeaponRuntime } from './weapon-runtime.ts'
+import { CAPABILITY_KINDS, type CapabilityRegistry } from '@/game/weapons/capability-registry'
+import type { CapabilityDescriptor, CapabilityKind, WeaponDefinition } from '@/game/weapons/types'
+import { weaponDamage } from '@/game/weapons/weapon-modifiers'
+import { WeaponRuntime } from '@/game/weapons/weapon-runtime'
 
 /**
  * Registry and factory of weapon definitions.

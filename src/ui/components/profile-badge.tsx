@@ -1,4 +1,4 @@
-import { RoyIcon } from './roy-icon.tsx'
+import { RoyIcon } from '@/ui/components/roy-icon'
 
 export interface Profile {
   name: string

@@ -12,6 +12,7 @@ import type { SkinAccount, SkinPurchase } from '../src/shared/types/skins.ts'
 import type { createDiscordAuth } from './discord-auth.ts'
 import type { GameStore } from './game-store.ts'
 import { readBody } from './games-api.ts'
+import { log } from './log.ts'
 import { createRoyBank, type RoyConfig } from './roy.ts'
 import { anonymousId, PLAYER_COOKIE, PLAYER_SECONDS } from './stats-api.ts'
 
@@ -85,6 +86,8 @@ export function createSkinsApi(
     const { name } = skinOf(weapon, skin)!
     const rarity = SKIN_RARITIES[skinOf(weapon, skin)!.rarity].name
     const { result } = await bank.pay(roy, discordId!, row.price, `Pixel Siege : skin ${name} (${rarity})`, row.transaction)
+
+    log('skin purchase', { discord: discordId, skin: `${item}:${skin}`, price: row.price, result })
 
     if (result === 'paid') {
       await store.saveSkin(key, currency, { ...row, owned: true })

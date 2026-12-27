@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { parseBestiary, saveZombieKill, saveZombieSeen } from './use-bestiary.ts'
+import { parseBestiary, saveZombieKill, saveZombieSeen } from '@/ui/hooks/use-bestiary'
 
 describe('bestiary save', () => {
   const store = new Map<string, string>()

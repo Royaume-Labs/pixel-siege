@@ -1,11 +1,11 @@
-import { armIcon } from '../../game/data/kingdom-arms.ts'
-import type { ScreenVeil } from '../components/screen.tsx'
-import type { HudWeapon } from './hud-types.ts'
+import { armIcon } from '@/game/data/kingdom-arms'
+import type { ScreenVeil } from '@/ui/components/screen'
+import type { HudWeapon } from '@/ui/screens/hud-types'
 import { useState } from 'react'
-import { Button } from '../components/button.tsx'
-import { PageScreen } from '../components/page-screen.tsx'
-import { Panel } from '../components/panel.tsx'
-import { StatBar } from '../components/stat-bar.tsx'
+import { Button } from '@/ui/components/button'
+import { PageScreen } from '@/ui/components/page-screen'
+import { Panel } from '@/ui/components/panel'
+import { StatBar } from '@/ui/components/stat-bar'
 
 export interface PickedMod {
   id: string

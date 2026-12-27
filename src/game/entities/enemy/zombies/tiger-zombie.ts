@@ -1,6 +1,6 @@
-import { BOSS } from '../../../data/boss.ts'
-import { blow } from '../../../data/zombies/zombie-spec.ts'
-import { Zombie } from './zombie.ts'
+import { BOSS } from '@/game/data/boss'
+import { blow } from '@/game/data/zombies/zombie-spec'
+import { Zombie } from '@/game/entities/enemy/zombies/zombie'
 
 const RISE = blow('intro_rise', 5, 5, {
   damage: 0,

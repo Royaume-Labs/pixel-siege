@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { DAMAGE_TYPES, applyDamage, type DamageTarget, createDamageSource, resolveDamageAttacker } from './damage.ts'
+import { DAMAGE_TYPES, applyDamage, type DamageTarget, createDamageSource, resolveDamageAttacker } from '@/game/weapons/damage'
 
 describe('damage', () => {
   it('builds a frozen structured damage source with defaults', () => {

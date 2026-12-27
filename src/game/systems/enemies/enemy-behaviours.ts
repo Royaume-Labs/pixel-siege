@@ -1,7 +1,7 @@
-import { ENEMY_TUNING } from '../../data/enemy-tuning.ts'
-import type { Enemy } from '../../entities/enemy/enemy.ts'
-import { KingZombie, TigerZombie, Zombie } from '../../entities/enemy/zombies/index.ts'
-import { BOSS } from '../../data/boss.ts'
+import { ENEMY_TUNING } from '@/game/data/enemy-tuning'
+import type { Enemy } from '@/game/entities/enemy/enemy'
+import { KingZombie, TigerZombie, Zombie } from '@/game/entities/enemy/zombies/index'
+import { BOSS } from '@/game/data/boss'
 
 /** What one enemy perceives during one frame. */
 export interface BehaviourContext {

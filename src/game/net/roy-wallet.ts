@@ -1,5 +1,5 @@
 /* The wallet served by `server/roy.ts`: the API key never reaches here. */
-import type { PaymentResult, Purchase, Wallet } from '../../shared/types/wallet.ts'
+import type { PaymentResult, Purchase, Wallet } from '@/shared/types/wallet'
 
 interface WalletState {
   enabled?: boolean

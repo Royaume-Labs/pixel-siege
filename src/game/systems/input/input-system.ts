@@ -1,10 +1,10 @@
-import type { GameEventName } from '../../../shared/types/events.ts'
-import { GLOBAL_EDGE_ACTIONS, HELD_ACTIONS, INPUT_ACTIONS, PREVENT_DEFAULT_CODES, WHEEL_ACTION, parseWeaponSlot } from './input-bindings.ts'
-import type { InputAction } from './input-bindings.ts'
-import { DEFAULT_SETTINGS } from '../../../shared/constants/settings.ts'
-import type { BindableAction } from '../../../shared/constants/controls.ts'
-import type { ControlSettings } from '../../../shared/types/settings.ts'
-import type { EventEmitter } from '../../core/event-bus.ts'
+import type { GameEventName } from '@/shared/types/events'
+import { GLOBAL_EDGE_ACTIONS, HELD_ACTIONS, INPUT_ACTIONS, PREVENT_DEFAULT_CODES, WHEEL_ACTION, parseWeaponSlot } from '@/game/systems/input/input-bindings'
+import type { InputAction } from '@/game/systems/input/input-bindings'
+import { DEFAULT_SETTINGS } from '@/shared/constants/settings'
+import type { BindableAction } from '@/shared/constants/controls'
+import type { ControlSettings } from '@/shared/types/settings'
+import type { EventEmitter } from '@/game/core/event-bus'
 
 /**
  * Facts emitted by the input layer on the EventBus.

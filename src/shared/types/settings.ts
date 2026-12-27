@@ -1,4 +1,4 @@
-import type { Bindings } from '../constants/controls.ts'
+import type { Bindings } from '@/shared/constants/controls'
 
 export interface ControlSettings {
   bindings: Bindings

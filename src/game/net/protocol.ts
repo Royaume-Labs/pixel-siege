@@ -1,5 +1,5 @@
 /* What travels on the socket, validated on both ends. */
-import type { PlayerMessage } from './session.ts'
+import type { PlayerMessage } from '@/game/net/session'
 
 export const SESSION_ENDPOINT = '/api/session'
 /** Players of one session, host included. */

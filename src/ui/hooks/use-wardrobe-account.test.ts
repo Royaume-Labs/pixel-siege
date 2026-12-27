@@ -2,7 +2,7 @@
 import { act, createElement } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, expect, test, vi } from 'vitest'
-import { useWardrobeAccount, type WardrobeOwnership } from './use-wardrobe-account.ts'
+import { useWardrobeAccount, type WardrobeOwnership } from '@/ui/hooks/use-wardrobe-account'
 
 afterEach(() => vi.unstubAllGlobals())
 

@@ -1,7 +1,7 @@
-import { formatNumber } from '../screens/hud-format.ts'
-import type { HudVitals } from '../screens/hud-types.ts'
-import { HealthBar } from './health-bar.tsx'
-import { RoyIcon } from './roy-icon.tsx'
+import { formatNumber } from '@/ui/screens/hud-format'
+import type { HudVitals } from '@/ui/screens/hud-types'
+import { HealthBar } from '@/ui/components/health-bar'
+import { RoyIcon } from '@/ui/components/roy-icon'
 
 export interface VitalsProps {
   name: string

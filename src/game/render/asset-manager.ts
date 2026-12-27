@@ -1,4 +1,4 @@
-import { ASSET_TYPES, DEFAULT_ASSET_BASE_PATH } from './asset-registry.ts'
+import { ASSET_TYPES, DEFAULT_ASSET_BASE_PATH } from '@/game/render/asset-registry'
 
 /** A Three.js loader, or anything loading one URL. */
 export interface AssetLoader {

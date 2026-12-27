@@ -2,18 +2,18 @@
  * The arrival by air of a run: aboard, in the air, then on foot until everyone
  * is down and the first wave starts.
  */
-import type { HudUpdate } from '../../shared/types/hud.ts'
-import type { SavedGame } from '../../shared/types/saved-game.ts'
-import { clamp } from '../../shared/utils/math.ts'
-import type { RunOptions } from '../core/game-options.ts'
-import type { Game } from '../core/game.ts'
-import { BRIEFING, DROP } from '../data/drop.ts'
-import { BASE_ZOMBIE } from '../data/zombies/spawn-rules.ts'
-import { PLAYER_LOOK } from '../entities/player/player-state.ts'
-import { DropView } from '../render/drop-view.ts'
-import { DropSystem } from '../systems/drop/drop-system.ts'
-import { ASK_GRACE } from '../systems/drop/drop-system.ts'
-import { INPUT_ACTIONS } from '../systems/input/input-bindings.ts'
+import type { HudUpdate } from '@/shared/types/hud'
+import type { SavedGame } from '@/shared/types/saved-game'
+import { clamp } from '@/shared/utils/math'
+import type { RunOptions } from '@/game/core/game-options'
+import type { Game } from '@/game/core/game'
+import { BRIEFING, DROP } from '@/game/data/drop'
+import { BASE_ZOMBIE } from '@/game/data/zombies/spawn-rules'
+import { PLAYER_LOOK } from '@/game/entities/player/player-state'
+import { DropView } from '@/game/render/drop-view'
+import { DropSystem } from '@/game/systems/drop/drop-system'
+import { ASK_GRACE } from '@/game/systems/drop/drop-system'
+import { INPUT_ACTIONS } from '@/game/systems/input/input-bindings'
 
 export class Arrival {
   /** Under way, then kept until the run ends. */

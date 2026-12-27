@@ -279,7 +279,7 @@ export function attachSessionRelay(
         ? await withFreeCode(async (code) => {
             const room = freshRoom()
 
-            room.public = hello.public
+            room.public = hello.public === true
             rooms.set(code, room)
             return { code, room }
           })

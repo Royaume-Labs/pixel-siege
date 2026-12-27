@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { EventBus } from '../core/event-bus.ts'
-import { Player } from '../entities/player/player.ts'
-import { createWeaponRegistry } from '../weapons/weapon-arsenal.ts'
-import { World } from '../world/world.ts'
-import { GroundWeaponSystem } from './ground-weapon-system.ts'
+import { EventBus } from '@/game/core/event-bus'
+import { Player } from '@/game/entities/player/player'
+import { createWeaponRegistry } from '@/game/weapons/weapon-arsenal'
+import { World } from '@/game/world/world'
+import { GroundWeaponSystem } from '@/game/systems/ground-weapon-system'
 
 function setup(...carried: string[]) {
   const registry = createWeaponRegistry()

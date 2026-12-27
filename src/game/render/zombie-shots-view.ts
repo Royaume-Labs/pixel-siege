@@ -5,9 +5,9 @@
  */
 import * as THREE from 'three'
 
-import { blowColour, blowKind } from '../data/zombies/blow-kind.ts'
-import type { ZombieSpec } from '../data/zombies/zombie-spec.ts'
-import { ParticlePool } from './particle-pool.ts'
+import { blowColour, blowKind } from '@/game/data/zombies/blow-kind'
+import type { ZombieSpec } from '@/game/data/zombies/zombie-spec'
+import { ParticlePool } from '@/game/render/particle-pool'
 
 export interface Thrower {
   position: {

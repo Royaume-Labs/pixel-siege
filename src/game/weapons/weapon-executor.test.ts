@@ -1,12 +1,12 @@
 import { describe, expect, it, vi } from 'vitest'
-import { CAPABILITY_KINDS, CapabilityRegistry } from './capability-registry.ts'
-import { DAMAGE_TYPES, createDamageSource } from './damage.ts'
-import { defineWeapon } from './weapon-definition.ts'
-import { DELIVERY_DAMAGE_TYPES, WeaponExecutor } from './weapon-executor.ts'
-import { WeaponRegistry } from './weapon-registry.ts'
-import { createDefaultCapabilityRegistry } from './weapon-arsenal.ts'
-import type { CapabilityDescriptor, CombatContext, Shot } from './types.ts'
-import { COMBAT_TUNING } from '../data/weapon-profiles.ts'
+import { CAPABILITY_KINDS, CapabilityRegistry } from '@/game/weapons/capability-registry'
+import { DAMAGE_TYPES, createDamageSource } from '@/game/weapons/damage'
+import { defineWeapon } from '@/game/weapons/weapon-definition'
+import { DELIVERY_DAMAGE_TYPES, WeaponExecutor } from '@/game/weapons/weapon-executor'
+import { WeaponRegistry } from '@/game/weapons/weapon-registry'
+import { createDefaultCapabilityRegistry } from '@/game/weapons/weapon-arsenal'
+import type { CapabilityDescriptor, CombatContext, Shot } from '@/game/weapons/types'
+import { COMBAT_TUNING } from '@/game/data/weapon-profiles'
 
 function createExecutor(extra: ((capabilities: CapabilityRegistry) => void) | null = null) {
   const capabilities = createDefaultCapabilityRegistry()
@@ -235,6 +235,6 @@ describe('WeaponExecutor', () => {
   })
 
   it('exposes the tuning used by the built-in capabilities', () => {
-    expect(COMBAT_TUNING.maxRange).toBe(160)
+    expect(COMBAT_TUNING.maxRange).toBe(1500)
   })
 })

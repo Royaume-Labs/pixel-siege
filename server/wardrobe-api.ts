@@ -11,6 +11,7 @@ import { FREE_PIECES, nameOfPiece, piecePrice, rarityOfPiece, WARDROBE_RARITIES 
 import type { WardrobeAccount, WardrobePurchase } from '../src/shared/types/wardrobe.ts'
 import type { createDiscordAuth } from './discord-auth.ts'
 import { readBody } from './games-api.ts'
+import { log } from './log.ts'
 import { createRoyBank, type RoyConfig } from './roy.ts'
 import { anonymousId, PLAYER_COOKIE, PLAYER_SECONDS } from './stats-api.ts'
 
@@ -90,6 +91,8 @@ export function createWardrobeApi(
 
     const rarity = WARDROBE_RARITIES[rarityOfPiece(piece)!].name
     const { result } = await bank.pay(roy, discordId!, row.price, `Pixel Siege : ${nameOfPiece(piece)} (${rarity})`, row.transaction)
+
+    log('wardrobe purchase', { discord: discordId, piece, price: row.price, result })
 
     if (result === 'paid') {
       await store.saveWardrobePiece(key, currency, { ...row, owned: true })

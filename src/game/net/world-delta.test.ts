@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { applyDelta, diffState, emptyState } from './world-delta.ts'
+import { applyDelta, diffState, emptyState } from '@/game/net/world-delta'
 
 const state = {
   ...emptyState(),

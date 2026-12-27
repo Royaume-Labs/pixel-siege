@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest'
 
-import { BOSS } from '../../data/boss.ts'
-import { ZONES } from '../../data/kingdom-map.ts'
-import { World } from '../world.ts'
-import { groundHeight, HILL, PLAY } from './ground.ts'
-import { KingdomMap } from './kingdom-map.ts'
-import { planKingdom } from './plan.ts'
+import { BOSS } from '@/game/data/boss'
+import { ZONES } from '@/game/data/kingdom-map'
+import { World } from '@/game/world/world'
+import { groundHeight, HILL, PLAY } from '@/game/world/royaume/ground'
+import { KingdomMap } from '@/game/world/royaume/kingdom-map'
+import { planKingdom } from '@/game/world/royaume/plan'
 
 const world = new World({ generator: new KingdomMap() })
 

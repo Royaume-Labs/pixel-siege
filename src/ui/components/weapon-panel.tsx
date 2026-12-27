@@ -1,6 +1,6 @@
-import { armIcon } from '../../game/data/kingdom-arms.ts'
-import type { HudWeapon, HudWeapons } from '../screens/hud-types.ts'
-import { formatNumber } from '../screens/hud-format.ts'
+import { armIcon } from '@/game/data/kingdom-arms'
+import type { HudWeapon, HudWeapons } from '@/ui/screens/hud-types'
+import { formatNumber } from '@/ui/screens/hud-format'
 
 export interface WeaponPanelProps extends HudWeapons {
   /** Taps on a weapon, on a touch screen. */

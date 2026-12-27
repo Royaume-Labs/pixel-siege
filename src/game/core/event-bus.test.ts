@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { EventBus } from './event-bus.ts'
+import { EventBus } from '@/game/core/event-bus'
 
 describe('EventBus', () => {
   it('calls every listener registered for an event with the payload', () => {

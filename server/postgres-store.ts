@@ -1,19 +1,34 @@
 /*
- * The store of `game-store.ts`, in PostgreSQL. Every call runs alone: a cap is
- * read before the row that fills it is written, and two callers must not both
- * find room for one more.
+ * The store of `game-store.ts`, in PostgreSQL through Drizzle. Every call runs
+ * alone: a cap is read before the row that fills it is written, and two callers
+ * must not both find room for one more.
  */
 import { createHmac, randomBytes } from 'node:crypto'
+import { and, count, desc, eq, gt, like, lt, min, sql, type SQL } from 'drizzle-orm'
+import { drizzle, type NodePgDatabase } from 'drizzle-orm/node-postgres'
+import { type AnyPgColumn, union } from 'drizzle-orm/pg-core'
 import { Pool } from 'pg'
 import type { ChapterStats } from '../src/shared/types/stats.ts'
-import { DAY, MAX_GAMES, MAX_KILL_ROWS, MAX_PLAYERS, MAX_ROOMS, MAX_SKIN_ROWS, type GameStore, type GameStoreOptions } from './game-store.ts'
+import { DAY, MAX_GAMES, MAX_KILL_ROWS, MAX_PLAYERS, MAX_PURCHASE_ROWS, MAX_ROOMS, MAX_SKIN_ROWS, type GameStore, type GameStoreOptions } from './game-store.ts'
 import { CREATE_TABLES } from './postgres-schema.ts'
+import { games, kills, maintenance, meta, progress, rooms, royBudget, royDays, royOrders, royPurchases, royRuns, runs, skins, wardrobe, worn } from './schema.ts'
 import { copySqliteStore } from './sqlite-to-postgres.ts'
 
 /** The database may still be starting when the server comes up. */
 const CONNECT_ATTEMPTS = 30
 const CONNECT_DELAY_MS = 2000
 const CONNECT_TIMEOUT_MS = 5000
+
+/** The greater of what is kept and of what comes: SQLite writes it `MAX(a, b)`, an aggregate in PostgreSQL, and Drizzle has no function for it. */
+const greatest = (kept: AnyPgColumn, incoming: number) => sql<number>`greatest(${kept}, ${incoming})`
+
+// Sums over a whole table, named once: `pg` answers a sum as text, so each one is read as a number.
+const KILLS = sql<number>`sum(${kills.count})`.mapWith(Number)
+const PLAYED = sql<number>`sum(${runs.runs})`.mapWith(Number)
+const VICTORIES = sql<number>`sum(${runs.victories})`.mapWith(Number)
+
+/** A sum over no row is `0`, not `null`. */
+const totalOf = (summed: SQL<number>) => sql<number>`coalesce(${summed}, 0)`.mapWith(Number)
 
 export interface PostgresStoreOptions extends GameStoreOptions {
   /** The SQLite file of the server before PostgreSQL: carried in at the first start, then kept as a backup. */
@@ -25,10 +40,11 @@ export interface PostgresStoreOptions extends GameStoreOptions {
 }
 
 /** Creates the tables, asking again while the database refuses the connection. */
-async function createTables(pool: Pool, attempts: number, delayMs: number) {
+async function createTables(db: NodePgDatabase, attempts: number, delayMs: number) {
   for (let attempt = 1; ; attempt++) {
     try {
-      return await pool.query(CREATE_TABLES)
+      // Drizzle leaves the creation of a table to `drizzle-kit`, a migration tool the server does without: `postgres-schema.ts` holds the statements.
+      return await db.execute(sql.raw(CREATE_TABLES))
     } catch (error) {
       const reason = error instanceof Error ? error.message : String(error)
 
@@ -43,14 +59,16 @@ async function createTables(pool: Pool, attempts: number, delayMs: number) {
 export async function openPostgresStore(url: string, options: PostgresStoreOptions = {}): Promise<GameStore> {
   const { now = Date.now, secret = '', sqlitePath, schema, connectAttempts = CONNECT_ATTEMPTS, connectDelayMs = CONNECT_DELAY_MS } = options
   const pool = new Pool({ connectionString: url, max: 1, connectionTimeoutMillis: CONNECT_TIMEOUT_MS, ...(schema && { options: `-c search_path=${schema}` }) })
+  const db = drizzle({ client: pool })
 
   // A connection the database drops emits its error on the pool: unheard, it would crash the server.
   pool.on('error', (error: Error) => console.error('PostgreSQL connection lost', error))
 
   try {
-    await createTables(pool, connectAttempts, connectDelayMs)
+    await createTables(db, connectAttempts, connectDelayMs)
 
     if (sqlitePath) {
+      // The copy holds one connection from its `BEGIN` to its `COMMIT` and writes thousands of parameters at once: Drizzle has no call for either.
       const client = await pool.connect()
 
       try {
@@ -66,276 +84,380 @@ export async function openPostgresStore(url: string, options: PostgresStoreOptio
 
   // The file alone does not give the ids that open the games.
   const key = (id: string) => createHmac('sha256', secret).update(id).digest('hex')
-  const rows = async (text: string, values: unknown[] = []) => (await pool.query(text, values)).rows
-  const written = async (text: string, values: unknown[] = []) => void (await pool.query(text, values))
-  const changed = async (text: string, values: unknown[] = []) => (await pool.query(text, values)).rowCount ?? 0
-  /** The `total` of a count. */
-  const total = async (text: string, values: unknown[] = []) => Number((await rows(text, values))[0]!.total)
-  const known = async (text: string, values: unknown[] = []) => (await rows(text, values)).length > 0
 
   let queue: Promise<unknown> = Promise.resolve()
+
   /** The calls yet to run, in order: what is asked first is answered first. */
-  const alone = <T>(task: () => Promise<T>): Promise<T> => {
+  const alone = <T>(task: () => PromiseLike<T>): Promise<T> => {
     const run = queue.then(task)
 
     queue = run.catch(() => undefined)
     return run
   }
 
+  /** A call that only writes. */
+  const write = (task: () => PromiseLike<unknown>): Promise<void> => alone(task).then(() => undefined)
+
+  /** A call answered by how many rows it changed. */
+  const changed = (task: () => PromiseLike<{ rowCount: number | null }>): Promise<number> => alone(task).then((result) => result.rowCount ?? 0)
+
+  /** The row used least recently, which gives way when the table is full. */
+  const leastRecentlyUsed = (table: typeof games | typeof rooms) => db.select({ usedAt: min(table.usedAt) }).from(table)
+
+  /** The purchase kept first, the one a full table forgets. */
+  const oldestPurchase = () => db.select({ transaction: royPurchases.transaction }).from(royPurchases).orderBy(royPurchases.at).limit(1)
+
+  /** Every player the game counted, once: who killed and who ran is one player. */
+  const everyPlayer = () => union(db.select({ player: kills.player }).from(kills), db.select({ player: runs.player }).from(runs)).as('players')
+
   return {
     skins: (player, currency) =>
       alone(async () =>
-        (await rows('SELECT weapon, skin, price, tx, owned FROM skins WHERE player = $1 AND currency = $2', [player, currency])).map((row) => ({
-          weapon: String(row.weapon),
-          skin: String(row.skin),
-          price: Number(row.price),
-          transaction: String(row.tx),
-          owned: Boolean(row.owned),
-        })),
+        (
+          await db
+            .select({ weapon: skins.weapon, skin: skins.skin, price: skins.price, transaction: skins.transaction, owned: skins.owned })
+            .from(skins)
+            .where(and(eq(skins.player, player), eq(skins.currency, currency)))
+        ).map(({ owned, ...row }) => ({ ...row, owned: Boolean(owned) })),
       ),
     saveSkin: (player, currency, { weapon, skin, price, transaction, owned }) =>
       alone(async () => {
         // A payment already sent can always be finished.
-        const pending = await known('SELECT 1 FROM skins WHERE player = $1 AND currency = $2 AND weapon = $3 AND skin = $4', [player, currency, weapon, skin])
+        const pending = await db.$count(skins, and(eq(skins.player, player), eq(skins.currency, currency), eq(skins.weapon, weapon), eq(skins.skin, skin)))
 
-        if (!pending && (await total('SELECT COUNT(*) AS total FROM skins')) >= MAX_SKIN_ROWS) {
-          return false
-        }
+        if (pending === 0 && (await db.$count(skins)) >= MAX_SKIN_ROWS) return false
 
-        await written(
-          'INSERT INTO skins (player, currency, weapon, skin, price, tx, owned) VALUES ($1, $2, $3, $4, $5, $6, $7) ON CONFLICT (player, currency, weapon, skin) DO UPDATE SET price = EXCLUDED.price, tx = EXCLUDED.tx, owned = GREATEST(skins.owned, EXCLUDED.owned)',
-          [player, currency, weapon, skin, price, transaction, Number(owned)],
-        )
+        await db
+          .insert(skins)
+          .values({ player, currency, weapon, skin, price, transaction, owned: Number(owned) })
+          .onConflictDoUpdate({
+            target: [skins.player, skins.currency, skins.weapon, skins.skin],
+            set: { price, transaction, owned: greatest(skins.owned, Number(owned)) },
+          })
         return true
       }),
     dropSkin: (player, currency, weapon, skin) =>
-      alone(() =>
-        written('DELETE FROM skins WHERE player = $1 AND currency = $2 AND weapon = $3 AND skin = $4 AND owned = 0', [player, currency, weapon, skin]),
+      write(() =>
+        db.delete(skins).where(and(eq(skins.player, player), eq(skins.currency, currency), eq(skins.weapon, weapon), eq(skins.skin, skin), eq(skins.owned, 0))),
       ),
     wornSkins: (player) =>
       alone(async () =>
         Object.fromEntries(
-          (await rows('SELECT weapon, skin FROM worn WHERE player = $1', [player])).map((row) => [
-            String(row.weapon),
-            String(row.skin),
-          ]),
+          (await db.select({ weapon: worn.weapon, skin: worn.skin }).from(worn).where(eq(worn.player, player))).map((row) => [row.weapon, row.skin]),
         ),
       ),
     wearSkin: (player, weapon, skin) =>
+      skin === null
+        ? write(() => db.delete(worn).where(and(eq(worn.player, player), eq(worn.weapon, weapon))))
+        : write(() =>
+            db
+              .insert(worn)
+              .values({ player, weapon, skin })
+              .onConflictDoUpdate({
+                target: [worn.player, worn.weapon],
+                set: { skin },
+              }),
+          ),
+    wardrobe: (player, currency) =>
+      alone(async () =>
+        (
+          await db
+            .select({ piece: wardrobe.piece, price: wardrobe.price, transaction: wardrobe.transaction, owned: wardrobe.owned })
+            .from(wardrobe)
+            .where(and(eq(wardrobe.player, player), eq(wardrobe.currency, currency)))
+        ).map(({ owned, ...row }) => ({ ...row, owned: Boolean(owned) })),
+      ),
+    saveWardrobePiece: (player, currency, { piece, price, transaction, owned }) =>
       alone(async () => {
-        if (skin === null) await written('DELETE FROM worn WHERE player = $1 AND weapon = $2', [player, weapon])
-        else
-          await written('INSERT INTO worn (player, weapon, skin) VALUES ($1, $2, $3) ON CONFLICT (player, weapon) DO UPDATE SET skin = EXCLUDED.skin', [
-            player,
-            weapon,
-            skin,
-          ])
+        // A payment already sent can always be finished.
+        const pending = await db.$count(wardrobe, and(eq(wardrobe.player, player), eq(wardrobe.currency, currency), eq(wardrobe.piece, piece)))
+
+        if (pending === 0 && (await db.$count(wardrobe)) >= MAX_SKIN_ROWS) return false
+
+        await db
+          .insert(wardrobe)
+          .values({ player, currency, piece, price, transaction, owned: Number(owned) })
+          .onConflictDoUpdate({
+            target: [wardrobe.player, wardrobe.currency, wardrobe.piece],
+            set: { price, transaction, owned: greatest(wardrobe.owned, Number(owned)) },
+          })
+        return true
       }),
+    dropWardrobePiece: (player, currency, piece) =>
+      write(() =>
+        db.delete(wardrobe).where(and(eq(wardrobe.player, player), eq(wardrobe.currency, currency), eq(wardrobe.piece, piece), eq(wardrobe.owned, 0))),
+      ),
     // The clock is read when the call comes, not when its turn comes: calls
     // made in order are used in order, whoever is late to answer.
     create: (data) => {
       const at = now()
 
       return alone(async () => {
-        if ((await total('SELECT COUNT(*) AS total FROM games')) >= MAX_GAMES) {
-          await written('DELETE FROM games WHERE used_at = (SELECT MIN(used_at) FROM games)')
-        }
+        if ((await db.$count(games)) >= MAX_GAMES) await db.delete(games).where(eq(games.usedAt, leastRecentlyUsed(games)))
 
         // Unguessable: knowing it is what gives access to the game.
         const id = randomBytes(16).toString('hex')
 
-        await written('INSERT INTO games (id, data, used_at) VALUES ($1, $2, $3)', [key(id), data, at])
+        await db.insert(games).values({ id: key(id), data, usedAt: at })
         return id
       })
     },
     read: (id) => {
       const at = now()
+      const stored = key(id)
 
       return alone(async () => {
-        const row = (await rows('SELECT data FROM games WHERE id = $1', [key(id)]))[0]
+        const row = (await db.select({ data: games.data }).from(games).where(eq(games.id, stored)))[0]
 
         if (row === undefined) return null
 
-        await written('UPDATE games SET used_at = $1 WHERE id = $2', [at, key(id)])
-        return String(row.data)
+        await db.update(games).set({ usedAt: at }).where(eq(games.id, stored))
+        return row.data
       })
     },
     update: (id, data) => {
       const at = now()
 
-      return alone(() => changed('UPDATE games SET data = $1, used_at = $2 WHERE id = $3', [data, at, key(id)])).then((count) => count > 0)
+      return changed(() =>
+        db
+          .update(games)
+          .set({ data, usedAt: at })
+          .where(eq(games.id, key(id))),
+      ).then((rows) => rows > 0)
     },
-    remove: (id) => alone(() => written('DELETE FROM games WHERE id = $1', [key(id)])),
+    remove: (id) => write(() => db.delete(games).where(eq(games.id, key(id)))),
     purge: (days) => {
       const before = now() - days * DAY
 
-      return alone(() => changed('DELETE FROM games WHERE used_at < $1', [before]))
+      return changed(() => db.delete(games).where(lt(games.usedAt, before)))
     },
     saveRoom: (code, data) => {
       const at = now()
+      const stored = key(code)
 
       return alone(async () => {
-        const saved = await known('SELECT 1 FROM rooms WHERE code = $1', [key(code)])
+        const saved = await db.$count(rooms, eq(rooms.code, stored))
 
-        if (!saved && (await total('SELECT COUNT(*) AS total FROM rooms')) >= MAX_ROOMS) {
-          await written('DELETE FROM rooms WHERE used_at = (SELECT MIN(used_at) FROM rooms)')
-        }
+        if (saved === 0 && (await db.$count(rooms)) >= MAX_ROOMS) await db.delete(rooms).where(eq(rooms.usedAt, leastRecentlyUsed(rooms)))
 
-        await written(
-          'INSERT INTO rooms (code, data, used_at) VALUES ($1, $2, $3) ON CONFLICT (code) DO UPDATE SET data = EXCLUDED.data, used_at = EXCLUDED.used_at',
-          [key(code), data, at],
-        )
+        await db
+          .insert(rooms)
+          .values({ code: stored, data, usedAt: at })
+          .onConflictDoUpdate({
+            target: rooms.code,
+            set: { data, usedAt: at },
+          })
       })
     },
     loadRoom: (code) =>
-      alone(async () => {
-        const row = (await rows('SELECT data FROM rooms WHERE code = $1', [key(code)]))[0]
-
-        return row === undefined ? null : String(row.data)
-      }),
-    removeRoom: (code) => alone(() => written('DELETE FROM rooms WHERE code = $1', [key(code)])),
-    loadRooms: () => alone(async () => (await rows('SELECT data FROM rooms')).map((row) => String(row.data))),
+      alone(
+        async () =>
+          (
+            await db
+              .select({ data: rooms.data })
+              .from(rooms)
+              .where(eq(rooms.code, key(code)))
+          )[0]?.data ?? null,
+      ),
+    removeRoom: (code) => write(() => db.delete(rooms).where(eq(rooms.code, key(code)))),
+    loadRooms: () => alone(async () => (await db.select({ data: rooms.data }).from(rooms)).map((row) => row.data)),
     purgeRooms: (days) => {
       const before = now() - days * DAY
 
-      return alone(() => changed('DELETE FROM rooms WHERE used_at < $1', [before]))
+      return changed(() => db.delete(rooms).where(lt(rooms.usedAt, before)))
     },
     royEarned: (day, player) =>
-      alone(async () => {
-        const row = (await rows('SELECT won FROM roy_days WHERE day = $1 AND player = $2', [day, player]))[0]
-
-        return Number(row?.won ?? 0)
-      }),
+      alone(
+        async () =>
+          (
+            await db
+              .select({ won: royDays.won })
+              .from(royDays)
+              .where(and(eq(royDays.day, day), eq(royDays.player, player)))
+          )[0]?.won ?? 0,
+      ),
     royEarn: (day, player, amount) =>
-      alone(() =>
-        written('INSERT INTO roy_days (day, player, won) VALUES ($1, $2, $3) ON CONFLICT (day, player) DO UPDATE SET won = roy_days.won + EXCLUDED.won', [
-          day,
-          player,
-          amount,
-        ]),
+      write(() =>
+        db
+          .insert(royDays)
+          .values({ day, player, won: amount })
+          .onConflictDoUpdate({
+            target: [royDays.day, royDays.player],
+            set: { won: sql`${royDays.won} + ${amount}` },
+          }),
       ),
-    royBudget: (day) =>
-      alone(async () => {
-        const row = (await rows('SELECT budget FROM roy_budget WHERE day = $1', [day]))[0]
-
-        return row === undefined ? null : Number(row.budget)
-      }),
+    royBudget: (day) => alone(async () => (await db.select({ budget: royBudget.budget }).from(royBudget).where(eq(royBudget.day, day)))[0]?.budget ?? null),
     roySpendBudget: (day, left) =>
-      alone(() => written('INSERT INTO roy_budget (day, budget) VALUES ($1, $2) ON CONFLICT (day) DO UPDATE SET budget = EXCLUDED.budget', [day, left])),
+      write(() =>
+        db
+          .insert(royBudget)
+          .values({ day, budget: left })
+          .onConflictDoUpdate({
+            target: royBudget.day,
+            set: { budget: left },
+          }),
+      ),
     royRun: (player) =>
-      alone(async () => {
-        const row = (await rows('SELECT tracked, reached, advanced_at, rewarded_at FROM roy_runs WHERE player = $1', [player]))[0]
-
-        return row === undefined
-          ? null
-          : { tracked: Number(row.tracked), reached: Number(row.reached), advancedAt: Number(row.advanced_at), rewardedAt: Number(row.rewarded_at) }
-      }),
+      alone(
+        async () =>
+          (
+            await db
+              .select({ tracked: royRuns.tracked, reached: royRuns.reached, advancedAt: royRuns.advancedAt, rewardedAt: royRuns.rewardedAt })
+              .from(royRuns)
+              .where(eq(royRuns.player, player))
+          )[0] ?? null,
+      ),
     royTrackRun: (player, tracked, reached, advancedAt) =>
-      alone(() =>
-        written(
-          'INSERT INTO roy_runs (player, tracked, reached, advanced_at, rewarded_at) VALUES ($1, $2, $3, $4, 0) ON CONFLICT (player) DO UPDATE SET tracked = EXCLUDED.tracked, reached = EXCLUDED.reached, advanced_at = EXCLUDED.advanced_at',
-          [player, tracked, reached, advancedAt],
-        ),
+      write(() =>
+        db.insert(royRuns).values({ player, tracked, reached, advancedAt, rewardedAt: 0 }).onConflictDoUpdate({
+          target: royRuns.player,
+          set: { tracked, reached, advancedAt },
+        }),
       ),
-    royRewardedAt: (player, at) => alone(() => written('UPDATE roy_runs SET rewarded_at = $1 WHERE player = $2', [at, player])),
+    royRewardedAt: (player, at) => write(() => db.update(royRuns).set({ rewardedAt: at }).where(eq(royRuns.player, player))),
     royOrder: (player) =>
-      alone(async () => {
-        const row = (await rows('SELECT key, tx FROM roy_orders WHERE player = $1', [player]))[0]
-
-        return row === undefined ? null : { key: String(row.key), transaction: String(row.tx) }
-      }),
-    royRememberOrder: (player, key, transaction) =>
-      alone(() =>
-        written('INSERT INTO roy_orders (player, key, tx) VALUES ($1, $2, $3) ON CONFLICT (player) DO UPDATE SET key = EXCLUDED.key, tx = EXCLUDED.tx', [
-          player,
-          key,
-          transaction,
-        ]),
+      alone(
+        async () =>
+          (await db.select({ key: royOrders.key, transaction: royOrders.transaction }).from(royOrders).where(eq(royOrders.player, player)))[0] ?? null,
       ),
-    royForgetOrder: (player) => alone(() => written('DELETE FROM roy_orders WHERE player = $1', [player])),
-    maintenance: () => alone(async () => Boolean((await rows('SELECT enabled FROM maintenance WHERE id = 1'))[0]?.enabled)),
-    setMaintenance: (enabled) =>
-      alone(() => written('INSERT INTO maintenance (id, enabled) VALUES (1, $1) ON CONFLICT (id) DO UPDATE SET enabled = EXCLUDED.enabled', [Number(enabled)])),
-    recordKills: (player, kind, count) =>
+    royRememberOrder: (player, key, transaction) =>
+      write(() =>
+        db.insert(royOrders).values({ player, key, transaction }).onConflictDoUpdate({
+          target: royOrders.player,
+          set: { key, transaction },
+        }),
+      ),
+    royForgetOrder: (player) => write(() => db.delete(royOrders).where(eq(royOrders.player, player))),
+    savePurchase: ({ transaction, player, item, price, wave, at }) =>
       alone(async () => {
-        const counted = await known('SELECT 1 FROM kills WHERE player = $1 AND kind = $2', [player, kind])
+        if ((await db.$count(royPurchases)) >= MAX_PURCHASE_ROWS) await db.delete(royPurchases).where(eq(royPurchases.transaction, oldestPurchase()))
 
-        if (!counted && (await total('SELECT COUNT(*) AS total FROM kills')) >= MAX_KILL_ROWS) return
+        await db
+          .insert(royPurchases)
+          .values({ transaction, player, item, price, wave, at, refundedAt: 0 })
+          .onConflictDoUpdate({
+            target: royPurchases.transaction,
+            set: { refundedAt: royPurchases.refundedAt },
+          })
+      }),
+    purchase: (transaction) => alone(async () => (await db.select().from(royPurchases).where(eq(royPurchases.transaction, transaction)))[0] ?? null),
+    setPurchaseRefunded: (transaction, at) =>
+      changed(() =>
+        db
+          .update(royPurchases)
+          .set({ refundedAt: at ?? 0 })
+          .where(eq(royPurchases.transaction, transaction)),
+      ).then((rows) => rows > 0),
+    maintenance: () =>
+      alone(async () => Boolean((await db.select({ enabled: maintenance.enabled }).from(maintenance).where(eq(maintenance.id, 1)))[0]?.enabled)),
+    setMaintenance: (enabled) =>
+      write(() =>
+        db
+          .insert(maintenance)
+          .values({ id: 1, enabled: Number(enabled) })
+          .onConflictDoUpdate({
+            target: maintenance.id,
+            set: { enabled: Number(enabled) },
+          }),
+      ),
+    meta: (name) => alone(async () => (await db.select({ value: meta.value }).from(meta).where(eq(meta.name, name)))[0]?.value ?? null),
+    remember: (name, value) =>
+      alone(async () => {
+        await db.insert(meta).values({ name, value }).onConflictDoNothing({ target: meta.name })
+        return (await db.select({ value: meta.value }).from(meta).where(eq(meta.name, name)))[0]!.value
+      }),
+    recordKills: (player, kind, killed) =>
+      alone(async () => {
+        if ((await db.$count(kills, and(eq(kills.player, player), eq(kills.kind, kind)))) === 0 && (await db.$count(kills)) >= MAX_KILL_ROWS) return
 
-        await written(
-          'INSERT INTO kills (player, kind, count) VALUES ($1, $2, $3) ON CONFLICT (player, kind) DO UPDATE SET count = kills.count + EXCLUDED.count',
-          [player, kind, count],
-        )
+        await db
+          .insert(kills)
+          .values({ player, kind, count: killed })
+          .onConflictDoUpdate({
+            target: [kills.player, kills.kind],
+            set: { count: sql`${kills.count} + ${killed}` },
+          })
       }),
     recordRun: (player, wave, victory) =>
       alone(async () => {
-        const counted = await known('SELECT 1 FROM runs WHERE player = $1', [player])
+        if ((await db.$count(runs, eq(runs.player, player))) === 0 && (await db.$count(runs)) >= MAX_PLAYERS) return
 
-        if (!counted && (await total('SELECT COUNT(*) AS total FROM runs')) >= MAX_PLAYERS) return
-
-        await written(
-          'INSERT INTO runs (player, runs, victories, wave) VALUES ($1, 1, $2, $3) ON CONFLICT (player) DO UPDATE SET runs = runs.runs + 1, victories = runs.victories + EXCLUDED.victories, wave = GREATEST(runs.wave, EXCLUDED.wave)',
-          [player, Number(victory), wave],
-        )
+        await db
+          .insert(runs)
+          .values({ player, runs: 1, victories: Number(victory), wave })
+          .onConflictDoUpdate({
+            target: runs.player,
+            set: { runs: sql`${runs.runs} + 1`, victories: sql`${runs.victories} + ${Number(victory)}`, wave: greatest(runs.wave, wave) },
+          })
       }),
     telemetryTotals: () =>
       alone(async () => {
-        const totals = (await rows('SELECT COALESCE(SUM(runs), 0) AS runs, COALESCE(SUM(victories), 0) AS victories FROM runs'))[0]!
+        const [played] = await db.select({ runs: totalOf(PLAYED), victories: totalOf(VICTORIES) }).from(runs)
 
-        return {
-          players: await total('SELECT COUNT(*) AS total FROM (SELECT player FROM kills UNION SELECT player FROM runs) AS players'),
-          runs: Number(totals.runs),
-          victories: Number(totals.victories),
-          kills: Number((await rows('SELECT COALESCE(SUM(count), 0) AS kills FROM kills'))[0]!.kills),
-        }
+        const [counted] = await db.select({ players: count() }).from(everyPlayer())
+
+        const [killed] = await db.select({ kills: totalOf(KILLS) }).from(kills)
+
+        return { players: counted!.players, runs: played!.runs, victories: played!.victories, kills: killed!.kills }
       }),
     topKills: (players) =>
-      alone(async () =>
-        (await rows('SELECT player, SUM(count) AS kills FROM kills GROUP BY player ORDER BY kills DESC LIMIT $1', [players])).map((row) => ({
-          player: String(row.player),
-          kills: Number(row.kills),
-        })),
+      alone(() =>
+        db
+          .select({ player: kills.player, kills: KILLS })
+          .from(kills)
+          .where(like(kills.player, 'discord:%'))
+          .groupBy(kills.player)
+          .orderBy(desc(KILLS))
+          .limit(players),
       ),
     topWaves: (players) =>
-      alone(async () =>
-        (await rows('SELECT player, wave FROM runs WHERE wave > 0 ORDER BY wave DESC LIMIT $1', [players])).map((row) => ({
-          player: String(row.player),
-          wave: Number(row.wave),
-        })),
+      alone(() =>
+        db
+          .select({ player: runs.player, wave: runs.wave })
+          .from(runs)
+          .where(and(gt(runs.wave, 0), like(runs.player, 'discord:%')))
+          .orderBy(desc(runs.wave))
+          .limit(players),
       ),
     topVictories: (players) =>
-      alone(async () =>
-        (await rows('SELECT player, victories FROM runs ORDER BY victories DESC LIMIT $1', [players])).map((row) => ({
-          player: String(row.player),
-          victories: Number(row.victories),
-        })),
+      alone(() =>
+        db
+          .select({ player: runs.player, victories: runs.victories })
+          .from(runs)
+          .where(like(runs.player, 'discord:%'))
+          .orderBy(desc(runs.victories))
+          .limit(players),
       ),
     playerCounters: (player) =>
       alone(async () => {
-        const runs = (await rows('SELECT runs, victories, wave FROM runs WHERE player = $1', [player]))[0]
+        const [killed] = await db
+          .select({ kills: totalOf(KILLS) })
+          .from(kills)
+          .where(eq(kills.player, player))
+
+        const played = (await db.select({ runs: runs.runs, victories: runs.victories, bestWave: runs.wave }).from(runs).where(eq(runs.player, player)))[0]
 
         return {
-          kills: Number((await rows('SELECT COALESCE(SUM(count), 0) AS kills FROM kills WHERE player = $1', [player]))[0]!.kills),
-          runs: Number(runs?.runs ?? 0),
-          victories: Number(runs?.victories ?? 0),
-          bestWave: Number(runs?.wave ?? 0),
+          kills: killed!.kills,
+          runs: played?.runs ?? 0,
+          victories: played?.victories ?? 0,
+          bestWave: played?.bestWave ?? 0,
         }
       }),
     recordProgress: (chapter, player, wave, completed) =>
       alone(async () => {
-        const full = (await total('SELECT COUNT(*) AS total FROM progress')) >= MAX_PLAYERS
+        const stored = key(player)
+        const known = await db.$count(progress, and(eq(progress.chapter, chapter), eq(progress.player, stored)))
 
-        if (full && !(await known('SELECT 1 FROM progress WHERE chapter = $1 AND player = $2', [chapter, key(player)]))) return
+        if (known === 0 && (await db.$count(progress)) >= MAX_PLAYERS) return
 
-        await written(
-          'INSERT INTO progress (chapter, player, wave, completed) VALUES ($1, $2, $3, $4) ON CONFLICT (chapter, player) DO UPDATE SET wave = GREATEST(progress.wave, EXCLUDED.wave), completed = GREATEST(progress.completed, EXCLUDED.completed)',
-          [
-            chapter,
-            key(player),
-            wave,
-            Number(completed),
-          ],
-        )
+        await db
+          .insert(progress)
+          .values({ chapter, player: stored, wave, completed: Number(completed) })
+          .onConflictDoUpdate({
+            target: [progress.chapter, progress.player],
+            set: { wave: greatest(progress.wave, wave), completed: greatest(progress.completed, Number(completed)) },
+          })
       }),
     chapterStats: (chapter) =>
       alone(async () => {
@@ -345,16 +467,15 @@ export async function openPostgresStore(url: string, options: PostgresStoreOptio
           waves: [],
         }
 
-        for (const row of await rows(
-          'SELECT wave, COUNT(*) AS players, SUM(completed) AS completed FROM progress WHERE chapter = $1 GROUP BY wave ORDER BY wave',
-          [chapter],
-        )) {
-          stats.players += Number(row.players)
-          stats.completed += Number(row.completed)
-          stats.waves.push([
-            Number(row.wave),
-            Number(row.players),
-          ])
+        for (const row of await db
+          .select({ wave: progress.wave, players: count(), completed: sql<number>`sum(${progress.completed})`.mapWith(Number) })
+          .from(progress)
+          .where(eq(progress.chapter, chapter))
+          .groupBy(progress.wave)
+          .orderBy(progress.wave)) {
+          stats.players += row.players
+          stats.completed += row.completed
+          stats.waves.push([row.wave, row.players])
         }
 
         return stats

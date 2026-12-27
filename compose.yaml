@@ -30,14 +30,54 @@ services:
       ROY_API_KEY: ${ROY_API_KEY:-}
       # `dev-roy` when the key comes from the bank of development.
       ROY_API_BASE_URL: ${ROY_API_BASE_URL:-}
-      ROY_DAILY_REWARD: ${ROY_DAILY_REWARD:-5000}
+      ROY_DAILY_REWARD: ${ROY_DAILY_REWARD:-12000}
       ROY_BANK_SHARE: ${ROY_BANK_SHARE:-0.02}
       # The Discord bot: statistics commands and room announcements.
       BOT_TOKEN: ${BOT_TOKEN:-}
       # The Discord id allowed to open and close the game with /maintenance.
       MAINTENANCE_ADMIN_ID: ${MAINTENANCE_ADMIN_ID:-504392983244832780}
+      # The channel where the bot says a new version (docs/hosting.md).
+      CHANGELOG_CHANNEL_ID: ${CHANGELOG_CHANNEL_ID:-}
+      # Left empty, a pair is drawn at the first start for the relay below.
+      TURN_USERNAME: ${TURN_USERNAME:-}
+      TURN_CREDENTIALS: ${TURN_CREDENTIALS:-}
     volumes:
       - data:/data
+
+  # The voice relay (docs/hosting.md): nothing to configure. It reads the users
+  # the server writes in the volume, and is reached at the address of the game.
+  turn:
+    image: coturn/coturn:4.19
+    restart: unless-stopped
+    depends_on:
+      server:
+        condition: service_started
+    ports:
+      - '3478:3478'
+      - '3478:3478/udp'
+      # The relay endpoints, UDP only: a TCP allocation relays over UDP too.
+      - '49160-49200:49160-49200/udp'
+    environment:
+      PUBLIC_URL: ${PUBLIC_URL:-}
+    volumes:
+      - data:/data:ro
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        # The users come with the first start of the server.
+        until [ -f /data/turn-users.db ]; do sleep 2; done
+        # Behind the ports Docker publishes, the relay must say the public
+        # address of the game: the host of PUBLIC_URL, resolved when it is a name.
+        host="$${PUBLIC_URL#*://}"; host="$${host%%/*}"; host="$${host%%:*}"
+        case "$$host" in
+          *[!0-9.]*) host="$$(getent ahostsv4 "$$host" | head -n 1 | cut -d ' ' -f1)" ;;
+        esac
+        exec turnserver -n --log-file=stdout --lt-cred-mech --fingerprint --realm=pixel-siege \
+          --userdb=/data/turn-users.db --min-port=49160 --max-port=49200 --no-tls \
+          --no-multicast-peers --denied-peer-ip=10.0.0.0-10.255.255.255 \
+          --denied-peer-ip=172.16.0.0-172.31.255.255 --denied-peer-ip=192.168.0.0-192.168.255.255 \
+          --denied-peer-ip=127.0.0.0-127.255.255.255 $${host:+--external-ip=$$host}
 
   postgres:
     image: postgres:17-alpine

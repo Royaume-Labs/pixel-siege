@@ -3,7 +3,7 @@
  * map: a few models standing together, each large enough to read from across a
  * square and to take cover behind.
  */
-import type { ModelName } from '../../data/kingdom-map.ts'
+import type { ModelName } from '@/game/data/kingdom-map'
 
 /** A model of a set piece: its place around the middle, quarter turns and size. */
 export type Part = readonly [name: ModelName, x: number, z: number, turn?: number, scale?: number]

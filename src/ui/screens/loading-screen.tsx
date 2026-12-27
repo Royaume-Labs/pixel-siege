@@ -1,6 +1,6 @@
 import { Progress } from '@base-ui/react/progress'
-import { Heading } from '../components/heading.tsx'
-import { Screen } from '../components/screen.tsx'
+import { Heading } from '@/ui/components/heading'
+import { Screen } from '@/ui/components/screen'
 
 /** Shown while the models of a run load: the length is unknown. */
 export function LoadingScreen() {

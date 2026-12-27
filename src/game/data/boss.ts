@@ -2,7 +2,7 @@
  * The last fight of Operation Royaume: the zombified king sleeps on his throne
  * in the court of the castle, his tiger beside him.
  */
-import { deepFreeze } from '../../shared/utils/deep-freeze.ts'
+import { deepFreeze } from '@/shared/utils/deep-freeze'
 
 export const BOSS = deepFreeze({
   king: 'zombie-king',

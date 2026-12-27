@@ -1,10 +1,10 @@
-import { CAPABILITY_KINDS } from './capability-registry.ts'
-import { DAMAGE_TYPES } from './damage.ts'
-import type { WeaponRegistry } from './weapon-registry.ts'
-import type { WeaponRuntime } from './weapon-runtime.ts'
-import type { CapabilityDescriptor, CombatContext, DeliveryResult, HitDescriptor, PayloadSummary, Shot, ShotContext } from './types.ts'
-import { tuneFactor } from '../data/stations.ts'
-import { spreadMultiplier, weaponDamage } from './weapon-modifiers.ts'
+import { CAPABILITY_KINDS } from '@/game/weapons/capability-registry'
+import { DAMAGE_TYPES } from '@/game/weapons/damage'
+import type { WeaponRegistry } from '@/game/weapons/weapon-registry'
+import type { WeaponRuntime } from '@/game/weapons/weapon-runtime'
+import type { CapabilityDescriptor, CombatContext, DeliveryResult, HitDescriptor, PayloadSummary, Shot, ShotContext } from '@/game/weapons/types'
+import { pierceChance, tuneFactor } from '@/game/data/stations'
+import { spreadMultiplier, weaponDamage } from '@/game/weapons/weapon-modifiers'
 
 /**
  * Damage type attached to a hit for each built-in delivery. Custom deliveries
@@ -59,6 +59,8 @@ export class WeaponExecutor {
       spread: (stats.spread ?? 0) * spreadMultiplier(mods) * tuneFactor(runtime.tunes, 'accuracy'),
       pellets: Math.max(1, stats.pellets ?? 1),
       pierce: stats.pierce ?? 0,
+      pierceTune: runtime.tunes.pierce ?? 0,
+      pierceChance: pierceChance(runtime.tunes),
       yaw: context.yaw,
       pitch: context.pitch,
       rayOrigin: context.rayOrigin,

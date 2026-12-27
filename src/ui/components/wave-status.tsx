@@ -1,5 +1,5 @@
-import type { HudRun } from '../screens/hud-types.ts'
-import { formatNumber } from '../screens/hud-format.ts'
+import type { HudRun } from '@/ui/screens/hud-types'
+import { formatNumber } from '@/ui/screens/hud-format'
 
 export type WaveStatusProps = Pick<HudRun, 'wave' | 'waveCount' | 'score' | 'remaining' | 'kills' | 'ownKills' | 'breakSeconds'>
 

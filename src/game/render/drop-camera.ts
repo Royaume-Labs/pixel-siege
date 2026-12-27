@@ -1,9 +1,9 @@
 /* The three ways the arrival is filmed. */
 import * as THREE from 'three'
-import { DROP } from '../data/drop.ts'
-import { PLAYER_DIMENSIONS } from '../entities/player/player-state.ts'
-import type { DropSystem } from '../systems/drop/drop-system.ts'
-import { LEAVE, smooth, SOLDIER_SCALE, type Anchor, type Rig } from './drop-rigs.ts'
+import { DROP } from '@/game/data/drop'
+import { PLAYER_DIMENSIONS } from '@/game/entities/player/player-state'
+import type { DropSystem } from '@/game/systems/drop/drop-system'
+import { LEAVE, smooth, SOLDIER_SCALE, type Anchor, type Rig } from '@/game/render/drop-rigs'
 
 /** How far a head turns, on board. */
 const DROP_HEAD_TURN = 1.75

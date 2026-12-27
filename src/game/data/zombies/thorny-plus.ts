@@ -1,4 +1,4 @@
-import { blow, type ZombieSpec } from './zombie-spec.ts'
+import { blow, type ZombieSpec } from '@/game/data/zombies/zombie-spec'
 
 export const THORNY_PLUS_ZOMBIE: ZombieSpec = {
   label: 'Zombie épineux ++',

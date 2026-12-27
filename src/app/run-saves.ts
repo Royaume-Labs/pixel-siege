@@ -1,5 +1,5 @@
-import type { SavedGame } from '../shared/types/saved-game.ts'
-import { deleteGame, saveGame } from '../ui/hooks/use-saved-games.ts'
+import type { SavedGame } from '@/shared/types/saved-game'
+import { deleteGame, saveGame } from '@/ui/hooks/use-saved-games'
 
 export function reportSaveError(error: unknown) {
   console.error('Cannot reach the saved games', error)

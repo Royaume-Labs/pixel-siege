@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 
-import { zoneAt } from './zones.ts'
+import { zoneAt } from '@/game/world/royaume/zones'
 
 test('names the quarter the player stands in', () => {
   expect(zoneAt(0, 0).name).toBe('Place du Lion')

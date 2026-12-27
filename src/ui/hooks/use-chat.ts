@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { MAX_CHAT_LENGTH } from '../../game/net/protocol.ts'
-import type { Session } from '../../game/net/session.ts'
+import { MAX_CHAT_LENGTH } from '@/game/net/protocol'
+import type { Session } from '@/game/net/session'
 
 /** Lines kept in the history. */
 const HISTORY = 100

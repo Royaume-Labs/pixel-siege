@@ -432,6 +432,7 @@
   border: 1px solid var(--color-line-strong);
 }
 
+/* The keyboard position shows in the frame itself, never in a ring. */
 .ui-button:focus-visible,
 .ui-card:focus-visible,
 .ui-field__input:focus-visible,
@@ -439,13 +440,17 @@
 .bui-tab:focus-visible,
 .bui-item:focus-visible,
 .bui-switch:focus-visible {
-  outline: 2px solid var(--color-text);
-  outline-offset: 2px;
+  outline: none;
 }
 
-/* A navigation entry shows its focus by its bar and its lit number, not by a ring. */
-.ui-button.ui-button--nav:focus-visible {
-  outline: none;
+.ui-card:focus-visible,
+.ui-option:focus-visible {
+  border-color: var(--color-accent);
+  color: var(--color-text);
+}
+
+.ui-field__input:focus-visible {
+  border-color: var(--color-accent);
 }
 
 /* Page: a titled content of a fixed width, reached from a menu. */

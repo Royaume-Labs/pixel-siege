@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { toPercent } from './hud-format.ts'
+import { toPercent } from '@/ui/screens/hud-format'
 
 describe('toPercent', () => {
   it('returns the filled share of max', () => {

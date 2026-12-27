@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { PLAYER_VIEWS } from '../../core/constants.ts'
-import { EventBus } from '../../core/event-bus.ts'
-import { COMBAT_TUNING } from '../../data/weapon-profiles.ts'
-import { ACTOR_EVENTS } from '../../entities/actor.ts'
-import type { ActorHitEvent, ActorKilledEvent } from '../../entities/actor.ts'
-import type { DamageSource } from '../../weapons/damage.ts'
-import { createBox, createBoxWorld } from '../player/player-test-world.ts'
-import { createEnemy, setup, pressFire } from './combat-test-helper.ts'
+import { PLAYER_VIEWS } from '@/game/core/constants'
+import { EventBus } from '@/game/core/event-bus'
+import { COMBAT_TUNING } from '@/game/data/weapon-profiles'
+import { ACTOR_EVENTS } from '@/game/entities/actor'
+import type { ActorHitEvent, ActorKilledEvent } from '@/game/entities/actor'
+import type { DamageSource } from '@/game/weapons/damage'
+import { createBox, createBoxWorld } from '@/game/systems/player/player-test-world'
+import { createEnemy, setup, pressFire } from '@/game/systems/combat/combat-test-helper'
 
 describe('CombatSystem shots', () => {
   describe('hitscan', () => {
@@ -193,8 +193,8 @@ describe('CombatSystem shots', () => {
 
       const [beam] = ctx.fired[0].fx.beams
       expect(beam.to.x).toBeCloseTo(0)
-      // The pistol recoil pitches the ray slightly up over the 4 units.
-      expect(beam.to.y).toBeCloseTo(1.64 + 4 * Math.tan(0.05 * 0.16 * 0.8), 2)
+      // The bullet goes straight along the aim: the kick of this shot moves the next one.
+      expect(beam.to.y).toBeCloseTo(1.64, 2)
       expect(beam.to.z).toBeCloseTo(3.99, 2)
       expect(ctx.fired[0].hit).toBe(false)
       expect(ctx.fired[0].fx.particles).toHaveLength(2)
@@ -404,9 +404,9 @@ describe('CombatSystem shots', () => {
         minY: COMBAT_TUNING.projectileMinY,
         damage: 150,
       })
-      // Recoil pitches the shot up before the projectile direction is built.
+      // The projectile leaves flat along the aim: the kick of the shot moves the next one.
       expect(projectile.vz).toBeCloseTo(34, 1)
-      expect(projectile.vy).toBeGreaterThan(0)
+      expect(projectile.vy).toBeCloseTo(0, 3)
       expect(projectile.vx).toBeCloseTo(0)
       expect(projectile.payloads).toEqual([
         { type: 'damage' },

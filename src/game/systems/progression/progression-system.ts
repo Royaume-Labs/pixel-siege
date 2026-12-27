@@ -1,16 +1,17 @@
-import { composeWave } from './zombie-spawner.ts'
-import { WAVES } from '../../data/waves.ts'
-import { BOSS } from '../../data/boss.ts'
-import { MOD_TIMERS } from '../../data/loot.ts'
-import { MOD_UPGRADE_WEIGHT, MODS, modOf, modRarityWeight, type ModDefinition } from '../../data/mods.ts'
-import { PLAYER_MOVEMENT } from '../../entities/player/player-state.ts'
-import { MOD_EFFECTS, bigMagMultiplier, hasMod, modEntry, modLevel } from '../../weapons/weapon-modifiers.ts'
-import { ENEMY_EVENTS, type EnemySystem } from '../enemies/enemy-system.ts'
-import type { DifficultyDefinition } from '../../data/difficulties.ts'
-import type { EventBus } from '../../core/event-bus.ts'
-import type { Player } from '../../entities/player/player.ts'
-import type { World } from '../../world/world.ts'
-import type { Draw } from './loot-rolls.ts'
+import { composeWave } from '@/game/systems/progression/zombie-spawner'
+import { WAVES } from '@/game/data/waves'
+import { BOSS } from '@/game/data/boss'
+import { MOD_TIMERS } from '@/game/data/loot'
+import { MOD_UPGRADE_WEIGHT, MODS, modOf, modRarityWeight, type ModDefinition } from '@/game/data/mods'
+import { PLAYER_MOVEMENT } from '@/game/entities/player/player-state'
+import { MOD_EFFECTS, bigMagMultiplier, hasMod, modEntry, modLevel } from '@/game/weapons/weapon-modifiers'
+import { ENEMY_EVENTS, type EnemySystem } from '@/game/systems/enemies/enemy-system'
+import { randomSpotInSight } from '@/game/world/spot-in-sight'
+import type { DifficultyDefinition } from '@/game/data/difficulties'
+import type { EventBus } from '@/game/core/event-bus'
+import type { Player } from '@/game/entities/player/player'
+import type { World } from '@/game/world/world'
+import type { Draw } from '@/game/systems/progression/loot-rolls'
 
 export const PROGRESSION_EVENTS = Object.freeze({
   WAVE_STARTED: 'wave-started',
@@ -541,29 +542,9 @@ export class ProgressionSystem {
   /** A free spot around the player, preferably one in sight. */
   #spawnSpot(player: Player) {
     const { world, random } = this.#options
-    const { min, max } = WAVES.spawnDistance
-    let spot: {
-      x: number
-      z: number
-    } | null = null
+    const { position } = player
 
-    for (let attempt = 0; attempt < WAVES.sightAttempts; attempt++) {
-      const candidate = world.spawnManager.randomFreeSpot(random, player.position, min, max)
-
-      if (!candidate) continue
-
-      spot = candidate
-      const fromY = world.heightAt(candidate.x, candidate.z) + 1.2
-      const x = player.position.x - candidate.x
-      const y = player.position.y + 1.3 - fromY
-      const z = player.position.z - candidate.z
-      const length = Math.hypot(x, y, z) || 1
-      const blocked = world.rayWorld(candidate.x, fromY, candidate.z, x / length, y / length, z / length, length)
-
-      if (!blocked) break
-    }
-
-    return spot
+    return randomSpotInSight(world, random, position, position.y + 1.3, WAVES.spawnDistance, WAVES.sightAttempts)
   }
 
   #clearWave() {

@@ -1,8 +1,4 @@
-import { useSyncExternalStore } from 'react'
-
 const KEY = 'pixel-siege:chapter-1'
-const listeners = new Set<() => void>()
-
 /** How far the chapter was taken, solo and online alike. */
 export interface ChapterProgress {
   bestWave: number
@@ -44,15 +40,4 @@ export function saveChapterProgress(wave: number, completed = false) {
   } catch {
     return
   }
-
-  for (const listener of listeners) listener()
-}
-
-function subscribe(listener: () => void) {
-  listeners.add(listener)
-  return () => listeners.delete(listener)
-}
-
-export function useChapterProgress() {
-  return parseChapterProgress(useSyncExternalStore(subscribe, read))
 }

@@ -1,4 +1,4 @@
-import type { VoiceState } from '../hooks/use-voice.ts'
+import type { VoiceState } from '@/ui/hooks/use-voice'
 
 export interface VoiceStatusProps {
   state: Readonly<VoiceState>

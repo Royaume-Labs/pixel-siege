@@ -2,10 +2,10 @@
  * The decor the game adds to the owner's map: along the house fronts, over the
  * streets and in the empty parts of the quarters. The same every time.
  */
-import { MODELS, SPAWN_AT, ZONES, type ModelName } from '../../data/kingdom-map.ts'
-import { draws, type Draws } from './builder.ts'
-import type { Patch, Prop } from './plan.ts'
-import { YARDS, type SetPiece } from './set-pieces.ts'
+import { MODELS, SPAWN_AT, ZONES, type ModelName } from '@/game/data/kingdom-map'
+import { draws, type Draws } from '@/game/world/royaume/builder'
+import type { Patch, Prop } from '@/game/world/royaume/plan'
+import { YARDS, type SetPiece } from '@/game/world/royaume/set-pieces'
 
 type Rect = readonly [minx: number, minz: number, maxx: number, maxz: number]
 

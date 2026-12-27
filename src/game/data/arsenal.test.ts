@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { createWeaponRegistry } from '../weapons/weapon-arsenal.ts'
-import { isInPlay } from './kingdom-arms.ts'
-import { WEAPONS } from './weapons.ts'
+import { createWeaponRegistry } from '@/game/weapons/weapon-arsenal'
+import { isInPlay } from '@/game/data/kingdom-arms'
+import { WEAPONS } from '@/game/data/weapons'
 
 describe('weapon catalogue', () => {
   it('gives every weapon its own name', () => {

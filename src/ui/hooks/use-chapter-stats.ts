@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import type { ChapterStats } from '../../shared/types/stats.ts'
+import type { ChapterStats } from '@/shared/types/stats'
 
 const URL = '/api/stats/royaume'
 

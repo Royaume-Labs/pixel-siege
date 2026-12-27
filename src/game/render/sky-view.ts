@@ -1,25 +1,40 @@
 import * as THREE from 'three'
-import type { Atmosphere } from '../world/environment/atmosphere.ts'
+import type { Atmosphere } from '@/game/world/environment/atmosphere'
 
 /*
  * Draws an `Atmosphere`: the sky with its sun, stars and clouds, the two lights
  * of the scene and the fog.
  */
 
-const DAY = { top: 0x3f86d8, horizon: 0xbcd9ee }
-const DUSK = { top: 0x3b3f78, horizon: 0xf09455 }
-const NIGHT = { top: 0x03050f, horizon: 0x101a30 }
+interface SkyColours {
+  top: THREE.Color
+  horizon: THREE.Color
+}
+
+const colours = ({ top, horizon }: { top: number; horizon: number }): SkyColours => ({ top: new THREE.Color(top), horizon: new THREE.Color(horizon) })
+
+const DAY = colours({ top: 0x3f86d8, horizon: 0xbcd9ee })
+const DUSK = colours({ top: 0x3b3f78, horizon: 0xf09455 })
+const NIGHT = colours({ top: 0x03050f, horizon: 0x101a30 })
 /** The red sky and mist of the taken kingdom. */
 export const KINGDOM_SKY = { top: 0x120812, horizon: 0x522030 }
+const TAKEN = colours(KINGDOM_SKY)
 /** The same sky once the kingdom is free. */
-const FREE_SKY = { top: 0x274a86, horizon: 0xe8b07a }
+const FREE = colours({ top: 0x274a86, horizon: 0xe8b07a })
 /** The moon of the taken kingdom is red and close, the usual one pale. */
 const RED_MOON = { colour: 0xff3a22, edge: 0.9975 }
 const PALE_MOON = { colour: 0xccd9ff, edge: 0.9994 }
-/** Most of a tinted sky is its own colour, the rest the hour's. */
+/** Share of the taken sky that is the kingdom's own by night. */
 const TINT = 0.6
-const FILL = 0xd8a8b0
+/** How much of that share the sun thins by day, unless the kingdom is freed. */
+const THINNED = 0.65
+/** The red mist of the taken kingdom lights the street in the place of the sky. */
+const FILL = new THREE.Color(0xd8a8b0)
 const FILL_BOOST = 1.1
+/** Share of that light the night keeps, so that what stands in the street can still be read. */
+const FILL_BY_NIGHT = 0.45
+/** Film is exposed longer by night: the day keeps its shadows instead of washing out. */
+const EXPOSURE = { night: 1.35, day: 1 }
 const CLOUD = 0.2
 const FOG = 0.0035
 /** Speed of the clouds. */
@@ -110,10 +125,12 @@ export class SkyView {
   private readonly sunTarget = new THREE.Object3D()
   private lit: THREE.DirectionalLight | null = null
 
-  private tint: typeof KINGDOM_SKY | undefined
+  private tint: SkyColours | undefined
+  /** How far the kingdom is freed, 0 to 1. */
+  private freed = 0
 
   constructor(tint?: typeof KINGDOM_SKY) {
-    this.tint = tint
+    this.tint = tint && colours(tint)
     this.moon(tint ? RED_MOON : PALE_MOON)
     this.dome = new THREE.Mesh(
       new THREE.SphereGeometry(1, 32, 16),
@@ -141,8 +158,9 @@ export class SkyView {
   liberate(share: number) {
     if (!this.tint) return
 
-    const mix = (from: number, to: number) => new THREE.Color(from).lerp(new THREE.Color(to), share).getHex()
-    this.tint = { top: mix(KINGDOM_SKY.top, FREE_SKY.top), horizon: mix(KINGDOM_SKY.horizon, FREE_SKY.horizon) }
+    this.freed = share
+    this.tint.top.copy(TAKEN.top).lerp(FREE.top, share)
+    this.tint.horizon.copy(TAKEN.horizon).lerp(FREE.horizon, share)
     this.moon(share > 0.5 ? PALE_MOON : RED_MOON)
   }
 
@@ -152,13 +170,16 @@ export class SkyView {
     const height = THREE.MathUtils.clamp(sky.sun * 3, -1, 1)
     const other = height > 0 ? DAY : NIGHT
     const amount = Math.abs(height)
-    top.value.set(DUSK.top).lerp(new THREE.Color(other.top), amount)
-    horizon.value.set(DUSK.horizon).lerp(new THREE.Color(other.horizon), amount)
+    top.value.copy(DUSK.top).lerp(other.top, amount)
+    horizon.value.copy(DUSK.horizon).lerp(other.horizon, amount)
     const day = THREE.MathUtils.clamp(sky.sun * 2 + 0.3, 0, 1)
 
     if (this.tint) {
-      top.value.lerp(new THREE.Color(this.tint.top), TINT)
-      horizon.value.lerp(new THREE.Color(this.tint.horizon), TINT)
+      // The kingdom's own sky owns the night; under the sun it thins, or the
+      // day would never show. The freed kingdom keeps its dawn at any hour.
+      const curse = TINT * (1 - THINNED * day * (1 - this.freed))
+      top.value.lerp(this.tint.top, curse)
+      horizon.value.lerp(this.tint.horizon, curse)
     }
 
     night.value = 1 - day
@@ -194,10 +215,11 @@ export class SkyView {
     target.hemisphereLight.intensity = 0.7 + day * 0.6
 
     if (this.tint) {
-      // Dark, but what stands in the street must still be read.
-      target.hemisphereLight.color.set(FILL)
-      target.hemisphereLight.intensity += FILL_BOOST
-      target.webgl.toneMappingExposure = 1.35
+      // The red mist scatters the sun: it lights the street from every side by
+      // day, and the night keeps a share of it for what stands in the street.
+      target.hemisphereLight.color.lerp(FILL, day)
+      target.hemisphereLight.intensity += FILL_BOOST * (FILL_BY_NIGHT + (1 - FILL_BY_NIGHT) * day)
+      target.webgl.toneMappingExposure = EXPOSURE.night + (EXPOSURE.day - EXPOSURE.night) * day
     }
 
     this.dome.position.copy(camera.position)

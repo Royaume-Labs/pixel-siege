@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { BUILTIN_TRIGGERS, automaticTrigger, tapTrigger, knifeTrigger } from './triggers.ts'
-import type { TriggerInput, TriggerState } from '../types.ts'
+import { BUILTIN_TRIGGERS, automaticTrigger, tapTrigger, knifeTrigger } from '@/game/weapons/capabilities/triggers'
+import type { TriggerInput, TriggerState } from '@/game/weapons/types'
 
 describe('trigger capabilities', () => {
   it('registers the built-in triggers by id', () => {

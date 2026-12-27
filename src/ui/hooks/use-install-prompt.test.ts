@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isAppleMobile } from './use-install-prompt.ts'
+import { isAppleMobile } from '@/ui/hooks/use-install-prompt'
 
 describe('isAppleMobile', () => {
   it('knows iPhones and iPads, not Macs nor Android phones', () => {

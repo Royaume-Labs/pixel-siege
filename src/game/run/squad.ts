@@ -1,13 +1,13 @@
-import type { SavedGame, SavedKit } from '../../shared/types/saved-game.ts'
-import { GAME_STATES } from '../core/constants.ts'
-import type { Game } from '../core/game.ts'
-import { DEFAULT_SHOT_EFFECTS, SHOT_EFFECTS } from '../data/shot-effects.ts'
-import { captureRun, parkedPlayer, placePlayer, restoreRun, type Checkpoint, type CheckpointRun, type Parked } from '../systems/multiplayer/checkpoint.ts'
-import type { LinkContext } from '../systems/multiplayer/context.ts'
-import { createGuestLink } from '../systems/multiplayer/guest-link.ts'
-import { createHostLink } from '../systems/multiplayer/host-link.ts'
-import { kitOf, sentKit } from '../systems/multiplayer/kit.ts'
-import { restoreKit } from './kit.ts'
+import type { SavedGame, SavedKit } from '@/shared/types/saved-game'
+import { GAME_STATES } from '@/game/core/constants'
+import type { Game } from '@/game/core/game'
+import { DEFAULT_SHOT_EFFECTS, SHOT_EFFECTS } from '@/game/data/shot-effects'
+import { captureRun, parkedPlayer, placePlayer, restoreRun, type Checkpoint, type CheckpointRun, type Parked } from '@/game/systems/multiplayer/checkpoint'
+import type { LinkContext } from '@/game/systems/multiplayer/context'
+import { createGuestLink } from '@/game/systems/multiplayer/guest-link'
+import { createHostLink } from '@/game/systems/multiplayer/host-link'
+import { kitOf, sentKit } from '@/game/systems/multiplayer/kit'
+import { restoreKit } from '@/game/run/kit'
 
 /** The players of a session: their link, their saves, their places. */
 export class Squad {

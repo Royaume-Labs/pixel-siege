@@ -1,4 +1,4 @@
-import { deepFreeze } from '../../shared/utils/deep-freeze.ts'
+import { deepFreeze } from '@/shared/utils/deep-freeze'
 
 /** Parts a body can lose, which also decides where shots count. */
 export interface Anatomy {

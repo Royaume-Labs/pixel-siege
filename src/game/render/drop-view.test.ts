@@ -14,11 +14,11 @@ vi.mock('three', async (original) => {
   }
 })
 
-import { COMMON_SKIN, skinFile, skinsOf } from '../data/skins.ts'
-import { WARDROBE_COLLECTIONS, WARDROBE_SLOTS, type SoldierLook } from '../data/wardrobe.ts'
-import { DropSystem } from '../systems/drop/drop-system.ts'
-import { createTestModelFactory } from './model-test-helper.ts'
-import { DropView, type DropActor } from './drop-view.ts'
+import { COMMON_SKIN, skinFile, skinsOf } from '@/game/data/skins'
+import { WARDROBE_COLLECTIONS, WARDROBE_SLOTS, type SoldierLook } from '@/game/data/wardrobe'
+import { DropSystem } from '@/game/systems/drop/drop-system'
+import { createTestModelFactory } from '@/game/render/model-test-helper'
+import { DropView, type DropActor } from '@/game/render/drop-view'
 
 let pipeline: Awaited<ReturnType<typeof createTestModelFactory>>
 
@@ -62,8 +62,18 @@ const skinnedSidearms = (object: THREE.Object3D) => {
 }
 
 const actors = (local: SoldierLook, guest: SoldierLook, localSkins?: DropActor['skins']): DropActor[] => [
-  { id: LOCAL, position: { x: 0, y: 0, z: 0 }, look: local, skins: localSkins },
-  { id: GUEST, position: { x: 3, y: 0, z: 3 }, look: guest, skins: { pistol: PISTOL_SKIN } },
+  {
+    id: LOCAL,
+    position: { x: 0, y: 0, z: 0 },
+    look: local,
+    skins: localSkins,
+  },
+  {
+    id: GUEST,
+    position: { x: 3, y: 0, z: 3 },
+    look: guest,
+    skins: { pistol: PISTOL_SKIN },
+  },
 ]
 
 describe('the arrival', () => {
@@ -79,11 +89,24 @@ describe('the arrival', () => {
   }
 
   async function arrival() {
-    const system = new DropSystem({ mode: 'online', seed: 'kingdom', localId: LOCAL, skippable: false, zone: { x: 0, y: 0, z: 0 } })
+    const system = new DropSystem({
+      mode: 'online',
+      seed: 'kingdom',
+      localId: LOCAL,
+      skippable: false,
+      zone: { x: 0, y: 0, z: 0 },
+    })
     system.add(GUEST)
-    const view = new DropView({ modelFactory: pipeline.modelFactory, system, heightAt: () => 0 })
+    const view = new DropView({
+      modelFactory: pipeline.modelFactory,
+      system,
+      heightAt: () => 0,
+    })
     await view.load()
-    return { view, camera: new THREE.PerspectiveCamera() }
+    return {
+      view,
+      camera: new THREE.PerspectiveCamera(),
+    }
   }
 
   it(

@@ -3,15 +3,15 @@
  * the weapon in hand on the right. Bought on a confirmation: never in one click.
  */
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
-import { KINGDOM_ARMS } from '../../game/data/kingdom-arms.ts'
-import { ALL_WEAPONS, COMMON_SKIN, skinFile, SKIN_RARITIES, skinKey, skinPrice, skinsOf, type SkinDefinition } from '../../game/data/skins.ts'
-import type { SkinAccount, SkinPurchase } from '../../shared/types/skins.ts'
-import { Button } from '../components/button.tsx'
-import { CardButton } from '../components/card-button.tsx'
-import { ConfirmDialog } from '../components/confirm-dialog.tsx'
-import { PageScreen } from '../components/page-screen.tsx'
-import { RoyIcon } from '../components/roy-icon.tsx'
-import { formatNumber } from './hud-format.ts'
+import { KINGDOM_ARMS } from '@/game/data/kingdom-arms'
+import { ALL_WEAPONS, COMMON_SKIN, skinFile, SKIN_RARITIES, skinKey, skinPrice, skinsOf, type SkinDefinition } from '@/game/data/skins'
+import type { SkinAccount, SkinPurchase } from '@/shared/types/skins'
+import { Button } from '@/ui/components/button'
+import { CardButton } from '@/ui/components/card-button'
+import { ConfirmDialog } from '@/ui/components/confirm-dialog'
+import { PageScreen } from '@/ui/components/page-screen'
+import { RoyIcon } from '@/ui/components/roy-icon'
+import { formatNumber } from '@/ui/screens/hud-format'
 
 /** The weapon drawn by the game on the canvas it is given. */
 export interface SkinPreview {

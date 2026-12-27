@@ -1,10 +1,10 @@
-import type { SoldierLook } from '../../data/wardrobe.ts'
-import { PLAYER_POSTURES } from '../../core/constants.ts'
-import type { EventEmitter } from '../../core/event-bus.ts'
-import { ACTOR_EVENTS, Actor, type ActorDamageSource } from '../actor.ts'
-import { PlayerMovement } from '../../components/player/player-movement.ts'
-import { Weaponry } from '../../components/player/weaponry.ts'
-import { PLAYER_DIMENSIONS, PLAYER_EVENTS, PLAYER_LANDING_ANIMATION_TIME, PLAYER_MOVEMENT, PLAYER_VIEWS } from './player-state.ts'
+import type { SoldierLook } from '@/game/data/wardrobe'
+import { PLAYER_POSTURES } from '@/game/core/constants'
+import type { EventEmitter } from '@/game/core/event-bus'
+import { ACTOR_EVENTS, Actor, type ActorDamageSource } from '@/game/entities/actor'
+import { PlayerMovement } from '@/game/components/player/player-movement'
+import { Weaponry } from '@/game/components/player/weaponry'
+import { PLAYER_DIMENSIONS, PLAYER_EVENTS, PLAYER_LANDING_ANIMATION_TIME, PLAYER_MOVEMENT, PLAYER_VIEWS } from '@/game/entities/player/player-state'
 
 export type PlayerView = (typeof PLAYER_VIEWS)[keyof typeof PLAYER_VIEWS]
 export type PlayerPosture = (typeof PLAYER_POSTURES)[keyof typeof PLAYER_POSTURES]
@@ -35,10 +35,10 @@ export interface PlayerOptions extends PlayerSpawn {
 
 /** Most shield points a player carries. */
 export const MAX_GUARD = 100
-/** Second winds a run starts with: one is included, two more can be bought. */
-export const SECOND_WINDS = 1
-/** Second winds a run holds at most, the first included. */
-export const MAX_SECOND_WINDS = 3
+/** Second winds a run starts with: none. The first is bought when the player falls. */
+export const SECOND_WINDS = 0
+/** Second winds a run holds at most: one, bought. */
+export const MAX_SECOND_WINDS = 1
 /** Seconds of immunity after getting back up: time to step out of the crowd. */
 export const REVIVE_GRACE = 5
 

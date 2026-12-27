@@ -1,9 +1,9 @@
 /* A fallen player: the second winds, the second chance bought, the end. */
-import { RESPAWN_SECONDS } from '../core/constants.ts'
-import type { Game } from '../core/game.ts'
-import { REVIVE_GRACE } from '../entities/player/player.ts'
-import { modLevel } from '../weapons/weapon-modifiers.ts'
-import { announceWeapon, giveStartingWeapons } from './kit.ts'
+import { RESPAWN_SECONDS } from '@/game/core/constants'
+import type { Game } from '@/game/core/game'
+import { REVIVE_GRACE } from '@/game/entities/player/player'
+import { modLevel } from '@/game/weapons/weapon-modifiers'
+import { announceWeapon, giveStartingWeapons } from '@/game/run/kit'
 
 /** Immunity a level of Dernier souffle adds to the one of every second wind. */
 const LASTSTAND_GRACE = 2
@@ -52,20 +52,6 @@ export function updateRespawn(game: Game, dt: number) {
   // The reset empties the inventory.
   giveStartingWeapons(game)
   announceWeapon(game)
-}
-
-/** A player who fell is back, with what they carry, when the next wave starts. */
-export function reviveForWave(game: Game) {
-  const player = game.player
-
-  if (!player || !game.link || player.alive) return
-
-  const { x = 0, z = 0 } = game.world.spawn ?? {}
-  player.getUp({ x, y: game.world.heightAt(x, z), z })
-  // Back on their feet, with no second wind to spare.
-  player.winds = 0
-  game.deadTimer = 0
-  game.chances.decline()
 }
 
 /**

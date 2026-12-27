@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { EventBus } from '../../core/event-bus.ts'
-import { Player } from '../../entities/player/player.ts'
-import { PLAYER_MOVEMENT } from '../../entities/player/player-state.ts'
-import { INPUT_ACTIONS } from '../input/input-bindings.ts'
-import type { InputAction } from '../input/input-bindings.ts'
-import { PlayerMovementSystem } from './player-movement-system.ts'
-import { PlayerPhysicsSystem } from './player-physics-system.ts'
-import { createBoxWorld, createStubInput } from './player-test-world.ts'
+import { EventBus } from '@/game/core/event-bus'
+import { Player } from '@/game/entities/player/player'
+import { PLAYER_MOVEMENT } from '@/game/entities/player/player-state'
+import { INPUT_ACTIONS } from '@/game/systems/input/input-bindings'
+import type { InputAction } from '@/game/systems/input/input-bindings'
+import { PlayerMovementSystem } from '@/game/systems/player/player-movement-system'
+import { PlayerPhysicsSystem } from '@/game/systems/player/player-physics-system'
+import { createBoxWorld, createStubInput } from '@/game/systems/player/player-test-world'
 
 const DT = 1 / 60
 const { FORWARD, BACKWARD, LEFT, RIGHT, JUMP } = INPUT_ACTIONS

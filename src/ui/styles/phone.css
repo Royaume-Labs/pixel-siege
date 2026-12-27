@@ -78,23 +78,6 @@ html.phone .menu-screen__join {
   margin-top: 8px;
 }
 
-/* The server browser in one column: the games, then joining, then hosting. */
-html.phone .multiplayer .ui-screen__body {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 6px;
-}
-
-html.phone .multiplayer__join,
-html.phone .multiplayer__host {
-  padding: 4px 0 6px;
-}
-
-html.phone .multiplayer__host {
-  padding-bottom: 56px;
-}
-
 html.phone .rooms {
   max-height: 120px;
 }

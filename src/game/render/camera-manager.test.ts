@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { describe, expect, it, vi } from 'vitest'
-import { CAMERA_DEFAULTS, CAMERA_VIEWS, CameraManager } from './camera-manager.ts'
+import { CAMERA_DEFAULTS, CAMERA_VIEWS, CameraManager } from '@/game/render/camera-manager'
 
 describe('CameraManager', () => {
   it('creates a perspective camera with the defaults', () => {

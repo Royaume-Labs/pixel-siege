@@ -1,11 +1,11 @@
-import { ZOMBIES, type ZombieKind } from '../../data/zombies/index.ts'
-import { ENEMY_TUNING } from '../../data/enemy-tuning.ts'
-import type { DifficultyDefinition } from '../../data/difficulties.ts'
-import { Enemy } from '../../entities/enemy/enemy.ts'
-import { ZOMBIE_CLASSES } from '../../entities/enemy/zombies/index.ts'
-import type { EnemyDefinition } from '../../data/enemy-definition.ts'
-import type { EventEmitter } from '../../core/event-bus.ts'
-import type { Vector3Like } from '../../entities/entity.ts'
+import { ZOMBIES, type ZombieKind } from '@/game/data/zombies/index'
+import { ENEMY_TUNING } from '@/game/data/enemy-tuning'
+import type { DifficultyDefinition } from '@/game/data/difficulties'
+import { Enemy } from '@/game/entities/enemy/enemy'
+import { ZOMBIE_CLASSES } from '@/game/entities/enemy/zombies/index'
+import type { EnemyDefinition } from '@/game/data/enemy-definition'
+import type { EventEmitter } from '@/game/core/event-bus'
+import type { Vector3Like } from '@/game/entities/entity'
 
 export interface EnemyArchetype extends EnemyDefinition {
   id: string

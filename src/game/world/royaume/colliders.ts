@@ -1,7 +1,7 @@
 /* What stops a body, read off the plan. */
-import { MODELS, type ModelName } from '../../data/kingdom-map.ts'
-import { DAIS, HILL, RAMP } from './ground.ts'
-import type { Prop } from './plan.ts'
+import { MODELS, type ModelName } from '@/game/data/kingdom-map'
+import { DAIS, HILL, RAMP } from '@/game/world/royaume/ground'
+import type { Prop } from '@/game/world/royaume/plan'
 
 export interface Solid {
   minx: number

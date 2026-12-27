@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { RARITIES } from './rarities.ts'
-import { expectDeeplyFrozen } from './frozen.test-helper.ts'
+import { RARITIES } from '@/game/data/rarities'
+import { expectDeeplyFrozen } from '@/game/data/frozen.test-helper'
 
 describe('RARITIES', () => {
   it('contains the five rarities in order', () => {

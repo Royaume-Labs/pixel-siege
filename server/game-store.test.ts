@@ -176,6 +176,16 @@ describe.each(backends)('%s store', (_name, backend) => {
     await store.dropSkin('discord:1', 'roy', 'rifle', 'sakura')
     expect(await store.skins('discord:1', 'roy')).toEqual([{ ...row, owned: true }])
 
+    const piece = { piece: 'helmet-blue', price: 1200, transaction: 'tx-2', owned: false }
+
+    expect(await store.saveWardrobePiece('discord:1', 'roy', piece)).toBe(true)
+    expect(await store.wardrobe('discord:1', 'roy')).toEqual([piece])
+    await store.dropWardrobePiece('discord:1', 'roy', 'helmet-blue')
+    expect(await store.wardrobe('discord:1', 'roy')).toEqual([])
+    await store.saveWardrobePiece('discord:1', 'roy', { ...piece, owned: true })
+    await store.dropWardrobePiece('discord:1', 'roy', 'helmet-blue')
+    expect(await store.wardrobe('discord:1', 'roy')).toEqual([{ ...piece, owned: true }])
+
     await store.wearSkin('discord:1', 'rifle', 'sakura')
     expect(await store.wornSkins('discord:1')).toEqual({ rifle: 'sakura' })
     await store.wearSkin('discord:1', 'rifle', null)
@@ -200,6 +210,15 @@ describe.each(backends)('%s store', (_name, backend) => {
     expect(await store.royOrder('discord:1')).toEqual({ key: 'key', transaction: 'tx' })
     await store.royForgetOrder('discord:1')
     expect(await store.royOrder('discord:1')).toBeNull()
+
+    const paid = { transaction: 'tx-4', player: 'discord:1', item: 'armory', price: 200, wave: 3, at: 1000 }
+
+    await store.savePurchase(paid)
+    expect(await store.purchase('tx-4')).toEqual({ ...paid, refundedAt: 0 })
+    expect(await store.purchase('none')).toBeNull()
+    expect(await store.setPurchaseRefunded('none', 1)).toBe(false)
+    expect(await store.setPurchaseRefunded('tx-4', 2000)).toBe(true)
+    expect(await store.purchase('tx-4')).toEqual({ ...paid, refundedAt: 2000 })
     await store.close()
   })
 

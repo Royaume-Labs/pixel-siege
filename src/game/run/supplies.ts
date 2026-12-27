@@ -1,8 +1,8 @@
-import type { Game } from '../core/game.ts'
-import { MEDKIT_HEAL } from '../data/stations.ts'
-import type { Player } from '../entities/player/player.ts'
-import { GrenadeHand } from '../systems/combat/grenade-hand.ts'
-import { INPUT_ACTIONS } from '../systems/input/input-bindings.ts'
+import type { Game } from '@/game/core/game'
+import { MEDKIT_HEAL } from '@/game/data/stations'
+import type { Player } from '@/game/entities/player/player'
+import { GrenadeHand } from '@/game/systems/combat/grenade-hand'
+import { INPUT_ACTIONS } from '@/game/systems/input/input-bindings'
 
 /** The grenades and medkits the player carries, and their keys. */
 export class Supplies {

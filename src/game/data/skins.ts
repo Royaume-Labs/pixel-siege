@@ -3,11 +3,11 @@
  * with the server, which alone decides what a player pays, owns and wears.
  * The base look of every weapon is a common skin owned by everyone.
  */
-import { deepFreeze } from '../../shared/utils/deep-freeze.ts'
-import { KINGDOM_ARMS } from './kingdom-arms.ts'
-import catalogue from './skin-catalogue.json' with { type: 'json' }
-import { TYPE_FACTORS } from './pricing.ts'
-import { WEAPONS } from './weapons.ts'
+import { deepFreeze } from '@/shared/utils/deep-freeze'
+import { KINGDOM_ARMS } from '@/game/data/kingdom-arms'
+import catalogue from '@/game/data/skin-catalogue.json' with { type: 'json' }
+import { TYPE_FACTORS } from '@/game/data/pricing'
+import { WEAPONS } from '@/game/data/weapons'
 
 export type SkinRarity = 'common' | 'rare' | 'epic' | 'legendary'
 

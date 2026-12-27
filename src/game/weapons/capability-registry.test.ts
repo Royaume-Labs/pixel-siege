@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { CAPABILITY_KINDS, CapabilityRegistry } from './capability-registry.ts'
+import { CAPABILITY_KINDS, CapabilityRegistry } from '@/game/weapons/capability-registry'
 
 function createRegistry() {
   return new CapabilityRegistry()

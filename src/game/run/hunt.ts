@@ -2,8 +2,8 @@
  * The last zombies of a wave, when the squad cannot find them: after a while
  * they are shown through the walls, more and more, until the wave is over.
  */
-import type { Game } from '../core/game.ts'
-import { WAVES } from '../data/waves.ts'
+import type { Game } from '@/game/core/game'
+import { WAVES } from '@/game/data/waves'
 
 /** Zombies left, at most, for the hunt to show them. */
 export const HUNT_MAX = 5

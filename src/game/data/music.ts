@@ -3,8 +3,8 @@
  * the music bus, heard where no recording (`SCORE`) is loaded. The audio system
  * chains the bars of one track for as long as its moment lasts.
  */
-import { deepFreeze } from '../../shared/utils/deep-freeze.ts'
-import { noise, saw, sine, sound, square, tri, type SoundDefinition, type SoundLayer } from './sound-recipes.ts'
+import { deepFreeze } from '@/shared/utils/deep-freeze'
+import { noise, saw, sine, sound, square, tri, type SoundDefinition, type SoundLayer } from '@/game/data/sound-recipes'
 
 export interface Track {
   /** Length of one bar. */

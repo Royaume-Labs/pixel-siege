@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { Button } from '../components/button.tsx'
-import { Heading } from '../components/heading.tsx'
-import { MenuList } from '../components/menu-list.tsx'
-import { Screen, type KeyHint, type ScreenVeil } from '../components/screen.tsx'
-import { useEscape } from '../hooks/use-escape.ts'
+import { Button } from '@/ui/components/button'
+import { Heading } from '@/ui/components/heading'
+import { MenuList } from '@/ui/components/menu-list'
+import { Screen, type KeyHint, type ScreenVeil } from '@/ui/components/screen'
+import { useEscape } from '@/ui/hooks/use-escape'
 
 export interface MenuEntry {
   label: string

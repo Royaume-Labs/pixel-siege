@@ -1,13 +1,13 @@
-import { PLAYER_DIMENSIONS, PLAYER_MOVEMENT, PLAYER_VIEWS } from '../../entities/player/player-state.ts'
-import { THIRD_PERSON_CAMERA } from '../../core/constants.ts'
-import { CAMERA_DEFAULTS } from '../../render/camera-manager.ts'
-import { CAMERA_COLLISION, resolveCameraCollision } from './camera-collision.ts'
-import { shoulderPivot } from './third-person-framing.ts'
-import { HeadBob } from './head-bob.ts'
-import type { ShoulderPivot } from './third-person-framing.ts'
-import type { CameraCollisionResult, CameraWorld } from './camera-collision.ts'
-import type { CameraManager } from '../../render/camera-manager.ts'
-import type { Player, PlayerView } from '../../entities/player/player.ts'
+import { PLAYER_DIMENSIONS, PLAYER_MOVEMENT, PLAYER_VIEWS } from '@/game/entities/player/player-state'
+import { THIRD_PERSON_CAMERA } from '@/game/core/constants'
+import { CAMERA_DEFAULTS } from '@/game/render/camera-manager'
+import { CAMERA_COLLISION, resolveCameraCollision } from '@/game/systems/camera/camera-collision'
+import { shoulderPivot } from '@/game/systems/camera/third-person-framing'
+import { HeadBob } from '@/game/systems/camera/head-bob'
+import type { ShoulderPivot } from '@/game/systems/camera/third-person-framing'
+import type { CameraCollisionResult, CameraWorld } from '@/game/systems/camera/camera-collision'
+import type { CameraManager } from '@/game/render/camera-manager'
+import type { Player, PlayerView } from '@/game/entities/player/player'
 
 /**
  * First-person view, zoom and shake. The distances behind the shoulder are in

@@ -1,4 +1,4 @@
-import type { SkinLoadout } from '../../game/data/skins.ts'
+import type { SkinLoadout } from '@/game/data/skins'
 
 /** What `GET /api/skins` tells the signed-in player. */
 export interface SkinAccount {

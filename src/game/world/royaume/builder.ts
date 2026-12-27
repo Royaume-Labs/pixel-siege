@@ -1,5 +1,5 @@
 /* Seeded draws of the scenery: the same for everybody. */
-import { SeededRandom } from '../../core/rng.ts'
+import { SeededRandom } from '@/game/core/rng'
 
 export interface Draws {
   (): number

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { COMBAT_TUNING } from '../../data/weapon-profiles.ts'
-import { createWeaponRegistry } from '../../weapons/weapon-arsenal.ts'
-import { MAIN_SLOT, SIDE_SLOT, Weaponry } from './weaponry.ts'
+import { COMBAT_TUNING } from '@/game/data/weapon-profiles'
+import { createWeaponRegistry } from '@/game/weapons/weapon-arsenal'
+import { MAIN_SLOT, SIDE_SLOT, Weaponry } from '@/game/components/player/weaponry'
 
 function setup() {
   const registry = createWeaponRegistry()

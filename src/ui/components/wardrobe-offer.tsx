@@ -3,12 +3,12 @@
  * takes to buy it. Never in one click, as the skin shop.
  */
 import { useState, type CSSProperties, type ReactNode } from 'react'
-import { WARDROBE_RARITIES, type WardrobeRarity } from '../../game/data/wardrobe.ts'
-import type { WardrobePurchase } from '../../shared/types/wardrobe.ts'
-import { formatNumber } from '../screens/hud-format.ts'
-import { Button } from './button.tsx'
-import { ConfirmDialog } from './confirm-dialog.tsx'
-import { RoyIcon } from './roy-icon.tsx'
+import { WARDROBE_RARITIES, type WardrobeRarity } from '@/game/data/wardrobe'
+import type { WardrobePurchase } from '@/shared/types/wardrobe'
+import { formatNumber } from '@/ui/screens/hud-format'
+import { Button } from '@/ui/components/button'
+import { ConfirmDialog } from '@/ui/components/confirm-dialog'
+import { RoyIcon } from '@/ui/components/roy-icon'
 
 export interface WardrobeOfferProps {
   name: string

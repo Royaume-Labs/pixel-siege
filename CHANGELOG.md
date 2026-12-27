@@ -4,7 +4,9 @@ Ce que les joueurs lisent : seulement ce qu'ils voient et ressentent, jamais
 de technique. À chaque démarrage du serveur, le bot Discord annonce sur son
 salon la dernière version de ce fichier qui n'a pas encore été annoncée.
 Chaque puce est un message : écrivez-les en français, courtes, concrètes.
-L'en-tête d'une version est `## [x.y.z] - AAAA-MM-JJ`.
+Une version est annoncée quand son en-tête `## [x.y.z] - AAAA-MM-JJ` est dans le
+fichier : ajoutez-le au moment de la publier, jamais avant. Chaque version n'est
+annoncée qu'une fois.
 
 ## [0.2.0] - 2026-12-27
 
@@ -32,8 +34,10 @@ L'en-tête d'une version est `## [x.y.z] - AAAA-MM-JJ`.
 
 ### Jeu
 
-- Seconde chance : une incluse au départ, deux autres achetables pendant la
-  partie. 15 secondes pour décider, 5 secondes d'immunité une fois relevé.
+- Seconde chance : elle s'achète quand vous tombez, une seule par partie, et
+  elle coûte d'autant plus cher que la vague est haute. 20 secondes pour
+  décider, 5 secondes d'immunité une fois relevé; sans elle, la partie
+  s'arrête là.
 - Les bonus ont des niveaux et des raretés (commun, rare, épique,
   légendaire). Les raretés les plus fortes apparaissent davantage à mesure
   que les vagues avancent, et on peut améliorer un bonus déjà pris.
@@ -57,9 +61,17 @@ L'en-tête d'une version est `## [x.y.z] - AAAA-MM-JJ`.
 - Les vagues comptent 70 % de zombies classiques et 30 % de mutants.
 - Les derniers zombies d'une vague qui se cachent finissent par se montrer à
   travers les murs, de plus en plus visiblement, pour ne plus les chercher.
+- Un zombie coincé derrière un mur ou un meuble, ou resté trop loin derrière
+  vous, ressort du sol un peu plus près, là où vous le voyez venir.
 - Les zombies tués rapportent des ROY à la fin de la vague (1, 5, 10, et
   rarement 500 pour un corps doré). Ce butin n'était plus crédité : il l'est
   de nouveau, et le total s'affiche à l'écran.
+- Le gain d'une vague monte en douceur : environ 250 ROY au début de la
+  partie, 350 à 400 dans les dernières vagues, sans explosion du butin.
+- Le plafond de ROY gagnés par jour passe de 5 000 à 12 000 : une longue
+  session est payée en entier.
+- Le jour et la nuit se voient : la nuit est sombre et bleutée, les fenêtres et
+  les lampes éclairent ; le jour est clair et chaud, sous un ciel bleu.
 
 ### Interface
 

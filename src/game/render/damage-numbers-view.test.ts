@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { describe, expect, it, vi } from 'vitest'
-import { DamageNumbersView } from './damage-numbers-view.ts'
+import { DamageNumbersView } from '@/game/render/damage-numbers-view'
 
 describe('DamageNumbersView', () => {
   const painter = () => vi.fn(() => new THREE.Texture())

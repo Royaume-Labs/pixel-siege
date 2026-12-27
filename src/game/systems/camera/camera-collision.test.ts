@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
-import { THIRD_PERSON_CAMERA } from '../../core/constants.ts'
-import { CAMERA_COLLISION, resolveCameraCollision } from './camera-collision.ts'
+import { THIRD_PERSON_CAMERA } from '@/game/core/constants'
+import { CAMERA_COLLISION, resolveCameraCollision } from '@/game/systems/camera/camera-collision'
 
 describe('CAMERA_COLLISION', () => {
   it('follows the third-person camera constants', () => {

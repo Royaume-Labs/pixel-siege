@@ -1,15 +1,15 @@
 /*
- * The second chance: a run starts with one second wind, and a player down
- * with none left has a few seconds to buy another, twice in a run at most.
+ * The second chance: a run starts with none, and a player down has a few
+ * seconds to buy one, once in a run. Declined or lost, the run is over.
  */
-import { SECOND_WINDS, MAX_SECOND_WINDS, REVIVE_GRACE } from '../entities/player/player.ts'
-import type { Game } from '../core/game.ts'
-import { secondChancePrice } from '../data/pricing.ts'
-import { modLevel } from '../weapons/weapon-modifiers.ts'
-import type { PaymentResult } from '../../shared/types/wallet.ts'
+import { MAX_SECOND_WINDS, REVIVE_GRACE } from '@/game/entities/player/player'
+import type { Game } from '@/game/core/game'
+import { secondChancePrice } from '@/game/data/pricing'
+import { modLevel } from '@/game/weapons/weapon-modifiers'
+import type { PaymentResult } from '@/shared/types/wallet'
 
 /** Seconds a player down has to make up their mind. */
-export const CHANCE_SECONDS = 15
+export const CHANCE_SECONDS = 20
 /** Seconds of immunity a level of Dernier souffle adds. */
 const LASTSTAND_GRACE = 2
 
@@ -30,6 +30,8 @@ export class SecondChance {
   /** The offer open to the player down, `null` the rest of the time. */
   offer: ChanceOffer | null = null
   #bought = 0
+  /** The player gave the chance up: it will not be offered again in this run. */
+  #givenUp = false
   readonly #game: Game
 
   constructor(game: Game) {
@@ -43,12 +45,13 @@ export class SecondChance {
 
   /** Second chances that can still be bought in this run. */
   get left() {
-    return MAX_SECOND_WINDS - SECOND_WINDS - this.#bought
+    return this.#givenUp ? 0 : MAX_SECOND_WINDS - this.#bought
   }
 
   reset() {
     this.offer = null
     this.#bought = 0
+    this.#givenUp = false
   }
 
   /** While the player is down with nothing left: the offer, then its end. */
@@ -72,10 +75,11 @@ export class SecondChance {
     game.publishHud()
   }
 
-  /** The player gives up, or did not make up their mind in time. */
+  /** The player gives up, or did not make up their mind in time: lost for the run. */
   decline() {
     const game = this.#game
 
+    this.#givenUp = true
     this.offer = null
     if (game.player) game.player.pending = false
     game.publishHud()

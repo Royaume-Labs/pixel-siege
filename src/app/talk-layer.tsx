@@ -1,10 +1,10 @@
-import type { Settings } from '../shared/types/settings.ts'
-import { ChatBox } from '../ui/components/chat-box.tsx'
-import { TalkHints } from '../ui/components/talk-hints.tsx'
-import { talkHintOptions, talkHints } from '../ui/components/talk-hints.ts'
-import { VoiceStatus } from '../ui/components/voice-status.tsx'
-import { playerName } from '../ui/hooks/use-chat.ts'
-import type { useTalk } from './use-talk.ts'
+import type { Settings } from '@/shared/types/settings'
+import { ChatBox } from '@/ui/components/chat-box'
+import { TalkHints } from '@/ui/components/talk-hints'
+import { talkHintOptions, talkHints } from '@/ui/components/talk-hints-keys'
+import { VoiceStatus } from '@/ui/components/voice-status'
+import { playerName } from '@/ui/hooks/use-chat'
+import type { useTalk } from '@/app/use-talk'
 
 export interface TalkLayerProps {
   talk: ReturnType<typeof useTalk>

@@ -1,10 +1,10 @@
-import type { EnemyDefinition } from '../../data/enemy-definition.ts'
-import { ENEMY_TUNING } from '../../data/enemy-tuning.ts'
-import { anatomyOf, WOUND_TUNING } from '../../data/wounds.ts'
-import { createWounds, damageFactor, inflict, locateHit, type Wounds, type WoundHit } from './wounds.ts'
-import { Actor, type ActorDamageSource } from '../actor.ts'
-import type { EventEmitter } from '../../core/event-bus.ts'
-import type { Vector3Like } from '../entity.ts'
+import type { EnemyDefinition } from '@/game/data/enemy-definition'
+import { ENEMY_TUNING } from '@/game/data/enemy-tuning'
+import { anatomyOf, WOUND_TUNING } from '@/game/data/wounds'
+import { createWounds, damageFactor, inflict, locateHit, type Wounds, type WoundHit } from '@/game/entities/enemy/wounds'
+import { Actor, type ActorDamageSource } from '@/game/entities/actor'
+import type { EventEmitter } from '@/game/core/event-bus'
+import type { Vector3Like } from '@/game/entities/entity'
 
 export type EnemyState = 'spawning' | 'moving' | 'holding' | 'dead'
 

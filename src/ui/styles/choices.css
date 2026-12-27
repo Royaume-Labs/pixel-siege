@@ -57,20 +57,14 @@
   transition:
     border-color var(--duration),
     color var(--duration),
-    background var(--duration),
-    transform var(--duration) var(--ease-out);
+    background var(--duration);
 }
 
 .ui-option {
   text-align: center;
 }
 
-.ui-option:hover,
-.ui-card:hover {
-  border-color: var(--color-line-strong);
-  color: var(--color-text);
-}
-
+/* A card is lit by the keyboard focus or by being picked, never by the pointer passing over it. */
 .ui-option[data-checked] {
   border-color: var(--color-accent);
   color: var(--color-text);
@@ -111,10 +105,6 @@
 .ui-card {
   text-align: left;
   border-left: 3px solid var(--color-line-strong);
-}
-
-.ui-card:hover {
-  transform: translateY(calc(-2 * var(--ui-unit)));
 }
 
 .ui-card[aria-pressed='true'] {
@@ -163,10 +153,6 @@
   font-family: var(--font-display);
   font-size: calc(28 * var(--ui-unit));
   letter-spacing: 0.05em;
-}
-
-.ui-card-grid--picks .ui-card:hover {
-  transform: translateY(calc(-3 * var(--ui-unit))) scale(1.01);
 }
 
 /* A small square tile with a picture. */

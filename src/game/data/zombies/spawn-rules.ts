@@ -1,4 +1,4 @@
-import { deepFreeze } from '../../../shared/utils/deep-freeze.ts'
+import { deepFreeze } from '@/shared/utils/deep-freeze'
 
 export const BASE_ZOMBIE = 'zombie-standard'
 

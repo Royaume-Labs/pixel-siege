@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { KINGDOM_ARMS } from './kingdom-arms.ts'
-import { skinFile, skinKey, skinPrice, skinsOf } from './skins.ts'
+import { KINGDOM_ARMS } from '@/game/data/kingdom-arms'
+import { skinFile, skinKey, skinPrice, skinsOf } from '@/game/data/skins'
 
 describe('weapon skins', () => {
   it('has the files of every skin of every weapon in play', () => {

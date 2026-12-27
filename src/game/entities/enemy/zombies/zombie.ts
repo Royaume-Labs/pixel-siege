@@ -1,7 +1,7 @@
-import type { ZombieAttack, ZombieSpec } from '../../../data/zombies/index.ts'
-import { MAX_HIT_SHARE } from '../../../data/zombies/spawn-rules.ts'
-import type { ActorDamageSource } from '../../actor.ts'
-import { Enemy, type EnemyOptions } from '../enemy.ts'
+import type { ZombieAttack, ZombieSpec } from '@/game/data/zombies/index'
+import { MAX_HIT_SHARE } from '@/game/data/zombies/spawn-rules'
+import type { ActorDamageSource } from '@/game/entities/actor'
+import { Enemy, type EnemyOptions } from '@/game/entities/enemy/enemy'
 
 /**
  * A zombie picks one of its blows and plays it through: the damage lands in

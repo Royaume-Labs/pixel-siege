@@ -1,6 +1,6 @@
 /* The microphone and the speakers of the browser. */
-import { iceServersFrom, STUN_SERVER } from './ice-servers.ts'
-import type { Speaker } from './voice-chat.ts'
+import { iceServersFrom, STUN_SERVER } from '@/ui/voice/ice-servers'
+import type { Speaker } from '@/ui/voice/voice-chat'
 
 /** Seconds over which a level moves, so that it never clicks. */
 const SMOOTHING = 0.05

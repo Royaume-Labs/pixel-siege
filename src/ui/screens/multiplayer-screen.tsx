@@ -1,16 +1,12 @@
-/*
- * MULTIJOUEUR: the games of the server, as Minecraft lists its worlds: the
- * public ones, joined with a click; a game of one's own, public or private;
- * and a private game joined by the code its host gives.
- */
 import { useState, type FormEvent } from 'react'
-import { Button } from '../components/button.tsx'
-import { Heading } from '../components/heading.tsx'
-import { Panel } from '../components/panel.tsx'
-import { Screen } from '../components/screen.tsx'
-import { TextField } from '../components/text-field.tsx'
-import { useEscape } from '../hooks/use-escape.ts'
-import { usePublicRooms } from '../hooks/use-public-rooms.ts'
+import { Heading } from '@/ui/components/heading'
+import { Panel } from '@/ui/components/panel'
+import { Button } from '@/ui/components/button'
+import { Screen } from '@/ui/components/screen'
+import { TextField } from '@/ui/components/text-field'
+import { useEscape } from '@/ui/hooks/use-escape'
+import { usePublicRooms } from '@/ui/hooks/use-public-rooms'
+import { EntryMenu } from '@/ui/screens/entry-menu'
 
 export interface MultiplayerScreenProps {
   /** Host a game anybody can join, or one joined by its code only. */
@@ -21,13 +17,86 @@ export interface MultiplayerScreenProps {
   onBack: () => void
 }
 
+type Page = 'menu' | 'host' | 'code' | 'public'
+
 const formatNumber = new Intl.NumberFormat('fr-FR').format
 
+/**
+ * The games of the server, as Minecraft lays them out: a menu, then one
+ * screen for each way in. A private game is joined by its code alone, which
+ * the host gives to whom they want; a public one is listed for all.
+ */
 export function MultiplayerScreen({ onHost, onJoin, previousCode = '', onBack }: MultiplayerScreenProps) {
-  const [code, setCode] = useState(previousCode)
+  const [page, setPage] = useState<Page>('menu')
+  const back = () => setPage('menu')
+
+  if (page === 'host') return <HostPage onHost={onHost} onBack={back} />
+  if (page === 'code') return <CodePage onJoin={onJoin} previousCode={previousCode} onBack={back} />
+  if (page === 'public') return <PublicPage onJoin={onJoin} onBack={back} />
+
+  return (
+    <EntryMenu
+      label="Multijoueur"
+      title="MULTIJOUEUR"
+      subtitle="Opération en escouade"
+      onBack={onBack}
+      entries={[
+        {
+          label: 'HÉBERGER UNE PARTIE',
+          brief: 'Vous ouvrez le salon : privé, rejoint par son code seul, ou public, listé pour tous.',
+          onSelect: onHost ? () => setPage('host') : undefined,
+        },
+        { label: 'REJOINDRE PAR CODE', brief: "Un ami vous a donné le code de sa partie : c'est ici.", onSelect: onJoin ? () => setPage('code') : undefined },
+        {
+          label: 'PARTIES PUBLIQUES',
+          brief: "Les parties ouvertes à tous, rejoignables d'un clic.",
+          onSelect: () => setPage('public'),
+        },
+      ]}
+    />
+  )
+}
+
+/** A game of one's own, private unless said otherwise. */
+function HostPage({ onHost, onBack }: Pick<MultiplayerScreenProps, 'onHost' | 'onBack'>) {
   const [open, setOpen] = useState(false)
+
+  useEscape(onBack)
+
+  return (
+    <Screen label="Héberger une partie" className="menu-screen" hints={[{ keys: 'Échap', label: 'Retour' }]}>
+      <div className="menu-screen__column">
+        <Heading title="HÉBERGER" subtitle="Votre salon, vos règles" />
+        <p className="ui-note">Qui peut rejoindre votre partie ?</p>
+        <div className="rooms__privacy" role="group" aria-label="Visibilité de la partie">
+          <Button aria-pressed={!open} onClick={() => setOpen(false)}>
+            PRIVÉE
+          </Button>
+          <Button aria-pressed={open} onClick={() => setOpen(true)}>
+            PUBLIQUE
+          </Button>
+        </div>
+        <p className="ui-note">
+          {open
+            ? 'Tout le monde la voit dans la liste des parties publiques et peut la rejoindre.'
+            : 'Seules les personnes à qui vous donnez le code la rejoignent.'}
+        </p>
+        <Button variant="primary" disabled={!onHost} onClick={() => onHost?.(open)}>
+          HÉBERGER
+        </Button>
+        <Button className="ui-back" onClick={onBack}>
+          RETOUR
+        </Button>
+      </div>
+    </Screen>
+  )
+}
+
+/** The code a friend gave. */
+function CodePage({ onJoin, previousCode = '', onBack }: Pick<MultiplayerScreenProps, 'onJoin' | 'previousCode' | 'onBack'>) {
+  const [code, setCode] = useState(previousCode)
   const trimmed = code.trim().toUpperCase()
-  const { rooms, failed } = usePublicRooms()
+  const again = trimmed === previousCode
 
   useEscape(onBack)
 
@@ -37,16 +106,40 @@ export function MultiplayerScreen({ onHost, onJoin, previousCode = '', onBack }:
   }
 
   return (
-    <Screen label="Multijoueur" className="menu-screen multiplayer" hints={[{ keys: 'Échap', label: 'Retour' }]}>
-      <Heading title="MULTIJOUEUR" subtitle="Opération en escouade" />
-      <section className="multiplayer__rooms" aria-label="Parties publiques">
-        <h2 className="ui-section">Parties publiques</h2>
+    <Screen label="Rejoindre par code" className="menu-screen" hints={[{ keys: 'Échap', label: 'Retour' }]}>
+      <div className="menu-screen__column">
+        <Heading title="REJOINDRE" subtitle="Le code de la partie" />
+        <form className="menu-screen__join" onSubmit={handleJoin}>
+          <TextField label="Code de la partie" value={code} onChange={(event) => setCode(event.target.value)} />
+          <Button type="submit" variant="primary" disabled={!onJoin || !trimmed}>
+            {again ? 'REPRENDRE' : 'REJOINDRE'}
+          </Button>
+        </form>
+        <p className="ui-note">Cinq caractères, donnés par l'hôte de la partie.</p>
+        <Button className="ui-back" onClick={onBack}>
+          RETOUR
+        </Button>
+      </div>
+    </Screen>
+  )
+}
+
+/** What is open to everybody right now. */
+function PublicPage({ onJoin, onBack }: Pick<MultiplayerScreenProps, 'onJoin' | 'onBack'>) {
+  const { rooms, failed } = usePublicRooms()
+
+  useEscape(onBack)
+
+  return (
+    <Screen label="Parties publiques" className="menu-screen" hints={[{ keys: 'Échap', label: 'Retour' }]}>
+      <div className="menu-screen__column">
+        <Heading title="PARTIES PUBLIQUES" subtitle="Rejoignez une escouade" />
         {rooms.length === 0 ? (
-          <Panel className="multiplayer__empty">
+          <Panel className="menu-screen__brief">
             <p>{failed ? 'Impossible de lire la liste des parties.' : 'Aucune partie publique pour le moment. Hébergez la vôtre.'}</p>
           </Panel>
         ) : (
-          <ul className="rooms">
+          <ul className="rooms" aria-label="Parties publiques">
             {rooms.map((room) => (
               <li key={room.code} className="rooms__room">
                 <span className="rooms__code">{room.code}</span>
@@ -61,39 +154,10 @@ export function MultiplayerScreen({ onHost, onJoin, previousCode = '', onBack }:
             ))}
           </ul>
         )}
-      </section>
-      <section className="multiplayer__join">
-        <h2 className="ui-section">Rejoindre par code</h2>
-        <form className="menu-screen__join" onSubmit={handleJoin}>
-          <TextField label="Code de la partie" value={code} onChange={(event) => setCode(event.target.value)} />
-          <Button type="submit" disabled={!onJoin || !trimmed}>
-            {trimmed && trimmed === previousCode ? 'REPRENDRE' : 'REJOINDRE'}
-          </Button>
-        </form>
-      </section>
-      <section className="multiplayer__host">
-        <h2 className="ui-section">Héberger une partie</h2>
-        <div className="rooms__privacy" role="group" aria-label="Visibilité de la partie">
-          <Button aria-pressed={!open} onClick={() => setOpen(false)}>
-            PRIVÉE
-          </Button>
-          <Button aria-pressed={open} onClick={() => setOpen(true)}>
-            PUBLIQUE
-          </Button>
-        </div>
-        <p className="ui-note">{open ? 'Tout le monde la voit dans la liste et peut la rejoindre.' : 'Seuls ceux à qui vous donnez le code la rejoignent.'}</p>
-        <Button variant="primary" disabled={!onHost} onClick={() => onHost?.(open)}>
-          HÉBERGER
+        <Button className="ui-back" onClick={onBack}>
+          RETOUR
         </Button>
-        {!onHost && !onJoin && (
-          <p className="ui-note" role="status">
-            <b>Bientôt.</b> Le jeu en ligne est en préparation. Le solo est disponible.
-          </p>
-        )}
-      </section>
-      <Button className="ui-back" autoFocus onClick={onBack}>
-        RETOUR
-      </Button>
+      </div>
     </Screen>
   )
 }

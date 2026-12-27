@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { trophyOf } from './trophies.ts'
+import { trophyOf } from '@/ui/screens/trophies'
 
 describe('trophyOf', () => {
   it.each([

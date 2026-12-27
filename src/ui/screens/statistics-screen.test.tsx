@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 import { act } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { renderElement } from '../test-helpers/render-element.ts'
-import { StatisticsScreen } from './statistics-screen.tsx'
-import { standingLine } from './stats-wording.ts'
+import { renderElement } from '@/ui/test-helpers/render-element'
+import { StatisticsScreen } from '@/ui/screens/statistics-screen'
+import { standingLine } from '@/ui/screens/stats-wording'
 
 const stats = {
   players: 4,

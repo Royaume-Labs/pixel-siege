@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { describe, expect, it } from 'vitest'
-import { FlashPaints, HitReaction } from './hit-reaction.ts'
+import { FlashPaints, HitReaction } from '@/game/render/hit-reaction'
 
 function monster() {
   const material = new THREE.MeshStandardMaterial()

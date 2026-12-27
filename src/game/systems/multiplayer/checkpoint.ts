@@ -2,19 +2,19 @@
  * The state of an online run, kept by the server: the run freezes on it once
  * everybody left, and a player who takes over as host goes on from it.
  */
-import type { SavedKit } from '../../../shared/types/saved-game.ts'
-import type { Player } from '../../entities/player/player.ts'
-import type { Row } from '../../net/world-delta.ts'
-import type { WeaponRegistry } from '../../weapons/weapon-registry.ts'
-import { LOOT_CONTAINERS } from '../../data/loot-containers.ts'
-import { KingZombie } from '../../entities/enemy/zombies/index.ts'
-import type { EnemySystem } from '../enemies/enemy-system.ts'
-import type { GroundWeaponSystem } from '../ground-weapon-system.ts'
-import { LootContainer } from '../progression/loot-container.ts'
-import type { Chest, LootSystem, Pickup } from '../progression/loot-system.ts'
-import type { ProgressionSystem, SavedProgression } from '../progression/progression-system.ts'
-import { kitOf, sentKit } from './kit.ts'
-import { applyEnemyRow, enemyRow, round } from './rows.ts'
+import type { SavedKit } from '@/shared/types/saved-game'
+import type { Player } from '@/game/entities/player/player'
+import type { Row } from '@/game/net/world-delta'
+import type { WeaponRegistry } from '@/game/weapons/weapon-registry'
+import { LOOT_CONTAINERS } from '@/game/data/loot-containers'
+import { KingZombie } from '@/game/entities/enemy/zombies/index'
+import type { EnemySystem } from '@/game/systems/enemies/enemy-system'
+import type { GroundWeaponSystem } from '@/game/systems/ground-weapon-system'
+import { LootContainer } from '@/game/systems/progression/loot-container'
+import type { Chest, LootSystem, Pickup } from '@/game/systems/progression/loot-system'
+import type { ProgressionSystem, SavedProgression } from '@/game/systems/progression/progression-system'
+import { kitOf, sentKit } from '@/game/systems/multiplayer/kit'
+import { applyEnemyRow, enemyRow, round } from '@/game/systems/multiplayer/rows'
 
 /** What a player had and where they stood. */
 export interface Parked {

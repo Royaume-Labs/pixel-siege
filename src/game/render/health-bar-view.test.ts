@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { HealthBarPaints, HealthBarView } from './health-bar-view.ts'
+import { HealthBarPaints, HealthBarView } from '@/game/render/health-bar-view'
 
 describe('HealthBarView', () => {
   it('stays hidden until the first wound, and once dead', () => {

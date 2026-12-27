@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { EventBus } from '../../core/event-bus.ts'
-import { COMBAT_TUNING } from '../../data/weapon-profiles.ts'
-import type { WeaponRuntime } from '../../weapons/weapon-runtime.ts'
-import { Player } from '../../entities/player/player.ts'
-import { PLAYER_LOOK } from '../../entities/player/player-state.ts'
-import { INPUT_ACTIONS } from '../input/input-bindings.ts'
-import { createStubInput } from '../player/player-test-world.ts'
-import { CombatSystem } from './combat-system.ts'
-import { createEnemy, setup, pressFire, holdFire, releaseFire } from './combat-test-helper.ts'
+import { EventBus } from '@/game/core/event-bus'
+import { COMBAT_TUNING } from '@/game/data/weapon-profiles'
+import type { WeaponRuntime } from '@/game/weapons/weapon-runtime'
+import { Player } from '@/game/entities/player/player'
+import { PLAYER_LOOK } from '@/game/entities/player/player-state'
+import { INPUT_ACTIONS } from '@/game/systems/input/input-bindings'
+import { createStubInput } from '@/game/systems/player/player-test-world'
+import { CombatSystem } from '@/game/systems/combat/combat-system'
+import { createEnemy, setup, pressFire, holdFire, releaseFire } from '@/game/systems/combat/combat-test-helper'
 
 describe('CombatSystem', () => {
   it('validates its dependencies', () => {

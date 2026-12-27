@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { parseSavedGame, parseSavedKit } from '../../../shared/types/saved-game.ts'
-import { EventBus } from '../../core/event-bus.ts'
-import { Player } from '../../entities/player/player.ts'
-import { createWeaponRegistry } from '../../weapons/weapon-arsenal.ts'
-import { kitOf, sentKit } from './kit.ts'
-import { playerRow, remotePlayer } from './rows.ts'
+import { parseSavedGame, parseSavedKit } from '@/shared/types/saved-game'
+import { EventBus } from '@/game/core/event-bus'
+import { Player } from '@/game/entities/player/player'
+import { createWeaponRegistry } from '@/game/weapons/weapon-arsenal'
+import { kitOf, sentKit } from '@/game/systems/multiplayer/kit'
+import { playerRow, remotePlayer } from '@/game/systems/multiplayer/rows'
 
 describe('the kit of another player', () => {
   it('travels with their pose', () => {

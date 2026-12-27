@@ -4,8 +4,8 @@
  * as its bare shape, in the colours of its walls and roof.
  */
 import * as THREE from 'three'
-import { MODELS, type ModelName } from '../data/kingdom-map.ts'
-import type { Prop } from '../world/royaume/plan.ts'
+import { MODELS, type ModelName } from '@/game/data/kingdom-map'
+import type { Prop } from '@/game/world/royaume/plan'
 
 const ROOT = '/assets/models/kingdom-town'
 /** Stored positions are in steps of 2 mm. */

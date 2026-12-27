@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { classNames } from './class-names.ts'
+import { classNames } from '@/ui/components/class-names'
 
 export type ScreenVeil = 'menu' | 'blur' | 'dim'
 

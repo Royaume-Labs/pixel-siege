@@ -1,12 +1,12 @@
 import { describe, expect, it, vi } from 'vitest'
-import { EventBus } from '../../core/event-bus.ts'
-import { Actor, ACTOR_EVENTS } from '../../entities/actor.ts'
-import { DAMAGE_TYPES, createDamageSource } from '../../weapons/damage.ts'
-import { WEAPON_EVENTS } from '../../weapons/weapon-events.ts'
-import { ExplosionSystem } from './explosion-system.ts'
-import type { ExplosionTarget } from './explosion-system.ts'
-import type { ActorHitEvent } from '../../entities/actor.ts'
-import type { DamageSource } from '../../weapons/damage.ts'
+import { EventBus } from '@/game/core/event-bus'
+import { Actor, ACTOR_EVENTS } from '@/game/entities/actor'
+import { DAMAGE_TYPES, createDamageSource } from '@/game/weapons/damage'
+import { WEAPON_EVENTS } from '@/game/weapons/weapon-events'
+import { ExplosionSystem } from '@/game/systems/combat/explosion-system'
+import type { ExplosionTarget } from '@/game/systems/combat/explosion-system'
+import type { ActorHitEvent } from '@/game/entities/actor'
+import type { DamageSource } from '@/game/weapons/damage'
 
 function createActor({ id = 2, position = { x: 0, y: 0, z: 0 }, maxHp = 100 } = {}) {
   const events = new EventBus()

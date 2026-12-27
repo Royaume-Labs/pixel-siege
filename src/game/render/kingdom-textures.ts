@@ -1,6 +1,6 @@
 /* The pixel surfaces of the kingdom, painted once on small canvases. */
 import * as THREE from 'three'
-import { draws } from '../world/royaume/builder.ts'
+import { draws } from '@/game/world/royaume/builder'
 
 type Paint = (g: CanvasRenderingContext2D) => void
 

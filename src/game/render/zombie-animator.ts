@@ -4,7 +4,7 @@
  */
 import * as THREE from 'three'
 
-import type { ZombieSpec } from '../data/zombies/index.ts'
+import type { ZombieSpec } from '@/game/data/zombies/index'
 
 /** What has been shot off, as the game records it. */
 export interface WoundSource {
@@ -40,7 +40,7 @@ export class ZombieAnimator {
   #loop: THREE.AnimationAction | null = null
   #once: THREE.AnimationAction | null = null
   #attackSeq: number
-  #hp: number
+  #spawnT: number
   #headless = false
   #legless = false
   /** Seconds the body stays after its death. */
@@ -50,8 +50,8 @@ export class ZombieAnimator {
     this.#model = model
     this.#spec = spec
     this.#id = source.id
-    this.#hp = source.hp
     this.#attackSeq = source.attackSeq ?? 0
+    this.#spawnT = source.spawnT
     this.#scale = spec.height / spec.modelHeight
     model.scale.setScalar(this.#scale)
     this.mixer = new THREE.AnimationMixer(model)
@@ -65,12 +65,14 @@ export class ZombieAnimator {
 
     if ((source.attackSeq ?? 0) > this.#attackSeq) {
       this.#play(source.attackName!)
-    } else if (source.hp < this.#hp && !this.#once?.isRunning()) {
-      if (source.spawnT <= 0) this.#play(this.#spec.clips.hit ?? 'hit_front')
     }
+    // A shot does not make a zombie step back: it keeps coming. The flash and
+    // the squash of the hit are drawn by the view, the walk is not interrupted.
 
     this.#attackSeq = source.attackSeq ?? 0
-    this.#hp = source.hp
+    // Time under the ground again: the zombie was brought back, and digs out as it first did.
+    if (source.spawnT > this.#spawnT) this.#emerge(source)
+    this.#spawnT = source.spawnT
     if (source.spawnT <= 0 && !this.#once?.isRunning()) this.#move(speed)
     this.mixer.update(dt)
   }

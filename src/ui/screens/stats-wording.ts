@@ -1,5 +1,5 @@
-import { playersAtWave, shareOfPlayers, type ChapterStats } from '../../shared/types/stats.ts'
-import { formatNumber } from './hud-format.ts'
+import { playersAtWave, shareOfPlayers, type ChapterStats } from '@/shared/types/stats'
+import { formatNumber } from '@/ui/screens/hud-format'
 
 /** `12 %`, with the space French asks for. */
 export const formatShare = (stats: ChapterStats, count: number) => `${formatNumber(shareOfPlayers(stats, count))}\u00a0%`

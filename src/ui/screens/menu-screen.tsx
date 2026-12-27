@@ -1,22 +1,21 @@
-import type { Settings } from '../../shared/types/settings.ts'
+import type { Settings } from '@/shared/types/settings'
 import { useState, type ReactNode } from 'react'
-import { GameLogo } from '../components/game-logo.tsx'
-import { InstallPrompt } from '../components/install-prompt.tsx'
-import { ProfileBadge, type Profile } from '../components/profile-badge.tsx'
-import { useChapterProgress } from '../hooks/use-chapter-progress.ts'
-import { BestiaryScreen } from './bestiary-screen.tsx'
-import type { BestiaryEntry } from './bestiary-types.ts'
-import { ChaptersScreen } from './chapters-screen.tsx'
-import { DeploymentScreen, type MenuDifficulty } from './deployment-screen.tsx'
-import { EntryMenu } from './entry-menu.tsx'
-import { MultiplayerScreen, type MultiplayerScreenProps } from './multiplayer-screen.tsx'
-import { SavedGamesScreen, type SavedGamesScreenProps } from './saved-games-screen.tsx'
-import { SettingsScreen } from './settings-screen.tsx'
-import { BestScore, StatisticsScreen } from './statistics-screen.tsx'
-import { WardrobeScreen, type WardrobeScreenProps } from './wardrobe-screen.tsx'
-import { SkinShopScreen, type SkinShopScreenProps } from './skin-shop-screen.tsx'
-import { LockerScreen, type LockerScreenProps } from './locker-screen.tsx'
-import { formatNumber } from './hud-format.ts'
+import { GameLogo } from '@/ui/components/game-logo'
+import { InstallPrompt } from '@/ui/components/install-prompt'
+import { ProfileBadge, type Profile } from '@/ui/components/profile-badge'
+import { WAVES } from '@/game/data/waves'
+import { BestiaryScreen } from '@/ui/screens/bestiary-screen'
+import type { BestiaryEntry } from '@/ui/screens/bestiary-types'
+import { DeploymentScreen, type MenuDifficulty } from '@/ui/screens/deployment-screen'
+import { EntryMenu } from '@/ui/screens/entry-menu'
+import { formatNumber } from '@/ui/screens/hud-format'
+import { MultiplayerScreen, type MultiplayerScreenProps } from '@/ui/screens/multiplayer-screen'
+import { SavedGamesScreen, type SavedGamesScreenProps } from '@/ui/screens/saved-games-screen'
+import { SettingsScreen } from '@/ui/screens/settings-screen'
+import { BestScore, StatisticsScreen } from '@/ui/screens/statistics-screen'
+import { WardrobeScreen, type WardrobeScreenProps } from '@/ui/screens/wardrobe-screen'
+import { SkinShopScreen, type SkinShopScreenProps } from '@/ui/screens/skin-shop-screen'
+import { LockerScreen, type LockerScreenProps } from '@/ui/screens/locker-screen'
 
 export interface MenuScreenProps {
   difficulties: MenuDifficulty[]
@@ -31,8 +30,6 @@ export interface MenuScreenProps {
   onMenuMusic?: () => void
   bestiary?: readonly BestiaryEntry[]
   bestScores?: BestScore[]
-  /** Waves of a whole chapter. */
-  waves?: number
   settings: Readonly<Settings>
   onSettingsChange: (settings: Settings) => void
   shop: Omit<SkinShopScreenProps, 'onBack'>
@@ -59,7 +56,6 @@ export function MenuScreen({
   menuMuted,
   onMenuMusic,
   bestScores = [],
-  waves = 500,
   bestiary = [],
   settings,
   onSettingsChange,
@@ -71,13 +67,6 @@ export function MenuScreen({
 }: MenuScreenProps) {
   const [view, setView] = useState('home')
   const [difficulty, setDifficulty] = useState('normal')
-  /** Where the chosen chapter leads: a solo run or the multiplayer screen. */
-  const [mode, setMode] = useState('solo')
-  const progress = useChapterProgress()
-  const chooseChapter = (picked: string) => {
-    setMode(picked)
-    setView('chapters')
-  }
   const home = () => setView('home')
 
   // Every menu keeps the player and the settings in its top right corner.
@@ -126,20 +115,16 @@ export function MenuScreen({
           {
             label: 'SOLO',
             brief: 'Seul contre les vagues, à la difficulté de votre choix.',
-            onSelect: () => chooseChapter('solo'),
+            onSelect: () => setView('solo'),
           },
           {
             label: 'MULTIJOUEUR',
             brief: 'Formez une escouade : rejoignez une partie publique, ou par code.',
-            onSelect: () => chooseChapter('multiplayer'),
+            onSelect: () => setView('multiplayer'),
           },
         ]}
       />,
     )
-  }
-
-  if (view === 'chapters') {
-    return framed(<ChaptersScreen progress={progress} waves={waves} onPick={() => setView(mode)} onBack={() => setView('mode')} />)
   }
 
   if (view === 'solo') {
@@ -149,14 +134,14 @@ export function MenuScreen({
         difficulty={difficulty}
         onDifficultyChange={setDifficulty}
         bestScores={bestScores}
-        onBack={() => setView('chapters')}
+        onBack={() => setView('mode')}
         onDeploy={() => onPlay({ difficulty })}
       />,
     )
   }
 
   if (view === 'multiplayer') {
-    return framed(<MultiplayerScreen {...multiplayer} onBack={() => setView('chapters')} />)
+    return framed(<MultiplayerScreen {...multiplayer} onBack={() => setView('mode')} />)
   }
 
   return framed(
@@ -173,22 +158,14 @@ export function MenuScreen({
               Chapitre <b>1</b>
             </span>
             <span>
-              <b>{formatNumber(waves)}</b> vagues
+              <b>{formatNumber(WAVES.total)}</b> vagues
             </span>
-            <span>
-              Record : <b>{progress.bestWave > 0 ? `vague ${formatNumber(progress.bestWave)}` : 'aucune'}</b>
-            </span>
-            {progress.completed && (
-              <span>
-                <b>Chapitre terminé</b>
-              </span>
-            )}
           </>
         }
         entries={[
           {
             label: 'JOUER',
-            brief: 'Survivez aux vagues. Une seconde chance est incluse, tenez la position.',
+            brief: "Survivez aux vagues. Tombez, et votre seconde chance s'achete.",
             onSelect: () => setView('mode'),
           },
           ...(savedGames.length > 0
@@ -207,7 +184,7 @@ export function MenuScreen({
           },
           {
             label: 'CASIER',
-            brief: '�?quipez vos skins et voyez-les en main.',
+            brief: 'Équipez vos skins et voyez-les en main.',
             onSelect: () => setView('locker'),
           },
           // Skins are only sold for real ROY.
@@ -227,12 +204,12 @@ export function MenuScreen({
           },
           {
             label: 'STATISTIQUES',
-            brief: 'Jusqu�?Toù sont allés les joueurs.',
+            brief: "Jusqu'où sont allés les joueurs.",
             onSelect: () => setView('statistics'),
           },
         ]}
       />
       <InstallPrompt />
-    </>,
+    </>
   )
 }

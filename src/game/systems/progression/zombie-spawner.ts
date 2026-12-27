@@ -1,9 +1,9 @@
-import { ZOMBIE_FAMILIES, ZOMBIE_ROSTER, type RosterEntry } from '../../data/zombies/roster.ts'
-import { BASE_ZOMBIE, SPAWN_RULES } from '../../data/zombies/spawn-rules.ts'
-import { GOLD_ZOMBIE_KIND } from '../../data/zombies/gold.ts'
-import { ZOMBIES } from '../../data/zombies/index.ts'
-import { WAVES } from '../../data/waves.ts'
-import type { Draw } from './loot-rolls.ts'
+import { ZOMBIE_FAMILIES, ZOMBIE_ROSTER, type RosterEntry } from '@/game/data/zombies/roster'
+import { BASE_ZOMBIE, SPAWN_RULES } from '@/game/data/zombies/spawn-rules'
+import { GOLD_ZOMBIE_KIND } from '@/game/data/zombies/gold'
+import { ZOMBIES } from '@/game/data/zombies/index'
+import { WAVES } from '@/game/data/waves'
+import type { Draw } from '@/game/systems/progression/loot-rolls'
 
 const isModelled = (id: string) => Object.hasOwn(ZOMBIES, id)
 

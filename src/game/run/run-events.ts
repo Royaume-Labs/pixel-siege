@@ -1,26 +1,25 @@
 /* What the game does when something happens in the run. */
-import type { GameEventName } from '../../shared/types/events.ts'
-import { clamp } from '../../shared/utils/math.ts'
-import { CORE_EVENTS, GAME_STATES } from '../core/constants.ts'
-import type { Game } from '../core/game.ts'
-import { KINGDOM_ARMS } from '../data/kingdom-arms.ts'
-import { DEFAULT_SHOT_EFFECTS, SHOT_EFFECTS } from '../data/shot-effects.ts'
-import { WAVES } from '../data/waves.ts'
-import { WEAPONS } from '../data/weapons.ts'
-import { ZOMBIES } from '../data/zombies/index.ts'
-import { ACTOR_EVENTS, type ActorHitEvent, type ActorKilledEvent } from '../entities/actor.ts'
-import type { Enemy } from '../entities/enemy/enemy.ts'
-import { BOSS_STAGE_CHANGED, type BossStageEvent } from '../entities/enemy/staged-boss.ts'
-import { PLAYER_EVENTS } from '../entities/player/player-state.ts'
-import { reloadSteps } from '../render/arm-clips.ts'
-import type { Shot } from '../render/shot-effects-view.ts'
-import { ENEMY_EVENTS } from '../systems/enemies/enemy-system.ts'
-import { INPUT_EVENTS } from '../systems/input/input-system.ts'
-import { LOOT_EVENTS, type Chest } from '../systems/progression/loot-system.ts'
-import { PROGRESSION_EVENTS } from '../systems/progression/progression-system.ts'
-import { resolveDamageAttacker, type DamageSource } from '../weapons/damage.ts'
-import { WEAPON_EVENTS } from '../weapons/weapon-events.ts'
-import { reviveForWave } from './revival.ts'
+import type { GameEventName } from '@/shared/types/events'
+import { clamp } from '@/shared/utils/math'
+import { CORE_EVENTS, GAME_STATES } from '@/game/core/constants'
+import type { Game } from '@/game/core/game'
+import { KINGDOM_ARMS } from '@/game/data/kingdom-arms'
+import { DEFAULT_SHOT_EFFECTS, SHOT_EFFECTS } from '@/game/data/shot-effects'
+import { WAVES } from '@/game/data/waves'
+import { WEAPONS } from '@/game/data/weapons'
+import { ZOMBIES } from '@/game/data/zombies/index'
+import { ACTOR_EVENTS, type ActorHitEvent, type ActorKilledEvent } from '@/game/entities/actor'
+import type { Enemy } from '@/game/entities/enemy/enemy'
+import { BOSS_STAGE_CHANGED, type BossStageEvent } from '@/game/entities/enemy/staged-boss'
+import { PLAYER_EVENTS } from '@/game/entities/player/player-state'
+import { reloadSteps } from '@/game/render/arm-clips'
+import type { Shot } from '@/game/render/shot-effects-view'
+import { ENEMY_EVENTS } from '@/game/systems/enemies/enemy-system'
+import { INPUT_EVENTS } from '@/game/systems/input/input-system'
+import { LOOT_EVENTS, type Chest } from '@/game/systems/progression/loot-system'
+import { PROGRESSION_EVENTS } from '@/game/systems/progression/progression-system'
+import { resolveDamageAttacker, type DamageSource } from '@/game/weapons/damage'
+import { WEAPON_EVENTS } from '@/game/weapons/weapon-events'
 
 /** Seconds the title of a new wave stays, its animation included. */
 const ANNOUNCEMENT_SECONDS = 3.5
@@ -94,7 +93,6 @@ export function wireRunEvents(game: Game) {
   game.events.on(PROGRESSION_EVENTS.WAVE_STARTED, ({ wave }: {
     wave: number
   }) => {
-    reviveForWave(game)
     const headline = wave >= WAVES.total ? 'LE ROI VOUS ATTEND DEVANT LE CHÂTEAU' : null
     game.announcement = { wave, total: WAVES.total, headline, left: ANNOUNCEMENT_SECONDS }
     game.hudTimer = 0

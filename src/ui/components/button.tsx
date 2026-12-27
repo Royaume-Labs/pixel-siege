@@ -1,5 +1,5 @@
 import { Button as BaseButton } from '@base-ui/react/button'
-import { classNames } from './class-names.ts'
+import { classNames } from '@/ui/components/class-names'
 
 export type ButtonProps = Omit<BaseButton.Props, 'className'> & {
   variant?: 'primary' | 'secondary' | 'nav'

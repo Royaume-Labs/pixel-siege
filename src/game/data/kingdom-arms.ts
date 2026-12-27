@@ -4,7 +4,7 @@
  * `tools/weapons/import-arms.ts`. A weapon
  * with no entry here is never found in a run.
  */
-import { deepFreeze } from '../../shared/utils/deep-freeze.ts'
+import { deepFreeze } from '@/shared/utils/deep-freeze'
 
 export type ScopeKind = 'sniper' | 'svd' | 'crossbow'
 

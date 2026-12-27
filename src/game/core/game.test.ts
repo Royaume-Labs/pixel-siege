@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { CORE_EVENTS, GAME_STATES } from './constants.ts'
-import { EventBus } from './event-bus.ts'
-import { Game } from './game.ts'
-import { GameLoop } from './game-loop.ts'
-import { World } from '../world/world.ts'
+import { CORE_EVENTS, GAME_STATES } from '@/game/core/constants'
+import { EventBus } from '@/game/core/event-bus'
+import { Game } from '@/game/core/game'
+import { GameLoop } from '@/game/core/game-loop'
+import { World } from '@/game/world/world'
 
 function createGame() {
   const loop = { start: vi.fn(), stop: vi.fn() }

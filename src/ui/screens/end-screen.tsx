@@ -1,7 +1,7 @@
-import { Button } from '../components/button.tsx'
-import { Heading } from '../components/heading.tsx'
-import { Screen } from '../components/screen.tsx'
-import { formatNumber, formatTime } from './hud-format.ts'
+import { Button } from '@/ui/components/button'
+import { Heading } from '@/ui/components/heading'
+import { Screen } from '@/ui/components/screen'
+import { formatNumber, formatTime } from '@/ui/screens/hud-format'
 
 export interface RunResult {
   victory: boolean

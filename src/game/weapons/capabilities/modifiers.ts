@@ -7,7 +7,7 @@
  * shot descriptor (`shot.*`); they never touch actors directly.
  */
 
-import type { CapabilityConfig, ExplosiveRound, PelletFalloff, Shot } from '../types.ts'
+import type { CapabilityConfig, ExplosiveRound, PelletFalloff, Shot } from '@/game/weapons/types'
 
 export interface PelletFalloffConfig extends CapabilityConfig, Partial<PelletFalloff> {}
 

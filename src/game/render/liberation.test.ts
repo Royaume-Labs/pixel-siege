@@ -1,7 +1,7 @@
 import { PerspectiveCamera } from 'three'
 import { describe, expect, it } from 'vitest'
 
-import { Liberation } from './liberation.ts'
+import { Liberation } from '@/game/render/liberation'
 
 describe('the liberation of the kingdom', () => {
   it('waits for the king to have been met and to fall', () => {

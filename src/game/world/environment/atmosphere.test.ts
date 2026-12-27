@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { atmosphereAt, DAY_SECONDS } from './atmosphere.ts'
+import { atmosphereAt, DAY_SECONDS } from '@/game/world/environment/atmosphere'
 
 describe('atmosphereAt', () => {
   it('starts by night and goes through a whole day', () => {
@@ -11,5 +11,12 @@ describe('atmosphereAt', () => {
 
   it('can be held at an hour', () => {
     expect(atmosphereAt(1234, 12)).toEqual({ hour: 12, sun: 1 })
+  })
+
+  it('has the sun rise before the third minute of a run and set before the eighth', () => {
+    expect(atmosphereAt(170).sun).toBeLessThan(0)
+    expect(atmosphereAt(180).sun).toBeGreaterThan(0)
+    expect(atmosphereAt(470).sun).toBeGreaterThan(0)
+    expect(atmosphereAt(480).sun).toBeLessThan(0)
   })
 })

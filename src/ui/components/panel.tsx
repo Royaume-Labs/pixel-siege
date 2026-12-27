@@ -1,5 +1,5 @@
 import type { ButtonHTMLAttributes, ElementType } from 'react'
-import { classNames } from './class-names.ts'
+import { classNames } from '@/ui/components/class-names'
 
 /** Button attributes cover those of every element a panel is drawn as. */
 export type PanelProps = ButtonHTMLAttributes<HTMLElement> & { as?: ElementType }

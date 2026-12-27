@@ -1,5 +1,5 @@
 import { useCallback, useSyncExternalStore } from 'react'
-import { CORE_EVENTS, GAME_STATES } from '../../game/core/constants.ts'
+import { CORE_EVENTS, GAME_STATES } from '@/game/core/constants'
 
 type GameState = (typeof GAME_STATES)[keyof typeof GAME_STATES]
 

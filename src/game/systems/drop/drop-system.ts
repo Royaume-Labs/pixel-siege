@@ -2,7 +2,7 @@
  * The clock of the arrival and what each player does in it: stand, jump, fall,
  * glide, land. No rendering; the host of a session decides stands and jumps.
  */
-import { DROP, type DropMode } from '../../data/drop.ts'
+import { DROP, type DropMode } from '@/game/data/drop'
 
 export type DropLight = 'red' | 'orange' | 'green'
 export type DropStage = 'seated' | 'standing' | 'queued' | 'running' | 'exiting' | 'freefall' | 'canopy' | 'landing' | 'landed'

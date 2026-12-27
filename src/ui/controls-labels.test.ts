@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { DEFAULT_BINDINGS } from '../shared/constants/controls.ts'
-import { CONTROL_GROUPS } from './controls-labels.ts'
+import { DEFAULT_BINDINGS } from '@/shared/constants/controls'
+import { CONTROL_GROUPS } from '@/ui/controls-labels'
 
 /** `pause` is fixed on Escape; `shield` is read by nothing in the game. */
 const UNLISTED = ['pause', 'shield']

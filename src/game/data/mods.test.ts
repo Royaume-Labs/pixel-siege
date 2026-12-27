@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { MOD_RARITIES, MODS, modOf, modRarityWeight } from './mods.ts'
-import { expectDeeplyFrozen } from './frozen.test-helper.ts'
+import { MOD_RARITIES, MODS, modOf, modRarityWeight } from '@/game/data/mods'
+import { expectDeeplyFrozen } from '@/game/data/frozen.test-helper'
 
 describe('MODS', () => {
   it('contains the seventeen mods in order', () => {

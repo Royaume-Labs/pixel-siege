@@ -1,5 +1,5 @@
 import { useRef, useState, type PointerEvent } from 'react'
-import type { BindableAction } from '../../shared/constants/controls.ts'
+import type { BindableAction } from '@/shared/constants/controls'
 
 /** Mouse pixels one pixel of finger drag is worth. */
 const LOOK_SPEED = 2.2

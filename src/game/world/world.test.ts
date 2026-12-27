@@ -1,8 +1,8 @@
 import { beforeAll, describe, expect, it } from 'vitest'
-import { Collider } from './collision/collider.ts'
-import { KingdomMap } from './royaume/kingdom-map.ts'
-import { World } from './world.ts'
-import { DEFAULT_SPAWN, WORLD_HALF_EXTENT } from './world-constants.ts'
+import { Collider } from '@/game/world/collision/collider'
+import { KingdomMap } from '@/game/world/royaume/kingdom-map'
+import { World } from '@/game/world/world'
+import { DEFAULT_SPAWN, WORLD_HALF_EXTENT } from '@/game/world/world-constants'
 
 const wall = () => new Collider({ minx: 4, maxx: 5, miny: 0, maxy: 3, minz: -2, maxz: 2 })
 

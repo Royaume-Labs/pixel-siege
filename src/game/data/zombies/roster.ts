@@ -3,7 +3,7 @@
  * unlocks at. A variant spawns once it has a model and a `ZombieSpec` in
  * `ZOMBIES`, under the same id.
  */
-import { deepFreeze } from '../../../shared/utils/deep-freeze.ts'
+import { deepFreeze } from '@/shared/utils/deep-freeze'
 
 export type ZombieFamilyId = 'base' | 'mutation' | 'elemental' | 'advanced' | 'extreme' | 'exceptional' | 'royal'
 

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
-import { DEFAULT_DELTA_TIME, MAX_DELTA_TIME } from './constants.ts'
-import { GameLoop } from './game-loop.ts'
+import { DEFAULT_DELTA_TIME, MAX_DELTA_TIME } from '@/game/core/constants'
+import { GameLoop } from '@/game/core/game-loop'
 
 function createLoopHarness() {
   let nextId = 1

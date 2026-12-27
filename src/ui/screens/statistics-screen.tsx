@@ -1,10 +1,10 @@
-import { playersAtWave, type ChapterStats } from '../../shared/types/stats.ts'
-import { BaseTabs } from '../base/tabs.tsx'
-import { Gauge } from '../components/gauge.tsx'
-import { PageScreen } from '../components/page-screen.tsx'
-import { useChapterStats } from '../hooks/use-chapter-stats.ts'
-import { formatNumber } from './hud-format.ts'
-import { formatShare } from './stats-wording.ts'
+import { playersAtWave, type ChapterStats } from '@/shared/types/stats'
+import { BaseTabs } from '@/ui/base/tabs'
+import { Gauge } from '@/ui/components/gauge'
+import { PageScreen } from '@/ui/components/page-screen'
+import { useChapterStats } from '@/ui/hooks/use-chapter-stats'
+import { formatNumber } from '@/ui/screens/hud-format'
+import { formatShare } from '@/ui/screens/stats-wording'
 
 const MILESTONES = [5, 10, 25, 50, 100, 200, 300, 400, 500]
 

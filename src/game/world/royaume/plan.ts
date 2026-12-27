@@ -1,7 +1,7 @@
 /* The whole kingdom, read once from the owner's map. */
-import { MODELS, PLACEMENTS, ROADS, type ModelName } from '../../data/kingdom-map.ts'
-import { dressKingdom } from './dressing.ts'
-import { plantForest, type Tree } from './trees.ts'
+import { MODELS, PLACEMENTS, ROADS, type ModelName } from '@/game/data/kingdom-map'
+import { dressKingdom } from '@/game/world/royaume/dressing'
+import { plantForest, type Tree } from '@/game/world/royaume/trees'
 
 /** A model standing in the kingdom. */
 export interface Prop {

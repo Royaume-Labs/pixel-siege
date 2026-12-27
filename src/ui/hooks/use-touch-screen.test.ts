@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest'
-import { blockZoom } from './use-touch-screen.ts'
+import { blockZoom } from '@/ui/hooks/use-touch-screen'
 
 function touch(target: Element, type: string, fingers = 1) {
   const event = new Event(type, { bubbles: true, cancelable: true })

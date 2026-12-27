@@ -2,7 +2,7 @@
  * Kick of a held weapon: it snaps back in a few frames and eases home. Each
  * shot adds to what is left of the last one, up to a ceiling.
  */
-import type { KickLook } from '../data/shot-effects.ts'
+import type { KickLook } from '@/game/data/shot-effects'
 
 /** How fast the weapon reaches its kick, and how fast it comes home. */
 const SNAP_RATE = 45

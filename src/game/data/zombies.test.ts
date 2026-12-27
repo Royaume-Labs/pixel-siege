@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
-import { ZOMBIES } from './zombies/index.ts'
+import { ZOMBIES } from '@/game/data/zombies/index'
 
 function model(kind: string) {
   const file = readFileSync(`public/assets/models/enemies/${kind}.glb`)

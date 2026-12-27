@@ -1,4 +1,4 @@
-import type { BindableAction } from '../shared/constants/controls.ts'
+import type { BindableAction } from '@/shared/constants/controls'
 
 /** Rebindable actions by group, in the order they are listed. */
 export const CONTROL_GROUPS: {

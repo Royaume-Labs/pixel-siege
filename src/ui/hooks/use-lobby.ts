@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import { LocalSession } from '../../game/net/local-session.ts'
-import { SESSION_ENDPOINT } from '../../game/net/protocol.ts'
-import { SocketSession } from '../../game/net/socket-session.ts'
-import type { Session, SessionMessage } from '../../game/net/session.ts'
+import { LocalSession } from '@/game/net/local-session'
+import { SESSION_ENDPOINT } from '@/game/net/protocol'
+import { SocketSession } from '@/game/net/socket-session'
+import type { Session, SessionMessage } from '@/game/net/session'
 
 export interface Lobby {
   code: string

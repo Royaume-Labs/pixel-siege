@@ -2,27 +2,28 @@ import { createServer, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { openGameStore, type GameStore } from './game-store.ts'
-import { createRoyApi, royConfig } from './roy.ts'
+import { createRoyApi, lootShare, royConfig } from './roy.ts'
 
 /** A fake ROY API: the real one is never called by tests. */
 const royApi = vi.fn<(url: string, init: RequestInit) => Promise<Response>>()
 const config = royConfig({ ROY_API_KEY: 'roy_test' }, true)
-
-const player = () => ({ id: '42', name: 'Gaël', avatarUrl: '' })
 
 const DAY = 24 * 60 * 60 * 1000
 let clock = DAY
 /** One closing per store, whatever goes through `build`. */
 const stops = new Map<GameStore, () => Promise<void>>()
 
+const SECRET = 'server-key'
+
 /** Each test gets a server of its own: nothing of a run survives it. */
-const build = (store: GameStore = openGameStore(':memory:'), roll: () => number = Math.random) => {
+const build = (store: GameStore = openGameStore(':memory:'), roll: () => number = Math.random, id = '42') => {
   if (!stops.has(store)) stops.set(store, () => store.close())
 
-  return createRoyApi(config, player, store, {
+  return createRoyApi(config, () => ({ id, name: 'Gaël', avatarUrl: '' }), store, {
     fetch: royApi as unknown as typeof fetch,
     now: () => clock,
     random: roll,
+    secret: SECRET,
   })
 }
 
@@ -94,7 +95,7 @@ describe('ROY', () => {
   it('debits the member at its own price, not the one asked', async () => {
     royApi.mockResolvedValueOnce(applied())
     const response = await buy({ ...order(500), amount: 1 })
-    expect(await response.json()).toEqual({ result: 'paid', balance: 550 })
+    expect(await response.json()).toMatchObject({ result: 'paid', balance: 550 })
     expect(sent(0)).toMatchObject({ discordID: '42', amount: 200 })
   })
 
@@ -120,7 +121,7 @@ describe('ROY', () => {
       .mockResolvedValueOnce(Response.json({ status: 'duplicate' }))
       .mockResolvedValueOnce(Response.json({ balance: 10 }))
     const response = await buy(order())
-    expect(await response.json()).toEqual({ result: 'paid', balance: 10 })
+    expect(await response.json()).toMatchObject({ result: 'paid', balance: 10 })
     expect(sent(1).transactionID).toBe(sent(0).transactionID)
   })
 
@@ -129,8 +130,18 @@ describe('ROY', () => {
     await buy(order())
     royApi.mockResolvedValueOnce(Response.json({ status: 'duplicate', balance: 550 }))
     const response = await buy(order())
-    expect(await response.json()).toEqual({ result: 'paid', balance: 550 })
+    expect(await response.json()).toMatchObject({ result: 'paid', balance: 550 })
     expect(sent(2).transactionID).toBe(sent(1).transactionID)
+  })
+
+  it('names the second chance and the tunes at the bank', async () => {
+    royApi.mockResolvedValue(applied())
+    await buy({ item: 'second-chance', wave: 1 })
+    await buy({ item: 'tune-crit', wave: 1, weapon: rifle })
+    await buy({ item: 'tune-pierce', wave: 1, weapon: rifle })
+    expect(sent(0).reason).toBe('Pixel Siege : seconde chance (vague 1)')
+    expect(sent(1).reason).toBe('Pixel Siege : amélioration des coups critiques (vague 1)')
+    expect(sent(2).reason).toBe('Pixel Siege : amélioration perçante (vague 1)')
   })
 
   it.each([
@@ -180,6 +191,20 @@ describe('ROY', () => {
     royApi.mockResolvedValueOnce(Response.json({ balance: 100_000 })).mockResolvedValueOnce(Response.json({ balance: 700 }))
     expect(await win(10, { 'zombie-gold': 1 })).toEqual({ amount: 609, balance: 700 })
     expect(sent(1)).toMatchObject({ discordID: '42', amount: 609 })
+  })
+
+  it.each([
+    [0.099, 609],
+    [0.1, 110],
+    [0.75, 114],
+    [0.99, 119],
+  ])('drops the jackpot of the gilded body one time in ten, the common loot otherwise (roll %s)', async (roll, amount) => {
+    const store = openGameStore(':memory:')
+
+    handle = build(store, () => roll)
+    await store.royTrackRun('42', 9, 9, clock - 61_000)
+    royApi.mockResolvedValueOnce(Response.json({ balance: 100_000 })).mockResolvedValueOnce(Response.json({ balance: 700 }))
+    expect(await win(10, { 'zombie-gold': 1 })).toEqual({ amount, balance: 700 })
   })
 
   it('pays no loot for a wave the run has already reached', async () => {
@@ -246,5 +271,97 @@ describe('ROY', () => {
     expect((await buy(order(0))).status).toBe(400)
     expect((await buy(order(), 'text/plain')).status).toBe(415)
     expect(royApi).not.toHaveBeenCalled()
+  })
+
+  const sellBack = (receipt: unknown, who = handle) => {
+    handle = who
+    return fetch(`${url}/api/roy/refunds`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ receipt }),
+    }).then((response) => response.json())
+  }
+  const bank = () => royApi.mockResolvedValueOnce(Response.json({ balance: 100_000 })).mockResolvedValueOnce(Response.json({ balance: 300 }))
+
+  /** A weapon bought at the armoury of the first wave: its receipt and its transaction. */
+  const bought = async () => {
+    royApi.mockResolvedValueOnce(applied())
+    const { receipt } = (await (await buy(order(1))).json()) as { receipt: string }
+    const { transactionID } = sent(0)
+
+    royApi.mockReset()
+    return { receipt, transactionID }
+  }
+
+  it('pays a weapon back against its receipt, within the caps, across a restart', async () => {
+    const store = openGameStore(':memory:')
+
+    handle = build(store)
+    const { receipt, transactionID } = await bought()
+
+    handle = build(store)
+    bank()
+    expect(await sellBack(receipt)).toEqual({ result: 'paid', balance: 300 })
+    expect(royApi.mock.calls.map(([address]) => new URL(address).pathname)).toEqual(['/bank', '/bank/payouts'])
+    expect(sent(1)).toMatchObject({ discordID: '42', amount: 200, reason: 'Pixel Siege : arme revendue (vague 1)' })
+
+    const day = new Date(clock).toISOString().slice(0, 10)
+
+    // Counted like the payout of a wave: it cannot be farmed.
+    expect(await store.royEarned(day, '42')).toBe(200)
+    expect(await store.royBudget(day)).toBe(1800)
+    expect(await store.purchase(transactionID)).toMatchObject({ player: '42', item: 'armory', price: 200, wave: 1, refundedAt: clock })
+  })
+
+  it('refuses a forged receipt without asking the bank', async () => {
+    const { receipt } = await bought()
+
+    const forged = `${Buffer.from('{"discordID":"43"}').toString('base64url')}.${receipt.split('.')[1]}`
+
+    expect(await sellBack(`${receipt.slice(0, -2)}xx`)).toEqual({ result: 'unavailable', balance: null })
+    expect(await sellBack(forged)).toEqual({ result: 'unavailable', balance: null })
+    expect(await sellBack('nonsense')).toEqual({ result: 'unavailable', balance: null })
+    expect(royApi).not.toHaveBeenCalled()
+  })
+
+  it('refuses the receipt of another player', async () => {
+    expect(await sellBack(await bought(), build(undefined, Math.random, '43'))).toEqual({ result: 'unavailable', balance: null })
+    expect(royApi).not.toHaveBeenCalled()
+  })
+
+  it('pays a purchase back once', async () => {
+    const { receipt } = await bought()
+
+    bank()
+    expect(await sellBack(receipt)).toMatchObject({ result: 'paid' })
+    expect(await sellBack(receipt)).toEqual({ result: 'unavailable', balance: null })
+    expect(royApi).toHaveBeenCalledTimes(2)
+  })
+
+  it('refuses a purchase older than a quarter of an hour', async () => {
+    const receipt = await bought()
+
+    clock += 16 * 60 * 1000
+    expect(await sellBack(receipt)).toEqual({ result: 'unavailable', balance: null })
+    expect(royApi).not.toHaveBeenCalled()
+  })
+
+  it('refuses a refund the bank could not cover', async () => {
+    const { receipt } = await bought()
+
+    royApi.mockResolvedValueOnce(Response.json({ balance: 5000 }))
+    expect(await sellBack(receipt)).toEqual({ result: 'unavailable', balance: null })
+    expect(royApi).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('lootShare', () => {
+  it('keeps the rich draws whole for the first ten waves, then shrinks them without vanishing', () => {
+    expect(lootShare(1)).toBe(1)
+    expect(lootShare(10)).toBe(1)
+    // Wave 100: 186 zombies instead of 60, so each keeps about a fifth of its rich draws.
+    expect(lootShare(100)).toBeCloseTo(0.22, 1)
+    expect(lootShare(250)).toBeLessThan(lootShare(100))
+    expect(lootShare(500)).toBe(0.08)
   })
 })

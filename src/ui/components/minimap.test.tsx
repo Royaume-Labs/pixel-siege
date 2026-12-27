@@ -3,7 +3,7 @@ import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { expect, test } from 'vitest'
 
-import { Minimap } from './minimap.tsx'
+import { Minimap } from '@/ui/components/minimap'
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 

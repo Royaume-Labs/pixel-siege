@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
 
-import { DROP } from '../data/drop.ts'
-import { MAIN_SLOT } from '../components/player/weaponry.ts'
-import { KingdomMap } from '../world/royaume/kingdom-map.ts'
-import { World } from '../world/world.ts'
-import { Game } from './game.ts'
+import { DROP } from '@/game/data/drop'
+import { MAIN_SLOT } from '@/game/components/player/weaponry'
+import { KingdomMap } from '@/game/world/royaume/kingdom-map'
+import { World } from '@/game/world/world'
+import { Game } from '@/game/core/game'
 
 function kingdomRun(skippable: boolean) {
   const game = new Game({ world: new World({ generator: new KingdomMap() }) })

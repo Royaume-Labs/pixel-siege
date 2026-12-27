@@ -11,6 +11,7 @@ import { ZOMBIES } from '../src/game/data/zombies/index.ts'
 import type { createDiscordAuth } from './discord-auth.ts'
 import type { GameStore } from './game-store.ts'
 import { readBody } from './games-api.ts'
+import { log } from './log.ts'
 import { anonymousId, PLAYER_COOKIE, PLAYER_SECONDS } from './stats-api.ts'
 
 const KILLS_ROUTE = /^\/api\/telemetry\/kills$/
@@ -116,12 +117,15 @@ export function createTelemetryApi(store: GameStore, userOf: ReturnType<typeof c
       if (!kills) return reply(400)
 
       for (const [kind, count] of Object.entries(kills)) await store.recordKills(player, kind, count)
+
+      log('telemetry written', { kind: 'kills', player, kills: Object.values(kills).reduce((sum, count) => sum + count, 0) })
     } else {
       const ending = endingIn(body)
 
       if (!ending) return reply(400)
 
       await store.recordRun(player, ending.wave, ending.victory)
+      log('telemetry written', { kind: 'run', player, wave: ending.wave, victory: ending.victory })
     }
 
     reply(204, cookie && `${PLAYER_COOKIE}=${cookie}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${PLAYER_SECONDS}`)

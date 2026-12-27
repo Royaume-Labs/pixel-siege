@@ -10,6 +10,7 @@ import { CHAPTERS, type ProgressReport } from '../src/shared/types/stats.ts'
 import type { createDiscordAuth } from './discord-auth.ts'
 import type { GameStore } from './game-store.ts'
 import { readBody } from './games-api.ts'
+import { log } from './log.ts'
 
 const ROUTE = /^\/api\/stats\/([a-z-]+)$/
 export const PLAYER_COOKIE = 'pixel_siege_player'
@@ -101,6 +102,7 @@ export function createStatsApi(store: GameStore, userOf: ReturnType<typeof creat
     }
 
     await store.recordProgress(chapter, player, report.wave, report.completed)
+    log('stats written', { chapter, player, wave: report.wave, completed: report.completed })
     reply(200, await store.chapterStats(chapter))
   }
 

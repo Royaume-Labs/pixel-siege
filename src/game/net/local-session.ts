@@ -1,4 +1,4 @@
-import type { PlayerMessage, Session, SessionMessage } from './session.ts'
+import type { PlayerMessage, Session, SessionMessage } from '@/game/net/session'
 
 /** Solo play: one player, host of itself, and no socket. */
 export class LocalSession implements Session {

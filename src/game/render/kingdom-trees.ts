@@ -1,6 +1,6 @@
 /* The thirty species of the kingdom, each in four sizes, made of voxels. */
 import * as THREE from 'three'
-import { draws } from '../world/royaume/builder.ts'
+import { draws } from '@/game/world/royaume/builder'
 
 type Shape = 'round' | 'broad' | 'oval' | 'pine' | 'cone' | 'column' | 'willow' | 'dead' | 'bush' | 'fern' | 'stump' | 'log'
 

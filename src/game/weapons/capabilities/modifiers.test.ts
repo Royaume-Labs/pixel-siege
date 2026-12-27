@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { BUILTIN_MODIFIERS, explosiveRoundModifier, pelletFalloffModifier, pierceModifier } from './modifiers.ts'
+import { BUILTIN_MODIFIERS, explosiveRoundModifier, pelletFalloffModifier, pierceModifier } from '@/game/weapons/capabilities/modifiers'
 
 function shot(overrides = {}) {
   return { pierce: 0, falloff: null, explosiveRound: null, ...overrides }

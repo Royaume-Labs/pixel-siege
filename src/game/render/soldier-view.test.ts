@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
-import { SOLDIER_CLIPS } from './soldier-view.ts'
+import { SOLDIER_CLIPS } from '@/game/render/soldier-view'
 
 describe('SoldierView', () => {
   it('only names clips the soldier has', () => {

@@ -1,15 +1,18 @@
 /*
  * The Discord bot, part of the same service. Slash commands answer the public
- * statistics of the game, and every multiplayer room is announced in a
- * channel, built with Components V2. Messages go through the REST API; the
- * commands arrive over the gateway, or over HTTP at `/bot/interactions` when a
- * public endpoint is set, each one signed and verified.
+ * statistics of the game, every multiplayer room is announced in a channel,
+ * built with Components V2, and so is a new version of the game, bullet by
+ * bullet. Messages go through the REST API; the commands arrive over the
+ * gateway, or over HTTP at `/bot/interactions` when a public endpoint is set,
+ * each one signed and verified.
  */
 import { createPublicKey, verify as verifySignature, type KeyObject } from 'node:crypto'
 import type { IncomingMessage, ServerResponse } from 'node:http'
+import { announceRelease, latestRelease } from './changelog.ts'
 import { createDiscordGateway, type DiscordGateway } from './discord-gateway.ts'
 import type { GameStore } from './game-store.ts'
 import type { RoomMember } from './session-relay.ts'
+import { log } from './log.ts'
 
 const API = 'https://discord.com/api/v10'
 const INTERACTIONS_PATH = '/bot/interactions'
@@ -21,6 +24,8 @@ const IS_COMPONENTS_V2 = 1 << 15
 const GALLERY = 10
 /** Names of Discord users are worth asking for again after this. */
 const NAME_MS = 10 * 60 * 1000
+/** How many times a message Discord holds back is sent again. */
+const RETRIES = 5
 
 interface DiscordUser {
   id: string
@@ -109,6 +114,9 @@ export function createDiscordBot(
     /** The Discord id of the one who may toggle maintenance. */
     maintenanceAdminId = process.env.MAINTENANCE_ADMIN_ID ?? '504392983244832780',
     gateway: gatewayOptions = {},
+    changelog = null,
+    changelogChannelId = process.env.CHANGELOG_CHANNEL_ID,
+    sleep = (ms: number) => new Promise<void>((done) => setTimeout(done, ms)),
   }: {
     fetch?: typeof fetch
     now?: () => number
@@ -121,6 +129,11 @@ export function createDiscordBot(
           url?: string
           retryMs?: number
         }
+    /** `CHANGELOG.md` as written for the players, `null` where there is none. */
+    changelog?: string | null
+    /** The channel a new version is announced on: nobody is told without it. */
+    changelogChannelId?: string
+    sleep?: (ms: number) => Promise<void>
   } = {},
 ) {
   /** Reserves an empty room: wired to the relay once it is up. */
@@ -196,12 +209,41 @@ export function createDiscordBot(
       app = { id, key }
       console.log(`Discord bot ready: application ${id}, commands declared`)
 
+      await announceChangelog()
+
       if (gatewayOptions !== false) {
         gateway = createDiscordGateway(token, { ...gatewayOptions, onInteraction: answerInteraction })
       }
     } catch (error) {
       console.error('The Discord bot cannot start', error)
     }
+  }
+
+  /** Posts a message on a channel, waiting out a rate limit. @returns False when Discord refuses it. */
+  async function post(channel: string, content: string): Promise<boolean> {
+    for (let held = 0; ; held++) {
+      const answer = await call(`/channels/${channel}/messages`, { method: 'POST', body: JSON.stringify({ content }) }).catch(() => null)
+
+      const retryAfter = answer?.status === 429 ? ((await answer.json().catch(() => null)) as { retry_after?: number } | null)?.retry_after : undefined
+
+      if (answer?.ok) return true
+      if (retryAfter === undefined || held >= RETRIES) {
+        console.error(`Discord refused a message (${answer?.status ?? 'unreachable'}): ${content.slice(0, 80)}`)
+        return false
+      }
+
+      await sleep(retryAfter * 1000)
+    }
+  }
+
+  /** Says the latest release of the game on its channel, unless it was said already. */
+  async function announceChangelog() {
+    if (!changelogChannelId || !changelog) return
+
+    const release = latestRelease(changelog)
+    const sent = await announceRelease(store, release, (content) => post(changelogChannelId!, content))
+
+    if (sent) console.log(`Announced Pixel Siege ${release!.version} on Discord: ${sent} messages`)
   }
 
   /** The display name of a Discord user, kept for a while. */
@@ -237,16 +279,19 @@ export function createDiscordBot(
 
   async function command(interaction: Interaction): Promise<object> {
     const name = interaction.data?.name ?? ''
+    const member = interaction.member?.user ?? interaction.user
+
+    log('bot command', { command: name, discord: member?.id })
 
     if (name === 'maintenance') {
-      const member = interaction.member?.user ?? interaction.user
-
       if (member?.id !== maintenanceAdminId) {
+        log('maintenance refused', { discord: member?.id })
         return embed('Pixel Siege — Maintenance', 'Seul l’administrateur peut faire ça.', [])
       }
 
       const enabled = option(interaction, 'état') === 'on'
       await store.setMaintenance(enabled)
+      log('maintenance', { closed: enabled, discord: member.id })
 
       return embed('Pixel Siege — Maintenance', enabled ? 'Le jeu est fermé.' : 'Le jeu est rouvert.', [])
     }
@@ -297,23 +342,21 @@ export function createDiscordBot(
     }
     // classement, the only command left.
     const by = option(interaction, 'par')
-    const board = by === 'zombies' ? store.topKills : by === 'victories' ? store.topVictories : store.topWaves
+    const board = by === 'zombies' ? store.topKills : by === 'victoires' ? store.topVictories : store.topWaves
     const members = await board(10)
 
     const lines = await Promise.all(
-      members
-        .filter(({ player }) => player.startsWith('discord:'))
-        .map(async ({ player, ...counters }, index) => {
-          const name = await nameOf(player.slice('discord:'.length))
+      members.map(async ({ player, ...counters }, index) => {
+        const name = await nameOf(player.slice('discord:'.length))
 
-          const score =
-            'kills' in counters
-              ? `${nf.format(counters.kills)} zombies`
-              : 'victories' in counters
-                ? `${nf.format(counters.victories)} victoires`
-                : `vague ${nf.format(counters.wave)}`
-          return `${index + 1}. **${name}** — ${score}`
-        }),
+        const score =
+          'kills' in counters
+            ? `${nf.format(counters.kills)} zombies`
+            : 'victories' in counters
+              ? `${nf.format(counters.victories)} victoires`
+              : `vague ${nf.format(counters.wave)}`
+        return `${index + 1}. **${name}** — ${score}`
+      }),
     )
 
     const title = by === 'zombies' ? 'Classement — Zombies' : by === 'victoires' ? 'Classement — Victoires' : 'Classement — Vagues'

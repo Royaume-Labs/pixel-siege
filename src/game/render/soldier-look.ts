@@ -5,10 +5,10 @@
  */
 import * as THREE from 'three'
 
-import { brighten } from './arm-weapon.ts'
-import { fileOfPiece, fullLook, type SoldierLook } from '../data/wardrobe.ts'
-import { wardrobeAssetId } from './asset-registry.ts'
-import type { ModelSource } from './model-factory.ts'
+import { brighten } from '@/game/render/arm-weapon'
+import { fileOfPiece, fullLook, type SoldierLook } from '@/game/data/wardrobe'
+import { wardrobeAssetId } from '@/game/render/asset-registry'
+import type { ModelSource } from '@/game/render/model-factory'
 
 /**
  * The mouth the export leaves out: a dark voxel under the eyes, on the chin,

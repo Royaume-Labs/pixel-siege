@@ -1,22 +1,27 @@
 /* Production server: the API, the sessions and the built client of `dist/`. */
-import { createReadStream, existsSync, statSync } from 'node:fs'
+import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs'
 import { createServer } from 'node:http'
-import { extname, join, normalize, sep } from 'node:path'
+import { dirname, extname, join, normalize, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createGzip } from 'node:zlib'
 import { createDiscordAuth, discordConfig } from './discord-auth.ts'
 import { createDiscordBot } from './discord-bot.ts'
 import { handleGameRequest, openConfiguredStore, serverSecret } from './games-api.ts'
+import { log } from './log.ts'
 import { createRoyApi, royConfig } from './roy.ts'
 import { createSkinsApi } from './skins-api.ts'
 import { createStatsApi } from './stats-api.ts'
 import { createTelemetryApi } from './telemetry-api.ts'
+import { createWardrobeApi } from './wardrobe-api.ts'
 import { attachSessionRelay } from './session-relay.ts'
+import { hostOf, turnCredentials, TURN_USERS_FILE, withShippedRelay, writeTurnUsers } from './turn.ts'
 import { webrtcConfig } from '../src/ui/voice/ice-servers.ts'
 
 const ROOT = fileURLToPath(new URL('../dist', import.meta.url))
 // Local runs keep their secrets in `.env`, beside the repository.
 const ENV_FILE = fileURLToPath(new URL('../.env', import.meta.url))
+/** What the players read of a new version: the bot says it on Discord. */
+const CHANGELOG_FILE = fileURLToPath(new URL('../CHANGELOG.md', import.meta.url))
 
 if (existsSync(ENV_FILE)) process.loadEnvFile(ENV_FILE)
 
@@ -42,18 +47,32 @@ const COMPRESSED = new Set(['.html', '.js', '.css', '.json', '.glb', '.gltf'])
 
 const games = await openConfiguredStore()
 
+// The voice relay of the compose file shares the pair this server keeps, and reads it beside the store.
+const turn = await turnCredentials(process.env, games)
+
+writeTurnUsers(join(dirname(process.env.GAMES_DB ?? '.data/games.sqlite'), TURN_USERS_FILE), turn)
+
+// A relay run outside the compose file takes the pair from the environment: here it is, the first time.
+if (turn.drawn) {
+  console.log(`Voice relay drawn for this server: TURN_USERNAME=${turn.username} TURN_CREDENTIALS=${turn.credentials}`)
+}
+
 const signIn = discordConfig(process.env)
 
 if (!signIn) console.warn('Discord sign-in is not configured: open to anyone')
 
 const auth = createDiscordAuth(signIn, serverSecret())
 const roy = royConfig(process.env, signIn !== null)
-const bot = createDiscordBot(process.env.BOT_TOKEN, process.env.PUBLIC_URL, games, { maintenanceAdminId: process.env.MAINTENANCE_ADMIN_ID })
-const handleRoyRequest = createRoyApi(roy, auth.userOf, games)
+const bot = createDiscordBot(process.env.BOT_TOKEN, process.env.PUBLIC_URL, games, {
+  maintenanceAdminId: process.env.MAINTENANCE_ADMIN_ID,
+  changelog: existsSync(CHANGELOG_FILE) ? readFileSync(CHANGELOG_FILE, 'utf8') : null,
+})
+const handleRoyRequest = createRoyApi(roy, auth.userOf, games, { secret: serverSecret() })
 const skins = createSkinsApi(games, auth.userOf, signIn !== null, roy)
 
 const handleStatsRequest = createStatsApi(games, auth.userOf, signIn !== null)
 const handleTelemetryRequest = createTelemetryApi(games, auth.userOf, signIn !== null)
+const wardrobe = createWardrobeApi(games, auth.userOf, signIn !== null, roy)
 
 // Nothing depends on the answer: the bot starts on its own.
 void bot.start()
@@ -72,12 +91,15 @@ const server = createServer((request, response) => {
   if (handleStatsRequest(request, response)) return
   if (handleTelemetryRequest(request, response)) return
   if (skins.handle(request, response)) return
+  if (wardrobe.handle(request, response)) return
   if (handleGameRequest(games, request, response)) return
 
   const { pathname } = new URL(request.url ?? '/', 'http://localhost')
 
   if (pathname === '/api/webrtc') {
-    response.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }).end(JSON.stringify(webrtcConfig(process.env)))
+    // The shipped relay is reached at the address the browser reached the game.
+    const ice = webrtcConfig(withShippedRelay(process.env, turn, hostOf(process.env.PUBLIC_URL ?? '') || hostOf(request.headers.host ?? '')))
+    response.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }).end(JSON.stringify(ice))
     return
   }
   if (pathname === '/health') {
@@ -129,5 +151,5 @@ const relay = attachSessionRelay(server, auth.allows, games, skins.wornBy, { pla
 
 bot.setReserve(relay.reserve)
 server.listen(PORT, () => {
-  console.log(`Pixel Siege server listening on http://localhost:${PORT}`)
+  log('server listening', { port: PORT })
 })

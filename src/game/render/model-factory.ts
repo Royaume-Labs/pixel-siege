@@ -1,6 +1,6 @@
 import type * as THREE from 'three'
-import type { AssetManager } from './asset-manager.ts'
-import type { GltfResource, ModelLoader } from './model-loader.ts'
+import type { AssetManager } from '@/game/render/asset-manager'
+import type { GltfResource, ModelLoader } from '@/game/render/model-loader'
 
 export interface ModelInstanceOptions {
   /** Registered asset identifier. */

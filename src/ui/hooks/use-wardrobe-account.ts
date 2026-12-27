@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { ALL_PIECES } from '../../game/data/wardrobe.ts'
-import type { WardrobeAccount, WardrobePurchase } from '../../shared/types/wardrobe.ts'
+import { ALL_PIECES } from '@/game/data/wardrobe'
+import type { WardrobeAccount, WardrobePurchase } from '@/shared/types/wardrobe'
 
 /** What the page needs to dress the soldier with what the player owns. */
 export interface WardrobeOwnership {

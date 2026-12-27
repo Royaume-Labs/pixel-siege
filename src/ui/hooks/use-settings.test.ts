@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { DEFAULT_SETTINGS } from '../../shared/constants/settings.ts'
-import { parseSettings } from './use-settings.ts'
+import { DEFAULT_SETTINGS } from '@/shared/constants/settings'
+import { parseSettings } from '@/ui/hooks/use-settings'
 
 describe('parseSettings', () => {
   it('falls back to the defaults on unreadable data', () => {

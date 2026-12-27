@@ -7,10 +7,10 @@
  * the weapon view knows where the muzzle is.
  */
 import * as THREE from 'three'
-import { ParticlePool, type ParticlePoolOptions } from './particle-pool.ts'
-import type { FlashLook, ShotEffects } from '../data/shot-effects.ts'
-import type { Material } from '../data/sounds.ts'
-import type { BeamFx, ParticleFx, Vec3 } from '../weapons/types.ts'
+import { ParticlePool, type ParticlePoolOptions } from '@/game/render/particle-pool'
+import type { FlashLook, ShotEffects } from '@/game/data/shot-effects'
+import type { Material } from '@/game/data/sounds'
+import type { BeamFx, ParticleFx, Vec3 } from '@/game/weapons/types'
 
 const TRACERS = 256
 const CASINGS = 32

@@ -1,30 +1,33 @@
-import { clamp } from '../../../shared/utils/math.ts'
-import { grenadeArc } from './grenade-arc.ts'
-import { aimDirection } from '../../weapons/capabilities/deliveries.ts'
-import { PLAYER_LOOK } from '../../entities/player/player-state.ts'
-import { COMBAT_TUNING } from '../../data/weapon-profiles.ts'
-import { CRITICAL_MULTIPLIER, critChance } from '../../data/stations.ts'
-import { explosiveRound, modLevel, recoilMultiplier, weaponDamage } from '../../weapons/weapon-modifiers.ts'
-import { DAMAGE_TYPES, applyDamage, createDamageSource } from '../../weapons/damage.ts'
-import { CAPABILITY_KINDS } from '../../weapons/capability-registry.ts'
-import { DELIVERY_DAMAGE_TYPES, WeaponExecutor } from '../../weapons/weapon-executor.ts'
-import { WEAPON_EVENTS } from '../../weapons/weapon-events.ts'
-import { INPUT_ACTIONS } from '../input/input-bindings.ts'
-import type { EventEmitter } from '../../core/event-bus.ts'
-import type { Player } from '../../entities/player/player.ts'
-import type { Weaponry } from '../../components/player/weaponry.ts'
-import type { CapabilityRegistry } from '../../weapons/capability-registry.ts'
-import type { WeaponRegistry } from '../../weapons/weapon-registry.ts'
-import type { WeaponRuntime } from '../../weapons/weapon-runtime.ts'
-import type { DamageSource, DamageTarget } from '../../weapons/damage.ts'
-import type { BeamFx, CapabilityDescriptor, CombatContext, EnemyView, HitDescriptor, HitTarget, ParticleFx, PayloadSummary, TriggerInput, Vec3, WorldQueries } from '../../weapons/types.ts'
-import type { InputSystem } from '../input/input-system.ts'
-import type { ExplosionSystem } from './explosion-system.ts'
-import type { ProjectileSystem } from './projectile-system.ts'
-import { ShotOrigin } from './shot-origin.ts'
-import { collectEnemyViews } from './enemy-views.ts'
+import { clamp } from '@/shared/utils/math'
+import { grenadeArc } from '@/game/systems/combat/grenade-arc'
+import { aimDirection } from '@/game/weapons/capabilities/deliveries'
+import { PLAYER_LOOK } from '@/game/entities/player/player-state'
+import { COMBAT_TUNING } from '@/game/data/weapon-profiles'
+import { CRITICAL_MULTIPLIER, critChance } from '@/game/data/stations'
+import { explosiveRound, modLevel, recoilMultiplier, weaponDamage } from '@/game/weapons/weapon-modifiers'
+import { DAMAGE_TYPES, applyDamage, createDamageSource } from '@/game/weapons/damage'
+import { CAPABILITY_KINDS } from '@/game/weapons/capability-registry'
+import { DELIVERY_DAMAGE_TYPES, WeaponExecutor } from '@/game/weapons/weapon-executor'
+import { WEAPON_EVENTS } from '@/game/weapons/weapon-events'
+import { INPUT_ACTIONS } from '@/game/systems/input/input-bindings'
+import type { EventEmitter } from '@/game/core/event-bus'
+import type { Player } from '@/game/entities/player/player'
+import type { Weaponry } from '@/game/components/player/weaponry'
+import type { CapabilityRegistry } from '@/game/weapons/capability-registry'
+import type { WeaponRegistry } from '@/game/weapons/weapon-registry'
+import type { WeaponRuntime } from '@/game/weapons/weapon-runtime'
+import type { DamageSource, DamageTarget } from '@/game/weapons/damage'
+import type { BeamFx, CapabilityDescriptor, CombatContext, EnemyView, HitDescriptor, HitTarget, ParticleFx, PayloadSummary, TriggerInput, Vec3, WorldQueries } from '@/game/weapons/types'
+import type { InputSystem } from '@/game/systems/input/input-system'
+import type { ExplosionSystem } from '@/game/systems/combat/explosion-system'
+import type { ProjectileSystem } from '@/game/systems/combat/projectile-system'
+import { ShotOrigin } from '@/game/systems/combat/shot-origin'
+import { collectEnemyViews } from '@/game/systems/combat/enemy-views'
 
 const EMPTY_LIST: readonly never[] = Object.freeze([])
+
+/** How far the aim of a throw looks for what is under the crosshair: no grenade flies further. */
+const THROW_AIM_RANGE = 120
 
 /** An enemy actor, or a flat stand-in carrying its own coordinates. */
 export type CombatEnemy = HitTarget &
@@ -281,7 +284,7 @@ export class CombatSystem {
     const config = delivery as unknown as Record<string, number>
     this.origin.place(player)
     this.collectEnemyViews()
-    const aim = this.origin.heading(player, this.world, this.enemyViews)
+    const aim = this.origin.heading(player, this.world, this.enemyViews, THROW_AIM_RANGE)
     const { x, y, z } = aimDirection(aim.yaw, aim.pitch, 0, Math.random)
     const speed = config.speed!
     const points = grenadeArc(
@@ -453,9 +456,11 @@ export class CombatSystem {
     const definition = weapon.definition
     const { triggerState } = weapon
     weaponry.consumeShot(triggerState.cooldown ?? weapon.shotCooldown(mods))
-    this.#applyRecoil(player, definition.stats.recoil ?? 0)
 
+    // The bullet leaves along the aim, then the kick moves the aim for the
+    // next shot: a bullet thrown along its own kick misses whatever is far.
     const context = this.#prepareShot(player, weapon, mods)
+    this.#applyRecoil(player, definition.stats.recoil ?? 0)
     context.damageScale = triggerState.damageScale
 
     if (definition.delivery.type === 'melee') {
@@ -556,7 +561,7 @@ export class CombatSystem {
     }
 
     context.mods = mods
-    const aim = definition.stats.melee ? player : this.origin.heading(player, this.world, this.enemyViews)
+    const aim = definition.stats.melee ? player : this.origin.heading(player, this.world, this.enemyViews, COMBAT_TUNING.maxRange)
     context.yaw = aim.yaw
     context.pitch = aim.pitch
     context.source = createDamageSource({

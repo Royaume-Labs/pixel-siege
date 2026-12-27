@@ -1,12 +1,12 @@
 import { describe, expect, it, vi } from 'vitest'
-import { EventBus } from '../../core/event-bus.ts'
-import { Player } from '../../entities/player/player.ts'
-import { PLAYER_EVENTS, PLAYER_LANDING_ANIMATION_TIME, PLAYER_MOVEMENT } from '../../entities/player/player-state.ts'
-import { WORLD_HALF_EXTENT } from '../../world/world-constants.ts'
-import { PlayerPhysicsSystem } from './player-physics-system.ts'
-import { createBox, createBoxWorld } from './player-test-world.ts'
-import type { PlayerOptions } from '../../entities/player/player.ts'
-import type { Collider } from '../../world/collision/collider.ts'
+import { EventBus } from '@/game/core/event-bus'
+import { Player } from '@/game/entities/player/player'
+import { PLAYER_EVENTS, PLAYER_LANDING_ANIMATION_TIME, PLAYER_MOVEMENT } from '@/game/entities/player/player-state'
+import { WORLD_HALF_EXTENT } from '@/game/world/world-constants'
+import { PlayerPhysicsSystem } from '@/game/systems/player/player-physics-system'
+import { createBox, createBoxWorld } from '@/game/systems/player/player-test-world'
+import type { PlayerOptions } from '@/game/entities/player/player'
+import type { Collider } from '@/game/world/collision/collider'
 
 interface SetupOptions {
   box?: Collider | null

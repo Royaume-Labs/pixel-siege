@@ -1,6 +1,6 @@
 /* What the minimap of the HUD draws: the walls around a position. */
-import type { HudMapPoint, HudSurroundings, HudWholeMap, MapRect } from '../../shared/types/hud.ts'
-import type { World } from './world.ts'
+import type { HudMapPoint, HudSurroundings, HudWholeMap, MapRect } from '@/shared/types/hud'
+import type { World } from '@/game/world/world'
 
 const MAP_SIZE_PX = 128
 /** Metres from the player to an edge of the minimap. */

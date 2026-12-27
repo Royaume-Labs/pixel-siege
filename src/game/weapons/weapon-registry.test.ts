@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { CAPABILITY_KINDS, CapabilityRegistry } from './capability-registry.ts'
-import { defineWeapon } from './weapon-definition.ts'
-import type { WeaponDefinition } from './types.ts'
-import { WeaponRegistry } from './weapon-registry.ts'
-import { createDefaultCapabilityRegistry } from './weapon-arsenal.ts'
+import { CAPABILITY_KINDS, CapabilityRegistry } from '@/game/weapons/capability-registry'
+import { defineWeapon } from '@/game/weapons/weapon-definition'
+import type { WeaponDefinition } from '@/game/weapons/types'
+import { WeaponRegistry } from '@/game/weapons/weapon-registry'
+import { createDefaultCapabilityRegistry } from '@/game/weapons/weapon-arsenal'
 
 function createRegistry() {
   return new WeaponRegistry({ capabilities: createDefaultCapabilityRegistry() })

@@ -1,5 +1,5 @@
-import { PLAYER_POSTURES } from '../core/constants.ts'
-import type { Player } from '../entities/player/player.ts'
+import { PLAYER_POSTURES } from '@/game/core/constants'
+import type { Player } from '@/game/entities/player/player'
 
 /** The player state clip selection reads. */
 export type CharacterClipState = Pick<Player, 'posture' | 'moving' | 'grounded' | 'vy' | 'yaw'> &

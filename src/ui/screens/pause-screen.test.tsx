@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 import { act } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { renderElement } from '../test-helpers/render-element.ts'
-import { PauseScreen } from './pause-screen.tsx'
-import { DEFAULT_SETTINGS } from '../../shared/constants/settings.ts'
+import { renderElement } from '@/ui/test-helpers/render-element'
+import { PauseScreen } from '@/ui/screens/pause-screen'
+import { DEFAULT_SETTINGS } from '@/shared/constants/settings'
 
 describe('PauseScreen', () => {
   let rendered: ReturnType<typeof renderElement> | null = null

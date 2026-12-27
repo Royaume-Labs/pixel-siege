@@ -1,10 +1,10 @@
-import { INPUT_ACTIONS } from '../input/input-bindings.ts'
-import type { InputAction } from '../input/input-bindings.ts'
-import { PLAYER_EVENTS } from '../../entities/player/player-state.ts'
-import type { EventEmitter } from '../../core/event-bus.ts'
-import type { Player } from '../../entities/player/player.ts'
-import type { World } from '../../world/world.ts'
-import type { InputSystem } from '../input/input-system.ts'
+import { INPUT_ACTIONS } from '@/game/systems/input/input-bindings'
+import type { InputAction } from '@/game/systems/input/input-bindings'
+import { PLAYER_EVENTS } from '@/game/entities/player/player-state'
+import type { EventEmitter } from '@/game/core/event-bus'
+import type { Player } from '@/game/entities/player/player'
+import type { World } from '@/game/world/world'
+import type { InputSystem } from '@/game/systems/input/input-system'
 
 export interface InteractionContext {
   player: Player

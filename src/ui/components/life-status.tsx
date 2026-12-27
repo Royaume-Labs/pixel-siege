@@ -1,4 +1,4 @@
-import type { HudUpdate } from '../../shared/types/hud.ts'
+import type { HudUpdate } from '@/shared/types/hud'
 
 export type LifeStatusProps = Omit<HudUpdate['life'], 'winds'>
 

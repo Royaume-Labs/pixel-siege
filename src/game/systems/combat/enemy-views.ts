@@ -1,6 +1,6 @@
 /* The enemies as the rays and the deliveries see them: flat views, reused from one frame to the next. */
 
-import type { EnemyView } from '../../weapons/types.ts'
+import type { EnemyView } from '@/game/weapons/types'
 
 /** An enemy actor, or a flat stand-in carrying its own coordinates. */
 export type ViewedEnemy = {

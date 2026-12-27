@@ -1,14 +1,12 @@
-import type { HudUpdate } from '../../shared/types/hud.ts'
-import { Button } from './button.tsx'
-import { Heading } from './heading.tsx'
-import { Panel } from './panel.tsx'
-import { RoyIcon } from './roy-icon.tsx'
-import { Screen } from './screen.tsx'
+import type { HudUpdate } from '@/shared/types/hud'
+import { Button } from '@/ui/components/button'
+import { Heading } from '@/ui/components/heading'
+import { Panel } from '@/ui/components/panel'
+import { RoyIcon } from '@/ui/components/roy-icon'
+import { Screen } from '@/ui/components/screen'
 
 export interface SecondChanceOfferProps {
   offer: NonNullable<HudUpdate['life']['offer']>
-  /** Second chances that can still be bought after this one. */
-  left: number
   buyKey: string
   declineKey: string
   onBuy: () => void
@@ -18,11 +16,11 @@ export interface SecondChanceOfferProps {
 const formatNumber = new Intl.NumberFormat('fr-FR').format
 
 /**
- * The player is down with no second wind left: a few seconds to buy another
- * one, or to give the run up. The keyboard decides as well as the buttons,
+ * The player is down: a few seconds to buy the second chance of the run, or
+ * to give the run up. The keyboard decides as well as the buttons,
  * since the mouse is still held by the game.
  */
-export function SecondChanceOffer({ offer, left, buyKey, declineKey, onBuy, onDecline }: SecondChanceOfferProps) {
+export function SecondChanceOffer({ offer, buyKey, declineKey, onBuy, onDecline }: SecondChanceOfferProps) {
   return (
     <Screen
       label="Seconde chance"
@@ -33,7 +31,7 @@ export function SecondChanceOffer({ offer, left, buyKey, declineKey, onBuy, onDe
         { keys: declineKey, label: 'Renoncer' },
       ]}
     >
-      <Heading level={1} title="SECONDE CHANCE ?" subtitle="Vous êtes à terre. Relevez-vous une fois de plus, ou laissez la partie là." />
+      <Heading level={1} title="SECONDE CHANCE ?" subtitle="Vous êtes à terre. Achetez votre seconde chance, ou la partie s'arrête là." />
       <Panel className="chance__countdown" aria-label="Secondes pour décider">
         {offer.seconds}
       </Panel>
@@ -46,9 +44,7 @@ export function SecondChanceOffer({ offer, left, buyKey, declineKey, onBuy, onDe
         </Button>
       </div>
       <p className="ui-note" role="status">
-        {offer.paying
-          ? 'Paiement en cours…'
-          : `5 s d’immunité une fois relevé. ${left > 0 ? `Encore ${left} seconde chance achetable après celle-ci.` : 'Dernière seconde chance de la partie.'}`}
+        {offer.paying ? 'Paiement en cours…' : 'Une seule par partie. 5 s d’immunité une fois relevé.'}
       </p>
     </Screen>
   )

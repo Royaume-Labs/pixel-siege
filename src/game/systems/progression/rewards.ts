@@ -1,9 +1,9 @@
-import { LOOT } from '../../data/loot.ts'
-import type { Player } from '../../entities/player/player.ts'
-import type { WeaponRegistry } from '../../weapons/weapon-registry.ts'
-import type { WeaponRuntime } from '../../weapons/weapon-runtime.ts'
-import { modLevel } from '../../weapons/weapon-modifiers.ts'
-import type { ChestContent } from './loot-rolls.ts'
+import { LOOT } from '@/game/data/loot'
+import type { Player } from '@/game/entities/player/player'
+import type { WeaponRegistry } from '@/game/weapons/weapon-registry'
+import type { WeaponRuntime } from '@/game/weapons/weapon-runtime'
+import { modLevel } from '@/game/weapons/weapon-modifiers'
+import type { ChestContent } from '@/game/systems/progression/loot-rolls'
 
 /** What a reward may change. */
 export interface RewardContext {

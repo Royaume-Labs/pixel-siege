@@ -84,6 +84,8 @@ npm run format       # format the code
 npm run hooks        # format and check at each commit
 ```
 
+It takes Node 22.18 or later: the server, the API of the development server and the tests read TypeScript as it is.
+
 Or with Docker: `docker compose up -d --build`, then http://localhost:8080.
 
 On a touch screen the game is played in landscape with on-screen controls. Add
@@ -98,6 +100,7 @@ On a touch screen the game is played in landscape with on-screen controls. Add
 | [`docs/arrival-cinematic.md`](docs/arrival-cinematic.md) | the arrival by air        |
 | [`docs/wardrobe.md`](docs/wardrobe.md)                   | the modular soldier       |
 | [`docs/skins.md`](docs/skins.md)                         | weapon skins and prices   |
+| [`docs/day-night/README.md`](docs/day-night/README.md)   | the day and the night     |
 | [`docs/hosting.md`](docs/hosting.md)                     | hosting, sign-in, ROY     |
 | [`docs/github-workflow.md`](docs/github-workflow.md)     | issues, branches, PRs     |
 | [`AGENTS.md`](AGENTS.md)                                 | development rules         |

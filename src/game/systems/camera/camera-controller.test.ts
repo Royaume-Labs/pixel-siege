@@ -1,13 +1,13 @@
 import * as THREE from 'three'
 import { describe, expect, it, vi } from 'vitest'
-import { EventBus } from '../../core/event-bus.ts'
-import { PLAYER_DIMENSIONS, PLAYER_VIEWS } from '../../entities/player/player-state.ts'
-import { CAMERA_DEFAULTS, CAMERA_VIEWS, CameraManager } from '../../render/camera-manager.ts'
-import { Player } from '../../entities/player/player.ts'
-import { CAMERA, CameraController } from './camera-controller.ts'
-import type { CameraControllerOptions } from './camera-controller.ts'
-import { CAMERA_COLLISION } from './camera-collision.ts'
-import { THIRD_PERSON_CAMERA } from '../../core/constants.ts'
+import { EventBus } from '@/game/core/event-bus'
+import { PLAYER_DIMENSIONS, PLAYER_VIEWS } from '@/game/entities/player/player-state'
+import { CAMERA_DEFAULTS, CAMERA_VIEWS, CameraManager } from '@/game/render/camera-manager'
+import { Player } from '@/game/entities/player/player'
+import { CAMERA, CameraController } from '@/game/systems/camera/camera-controller'
+import type { CameraControllerOptions } from '@/game/systems/camera/camera-controller'
+import { CAMERA_COLLISION } from '@/game/systems/camera/camera-collision'
+import { THIRD_PERSON_CAMERA } from '@/game/core/constants'
 
 function createController(options: CameraControllerOptions = {}) {
   const events = new EventBus()

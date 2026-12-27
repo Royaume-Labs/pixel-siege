@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { loudness } from './browser-audio.ts'
-import { createVoiceDetector } from './voice-detection.ts'
+import { loudness } from '@/ui/voice/browser-audio'
+import { createVoiceDetector } from '@/ui/voice/voice-detection'
 
 describe('voice detection', () => {
   it('opens from the threshold and holds through short pauses', () => {

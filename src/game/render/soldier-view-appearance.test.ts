@@ -14,15 +14,15 @@ vi.mock('three', async (original) => {
   }
 })
 
-import { MAIN_SLOT, SIDE_SLOT } from '../components/player/weaponry.ts'
-import { EventBus } from '../core/event-bus.ts'
-import { KINGDOM_ARMS } from '../data/kingdom-arms.ts'
-import { COMMON_SKIN, skinFile, skinsOf } from '../data/skins.ts'
-import { WARDROBE_COLLECTIONS, WARDROBE_SLOTS, type SoldierLook } from '../data/wardrobe.ts'
-import { Player } from '../entities/player/player.ts'
-import { createWeaponRegistry } from '../weapons/weapon-arsenal.ts'
-import { createTestModelFactory } from './model-test-helper.ts'
-import { SoldierView } from './soldier-view.ts'
+import { MAIN_SLOT, SIDE_SLOT } from '@/game/components/player/weaponry'
+import { EventBus } from '@/game/core/event-bus'
+import { KINGDOM_ARMS } from '@/game/data/kingdom-arms'
+import { COMMON_SKIN, skinFile, skinsOf } from '@/game/data/skins'
+import { WARDROBE_COLLECTIONS, WARDROBE_SLOTS, type SoldierLook } from '@/game/data/wardrobe'
+import { Player } from '@/game/entities/player/player'
+import { createWeaponRegistry } from '@/game/weapons/weapon-arsenal'
+import { createTestModelFactory } from '@/game/render/model-test-helper'
+import { SoldierView } from '@/game/render/soldier-view'
 
 let pipeline: Awaited<ReturnType<typeof createTestModelFactory>>
 

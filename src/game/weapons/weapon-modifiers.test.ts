@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { RARITIES } from '../data/rarities.ts'
-import { MOD_EFFECTS, damageMultiplier, duplicateAmmoRefill, fireRateMultiplier, hasMod, magazineSize, reloadMultiplier, spreadMultiplier, startingAmmo, weaponDamage } from './weapon-modifiers.ts'
+import { RARITIES } from '@/game/data/rarities'
+import { MOD_EFFECTS, damageMultiplier, duplicateAmmoRefill, fireRateMultiplier, hasMod, magazineSize, reloadMultiplier, spreadMultiplier, startingAmmo, weaponDamage } from '@/game/weapons/weapon-modifiers'
 
 describe('weapon modifiers', () => {
   it('reads mod identifiers from the run mod list', () => {

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { BUILTIN_PAYLOADS, damagePayload, explodePayload, knockbackPayload } from './payloads.ts'
+import { BUILTIN_PAYLOADS, damagePayload, explodePayload, knockbackPayload } from '@/game/weapons/capabilities/payloads'
 
 function createContext() {
   return {

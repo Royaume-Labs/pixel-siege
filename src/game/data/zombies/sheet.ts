@@ -2,9 +2,9 @@
  * The fighting figures of a zombie, computed from what the game really uses.
  * Reference difficulty: normal, one player.
  */
-import { ENEMY_TUNING } from '../enemy-tuning.ts'
-import { WOUND_TUNING } from '../wounds.ts'
-import { ZOMBIES, type ZombieKind } from './index.ts'
+import { ENEMY_TUNING } from '@/game/data/enemy-tuning'
+import { WOUND_TUNING } from '@/game/data/wounds'
+import { ZOMBIES, type ZombieKind } from '@/game/data/zombies/index'
 
 const growth = (wave: number, perWave: number, cap: number) => 1 + Math.min(Math.max(0, wave - 1), cap) * perWave
 

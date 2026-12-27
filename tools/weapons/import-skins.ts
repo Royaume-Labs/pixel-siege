@@ -2,7 +2,7 @@
  * Turns the weapon skins of the owner into the ones of the game: the textures
  * the game loads and their catalogue.
  *
- *   node tools/weapons/import-skins.ts <unzipped skins folder>
+ *   node --import ./server/alias.mjs tools/weapons/import-skins.ts <unzipped skins folder>
  *
  * A skin of the `speciale` collection exists on every weapon: it is bought once
  * for all of them.
