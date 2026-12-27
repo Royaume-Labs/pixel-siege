@@ -1,6 +1,6 @@
 # Hosting
 
-One Node server (`server/main.ts`) serves the built client, the saved games (`/api/games`) and the multiplayer sessions (`/api/session`, WebSocket). It needs Node 22.18 or later.
+One Node server (`server/main.ts`) serves the built client, the saved games (`/api/games`) and the multiplayer sessions (`/api/session`, WebSocket). It needs Node 22.18 or later, and `npm start` runs it as `node --import ./server/alias.mjs server/main.ts`: the loader resolves the `@/` alias of `src/` ([architecture.md](architecture.md#imports)). `npm run dev` and `npm run preview` load the API the same way.
 
 ## With Docker
 

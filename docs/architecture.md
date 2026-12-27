@@ -24,6 +24,28 @@ tools/              importers of the owner's models
 art/                Blockbench sources
 ```
 
+## Imports
+
+Everything under `src/` imports through the `@/` alias, without extension:
+`@/game/core/game` is `src/game/core/game.ts`. The path starts from the root of
+the browser code, whatever the folder of the file that writes it.
+
+Vite maps `@` to `src/` in `vite.config.ts`, Vitest with it, and `tsconfig.json`
+maps `@/*` for TypeScript. Node reads neither: whatever runs under Node starts
+with the loader `server/alias.mjs`, whose resolve hook maps `@/x` to `src/x` and
+tries `.ts`, `.tsx`, `.json` and `/index.ts` behind a specifier without
+extension.
+
+```bash
+npm start   # node --import ./server/alias.mjs server/main.ts, the CMD of the image
+node --import ./server/alias.mjs tools/zombies/import-zombies.ts <folder>
+```
+
+The header of a tool that reaches `src/` gives its command with the loader.
+Vite bundles its configuration, where no alias is resolved yet, and the API of
+its servers (`server/vite-game-api.ts`) reaches `src/`: Node loads that API the
+same way once a server runs, which asks for Node 22.18 or later.
+
 ## The game
 
 `Game` (`core/game.ts`) is a state machine: `menu`, `playing`, `paused`, `mods`,
