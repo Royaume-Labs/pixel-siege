@@ -72,4 +72,11 @@ describe('statistics API', () => {
 
     expect((await fetch(open.url.replace('royaume', 'lune'))).status).toBe(404)
   })
+
+  it('slows a member down', async () => {
+    const { post } = await serve(true, '42')
+    // Each report writes to the store: a member cannot rally the disk.
+    const answers = await Promise.all(Array.from({ length: 31 }, () => post({ wave: 5, completed: false })))
+    expect(answers.filter(({ status }) => status === 429)).toHaveLength(1)
+  })
 })

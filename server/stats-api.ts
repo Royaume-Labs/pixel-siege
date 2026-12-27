@@ -14,6 +14,9 @@ import { readBody } from './games-api.ts'
 const ROUTE = /^\/api\/stats\/([a-z-]+)$/
 export const PLAYER_COOKIE = 'pixel_siege_player'
 export const PLAYER_SECONDS = 365 * 24 * 60 * 60
+/** Progress reports one player may send within the window. */
+const WINDOW_MS = 10_000
+const REPORT_BURST = 30
 
 /** @returns The report in `text`, if it can be true. */
 function reportIn(text: string | null): ProgressReport | null {
@@ -42,6 +45,20 @@ export function createStatsApi(store: GameStore, userOf: ReturnType<typeof creat
    * ponytail: the wave is what the client says. A server that cannot be lied to
    * would have to run the game itself.
    */
+  /** Reports of each player within the window: each one writes to the store. */
+  const hits = new Map<string, number[]>()
+
+  const tooMany = (player: string) => {
+    const at = Date.now()
+    const recent = (hits.get(player) ?? []).filter((time) => at - time < WINDOW_MS)
+
+    if (recent.length >= REPORT_BURST) return true
+
+    recent.push(at)
+    hits.set(player, recent)
+    return false
+  }
+
   async function answer(request: IncomingMessage, response: ServerResponse, chapter: string) {
     const headers: Record<string, string> = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }
     const reply = (status: number, body?: object) => {
@@ -70,6 +87,8 @@ export function createStatsApi(store: GameStore, userOf: ReturnType<typeof creat
       if (!user) return reply(401)
 
       player = `discord:${user.id}`
+
+      if (tooMany(player)) return reply(429)
     } else {
       player = anonymousId(request)
 
@@ -77,6 +96,8 @@ export function createStatsApi(store: GameStore, userOf: ReturnType<typeof creat
         player = randomBytes(16).toString('hex')
         headers['Set-Cookie'] = `${PLAYER_COOKIE}=${player}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${PLAYER_SECONDS}`
       }
+
+      if (tooMany(player)) return reply(429)
     }
 
     store.recordProgress(chapter, player, report.wave, report.completed)
