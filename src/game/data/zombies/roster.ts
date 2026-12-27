@@ -5,7 +5,7 @@
  */
 import { deepFreeze } from '../../../shared/utils/deep-freeze.ts'
 
-export type ZombieFamilyId = 'base' | 'mutation' | 'elemental' | 'advanced' | 'extreme' | 'exceptional'
+export type ZombieFamilyId = 'base' | 'mutation' | 'elemental' | 'advanced' | 'extreme' | 'exceptional' | 'royal'
 
 export interface ZombieFamily {
   /** Display names (French). */
@@ -23,6 +23,8 @@ export const ZOMBIE_FAMILIES: Readonly<Record<ZombieFamilyId, ZombieFamily>> = d
   advanced: { category: 'Mutation avancée', rarity: 'Épique', color: 0xb45cff, weight: 6 },
   extreme: { category: 'Mutation extrême', rarity: 'Légendaire', color: 0xffa53a, weight: 4 },
   exceptional: { category: 'Exceptionnelle', rarity: 'Mythique', color: 0xff4a5a, weight: 2 },
+  /** The gilded body of the treasury: it never joins the random draw. */
+  royal: { category: 'Trésor du royaume', rarity: 'Légendaire', color: 0xffd447, weight: 0 },
 })
 
 export interface RosterEntry {
@@ -54,6 +56,7 @@ export const ZOMBIE_ROSTER: readonly RosterEntry[] = deepFreeze([
     ['skinned', 'Zombie écorché', 45],
     ['egg-sacs', 'Zombie couveur', 48],
   ]),
+  ...family('royal', [['gold', 'Zombie en Or', 12]]),
   ...family('elemental', [
     ['frozen', 'Zombie givré', 51],
     ['burnt', 'Zombie incendié', 58],

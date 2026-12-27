@@ -1,6 +1,8 @@
 import { ZOMBIE_FAMILIES, ZOMBIE_ROSTER, type RosterEntry } from '../../data/zombies/roster.ts'
 import { BASE_ZOMBIE, SPAWN_RULES } from '../../data/zombies/spawn-rules.ts'
+import { GOLD_ZOMBIE_KIND } from '../../data/zombies/gold.ts'
 import { ZOMBIES } from '../../data/zombies/index.ts'
+import { WAVES } from '../../data/waves.ts'
 import type { Draw } from './loot-rolls.ts'
 
 const isModelled = (id: string) => Object.hasOwn(ZOMBIES, id)
@@ -38,6 +40,20 @@ export function pickVariants(wave: number, random: Draw, previous: ReadonlySet<s
   return picked
 }
 
+/** One gilded body every `goldEvery` waves, taking the place of a variant. */
+function gild(wave: number, queue: string[], random: Draw) {
+  if (wave >= WAVES.total || wave % SPAWN_RULES.goldEvery !== 0) return
+
+  const others: number[] = []
+  queue.forEach((kind, index) => {
+    if (kind !== BASE_ZOMBIE) others.push(index)
+  })
+
+  const variant = others[Math.floor(random() * others.length)] ?? queue.findIndex((kind) => kind === BASE_ZOMBIE)
+
+  if (variant >= 0) queue[variant] = GOLD_ZOMBIE_KIND
+}
+
 /** Kinds of one wave of `total` zombies, in spawn order. */
 export function composeWave(wave: number, total: number, random: Draw, previous: ReadonlySet<string> = new Set()) {
   const variants = pickVariants(wave, random, previous)
@@ -55,6 +71,8 @@ export function composeWave(wave: number, total: number, random: Draw, previous:
     const j = Math.floor(random() * (i + 1))
     ;[queue[i], queue[j]] = [queue[j]!, queue[i]!]
   }
+
+  gild(wave, queue, random)
 
   return queue
 }

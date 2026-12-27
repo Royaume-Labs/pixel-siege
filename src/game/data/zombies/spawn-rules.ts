@@ -20,4 +20,6 @@ export const SPAWN_RULES = deepFreeze({
   repeatWeight: 0.35,
   /** Waves after its unlock before a heavy variant is drawn at full weight. */
   heavyRampWaves: 50,
+  /** Waves between two gilded bodies of the treasury. */
+  goldEvery: 10,
 })

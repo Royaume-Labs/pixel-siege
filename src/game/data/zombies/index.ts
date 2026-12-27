@@ -34,6 +34,7 @@ import { FLESHY_ZOMBIE } from './fleshy.ts'
 import { FRAGMENTED_ZOMBIE } from './fragmented.ts'
 import { FROZEN_ZOMBIE } from './frozen.ts'
 import { FUNGAL_ZOMBIE } from './fungal.ts'
+import { GOLD_ZOMBIE } from './gold.ts'
 import { GEL_ZOMBIE } from './gel.ts'
 import { GEODE_ZOMBIE } from './geode.ts'
 import { GRAVEL_ZOMBIE } from './gravel.ts'
@@ -109,6 +110,7 @@ export const ZOMBIES = deepFreeze({
   'zombie-burnt': BURNT_ZOMBIE,
   'zombie-burning': BURNING_ZOMBIE,
   'zombie-fungal': FUNGAL_ZOMBIE,
+  'zombie-gold': GOLD_ZOMBIE,
   'zombie-thorny': THORNY_ZOMBIE,
   'zombie-vegetal': VEGETAL_ZOMBIE,
   'zombie-parasite': PARASITE_ZOMBIE,

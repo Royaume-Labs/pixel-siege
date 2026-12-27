@@ -36,6 +36,7 @@ import { FragmentedZombie } from './fragmented-zombie.ts'
 import { FrozenZombie } from './frozen-zombie.ts'
 import { FungalZombie } from './fungal-zombie.ts'
 import { GelZombie } from './gel-zombie.ts'
+import { GoldZombie } from './gold-zombie.ts'
 import { GeodeZombie } from './geode-zombie.ts'
 import { GravelZombie } from './gravel-zombie.ts'
 import { HematicZombie } from './hematic-zombie.ts'
@@ -111,6 +112,7 @@ export const ZOMBIE_CLASSES: Readonly<Record<ZombieKind, new (options: EnemyOpti
   'zombie-burnt': BurntZombie,
   'zombie-burning': BurningZombie,
   'zombie-fungal': FungalZombie,
+  'zombie-gold': GoldZombie,
   'zombie-thorny': ThornyZombie,
   'zombie-vegetal': VegetalZombie,
   'zombie-parasite': ParasiteZombie,

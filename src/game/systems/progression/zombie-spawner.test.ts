@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { WAVES } from '../../data/waves.ts'
+import { GOLD_ZOMBIE_KIND } from '../../data/zombies/gold.ts'
 import { ZOMBIE_ROSTER } from '../../data/zombies/roster.ts'
 import { SeededRandom, hashSeed } from '../../core/rng.ts'
 import { composeWave, unlockedVariants } from './zombie-spawner.ts'
@@ -28,6 +29,22 @@ describe('zombie spawner', () => {
     expect(unlockedVariants(1).map(({ id }) => id)).toEqual(['zombie-runner'])
     expect(unlockedVariants(10).map(({ id }) => id)).toEqual(['zombie-runner', 'zombie-screamer', 'zombie-fleshy'])
     expect(unlockedVariants(WAVES.total)).toHaveLength(ZOMBIE_ROSTER.length - 1)
+  })
+
+  it('sends one gilded body in place of a base one, every 10 waves', () => {
+    const random = stream('gold')
+
+    for (const wave of [10, 20, 30]) {
+      const queue = composeWave(wave, 40, random)
+      expect(queue).toHaveLength(40)
+      expect(queue.filter((kind) => kind === GOLD_ZOMBIE_KIND)).toHaveLength(1)
+    }
+
+    for (const wave of [9, 11, 19]) {
+      const queue = composeWave(wave, 40, random)
+      expect(queue).toHaveLength(40)
+      expect(queue).not.toContain(GOLD_ZOMBIE_KIND)
+    }
   })
 
   it('has one entry per variant, each with its own wave', () => {
