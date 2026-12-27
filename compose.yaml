@@ -5,6 +5,9 @@ services:
       context: .
       target: server
     restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
     ports:
       - '${WEB_PORT:-4173}:4173'
     environment:
@@ -14,6 +17,10 @@ services:
       ROOM_TTL_DAYS: ${ROOM_TTL_DAYS:-365}
       # Left empty, a key is drawn at the first start and kept in the volume.
       GAMES_SECRET: ${GAMES_SECRET:-}
+      # PostgreSQL, where the saved games, the rooms, the skins and the ROY caps
+      # live (docs/hosting.md). The SQLite file of the volume is carried there at
+      # the first start, then kept as a backup.
+      DATABASE_URL: ${DATABASE_URL:-postgres://pixel_siege:${POSTGRES_PASSWORD:-pixel_siege}@postgres:5432/pixel_siege}
       # Discord sign-in, required to play once set (docs/hosting.md). Put the
       # values in a `.env` file, never in the repository.
       DISCORD_CLIENT_ID: ${DISCORD_CLIENT_ID:-}
@@ -32,5 +39,21 @@ services:
     volumes:
       - data:/data
 
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: pixel_siege
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-pixel_siege}
+      POSTGRES_DB: pixel_siege
+    volumes:
+      - postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U pixel_siege -d pixel_siege']
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
 volumes:
   data:
+  postgres:
