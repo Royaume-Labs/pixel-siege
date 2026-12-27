@@ -34,9 +34,9 @@ beforeAll(async () => {
   url = `http://localhost:${(server.address() as AddressInfo).port}`
 })
 
-afterAll(() => {
+afterAll(async () => {
   server.close()
-  store.close()
+  await store.close()
 })
 
 const send = (method: string, path: string, body?: unknown) => fetch(url + path, { method, body: body ? JSON.stringify(body) : undefined })
@@ -74,14 +74,15 @@ describe('saved games', () => {
     rmSync(folder, { recursive: true })
   })
 
-  it('deletes the games unused for too long', () => {
+  it('deletes the games unused for too long', async () => {
     now = 0
-    const old = store.create('{}')
-    const kept = store.create('{}')
+    const old = await store.create('{}')
+
+    const kept = await store.create('{}')
     now = 40 * 24 * 60 * 60 * 1000
-    store.read(kept)
-    expect(store.purge(30)).toBe(1)
-    expect(store.read(old)).toBeNull()
-    expect(store.read(kept)).toBe('{}')
+    await store.read(kept)
+    expect(await store.purge(30)).toBe(1)
+    expect(await store.read(old)).toBeNull()
+    expect(await store.read(kept)).toBe('{}')
   })
 })

@@ -184,6 +184,25 @@ export function createRoyApi(
   const paying = new Set<string>()
   /** Calls of each member within the window. */
   const hits = new Map<string, number[]>()
+  /** What the store is asked for each member, one after the other. */
+  const asking = new Map<string, Promise<unknown>>()
+
+  /**
+   * Asks the store for one member alone. The store answers later: two
+   * requests of the same member must not read the same run, nor the same
+   * open order, before either wrote it.
+   */
+  const alone = <T>(discordId: string, ask: () => Promise<T>): Promise<T> => {
+    const run = (asking.get(discordId) ?? Promise.resolve()).then(ask)
+
+    asking.set(
+      discordId,
+      run.finally(() => {
+        if (asking.get(discordId) === run) asking.delete(discordId)
+      }),
+    )
+    return run
+  }
 
   /** True past the burst: the member is calling too fast. */
   const tooMany = (discordId: string, burst: number) => {
@@ -202,15 +221,16 @@ export function createRoyApi(
    * already been, but climbs one wave at a time and no faster than the waves
    * can really follow one another: a wave nobody reached is ignored.
    */
-  const track = (discordId: string, declared: unknown) => {
+  const track = async (discordId: string, declared: unknown) => {
     if (!Number.isInteger(declared) || Number(declared) < 1) return
 
-    const run = store.royRun(discordId)
+    const run = await store.royRun(discordId)
+
     const best = run?.reached ?? 0
     const target = Math.min(Number(declared), best + 1, WAVES.total)
 
     if (target <= best) {
-      if (run?.tracked !== target) store.royTrackRun(discordId, target, best, run?.advancedAt ?? 0)
+      if (run?.tracked !== target) await store.royTrackRun(discordId, target, best, run?.advancedAt ?? 0)
       return
     }
 
@@ -218,7 +238,7 @@ export function createRoyApi(
 
     if (last && now() - last < REWARD_SPACING_MS) return
 
-    store.royTrackRun(discordId, target, target, now())
+    await store.royTrackRun(discordId, target, target, now())
   }
 
   const { call, balanceOf, pay } = createRoyBank(send)
@@ -244,24 +264,31 @@ export function createRoyApi(
     if (typeof item !== 'string') return null
     if (!Number.isInteger(wave) || Number(wave) < 1) return null
 
-    track(discordId, wave)
+    // The wave of the server, not the one asked: a run cannot shop at the
+    // prices of another. A purchase whose answer was lost is sent again with
+    // its transaction: the member pays once. Anything else is a new one.
+    const bought = await alone(discordId, async () => {
+      await track(discordId, wave)
 
-    const run = store.royRun(discordId)
+      const run = await store.royRun(discordId)
 
-    if (run === null) return null
-    // The wave of the server, not the one asked: a run cannot shop at the prices of another.
-    const price = purchasePrice(item, run.tracked, weapon)
+      const price = run && purchasePrice(item, run.tracked, weapon)
 
-    if (price === null) return null
-    // A purchase whose answer was lost is sent again with its transaction:
-    // the member pays once. Anything else is a new one.
-    const key = JSON.stringify([item, run.tracked, weapon ?? null])
-    const open = store.royOrder(discordId)
-    const transaction = open?.key === key ? open.transaction : randomUUID()
+      if (!run || price === null) return { run, price, transaction: '' }
 
-    store.royRememberOrder(discordId, key, transaction)
-    const outcome = await pay(settings, discordId, price, `Pixel Siege : ${ITEM_NAMES[item]} (vague ${run.tracked})`, transaction)
-    store.royForgetOrder(discordId)
+      const key = JSON.stringify([item, run.tracked, weapon ?? null])
+      const open = await store.royOrder(discordId)
+
+      const transaction = open?.key === key ? open.transaction : randomUUID()
+
+      await store.royRememberOrder(discordId, key, transaction)
+      return { run, price, transaction }
+    })
+
+    if (!bought.run || bought.price === null) return null
+
+    const outcome = await pay(settings, discordId, bought.price, `Pixel Siege : ${ITEM_NAMES[item]} (vague ${bought.run.tracked})`, bought.transaction)
+    await store.royForgetOrder(discordId)
     return outcome
   }
 
@@ -288,10 +315,15 @@ export function createRoyApi(
 
     if (kills === null) return null
 
-    const reached = store.royRun(discordId)?.reached ?? 0
-    track(discordId, wave)
+    const { reached, run } = await alone(discordId, async () => {
+      const reached = (await store.royRun(discordId))?.reached ?? 0
 
-    const run = store.royRun(discordId)
+      await track(discordId, wave)
+      return {
+        reached,
+        run: await store.royRun(discordId),
+      }
+    })
 
     if (run === null) return null
 
@@ -302,14 +334,14 @@ export function createRoyApi(
     const none = { amount: 0, balance: null }
 
     if (run.rewardedAt && now() - run.rewardedAt < REWARD_SPACING_MS) return none
-    if (store.royEarned(utcDay(), discordId) + amount > settings.dailyReward) return none
+    if ((await store.royEarned(utcDay(), discordId)) + amount > settings.dailyReward) return none
     if (paying.has(discordId)) return none
 
     paying.add(discordId)
 
     try {
       const day = utcDay()
-      let budget = store.royBudget(day)
+      let budget = await store.royBudget(day)
 
       if (budget === null) {
         const bank = await call(settings, '/bank')
@@ -318,14 +350,14 @@ export function createRoyApi(
 
         const { balance } = (await bank.json()) as { balance: number }
         budget = Number.isFinite(balance) ? Math.max(0, Math.floor(balance * settings.bankShare)) : 0
-        store.roySpendBudget(day, budget)
+        await store.roySpendBudget(day, budget)
       }
 
       if (amount > budget) return none
       // Counted before the payout: one that fails unanswered may have passed.
-      store.roySpendBudget(day, budget - amount)
-      store.royEarn(day, discordId, amount)
-      store.royRewardedAt(discordId, now())
+      await store.roySpendBudget(day, budget - amount)
+      await store.royEarn(day, discordId, amount)
+      await store.royRewardedAt(discordId, now())
       const payout = { transactionID: randomUUID(), discordID: discordId, amount, reason: `Pixel Siege : vague ${run.tracked} passée` }
       const response = await call(settings, '/bank/payouts', payout)
 

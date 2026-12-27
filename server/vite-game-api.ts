@@ -1,7 +1,7 @@
 /* Serves the API and the sessions from the Vite dev and preview servers. */
 import { existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import type { Connect, Plugin } from 'vite'
+import type { Connect, HttpServer, Plugin } from 'vite'
 import { createDiscordAuth, discordConfig } from './discord-auth.ts'
 import { createDiscordBot } from './discord-bot.ts'
 import { handleGameRequest, openConfiguredStore, serverSecret } from './games-api.ts'
@@ -52,29 +52,32 @@ function api(auth: Auth, games: GameStore) {
 
 const discordAuth = () => createDiscordAuth(discordConfig(process.env), serverSecret())
 
-export function gameApi(): Plugin {
-  return {
-    name: 'pixel-siege-api',
-    configureServer: (server) => {
-      loadLocalEnv()
-      const auth = discordAuth()
-      const games = openConfiguredStore()
-      const { middleware, wornBy, relay, bot } = api(auth, games)
-      server.middlewares.use(middleware)
+/** Serves the API and the sessions of a Vite server, once its store answers. */
+function attach(server: { middlewares: Connect.Server; httpServer?: HttpServer | null }) {
+  loadLocalEnv()
+  const auth = discordAuth()
+  const opened = openConfiguredStore().then((games) => ({ games, ...api(auth, games) }))
 
-      if (server.httpServer) {
-        const attached = attachSessionRelay(server.httpServer, auth.allows, games, wornBy, relay)
-        bot.setReserve(attached.reserve)
-      }
-    },
-    configurePreviewServer: (server) => {
-      loadLocalEnv()
-      const auth = discordAuth()
-      const games = openConfiguredStore()
-      const { middleware, wornBy, relay, bot } = api(auth, games)
-      server.middlewares.use(middleware)
-      const attached = attachSessionRelay(server.httpServer, auth.allows, games, wornBy, relay)
-      bot.setReserve(attached.reserve)
-    },
-  }
+  // A request waits for the store rather than falls through to the pages.
+  server.middlewares.use((request, response, next) => {
+    void opened.then(
+      ({ middleware }) => middleware(request, response, next),
+      (error: unknown) => {
+        console.error('The store cannot be opened', error)
+        response.writeHead(500).end()
+      },
+    )
+  })
+
+  void opened.then(({ games, wornBy, relay, bot }) => {
+    if (!server.httpServer) return
+
+    const attached = attachSessionRelay(server.httpServer, auth.allows, games, wornBy, relay)
+
+    bot.setReserve(attached.reserve)
+  })
+}
+
+export function gameApi(): Plugin {
+  return { name: 'pixel-siege-api', configureServer: attach, configurePreviewServer: attach }
 }

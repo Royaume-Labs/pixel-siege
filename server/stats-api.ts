@@ -67,7 +67,7 @@ export function createStatsApi(store: GameStore, userOf: ReturnType<typeof creat
 
     if (!(CHAPTERS as readonly string[]).includes(chapter)) return reply(404)
     if (request.method === 'GET') {
-      return reply(200, store.chapterStats(chapter))
+      return reply(200, await store.chapterStats(chapter))
     }
     if (request.method !== 'POST') return reply(405)
     // A JSON type cannot be sent by another site without its consent.
@@ -100,8 +100,8 @@ export function createStatsApi(store: GameStore, userOf: ReturnType<typeof creat
       if (tooMany(player)) return reply(429)
     }
 
-    store.recordProgress(chapter, player, report.wave, report.completed)
-    reply(200, store.chapterStats(chapter))
+    await store.recordProgress(chapter, player, report.wave, report.completed)
+    reply(200, await store.chapterStats(chapter))
   }
 
   /** @returns False when the request is not about statistics. */

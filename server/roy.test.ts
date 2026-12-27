@@ -13,7 +13,7 @@ const player = () => ({ id: '42', name: 'Gaël', avatarUrl: '' })
 const DAY = 24 * 60 * 60 * 1000
 let clock = DAY
 /** One closing per store, whatever goes through `build`. */
-const stops = new Map<GameStore, () => void>()
+const stops = new Map<GameStore, () => Promise<void>>()
 
 /** Each test gets a server of its own: nothing of a run survives it. */
 const build = (store: GameStore = openGameStore(':memory:'), roll: () => number = Math.random) => {
@@ -43,8 +43,8 @@ afterAll(() => {
   server.close()
 })
 
-afterEach(() => {
-  for (const close of stops.values()) close()
+afterEach(async () => {
+  for (const close of stops.values()) await close()
 
   stops.clear()
 })
@@ -96,6 +96,22 @@ describe('ROY', () => {
     const response = await buy({ ...order(500), amount: 1 })
     expect(await response.json()).toEqual({ result: 'paid', balance: 550 })
     expect(sent(0)).toMatchObject({ discordID: '42', amount: 200 })
+  })
+
+  it('charges once for two purchases sent at once', async () => {
+    // A bank that takes its time, as a real one does: the second purchase comes before the first is answered.
+    royApi.mockImplementation(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 30))
+      return applied()
+    })
+    const answers = await Promise.all([
+      buy(order()),
+      buy(order()),
+    ])
+
+    // The second purchase finds the order the first wrote, and sends its transaction.
+    expect(answers.map(({ status }) => status)).toEqual([200, 200])
+    expect(sent(1).transactionID).toBe(sent(0).transactionID)
   })
 
   it('retries with the same transaction, applied once', async () => {
@@ -160,7 +176,7 @@ describe('ROY', () => {
     const store = openGameStore(':memory:')
 
     handle = build(store, () => 0)
-    store.royTrackRun('42', 9, 9, clock - 61_000)
+    await store.royTrackRun('42', 9, 9, clock - 61_000)
     royApi.mockResolvedValueOnce(Response.json({ balance: 100_000 })).mockResolvedValueOnce(Response.json({ balance: 700 }))
     expect(await win(10, { 'zombie-gold': 1 })).toEqual({ amount: 609, balance: 700 })
     expect(sent(1)).toMatchObject({ discordID: '42', amount: 609 })
@@ -170,7 +186,7 @@ describe('ROY', () => {
     const store = openGameStore(':memory:')
 
     handle = build(store, () => 0)
-    store.royTrackRun('42', 10, 10, clock - 61_000)
+    await store.royTrackRun('42', 10, 10, clock - 61_000)
     royApi.mockResolvedValueOnce(Response.json({ balance: 100_000 })).mockResolvedValueOnce(Response.json({ balance: 700 }))
     expect(await win(10, { 'zombie-standard': 3 })).toEqual({ amount: 109, balance: 700 })
   })
@@ -185,9 +201,9 @@ describe('ROY', () => {
     handle = build(store)
     const day = new Date(clock).toISOString().slice(0, 10)
 
-    expect(store.royEarned(day, '42')).toBe(100)
-    expect(store.royBudget(day)).toBe(1900)
-    expect(store.royRun('42')).toEqual({ tracked: 1, reached: 1, advancedAt: clock, rewardedAt: clock })
+    expect(await store.royEarned(day, '42')).toBe(100)
+    expect(await store.royBudget(day)).toBe(1900)
+    expect(await store.royRun('42')).toEqual({ tracked: 1, reached: 1, advancedAt: clock, rewardedAt: clock })
   })
 
   it('climbs one wave at a time', async () => {

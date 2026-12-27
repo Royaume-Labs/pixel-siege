@@ -11,10 +11,10 @@ const discord = vi.fn<(url: string, init?: RequestInit) => Promise<Response>>()
 const { publicKey, privateKey } = generateKeyPairSync('ed25519')
 const verifyKey = (publicKey.export({ type: 'spki', format: 'der' }) as Buffer).subarray(-32).toString('hex')
 
-const stops: (() => void)[] = []
+const stops: (() => unknown)[] = []
 
-afterEach(() => {
-  stops.splice(0).forEach((stop) => stop())
+afterEach(async () => {
+  await Promise.all(stops.splice(0).map((stop) => stop()))
   discord.mockReset()
   vi.restoreAllMocks()
 })
@@ -35,16 +35,16 @@ async function startedBot({
   const store = openGameStore(':memory:')
   const bot = createDiscordBot('bot-token', 'https://play.example', store, {
     fetch: discord as unknown as typeof fetch,
-    reserve: () => 'ABCDE',
+    reserve: async () => 'ABCDE',
     maintenanceAdminId,
     gateway,
   })
 
   discord.mockResolvedValueOnce(Response.json({ id: '777', verify_key: verifyKey })).mockResolvedValueOnce(Response.json([]))
   await bot.start()
-  stops.push(() => {
+  stops.push(async () => {
     bot.stop()
-    store.close()
+    await store.close()
   })
   return { bot, store }
 }
@@ -97,8 +97,8 @@ describe('the Discord bot', () => {
 
   it('answers the statistics of the game', async () => {
     const { bot, store } = await startedBot()
-    store.recordKills('discord:1', 'zombie-standard', 900)
-    store.recordRun('discord:1', 12, true)
+    await store.recordKills('discord:1', 'zombie-standard', 900)
+    await store.recordRun('discord:1', 12, true)
     const url = await served(bot)
 
     const answer = await ask(url, {
@@ -114,9 +114,9 @@ describe('the Discord bot', () => {
 
   it('answers the leaderboard with the names of Discord', async () => {
     const { bot, store } = await startedBot()
-    store.recordKills('discord:1', 'zombie-standard', 30)
-    store.recordKills('discord:2', 'zombie-standard', 20)
-    store.recordKills('anonymous:9', 'zombie-standard', 99)
+    await store.recordKills('discord:1', 'zombie-standard', 30)
+    await store.recordKills('discord:2', 'zombie-standard', 20)
+    await store.recordKills('anonymous:9', 'zombie-standard', 99)
     discord.mockImplementation((url) =>
       Promise.resolve(
         url.endsWith('/users/1')
@@ -235,7 +235,7 @@ describe('the Discord bot', () => {
         embeds: [{ description: 'Le jeu est fermé.' }],
       },
     })
-    expect(store.maintenance()).toBe(true)
+    expect(await store.maintenance()).toBe(true)
 
     const close = await askMaintenance('42', 'off')
     expect(await close.json()).toMatchObject({
@@ -243,7 +243,7 @@ describe('the Discord bot', () => {
         embeds: [{ description: 'Le jeu est rouvert.' }],
       },
     })
-    expect(store.maintenance()).toBe(false)
+    expect(await store.maintenance()).toBe(false)
 
     const stranger = await askMaintenance('7', 'on')
     expect(await stranger.json()).toMatchObject({
@@ -251,7 +251,7 @@ describe('the Discord bot', () => {
         embeds: [{ description: 'Seul l’administrateur peut faire ça.' }],
       },
     })
-    expect(store.maintenance()).toBe(false)
+    expect(await store.maintenance()).toBe(false)
   })
 
   it('hands out a room with a button to play', async () => {
@@ -283,9 +283,9 @@ describe('the Discord bot', () => {
 
   it('answers the profile of the one who asked, or of the member named', async () => {
     const { bot, store } = await startedBot()
-    store.recordKills('discord:42', 'zombie-standard', 8)
-    store.recordRun('discord:42', 66, false)
-    store.recordKills('discord:7', 'zombie-standard', 3)
+    await store.recordKills('discord:42', 'zombie-standard', 8)
+    await store.recordRun('discord:42', 66, false)
+    await store.recordKills('discord:7', 'zombie-standard', 3)
     const url = await served(bot)
 
     const self = await ask(url, {

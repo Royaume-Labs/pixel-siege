@@ -4,9 +4,9 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { openGameStore } from './game-store.ts'
 import { createTelemetryApi } from './telemetry-api.ts'
 
-const stops: (() => void)[] = []
+const stops: (() => Promise<void>)[] = []
 
-afterEach(() => stops.splice(0).forEach((stop) => stop()))
+afterEach(() => Promise.all(stops.splice(0).map((stop) => stop())))
 
 async function serve(signIn = false, userId?: string) {
   const store = openGameStore(':memory:')
@@ -15,9 +15,9 @@ async function serve(signIn = false, userId?: string) {
     if (!handle(request, response)) response.writeHead(404).end()
   })
   await new Promise<void>((done) => server.listen(0, done))
-  stops.push(() => {
+  stops.push(async () => {
     server.close()
-    store.close()
+    await store.close()
   })
   const { port } = server.address() as AddressInfo
   return {
@@ -42,7 +42,7 @@ describe('telemetry API', () => {
       kills: { 'zombie-standard': 3 },
     })
 
-    expect(store.playerCounters('discord:42').kills).toBe(10)
+    expect((await store.playerCounters('discord:42')).kills).toBe(10)
   })
 
   it('counts the runs, won and lost', async () => {
@@ -51,7 +51,7 @@ describe('telemetry API', () => {
     await post('/api/telemetry/runs', { wave: 9, victory: false })
     await post('/api/telemetry/runs', { wave: 500, victory: true })
 
-    const counters = store.playerCounters('discord:42')
+    const counters = await store.playerCounters('discord:42')
     expect([counters.runs, counters.victories]).toEqual([2, 1])
   })
 

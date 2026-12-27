@@ -8,6 +8,7 @@ import type { IncomingMessage, ServerResponse } from 'node:http'
 import { dirname, join } from 'node:path'
 import { parseSavedGame } from '../src/shared/types/saved-game.ts'
 import { openGameStore, type GameStore } from './game-store.ts'
+import { openPostgresStore } from './postgres-store.ts'
 
 const ROUTE = /^\/api\/games(?:\/([0-9a-f]{32}))?$/
 const MAX_BYTES = 16 * 1024
@@ -35,19 +36,24 @@ export function serverSecret(env: Record<string, string | undefined> = process.e
   return env.GAMES_SECRET || storedSecret(dirname(databasePath(env)))
 }
 
-/** The store the environment asks for, emptied of old games every hour. */
-export function openConfiguredStore(env: Record<string, string | undefined> = process.env): GameStore {
-  const store = openGameStore(databasePath(env), { secret: serverSecret(env) })
+/** The store the environment asks for: PostgreSQL with `DATABASE_URL`, SQLite otherwise; emptied of old games every hour. */
+export async function openConfiguredStore(env: Record<string, string | undefined> = process.env): Promise<GameStore> {
+  // The key stays beside the SQLite file, whatever the store: it stands for the ids of the saved games.
+  const secret = serverSecret(env)
+  const store = env.DATABASE_URL
+    ? await openPostgresStore(env.DATABASE_URL, { secret, sqlitePath: databasePath(env) })
+    : openGameStore(databasePath(env), { secret })
   // A year: a player who comes back must find their save, and a squad their
   // room, whatever happened to the server in between.
   const days = Number(env.GAME_TTL_DAYS) || 365
   const roomDays = Number(env.ROOM_TTL_DAYS) || 365
-  const purge = () => {
-    store.purge(days)
-    store.purgeRooms(roomDays)
+  const purge = async () => {
+    await store.purge(days)
+    await store.purgeRooms(roomDays)
   }
-  purge()
-  setInterval(purge, PURGE_EVERY).unref()
+
+  await purge()
+  setInterval(() => void purge().catch((error: unknown) => console.error('Purging the store failed', error)), PURGE_EVERY).unref()
   return store
 }
 
@@ -80,21 +86,21 @@ async function answer(store: GameStore, request: IncomingMessage, response: Serv
   const { method } = request
 
   if (method === 'GET' && id) {
-    const data = store.read(id)
+    const data = await store.read(id)
     return data ? reply(200, data) : reply(404)
   }
   if (method === 'DELETE' && id) {
-    store.remove(id)
+    await store.remove(id)
     return reply(204)
   }
   if ((method === 'POST' && !id) || (method === 'PUT' && id)) {
     const data = gameIn(await readBody(request))
 
     if (!data) return reply(400)
-    if (id) return reply(store.update(id, data) ? 204 : 404)
+    if (id) return reply((await store.update(id, data)) ? 204 : 404)
 
     // A full store makes room, so a save is never refused.
-    return reply(201, JSON.stringify({ id: store.create(data) }))
+    return reply(201, JSON.stringify({ id: await store.create(data) }))
   }
 
   reply(405)

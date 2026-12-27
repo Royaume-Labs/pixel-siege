@@ -12,6 +12,7 @@ import { createSkinsApi } from './skins-api.ts'
 import { createStatsApi } from './stats-api.ts'
 import { createTelemetryApi } from './telemetry-api.ts'
 import { attachSessionRelay } from './session-relay.ts'
+import { webrtcConfig } from '../src/ui/voice/ice-servers.ts'
 
 const ROOT = fileURLToPath(new URL('../dist', import.meta.url))
 // Local runs keep their secrets in `.env`, beside the repository.
@@ -39,7 +40,7 @@ const BUNDLE = /^\/assets\/[^/]+-[\w-]{8}\.\w+$/
 /** Text and voxel models, which shrink three times or more on the way. */
 const COMPRESSED = new Set(['.html', '.js', '.css', '.json', '.glb', '.gltf'])
 
-const games = openConfiguredStore()
+const games = await openConfiguredStore()
 
 const signIn = discordConfig(process.env)
 
@@ -68,12 +69,22 @@ const server = createServer((request, response) => {
 
   const { pathname } = new URL(request.url ?? '/', 'http://localhost')
 
+  if (pathname === '/api/webrtc') {
+    response.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }).end(JSON.stringify(webrtcConfig(process.env)))
+    return
+  }
   if (pathname === '/health') {
     response.writeHead(200, { 'Content-Type': 'text/plain' }).end('ok')
     return
   }
   if (pathname === '/api/maintenance') {
-    response.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }).end(JSON.stringify({ enabled: games.maintenance() }))
+    games
+      .maintenance()
+      .then((enabled) => response.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }).end(JSON.stringify({ enabled })))
+      .catch((error: unknown) => {
+        console.error('Maintenance request failed', error)
+        response.writeHead(500).end()
+      })
     return
   }
 

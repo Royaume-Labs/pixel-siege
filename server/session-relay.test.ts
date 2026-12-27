@@ -1,5 +1,6 @@
 import { createServer } from 'node:http'
 import type { AddressInfo } from 'node:net'
+import WebSocket from 'ws'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { MAX_PLAYERS, SESSION_ENDPOINT } from '../src/game/net/protocol.ts'
 import type { SessionMessage } from '../src/game/net/session.ts'
@@ -178,6 +179,41 @@ describe('session relay', () => {
 
     expect(reason).toBe('Too many attempts')
   })
+
+  it('pings a silent socket, and cuts off one that never answers', async () => {
+    vi.useFakeTimers({
+      toFake: ['setInterval', 'clearInterval'],
+    })
+    const beating = createServer()
+
+    attachSessionRelay(beating)
+    await new Promise<void>((resolve) => beating.listen(0, resolve))
+    const { port } = beating.address() as AddressInfo
+    const answered = new WebSocket(`ws://localhost:${port}${SESSION_ENDPOINT}`)
+    const mute = new WebSocket(`ws://localhost:${port}${SESSION_ENDPOINT}`)
+    const opened = (socket: WebSocket) => new Promise<void>((resolve) => socket.on('open', resolve))
+    await Promise.all([
+      opened(answered),
+      opened(mute),
+    ])
+    // A socket that died without closing: the pings are never answered.
+    mute.pong = () => {}
+    let pings = 0
+    answered.on('ping', () => pings++)
+
+    vi.advanceTimersByTime(30_000)
+    await vi.waitFor(() => expect(pings).toBe(1))
+    // The answer travels before the next ping is sent.
+    await new Promise((resolve) => setTimeout(resolve, 200))
+
+    vi.advanceTimersByTime(30_000)
+    await vi.waitFor(() => expect(mute.readyState).toBe(WebSocket.CLOSED))
+    expect(answered.readyState).toBe(WebSocket.OPEN)
+
+    answered.terminate()
+    beating.close()
+    vi.useRealTimers()
+  })
 })
 
 describe('a run the server lost', () => {
@@ -192,7 +228,7 @@ describe('a run the server lost', () => {
     const code = await host.host()
     host.send({ type: 'start-run', seed: 'A', difficulty: 'normal' })
     // The server dies before the host sent its first checkpoint.
-    await eventually(() => expect(store.loadRoom(code)).not.toBeNull())
+    await vi.waitFor(async () => expect(await store.loadRoom(code)).not.toBeNull())
     host.leave()
     first.close()
 
@@ -212,6 +248,92 @@ describe('a run the server lost', () => {
     await eventually(() => expect(inbox).toContainEqual({ type: 'start-run', seed: 'A', difficulty: 'normal' }))
     back.leave()
     second.close()
+    await store.close()
+  })
+})
+
+describe('a store that answers late', () => {
+  /** A store that takes its time to read a room. */
+  function slow() {
+    const saved = new Map<string, string>()
+    const loadRoom = vi.fn(async (code: string) => {
+      await new Promise((resolve) => setTimeout(resolve, 40))
+      return saved.get(code) ?? null
+    })
+
+    return {
+      store: {
+        saveRoom: async (code: string, data: string) => void saved.set(code, data),
+        loadRoom,
+        removeRoom: async (code: string) => void saved.delete(code),
+      },
+      loadRoom,
+    }
+  }
+
+  const opened = (address: string) => {
+    const socket = new WebSocket(address)
+    const inbox: {
+      type: string
+      [key: string]: unknown
+    }[] = []
+
+    socket.on('message', (data) => inbox.push(JSON.parse(String(data))))
+    return new Promise<typeof socket>((resolve) => socket.on('open', () => resolve(socket))).then((ready) => ({ socket: ready, inbox }))
+  }
+
+  it('gives one seat to a socket whose next messages come before the answer', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    const late = createServer()
+    const { store, loadRoom } = slow()
+    const relay = attachSessionRelay(late, undefined, store)
+
+    await new Promise<void>((resolve) => late.listen(0, resolve))
+    const { port } = late.address() as AddressInfo
+    const { socket, inbox } = await opened(`ws://localhost:${port}${SESSION_ENDPOINT}`)
+
+    // A second hello before the first is answered: it is refused as that of a seated player.
+    socket.send(JSON.stringify({ type: 'host' }))
+    socket.send(JSON.stringify({ type: 'host' }))
+    await vi.waitFor(() => expect(inbox.some((message) => message.type === 'welcome')).toBe(true))
+    await new Promise((resolve) => setTimeout(resolve, 100))
+
+    const welcomes = inbox.filter((message) => message.type === 'welcome')
+
+    expect(welcomes).toHaveLength(1)
+    expect(welcomes[0]).toMatchObject({ host: true })
+    expect(loadRoom).toHaveBeenCalledTimes(1)
+    expect(relay.size).toBe(1)
+
+    socket.close()
+    late.close()
+  })
+
+  it('never gives two hosts the same code', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    const late = createServer()
+    const relay = attachSessionRelay(late, undefined, slow().store)
+
+    await new Promise<void>((resolve) => late.listen(0, resolve))
+    const { port } = late.address() as AddressInfo
+    const address = `ws://localhost:${port}${SESSION_ENDPOINT}`
+    const hosts = await Promise.all([
+      opened(address),
+      opened(address),
+    ])
+
+    for (const { socket } of hosts) socket.send(JSON.stringify({ type: 'host' }))
+
+    await vi.waitFor(() => expect(hosts.flatMap(({ inbox }) => inbox).filter((message) => message.type === 'welcome')).toHaveLength(2))
+
+    const codes = hosts.map(({ inbox }) => inbox.find((message) => message.type === 'welcome')!.code)
+
+    expect(new Set(codes).size).toBe(2)
+    expect(relay.size).toBe(2)
+
+    for (const { socket } of hosts) socket.close()
+
+    late.close()
   })
 })
 
@@ -265,7 +387,7 @@ describe('what the relay says about rooms', () => {
     await new Promise<void>((resolve) => guarded.listen(0, resolve))
     const { port } = guarded.address() as AddressInfo
     const player = new SocketSession(`ws://localhost:${port}${SESSION_ENDPOINT}`)
-    const code = relay.reserve()
+    const code = await relay.reserve()
 
     await player.join(code)
     expect(player.isHost).toBe(true)

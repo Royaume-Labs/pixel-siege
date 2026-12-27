@@ -4,9 +4,9 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { openGameStore } from './game-store.ts'
 import { createStatsApi } from './stats-api.ts'
 
-const stops: (() => void)[] = []
+const stops: (() => Promise<void>)[] = []
 
-afterEach(() => stops.splice(0).forEach((stop) => stop()))
+afterEach(() => Promise.all(stops.splice(0).map((stop) => stop())))
 
 async function serve(signIn = false, userId?: string) {
   const store = openGameStore(':memory:')
@@ -15,9 +15,9 @@ async function serve(signIn = false, userId?: string) {
     if (!handle(request, response)) response.writeHead(404).end()
   })
   await new Promise<void>((done) => server.listen(0, done))
-  stops.push(() => {
+  stops.push(async () => {
     server.close()
-    store.close()
+    await store.close()
   })
   const { port } = server.address() as AddressInfo
   const url = `http://localhost:${port}/api/stats/royaume`

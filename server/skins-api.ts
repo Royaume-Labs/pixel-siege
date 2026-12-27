@@ -44,29 +44,25 @@ export function createSkinsApi(
     return id ? { key: `anonymous:${id}`, discordId: null } : null
   }
 
-  const ownedBy = (key: string) =>
-    store
-      .skins(key, currency)
-      .filter((row) => row.owned)
-      .map((row) => `${row.weapon}:${row.skin}`)
+  const ownedBy = async (key: string) => (await store.skins(key, currency)).filter((row) => row.owned).map((row) => `${row.weapon}:${row.skin}`)
 
   /** What a player wears and really owns: what the others are shown. */
-  function wornBy(request: IncomingMessage) {
+  async function wornBy(request: IncomingMessage): Promise<Record<string, string>> {
     const player = playerOf(request)
 
     if (!player) return {}
 
-    const owned = new Set(ownedBy(player.key))
-    return Object.fromEntries(Object.entries(store.wornSkins(player.key)).filter(([weapon, skin]) => owned.has(skinKey(weapon, skin))))
+    const owned = new Set(await ownedBy(player.key))
+    return Object.fromEntries(Object.entries(await store.wornSkins(player.key)).filter(([weapon, skin]) => owned.has(skinKey(weapon, skin))))
   }
 
   async function account(request: IncomingMessage, player: Player): Promise<SkinAccount> {
     const balance = roy && (await bank.balanceOf(roy, player.discordId!).catch(() => null))
-    const equipped = wornBy(request)
+    const equipped = await wornBy(request)
     return {
       currency,
       balance,
-      owned: ownedBy(player.key),
+      owned: await ownedBy(player.key),
       equipped,
     }
   }
@@ -77,30 +73,30 @@ export function createSkinsApi(
     if (price === null) return null
     // A universal skin belongs to no weapon in particular.
     const item = skinOf(weapon, skin)!.universal ? ALL_WEAPONS : weapon
-    const known = store.skins(key, currency).find((row) => row.weapon === item && row.skin === skin)
+    const known = (await store.skins(key, currency)).find((row) => row.weapon === item && row.skin === skin)
 
     if (known?.owned) return 'owned'
     // Written down before the payment: if its answer is lost, the next try
     // sends the same one, and the bank applies it once.
     const row = { weapon: item, skin, price: known?.price ?? price, transaction: known?.transaction ?? randomUUID(), owned: false }
 
-    if (!store.saveSkin(key, currency, row)) throw new Error('Store full')
+    if (!(await store.saveSkin(key, currency, row))) throw new Error('Store full')
 
     const { name } = skinOf(weapon, skin)!
     const rarity = SKIN_RARITIES[skinOf(weapon, skin)!.rarity].name
     const { result } = await bank.pay(roy, discordId!, row.price, `Pixel Siege : skin ${name} (${rarity})`, row.transaction)
 
     if (result === 'paid') {
-      store.saveSkin(key, currency, { ...row, owned: true })
+      await store.saveSkin(key, currency, { ...row, owned: true })
       return 'paid'
     }
 
-    store.dropSkin(key, currency, item, skin)
+    await store.dropSkin(key, currency, item, skin)
     return result === 'insufficient' ? 'insufficient' : 'unknown-player'
   }
 
   /** `ALL_WEAPONS` puts a universal skin on every weapon at once. */
-  function wear({ key }: Player, weapon: string, skin: string) {
+  async function wear({ key }: Player, weapon: string, skin: string) {
     const every = weapon === ALL_WEAPONS
     const weapons = every ? Object.keys(KINGDOM_ARMS) : [weapon]
     const found = skinOf(weapons[0]!, skin)
@@ -111,11 +107,11 @@ export function createSkinsApi(
 
     const common = skin === COMMON_SKIN
 
-    if (!common && !ownedBy(key).includes(skinKey(weapons[0]!, skin))) {
+    if (!common && !(await ownedBy(key)).includes(skinKey(weapons[0]!, skin))) {
       return false
     }
 
-    for (const id of weapons) store.wearSkin(key, id, common ? null : skin)
+    for (const id of weapons) await store.wearSkin(key, id, common ? null : skin)
 
     return true
   }
@@ -159,7 +155,7 @@ export function createSkinsApi(
     if (typeof weapon !== 'string' || typeof skin !== 'string') {
       return reply(400)
     }
-    if (worn) return reply(wear(player, weapon, skin) ? 204 : 403)
+    if (worn) return reply((await wear(player, weapon, skin)) ? 204 : 403)
     if (!roy) return reply(403)
     if (buying.has(player.key)) return reply(409)
 

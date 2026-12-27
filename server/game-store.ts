@@ -1,6 +1,7 @@
 /*
- * Saved games in SQLite, so that they outlive the server. Those left alone too
- * long are deleted.
+ * What the server keeps between two runs: saved games, rooms, skins, ROY,
+ * statistics. Every call answers a promise, be it served by SQLite
+ * (`openGameStore`) or by PostgreSQL (`postgres-store.ts`).
  */
 import { createHmac, randomBytes } from 'node:crypto'
 import { mkdirSync } from 'node:fs'
@@ -14,12 +15,12 @@ export const MAX_ROOMS = 2_000
 export const MAX_GAMES = 20_000
 /** Count no new player past this. */
 export const MAX_PLAYERS = 200_000
-const DAY = 24 * 60 * 60 * 1000
-
+/** A day, for the purges. */
+export const DAY = 24 * 60 * 60 * 1000
 /** Sell no new skin past this, against someone filling the disk. */
 export const MAX_SKIN_ROWS = 500_000
 /** Count no new kill row past this, for the same reason. */
-const MAX_KILL_ROWS = 500_000
+export const MAX_KILL_ROWS = 500_000
 
 export interface SkinRow {
   weapon: string
@@ -32,91 +33,97 @@ export interface SkinRow {
 
 export interface GameStore {
   /** Bought and pending skins of a player, never purged. */
-  skins(player: string, currency: string): SkinRow[]
+  skins(player: string, currency: string): Promise<SkinRow[]>
   /** @returns False when the store is full. */
-  saveSkin(player: string, currency: string, row: SkinRow): boolean
+  saveSkin(player: string, currency: string, row: SkinRow): Promise<boolean>
   /** Forget a payment the bank refused; a bought skin stays. */
-  dropSkin(player: string, currency: string, weapon: string, skin: string): void
-  wornSkins(player: string): Record<string, string>
+  dropSkin(player: string, currency: string, weapon: string, skin: string): Promise<void>
+  wornSkins(player: string): Promise<Record<string, string>>
   /** `null` goes back to the common skin. */
-  wearSkin(player: string, weapon: string, skin: string | null): void
+  wearSkin(player: string, weapon: string, skin: string | null): Promise<void>
   /** @returns The id of the new game: when the store is full, the least recently used one gives way. */
-  create(data: string): string
+  create(data: string): Promise<string>
   /** Reading a game counts as using it. */
-  read(id: string): string | null
+  read(id: string): Promise<string | null>
   /** @returns False for a game that is not there. */
-  update(id: string, data: string): boolean
-  remove(id: string): void
+  update(id: string, data: string): Promise<boolean>
+  remove(id: string): Promise<void>
   /** Delete the games unused for more than `days`. */
-  purge(days: number): number
+  purge(days: number): Promise<number>
   /** Online runs, kept under the code that joins them. */
-  saveRoom(code: string, data: string): void
-  loadRoom(code: string): string | null
-  removeRoom(code: string): void
+  saveRoom(code: string, data: string): Promise<void>
+  loadRoom(code: string): Promise<string | null>
+  removeRoom(code: string): Promise<void>
   /** Delete the rooms nobody played in for more than `days`. */
-  purgeRooms(days: number): number
+  purgeRooms(days: number): Promise<number>
   /** ROY won by a player on a UTC day: persisted, a restart must not reset the caps. */
-  royEarned(day: string, player: string): number
-  royEarn(day: string, player: string, amount: number): void
+  royEarned(day: string, player: string): Promise<number>
+  royEarn(day: string, player: string, amount: number): Promise<void>
   /** What the bank can still pay out that day, `null` until it is read. */
-  royBudget(day: string): number | null
-  roySpendBudget(day: string, left: number): void
+  royBudget(day: string): Promise<number | null>
+  roySpendBudget(day: string, left: number): Promise<void>
   /** The counted wave of a player's run, the best ever reached and when: the anti-farm memory. */
-  royRun(player: string): {
+  royRun(player: string): Promise<{
     tracked: number
     reached: number
     advancedAt: number
     rewardedAt: number
-  } | null
-  royTrackRun(player: string, tracked: number, reached: number, advancedAt: number): void
-  royRewardedAt(player: string, at: number): void
+  } | null>
+  royTrackRun(player: string, tracked: number, reached: number, advancedAt: number): Promise<void>
+  royRewardedAt(player: string, at: number): Promise<void>
   /** The purchase whose answer is missing, kept to be sent again with its transaction. */
-  royOrder(player: string): {
+  royOrder(player: string): Promise<{
     key: string
     transaction: string
-  } | null
-  royRememberOrder(player: string, key: string, transaction: string): void
-  royForgetOrder(player: string): void
+  } | null>
+  royRememberOrder(player: string, key: string, transaction: string): Promise<void>
+  royForgetOrder(player: string): Promise<void>
   /** Whether the game is closed by an administrator. */
-  maintenance(): boolean
-  setMaintenance(enabled: boolean): void
+  maintenance(): Promise<boolean>
+  setMaintenance(enabled: boolean): Promise<void>
   /** Zombies killed by a player, one row per kind. */
-  recordKills(player: string, kind: string, count: number): void
+  recordKills(player: string, kind: string, count: number): Promise<void>
   /** A finished run, won or lost, and the wave it reached. */
-  recordRun(player: string, wave: number, victory: boolean): void
+  recordRun(player: string, wave: number, victory: boolean): Promise<void>
   /** The public counters of the whole game. */
-  telemetryTotals(): {
+  telemetryTotals(): Promise<{
     players: number
     runs: number
     victories: number
     kills: number
-  }
+  }>
   /** The players with the most zombies killed. */
-  topKills(players: number): {
-    player: string
-    kills: number
-  }[]
+  topKills(players: number): Promise<
+    {
+      player: string
+      kills: number
+    }[]
+  >
   /** The players who went furthest in the waves. */
-  topWaves(players: number): {
-    player: string
-    wave: number
-  }[]
+  topWaves(players: number): Promise<
+    {
+      player: string
+      wave: number
+    }[]
+  >
   /** The players with the most victories. */
-  topVictories(players: number): {
-    player: string
-    victories: number
-  }[]
+  topVictories(players: number): Promise<
+    {
+      player: string
+      victories: number
+    }[]
+  >
   /** The public counters of one player. */
-  playerCounters(player: string): {
+  playerCounters(player: string): Promise<{
     kills: number
     runs: number
     victories: number
     bestWave: number
-  }
+  }>
   /** Keep the best a player ever did in a chapter; never purged. */
-  recordProgress(chapter: string, player: string, wave: number, completed: boolean): void
-  chapterStats(chapter: string): ChapterStats
-  close(): void
+  recordProgress(chapter: string, player: string, wave: number, completed: boolean): Promise<void>
+  chapterStats(chapter: string): Promise<ChapterStats>
+  close(): Promise<void>
 }
 
 export interface GameStoreOptions {
@@ -220,8 +227,10 @@ export function openGameStore(path: string, { now = Date.now, secret = '' }: Gam
   const drop = database.prepare('DELETE FROM games WHERE id = ?')
   const expire = database.prepare('DELETE FROM games WHERE used_at < ?')
 
+  // Nothing here awaits between a read and the write that follows it: every
+  // call is over before another one starts, as when the store was synchronous.
   return {
-    skins: (player, currency) =>
+    skins: async (player, currency) =>
       skinSelect
         .all(player, currency)
         .map((row) => ({
@@ -231,7 +240,7 @@ export function openGameStore(path: string, { now = Date.now, secret = '' }: Gam
           transaction: String(row.tx),
           owned: Boolean(row.owned),
         })),
-    saveSkin(player, currency, { weapon, skin, price, transaction, owned }) {
+    async saveSkin(player, currency, { weapon, skin, price, transaction, owned }) {
       // A payment already sent can always be finished.
       const known = skinSelect.all(player, currency).some((row) => row.weapon === weapon && row.skin === skin)
 
@@ -242,26 +251,26 @@ export function openGameStore(path: string, { now = Date.now, secret = '' }: Gam
       skinWrite.run(player, currency, weapon, skin, price, transaction, Number(owned))
       return true
     },
-    dropSkin: (player, currency, weapon, skin) => void skinDrop.run(player, currency, weapon, skin),
-    wornSkins: (player) =>
+    dropSkin: async (player, currency, weapon, skin) => void skinDrop.run(player, currency, weapon, skin),
+    wornSkins: async (player) =>
       Object.fromEntries(
         wornSelect.all(player).map((row) => [
           String(row.weapon),
           String(row.skin),
         ]),
       ),
-    wearSkin(player, weapon, skin) {
+    async wearSkin(player, weapon, skin) {
       if (skin === null) wornDrop.run(player, weapon)
       else wornWrite.run(player, weapon, skin)
     },
-    create(data) {
+    async create(data) {
       if (Number(count.get()!.total) >= MAX_GAMES) gameEvict.run()
       // Unguessable: knowing it is what gives access to the game.
       const id = randomBytes(16).toString('hex')
       insert.run(key(id), data, now())
       return id
     },
-    read(id) {
+    async read(id) {
       const row = select.get(key(id))
 
       if (!row) return null
@@ -269,28 +278,28 @@ export function openGameStore(path: string, { now = Date.now, secret = '' }: Gam
       touch.run(now(), key(id))
       return String(row.data)
     },
-    update: (id, data) => Number(write.run(data, now(), key(id)).changes) > 0,
-    remove: (id) => void drop.run(key(id)),
-    purge: (days) => Number(expire.run(now() - days * DAY).changes),
-    saveRoom(code, data) {
+    update: async (id, data) => Number(write.run(data, now(), key(id)).changes) > 0,
+    remove: async (id) => void drop.run(key(id)),
+    purge: async (days) => Number(expire.run(now() - days * DAY).changes),
+    async saveRoom(code, data) {
       if (Number(roomCount.get()!.total) >= MAX_ROOMS && !roomSelect.get(key(code))) roomEvict.run()
       roomWrite.run(key(code), data, now())
     },
-    loadRoom(code) {
+    async loadRoom(code) {
       const row = roomSelect.get(key(code))
       return row ? String(row.data) : null
     },
-    removeRoom: (code) => void roomDrop.run(key(code)),
-    purgeRooms: (days) => Number(roomExpire.run(now() - days * DAY).changes),
-    royEarned: (day, player) => Number((royEarnedSelect.get(day, player) as { won?: number } | undefined)?.won ?? 0),
-    royEarn: (day, player, amount) => void royEarnedWrite.run(day, player, amount),
-    royBudget: (day) => {
+    removeRoom: async (code) => void roomDrop.run(key(code)),
+    purgeRooms: async (days) => Number(roomExpire.run(now() - days * DAY).changes),
+    royEarned: async (day, player) => Number((royEarnedSelect.get(day, player) as { won?: number } | undefined)?.won ?? 0),
+    royEarn: async (day, player, amount) => void royEarnedWrite.run(day, player, amount),
+    async royBudget(day) {
       const row = royBudgetSelect.get(day) as { budget?: number } | undefined
 
       return row === undefined ? null : Number(row.budget)
     },
-    roySpendBudget: (day, left) => void royBudgetWrite.run(day, left),
-    royRun: (player) => {
+    roySpendBudget: async (day, left) => void royBudgetWrite.run(day, left),
+    async royRun(player) {
       const row = royRunSelect.get(player) as
         | {
             tracked?: number
@@ -304,9 +313,9 @@ export function openGameStore(path: string, { now = Date.now, secret = '' }: Gam
         ? null
         : { tracked: Number(row.tracked), reached: Number(row.reached), advancedAt: Number(row.advanced_at), rewardedAt: Number(row.rewarded_at) }
     },
-    royTrackRun: (player, tracked, reached, advancedAt) => void royRunWrite.run(player, tracked, reached, advancedAt),
-    royRewardedAt: (player, at) => void royRewardedWrite.run(at, player),
-    royOrder: (player) => {
+    royTrackRun: async (player, tracked, reached, advancedAt) => void royRunWrite.run(player, tracked, reached, advancedAt),
+    royRewardedAt: async (player, at) => void royRewardedWrite.run(at, player),
+    async royOrder(player) {
       const row = royOrderSelect.get(player) as
         | {
             key?: string
@@ -316,21 +325,21 @@ export function openGameStore(path: string, { now = Date.now, secret = '' }: Gam
 
       return row === undefined ? null : { key: String(row.key), transaction: String(row.tx) }
     },
-    royRememberOrder: (player, key, transaction) => void royOrderWrite.run(player, key, transaction),
-    royForgetOrder: (player) => void royOrderDrop.run(player),
-    maintenance: () => Boolean((maintenanceSelect.get() as { enabled?: number } | undefined)?.enabled),
-    setMaintenance: (enabled) => void maintenanceWrite.run(Number(enabled)),
-    recordKills(player, kind, count) {
+    royRememberOrder: async (player, key, transaction) => void royOrderWrite.run(player, key, transaction),
+    royForgetOrder: async (player) => void royOrderDrop.run(player),
+    maintenance: async () => Boolean((maintenanceSelect.get() as { enabled?: number } | undefined)?.enabled),
+    setMaintenance: async (enabled) => void maintenanceWrite.run(Number(enabled)),
+    async recordKills(player, kind, count) {
       if (!killKnown.get(player, kind) && Number(killCount.get()!.total) >= MAX_KILL_ROWS) return
 
       killWrite.run(player, kind, count)
     },
-    recordRun(player, wave, victory) {
+    async recordRun(player, wave, victory) {
       if (!runKnown.get(player) && Number(runCount.get()!.total) >= MAX_PLAYERS) return
 
       runWrite.run(player, Number(victory), wave)
     },
-    telemetryTotals: () => {
+    telemetryTotals: async () => {
       const totals = runTotal.get() as {
         runs: number
         victories: number
@@ -343,28 +352,28 @@ export function openGameStore(path: string, { now = Date.now, secret = '' }: Gam
         kills: Number((killTotal.get() as { kills: number }).kills),
       }
     },
-    topKills: (players) =>
+    topKills: async (players) =>
       (
         killTop.all(players) as {
           player: string
           kills: number
         }[]
       ).map((row) => ({ player: String(row.player), kills: Number(row.kills) })),
-    topWaves: (players) =>
+    topWaves: async (players) =>
       (
         waveTop.all(players) as {
           player: string
           wave: number
         }[]
       ).map((row) => ({ player: String(row.player), wave: Number(row.wave) })),
-    topVictories: (players) =>
+    topVictories: async (players) =>
       (
         runTop.all(players) as {
           player: string
           victories: number
         }[]
       ).map((row) => ({ player: String(row.player), victories: Number(row.victories) })),
-    playerCounters(player) {
+    async playerCounters(player) {
       const runs = runOf.get(player) as
         | {
             runs: number
@@ -380,14 +389,14 @@ export function openGameStore(path: string, { now = Date.now, secret = '' }: Gam
         bestWave: runs ? Number(runs.wave) : 0,
       }
     },
-    recordProgress(chapter, player, wave, completed) {
+    async recordProgress(chapter, player, wave, completed) {
       const full = Number(progressCount.get()!.total) >= MAX_PLAYERS
 
       if (full && !progressSelect.get(chapter, key(player))) return
 
       progressWrite.run(chapter, key(player), wave, Number(completed))
     },
-    chapterStats(chapter) {
+    async chapterStats(chapter) {
       const stats: ChapterStats = {
         players: 0,
         completed: 0,
@@ -405,6 +414,6 @@ export function openGameStore(path: string, { now = Date.now, secret = '' }: Gam
 
       return stats
     },
-    close: () => database.close(),
+    close: async () => void database.close(),
   }
 }

@@ -76,7 +76,7 @@ describe('skin shop', () => {
     const bought = await shop.buy('sakura', { price: 0 })
     expect(await bought.json()).toEqual({ result: 'paid' })
     expect((await shop.wear('sakura')).status).toBe(204)
-    expect(shop.worn()).toEqual({ rifle: 'sakura' })
+    expect(await shop.worn()).toEqual({ rifle: 'sakura' })
     expect(await shop.account()).toEqual({
       currency: 'roy',
       balance: 45_000 - skinPrice('rifle', 'sakura')!,
@@ -107,7 +107,7 @@ describe('skin shop', () => {
     await shop.buy('sakura')
     await shop.buy('roi-debene')
     expect((await everywhere('sakura')).status).toBe(204)
-    expect(shop.worn()).toMatchObject({ rifle: 'sakura', pistol: 'sakura' })
+    expect(await shop.worn()).toMatchObject({ rifle: 'sakura', pistol: 'sakura' })
     expect((await everywhere('roi-debene')).status).toBe(403)
     const other = { weapon: 'pistol', skin: 'roi-debene' }
     expect((await shop.call('/api/skins/worn', 'PUT', other)).status).toBe(403)

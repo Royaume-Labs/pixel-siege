@@ -115,13 +115,13 @@ export function createTelemetryApi(store: GameStore, userOf: ReturnType<typeof c
 
       if (!kills) return reply(400)
 
-      for (const [kind, count] of Object.entries(kills)) store.recordKills(player, kind, count)
+      for (const [kind, count] of Object.entries(kills)) await store.recordKills(player, kind, count)
     } else {
       const ending = endingIn(body)
 
       if (!ending) return reply(400)
 
-      store.recordRun(player, ending.wave, ending.victory)
+      await store.recordRun(player, ending.wave, ending.victory)
     }
 
     reply(204, cookie && `${PLAYER_COOKIE}=${cookie}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${PLAYER_SECONDS}`)

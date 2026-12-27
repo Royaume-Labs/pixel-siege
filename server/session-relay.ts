@@ -6,7 +6,7 @@
 import { randomInt } from 'node:crypto'
 import type { IncomingMessage } from 'node:http'
 import type { Duplex } from 'node:stream'
-import { WebSocketServer, type WebSocket } from 'ws'
+import { WebSocket, WebSocketServer } from 'ws'
 import { MAX_CHECKPOINT_BYTES, MAX_MESSAGE_BYTES, MAX_PLAYERS, SESSION_ENDPOINT, parseHello, parsePlayerMessage } from '../src/game/net/protocol.ts'
 
 const CODE_LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
@@ -19,6 +19,17 @@ const CHAT_WINDOW_MS = 5000
  */
 const CODE_FAILS = 10
 const CODE_WINDOW_MS = 10 * 60 * 1000
+/**
+ * Seconds between two pings. A lobby, or a run where nothing moves, sends
+ * nothing: without the pings, a proxy in front of the server cuts the socket
+ * as idle.
+ */
+const PING_INTERVAL_MS = 30_000
+/**
+ * Messages a socket may send before its welcome: a client waits for it, so
+ * more is a flood, dropped rather than kept.
+ */
+const EARLY_MESSAGES = 32
 
 /** Who plays in a room, as the sign-in knows them. */
 export interface RoomMember {
@@ -59,19 +70,19 @@ interface Room extends SavedRoom {
   host: number
 }
 
-/** Where the rooms nobody is in wait. */
+/** Where the rooms nobody is in wait. The store answers later: nothing here holds the server up for it. */
 export interface RoomStore {
-  saveRoom(code: string, data: string): void
-  loadRoom(code: string): string | null
-  removeRoom(code: string): void
+  saveRoom(code: string, data: string): Promise<void>
+  loadRoom(code: string): Promise<string | null>
+  removeRoom(code: string): Promise<void>
 }
 
 function memoryRooms(): RoomStore {
   const saved = new Map<string, string>()
   return {
-    saveRoom: (code, data) => void saved.set(code, data),
-    loadRoom: (code) => saved.get(code) ?? null,
-    removeRoom: (code) => void saved.delete(code),
+    saveRoom: async (code, data) => void saved.set(code, data),
+    loadRoom: async (code) => saved.get(code) ?? null,
+    removeRoom: async (code) => void saved.delete(code),
   }
 }
 
@@ -80,18 +91,27 @@ interface UpgradeServer {
   on(event: 'upgrade', listener: (request: IncomingMessage, socket: Duplex, head: Buffer) => void): unknown
 }
 
+/** What a player wears, as the server read it. */
+type SkinsOf = (request: IncomingMessage) => Record<string, string> | Promise<Record<string, string>>
+
 export function attachSessionRelay(
   server: UpgradeServer,
   allows: (request: IncomingMessage) => boolean = () => true,
   store: RoomStore = memoryRooms(),
   /** The skins of the player behind a connection, as this server knows them. */
-  skinsOf: (request: IncomingMessage) => Record<string, string> = () => ({}),
+  skinsOf: SkinsOf = () => ({}),
   hooks: RoomHooks = {},
 ) {
   const rooms = new Map<string, Room>()
   const sockets = new WebSocketServer({ noServer: true, maxPayload: MAX_CHECKPOINT_BYTES })
   /** Wrong codes tried by each address, within the window. */
   const wrongCodes = new Map<string, number[]>()
+  /** Sockets pinged whose pong has not come back yet. */
+  const silent = new WeakSet<WebSocket>()
+  /** Codes taken while a room opens or is reserved: two of them never share one. */
+  const claimed = new Set<string>()
+  /** Rooms being read back from the store: players coming back together get the same one. */
+  const reviving = new Map<string, Promise<Room | undefined>>()
 
   const codeBlocked = (address: string) => (wrongCodes.get(address) ?? []).filter((time) => Date.now() - time < CODE_WINDOW_MS).length >= CODE_FAILS
 
@@ -110,27 +130,57 @@ export function attachSessionRelay(
     socket.close()
   }
 
-  const newCode = () => {
-    let code: string
+  const freshRoom = (): Room => ({
+    players: new Map(),
+    skins: new Map(),
+    members: new Map(),
+    host: 0,
+    nextId: 0,
+    seats: {},
+    run: null,
+    checkpoint: null,
+  })
 
-    do {
-      code = Array.from({ length: 5 }, () => CODE_LETTERS[randomInt(CODE_LETTERS.length)]).join('')
-    } while (rooms.has(code) || store.loadRoom(code) !== null)
+  /** Runs `open` with a code no room uses, saved or live; the code is taken until `open` is done. */
+  const withFreeCode = async <T>(open: (code: string) => Promise<T>): Promise<T> => {
+    for (;;) {
+      const code = Array.from({ length: 5 }, () => CODE_LETTERS[randomInt(CODE_LETTERS.length)]).join('')
 
-    return code
+      if (rooms.has(code) || claimed.has(code)) continue
+
+      claimed.add(code)
+
+      try {
+        if ((await store.loadRoom(code)) === null) return await open(code)
+      } finally {
+        claimed.delete(code)
+      }
+    }
   }
 
-  const save = (code: string, { nextId, seats, run, checkpoint }: Room) => store.saveRoom(code, JSON.stringify({ nextId, seats, run, checkpoint }))
+  /** Written at once, in the order asked, and without waiting for the answer. */
+  const save = (code: string, { nextId, seats, run, checkpoint }: Room) =>
+    void store.saveRoom(code, JSON.stringify({ nextId, seats, run, checkpoint })).catch((error: unknown) => console.error('Saving a room failed', error))
+  const forget = (code: string) => void store.removeRoom(code).catch((error: unknown) => console.error('Forgetting a room failed', error))
 
   const revive = (code: string) => {
-    const data = store.loadRoom(code)
+    const underWay = reviving.get(code)
 
-    if (data === null) return undefined
+    if (underWay) return underWay
 
-    const saved = JSON.parse(data) as SavedRoom
-    const room: Room = { ...saved, players: new Map(), skins: new Map(), members: new Map(), host: 0 }
-    rooms.set(code, room)
-    return room
+    const read = store
+      .loadRoom(code)
+      .then((data) => {
+        if (data === null) return undefined
+
+        const room: Room = { ...(JSON.parse(data) as SavedRoom), players: new Map(), skins: new Map(), members: new Map(), host: 0 }
+        rooms.set(code, room)
+        return room
+      })
+      .finally(() => reviving.delete(code))
+
+    reviving.set(code, read)
+    return read
   }
 
   /** The seat a player had, or the next free one. */
@@ -145,29 +195,27 @@ export function attachSessionRelay(
     return id
   }
 
-  const enter = (socket: WebSocket, text: string, skins: Record<string, string>, address: string, member: RoomMember | null) => {
+  const enter = async (socket: WebSocket, text: string, skins:
+    Record<string, string> | Promise<Record<string, string>>, address: string, member: RoomMember | null) => {
     const hello = parseHello(text)
 
     if (!hello) return void refuse(socket, 'Malformed message')
     // A join is a guess at a code: past the burst, the address has had its tries.
     if (hello.type !== 'host' && codeBlocked(address)) return void refuse(socket, 'Too many attempts')
 
-    const code = hello.type === 'host' ? newCode() : hello.code.toUpperCase()
+    const worn = await skins
 
-    if (hello.type === 'host') {
-      rooms.set(code, {
-        players: new Map(),
-        skins: new Map(),
-        members: new Map(),
-        host: 0,
-        nextId: 0,
-        seats: {},
-        run: null,
-        checkpoint: null,
-      })
-    }
+    const opened =
+      hello.type === 'host'
+        ? await withFreeCode(async (code) => {
+            const room = freshRoom()
 
-    const room = rooms.get(code) ?? revive(code)
+            rooms.set(code, room)
+            return { code, room }
+          })
+        : undefined
+    const code = opened?.code ?? (hello.type === 'join' ? hello.code.toUpperCase() : '')
+    const room = opened?.room ?? rooms.get(code) ?? (await revive(code))
 
     if (!room) {
       missedCode(address)
@@ -189,11 +237,11 @@ export function attachSessionRelay(
     }
 
     room.players.set(id, socket)
-    room.skins.set(id, skins)
+    room.skins.set(id, worn)
     room.members.set(id, member)
 
     for (const peer of room.players.values()) {
-      send(peer, { type: 'peer-skins', id, skins })
+      send(peer, { type: 'peer-skins', id, skins: worn })
     }
     // A run already under way: the newcomer goes straight into it.
     if (room.run) send(socket, { type: 'start-run', ...room.run })
@@ -221,7 +269,7 @@ export function attachSessionRelay(
       rooms.delete(code)
       // A lobby that never started has nothing to come back to.
       if (room.run === null && room.checkpoint === null) {
-        store.removeRoom(code)
+        forget(code)
         hooks.closed?.(code)
       }
       // The week it is kept starts now.
@@ -288,7 +336,7 @@ export function attachSessionRelay(
 
       if (message.data === null) {
         room.run = null
-        store.removeRoom(code)
+        forget(code)
         hooks.closed?.(code)
       } else save(code, room)
 
@@ -312,7 +360,6 @@ export function attachSessionRelay(
   }
 
   sockets.on('connection', (socket: WebSocket, request: IncomingMessage) => {
-    const skins = skinsOf(request)
     const member = hooks.playerOf?.(request) ?? null
     let seat:
       | {
@@ -321,12 +368,41 @@ export function attachSessionRelay(
           id: number
         }
       | undefined
+    /** The hello is being read from the store: a second message cannot enter twice. */
+    let entering = false
+    /** What came meanwhile: read once the seat is given. */
+    const early: string[] = []
     const chatTimes: number[] = []
     // An oversized or broken frame closes the socket; `close` cleans up.
     socket.on('error', (error) => console.error('Session socket', error))
+    socket.on('pong', () => silent.delete(socket))
     socket.on('message', (data) => {
-      if (seat) forward(seat.code, seat.room, seat.id, String(data), chatTimes)
-      else seat = enter(socket, String(data), skins, request.socket.remoteAddress ?? '', member)
+      const text = String(data)
+
+      if (seat) return void forward(seat.code, seat.room, seat.id, text, chatTimes)
+      if (entering) {
+        if (early.length < EARLY_MESSAGES) early.push(text)
+        return
+      }
+
+      entering = true
+      void enter(socket, text, skinsOf(request), request.socket.remoteAddress ?? '', member)
+        .then((found) => {
+          seat = found
+          // Closed while its seat was being given: nobody would come to free it.
+          if (seat && socket.readyState !== WebSocket.OPEN) {
+            leave(seat.code, seat.room, seat.id)
+            seat = undefined
+          }
+
+          for (const text of early) {
+            if (seat) forward(seat.code, seat.room, seat.id, text, chatTimes)
+          }
+        })
+        .catch((error: unknown) => {
+          console.error('Session failed', error)
+          socket.close()
+        })
     })
     socket.on('close', () => {
       if (seat) leave(seat.code, seat.room, seat.id)
@@ -346,21 +422,33 @@ export function attachSessionRelay(
     sockets.handleUpgrade(request, socket, head, (client) => sockets.emit('connection', client, request))
   })
 
-  /** Reserves a room nobody is in: the first player to join it hosts it. */
-  const reserve = () => {
-    const code = newCode()
+  // A socket that missed two pings in a row is dead: the close event frees its seat.
+  setInterval(() => {
+    for (const socket of sockets.clients) {
+      if (socket.readyState !== WebSocket.OPEN) continue
 
-    store.saveRoom(
-      code,
-      JSON.stringify({
-        nextId: 0,
-        seats: {},
-        run: null,
-        checkpoint: null,
-      }),
-    )
-    return code
-  }
+      if (silent.has(socket)) socket.terminate()
+      else {
+        silent.add(socket)
+        socket.ping()
+      }
+    }
+  }, PING_INTERVAL_MS).unref()
+
+  /** Reserves a room nobody is in: the first player to join it hosts it. */
+  const reserve = () =>
+    withFreeCode(async (code) => {
+      await store.saveRoom(
+        code,
+        JSON.stringify({
+          nextId: 0,
+          seats: {},
+          run: null,
+          checkpoint: null,
+        }),
+      )
+      return code
+    })
 
   return {
     /** Sessions currently open. */

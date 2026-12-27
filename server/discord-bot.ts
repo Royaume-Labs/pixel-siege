@@ -105,14 +105,14 @@ export function createDiscordBot(
   {
     fetch: send = fetch,
     now = Date.now,
-    reserve = () => '',
+    reserve = () => Promise.resolve(''),
     /** The Discord id of the one who may toggle maintenance. */
     maintenanceAdminId = process.env.MAINTENANCE_ADMIN_ID ?? '504392983244832780',
     gateway: gatewayOptions = {},
   }: {
     fetch?: typeof fetch
     now?: () => number
-    reserve?: () => string
+    reserve?: () => Promise<string>
     maintenanceAdminId?: string
     /** A local gateway in tests, or `false` to stay off the gateway. */
     gateway?:
@@ -246,12 +246,12 @@ export function createDiscordBot(
       }
 
       const enabled = option(interaction, 'état') === 'on'
-      store.setMaintenance(enabled)
+      await store.setMaintenance(enabled)
 
       return embed('Pixel Siege — Maintenance', enabled ? 'Le jeu est fermé.' : 'Le jeu est rouvert.', [])
     }
     if (name === 'jouer') {
-      const code = reserveRoom()
+      const code = await reserveRoom()
 
       if (!code) return embed('Pixel Siege', 'Le serveur ne peut pas créer de partie pour le moment.', [])
 
@@ -270,7 +270,7 @@ export function createDiscordBot(
       }
     }
     if (name === 'stats') {
-      const { players, runs, victories, kills } = store.telemetryTotals()
+      const { players, runs, victories, kills } = await store.telemetryTotals()
 
       return embed('Pixel Siege — Statistiques', 'Ce que la communauté a fait, parties après parties.', [
         { name: 'Joueurs', value: nf.format(players) },
@@ -286,7 +286,7 @@ export function createDiscordBot(
       const id = asked ?? self?.id ?? ''
       const resolved = interaction.data?.resolved?.users?.[id]
       const shown = resolved?.global_name || resolved?.username || self?.global_name || self?.username || (await nameOf(id))
-      const { kills, runs, victories, bestWave } = store.playerCounters(`discord:${id}`)
+      const { kills, runs, victories, bestWave } = await store.playerCounters(`discord:${id}`)
 
       return embed(`Pixel Siege — ${shown}`, 'Les statistiques publiques du joueur.', [
         { name: 'Zombies tués', value: nf.format(kills) },
@@ -297,7 +297,9 @@ export function createDiscordBot(
     }
     // classement, the only command left.
     const by = option(interaction, 'par')
-    const members = by === 'zombies' ? store.topKills(10) : by === 'victoires' ? store.topVictories(10) : store.topWaves(10)
+    const board = by === 'zombies' ? store.topKills : by === 'victories' ? store.topVictories : store.topWaves
+    const members = await board(10)
+
     const lines = await Promise.all(
       members
         .filter(({ player }) => player.startsWith('discord:'))
@@ -430,7 +432,7 @@ export function createDiscordBot(
     handle,
     stop: () => gateway?.stop(),
     /** Wires the reserve of the relay: the rooms the `jouer` command hands out. */
-    setReserve: (reserve: () => string) => void (reserveRoom = reserve),
+    setReserve: (reserve: () => Promise<string>) => void (reserveRoom = reserve),
     /** The members of a room changed: the announcement follows. */
     playersChanged: (code: string, members: RoomMember[]) => void announce(code, () => playersChanged(code, members)),
     /** The room is gone for good: the announcement goes with it. */
