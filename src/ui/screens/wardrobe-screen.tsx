@@ -85,7 +85,7 @@ interface CardProps {
 function Card({ label, detail, picture, selected, locked, price, onClick }: CardProps) {
   return (
     <CardButton
-      className={`ui-card wardrobe__card${locked ? ' wardrobe__card--locked' : ''}`}
+      className={`wardrobe__card${locked ? ' wardrobe__card--locked' : ''}`}
       title={picture ? <img src={picture} alt="" /> : <span className="wardrobe__blank" />}
       description={
         locked ? (

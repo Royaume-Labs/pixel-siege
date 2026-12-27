@@ -166,7 +166,7 @@ export function SkinShopScreen({ account, createPreview, onBuy, onWear, onRefres
             return (
               <CardButton
                 key={skinKey(entry.weapon, entry.skin.id)}
-                className="ui-card skin-shop__card"
+                className="skin-shop__card"
                 style={tint(color)}
                 title={entry.skin.name}
                 description={

@@ -432,11 +432,6 @@
   border: 1px solid var(--color-line-strong);
 }
 
-/* A navigation entry shows its focus by its bar and its lit number, not by a ring. */
-.ui-button--nav:focus-visible {
-  outline: none;
-}
-
 .ui-button:focus-visible,
 .ui-card:focus-visible,
 .ui-field__input:focus-visible,
@@ -446,6 +441,11 @@
 .bui-switch:focus-visible {
   outline: 2px solid var(--color-text);
   outline-offset: 2px;
+}
+
+/* A navigation entry shows its focus by its bar and its lit number, not by a ring. */
+.ui-button.ui-button--nav:focus-visible {
+  outline: none;
 }
 
 /* Page: a titled content of a fixed width, reached from a menu. */
@@ -469,8 +469,9 @@
   align-self: flex-start;
 }
 
-/* The way back sits at the bottom left of every page. Phones keep their own
-   layout (phone.css). */
+/* The way back sits at the bottom left of every page. A page that takes the
+   whole width keeps that corner for its content: RETOUR then stands at its
+   top right, beside the title. Phones keep their own layout (phone.css). */
 html:not(.phone) .ui-back {
   position: fixed;
   left: calc(48 * var(--ui-unit));
@@ -480,6 +481,44 @@ html:not(.phone) .ui-back {
 
 html:not(.phone) .ui-screen:has(.ui-back) .ui-screen__body {
   padding-bottom: calc(110 * var(--ui-unit));
+}
+
+html:not(.phone) .ui-page--full {
+  position: relative;
+  /* Starts under the badge of the corner, at the height of RETOUR. */
+  margin-top: calc(40 * var(--ui-unit));
+}
+
+html:not(.phone) .ui-page--full > .ui-back {
+  top: 0;
+  right: 0;
+  bottom: auto;
+  left: auto;
+}
+
+html:not(.phone) .ui-screen:has(.ui-page--full) .ui-screen__body {
+  padding-top: calc(24 * var(--ui-unit));
+}
+
+html:not(.phone) .ui-screen:has(.ui-page--full) .ui-screen__body {
+  padding-bottom: calc(28 * var(--ui-unit));
+}
+
+/* The lists of skins and of the bestiary take the height left under their page. */
+.ui-screen__body:has(.skin-shop__offers),
+.ui-screen__body:has(.skin-shop__weapons),
+.ui-screen__body:has(.bestiary__grid) {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.skin-shop__offers,
+.skin-shop__weapons,
+.bestiary__grid {
+  flex: 1;
+  max-height: none;
+  min-height: 0;
 }
 
 .ui-section {

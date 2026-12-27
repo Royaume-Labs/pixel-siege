@@ -3,7 +3,7 @@
  * put on at once and shown on the right as its owner will see it in game.
  */
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
-import { KINGDOM_ARMS } from '../../game/data/kingdom-arms.ts'
+import { armIcon, KINGDOM_ARMS } from '../../game/data/kingdom-arms.ts'
 import { ALL_WEAPONS, COMMON_SKIN, SKIN_RARITIES, skinFile, skinKey, skinsOf } from '../../game/data/skins.ts'
 import type { SkinAccount } from '../../shared/types/skins.ts'
 import { CardButton } from '../components/card-button.tsx'
@@ -76,9 +76,14 @@ export function LockerScreen({ account, createPreview, onWear, onBack }: LockerS
             return (
               <CardButton
                 key={id}
-                className="ui-card skin-shop__card"
+                className="skin-shop__card"
                 style={tint(color)}
-                title={KINGDOM_ARMS[id]!.name}
+                title={
+                  <>
+                    <img className="locker__icon" src={armIcon(KINGDOM_ARMS[id]!.model)} alt="" />
+                    {KINGDOM_ARMS[id]!.name}
+                  </>
+                }
                 description={<b className="skin-shop__rarity">{worn.name}</b>}
                 onClick={() => pick(id)}
               />
@@ -95,7 +100,7 @@ export function LockerScreen({ account, createPreview, onWear, onBack }: LockerS
   const worn = (skin: string) => (every ? WEAPONS.every((id) => wornOn(id) === skin) : wornOn(target) === skin)
 
   return (
-    <PageScreen title={every ? 'TOUTES LES ARMES' : KINGDOM_ARMS[target]!.name} subtitle={KINGDOM_ARMS[shown!]!.name} full onBack={() => setTarget(null)}>
+    <PageScreen title={every ? 'TOUTES LES ARMES' : KINGDOM_ARMS[target]!.name} subtitle={every ? KINGDOM_ARMS[shown!]!.name : 'Skins possédés'} full onBack={() => setTarget(null)}>
       <div className="locker">
         <div className="locker__skins">
           {owned.map((skin) => {
@@ -103,7 +108,7 @@ export function LockerScreen({ account, createPreview, onWear, onBack }: LockerS
             return (
               <CardButton
                 key={skin.id}
-                className="ui-card skin-shop__card"
+                className="skin-shop__card"
                 style={tint(color)}
                 aria-pressed={skin.id === picked}
                 title={skin.name}

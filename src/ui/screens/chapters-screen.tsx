@@ -6,6 +6,7 @@ import { Screen } from '../components/screen.tsx'
 import { StatBar } from '../components/stat-bar.tsx'
 import { useEscape } from '../hooks/use-escape.ts'
 import type { ChapterProgress } from '../hooks/use-chapter-progress.ts'
+import { formatNumber } from './hud-format.ts'
 
 export interface ChaptersScreenProps {
   progress: ChapterProgress
@@ -35,20 +36,28 @@ export function ChaptersScreen({ progress, waves, onPick, onBack }: ChaptersScre
     >
       <Heading title="CHAPITRES" subtitle="Choisissez votre mission" />
       <div ref={rootRef} className="ui-shop">
-        <div className="ui-card-grid ui-card-grid--picks">
+        <div className="ui-card-grid ui-card-grid--picks chapters">
           <CardButton
-            title="CHAPITRE 1"
+            className="chapters__card"
+            title={
+              <>
+                <img className="chapters__picture" src="/assets/ui/royaume-logo.png" alt="" />
+                <span className="ui-heading__kicker">CHAPITRE 1</span>
+                Opération Royaume
+              </>
+            }
             description={
               <>
-                Opération Royaume
-                <StatBar label="Vague max" current={progress.bestWave} max={waves} text={`${progress.bestWave} / ${waves}`} />
-                {progress.completed && <strong>TERMINÉ</strong>}
+                <StatBar label="Vague max" current={progress.bestWave} max={waves} text={`${formatNumber(progress.bestWave)} / ${formatNumber(waves)}`} />
+                <span className={`chapters__state${progress.completed ? ' chapters__state--done' : ''}`}>
+                  {progress.completed ? 'Terminé' : 'En cours'}
+                </span>
               </>
             }
             onClick={onPick}
           />
           {COMING.map((number) => (
-            <CardButton key={number} title={`CHAPITRE ${number}`} description="D’autres arrivent" disabled />
+            <CardButton key={number} className="chapters__card" title={`CHAPITRE ${number}`} description="D’autres arrivent" disabled />
           ))}
         </div>
         <Button className="ui-back" onClick={onBack}>

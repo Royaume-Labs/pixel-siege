@@ -78,6 +78,27 @@ html.phone .menu-screen__join {
   margin-top: 8px;
 }
 
+/* The server browser in one column: the games, then joining, then hosting. */
+html.phone .multiplayer .ui-screen__body {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+}
+
+html.phone .multiplayer__join,
+html.phone .multiplayer__host {
+  padding: 4px 0 6px;
+}
+
+html.phone .multiplayer__host {
+  padding-bottom: 56px;
+}
+
+html.phone .rooms {
+  max-height: 120px;
+}
+
 /* Pages: the way back floats over their end, whatever their length. */
 html.phone .ui-page {
   width: 100%;
@@ -133,7 +154,7 @@ html.phone .hud .interact-prompt {
 
 /* Deployment: the difficulties on the left, the briefing on their right. */
 html.phone .deployment .ui-screen__body {
-  grid-template-columns: minmax(0, 1fr) 220px;
+  grid-template-columns: minmax(0, 1fr) 240px;
   gap: 8px 14px;
 }
 
@@ -155,6 +176,20 @@ html.phone .deployment .menu-screen__brief {
   margin-top: 56px;
   min-height: 0;
   overflow-y: auto;
+}
+
+html.phone .deployment .ui-stat {
+  gap: 6px;
+}
+
+html.phone .deployment .ui-stat__label {
+  width: 90px;
+  font-size: 10px;
+}
+
+html.phone .deployment .ui-stat__value {
+  min-width: 36px;
+  font-size: 11px;
 }
 
 html.phone .deployment .menu-screen__brief > p:not(.menu-screen__line) {

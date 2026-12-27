@@ -1,5 +1,5 @@
 import type { HudMod, HudVote } from '../../shared/types/hud.ts'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, type CSSProperties } from 'react'
 import { CardButton } from '../components/card-button.tsx'
 import { Heading } from '../components/heading.tsx'
 import { Screen } from '../components/screen.tsx'
@@ -12,6 +12,8 @@ export interface ModsScreenProps {
   multiplayer?: boolean
   onPick: (id: string) => void
 }
+
+const tint = (color: string) => ({ '--rarity': color }) as CSSProperties
 
 /** What a mod gives and will give: its level on offer against the last one. */
 function levelLine(mod: HudMod) {
@@ -65,6 +67,7 @@ export function ModsScreen({ mods, vote, multiplayer = false, onPick }: ModsScre
               title={mod.name}
               description={
                 <>
+                  {mod.rarity && <span className="bonus__rarity">{mod.rarity.name}</span>}
                   {levelLine(mod)}
                   {count !== undefined && (
                     <span className="bonus__votes">
@@ -73,7 +76,7 @@ export function ModsScreen({ mods, vote, multiplayer = false, onPick }: ModsScre
                   )}
                 </>
               }
-              style={{ borderTopColor: mod.rarity?.color ?? mod.col }}
+              style={{ borderTopColor: mod.rarity?.color ?? mod.col, ...tint(mod.rarity?.color ?? mod.col) }}
               aria-pressed={vote ? picked : undefined}
               disabled={vote ? !!vote.voted : undefined}
               onClick={() => onPick(mod.id)}

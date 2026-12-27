@@ -7,6 +7,7 @@
 }
 
 .skin-shop__balance {
+  align-self: center;
   display: inline-flex;
   align-items: center;
   padding: calc(4 * var(--ui-unit)) calc(14 * var(--ui-unit));
@@ -132,7 +133,7 @@
 .locker {
   position: relative;
   display: flex;
-  height: 60vh;
+  align-items: flex-start;
   width: 100%;
 }
 
@@ -141,6 +142,7 @@
   flex-direction: column;
   gap: calc(8 * var(--ui-unit));
   width: min(calc(320 * var(--ui-unit)), 40%);
+  max-height: 60vh;
   overflow-y: auto;
   padding: calc(12 * var(--ui-unit));
   background: linear-gradient(90deg, rgb(6 7 9 / 0.92), rgb(6 7 9 / 0.6));
@@ -149,6 +151,21 @@
 
 .locker__skins > * {
   flex-shrink: 0;
+}
+
+/* The weapon on the card of the locker: a white silhouette. */
+.locker__icon {
+  display: block;
+  width: 100%;
+  height: calc(64 * var(--ui-unit));
+  margin-bottom: calc(4 * var(--ui-unit));
+  object-fit: contain;
+  filter: brightness(0) invert(1) drop-shadow(0 calc(4 * var(--ui-unit)) calc(6 * var(--ui-unit)) rgb(0 0 0 / 0.6));
+  opacity: 0.9;
+}
+
+.skin-shop__weapons .ui-card__title {
+  font-size: calc(22 * var(--ui-unit));
 }
 
 /* The weapon in hand, drawn by the game over the whole window. */

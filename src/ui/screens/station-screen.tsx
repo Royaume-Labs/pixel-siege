@@ -28,6 +28,17 @@ const Price = ({ value }: { value: number }) => (
   </span>
 )
 
+/** The tiers of a characteristic: the ones reached lit. */
+function Tiers({ level, levels }: { level: number; levels: number }) {
+  return (
+    <span className="ui-tiers" role="img" aria-label={`Niveau ${formatNumber(level)} sur ${formatNumber(levels)}`}>
+      {Array.from({ length: levels }, (_, index) => (
+        <span key={index} className={index < level ? 'is-on' : ''} />
+      ))}
+    </span>
+  )
+}
+
 /**
  * What the station the player stands at sells. A card is picked first, then
  * bought with the button under the cards: nothing is paid on one click.
@@ -56,7 +67,7 @@ export function StationScreen({ station, credits, seconds = null, multiplayer = 
                 key: tune.stat as string,
                 name: tune.name,
                 image: null,
-                detail: full ? tune.locked : '■'.repeat(tune.level) + '□'.repeat(tune.levels - tune.level),
+                detail: full ? tune.locked : <Tiers level={tune.level} levels={tune.levels} />,
                 price: full ? null : tune.price,
                 change: `${tune.now} → ${tune.next}`,
                 order: { type: 'tune', slot: weapon.slot, stat: tune.stat } as StationOrder,

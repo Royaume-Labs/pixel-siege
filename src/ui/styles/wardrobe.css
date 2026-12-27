@@ -3,7 +3,7 @@
  * soldier beside the grid of a slot, of the collections or of the outfits.
  */
 .wardrobe {
-  --wardrobe-height: calc(540 * var(--ui-unit));
+  --wardrobe-height: calc(470 * var(--ui-unit));
 
   display: grid;
   gap: calc(20 * var(--ui-unit));

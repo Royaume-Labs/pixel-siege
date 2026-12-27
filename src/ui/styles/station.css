@@ -100,6 +100,23 @@
   font-size: calc(15 * var(--ui-unit));
 }
 
+/* The tiers reached by a characteristic: a row of segments. */
+.ui-tiers {
+  display: inline-flex;
+  gap: calc(3 * var(--ui-unit));
+  margin-top: calc(8 * var(--ui-unit));
+}
+
+.ui-tiers span {
+  width: calc(16 * var(--ui-unit));
+  height: calc(6 * var(--ui-unit));
+  background: var(--color-line-strong);
+}
+
+.ui-tiers span.is-on {
+  background: var(--color-accent);
+}
+
 @media (max-height: 800px) {
   .ui-screen:has(.ui-station__cards--workbench) .ui-heading__title {
     font-size: calc(40 * var(--ui-unit));

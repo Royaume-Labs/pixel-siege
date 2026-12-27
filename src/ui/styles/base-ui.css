@@ -55,8 +55,12 @@
   rotate: 45deg;
 }
 
+/* The page of a tab: a dark plate over the canvas, so that text reads on it. */
 .bui-content {
-  padding: calc(4 * var(--ui-unit)) 0 0 calc(24 * var(--ui-unit));
+  padding: calc(18 * var(--ui-unit)) calc(24 * var(--ui-unit)) calc(22 * var(--ui-unit));
+  background: rgb(8 9 11 / 0.78);
+  border: 1px solid var(--color-line);
+  backdrop-filter: blur(calc(6 * var(--ui-unit)));
 }
 
 /* Tabs: a vertical list, the active one lit by the accent bar. */

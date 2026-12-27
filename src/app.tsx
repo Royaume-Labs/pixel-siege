@@ -16,7 +16,6 @@ import { KingdomMap } from './game/world/royaume/kingdom-map.ts'
 import type { BindableAction } from './shared/constants/controls.ts'
 import type { SavedGame } from './shared/types/saved-game.ts'
 import { DiscoveryPopup } from './ui/components/discovery-popup.tsx'
-import { FullMap } from './ui/components/full-map.tsx'
 import { DropOverlay, NightVision } from './ui/components/drop-overlay.tsx'
 import { Panorama } from './ui/components/panorama.tsx'
 import { RotateScreen } from './ui/components/rotate-screen.tsx'
@@ -297,11 +296,11 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
             grenadeKey={firstKey(bindings['throw-grenade'])}
             medkitKey={firstKey(bindings['use-medkit'])}
             fps={settings.display.showFps ? live.fps : undefined}
+            mapKey={firstKey(bindings['open-map'])}
             onSelectWeapon={screen.touch ? (slot) => game!.input.pressTouch(`weapon-${slot}` as BindableAction) : undefined}
           />
         </>
       )}
-      {inRun && snapshot?.wholeMap && <FullMap map={snapshot.wholeMap} closeKey={firstKey(bindings['open-map'])} />}
       {state === GAME_STATES.PLAYING && snapshot?.life?.offer && (
         <SecondChanceOffer
           key="second-chance"

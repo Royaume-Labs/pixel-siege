@@ -89,8 +89,94 @@
   grid-column: 2;
   grid-row: 2 / 4;
   align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
   width: auto;
   margin: 0;
+}
+
+/* The figures of the briefing sit at its bottom, under the text. */
+.deployment .menu-screen__brief > .ui-stat:last-of-type {
+  margin-bottom: auto;
+}
+
+.deployment .menu-screen__brief .menu-screen__line {
+  margin-top: calc(6 * var(--ui-unit));
+  padding-top: calc(6 * var(--ui-unit));
+}
+
+.deployment .menu-screen__brief .menu-screen__line:first-of-type {
+  margin-top: calc(20 * var(--ui-unit));
+  padding-top: calc(12 * var(--ui-unit));
+}
+
+/* A shelf of chapters: the logo of the chapter, its progress, its state. */
+.chapters {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.chapters__card {
+  min-width: 0;
+}
+
+.chapters__card .ui-card__title {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(6 * var(--ui-unit));
+  font-size: calc(28 * var(--ui-unit));
+}
+
+.chapters__card .ui-heading__kicker {
+  color: var(--color-text-dim);
+}
+
+/* A width in units, not in percent: the picture then never widens its card. */
+.chapters__picture {
+  display: block;
+  width: 100%;
+  max-width: calc(260 * var(--ui-unit));
+  height: auto;
+}
+
+/* A value on a gauge, in a card: stacked, the gauge as wide as the card. */
+.ui-card .ui-stat {
+  flex-direction: column;
+  align-items: stretch;
+  gap: calc(6 * var(--ui-unit));
+  margin: calc(8 * var(--ui-unit)) 0 0;
+}
+
+.ui-card .ui-stat__label {
+  width: auto;
+  font-size: calc(12 * var(--ui-unit));
+}
+
+.ui-card .ui-stat__gauge {
+  height: calc(6 * var(--ui-unit));
+}
+
+.ui-card .ui-stat__value {
+  min-width: 0;
+  font-size: calc(18 * var(--ui-unit));
+}
+
+.chapters__state {
+  display: inline-block;
+  margin-top: calc(10 * var(--ui-unit));
+  padding: calc(2 * var(--ui-unit)) calc(10 * var(--ui-unit));
+  font-family: var(--font-mono);
+  font-size: calc(12 * var(--ui-unit));
+  letter-spacing: var(--track-wide);
+  text-transform: uppercase;
+  color: var(--color-text-dim);
+  border: 1px solid var(--color-line-strong);
+}
+
+.chapters__state--done {
+  color: var(--color-success);
+  border-color: var(--color-success);
 }
 
 .deployment__bar {
@@ -188,7 +274,19 @@
   }
 }
 
-/* A vote: the level on offer, the votes so far, and the card voted for. */
+/* A mod on offer: its rarity, its level on offer, the votes so far. */
+.bonus__rarity {
+  display: inline-block;
+  margin-top: calc(10 * var(--ui-unit));
+  padding: calc(1 * var(--ui-unit)) calc(8 * var(--ui-unit));
+  font-size: calc(11 * var(--ui-unit));
+  font-weight: 700;
+  letter-spacing: var(--track-wide);
+  text-transform: uppercase;
+  color: var(--rarity);
+  border: 1px solid var(--rarity);
+}
+
 .bonus__level,
 .bonus__votes {
   display: block;
@@ -220,6 +318,10 @@
 }
 
 /* Second chance: the seconds left, big enough to be read from the floor. */
+.chance.ui-screen--dim {
+  background: rgb(6 7 9 / 0.72);
+}
+
 .chance__countdown {
   padding: calc(10 * var(--ui-unit)) calc(40 * var(--ui-unit));
   font-family: var(--font-display);

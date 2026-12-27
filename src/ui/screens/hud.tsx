@@ -6,6 +6,7 @@ import { BossBar } from '../components/boss-bar.tsx'
 import { CompassBar } from '../components/compass-bar.tsx'
 import { DamageOverlay } from '../components/damage-overlay.tsx'
 import { Crosshair } from '../components/crosshair.tsx'
+import { FullMap } from '../components/full-map.tsx'
 import { InteractPrompt } from '../components/interact-prompt.tsx'
 import { LifeStatus } from '../components/life-status.tsx'
 import { Minimap } from '../components/minimap.tsx'
@@ -30,6 +31,8 @@ export interface HudProps {
   stationKey?: string
   grenadeKey?: string
   medkitKey?: string
+  /** Name of the key that opens and closes the whole map. */
+  mapKey?: string
   /** Frames per second, shown when given. */
   fps?: number
   onSelectWeapon?: (slotNumber: number) => void
@@ -49,6 +52,7 @@ export function Hud({
   stationKey = 'U',
   grenadeKey = 'A',
   medkitKey = 'X',
+  mapKey = 'K',
   fps,
   onSelectWeapon,
 }: HudProps) {
@@ -94,6 +98,7 @@ export function Hud({
       <WeaponPanel {...weapons} onSelect={onSelectWeapon} />
       {snapshot.supplies && <SupplyCounts {...snapshot.supplies} grenadeKey={grenadeKey} medkitKey={medkitKey} />}
       {settings.crosshair !== 'none' && !snapshot.scope && <Crosshair />}
+      {snapshot.wholeMap && <FullMap map={snapshot.wholeMap} closeKey={mapKey} />}
     </div>
   )
 }
