@@ -29,8 +29,7 @@ export function createSkinsApi(
   { fetch: send = fetch } = {},
 ) {
   const bank = createRoyBank(send)
-  // Nothing is sold without real ROY, and fictive purchases of the past never
-  // count once they are asked for.
+  // Nothing is sold without a ROY key, and past test purchases never count.
   const currency = roy ? 'roy' : 'test'
   /** Players with a purchase under way: one at a time. */
   const buying = new Set<string>()
