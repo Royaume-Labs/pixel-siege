@@ -57,6 +57,8 @@ export function wireRunEvents(game: Game) {
 
     const weaponId = (source as DamageSource | null)?.weaponId
     if (weaponId) game.events.emit(CORE_EVENTS.WEAPON_KILL, { weaponId })
+    // The actor is no player here: it is one of the enemies.
+    game.events.emit(CORE_EVENTS.PLAYER_KILL, { kind: (actor as Enemy).kind })
   })
   game.events.on(ACTOR_EVENTS.HIT, ({ actor, damage }: ActorHitEvent) => {
     if (actor === game.player || actor.type === 'player') return

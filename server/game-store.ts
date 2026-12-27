@@ -18,6 +18,8 @@ const DAY = 24 * 60 * 60 * 1000
 
 /** Sell no new skin past this, against someone filling the disk. */
 export const MAX_SKIN_ROWS = 500_000
+/** Count no new kill row past this, for the same reason. */
+const MAX_KILL_ROWS = 500_000
 
 export interface SkinRow {
   weapon: string
@@ -75,6 +77,39 @@ export interface GameStore {
   } | null
   royRememberOrder(player: string, key: string, transaction: string): void
   royForgetOrder(player: string): void
+  /** Zombies killed by a player, one row per kind. */
+  recordKills(player: string, kind: string, count: number): void
+  /** A finished run, won or lost, and the wave it reached. */
+  recordRun(player: string, wave: number, victory: boolean): void
+  /** The public counters of the whole game. */
+  telemetryTotals(): {
+    players: number
+    runs: number
+    victories: number
+    kills: number
+  }
+  /** The players with the most zombies killed. */
+  topKills(players: number): {
+    player: string
+    kills: number
+  }[]
+  /** The players who went furthest in the waves. */
+  topWaves(players: number): {
+    player: string
+    wave: number
+  }[]
+  /** The players with the most victories. */
+  topVictories(players: number): {
+    player: string
+    victories: number
+  }[]
+  /** The public counters of one player. */
+  playerCounters(player: string): {
+    kills: number
+    runs: number
+    victories: number
+    bestWave: number
+  }
   /** Keep the best a player ever did in a chapter; never purged. */
   recordProgress(chapter: string, player: string, wave: number, completed: boolean): void
   chapterStats(chapter: string): ChapterStats
@@ -118,6 +153,14 @@ export function openGameStore(path: string, { now = Date.now, secret = '' }: Gam
     'CREATE TABLE IF NOT EXISTS roy_runs (player TEXT PRIMARY KEY, tracked INTEGER NOT NULL, reached INTEGER NOT NULL, advanced_at INTEGER NOT NULL, rewarded_at INTEGER NOT NULL)',
   )
   database.exec('CREATE TABLE IF NOT EXISTS roy_orders (player TEXT PRIMARY KEY, key TEXT NOT NULL, tx TEXT NOT NULL)')
+  // The public counters of the game: zombies killed and runs played.
+  database.exec('CREATE TABLE IF NOT EXISTS kills (player TEXT NOT NULL, kind TEXT NOT NULL, count INTEGER NOT NULL, PRIMARY KEY (player, kind))')
+  database.exec('CREATE TABLE IF NOT EXISTS runs (player TEXT PRIMARY KEY, runs INTEGER NOT NULL, victories INTEGER NOT NULL, wave INTEGER NOT NULL DEFAULT 0)')
+  // A database born before the wave of a run: the column is added, not lost.
+  if (!(database.prepare('PRAGMA table_info(runs)').all() as { name: string }[]).some((column) => column.name === 'wave')) {
+    database.exec('ALTER TABLE runs ADD COLUMN wave INTEGER NOT NULL DEFAULT 0')
+  }
+
   const skinCount = database.prepare('SELECT COUNT(*) AS total FROM skins')
   const skinSelect = database.prepare('SELECT weapon, skin, price, tx, owned FROM skins WHERE player = ? AND currency = ?')
   const skinWrite = database.prepare(
@@ -139,6 +182,22 @@ export function openGameStore(path: string, { now = Date.now, secret = '' }: Gam
   const royOrderSelect = database.prepare('SELECT key, tx FROM roy_orders WHERE player = ?')
   const royOrderWrite = database.prepare('INSERT INTO roy_orders VALUES (?, ?, ?) ON CONFLICT(player) DO UPDATE SET key = excluded.key, tx = excluded.tx')
   const royOrderDrop = database.prepare('DELETE FROM roy_orders WHERE player = ?')
+  const killWrite = database.prepare('INSERT INTO kills VALUES (?, ?, ?) ON CONFLICT(player, kind) DO UPDATE SET count = count + excluded.count')
+  const killKnown = database.prepare('SELECT 1 FROM kills WHERE player = ? AND kind = ?')
+  const killCount = database.prepare('SELECT COUNT(*) AS total FROM kills')
+  const killTotal = database.prepare('SELECT COALESCE(SUM(count), 0) AS kills FROM kills')
+  const killOf = database.prepare('SELECT COALESCE(SUM(count), 0) AS kills FROM kills WHERE player = ?')
+  const killTop = database.prepare('SELECT player, SUM(count) AS kills FROM kills GROUP BY player ORDER BY kills DESC LIMIT ?')
+  const runWrite = database.prepare(
+    'INSERT INTO runs VALUES (?, 1, ?, ?) ON CONFLICT(player) DO UPDATE SET runs = runs + 1, victories = victories + excluded.victories, wave = MAX(wave, excluded.wave)',
+  )
+  const runKnown = database.prepare('SELECT 1 FROM runs WHERE player = ?')
+  const runCount = database.prepare('SELECT COUNT(*) AS total FROM runs')
+  const runTotal = database.prepare('SELECT COALESCE(SUM(runs), 0) AS runs, COALESCE(SUM(victories), 0) AS victories FROM runs')
+  const runOf = database.prepare('SELECT runs, victories, wave FROM runs WHERE player = ?')
+  const runTop = database.prepare('SELECT player, victories FROM runs ORDER BY victories DESC LIMIT ?')
+  const waveTop = database.prepare('SELECT player, wave FROM runs WHERE wave > 0 ORDER BY wave DESC LIMIT ?')
+  const playersTotal = database.prepare('SELECT COUNT(*) AS players FROM (SELECT player FROM kills UNION SELECT player FROM runs)')
   const roomCount = database.prepare('SELECT COUNT(*) AS total FROM rooms')
   const roomSelect = database.prepare('SELECT data FROM rooms WHERE code = ?')
   const roomWrite = database.prepare('INSERT INTO rooms VALUES (?, ?, ?) ON CONFLICT(code) DO UPDATE SET data = excluded.data, used_at = excluded.used_at')
@@ -252,6 +311,66 @@ export function openGameStore(path: string, { now = Date.now, secret = '' }: Gam
     },
     royRememberOrder: (player, key, transaction) => void royOrderWrite.run(player, key, transaction),
     royForgetOrder: (player) => void royOrderDrop.run(player),
+    recordKills(player, kind, count) {
+      if (!killKnown.get(player, kind) && Number(killCount.get()!.total) >= MAX_KILL_ROWS) return
+
+      killWrite.run(player, kind, count)
+    },
+    recordRun(player, wave, victory) {
+      if (!runKnown.get(player) && Number(runCount.get()!.total) >= MAX_PLAYERS) return
+
+      runWrite.run(player, Number(victory), wave)
+    },
+    telemetryTotals: () => {
+      const totals = runTotal.get() as {
+        runs: number
+        victories: number
+      }
+
+      return {
+        players: Number((playersTotal.get() as { players: number }).players),
+        runs: Number(totals.runs),
+        victories: Number(totals.victories),
+        kills: Number((killTotal.get() as { kills: number }).kills),
+      }
+    },
+    topKills: (players) =>
+      (
+        killTop.all(players) as {
+          player: string
+          kills: number
+        }[]
+      ).map((row) => ({ player: String(row.player), kills: Number(row.kills) })),
+    topWaves: (players) =>
+      (
+        waveTop.all(players) as {
+          player: string
+          wave: number
+        }[]
+      ).map((row) => ({ player: String(row.player), wave: Number(row.wave) })),
+    topVictories: (players) =>
+      (
+        runTop.all(players) as {
+          player: string
+          victories: number
+        }[]
+      ).map((row) => ({ player: String(row.player), victories: Number(row.victories) })),
+    playerCounters(player) {
+      const runs = runOf.get(player) as
+        | {
+            runs: number
+            victories: number
+            wave: number
+          }
+        | undefined
+
+      return {
+        kills: Number((killOf.get(player) as { kills: number }).kills),
+        runs: runs ? Number(runs.runs) : 0,
+        victories: runs ? Number(runs.victories) : 0,
+        bestWave: runs ? Number(runs.wave) : 0,
+      }
+    },
     recordProgress(chapter, player, wave, completed) {
       const full = Number(progressCount.get()!.total) >= MAX_PLAYERS
 

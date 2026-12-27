@@ -43,4 +43,29 @@ describe('game store', () => {
     expect(store.loadRoom('room-new')).toBe('{}')
     store.close()
   })
+
+  it('counts the kills and the runs of every player', () => {
+    const store = openGameStore(':memory:')
+
+    store.recordKills('discord:1', 'zombie-standard', 7)
+    store.recordKills('discord:1', 'zombie-standard', 3)
+    store.recordKills('discord:1', 'zombie-runner', 5)
+    store.recordKills('discord:2', 'zombie-standard', 5)
+    store.recordRun('discord:1', 40, false)
+    store.recordRun('discord:1', 50, true)
+    store.recordRun('discord:2', 99, false)
+
+    expect(store.telemetryTotals()).toEqual({ players: 2, runs: 3, victories: 1, kills: 20 })
+    expect(store.topKills(2)).toEqual([
+      { player: 'discord:1', kills: 15 },
+      { player: 'discord:2', kills: 5 },
+    ])
+    expect(store.topWaves(2)).toEqual([
+      { player: 'discord:2', wave: 99 },
+      { player: 'discord:1', wave: 50 },
+    ])
+    expect(store.topVictories(1)).toEqual([{ player: 'discord:1', victories: 1 }])
+    expect(store.playerCounters('discord:1')).toEqual({ kills: 15, runs: 2, victories: 1, bestWave: 50 })
+    store.close()
+  })
 })

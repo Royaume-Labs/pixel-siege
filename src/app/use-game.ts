@@ -69,11 +69,45 @@ export function useGame(canvasRef: RefObject<HTMLCanvasElement | null>, { maps, 
     }
 
     const unsubscribe = created.events.on(CORE_EVENTS.HUD_UPDATED, setLive)
+    // The zombies this player killed, said to the server wave by wave.
+    const killed = new Map<string, number>()
+
+    const sendKills = () => {
+      const kills = Object.fromEntries(killed)
+
+      killed.clear()
+
+      if (!Object.keys(kills).length) return
+
+      void fetch('/api/telemetry/kills', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ kills }),
+      }).catch(() => undefined)
+    }
+
     const unsubscribeSave = created.events.on(PROGRESSION_EVENTS.WAVE_STARTED, () => {
       void wallet.refresh()
+      sendKills()
       const save = created.squad.save()
 
       if (save) saves.keep(save)
+    })
+    const unsubscribePlayerKills = created.events.on(CORE_EVENTS.PLAYER_KILL, ({ kind }: {
+      kind: string
+    }) => {
+      killed.set(kind, (killed.get(kind) ?? 0) + 1)
+    })
+    const unsubscribeEnded = created.events.on('run-ended', ({ victory }: {
+      victory: boolean
+    }) => {
+      sendKills()
+
+      void fetch('/api/telemetry/runs', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ wave: created.progression?.wave ?? 1, victory }),
+      }).catch(() => undefined)
     })
     const unsubscribeKills = created.events.on(CORE_EVENTS.WEAPON_KILL, ({ weaponId }: { weaponId: string }) => saveWeaponKill(weaponId))
     const unsubscribeSeen = created.events.on(CORE_EVENTS.ZOMBIE_SEEN, ({ kind, wave }: {
@@ -119,6 +153,8 @@ export function useGame(canvasRef: RefObject<HTMLCanvasElement | null>, { maps, 
       window.removeEventListener('resize', handleResize)
       window.removeEventListener('pagehide', flush)
       unsubscribe()
+      unsubscribePlayerKills()
+      unsubscribeEnded()
       unsubscribeKills()
       unsubscribeSeen()
       unsubscribeZombieKills()

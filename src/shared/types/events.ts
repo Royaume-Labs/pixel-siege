@@ -6,6 +6,7 @@ export type GameEventName =
   | 'drop-jumped'
   | 'blast'
   | 'weapon-kill'
+  | 'player-kill'
   | 'zombie-seen'
   | 'zombie-killed'
   | 'enemy-hurt-player'

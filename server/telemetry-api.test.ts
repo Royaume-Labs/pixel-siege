@@ -1,0 +1,100 @@
+import { createServer } from 'node:http'
+import type { AddressInfo } from 'node:net'
+import { afterEach, describe, expect, it } from 'vitest'
+import { openGameStore } from './game-store.ts'
+import { createTelemetryApi } from './telemetry-api.ts'
+
+const stops: (() => void)[] = []
+
+afterEach(() => stops.splice(0).forEach((stop) => stop()))
+
+async function serve(signIn = false, userId?: string) {
+  const store = openGameStore(':memory:')
+  const handle = createTelemetryApi(store, () => (userId ? { id: userId, name: '', avatarUrl: '' } : null), signIn)
+  const server = createServer((request, response) => {
+    if (!handle(request, response)) response.writeHead(404).end()
+  })
+  await new Promise<void>((done) => server.listen(0, done))
+  stops.push(() => {
+    server.close()
+    store.close()
+  })
+  const { port } = server.address() as AddressInfo
+  return {
+    store,
+    post: (path: string, body: object, cookie = '') =>
+      fetch(`http://localhost:${port}${path}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', cookie },
+        body: JSON.stringify(body),
+      }),
+  }
+}
+
+describe('telemetry API', () => {
+  it('counts the zombies a player killed', async () => {
+    const { store, post } = await serve(true, '42')
+
+    await post('/api/telemetry/kills', {
+      kills: { 'zombie-standard': 5, 'zombie-runner': 2 },
+    })
+    await post('/api/telemetry/kills', {
+      kills: { 'zombie-standard': 3 },
+    })
+
+    expect(store.playerCounters('discord:42').kills).toBe(10)
+  })
+
+  it('counts the runs, won and lost', async () => {
+    const { store, post } = await serve(true, '42')
+
+    await post('/api/telemetry/runs', { wave: 9, victory: false })
+    await post('/api/telemetry/runs', { wave: 500, victory: true })
+
+    const counters = store.playerCounters('discord:42')
+    expect([counters.runs, counters.victories]).toEqual([2, 1])
+  })
+
+  it('refuses strangers and lies', async () => {
+    const closed = await serve(true)
+    expect(
+      (
+        await closed.post('/api/telemetry/kills', {
+          kills: {},
+        })
+      ).status,
+    ).toBe(401)
+
+    const open = await serve()
+    // A kind nobody ever met is nothing to count, not a lie.
+    expect(
+      (
+        await open.post('/api/telemetry/kills', {
+          kills: { dragon: 3 },
+        })
+      ).status,
+    ).toBe(204)
+    expect(
+      (
+        await open.post('/api/telemetry/kills', {
+          kills: { 'zombie-standard': -5 },
+        })
+      ).status,
+    ).toBe(400)
+    expect((await open.post('/api/telemetry/runs', { wave: 999, victory: false })).status).toBe(400)
+    expect((await open.post('/api/telemetry/runs', { wave: 3, victory: 'yes' })).status).toBe(400)
+  })
+
+  it('slows a player down', async () => {
+    const { post } = await serve(true, '42')
+
+    const answers = await Promise.all(
+      Array.from({ length: 31 }, () =>
+        post('/api/telemetry/kills', {
+          kills: { 'zombie-standard': 1 },
+        }),
+      ),
+    )
+    expect(answers.filter(({ status }) => status === 429)).toHaveLength(1)
+  })
+})
