@@ -26,7 +26,9 @@ in the `FILES` table of the tool.
   bots are dressed by the game, not by a player. Every other piece is sold in
   ROY (below).
 - TOUT RETIRER empties the eight slots at once: the bare soldier.
-- The first-person arms come with the weapon models and do not follow the look.
+- The first-person arms (`render/weapon-view.ts`) have the bones of the soldier:
+  they wear the sleeves (`haut`) and gloves (`gants`) of the look, as copies. A
+  top without sleeves leaves the arms as exported.
 
 ## The shop
 
@@ -62,4 +64,3 @@ legendary one two days at the cap.
   free.
 - In the wardrobe, a piece not owned is greyed with a padlock and its price,
   tried on in the preview when clicked, and bought on a confirmation.
-- The first-person arms come with the weapon models and do not follow the look.
