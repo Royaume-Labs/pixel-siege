@@ -6,6 +6,7 @@
 import * as THREE from 'three'
 
 import { DROP } from '../data/drop.ts'
+import type { SkinLoadout } from '../data/skins.ts'
 import type { SoldierLook } from '../data/wardrobe.ts'
 import type { DropStage, DropSystem, Point } from '../systems/drop/drop-system.ts'
 import { ASSET_IDS } from './asset-registry.ts'
@@ -32,6 +33,8 @@ const TURN_SPEED = 2.5
 export interface DropActor {
   /** What the player's soldier wears. */
   look?: SoldierLook
+  /** Skins of the player, as the server gave them. */
+  skins?: SkinLoadout
   id: number
   /** Where this player is said to be, once out of the aircraft. */
   position: Point
@@ -99,11 +102,7 @@ export class DropView {
     const flare = await this.#models.model(ASSET_IDS.DROP_FLARE!)
 
     if (solo) {
-      const crew = await Promise.all([
-        this.#models.rig(),
-        this.#models.rig(),
-        this.#models.rig(),
-      ])
+      const crew = await Promise.all([this.#models.rig(), this.#models.rig(), this.#models.rig()])
       this.#crew = crew
     } else {
       this.#crew = [await this.#models.rig()]
@@ -206,6 +205,9 @@ export class DropView {
       if (rig && actor.look && rig.worn !== actor.look) {
         rig.worn = actor.look
         dressSoldier(rig.root, actor.look, this.#models.factory).catch((error: unknown) => console.warn('Cannot dress', error))
+      }
+      if (rig && actor.skins) {
+        this.#models.wearSidearm(rig, actor.skins.pistol).catch((error: unknown) => console.warn('Cannot arm', error))
       }
 
       this.#place(actor, dt)
@@ -320,7 +322,7 @@ export class DropView {
       ] as const) {
         this.#atAnchor(rig, seat)
         pose(rig, 'pilot_fly', t + (seat === 'seat_pilot' ? 0 : 1.7), true)
-        rig.pistol!.visible = false
+        this.#models.showSidearm(rig, false)
         rig.pack!.visible = false
       }
 
@@ -333,7 +335,7 @@ export class DropView {
       } else if (t >= DROP.solo.flare && t < DROP.solo.flare + 3.2) {
         pose(master!, 'talk', t, true)
       } else pose(master!, 'idle', t, true)
-      master!.pistol!.visible = false
+      this.#models.showSidearm(master!, false)
       return
     }
 
@@ -345,7 +347,7 @@ export class DropView {
     else if (t >= DROP.online.flare && t < DROP.online.flare + 3.2) {
       pose(master!, 'talk', t, true)
     } else pose(master!, 'idle', t, true)
-    master!.pistol!.visible = false
+    this.#models.showSidearm(master!, false)
   }
 
   #atAnchor(rig: Rig, name: string) {
@@ -432,7 +434,7 @@ export class DropView {
 
     this.#openChute(rig, stage, t)
     const onBoard = stage === 'seated' || stage === 'standing' || stage === 'queued'
-    rig.pistol!.visible = onBoard
+    this.#models.showSidearm(rig, onBoard)
     rig.pack!.visible = !(stage === 'canopy' || stage === 'landing')
     const eyes = local && !this.#filmed(id)
     rig.goggles!.visible = !eyes && !(stage === 'seated' && system.light === 'red')
@@ -509,14 +511,7 @@ export class DropView {
   }
 
   /** Zombies of the crowd around a point, to hand over to the first wave. */
-  hordeNear(
-    point: {
-      x: number
-      z: number
-    },
-    min: number,
-    max: number,
-  ) {
+  hordeNear(point: { x: number; z: number }, min: number, max: number) {
     return this.#horde?.near(point, min, max) ?? []
   }
 

@@ -2,7 +2,7 @@
 import * as THREE from 'three'
 import { PLAYER_DIMENSIONS } from '../entities/player/player-state.ts'
 import type { SoldierLook } from '../data/wardrobe.ts'
-import { heldWeapon } from './arm-weapon.ts'
+import { heldWeapon, type HeldModel } from './arm-weapon.ts'
 import { ASSET_IDS } from './asset-registry.ts'
 import type { ModelSource } from './model-factory.ts'
 import { dressSoldier } from './soldier-look.ts'
@@ -25,12 +25,11 @@ export interface Rig extends Model {
   goggles: THREE.Object3D | null
   head: THREE.Object3D | null
   tag: THREE.Sprite | null
-  pistol: THREE.Object3D | null
+  /** The sidearm in hand, and the skin it was loaded with; `undefined` is the base look. */
+  gun: HeldModel | null
+  sidearmSkin: string | undefined
   /** Last lateral place under the canopy, and when the turn started. */
-  glide: {
-    x: number
-    turning: number
-  } | null
+  glide: { x: number; turning: number } | null
   /** The look its meshes currently show. */
   worn?: SoldierLook
 }
@@ -41,15 +40,7 @@ export interface Anchor {
 }
 
 /** Set a clip at a time of its own: the same frame for the same instant. */
-export function pose(
-  target: {
-    actions: Model['actions']
-    current?: THREE.AnimationAction | null
-  },
-  name: string,
-  time: number,
-  loop: boolean,
-) {
+export function pose(target: { actions: Model['actions']; current?: THREE.AnimationAction | null }, name: string, time: number, loop: boolean) {
   const action = target.actions.get(name)
 
   if (!action) return
@@ -144,9 +135,45 @@ export class DropModels {
       goggles: goggles.root,
       head: root.getObjectByName('head') ?? null,
       tag: null,
-      pistol: gun?.object ?? new THREE.Group(),
+      gun: gun ?? null,
+      sidearmSkin: undefined,
       glide: null,
     }
+  }
+
+  /** Shown or hidden, the sidearm of a rig. */
+  showSidearm(rig: Rig, visible: boolean) {
+    if (rig.gun) rig.gun.object.visible = visible
+  }
+
+  /** The sidearm of a skin in the hand of a rig, in place of the one it held. */
+  async wearSidearm(rig: Rig, skin: string | undefined) {
+    if (rig.sidearmSkin === skin) return
+
+    rig.sidearmSkin = skin
+    const gun = await heldWeapon('pistol', this.factory, skin)
+    // A newer choice came meanwhile: this one is never shown.
+    if (rig.sidearmSkin !== skin) return gun?.dispose()
+
+    const hand = rig.root.getObjectByName('weapon_right')
+    const shown = rig.gun?.object.visible ?? false
+
+    this.#release(rig.gun)
+    rig.gun = gun && hand ? gun : null
+
+    if (rig.gun) {
+      gun!.object.visible = shown
+      hand!.add(gun!.object)
+      this.owned.push(gun!)
+    }
+  }
+
+  #release(gun: HeldModel | null) {
+    if (!gun) return
+
+    gun.dispose()
+    const at = this.owned.indexOf(gun)
+    if (at >= 0) this.owned.splice(at, 1)
   }
 
   /** The name of a teammate, over their head. */

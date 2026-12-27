@@ -43,7 +43,7 @@ export class Teammates {
       let view = this.#views.get(other)
 
       if (!view) {
-        view = new SoldierView({ modelFactory: this.#game.modelFactory })
+        view = new SoldierView({ modelFactory: this.#game.modelFactory, look: other.look })
         this.#game.sceneManager.add(view.group)
         void view.load().catch((error: unknown) => {
           this.#game.views.characterLoadError = error

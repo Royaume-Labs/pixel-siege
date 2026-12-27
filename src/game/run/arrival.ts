@@ -170,9 +170,14 @@ export class Arrival {
     this.#game.teammates.hide()
 
     if (drop.grounded) this.#walk(dt)
+    // The look travels with the pose; the skins are the server's word.
+    const { skins } = this.#game
     this.view?.update(
       dt,
-      [{ id: drop.localId, position: player.position, look: player.look }, ...others.map((o) => ({ id: o.id - 1, position: o.position, look: o.look }))],
+      [
+        { id: drop.localId, position: player.position, look: player.look, skins },
+        ...others.map((o) => ({ id: o.id - 1, position: o.position, look: o.look, skins: this.#game.session?.skinsOf(o.id - 1) })),
+      ],
       this.#look,
       this.#game.cameraManager!.camera,
     )
