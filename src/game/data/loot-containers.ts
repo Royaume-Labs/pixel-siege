@@ -16,9 +16,11 @@ export interface LootContainerDefinition {
 
 export const LOOT_CONTAINERS: Readonly<Record<'chest', LootContainerDefinition>> = deepFreeze({
   chest: {
-    openAnimation: 'open',
-    openSeconds: 0.6,
+    openAnimation: 'opening',
+    /** The length of the opening clip of the owner's chests. */
+    openSeconds: 0.9,
     revealSeconds: 0.8,
-    slots: [{ x: 0, y: 0.3, z: 0 }],
+    // The rim of the chests stands 0.63 m up: an item lies in it, its top in sight.
+    slots: [{ x: 0, y: 0.5, z: 0 }],
   },
 })

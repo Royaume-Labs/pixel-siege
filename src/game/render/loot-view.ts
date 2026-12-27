@@ -5,8 +5,9 @@
 import * as THREE from 'three'
 import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js'
 
-import { chestModel, ITEM_MODELS, type ChestStyle } from '@/game/data/loot-models'
+import { CHEST_SHAPE, chestModel, chestStyle, ITEM_MODELS, type ChestShape, type ChestStyle } from '@/game/data/loot-models'
 import type { GltfResource } from '@/game/render/model-loader'
+import { chestFloor } from '@/game/world/loot-ground'
 
 /** Past this distance loot is not worth a draw call. */
 const VIEW_DISTANCE = 60
@@ -71,6 +72,8 @@ interface Shown {
   state: string
   mixer?: THREE.AnimationMixer
   clips?: Map<string, THREE.AnimationAction>
+  /** Ground a chest rests on, found once: it never moves. */
+  floor?: number
 }
 
 export class LootView {
@@ -82,6 +85,8 @@ export class LootView {
   readonly #models = new Map<string, Promise<GltfResource>>()
   readonly #seen = new Set<string>()
   readonly #box = new THREE.BoxGeometry(0.4, 0.3, 0.4)
+  /** The box of each chest, while its model is on its way. */
+  readonly #boxes = new Map<string, THREE.BoxGeometry>()
   readonly #standIn = new THREE.MeshBasicMaterial({ color: 0xc8913a })
   #angle = 0
 
@@ -126,10 +131,13 @@ export class LootView {
       if (!near(chest)) continue
 
       const { state, definition } = chest.container
-      const model = chestModel(chest.style ?? 'home', chest.id)
-      const shown = this.#show(`chest-${chest.id}`, model)
-      const floor = this.#options.heightAt(chest.x, chest.z)
-      shown.group.position.set(chest.x, floor, chest.z)
+      const style = chestStyle(chest.style)
+      const shape = CHEST_SHAPE[style]
+      const shown = this.#show(`chest-${chest.id}`, chestModel(style), shape)
+      // The lowest ground under its corners: on a slope the chest stands straight, never buried.
+      const floor = (shown.floor ??= chestFloor(this.#options.heightAt, chest.x, chest.z, shape.halfX, shape.halfZ))
+      // The pivot of the model stands at `base` over the ground.
+      shown.group.position.set(chest.x, floor + shape.base, chest.z)
       this.#pose(shown, state, definition.openSeconds)
       shown.mixer?.update(dt)
 
@@ -171,10 +179,23 @@ export class LootView {
     this.#shown.clear()
     this.#models.clear()
     this.#box.dispose()
+
+    for (const box of this.#boxes.values()) box.dispose()
+
+    this.#boxes.clear()
     this.#standIn.dispose()
   }
 
-  #show(key: string, model: string): Shown {
+  /** The box standing in for `model`: a chest gets its own size, on the ground. */
+  #standInBox(model: string, shape?: ChestShape) {
+    if (!shape) return this.#box
+
+    let box = this.#boxes.get(model)
+    if (!box) this.#boxes.set(model, (box = new THREE.BoxGeometry(shape.halfX * 2, shape.height, shape.halfZ * 2)))
+    return box
+  }
+
+  #show(key: string, model: string, shape?: ChestShape): Shown {
     this.#seen.add(key)
     let shown = this.#shown.get(key)
 
@@ -184,8 +205,9 @@ export class LootView {
     this.#shown.set(key, shown)
     this.group.add(shown.group)
     const { load } = this.#options
-    const standIn = new THREE.Mesh(this.#box, this.#standIn)
-    standIn.position.y = 0.15
+    const standIn = new THREE.Mesh(this.#standInBox(model, shape), this.#standIn)
+    // The middle of the box over the pivot of the model; the box of a pickup sits on its group.
+    standIn.position.y = shape ? shape.height / 2 - shape.base : 0.15
     shown.group.add(standIn)
 
     if (!load) return shown
@@ -198,7 +220,11 @@ export class LootView {
         if (this.#shown.get(key) !== target) return
 
         const object = clone(gltf.scene)
-        object.traverse((node) => (node.castShadow = true))
+        object.traverse((node) => {
+          node.castShadow = true
+          // Seen from its side or from afar, a chest must not vanish on a wrong bounding box.
+          node.frustumCulled = false
+        })
         target.group.remove(standIn)
         target.group.add(object)
 
@@ -214,19 +240,26 @@ export class LootView {
     return shown
   }
 
-  /** `closed`, `opening` then `open`; an emptied chest stays open. */
+  /** `closed` loops on `idle`, then `opening` and `open`; an emptied chest stays open. */
   #pose(shown: Shown, state: string, openSeconds: number) {
-    const name = state === 'emptied' ? 'open' : state
-    const action = shown.clips?.get(name)
+    const clips = shown.clips
+
+    if (!clips) return
+
+    const name = state === 'emptied' ? 'open' : state === 'closed' && clips.has('idle') ? 'idle' : state
+    const action = clips.get(name)
 
     if (!action || shown.state === name) return
 
     shown.state = name
     shown.mixer!.stopAllAction()
     action.reset()
-    action.setLoop(THREE.LoopOnce, 1)
-    action.clampWhenFinished = true
-    if (name === 'opening') action.setDuration(openSeconds)
+    if (name === 'idle') action.setLoop(THREE.LoopRepeat, Infinity)
+    else {
+      action.setLoop(THREE.LoopOnce, 1)
+      action.clampWhenFinished = true
+      if (name === 'opening') action.setDuration(openSeconds)
+    }
     action.play()
   }
 }

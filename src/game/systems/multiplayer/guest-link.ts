@@ -10,6 +10,7 @@ import type { Row } from '@/game/net/world-delta'
 import { createDamageSource, DAMAGE_TYPES } from '@/game/weapons/damage'
 import { ENEMY_TUNING } from '@/game/data/enemy-tuning'
 import { LOOT_CONTAINERS } from '@/game/data/loot-containers'
+import { chestStyle } from '@/game/data/loot-models'
 import { ENEMY_EVENTS } from '@/game/systems/enemies/enemy-system'
 import { LootContainer } from '@/game/systems/progression/loot-container'
 import type { Chest, Pickup } from '@/game/systems/progression/loot-system'
@@ -159,7 +160,7 @@ export function createGuestLink(context: LinkContext): Link {
         x: Number(row.x),
         z: Number(row.z),
         content: { type: row.content as string, weaponId: (row.weapon as string) || undefined },
-        style: row.style as Chest['style'],
+        style: chestStyle(String(row.style)),
         container: new LootContainer(LOOT_CONTAINERS.chest),
       }
       chest.container.state = row.state as LootContainer['state']

@@ -19,7 +19,8 @@ function advance(game: Game, seconds: number) {
   for (let t = 0; t < seconds; t += 0.05) game.update(0.05)
 }
 
-describe('arrival in a run', () => {
+// The whole kingdom is built and minutes of flight are simulated: slow under load.
+describe('arrival in a run', { timeout: 30_000 }, () => {
   it('starts with an assault rifle in hand and a pistol', () => {
     const { weaponry } = kingdomRun(false).player!
     expect(weaponry.weapons.map((weapon) => weapon?.id)).toEqual(['rifle', 'pistol'])

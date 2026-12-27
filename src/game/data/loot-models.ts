@@ -1,19 +1,45 @@
 /*
- * The models of the loot: the styles of container, by the place they stand in,
- * and what lies inside. Built by `tools/loot/build.py`.
+ * The models of the loot: the chests of the owner, one per place of the
+ * kingdom, with what each measures, and the items. `chest-models.json` is
+ * written by `tools/loot/import-chests.ts`.
  */
 import { deepFreeze } from '@/shared/utils/deep-freeze'
+import measures from '@/game/data/chest-models.json' with { type: 'json' }
 
-/** Where a chest stands, which gives it its look and what it holds. */
-export const CHEST_STYLES = ['home', 'farm', 'military', 'medical', 'shop', 'bank', 'industrial'] as const
+export type ChestStyle = keyof typeof measures
 
-export type ChestStyle = (typeof CHEST_STYLES)[number]
+export const CHEST_STYLES = Object.keys(measures) as ChestStyle[]
 
-/** Looks a place has for its chests. */
-export const CHEST_VARIANTS = 6
+/** Model of the chest of a style. */
+export const chestModel = (style: ChestStyle) => `chest-${style}`
 
-/** Model of the chest of a place; the id picks one of its looks. */
-export const chestModel = (style: ChestStyle, id: number) => `chest-${style}-${(id % CHEST_VARIANTS) + 1}`
+export interface ChestShape {
+  /** Height of the pivot over the ground: the lowest point of the model. */
+  base: number
+  /** Half width and half depth, front towards -z. */
+  halfX: number
+  halfZ: number
+  height: number
+}
+
+export const CHEST_SHAPE: Readonly<Record<ChestStyle, ChestShape>> = deepFreeze(measures)
+
+/** What a chest was called before the chests of the owner, by the place it stood in. */
+const FORMER_STYLES: Readonly<Record<string, ChestStyle>> = deepFreeze({
+  home: 'ordinary',
+  farm: 'ordinary',
+  military: 'military',
+  medical: 'supply',
+  shop: 'kingdom',
+  bank: 'noble',
+  industrial: 'zombie',
+})
+
+/** The style of a chest, whatever a checkpoint or a session row named it: the common one otherwise. */
+export function chestStyle(style: string | undefined): ChestStyle {
+  const former: ChestStyle | undefined = FORMER_STYLES[style ?? '']
+  return CHEST_STYLES.find((candidate) => candidate === style) ?? former ?? 'ordinary'
+}
 
 /** Model of each thing picked up or found; a weapon shows its own. */
 export const ITEM_MODELS: Readonly<Record<string, string>> = deepFreeze({
