@@ -4,7 +4,9 @@ Ce que les joueurs lisent : seulement ce qu'ils voient et ressentent, jamais
 de technique. À chaque démarrage du serveur, le bot Discord annonce sur son
 salon la dernière version de ce fichier qui n'a pas encore été annoncée.
 Chaque puce est un message : écrivez-les en français, courtes, concrètes.
-L'en-tête d'une version est `## [x.y.z] - AAAA-MM-JJ`.
+Une version est annoncée quand son en-tête `## [x.y.z] - AAAA-MM-JJ` est dans le
+fichier : ajoutez-le au moment de la publier, jamais avant. Chaque version n'est
+annoncée qu'une fois.
 
 ## [0.2.0] - 2026-12-27
 

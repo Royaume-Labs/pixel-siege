@@ -35,6 +35,8 @@ COPY --from=prod-deps /app/package.json ./
 COPY --from=prod-deps /app/node_modules ./node_modules
 COPY --from=build /app/dist ./dist
 COPY --from=build /app/server ./server
+# The bot says a new version from it (docs/hosting.md): copied here so that a release does not rebuild the client.
+COPY CHANGELOG.md ./CHANGELOG.md
 COPY --from=build /app/src/game/data ./src/game/data
 COPY --from=build /app/src/game/net ./src/game/net
 COPY --from=build /app/src/shared ./src/shared

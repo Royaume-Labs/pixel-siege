@@ -104,10 +104,27 @@ yours without a parameter, the named member otherwise — and `/jouer`, which
 reserves a room and answers with its code and a `Jouer` button that opens the
 game straight into it: the first one who clicks hosts.
 
-| Variable               | Default          | Value                  |
-| ---------------------- | ---------------- | ---------------------- |
-| `BOT_TOKEN`            | none             | token of the bot       |
-| `MAINTENANCE_ADMIN_ID` | owner Discord id | who may close the game |
+The boards and `/profil` name Discord players only: a player is their Discord
+account when sign-in is configured, and an anonymous cookie otherwise, whom
+nobody can name. Without sign-in, `/classement` stays empty while `/stats`
+counts the games.
+
+| Variable               | Default          | Value                   |
+| ---------------------- | ---------------- | ----------------------- |
+| `BOT_TOKEN`            | none             | token of the bot        |
+| `MAINTENANCE_ADMIN_ID` | owner Discord id | who may close the game  |
+| `CHANGELOG_CHANNEL_ID` | none             | channel of the releases |
+
+### New versions on Discord
+
+At each start of the server, the bot reads `CHANGELOG.md` and announces on
+`CHANGELOG_CHANNEL_ID` the latest version that was not announced yet: one
+message with the version and its date, then one message per bullet of that
+version, as they are written in the file. A version is announced when its
+heading `## [x.y.z] - YYYY-MM-DD` is in the file: add the heading when the
+version goes live, never before. Each version is announced once and remembered
+in the database. Without the channel, or without the token, nothing is sent and
+nothing is remembered: the version waits for the first start that has both.
 
 The `/maintenance on` and `/maintenance off` commands belong to the Discord member
 whose id `MAINTENANCE_ADMIN_ID` names. They close the game behind the

@@ -1,9 +1,9 @@
 import { generateKeyPairSync, sign, type KeyObject } from 'node:crypto'
 import { createServer, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { WebSocketServer, type WebSocket } from 'ws'
-import { openGameStore } from './game-store.ts'
+import { type GameStore, openGameStore } from './game-store.ts'
 import { ANNOUNCE_CHANNEL, createDiscordBot } from './discord-bot.ts'
 
 /** A Discord that answers: the real one is never called by tests. */
@@ -404,5 +404,125 @@ describe('the Discord bot', () => {
       `https://discord.com/api/v10/channels/${ANNOUNCE_CHANNEL}/messages/message-1`,
       expect.objectContaining({ method: 'DELETE' }),
     ])
+  })
+})
+
+describe('the changelog on Discord', () => {
+  const CHANGELOG = `# Journal des modifications
+
+## [0.2.0] - 2026-12-27
+
+- Reprendre une partie en ligne vous ramène dans votre salon.
+- Pause collective : quand tout le monde met pause.
+
+## [0.1.0] - 2026-12-20
+
+- Tchat et vocal.
+`
+  const CHANNEL = '1584032155766497400'
+  const ANNOUNCED = [
+    '🆕 **Pixel Siege 0.2.0** est en ligne — 27 décembre 2026',
+    'Reprendre une partie en ligne vous ramène dans votre salon.',
+    'Pause collective : quand tout le monde met pause.',
+  ]
+  const contents = () =>
+    discord.mock.calls
+      .filter(([url]) => url === `https://discord.com/api/v10/channels/${CHANNEL}/messages`)
+      .map(([, init]) => JSON.parse(String(init?.body)).content as string)
+
+  /** A server that starts on `store`: Discord answers, unless a test says otherwise. */
+  const start = (store: GameStore, changelog: string | null, sleep?: (ms: number) => Promise<void>) => {
+    const bot = createDiscordBot('bot-token', 'https://play.example', store, {
+      fetch: discord as unknown as typeof fetch,
+      gateway: false,
+      changelog,
+      changelogChannelId: CHANNEL,
+      sleep,
+    })
+
+    stops.push(() => bot.stop())
+    return bot.start()
+  }
+
+  beforeEach(() => {
+    vi.spyOn(console, 'log').mockImplementation(() => {})
+    discord.mockImplementation(async () => Response.json({ id: '777', verify_key: verifyKey }))
+  })
+
+  it('says the latest release once, bullet by bullet, then never again', async () => {
+    const store = openGameStore(':memory:')
+    const bot = createDiscordBot('bot-token', 'https://play.example', store, {
+      fetch: discord as unknown as typeof fetch,
+      gateway: false,
+      changelog: CHANGELOG,
+    })
+
+    stops.push(async () => {
+      bot.stop()
+      await store.close()
+    })
+
+    // Without the channel, nothing is said and nothing is remembered.
+    await bot.start()
+    expect(contents()).toEqual([])
+    expect(await store.meta('announced:0.2.0')).toBeNull()
+
+    await start(store, CHANGELOG)
+    expect(contents()).toEqual(ANNOUNCED)
+    expect(await store.meta('announced:0.2.0')).toBe('2026-12-27')
+
+    // The next start finds nothing new to say.
+    await start(store, CHANGELOG)
+    expect(contents()).toEqual(ANNOUNCED)
+
+    // Until the next release has its heading.
+    await start(store, `## [0.3.0] - 2027-01-04\n\n- Un fusil.\n${CHANGELOG}`)
+    expect(contents().slice(3)).toEqual(['🆕 **Pixel Siege 0.3.0** est en ligne — 4 janvier 2027', 'Un fusil.'])
+  })
+
+  it('says nothing without a release, and says it again when Discord refuses', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    const store = openGameStore(':memory:')
+    const bot = createDiscordBot('bot-token', 'https://play.example', store, {
+      fetch: discord as unknown as typeof fetch,
+      gateway: false,
+      changelog: '# Journal des modifications\n\nBientôt.',
+      changelogChannelId: CHANNEL,
+    })
+
+    stops.push(async () => {
+      bot.stop()
+      await store.close()
+    })
+
+    await bot.start()
+    expect(contents()).toEqual([])
+
+    // A refusal that is no rate limit gives up: nothing is remembered.
+    discord.mockResolvedValueOnce(Response.json({ message: 'Missing Access' }, { status: 403 }))
+    await start(store, CHANGELOG)
+    expect(contents()).toEqual([])
+    expect(await store.meta('announced:0.2.0')).toBeNull()
+
+    await start(store, CHANGELOG)
+    expect(contents()).toEqual(ANNOUNCED)
+  })
+
+  it('waits out a rate limit, as long as Discord asks', async () => {
+    const store = openGameStore(':memory:')
+    const waits: number[] = []
+
+    discord
+      .mockResolvedValueOnce(Response.json({ id: '777', verify_key: verifyKey }))
+      .mockResolvedValueOnce(Response.json([]))
+      .mockResolvedValueOnce(Response.json({ retry_after: 0.05 }, { status: 429 }))
+      .mockResolvedValueOnce(Response.json({ retry_after: 7 }, { status: 429 }))
+    await start(store, CHANGELOG, async (ms) => void waits.push(ms))
+
+    // The first message went three times: held twice, then taken.
+    expect(waits).toEqual([50, 7000])
+    expect(contents()).toEqual([ANNOUNCED[0], ANNOUNCED[0], ANNOUNCED[0], ...ANNOUNCED.slice(1)])
+    expect(await store.meta('announced:0.2.0')).toBe('2026-12-27')
+    await store.close()
   })
 })

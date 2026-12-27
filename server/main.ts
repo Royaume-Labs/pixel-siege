@@ -1,5 +1,5 @@
 /* Production server: the API, the sessions and the built client of `dist/`. */
-import { createReadStream, existsSync, statSync } from 'node:fs'
+import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { extname, join, normalize, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -19,6 +19,8 @@ import { webrtcConfig } from '../src/ui/voice/ice-servers.ts'
 const ROOT = fileURLToPath(new URL('../dist', import.meta.url))
 // Local runs keep their secrets in `.env`, beside the repository.
 const ENV_FILE = fileURLToPath(new URL('../.env', import.meta.url))
+/** What the players read of a new version: the bot says it on Discord. */
+const CHANGELOG_FILE = fileURLToPath(new URL('../CHANGELOG.md', import.meta.url))
 
 if (existsSync(ENV_FILE)) process.loadEnvFile(ENV_FILE)
 
@@ -50,7 +52,10 @@ if (!signIn) console.warn('Discord sign-in is not configured: open to anyone')
 
 const auth = createDiscordAuth(signIn, serverSecret())
 const roy = royConfig(process.env, signIn !== null)
-const bot = createDiscordBot(process.env.BOT_TOKEN, process.env.PUBLIC_URL, games, { maintenanceAdminId: process.env.MAINTENANCE_ADMIN_ID })
+const bot = createDiscordBot(process.env.BOT_TOKEN, process.env.PUBLIC_URL, games, {
+  maintenanceAdminId: process.env.MAINTENANCE_ADMIN_ID,
+  changelog: existsSync(CHANGELOG_FILE) ? readFileSync(CHANGELOG_FILE, 'utf8') : null,
+})
 const handleRoyRequest = createRoyApi(roy, auth.userOf, games, { secret: serverSecret() })
 const skins = createSkinsApi(games, auth.userOf, signIn !== null, roy)
 
