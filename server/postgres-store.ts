@@ -131,6 +131,32 @@ export async function openPostgresStore(url: string, options: PostgresStoreOptio
             skin,
           ])
       }),
+    wardrobe: (player, currency) =>
+      alone(async () =>
+        (await rows('SELECT piece, price, tx, owned FROM wardrobe WHERE player = $1 AND currency = $2', [player, currency])).map((row) => ({
+          piece: String(row.piece),
+          price: Number(row.price),
+          transaction: String(row.tx),
+          owned: Boolean(row.owned),
+        })),
+      ),
+    saveWardrobePiece: (player, currency, { piece, price, transaction, owned }) =>
+      alone(async () => {
+        // A payment already sent can always be finished.
+        const pending = await known('SELECT 1 FROM wardrobe WHERE player = $1 AND currency = $2 AND piece = $3', [player, currency, piece])
+
+        if (!pending && (await total('SELECT COUNT(*) AS total FROM wardrobe')) >= MAX_SKIN_ROWS) {
+          return false
+        }
+
+        await written(
+          'INSERT INTO wardrobe (player, currency, piece, price, tx, owned) VALUES ($1, $2, $3, $4, $5, $6) ON CONFLICT (player, currency, piece) DO UPDATE SET price = EXCLUDED.price, tx = EXCLUDED.tx, owned = GREATEST(wardrobe.owned, EXCLUDED.owned)',
+          [player, currency, piece, price, transaction, Number(owned)],
+        )
+        return true
+      }),
+    dropWardrobePiece: (player, currency, piece) =>
+      alone(() => written('DELETE FROM wardrobe WHERE player = $1 AND currency = $2 AND piece = $3 AND owned = 0', [player, currency, piece])),
     // The clock is read when the call comes, not when its turn comes: calls
     // made in order are used in order, whoever is late to answer.
     create: (data) => {

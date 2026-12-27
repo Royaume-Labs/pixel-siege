@@ -11,6 +11,7 @@ import { FREE_PIECES, nameOfPiece, piecePrice, rarityOfPiece, WARDROBE_RARITIES 
 import type { WardrobeAccount, WardrobePurchase } from '../src/shared/types/wardrobe.ts'
 import type { createDiscordAuth } from './discord-auth.ts'
 import { readBody } from './games-api.ts'
+import { log } from './log.ts'
 import { createRoyBank, type RoyConfig } from './roy.ts'
 import { anonymousId, PLAYER_COOKIE, PLAYER_SECONDS } from './stats-api.ts'
 
@@ -45,7 +46,7 @@ export function createWardrobeApi(
   roy: RoyConfig | null,
   { fetch: send = fetch } = {},
 ) {
-  const bank = createRoyBank(send)
+  const bank = createRoyBank(send, ({ discordID, amount, reason, result }) => log('wardrobe purchase', { discord: discordID, price: amount, reason, result }))
   // Nothing is sold without a ROY key, and past test purchases never count.
   const currency = roy ? 'roy' : 'test'
   /** Players with a purchase under way: one at a time. */

@@ -176,6 +176,16 @@ describe.each(backends)('%s store', (_name, backend) => {
     await store.dropSkin('discord:1', 'roy', 'rifle', 'sakura')
     expect(await store.skins('discord:1', 'roy')).toEqual([{ ...row, owned: true }])
 
+    const piece = { piece: 'helmet-blue', price: 1200, transaction: 'tx-2', owned: false }
+
+    expect(await store.saveWardrobePiece('discord:1', 'roy', piece)).toBe(true)
+    expect(await store.wardrobe('discord:1', 'roy')).toEqual([piece])
+    await store.dropWardrobePiece('discord:1', 'roy', 'helmet-blue')
+    expect(await store.wardrobe('discord:1', 'roy')).toEqual([])
+    await store.saveWardrobePiece('discord:1', 'roy', { ...piece, owned: true })
+    await store.dropWardrobePiece('discord:1', 'roy', 'helmet-blue')
+    expect(await store.wardrobe('discord:1', 'roy')).toEqual([{ ...piece, owned: true }])
+
     await store.wearSkin('discord:1', 'rifle', 'sakura')
     expect(await store.wornSkins('discord:1')).toEqual({ rifle: 'sakura' })
     await store.wearSkin('discord:1', 'rifle', null)

@@ -122,7 +122,11 @@ export function royConfig(env: Record<string, string | undefined>, signInConfigu
 }
 
 /** The calls to the ROY API, the key with them. */
-export function createRoyBank(send: typeof fetch = fetch) {
+/** What becomes of a payment sent to the bank, for whoever keeps a record of it. */
+export type PaymentTold = (payment: { discordID: string; amount: number; reason: string; result: PaymentResult }) => void
+
+/** @param told Called for every payment sent, whatever its outcome: a skin, a piece or a station logs it here. */
+export function createRoyBank(send: typeof fetch = fetch, told: PaymentTold = () => {}) {
   const call = ({ apiKey, url }: RoyConfig, path: string, body?: object) =>
     send(url + path, {
       method: body ? 'POST' : 'GET',
@@ -139,13 +143,13 @@ export function createRoyBank(send: typeof fetch = fetch) {
     return ((await response.json()) as { balance: number }).balance
   }
 
-  async function pay(
+  async function charge(
     settings: RoyConfig,
     discordId: string,
     amount: number,
     reason: string,
     // Sent again after a lost answer, it is applied once.
-    transactionID: string = randomUUID(),
+    transactionID: string,
   ): Promise<{
     result: PaymentResult
     balance: number | null
@@ -167,6 +171,13 @@ export function createRoyBank(send: typeof fetch = fetch) {
       result: response.ok ? 'paid' : 'insufficient',
       balance: balance ?? (await balanceOf(settings, discordId)),
     }
+  }
+
+  const pay = async (settings: RoyConfig, discordId: string, amount: number, reason: string, transactionID = randomUUID()) => {
+    const outcome = await charge(settings, discordId, amount, reason, transactionID)
+
+    told({ discordID: discordId, amount, reason, result: outcome.result })
+    return outcome
   }
 
   return { call, balanceOf, pay }

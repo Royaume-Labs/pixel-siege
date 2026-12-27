@@ -11,6 +11,7 @@ import { createRoyApi, royConfig } from './roy.ts'
 import { createSkinsApi } from './skins-api.ts'
 import { createStatsApi } from './stats-api.ts'
 import { createTelemetryApi } from './telemetry-api.ts'
+import { createWardrobeApi } from './wardrobe-api.ts'
 import { attachSessionRelay } from './session-relay.ts'
 import { webrtcConfig } from '../src/ui/voice/ice-servers.ts'
 
@@ -54,6 +55,7 @@ const skins = createSkinsApi(games, auth.userOf, signIn !== null, roy)
 
 const handleStatsRequest = createStatsApi(games, auth.userOf, signIn !== null)
 const handleTelemetryRequest = createTelemetryApi(games, auth.userOf, signIn !== null)
+const wardrobe = createWardrobeApi(games, auth.userOf, signIn !== null, roy)
 
 // Nothing depends on the answer: the bot starts on its own.
 void bot.start()
@@ -72,6 +74,7 @@ const server = createServer((request, response) => {
   if (handleStatsRequest(request, response)) return
   if (handleTelemetryRequest(request, response)) return
   if (skins.handle(request, response)) return
+  if (wardrobe.handle(request, response)) return
   if (handleGameRequest(games, request, response)) return
 
   const { pathname } = new URL(request.url ?? '/', 'http://localhost')

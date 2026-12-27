@@ -31,6 +31,14 @@ export interface SkinRow {
   owned: boolean
 }
 
+export interface WardrobeRow {
+  piece: string
+  price: number
+  /** The payment sent to the bank, kept to be sent again if unanswered. */
+  transaction: string
+  owned: boolean
+}
+
 export interface GameStore {
   /** Bought and pending skins of a player, never purged. */
   skins(player: string, currency: string): Promise<SkinRow[]>
@@ -41,6 +49,12 @@ export interface GameStore {
   wornSkins(player: string): Promise<Record<string, string>>
   /** `null` goes back to the common skin. */
   wearSkin(player: string, weapon: string, skin: string | null): Promise<void>
+  /** Bought and pending wardrobe pieces of a player, never purged. */
+  wardrobe(player: string, currency: string): Promise<WardrobeRow[]>
+  /** @returns False when the store is full. */
+  saveWardrobePiece(player: string, currency: string, row: WardrobeRow): Promise<boolean>
+  /** Forget a payment the bank refused; a bought piece stays. */
+  dropWardrobePiece(player: string, currency: string, piece: string): Promise<void>
   /** @returns The id of the new game: when the store is full, the least recently used one gives way. */
   create(data: string): Promise<string>
   /** Reading a game counts as using it. */
@@ -158,6 +172,9 @@ export function openGameStore(path: string, { now = Date.now, secret = '' }: Gam
   database.exec(
     'CREATE TABLE IF NOT EXISTS skins (player TEXT NOT NULL, currency TEXT NOT NULL, weapon TEXT NOT NULL, skin TEXT NOT NULL, price INTEGER NOT NULL, tx TEXT NOT NULL, owned INTEGER NOT NULL, PRIMARY KEY (player, currency, weapon, skin))',
   )
+  database.exec(
+    'CREATE TABLE IF NOT EXISTS wardrobe (player TEXT NOT NULL, currency TEXT NOT NULL, piece TEXT NOT NULL, price INTEGER NOT NULL, tx TEXT NOT NULL, owned INTEGER NOT NULL, PRIMARY KEY (player, currency, piece))',
+  )
   // The ROY caps and the counted waves of a run: a restart must not forget them.
   database.exec('CREATE TABLE IF NOT EXISTS roy_days (day TEXT NOT NULL, player TEXT NOT NULL, won INTEGER NOT NULL, PRIMARY KEY (day, player))')
   database.exec('CREATE TABLE IF NOT EXISTS roy_budget (day TEXT PRIMARY KEY, budget INTEGER NOT NULL)')
@@ -184,6 +201,12 @@ export function openGameStore(path: string, { now = Date.now, secret = '' }: Gam
   const wornSelect = database.prepare('SELECT weapon, skin FROM worn WHERE player = ?')
   const wornWrite = database.prepare('INSERT INTO worn VALUES (?, ?, ?) ON CONFLICT(player, weapon) DO UPDATE SET skin = excluded.skin')
   const wornDrop = database.prepare('DELETE FROM worn WHERE player = ? AND weapon = ?')
+  const wardrobeCount = database.prepare('SELECT COUNT(*) AS total FROM wardrobe')
+  const wardrobeSelect = database.prepare('SELECT piece, price, tx, owned FROM wardrobe WHERE player = ? AND currency = ?')
+  const wardrobeWrite = database.prepare(
+    'INSERT INTO wardrobe VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(player, currency, piece) DO UPDATE SET price = excluded.price, tx = excluded.tx, owned = MAX(owned, excluded.owned)',
+  )
+  const wardrobeDrop = database.prepare('DELETE FROM wardrobe WHERE player = ? AND currency = ? AND piece = ? AND owned = 0')
   const royEarnedSelect = database.prepare('SELECT won FROM roy_days WHERE day = ? AND player = ?')
   const royEarnedWrite = database.prepare('INSERT INTO roy_days VALUES (?, ?, ?) ON CONFLICT(day, player) DO UPDATE SET won = won + excluded.won')
   const royBudgetSelect = database.prepare('SELECT budget FROM roy_budget WHERE day = ?')
@@ -266,6 +289,20 @@ export function openGameStore(path: string, { now = Date.now, secret = '' }: Gam
       if (skin === null) wornDrop.run(player, weapon)
       else wornWrite.run(player, weapon, skin)
     },
+    wardrobe: async (player, currency) =>
+      wardrobeSelect
+        .all(player, currency)
+        .map((row) => ({ piece: String(row.piece), price: Number(row.price), transaction: String(row.tx), owned: Boolean(row.owned) })),
+    async saveWardrobePiece(player, currency, { piece, price, transaction, owned }) {
+      // A payment already sent can always be finished.
+      if (!wardrobeSelect.all(player, currency).some((row) => row.piece === piece) && Number(wardrobeCount.get()!.total) >= MAX_SKIN_ROWS) {
+        return false
+      }
+
+      wardrobeWrite.run(player, currency, piece, price, transaction, Number(owned))
+      return true
+    },
+    dropWardrobePiece: async (player, currency, piece) => void wardrobeDrop.run(player, currency, piece),
     async create(data) {
       if (Number(count.get()!.total) >= MAX_GAMES) gameEvict.run()
       // Unguessable: knowing it is what gives access to the game.
