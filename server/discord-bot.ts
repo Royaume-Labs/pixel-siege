@@ -107,7 +107,7 @@ export function createDiscordBot(
     now = Date.now,
     reserve = () => '',
     /** The Discord id of the one who may toggle maintenance. */
-    maintenanceAdminId = process.env.MAINTENANCE_ADMIN_ID,
+    maintenanceAdminId = process.env.MAINTENANCE_ADMIN_ID ?? '504392983244832780',
     gateway: gatewayOptions = {},
   }: {
     fetch?: typeof fetch
