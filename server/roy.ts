@@ -32,7 +32,7 @@ const DEFAULT_URL = 'https://roy.leroyaume.fun'
 const API_URLS: Readonly<Record<string, string>> = { roy: 'https://roy.leroyaume.fun', 'dev-roy': 'https://dev-roy.leroyaume.fun' }
 const TIMEOUT_MS = 8000
 /** ROY one player can win in the game per UTC day. */
-const DAILY_REWARD = 5000
+const DAILY_REWARD = 12_000
 /** Share of the bank all the players together can win per UTC day. */
 const BANK_SHARE = 0.02
 /** A wave and the break after it take longer than this. */
@@ -75,11 +75,22 @@ export interface RoyConfig {
   bankShare: number
 }
 
-/** The ROY a zombie kill drops by chance: 1 (70 %), 5 (25 %) or 10 (5 %). */
-const lootRoy = (roll: number) => (roll < 0.7 ? 1 : roll < 0.95 ? 5 : 10)
+/**
+ * The ROY a zombie kill drops by chance: 1 (70 %), 5 (25 %) or 10 (5 %). The
+ * draws above 1 shrink with `share`, so a wave of many zombies does not pay
+ * several times a wave of few.
+ */
+const lootRoy = (roll: number, share = 1) => (roll >= 1 - 0.05 * share ? 10 : roll >= 1 - 0.3 * share ? 5 : 1)
 
-/** The ROY a gilded body drops: the jackpot one time in ten, the common loot the rest, in the same shares. */
-const gildedRoy = (roll: number) => (roll < GILDED_JACKPOT_CHANCE ? GILDED_JACKPOT_ROY : lootRoy((roll - GILDED_JACKPOT_CHANCE) / (1 - GILDED_JACKPOT_CHANCE)))
+/**
+ * Share of the rich draws a kill of `wave` keeps: whole for the first ten
+ * waves, then down to a fifth, since the horde grows from 60 to 400 zombies.
+ */
+export const lootShare = (wave: number) => (wave <= 10 ? 1 : Math.max(0.08, (10 / wave) ** 0.65))
+
+/** The ROY a gilded body drops: the jackpot one time in ten, the common loot the rest. */
+const gildedRoy = (roll: number, share: number) =>
+  roll < GILDED_JACKPOT_CHANCE ? GILDED_JACKPOT_ROY : lootRoy((roll - GILDED_JACKPOT_CHANCE) / (1 - GILDED_JACKPOT_CHANCE), share)
 
 /** The zombies a run may claim, or `null` when the report cannot be true. */
 function lootIn(value: unknown, wave: number): Record<string, number> | null {
@@ -106,10 +117,12 @@ function lootIn(value: unknown, wave: number): Record<string, number> | null {
 }
 
 /** The ROY the zombies of one wave are worth: every kill is a roll, the gilded body included. */
-function lootOf(kills: Record<string, number>, roll: () => number) {
+function lootOf(kills: Record<string, number>, roll: () => number, wave: number) {
+  const share = lootShare(wave)
+
   return Object.entries(kills).reduce(
     (total, [kind, count]) =>
-      total + Array.from({ length: count }, () => (kind === GOLD_ZOMBIE_KIND ? gildedRoy : lootRoy)(roll())).reduce((sum, roy) => sum + roy, 0),
+      total + Array.from({ length: count }, () => (kind === GOLD_ZOMBIE_KIND ? gildedRoy : lootRoy)(roll(), share)).reduce((sum, roy) => sum + roy, 0),
     0,
   )
 }
@@ -451,7 +464,7 @@ export function createRoyApi(
 
     // Loot only follows a wave the run reaches for the first time: a wave the
     // player goes back to is neither paid again nor claimed again.
-    const loot = run.reached > reached ? lootOf(kills, random) : 0
+    const loot = run.reached > reached ? lootOf(kills, random, Number(wave)) : 0
     const amount = waveReward(run.tracked) + loot
     const kept = (reason: string) => {
       log('roy reward', { discord: discordId, wave: run.tracked, loot, result: reason })

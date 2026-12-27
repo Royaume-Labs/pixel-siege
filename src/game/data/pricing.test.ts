@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { purchasePrice, secondChancePrice, upgradePrice, weaponPrice } from './pricing.ts'
+import { purchasePrice, secondChancePrice, upgradePrice, waveReward, weaponPrice } from './pricing.ts'
 
 describe('pricing', () => {
   it('rises with the rarity and the type of weapon', () => {
@@ -49,8 +49,28 @@ describe('the stations of the kingdom', () => {
     expect(secondChancePrice(1)).toBe(110)
     expect(secondChancePrice(11)).toBe(210)
     expect(secondChancePrice(101)).toBe(2120)
-    // Past the daily cap of 5000 ROY from about wave 200: a life there costs a console.
+    // Past the daily cap from about wave 500: a life there costs a console.
     expect(secondChancePrice(499)).toBeGreaterThan(15000)
     expect(secondChancePrice(1)).toBeLessThan(secondChancePrice(499))
+  })
+})
+
+describe('the pay of a wave', () => {
+  it('stays at 100 for the first ten waves, then rises gently to 350', () => {
+    expect(waveReward(1)).toBe(100)
+    expect(waveReward(10)).toBe(109)
+    expect(waveReward(50)).toBe(141)
+    expect(waveReward(100)).toBe(171)
+    expect(waveReward(250)).toBe(245)
+    expect(waveReward(500)).toBe(350)
+  })
+
+  it('never goes down from one wave to the next', () => {
+    let previous = 0
+
+    for (let wave = 1; wave <= 500; wave++) {
+      expect(waveReward(wave)).toBeGreaterThanOrEqual(previous)
+      previous = waveReward(wave)
+    }
   })
 })

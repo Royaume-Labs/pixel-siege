@@ -16,10 +16,10 @@ was played or measured.
 
 ### ROY today
 
-- Per wave: 100 + (wave − 1), capped at 500 (`src/game/data/pricing.ts`).
+- Per wave: 100 to 109 for the first ten, then a gentle rise to 350 at wave 500 (`waveReward` in `src/game/data/pricing.ts`). The loot of a kill is 1, 5 or 10 for the first ten waves, then its rich draws shrink with the wave (`lootShare` in `server/roy.ts`), so a wave pays about 250 ROY at the start and 350 to 400 late in the run.
 - Per kill: 1, 5 or 10 ROY (70 % / 25 % / 5 %), 2.45 on average.
 - Gilded body: 500 ROY every 10 waves.
-- Caps: 5 000 ROY per player per day (`DAILY_REWARD`), and 2 % of the bank per
+- Caps: 12 000 ROY per player per day (`DAILY_REWARD`), and 2 % of the bank per
   day for everyone (`server/roy.ts`).
 - One payout a minute at most; a replayed wave pays no loot again.
 

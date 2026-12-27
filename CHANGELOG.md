@@ -64,6 +64,10 @@ annoncée qu'une fois.
 - Les zombies tués rapportent des ROY à la fin de la vague (1, 5, 10, et
   rarement 500 pour un corps doré). Ce butin n'était plus crédité : il l'est
   de nouveau, et le total s'affiche à l'écran.
+- Le gain d'une vague monte en douceur : environ 250 ROY au début de la
+  partie, 350 à 400 dans les dernières vagues, sans explosion du butin.
+- Le plafond de ROY gagnés par jour passe de 5 000 à 12 000 : une longue
+  session est payée en entier.
 
 ### Interface
 

@@ -30,7 +30,7 @@ services:
       ROY_API_KEY: ${ROY_API_KEY:-}
       # `dev-roy` when the key comes from the bank of development.
       ROY_API_BASE_URL: ${ROY_API_BASE_URL:-}
-      ROY_DAILY_REWARD: ${ROY_DAILY_REWARD:-5000}
+      ROY_DAILY_REWARD: ${ROY_DAILY_REWARD:-12000}
       ROY_BANK_SHARE: ${ROY_BANK_SHARE:-0.02}
       # The Discord bot: statistics commands and room announcements.
       BOT_TOKEN: ${BOT_TOKEN:-}

@@ -65,7 +65,7 @@ does not know yet cannot pay.
 | ------------------ | ------- | ------------------------------------------------------- |
 | `ROY_API_KEY`      | none    | key of the bank                                         |
 | `ROY_API_BASE_URL` | `roy`   | `roy`, `dev-roy`, or another address, for tests         |
-| `ROY_DAILY_REWARD` | 5000    | most ROY a player earns per UTC day                     |
+| `ROY_DAILY_REWARD` | 12000   | most ROY a player earns per UTC day                     |
 | `ROY_BANK_SHARE`   | 0.02    | share of the bank all players together can earn per day |
 
 The bank has two addresses, one per kind of key: `roy` is the real one and

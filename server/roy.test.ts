@@ -2,7 +2,7 @@ import { createServer, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { openGameStore, type GameStore } from './game-store.ts'
-import { createRoyApi, royConfig } from './roy.ts'
+import { createRoyApi, lootShare, royConfig } from './roy.ts'
 
 /** A fake ROY API: the real one is never called by tests. */
 const royApi = vi.fn<(url: string, init: RequestInit) => Promise<Response>>()
@@ -350,5 +350,16 @@ describe('ROY', () => {
     royApi.mockResolvedValueOnce(Response.json({ balance: 5000 }))
     expect(await sellBack(receipt)).toEqual({ result: 'unavailable', balance: null })
     expect(royApi).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('lootShare', () => {
+  it('keeps the rich draws whole for the first ten waves, then shrinks them without vanishing', () => {
+    expect(lootShare(1)).toBe(1)
+    expect(lootShare(10)).toBe(1)
+    // Wave 100: 186 zombies instead of 60, so each keeps about a fifth of its rich draws.
+    expect(lootShare(100)).toBeCloseTo(0.22, 1)
+    expect(lootShare(250)).toBeLessThan(lootShare(100))
+    expect(lootShare(500)).toBe(0.08)
   })
 })

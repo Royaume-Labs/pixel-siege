@@ -68,10 +68,19 @@ export function upgradePrice({ id, rarity }: PricedWeapon, wave: number) {
 }
 
 /**
- * ROY won for a wave cleared: 100 for the first, one more for each later one,
- * up to 500.
+ * ROY won for a wave cleared: 100 for the first ten, then a gentle rise to
+ * 350 at the last wave. The loot of the kills shrinks as the waves grow (the
+ * server draws it), so a late wave pays about twice an early one, not four.
  */
-export const waveReward = (wave: number) => Math.min(500, 100 + Math.max(0, wave - 1))
+const REWARD_FIRST = 100
+const REWARD_CEILING = 350
+const REWARD_RISE_WAVES = 490
+
+export const waveReward = (wave: number) => {
+  if (wave <= 10) return REWARD_FIRST + Math.max(0, wave - 1)
+
+  return Math.round(REWARD_FIRST + 9 + (REWARD_CEILING - REWARD_FIRST - 9) * ((wave - 10) / REWARD_RISE_WAVES) ** 0.8)
+}
 
 /** Price of one more level of a characteristic of a weapon. */
 export function tunePrice(stat: TuneStat, weapon: PricedWeapon, wave: number) {
