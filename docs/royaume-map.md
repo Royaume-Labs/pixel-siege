@@ -69,5 +69,4 @@ minimap shows it under (the French the game keeps for its players), and
 `data/loot.ts` what it holds and the quality of its weapon. `render/loot-view.ts`
 rests a chest on the lowest ground under the corners of its footprint
 (`world/loot-ground.ts`), its pivot `base` above it: on a slope it stands
-straight, never buried. It is never culled. The screenshots of each chest are
-in `docs/chests/`.
+straight, never buried. It is never culled.
