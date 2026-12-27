@@ -77,8 +77,8 @@ describe('saved games', () => {
 
   it('deletes the games unused for too long', () => {
     now = 0
-    const old = store.create('{}')!
-    const kept = store.create('{}')!
+    const old = store.create('{}')
+    const kept = store.create('{}')
     now = 40 * 24 * 60 * 60 * 1000
     store.read(kept)
     expect(store.purge(30)).toBe(1)

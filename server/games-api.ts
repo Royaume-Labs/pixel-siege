@@ -38,8 +38,10 @@ export function serverSecret(env: Record<string, string | undefined> = process.e
 /** The store the environment asks for, emptied of old games every hour. */
 export function openConfiguredStore(env: Record<string, string | undefined> = process.env): GameStore {
   const store = openGameStore(databasePath(env), { secret: serverSecret(env) })
-  const days = Number(env.GAME_TTL_DAYS) || 30
-  const roomDays = Number(env.ROOM_TTL_DAYS) || 7
+  // A year: a player who comes back must find their save, and a squad their
+  // room, whatever happened to the server in between.
+  const days = Number(env.GAME_TTL_DAYS) || 365
+  const roomDays = Number(env.ROOM_TTL_DAYS) || 365
   const purge = () => {
     store.purge(days)
     store.purgeRooms(roomDays)
@@ -91,8 +93,8 @@ async function answer(store: GameStore, request: IncomingMessage, response: Serv
     if (!data) return reply(400)
     if (id) return reply(store.update(id, data) ? 204 : 404)
 
-    const created = store.create(data)
-    return created ? reply(201, JSON.stringify({ id: created })) : reply(503)
+    // A full store makes room, so a save is never refused.
+    return reply(201, JSON.stringify({ id: store.create(data) }))
   }
 
   reply(405)

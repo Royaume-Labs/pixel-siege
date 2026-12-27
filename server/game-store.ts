@@ -10,7 +10,7 @@ import type { ChapterStats } from '../src/shared/types/stats.ts'
 
 /** Refuse new rooms past this. */
 export const MAX_ROOMS = 2_000
-/** Refuse new games past this, against someone filling the disk. */
+/** Past this many games, the least recently used one gives way: a store full of a year of runs never refuses a save. */
 export const MAX_GAMES = 20_000
 /** Count no new player past this. */
 export const MAX_PLAYERS = 200_000
@@ -38,8 +38,8 @@ export interface GameStore {
   wornSkins(player: string): Record<string, string>
   /** `null` goes back to the common skin. */
   wearSkin(player: string, weapon: string, skin: string | null): void
-  /** @returns The id of the new game, or `null` when the store is full. */
-  create(data: string): string | null
+  /** @returns The id of the new game: when the store is full, the least recently used one gives way. */
+  create(data: string): string
   /** Reading a game counts as using it. */
   read(id: string): string | null
   /** @returns False for a game that is not there. */
@@ -143,9 +143,11 @@ export function openGameStore(path: string, { now = Date.now, secret = '' }: Gam
   const roomSelect = database.prepare('SELECT data FROM rooms WHERE code = ?')
   const roomWrite = database.prepare('INSERT INTO rooms VALUES (?, ?, ?) ON CONFLICT(code) DO UPDATE SET data = excluded.data, used_at = excluded.used_at')
   const roomDrop = database.prepare('DELETE FROM rooms WHERE code = ?')
+  const roomEvict = database.prepare('DELETE FROM rooms WHERE used_at = (SELECT MIN(used_at) FROM rooms)')
   const roomExpire = database.prepare('DELETE FROM rooms WHERE used_at < ?')
   const count = database.prepare('SELECT COUNT(*) AS total FROM games')
   const insert = database.prepare('INSERT INTO games VALUES (?, ?, ?)')
+  const gameEvict = database.prepare('DELETE FROM games WHERE used_at = (SELECT MIN(used_at) FROM games)')
   const select = database.prepare('SELECT data FROM games WHERE id = ?')
   const touch = database.prepare('UPDATE games SET used_at = ? WHERE id = ?')
   const write = database.prepare('UPDATE games SET data = ?, used_at = ? WHERE id = ?')
@@ -187,7 +189,7 @@ export function openGameStore(path: string, { now = Date.now, secret = '' }: Gam
       else wornWrite.run(player, weapon, skin)
     },
     create(data) {
-      if (Number(count.get()!.total) >= MAX_GAMES) return null
+      if (Number(count.get()!.total) >= MAX_GAMES) gameEvict.run()
       // Unguessable: knowing it is what gives access to the game.
       const id = randomBytes(16).toString('hex')
       insert.run(key(id), data, now())
@@ -205,10 +207,7 @@ export function openGameStore(path: string, { now = Date.now, secret = '' }: Gam
     remove: (id) => void drop.run(key(id)),
     purge: (days) => Number(expire.run(now() - days * DAY).changes),
     saveRoom(code, data) {
-      const full = Number(roomCount.get()!.total) >= MAX_ROOMS
-
-      if (full && !roomSelect.get(key(code))) return
-
+      if (Number(roomCount.get()!.total) >= MAX_ROOMS && !roomSelect.get(key(code))) roomEvict.run()
       roomWrite.run(key(code), data, now())
     },
     loadRoom(code) {
