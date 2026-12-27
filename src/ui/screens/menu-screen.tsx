@@ -191,7 +191,7 @@ export function MenuScreen({
           },
           {
             label: 'STATISTIQUES',
-            brief: 'Jusqu'où sont allés les joueurs.',
+            brief: "Jusqu'où sont allés les joueurs.",
             onSelect: () => setView('statistics'),
           },
         ]}

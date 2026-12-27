@@ -46,10 +46,10 @@ export function MultiplayerScreen({ onHost, onJoin, previousCode = '', onBack }:
           brief: 'Vous ouvrez le salon : privé, rejoint par son code seul, ou public, listé pour tous.',
           onSelect: onHost ? () => setPage('host') : undefined,
         },
-        { label: 'REJOINDRE PAR CODE', brief: 'Un ami vous a donné le code de sa partie : c'est ici.', onSelect: onJoin ? () => setPage('code') : undefined },
+        { label: 'REJOINDRE PAR CODE', brief: "Un ami vous a donné le code de sa partie : c'est ici.", onSelect: onJoin ? () => setPage('code') : undefined },
         {
           label: 'PARTIES PUBLIQUES',
-          brief: 'Les parties ouvertes à tous, rejoignables d'un clic.',
+          brief: "Les parties ouvertes à tous, rejoignables d'un clic.",
           onSelect: () => setPage('public'),
         },
       ]}
