@@ -41,6 +41,32 @@
   min-width: calc(260 * var(--ui-unit));
 }
 
+/* Around the soldier: the collections, and the bare soldier in one click. */
+.wardrobe__actions {
+  display: flex;
+  gap: calc(12 * var(--ui-unit));
+}
+
+/* A piece for sale: its rarity, its price, the buy button. */
+.wardrobe__offer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(6 * var(--ui-unit));
+}
+
+.wardrobe__line {
+  margin: 0;
+}
+
+.wardrobe__balance {
+  color: var(--color-hud-muted);
+}
+
+.wardrobe__rarity {
+  color: var(--rarity);
+}
+
 .wardrobe__squares {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -87,6 +113,10 @@
 
 .wardrobe__card--locked img {
   filter: grayscale(1) brightness(0.6);
+}
+
+.wardrobe__card--locked .ui-card__description {
+  color: var(--color-hud-muted);
 }
 
 @media (max-width: 1000px) {

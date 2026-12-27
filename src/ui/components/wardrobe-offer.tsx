@@ -1,0 +1,87 @@
+/*
+ * The page of a piece for sale: what it is, its price, and the two clicks it
+ * takes to buy it. Never in one click, as the skin shop.
+ */
+import { useState, type CSSProperties, type ReactNode } from 'react'
+import { WARDROBE_RARITIES, type WardrobeRarity } from '../../game/data/wardrobe.ts'
+import type { WardrobePurchase } from '../../shared/types/wardrobe.ts'
+import { formatNumber } from '../screens/hud-format.ts'
+import { Button } from './button.tsx'
+import { ConfirmDialog } from './confirm-dialog.tsx'
+import { RoyIcon } from './roy-icon.tsx'
+
+export interface WardrobeOfferProps {
+  name: string
+  rarity: WardrobeRarity
+  price: number
+  /** `null` while the balance cannot be read. */
+  balance: number | null
+  owned: boolean
+  /** Nothing is bought before the server has said what the player owns. */
+  ready: boolean
+  onBuy: () => Promise<WardrobePurchase | 'failed'>
+  onWear: () => void
+}
+
+const REFUSALS: Readonly<Record<string, string>> = {
+  insufficient: 'Pas assez de ROY.',
+  'unknown-player': 'Aucun compte ROY : connectez-vous d’abord au casino.',
+  failed: 'Achat impossible pour le moment.',
+}
+
+const tint = (color: string) => ({ '--rarity': color }) as CSSProperties
+
+/** The coin and the amount: how the shop writes a price. */
+export function RoyPrice({ amount, unit }: { amount: number; unit?: string }) {
+  return (
+    <span className="wardrobe__price">
+      <RoyIcon />
+      {formatNumber(amount)}
+      {unit}
+    </span>
+  )
+}
+
+export function WardrobeOffer({ name, rarity, price, balance, owned, ready, onBuy, onWear }: WardrobeOfferProps) {
+  const [asking, setAsking] = useState(false)
+  const [buying, setBuying] = useState(false)
+  const [note, setNote] = useState<ReactNode>('')
+
+  const buy = async () => {
+    setAsking(false)
+    setBuying(true)
+    const result = await onBuy()
+    setBuying(false)
+    setNote(result === 'paid' ? 'Pièce achetée.' : (REFUSALS[result] ?? ''))
+  }
+
+  const { name: label, color } = WARDROBE_RARITIES[rarity]
+
+  return (
+    <div className="wardrobe__offer" style={tint(color)}>
+      <p className="wardrobe__line">
+        <b className="wardrobe__rarity">{label}</b> — <RoyPrice amount={price} />
+      </p>
+      <Button variant="primary" disabled={!ready || buying} onClick={() => (owned ? onWear() : setAsking(true))}>
+        {owned ? 'ÉQUIPER' : 'ACHETER'}
+      </Button>
+      <p className="wardrobe__line wardrobe__balance">Solde : {balance == null ? '—' : formatNumber(balance)}</p>
+      <p className="wardrobe__note" role="status">
+        {note}
+      </p>
+      {asking && (
+        <ConfirmDialog
+          title="Acheter cette pièce ?"
+          message={
+            <>
+              {name} ({label}) : <RoyPrice amount={price} unit=" ROY" />
+            </>
+          }
+          confirmLabel="ACHETER"
+          onConfirm={() => void buy()}
+          onCancel={() => setAsking(false)}
+        />
+      )}
+    </div>
+  )
+}

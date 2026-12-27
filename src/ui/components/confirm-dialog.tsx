@@ -1,9 +1,10 @@
+import type { ReactNode } from 'react'
 import { Button } from './button.tsx'
 import { Dialog } from './dialog.tsx'
 
 export interface ConfirmDialogProps {
   title: string
-  message: string
+  message: ReactNode
   confirmLabel: string
   onConfirm: () => void
   onCancel: () => void

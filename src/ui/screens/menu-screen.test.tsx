@@ -40,9 +40,12 @@ describe('MenuScreen', () => {
         wardrobe={{
           slots: [],
           collections: [],
-          locked: new Set(),
           defaults: {},
           createPreview: () => new Promise(() => {}),
+          account: null,
+          owned: new Set(),
+          onBuy: async () => 'failed',
+          onRefresh: () => {},
         }}
         shop={{
           account: null,

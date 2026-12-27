@@ -1,7 +1,7 @@
 import { useEffect, useState, type RefObject } from 'react'
 import { CORE_EVENTS } from '../game/core/constants.ts'
 import { Game } from '../game/core/game.ts'
-import { DEFAULT_LOOK, LOCKED_PIECES, WARDROBE_COLLECTIONS, WARDROBE_SLOTS } from '../game/data/wardrobe.ts'
+import { DEFAULT_LOOK, WARDROBE_COLLECTIONS, WARDROBE_SLOTS } from '../game/data/wardrobe.ts'
 import type { RoyWallet } from '../game/net/roy-wallet.ts'
 import { PROGRESSION_EVENTS } from '../game/systems/progression/progression-system.ts'
 import type { KingdomMap } from '../game/world/royaume/kingdom-map.ts'
@@ -139,7 +139,6 @@ export function useGame(canvasRef: RefObject<HTMLCanvasElement | null>, { maps, 
     setWardrobe({
       slots: WARDROBE_SLOTS,
       collections: WARDROBE_COLLECTIONS,
-      locked: LOCKED_PIECES,
       defaults: DEFAULT_LOOK,
       createPreview: (canvas) => created.createWardrobePreview(canvas),
     })

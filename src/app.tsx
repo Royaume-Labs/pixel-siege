@@ -38,6 +38,7 @@ import { useSettings } from './ui/hooks/use-settings.ts'
 import { useSkins } from './ui/hooks/use-skins.ts'
 import { enterLandscape, useTouchScreen } from './ui/hooks/use-touch-screen.ts'
 import { saveWardrobe, useWardrobe } from './ui/hooks/use-wardrobe.ts'
+import { useWardrobeAccount } from './ui/hooks/use-wardrobe-account.ts'
 import { useWeaponKills } from './ui/hooks/use-weapon-kills.ts'
 import { EndScreen } from './ui/screens/end-screen.tsx'
 import { Hud } from './ui/screens/hud.tsx'
@@ -75,6 +76,7 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
   const keyLabel = useKeyLabels()
   const savedWardrobe = useWardrobe()
   const skins = useSkins()
+  const wardrobeAccount = useWardrobeAccount()
   const createHandsPreview = useCallback((canvas: HTMLCanvasElement) => game!.createHandsPreview(canvas), [game])
   const [difficulty, setDifficulty] = useState('normal')
   const state = useGameState(game)
@@ -187,7 +189,8 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
       // The jump track is waited for here so it is ready at the door.
       maps.load()
       await loadDropTrack()
-      game!.setLook(savedWardrobe.look)
+      // The soldier never wears a piece its player does not own.
+      game!.setLook(savedWardrobe.look, wardrobeAccount.owned)
       game!.setSkins(skins.account?.equipped ?? {})
       const flown = !onFoot.current && !resumed.current
       onFoot.current = false
@@ -353,7 +356,13 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
             createPreview: createHandsPreview,
             onWear: (weapon, skin) => void skins.wear(weapon, skin),
           }}
-          wardrobe={wardrobe!}
+          wardrobe={{
+            ...wardrobe!,
+            account: wardrobeAccount.account,
+            owned: wardrobeAccount.owned,
+            onBuy: wardrobeAccount.buy,
+            onRefresh: () => void wardrobeAccount.refresh(),
+          }}
           savedWardrobe={savedWardrobe}
           onWardrobeChange={saveWardrobe}
         />

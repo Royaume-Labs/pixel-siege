@@ -5,7 +5,7 @@ import type { Settings } from '../../shared/types/settings.ts'
 import type { VoiceScene } from '../../shared/types/voice.ts'
 import { DIFFICULTIES, type DifficultyDefinition } from '../data/difficulties.ts'
 import type { SkinLoadout } from '../data/skins.ts'
-import { wearableLook, type SoldierLook } from '../data/wardrobe.ts'
+import { ownedLook, type SoldierLook } from '../data/wardrobe.ts'
 import { Player } from '../entities/player/player.ts'
 import type { Session } from '../net/session.ts'
 import type { AssetManager } from '../render/asset-manager.ts'
@@ -327,10 +327,10 @@ export class Game {
     applySettings(this, settings, devicePixelRatio)
   }
 
-  /** What the player's soldier wears in the next runs. */
-  setLook(look: SoldierLook) {
+  /** What the player's soldier wears in the next runs: a piece they do not own gives way to the default. */
+  setLook(look: SoldierLook, owned: ReadonlySet<string> = new Set()) {
     this.#assertNotDisposed()
-    this.look = wearableLook(look)
+    this.look = ownedLook(look, owned)
     if (this.player) this.player.look = this.look
   }
 

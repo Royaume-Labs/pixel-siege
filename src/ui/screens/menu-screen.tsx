@@ -15,7 +15,7 @@ import { RecordsScreen, type BestScore } from './records-screen.tsx'
 import { SavedGamesScreen, type SavedGamesScreenProps } from './saved-games-screen.tsx'
 import { SettingsScreen } from './settings-screen.tsx'
 import { StatisticsScreen } from './statistics-screen.tsx'
-import { WardrobeScreen, type Wardrobe, type WardrobeScreenProps } from './wardrobe-screen.tsx'
+import { WardrobeScreen, type WardrobeScreenProps } from './wardrobe-screen.tsx'
 import { SkinShopScreen, type SkinShopScreenProps } from './skin-shop-screen.tsx'
 import { LockerScreen, type LockerScreenProps } from './locker-screen.tsx'
 
@@ -35,7 +35,7 @@ export interface MenuScreenProps {
   onSettingsChange: (settings: Settings) => void
   shop: Omit<SkinShopScreenProps, 'onBack'>
   locker: Omit<LockerScreenProps, 'onBack'>
-  wardrobe: Wardrobe
+  wardrobe: Omit<WardrobeScreenProps, 'saved' | 'onChange' | 'onBack'>
   savedWardrobe: WardrobeScreenProps['saved']
   onWardrobeChange: WardrobeScreenProps['onChange']
 }
