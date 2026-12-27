@@ -161,6 +161,22 @@ describe('session relay', () => {
     socket.addEventListener('open', () => socket.send('not json'))
     expect(await reply).toContain('Malformed message')
   })
+
+  it('stops a code guesser', async () => {
+    // Room codes are short: a tenth wrong one in ten minutes closes the door.
+    let reason = ''
+
+    for (let attempt = 0; attempt < 12 && reason !== 'Too many attempts'; attempt++) {
+      reason = await player()
+        .session.join('ZZZZZ')
+        .then(
+          () => '',
+          (error: Error) => error.message,
+        )
+    }
+
+    expect(reason).toBe('Too many attempts')
+  })
 })
 
 describe('skins of a session', () => {

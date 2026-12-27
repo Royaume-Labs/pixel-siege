@@ -13,6 +13,12 @@ const CODE_LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
 /** Chat lines a player may send within the window; the rest is dropped. */
 const CHAT_BURST = 5
 const CHAT_WINDOW_MS = 5000
+/**
+ * Wrong room codes one address may try within the window. Codes are short
+ * enough to guess at, so guessing must not scale: join is refused past this.
+ */
+const CODE_FAILS = 10
+const CODE_WINDOW_MS = 10 * 60 * 1000
 
 /** What outlives the players: enough to open the session again. */
 interface SavedRoom {
@@ -64,6 +70,17 @@ export function attachSessionRelay(
 ) {
   const rooms = new Map<string, Room>()
   const sockets = new WebSocketServer({ noServer: true, maxPayload: MAX_CHECKPOINT_BYTES })
+  /** Wrong codes tried by each address, within the window. */
+  const wrongCodes = new Map<string, number[]>()
+
+  const codeBlocked = (address: string) => (wrongCodes.get(address) ?? []).filter((time) => Date.now() - time < CODE_WINDOW_MS).length >= CODE_FAILS
+
+  const missedCode = (address: string) => {
+    const at = Date.now()
+    const recent = (wrongCodes.get(address) ?? []).filter((time) => at - time < CODE_WINDOW_MS)
+
+    wrongCodes.set(address, [...recent, at])
+  }
 
   const send = (socket: WebSocket, message: object) => socket.send(JSON.stringify(message))
 
@@ -108,10 +125,12 @@ export function attachSessionRelay(
     return id
   }
 
-  const enter = (socket: WebSocket, text: string, skins: Record<string, string>) => {
+  const enter = (socket: WebSocket, text: string, skins: Record<string, string>, address: string) => {
     const hello = parseHello(text)
 
     if (!hello) return void refuse(socket, 'Malformed message')
+    // A join is a guess at a code: past the burst, the address has had its tries.
+    if (hello.type !== 'host' && codeBlocked(address)) return void refuse(socket, 'Too many attempts')
 
     const code = hello.type === 'host' ? newCode() : hello.code.toUpperCase()
 
@@ -129,7 +148,10 @@ export function attachSessionRelay(
 
     const room = rooms.get(code) ?? revive(code)
 
-    if (!room) return void refuse(socket, 'Unknown code')
+    if (!room) {
+      missedCode(address)
+      return void refuse(socket, 'Unknown code')
+    }
     if (room.players.size >= MAX_PLAYERS) {
       return void refuse(socket, 'Session is full')
     }
@@ -153,6 +175,8 @@ export function attachSessionRelay(
     }
     // A run already under way: the newcomer goes straight into it.
     if (room.run) send(socket, { type: 'start-run', ...room.run })
+    // The room was found: whatever was guessed at before no longer counts.
+    wrongCodes.delete(address)
     return { code, room, id }
   }
 
@@ -261,7 +285,7 @@ export function attachSessionRelay(
     socket.on('error', (error) => console.error('Session socket', error))
     socket.on('message', (data) => {
       if (seat) forward(seat.code, seat.room, seat.id, String(data), chatTimes)
-      else seat = enter(socket, String(data), skins)
+      else seat = enter(socket, String(data), skins, request.socket.remoteAddress ?? '')
     })
     socket.on('close', () => {
       if (seat) leave(seat.code, seat.room, seat.id)
