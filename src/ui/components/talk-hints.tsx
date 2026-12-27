@@ -1,4 +1,4 @@
-import type { TalkHint } from './talk-hints.ts'
+import type { TalkHint } from './talk-hints-keys.ts'
 
 export interface TalkHintsProps {
   hints: readonly TalkHint[]
