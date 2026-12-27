@@ -1,0 +1,183 @@
+import { createServer, type Server } from 'node:http'
+import type { AddressInfo } from 'node:net'
+import { afterEach, describe, expect, it } from 'vitest'
+import { DEFAULT_LOOK, FREE_PIECES, piecePrice, WARDROBE_COLLECTIONS } from '../src/game/data/wardrobe.ts'
+import { createWardrobeApi, type WardrobeRow, type WardrobeStore } from './wardrobe-api.ts'
+
+const servers: Server[] = []
+
+afterEach(() => servers.splice(0).forEach((server) => server.close()))
+
+/** A bank that applies each transaction once, like the ROY API. */
+function bank(balance: number) {
+  const applied = new Set<string>()
+  const state = { balance, lost: false, payments: 0 }
+  const send = (async (url: string, init: RequestInit) => {
+    if (!init.body) return Response.json({ balance: state.balance })
+
+    const { transactionID, amount } = JSON.parse(String(init.body))
+    state.payments++
+
+    if (!applied.has(transactionID)) {
+      if (amount > state.balance) return Response.json({}, { status: 422 })
+
+      applied.add(transactionID)
+      state.balance -= amount
+    }
+
+    if (state.lost) throw new Error('Answer lost')
+
+    return Response.json({ balance: state.balance })
+  }) as unknown as typeof fetch
+  return { state, send }
+}
+
+/** The rows of one currency and player, as the store keeps them. */
+function fakeStore(full = false) {
+  const rows = new Map<string, WardrobeRow>()
+  const key = (player: string, currency: string, piece: string) => `${player}|${currency}|${piece}`
+  const store: WardrobeStore = {
+    wardrobe: async (player, currency) => [...rows.entries()].filter(([id]) => id.startsWith(`${player}|${currency}|`)).map(([, row]) => row),
+    saveWardrobePiece: async (player, currency, row) => {
+      if (full && !rows.has(key(player, currency, row.piece))) return false
+
+      // As both stores do: a bought piece is never un-bought by a pending row.
+      const owned = rows.get(key(player, currency, row.piece))?.owned ?? false
+      rows.set(key(player, currency, row.piece), { ...row, owned: owned || row.owned })
+      return true
+    },
+    dropWardrobePiece: async (player, currency, piece) => {
+      const id = key(player, currency, piece)
+
+      if (!rows.get(id)?.owned) rows.delete(id)
+    },
+  }
+  return { store, rows }
+}
+
+/** A piece for sale: the second helmet of the kingdom. */
+const SOLD = 'casque_02'
+const PRICE = piecePrice(SOLD)!
+const BOT = WARDROBE_COLLECTIONS.find(({ id }) => id === 'bots')!.pieces[0]!.id
+
+async function start({ roy = true, send = bank(45_000).send, signIn = true, full = false } = {}) {
+  const { store, rows } = fakeStore(full)
+  const api = createWardrobeApi(
+    store,
+    (request) => (request.headers.cookie === 'member' ? { id: '1', name: 'A', avatarUrl: '' } : null),
+    signIn,
+    roy ? { apiKey: 'k', url: '', dailyReward: 0, bankShare: 0 } : null,
+    { fetch: send },
+  )
+  const server = createServer((request, response) => {
+    api.handle(request, response)
+  })
+  servers.push(server)
+  await new Promise<void>((done) => server.listen(0, done))
+  const url = `http://localhost:${(server.address() as AddressInfo).port}`
+  let cookie = signIn ? 'member' : ''
+  const call = async (path: string, method = 'GET', body?: object) => {
+    const response = await fetch(url + path, {
+      method,
+      headers: { Cookie: cookie, ...(body && { 'Content-Type': 'application/json' }) },
+      body: body && JSON.stringify(body),
+    })
+    cookie ||= response.headers.get('set-cookie')?.split(';')[0] ?? ''
+    return response
+  }
+  const account = async () => (await call('/api/wardrobe')).json()
+  const buy = (piece: string, extra = {}) => call('/api/wardrobe/purchases', 'POST', { piece, ...extra })
+  return { call, account, buy, rows }
+}
+
+describe('wardrobe shop', () => {
+  it('sells at the price of the server, once, and lists what is owned', async () => {
+    const shop = await start()
+    await shop.account()
+    const bought = await shop.buy(SOLD, { price: 0 })
+    expect(await bought.json()).toEqual({ result: 'paid' })
+    expect(await (await shop.buy(SOLD)).json()).toEqual({ result: 'owned' })
+    expect(await shop.account()).toEqual({
+      currency: 'roy',
+      balance: 45_000 - PRICE,
+      owned: [SOLD],
+    })
+    expect([...shop.rows.values()]).toEqual([{ piece: SOLD, price: PRICE, transaction: expect.any(String), owned: true }])
+  })
+
+  it('refuses an unknown piece, a free one and a malformed order', async () => {
+    const shop = await start()
+    await shop.account()
+    expect((await shop.buy('nope')).status).toBe(400)
+    expect((await shop.buy(DEFAULT_LOOK.casque!)).status).toBe(400)
+    expect((await shop.buy(BOT)).status).toBe(400)
+    expect((await shop.call('/api/wardrobe/purchases', 'POST', { piece: 12 })).status).toBe(400)
+    expect((await shop.call('/api/wardrobe/purchases', 'POST', {})).status).toBe(400)
+    expect((await shop.account()).owned).toEqual([])
+  })
+
+  it('gives nothing when the bank refuses the balance', async () => {
+    const roy = bank(10)
+    const shop = await start({ send: roy.send })
+    expect(await (await shop.buy(SOLD)).json()).toEqual({ result: 'insufficient' })
+    expect((await shop.account()).owned).toEqual([])
+    expect(roy.state.balance).toBe(10)
+  })
+
+  it('charges ROY once when the answer of the bank is lost', async () => {
+    const roy = bank(5000)
+    const shop = await start({ send: roy.send })
+    roy.state.lost = true
+    expect((await shop.buy(SOLD)).status).toBe(502)
+    expect((await shop.account()).owned).toEqual([])
+    roy.state.lost = false
+    expect(await (await shop.buy(SOLD)).json()).toEqual({ result: 'paid' })
+    // The bank tries twice on a lost answer, then once more: applied once.
+    expect(roy.state.payments).toBe(3)
+    expect(roy.state.balance).toBe(5000 - PRICE)
+    expect((await shop.account()).owned).toEqual([SOLD])
+  })
+
+  it('refuses a stranger, a form sent by another site and another page', async () => {
+    const member = await start()
+    expect((await member.call('/api/wardrobe')).status).toBe(200)
+    expect((await member.call('/api/wardrobe/other')).status).toBe(404)
+    const stranger = await start({ roy: false, signIn: false })
+    // No account yet: the wardrobe was never opened.
+    expect((await stranger.buy(SOLD)).status).toBe(401)
+    await stranger.account()
+    const form = await member.call('/api/wardrobe/purchases', 'POST')
+    expect(form.status).toBe(415)
+  })
+
+  it('sells nothing without a ROY key', async () => {
+    const shop = await start({ roy: false, signIn: false })
+    expect(await shop.account()).toMatchObject({ currency: 'test', balance: null })
+    expect((await shop.buy(SOLD)).status).toBe(403)
+    expect((await shop.account()).owned).toEqual([])
+  })
+
+  it('makes one purchase at a time, and none when the store is full', async () => {
+    const roy = bank(50_000)
+    const shop = await start({ send: roy.send })
+
+    const answers = await Promise.all([
+      shop.buy(SOLD),
+      shop.buy(SOLD),
+    ])
+
+    expect(answers.map(({ status }) => status)).toContain(200)
+    expect(roy.state.balance).toBe(50_000 - PRICE)
+
+    const full = await start({ full: true })
+    expect((await full.buy(SOLD)).status).toBe(502)
+  })
+
+  it('keeps the bots of the kingdom and the base soldier free', () => {
+    for (const { pieces } of WARDROBE_COLLECTIONS.filter(({ id }) => id === 'bots')) {
+      for (const { id } of pieces) expect(FREE_PIECES.has(id)).toBe(true)
+    }
+
+    for (const piece of Object.values(DEFAULT_LOOK)) expect(FREE_PIECES.has(piece)).toBe(true)
+  })
+})
