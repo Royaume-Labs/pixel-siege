@@ -16,12 +16,13 @@ let clock = DAY
 const stops = new Map<GameStore, () => void>()
 
 /** Each test gets a server of its own: nothing of a run survives it. */
-const build = (store: GameStore = openGameStore(':memory:')) => {
+const build = (store: GameStore = openGameStore(':memory:'), roll: () => number = Math.random) => {
   if (!stops.has(store)) stops.set(store, () => store.close())
 
   return createRoyApi(config, player, store, {
     fetch: royApi as unknown as typeof fetch,
     now: () => clock,
+    random: roll,
   })
 }
 
@@ -125,11 +126,11 @@ describe('ROY', () => {
     expect(await response.json()).toMatchObject({ result })
   })
 
-  const win = (wave: number) =>
+  const win = (wave: number, kills?: Record<string, number>) =>
     fetch(`${url}/api/roy/rewards`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ wave, amount: 9999 }),
+      body: JSON.stringify({ wave, kills, amount: 9999 }),
     }).then((response) => response.json())
 
   it('pays a cleared wave out of the bank, at its own amount', async () => {
@@ -146,6 +147,32 @@ describe('ROY', () => {
     royApi.mockResolvedValueOnce(Response.json({ balance: 100_000 })).mockResolvedValueOnce(Response.json({ balance: 700 }))
     expect(await win(500)).toMatchObject({ amount: 100 })
     expect(sent(1)).toMatchObject({ amount: 100 })
+  })
+
+  it('pays the loot of the zombies of a new wave', async () => {
+    royApi.mockResolvedValueOnce(Response.json({ balance: 100_000 })).mockResolvedValueOnce(Response.json({ balance: 700 }))
+    handle = build(undefined, () => 0)
+    expect(await win(1, { 'zombie-standard': 3 })).toEqual({ amount: 103, balance: 700 })
+    expect(sent(1)).toMatchObject({ discordID: '42', amount: 103 })
+  })
+
+  it('pays the gilded body on a wave of the treasury', async () => {
+    const store = openGameStore(':memory:')
+
+    handle = build(store, () => 0)
+    store.royTrackRun('42', 9, 9, clock - 61_000)
+    royApi.mockResolvedValueOnce(Response.json({ balance: 100_000 })).mockResolvedValueOnce(Response.json({ balance: 700 }))
+    expect(await win(10, { 'zombie-gold': 1 })).toEqual({ amount: 609, balance: 700 })
+    expect(sent(1)).toMatchObject({ discordID: '42', amount: 609 })
+  })
+
+  it('pays no loot for a wave the run has already reached', async () => {
+    const store = openGameStore(':memory:')
+
+    handle = build(store, () => 0)
+    store.royTrackRun('42', 10, 10, clock - 61_000)
+    royApi.mockResolvedValueOnce(Response.json({ balance: 100_000 })).mockResolvedValueOnce(Response.json({ balance: 700 }))
+    expect(await win(10, { 'zombie-standard': 3 })).toEqual({ amount: 109, balance: 700 })
   })
 
   it('keeps the caps across a restart', async () => {

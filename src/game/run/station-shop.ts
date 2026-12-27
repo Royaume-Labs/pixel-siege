@@ -4,11 +4,9 @@ import { GAME_STATES } from '../core/constants.ts'
 import type { Game } from '../core/game.ts'
 import { hashSeed, SeededRandom } from '../core/rng.ts'
 import { KINGDOM_ARMS } from '../data/kingdom-arms.ts'
-import { rerollPrice, supplyPrice, tunePrice, upgradePrice, waveReward, weaponPrice } from '../data/pricing.ts'
 import { RARITIES } from '../data/rarities.ts'
 import { STATION, STATIONS, SUPPLIES, TUNE_LEVELS } from '../data/stations.ts'
 import type { Player } from '../entities/player/player.ts'
-import type { RunCredits } from '../systems/progression/run-credits.ts'
 import { StationSystem, type Station } from '../systems/progression/station-system.ts'
 import { Collider } from '../world/collision/collider.ts'
 import { announceWeapon, KNIFE_ID } from './kit.ts'
@@ -40,8 +38,6 @@ function stationBox({ kind, x, y, z, yaw }: Station) {
 /** The stations of the break, what they sell and what pays for it. */
 export class StationShop {
   readonly stations = new StationSystem()
-  /** Fictive ROY of the run, spent while the real ones are not set up. */
-  credits: RunCredits | null = null
   readonly #game: Game
   readonly #account: Wallet | undefined
   #paying = false
@@ -55,14 +51,14 @@ export class StationShop {
     this.#account = account
   }
 
-  /** `null` while ROY is not set up: the run then plays with fictive ones. */
+  /** `null` while ROY is not set up: nothing can then be bought. */
   get wallet() {
     return this.#account?.enabled ? this.#account : null
   }
 
   /** ROY the player can spend. */
   get balance() {
-    return this.wallet ? this.wallet.balance : (this.credits?.balance ?? null)
+    return this.wallet?.balance ?? null
   }
 
   /** Stand the stations up for the break, take them away for the wave. */
@@ -99,17 +95,14 @@ export class StationShop {
 
     if (!cleared || !this.#game.world.kingdom) return
 
-    const { wave } = this.#game.progression!
     const wallet = this.wallet
 
-    if (wallet) {
-      void wallet.reward(wave).then((amount) => {
-        if (amount > 0) this.#game.notify(`+${amount} ROY`)
-      })
-    } else if (this.credits) {
-      this.credits.earn(waveReward(wave))
-      this.#game.notify(`+${waveReward(wave)} ROY`)
-    }
+    if (!wallet) return
+
+    const { wave } = this.#game.progression!
+    void wallet.reward(wave).then((amount) => {
+      if (amount > 0) this.#game.notify(`+${amount} ROY`)
+    })
   }
 
   /** Buy at the station the player stands at; the screen stays open. */
@@ -124,7 +117,7 @@ export class StationShop {
     if (!deal) return
 
     this.#paying = true
-    const result = await this.#charge(deal.item, deal.price, deal.weapon)
+    const result = await this.#charge(deal.item, deal.weapon)
     this.#paying = false
     // The run may have ended while the server answered.
     if (this.#game.player !== player) return
@@ -139,10 +132,9 @@ export class StationShop {
     this.#game.publishHud()
   }
 
-  /** Takes `price` in fictive ROY, or in real ones when they are set up. */
+  /** Charges the ROY API, which alone decides the price. */
   async #charge(
     item: string,
-    price: number,
     weapon?: {
       id: string
       rarity: number
@@ -150,12 +142,12 @@ export class StationShop {
   ): Promise<PaymentResult> {
     const wallet = this.wallet
 
-    if (wallet) return wallet.pay(item, this.#game.progression!.wave, weapon)
+    if (!wallet) return 'unavailable'
 
-    return this.credits!.pay(price) ? 'paid' : 'insufficient'
+    return wallet.pay(item, this.#game.progression!.wave, weapon)
   }
 
-  /** What an order costs and hands over, `null` when it cannot be had. */
+  /** What an order hands over, `null` when it cannot be had. */
   deal(player: Player, order: StationOrder) {
     if (order.type === 'tune') {
       const weapon = player.weaponry.weapons[order.slot]
@@ -163,11 +155,9 @@ export class StationShop {
 
       if (!weapon || level >= TUNE_LEVELS) return null
 
-      const priced = { id: weapon.id, rarity: weapon.rarityIdx }
       return {
         item: `tune-${order.stat}`,
-        price: tunePrice(order.stat, priced, this.#game.progression!.wave),
-        weapon: priced,
+        weapon: { id: weapon.id, rarity: weapon.rarityIdx },
         give: () => weapon.tune(order.stat, player.mods),
       }
     }
@@ -179,7 +169,6 @@ export class StationShop {
       const priced = { id: weapon.id, rarity: weapon.rarityIdx }
       return {
         item: 'forge',
-        price: upgradePrice(priced, this.#game.progression!.wave),
         weapon: priced,
         give: () => weapon.upgradeRarity(priced.rarity + 1),
       }
@@ -191,7 +180,6 @@ export class StationShop {
 
       return {
         item: 'armory',
-        price: weaponPrice(offer, this.#game.progression!.wave),
         weapon: { id: offer.id, rarity: offer.rarity },
         give: () => {
           const options = { rarityIdx: offer.rarity, ammoFactor: this.#game.difficulty.startAmmo, mods: player.mods }
@@ -209,7 +197,6 @@ export class StationShop {
       const { wave } = this.#game.progression!
       return {
         item: 'reroll',
-        price: rerollPrice(wave),
         weapon: undefined,
         give: () => {
           this.#rerolls = { wave, count: this.#rerollCount(wave) + 1 }
@@ -219,7 +206,6 @@ export class StationShop {
 
     const kind = order.type
     const { carried } = SUPPLIES[kind]
-    const price = supplyPrice(kind, this.#game.progression!.wave)
 
     if (kind === 'ammo') {
       const weapon = player.weaponry.current
@@ -229,7 +215,6 @@ export class StationShop {
 
       return {
         item: kind,
-        price,
         weapon: undefined,
         give: () => void weapon.addAmmo(weapon.ammoMax),
       }
@@ -238,7 +223,6 @@ export class StationShop {
 
     return {
       item: kind,
-      price,
       weapon: undefined,
       give: () => void (player.supplies[kind] += 1),
     }
@@ -266,7 +250,6 @@ export class StationShop {
   }
 
   reset() {
-    this.credits = null
     this.#walls = []
     this.stations.clear()
   }

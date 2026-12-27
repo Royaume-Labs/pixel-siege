@@ -41,29 +41,32 @@ On the same page, add the redirect `<PUBLIC_URL>/api/auth/callback`. Keep the va
 
 ## ROY
 
-Without `ROY_API_KEY`, purchases take a fictive ROY and each kill of the run earns
-10: enough for development. With it (a key made by the casino admins, sign-in
-required), kills earn nothing and purchases take the real ROY of the player,
-through the [ROY API](https://roy.leroyaume.fun/openapi.json). A player the casino
+ROY always come from the [ROY API](https://roy.leroyaume.fun/openapi.json): a
+cleared wave pays the player's ROY, and purchases at the stations are paid with
+the ROY of the signed-in member. Without `ROY_API_KEY` (a key made by the casino
+admins, sign-in required) nothing can be bought or earned. A player the casino
 does not know yet cannot pay.
 
 | Variable           | Default | Value                                                   |
 | ------------------ | ------- | ------------------------------------------------------- |
 | `ROY_API_KEY`      | none    | key of the bank                                         |
 | `ROY_API_BASE_URL` | `roy`   | `roy`, `dev-roy`, or another address, for tests         |
-| `ROY_DAILY_REWARD` | 3000    | most ROY a player earns per UTC day                     |
+| `ROY_DAILY_REWARD` | 5000    | most ROY a player earns per UTC day                     |
 | `ROY_BANK_SHARE`   | 0.02    | share of the bank all players together can earn per day |
 
 The bank has two addresses, one per kind of key: `roy` is the real one and
 `dev-roy` its twin for development. Set `ROY_API_BASE_URL=dev-roy` when the key
-comes from there; the key decides which address the server must talk to.
+comes from there; the key decides which address the server must talk to. Both
+environments run the same economy, only the bank changes.
 
 - **Spending**: three stations stand near each player during the break after a
   wave: supplies, workbench and armoury. The server sets the prices
   (`src/game/data/pricing.ts`); they rise with the wave and the rarity. Weapon
   skins are sold for the same ROY ([skins.md](skins.md)).
 - **Earning**: a cleared wave pays `100 + wave - 1` ROY, 500 at most, one payout a
-  minute per player.
+  minute per player. The zombies of that wave drop ROY on top of it: 1 (70 %),
+  5 (25 %) or 10 (5 %) for each one, and 500 for the gilded body that stands
+  once every 10 waves.
 
 The server keeps the caps and the counted waves in the same database as the saved
 games: a restart forgets nothing. It counts the waves of each run itself, one new

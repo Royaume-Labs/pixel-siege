@@ -114,7 +114,6 @@ export class Squad {
       difficulty: this.#game.difficulty.id,
       wave: progression.wave,
       score: progression.score,
-      spent: this.#game.shop.credits?.spent ?? 0,
       kills: this.#game.enemySystem?.kills ?? 0,
       ...kitOf(player),
       // Those who have not come back yet keep their place.
@@ -176,8 +175,6 @@ export class Squad {
     restoreKit(this.#game, save)
     this.#waitingKits = [...(save.guests ?? [])]
     this.#game.progression!.score = save.score
-    // A save without its kills cannot tell what is left: it starts anew.
-    if (this.#game.shop.credits) this.#game.shop.credits.spent = save.kills ? save.spent : 0
     if (this.#game.enemySystem) this.#game.enemySystem.kills = save.kills ?? 0
   }
 

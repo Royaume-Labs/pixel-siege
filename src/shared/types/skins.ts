@@ -2,7 +2,7 @@ import type { SkinLoadout } from '../../game/data/skins.ts'
 
 /** What `GET /api/skins` tells the signed-in player. */
 export interface SkinAccount {
-  /** `test` ROY are fictive: no ROY key is set on the server. */
+  /** `test` keeps past purchases apart when no ROY key is set: nothing is sold then. */
   currency: 'roy' | 'test'
   /** `null` while the balance cannot be read. */
   balance: number | null

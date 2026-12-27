@@ -32,7 +32,7 @@ export interface GameOptions extends Partial<RenderingDependencies> {
   cameraController?: CameraController
   camera?: ControllableCamera | null
   weaponRegistry?: WeaponRegistry | null
-  /** ROY of the player; machines take run credits without it. */
+  /** ROY of the player; without it the stations cannot be used. */
   wallet?: Wallet
   /** Sound output; the browser synth with a canvas, silence without. */
   sound?: SoundOutput | null

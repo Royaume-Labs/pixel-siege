@@ -26,7 +26,6 @@ describe('the kit of another player', () => {
       difficulty: 'normal',
       wave: 2,
       score: 10,
-      spent: 0,
       weapons: [],
       mods: [],
       guard: 0,

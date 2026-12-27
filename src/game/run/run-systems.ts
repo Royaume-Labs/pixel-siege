@@ -8,7 +8,6 @@ import { EnemySystem } from '../systems/enemies/enemy-system.ts'
 import { PlayerMovementSystem } from '../systems/player/player-movement-system.ts'
 import { LootSystem } from '../systems/progression/loot-system.ts'
 import { ProgressionSystem } from '../systems/progression/progression-system.ts'
-import { RunCredits } from '../systems/progression/run-credits.ts'
 
 /** The player must exist, with the weapons of the run. */
 export function createRunSystems(game: Game, seed: string) {
@@ -21,7 +20,6 @@ export function createRunSystems(game: Game, seed: string) {
   })
   createCombatSystems(game, seed)
   createProgression(game, seed)
-  if (game.world.kingdom) game.shop.credits = new RunCredits(() => game.enemySystem?.kills ?? 0)
   registerInteractions(game)
 }
 

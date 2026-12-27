@@ -1,7 +1,8 @@
 /*
  * The player's ROY (https://roy.leroyaume.fun/openapi.json).
  * `GET /api/roy/wallet` reads the balance, `POST /api/roy/purchases` pays a
- * station to the bank, `POST /api/roy/rewards` pays a cleared wave out of it.
+ * station to the bank, `POST /api/roy/rewards` pays a cleared wave out of it,
+ * with the ROY the zombies of that wave dropped on top of it.
  * The key stays here, only the signed-in member is debited or credited, and
  * this server decides every amount: it counts the waves of each run itself,
  * one new wave at a time, so a wave claimed out of thin air is neither paid
@@ -13,6 +14,9 @@ import { randomUUID } from 'node:crypto'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { purchasePrice, waveReward } from '../src/game/data/pricing.ts'
 import { WAVES } from '../src/game/data/waves.ts'
+import { GOLD_ZOMBIE_KIND } from '../src/game/data/zombies/gold.ts'
+import { SPAWN_RULES } from '../src/game/data/zombies/spawn-rules.ts'
+import { ZOMBIES } from '../src/game/data/zombies/index.ts'
 import type { PaymentResult } from '../src/shared/types/wallet.ts'
 import type { createDiscordAuth } from './discord-auth.ts'
 import type { GameStore } from './game-store.ts'
@@ -23,7 +27,7 @@ const DEFAULT_URL = 'https://roy.leroyaume.fun'
 const API_URLS: Readonly<Record<string, string>> = { roy: 'https://roy.leroyaume.fun', 'dev-roy': 'https://dev-roy.leroyaume.fun' }
 const TIMEOUT_MS = 8000
 /** ROY one player can win in the game per UTC day. */
-const DAILY_REWARD = 3000
+const DAILY_REWARD = 5000
 /** Share of the bank all the players together can win per UTC day. */
 const BANK_SHARE = 0.02
 /** A wave and the break after it take longer than this. */
@@ -32,6 +36,10 @@ const REWARD_SPACING_MS = 60_000
 const WINDOW_MS = 10_000
 const WALLET_BURST = 10
 const ACTION_BURST = 20
+/** Most zombies one wave can claim, whatever the difficulty or the squad. */
+const MAX_LOOT_PER_WAVE = WAVES.maxCount
+/** ROY one kill of the gilded body is worth. */
+const GOLD_ROY = 500
 const ITEM_NAMES: Readonly<Record<string, string>> = {
   weapon: 'arme',
   upgrade: 'amélioration',
@@ -56,7 +64,43 @@ export interface RoyConfig {
   bankShare: number
 }
 
-/** @returns `null` when ROY is not set up: machines take fictive ROY. */
+/** The ROY one zombie kill can drop, by the chance of the roll. */
+const lootRoy = (roll: number) => (roll < 0.7 ? 1 : roll < 0.95 ? 5 : 10)
+
+/** The zombies a run may claim, or `null` when the report cannot be true. */
+function lootIn(value: unknown, wave: number): Record<string, number> | null {
+  if (value === undefined || value === null) return {}
+
+  if (typeof value !== 'object' || Array.isArray(value)) return null
+
+  const kills: Record<string, number> = {}
+  let total = 0
+
+  for (const [kind, count] of Object.entries(value as Record<string, unknown>)) {
+    if (!Object.hasOwn(ZOMBIES, kind) || !Number.isInteger(count) || Number(count) < 0) return null
+
+    const counted = Number(count)
+    const allowed = kind === GOLD_ZOMBIE_KIND ? (wave % SPAWN_RULES.goldEvery === 0 && wave < WAVES.total ? 1 : 0) : counted
+
+    if (kind === GOLD_ZOMBIE_KIND && counted !== 1) return null
+
+    total += allowed
+    if (allowed > 0) kills[kind] = allowed
+  }
+
+  return total <= MAX_LOOT_PER_WAVE ? kills : null
+}
+
+/** The ROY the zombies of one wave are worth, gold always, the rest by chance. */
+function lootOf(kills: Record<string, number>, roll: () => number) {
+  return Object.entries(kills).reduce(
+    (total, [kind, count]) =>
+      total + (kind === GOLD_ZOMBIE_KIND ? count * GOLD_ROY : Array.from({ length: count }, () => lootRoy(roll())).reduce((a, b) => a + b, 0)),
+    0,
+  )
+}
+
+/** @returns `null` when ROY is not set up: nothing can then be bought or paid. */
 export function royConfig(env: Record<string, string | undefined>, signInConfigured: boolean): RoyConfig | null {
   if (!env.ROY_API_KEY) return null
   // Nobody to debit without knowing who plays.
@@ -132,7 +176,7 @@ export function createRoyApi(
   config: RoyConfig | null,
   userOf: ReturnType<typeof createDiscordAuth>['userOf'],
   store: GameStore,
-  { fetch: send = fetch, now = Date.now } = {},
+  { fetch: send = fetch, now = Date.now, random = Math.random } = {},
 ) {
   /** The UTC day of `now`: the key of the daily caps. */
   const utcDay = () => new Date(now()).toISOString().slice(0, 10)
@@ -222,23 +266,39 @@ export function createRoyApi(
   }
 
   async function reward(settings: RoyConfig, discordId: string, text: string | null) {
-    let wave: unknown
+    let body: {
+      wave?: unknown
+      kills?: unknown
+    } | null = null
 
     try {
-      wave = (JSON.parse(text ?? '') as { wave?: unknown } | null)?.wave
+      body = JSON.parse(text ?? '') as {
+        wave?: unknown
+        kills?: unknown
+      } | null
     } catch {
       return null
     }
 
+    const wave = body?.wave
+
     if (!Number.isInteger(wave) || Number(wave) < 1) return null
 
+    const kills = lootIn(body?.kills, Number(wave))
+
+    if (kills === null) return null
+
+    const reached = store.royRun(discordId)?.reached ?? 0
     track(discordId, wave)
 
     const run = store.royRun(discordId)
 
     if (run === null) return null
 
-    const amount = waveReward(run.tracked)
+    // Loot only follows a wave the run reaches for the first time: a wave the
+    // player goes back to is neither paid again nor claimed again.
+    const loot = run.reached > reached ? lootOf(kills, random) : 0
+    const amount = waveReward(run.tracked) + loot
     const none = { amount: 0, balance: null }
 
     if (run.rewardedAt && now() - run.rewardedAt < REWARD_SPACING_MS) return none

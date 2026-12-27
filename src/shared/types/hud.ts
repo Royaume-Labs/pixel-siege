@@ -226,7 +226,7 @@ export interface HudUpdate {
     /** Following another player. */
     watching: boolean
   }
-  /** ROY: the balance of the casino, or the fictive one. `null` while unknown. */
+  /** ROY: the balance of the casino. `null` while unknown or unavailable. */
   credits: number | null
   /** Grenades and medkits carried, `null` outside the kingdom. */
   supplies: {
