@@ -224,9 +224,7 @@
 select.ui-field__input {
   appearance: none;
   padding-right: calc(30 * var(--ui-unit));
-  background-image:
-    linear-gradient(45deg, transparent 50%, var(--color-text-dim) 50%),
-    linear-gradient(135deg, var(--color-text-dim) 50%, transparent 50%);
+  background-image: linear-gradient(45deg, transparent 50%, var(--color-text-dim) 50%), linear-gradient(135deg, var(--color-text-dim) 50%, transparent 50%);
   background-position:
     calc(100% - 16 * var(--ui-unit)) 55%,
     calc(100% - 11 * var(--ui-unit)) 55%;

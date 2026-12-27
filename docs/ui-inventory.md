@@ -5,6 +5,11 @@ where its data comes from and what the redesign does with it. Written after
 reading `src/ui/`, `src/app/`, `src/app.tsx`, `src/shared/types/hud.ts` and the
 styles, and after opening every screen reachable without an account.
 
+The plan below was carried out on the branch `ui-redesign`; the result is
+summarised at the end, and the pictures of every screen are in
+[`ui-redesign/`](ui-redesign/) (`before-<screen>-<size>.png` next to
+`<screen>-<size>.png`, at 1920 x 1080, 1366 x 768 and on a phone).
+
 Nothing here is removed: a line that says "kept" keeps its function and its
 props. The plan is the order of the commits of the branch.
 
@@ -63,20 +68,20 @@ props. The plan is the order of the commits of the branch.
 
 ### Menu (`GAME_STATES.MENU`)
 
-| Screen                   | What it does                                                                       | Data                                                            | Plan                                     |
-| ------------------------ | ---------------------------------------------------------------------------------- | --------------------------------------------------------------- | ---------------------------------------- |
-| `menu-screen.tsx`        | The flow: home, mode, chapters, solo, multiplayer, saved games and the pages       | All the props of `App`                                          | Kept as the flow; home becomes immersive |
-| `entry-menu.tsx`         | A column of large entries and the briefing of the focused one; arrow keys, Escape  | `MenuEntry[]`                                                   | Redone: tactical list, briefing panel    |
-| `chapters-screen.tsx`    | Chapter 1 "Opération Royaume" with the best wave, two locked chapters              | `useChapterProgress()`, `WAVES.total`                           | Redone as a mission shelf                |
-| `deployment-screen.tsx`  | Solo: four difficulty tiles with their picture, a briefing with five gauges        | `MENU_DIFFICULTIES`, `useBestScores()`                          | Redone as a mission select               |
-| `multiplayer-screen.tsx` | Public games (one click to join), join by code, host private or public             | `usePublicRooms()`, `onHost`, `onJoin`, `previousCode`          | Redone: server browser                   |
-| `saved-games-screen.tsx` | The games kept on the server: resume or delete                                     | `useSavedGames()`                                               | Redone as a list of cards                |
-| `wardrobe-screen.tsx`    | Eight squares around the soldier, the grid of a slot, the collections, the outfits | `Wardrobe` (game data), `useWardrobeAccount()`, `useWardrobe()` | Redone: loadout screen                   |
-| `locker-screen.tsx`      | A weapon, or all of them, then one of the skins owned; worn at once                | `useSkins()`, `createHandsPreview()`                            | Redone: skins shown large                |
-| `skin-shop-screen.tsx`   | The skins for sale by weapon or universal, then the page of one with its preview   | `useSkins()`, `skinPrice()`, `SKIN_RARITIES`                    | Redone: shop with rarity and badges      |
-| `bestiary-screen.tsx`    | Search, category and rarity filters, the grid, then the sheet of a zombie          | `bestiaryEntries(useBestiary())`                                | Redone: military threat encyclopedia     |
-| `statistics-screen.tsx`  | PERSONNEL (records by difficulty) and GLOBAL (share of players per milestone)      | `useBestScores()`, `useChapterStats()`                          | Redone in the system                     |
-| `settings-screen.tsx`    | Six tabs: controls (rebinding), display, interface, audio, chat, voice             | `useSettings()`, `SETTING_RANGES`, `CONTROL_GROUPS`             | Redone: tactical settings                |
+| Screen                   | What it does                                                                       | Data                                                            | Plan                                                         |
+| ------------------------ | ---------------------------------------------------------------------------------- | --------------------------------------------------------------- | ------------------------------------------------------------ |
+| `menu-screen.tsx`        | The flow: home, mode, chapters, solo, multiplayer, saved games and the pages       | All the props of `App`                                          | Kept as the flow; home becomes immersive                     |
+| `entry-menu.tsx`         | A column of large entries and the briefing of the focused one; arrow keys, Escape  | `MenuEntry[]`                                                   | Redone: tactical list, briefing panel                        |
+| `chapters-screen.tsx`    | Chapter 1 "Opération Royaume" with the best wave, two locked chapters              | `useChapterProgress()`, `WAVES.total`                           | Removed meanwhile: the mode leads straight to the deployment |
+| `deployment-screen.tsx`  | Solo: four difficulty tiles with their picture, a briefing with five gauges        | `MENU_DIFFICULTIES`, `useBestScores()`                          | Redone as a mission select                                   |
+| `multiplayer-screen.tsx` | Public games (one click to join), join by code, host private or public             | `usePublicRooms()`, `onHost`, `onJoin`, `previousCode`          | Redone: a menu, then one page per way in                     |
+| `saved-games-screen.tsx` | The games kept on the server: resume or delete                                     | `useSavedGames()`                                               | Redone as a list of cards                                    |
+| `wardrobe-screen.tsx`    | Eight squares around the soldier, the grid of a slot, the collections, the outfits | `Wardrobe` (game data), `useWardrobeAccount()`, `useWardrobe()` | Redone: loadout screen                                       |
+| `locker-screen.tsx`      | A weapon, or all of them, then one of the skins owned; worn at once                | `useSkins()`, `createHandsPreview()`                            | Redone: skins shown large                                    |
+| `skin-shop-screen.tsx`   | The skins for sale by weapon or universal, then the page of one with its preview   | `useSkins()`, `skinPrice()`, `SKIN_RARITIES`                    | Redone: shop with rarity and badges                          |
+| `bestiary-screen.tsx`    | Search, category and rarity filters, the grid, then the sheet of a zombie          | `bestiaryEntries(useBestiary())`                                | Redone: military threat encyclopedia                         |
+| `statistics-screen.tsx`  | PERSONNEL (records by difficulty) and GLOBAL (share of players per milestone)      | `useBestScores()`, `useChapterStats()`                          | Redone in the system                                         |
+| `settings-screen.tsx`    | Six tabs: controls (rebinding), display, interface, audio, chat, voice             | `useSettings()`, `SETTING_RANGES`, `CONTROL_GROUPS`             | Redone: tactical settings                                    |
 
 The home has, in its top right corner, `ProfileBadge` (avatar, ROY, the music of
 the menus, the settings gear) and, when the browser allows, `InstallPrompt`.
@@ -180,3 +185,24 @@ check.
 No chest, battle pass, tutorial, currency other than ROY, nor any figure the
 snapshot does not publish. The HUD shows what `HudSnapshot` carries; a field it
 lacks is asked for in the report, not added to the game.
+
+## What was done
+
+- **Tokens** (`src/ui/styles/global.css`): charcoal surfaces, ink, hairlines,
+  one amber accent (`--color-accent`) with red for danger, steel for the
+  shield and the squad, green for victory and what is owned; three fonts
+  (Bebas Neue for the display, Saira Semi Condensed for the text, Share Tech
+  Mono for figures, codes and keys); motion and the chamfer of a button.
+- **Library** (`ui.css`, `choices.css`, `pages.css`, `base-ui.css`): plates
+  with hairlines and viewfinder brackets, chamfered buttons with one primary
+  per screen, numbered menu entries, display headings with a kicker, monospace
+  key caps. Cards are lit by the keyboard focus or by being picked, never by
+  the pointer passing over them. `src/ui/components/README.md` lists them.
+- **HUD** (`hud.css`, `hud-panels.css`, `hud-map.css`): the minimap and its
+  quarter at the top left, the compass strip at the top centre, the wave, the
+  score and the eliminations at the top right, the soldier's card and the
+  weapon in hand at the bottom, the whole map as a tactical map drawn inside
+  the HUD so that it follows its size.
+- **Screens**: every screen of the tables above was drawn again from the
+  library, with the same props and the same data. The full pages keep their
+  bottom corner for their content: RETOUR stands beside their title.

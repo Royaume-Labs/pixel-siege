@@ -65,7 +65,7 @@ function HostPage({ onHost, onBack }: Pick<MultiplayerScreenProps, 'onHost' | 'o
 
   return (
     <Screen label="Héberger une partie" className="menu-screen" hints={[{ keys: 'Échap', label: 'Retour' }]}>
-      <div className="menu-screen__column">
+      <div className="menu-screen__column menu-screen__column--page">
         <Heading title="HÉBERGER" subtitle="Votre salon, vos règles" />
         <p className="ui-note">Qui peut rejoindre votre partie ?</p>
         <div className="rooms__privacy" role="group" aria-label="Visibilité de la partie">
@@ -107,7 +107,7 @@ function CodePage({ onJoin, previousCode = '', onBack }: Pick<MultiplayerScreenP
 
   return (
     <Screen label="Rejoindre par code" className="menu-screen" hints={[{ keys: 'Échap', label: 'Retour' }]}>
-      <div className="menu-screen__column">
+      <div className="menu-screen__column menu-screen__column--page">
         <Heading title="REJOINDRE" subtitle="Le code de la partie" />
         <form className="menu-screen__join" onSubmit={handleJoin}>
           <TextField label="Code de la partie" value={code} onChange={(event) => setCode(event.target.value)} />
@@ -132,7 +132,7 @@ function PublicPage({ onJoin, onBack }: Pick<MultiplayerScreenProps, 'onJoin' | 
 
   return (
     <Screen label="Parties publiques" className="menu-screen" hints={[{ keys: 'Échap', label: 'Retour' }]}>
-      <div className="menu-screen__column">
+      <div className="menu-screen__column menu-screen__column--page">
         <Heading title="PARTIES PUBLIQUES" subtitle="Rejoignez une escouade" />
         {rooms.length === 0 ? (
           <Panel className="menu-screen__brief">

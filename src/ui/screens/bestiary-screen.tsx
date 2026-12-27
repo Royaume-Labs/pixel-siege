@@ -58,7 +58,9 @@ export function BestiaryScreen({ zombies, initialId, veil, onBack }: BestiaryScr
               <ZombiePortrait image={zombie.image} name={zombie.name} />
               <span className="bestiary__name">{zombie.name}</span>
               <span className="bestiary__rarity">{zombie.rarity}</span>
-              <span className="bestiary__kills">{formatNumber(zombie.kills)} tué{zombie.kills > 1 ? 's' : ''}</span>
+              <span className="bestiary__kills">
+                {formatNumber(zombie.kills)} tué{zombie.kills > 1 ? 's' : ''}
+              </span>
             </Panel>
           ) : (
             <Panel key={zombie.id} className="bestiary__card bestiary__card--locked" aria-label={`${zombie.name}, non découvert`}>

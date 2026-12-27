@@ -42,8 +42,7 @@
   color: var(--color-text);
   font: inherit;
   background:
-    radial-gradient(ellipse at 50% 30%, rgb(255 255 255 / 0.07), transparent 65%),
-    linear-gradient(180deg, var(--color-bg-overlay), var(--color-bg-raised));
+    radial-gradient(ellipse at 50% 30%, rgb(255 255 255 / 0.07), transparent 65%), linear-gradient(180deg, var(--color-bg-overlay), var(--color-bg-raised));
 }
 
 button.bestiary__card {

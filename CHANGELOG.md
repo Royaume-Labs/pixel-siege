@@ -92,3 +92,13 @@ annoncée qu'une fois.
 - Les bras en première personne suivent le skin équipé.
 - Écran multijoueur refait : liste des parties publiques à rejoindre en un
   clic, et choix entre partie privée ou publique à l'hébergement.
+- Toute l'interface est refaite : un look de FPS militaire, sombre et lisible,
+  des menus numérotés, un HUD à quatre coins (mini-carte et quartier, boussole,
+  vague et éliminations, carte du soldat et arme en main).
+- Le menu principal donne le chapitre en cours sous ses entrées ; les pages
+  gardent leur coin en bas pour leur contenu, et RETOUR se place à côté du
+  titre.
+- L'établi montre ses paliers en segments, les bonus leur rareté, et le casier
+  l'icône de chaque arme.
+- Les cadenas du vestiaire sont dessinés, et chaque emplacement dit la pièce
+  portée.

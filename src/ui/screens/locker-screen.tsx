@@ -100,7 +100,12 @@ export function LockerScreen({ account, createPreview, onWear, onBack }: LockerS
   const worn = (skin: string) => (every ? WEAPONS.every((id) => wornOn(id) === skin) : wornOn(target) === skin)
 
   return (
-    <PageScreen title={every ? 'TOUTES LES ARMES' : KINGDOM_ARMS[target]!.name} subtitle={every ? KINGDOM_ARMS[shown!]!.name : 'Skins possédés'} full onBack={() => setTarget(null)}>
+    <PageScreen
+      title={every ? 'TOUTES LES ARMES' : KINGDOM_ARMS[target]!.name}
+      subtitle={every ? KINGDOM_ARMS[shown!]!.name : 'Skins possédés'}
+      full
+      onBack={() => setTarget(null)}
+    >
       <div className="locker">
         <div className="locker__skins">
           {owned.map((skin) => {

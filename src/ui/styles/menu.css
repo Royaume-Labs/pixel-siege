@@ -137,6 +137,35 @@
   margin-top: calc(28 * var(--ui-unit));
 }
 
+/* A page of the multiplayer menu: its column is a plate against the canvas. */
+.menu-screen__column--page {
+  width: min(calc(480 * var(--ui-unit)), 100%);
+  padding: calc(20 * var(--ui-unit)) calc(24 * var(--ui-unit)) calc(24 * var(--ui-unit)) calc(22 * var(--ui-unit));
+  background: rgb(8 9 11 / 0.78);
+  border-left: 3px solid var(--color-accent);
+  backdrop-filter: blur(calc(6 * var(--ui-unit)));
+}
+
+.menu-screen__column--page .ui-heading {
+  margin-bottom: calc(16 * var(--ui-unit));
+}
+
+/* Inside such a page, RETOUR follows the content instead of floating over it. */
+html:not(.phone) .menu-screen__column--page .ui-back {
+  position: static;
+  align-self: flex-start;
+  margin-top: calc(16 * var(--ui-unit));
+}
+
+/* What says there is nothing to list takes the width of the page. */
+.menu-screen__column--page .menu-screen__brief {
+  align-self: stretch;
+  justify-self: stretch;
+  width: auto;
+  margin: 0;
+  padding: calc(12 * var(--ui-unit)) calc(16 * var(--ui-unit));
+}
+
 /* Public games: one line each, joined with a click. */
 .rooms {
   display: flex;
@@ -316,9 +345,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  background:
-    linear-gradient(90deg, rgb(6 7 9 / 0.75), transparent 55%),
-    radial-gradient(ellipse at center, transparent 50%, rgb(6 7 9 / 0.7) 100%);
+  background: linear-gradient(90deg, rgb(6 7 9 / 0.75), transparent 55%), radial-gradient(ellipse at center, transparent 50%, rgb(6 7 9 / 0.7) 100%);
 }
 
 .panorama__cube {

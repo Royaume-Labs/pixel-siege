@@ -210,6 +210,6 @@ export function MenuScreen({
         ]}
       />
       <InstallPrompt />
-    </>
+    </>,
   )
 }

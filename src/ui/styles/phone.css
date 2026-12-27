@@ -82,6 +82,11 @@ html.phone .rooms {
   max-height: 120px;
 }
 
+html.phone .menu-screen__column--page {
+  width: 100%;
+  padding: 8px 12px 52px;
+}
+
 /* Pages: the way back floats over their end, whatever their length. */
 html.phone .ui-page {
   width: 100%;
