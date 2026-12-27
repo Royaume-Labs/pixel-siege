@@ -30,7 +30,26 @@ RUN npm run build
 FROM node:22-slim AS server
 WORKDIR /app
 ENV NODE_ENV=production PORT=4173 GAMES_DB=/data/games.sqlite
-RUN mkdir /data && chown node:node /data
+# PostgreSQL 17 lives in the image (docs/hosting.md): one container, no second
+# service, no external database. Same major as the postgres:17-alpine of
+# compose.yaml, from the PGDG repository of this Debian release. The cluster is
+# created on the volume at the first start; the one Debian makes here is dropped.
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends ca-certificates curl gnupg \
+  && install -d /usr/share/postgresql-common/pgdg \
+  && curl -fsSL https://www.postgresql.org/media/keys/ACCC4CF8.asc -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc \
+  && . /etc/os-release \
+  && echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt ${VERSION_CODENAME}-pgdg main" > /etc/apt/sources.list.d/pgdg.list \
+  && apt-get update \
+  && apt-get install -y --no-install-recommends postgresql-common \
+  && sed -ri 's/#?create_main_cluster = .*/create_main_cluster = false/' /etc/postgresql-common/createcluster.conf \
+  && apt-get install -y --no-install-recommends postgresql-17 \
+  && rm -rf /var/lib/postgresql /var/log/postgresql \
+  && apt-get purge -y curl gnupg \
+  && apt-get autoremove -y \
+  && rm -rf /var/lib/apt/lists/* \
+  && mkdir /data \
+  && chown node:node /data
 COPY --from=prod-deps /app/package.json ./
 COPY --from=prod-deps /app/node_modules ./node_modules
 COPY --from=build /app/dist ./dist
@@ -46,5 +65,7 @@ USER node
 VOLUME /data
 EXPOSE 4173
 HEALTHCHECK CMD node -e "fetch('http://localhost:'+process.env.PORT+'/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"
+# The entry starts the PostgreSQL of the image (or leaves it off when DATABASE_URL is given), then this command.
 # The server reaches `src/` through the `@/` alias, which only the loader knows (server/alias.mjs).
+ENTRYPOINT ["bash", "/app/server/entrypoint.sh"]
 CMD ["node", "--import", "./server/alias.mjs", "server/main.ts"]
