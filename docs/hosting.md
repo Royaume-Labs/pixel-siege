@@ -29,7 +29,7 @@ A player who leaves an online game can join it again with the same code, and fin
 
 ## PostgreSQL
 
-With `DATABASE_URL` set, such as `postgres://user:password@host:5432/database`, the server keeps everything in that database instead of the SQLite file: saved games, rooms, skins bought with ROY, the caps and counted waves of ROY, progress, kills and runs. It creates its tables at the first start, and asks again for a minute while the database is still starting.
+With `DATABASE_URL` set, such as `postgres://user:password@host:5432/database`, the server keeps everything in that database instead of the SQLite file: saved games, rooms, skins bought with ROY, the caps and counted waves of ROY, progress, kills and runs. It creates its tables at the first start, and asks again for a minute while the database is still starting. It talks to PostgreSQL through [Drizzle](https://orm.drizzle.team): the tables are declared in `server/schema.ts`, and nothing else is to be installed or run.
 
 At that first start, if the SQLite file is there and the database does not hold its data yet, the server copies every table of the file into the database, in one transaction, and writes down in the database (`meta`) that it did: the copy never runs again. It logs what it copied, table by table. The file is never written again, and it is not deleted: it stays in the volume as a backup, with a dated copy beside it (`/data/games.backup-2026-12-27T10-00-00.sqlite`). Back the PostgreSQL volume up as well: it is the store from then on.
 

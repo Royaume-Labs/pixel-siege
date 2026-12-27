@@ -82,6 +82,17 @@ the distance during a run. The server names the STUN and TURN servers to use at
 `GET /api/webrtc` (see `hosting.md`): a TURN relay is optional, so two players
 behind strict networks may not hear each other without one.
 
+## The store
+
+What the server keeps between two runs is behind `GameStore`
+(`server/game-store.ts`): saved games, rooms, skins, ROY, statistics. SQLite
+answers it directly; PostgreSQL answers it through Drizzle
+(`server/postgres-store.ts`), with every table declared in `server/schema.ts`.
+
+The statements that create the tables at the first start
+(`server/postgres-schema.ts`) are kept true to that schema by a test: there is
+no migration tool, nothing to run before a deployment.
+
 ## Adding something
 
 - **A weapon**: a row in `data/arsenal.ts` and its model in `data/kingdom-arms.ts`.
