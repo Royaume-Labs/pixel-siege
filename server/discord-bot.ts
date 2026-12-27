@@ -10,6 +10,7 @@ import type { IncomingMessage, ServerResponse } from 'node:http'
 import { createDiscordGateway, type DiscordGateway } from './discord-gateway.ts'
 import type { GameStore } from './game-store.ts'
 import type { RoomMember } from './session-relay.ts'
+import { log } from './log.ts'
 
 const API = 'https://discord.com/api/v10'
 const INTERACTIONS_PATH = '/bot/interactions'
@@ -237,16 +238,19 @@ export function createDiscordBot(
 
   async function command(interaction: Interaction): Promise<object> {
     const name = interaction.data?.name ?? ''
+    const member = interaction.member?.user ?? interaction.user
+
+    log('bot command', { command: name, discord: member?.id })
 
     if (name === 'maintenance') {
-      const member = interaction.member?.user ?? interaction.user
-
       if (member?.id !== maintenanceAdminId) {
+        log('maintenance refused', { discord: member?.id })
         return embed('Pixel Siege — Maintenance', 'Seul l’administrateur peut faire ça.', [])
       }
 
       const enabled = option(interaction, 'état') === 'on'
       await store.setMaintenance(enabled)
+      log('maintenance', { closed: enabled, discord: member.id })
 
       return embed('Pixel Siege — Maintenance', enabled ? 'Le jeu est fermé.' : 'Le jeu est rouvert.', [])
     }

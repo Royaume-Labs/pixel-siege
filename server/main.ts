@@ -7,6 +7,7 @@ import { createGzip } from 'node:zlib'
 import { createDiscordAuth, discordConfig } from './discord-auth.ts'
 import { createDiscordBot } from './discord-bot.ts'
 import { handleGameRequest, openConfiguredStore, serverSecret } from './games-api.ts'
+import { log } from './log.ts'
 import { createRoyApi, royConfig } from './roy.ts'
 import { createSkinsApi } from './skins-api.ts'
 import { createStatsApi } from './stats-api.ts'
@@ -132,5 +133,5 @@ const relay = attachSessionRelay(server, auth.allows, games, skins.wornBy, { pla
 
 bot.setReserve(relay.reserve)
 server.listen(PORT, () => {
-  console.log(`Pixel Siege server listening on http://localhost:${PORT}`)
+  log('server listening', { port: PORT })
 })

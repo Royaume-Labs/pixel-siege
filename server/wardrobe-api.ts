@@ -46,7 +46,7 @@ export function createWardrobeApi(
   roy: RoyConfig | null,
   { fetch: send = fetch } = {},
 ) {
-  const bank = createRoyBank(send, ({ discordID, amount, reason, result }) => log('wardrobe purchase', { discord: discordID, price: amount, reason, result }))
+  const bank = createRoyBank(send)
   // Nothing is sold without a ROY key, and past test purchases never count.
   const currency = roy ? 'roy' : 'test'
   /** Players with a purchase under way: one at a time. */
@@ -91,6 +91,8 @@ export function createWardrobeApi(
 
     const rarity = WARDROBE_RARITIES[rarityOfPiece(piece)!].name
     const { result } = await bank.pay(roy, discordId!, row.price, `Pixel Siege : ${nameOfPiece(piece)} (${rarity})`, row.transaction)
+
+    log('wardrobe purchase', { discord: discordId, piece, price: row.price, result })
 
     if (result === 'paid') {
       await store.saveWardrobePiece(key, currency, { ...row, owned: true })

@@ -6,6 +6,7 @@
  */
 import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto'
 import type { IncomingMessage, ServerResponse } from 'node:http'
+import { log } from './log.ts'
 
 const AUTHORIZE_URL = 'https://discord.com/oauth2/authorize'
 const API_URL = 'https://discord.com/api/v10'
@@ -135,7 +136,10 @@ export function createDiscordAuth(config: DiscordConfig | null, secret: string, 
     const forgetState = setCookie(STATE_COOKIE, '', 0)
     const fail = () => redirect(response, `${settings.publicUrl}/?login=failed`, [forgetState])
     // The state ties the answer to the browser that asked.
-    if (!code || !state || query.get('state') !== state) return fail()
+    if (!code || !state || query.get('state') !== state) {
+      log('sign-in refused', { reason: 'state' })
+      return fail()
+    }
 
     try {
       const user = await member(settings, code)
@@ -143,8 +147,10 @@ export function createDiscordAuth(config: DiscordConfig | null, secret: string, 
       const expires = now() + SESSION_SECONDS * 1000
       const payload = Buffer.from(JSON.stringify({ ...user, expires })).toString('base64url')
       redirect(response, `${settings.publicUrl}/`, [forgetState, setCookie(SESSION_COOKIE, `${payload}.${sign(payload)}`, SESSION_SECONDS)])
+      log('sign-in', { discord: user.id })
     } catch (error) {
       console.error('Discord sign-in failed', error)
+      log('sign-in refused', { reason: 'discord' })
       fail()
     }
   }

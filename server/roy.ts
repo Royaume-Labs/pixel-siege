@@ -136,11 +136,7 @@ export function royConfig(env: Record<string, string | undefined>, signInConfigu
 }
 
 /** The calls to the ROY API, the key with them. */
-/** What becomes of a payment sent to the bank, for whoever keeps a record of it. */
-export type PaymentTold = (payment: { discordID: string; amount: number; reason: string; result: PaymentResult }) => void
-
-/** @param told Called for every payment sent, whatever its outcome: a skin, a piece or a station logs it here. */
-export function createRoyBank(send: typeof fetch = fetch, told: PaymentTold = () => {}) {
+export function createRoyBank(send: typeof fetch = fetch) {
   const call = ({ apiKey, url }: RoyConfig, path: string, body?: object) =>
     send(url + path, {
       method: body ? 'POST' : 'GET',
@@ -157,13 +153,13 @@ export function createRoyBank(send: typeof fetch = fetch, told: PaymentTold = ()
     return ((await response.json()) as { balance: number }).balance
   }
 
-  async function charge(
+  async function pay(
     settings: RoyConfig,
     discordId: string,
     amount: number,
     reason: string,
     // Sent again after a lost answer, it is applied once.
-    transactionID: string,
+    transactionID: string = randomUUID(),
   ): Promise<{
     result: PaymentResult
     balance: number | null
@@ -187,11 +183,34 @@ export function createRoyBank(send: typeof fetch = fetch, told: PaymentTold = ()
     }
   }
 
-  const pay = async (settings: RoyConfig, discordId: string, amount: number, reason: string, transactionID = randomUUID()) => {
-    const outcome = await charge(settings, discordId, amount, reason, transactionID)
+  async function pay(
+    settings: RoyConfig,
+    discordId: string,
+    amount: number,
+    reason: string,
+    // Sent again after a lost answer, it is applied once.
+    transactionID: string = randomUUID(),
+  ): Promise<{
+    result: PaymentResult
+    balance: number | null
+  }> {
+    // The same id is sent again: the API applies it once.
+    const payment = { transactionID, discordID: discordId, amount, reason }
+    const attempt = () => call(settings, '/bank/payments', payment)
+    let response = await attempt().catch(() => null)
+    if (!response || response.status >= 500) response = await attempt()
+    if (response.status === 404) {
+      return { result: 'unknown-player', balance: null }
+    }
+    if (!response.ok && response.status !== 422) {
+      throw new Error(`Payment ${payment.transactionID} refused: ${response.status}`)
+    }
 
-    told({ discordID: discordId, amount, reason, result: outcome.result })
-    return outcome
+    const { balance } = (await response.json()) as { balance?: number }
+    return {
+      result: response.ok ? 'paid' : 'insufficient',
+      balance: balance ?? (await balanceOf(settings, discordId)),
+    }
   }
 
   return { call, balanceOf, pay }
