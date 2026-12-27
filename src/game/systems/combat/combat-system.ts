@@ -456,9 +456,11 @@ export class CombatSystem {
     const definition = weapon.definition
     const { triggerState } = weapon
     weaponry.consumeShot(triggerState.cooldown ?? weapon.shotCooldown(mods))
-    this.#applyRecoil(player, definition.stats.recoil ?? 0)
 
+    // The bullet leaves along the aim, then the kick moves the aim for the
+    // next shot: a bullet thrown along its own kick misses whatever is far.
     const context = this.#prepareShot(player, weapon, mods)
+    this.#applyRecoil(player, definition.stats.recoil ?? 0)
     context.damageScale = triggerState.damageScale
 
     if (definition.delivery.type === 'melee') {

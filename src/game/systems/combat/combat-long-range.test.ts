@@ -56,16 +56,10 @@ function standingZombie(id: number, x: number, y: number, z: number) {
   return enemy
 }
 
-/** The draw of the tests sits in the middle: the factor of the kick is `recoilPitchMin + 0.5 * recoilPitchRange`. */
-const KICK_FACTOR = COMBAT_TUNING.recoilPitchMin + 0.5 * COMBAT_TUNING.recoilPitchRange
-
 /**
  * Fire `weapon` once with the crosshair pitched `pitch` radians, standing at
- * `feet` and facing `yaw`.
- *
- * A shot leaves along its own kick: with the draw at 0.5 the first one goes
- * up by `recoil * recoilPitchFactor * 0.8`, so the aim starts lower by as
- * much. The kick is a rule of its own, not what these tests are about.
+ * `feet` and facing `yaw`. The shot leaves along the aim: the kick moves
+ * the next one.
  */
 function fire(weapon: string, aim: Aim, pitch: number, enemies: StandardZombie[], world = createBoxWorld(), feet = { x: 0, y: 0, z: 0 }, yaw = Math.PI) {
   const ctx = setup({
@@ -75,11 +69,9 @@ function fire(weapon: string, aim: Aim, pitch: number, enemies: StandardZombie[]
     world,
     playerPosition: feet,
   })
-  const recoil = ctx.player.weaponry.current!.definition.stats.recoil ?? 0
-
   ctx.player.yaw = yaw
   ctx.player.handling.aiming = Boolean(aim.aiming)
-  ctx.player.pitch = pitch - recoil * COMBAT_TUNING.recoilPitchFactor * KICK_FACTOR
+  ctx.player.pitch = pitch
   pressFire(ctx)
   return ctx
 }

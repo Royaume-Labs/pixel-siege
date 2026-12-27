@@ -193,8 +193,8 @@ describe('CombatSystem shots', () => {
 
       const [beam] = ctx.fired[0].fx.beams
       expect(beam.to.x).toBeCloseTo(0)
-      // The pistol recoil pitches the ray slightly up over the 4 units.
-      expect(beam.to.y).toBeCloseTo(1.64 + 4 * Math.tan(0.05 * 0.16 * 0.8), 2)
+      // The bullet goes straight along the aim: the kick of this shot moves the next one.
+      expect(beam.to.y).toBeCloseTo(1.64, 2)
       expect(beam.to.z).toBeCloseTo(3.99, 2)
       expect(ctx.fired[0].hit).toBe(false)
       expect(ctx.fired[0].fx.particles).toHaveLength(2)
@@ -404,9 +404,9 @@ describe('CombatSystem shots', () => {
         minY: COMBAT_TUNING.projectileMinY,
         damage: 150,
       })
-      // Recoil pitches the shot up before the projectile direction is built.
+      // The projectile leaves flat along the aim: the kick of the shot moves the next one.
       expect(projectile.vz).toBeCloseTo(34, 1)
-      expect(projectile.vy).toBeGreaterThan(0)
+      expect(projectile.vy).toBeCloseTo(0, 3)
       expect(projectile.vx).toBeCloseTo(0)
       expect(projectile.payloads).toEqual([
         { type: 'damage' },
