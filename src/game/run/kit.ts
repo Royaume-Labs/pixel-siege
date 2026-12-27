@@ -7,6 +7,12 @@ import { WEAPON_EVENTS } from '../weapons/weapon-events.ts'
 /** The knife of the arrival, carried where the big weapon will go. */
 export const KNIFE_ID = 'axe'
 
+/** What a run of the kingdom really starts with, once the arrival is over. */
+export const KINGDOM_START: readonly [string, number][] = [
+  ['rifle', MAIN_SLOT],
+  ['pistol', SIDE_SLOT],
+]
+
 /** Give the starting weapons of the run, or the ones of a saved game. */
 export function giveStartingWeapons(game: Game) {
   const { difficulty } = game
@@ -20,10 +26,7 @@ export function giveStartingWeapons(game: Game) {
   if (game.world?.kingdom && game.runWeapons.join() === KNIFE_ID) {
     weaponry.reset()
 
-    for (const [id, slot] of [
-      ['rifle', MAIN_SLOT],
-      ['pistol', SIDE_SLOT],
-    ] as const) {
+    for (const [id, slot] of KINGDOM_START) {
       weaponry.pushStartingWeapon(game.weaponRegistry.createInstance(id, { rarityIdx: 0, ammoFactor: difficulty.startAmmo, mods: player.mods }), slot)
     }
 
