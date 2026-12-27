@@ -9,8 +9,7 @@ const FIRST_PERSON_MUZZLE = Object.freeze({ right: 0.34, up: -0.3, forward: 0.62
 /** Default muzzle relative to the feet in third person. */
 const THIRD_PERSON_MUZZLE = Object.freeze({ right: 0.22, up: 1.06, forward: 1.2 })
 
-/** Reach of the third-person aim ray, and the closest point it converges on. */
-const AIM_RANGE = 120
+/** Closest point the third-person aim converges on. */
 const MIN_AIM_RANGE = 3
 
 /** Where the shots of a player leave from, and where they head. */
@@ -72,11 +71,16 @@ export class ShotOrigin {
   /**
    * Heading of the shot. Behind the shoulder, the muzzle and the camera are
    * apart: the shot goes from the muzzle to whatever is under the crosshair.
+   *
+   * @param range How far the shot goes. What is under the crosshair is looked
+   *   for that far: converging on a nearer point would leave the line of the
+   *   crosshair beyond it, by more the further the target.
    */
   heading(
     player: Player,
     world: WorldQueries | null,
     enemies: readonly EnemyView[],
+    range: number,
   ): {
     yaw: number
     pitch: number
@@ -88,14 +92,14 @@ export class ShotOrigin {
     const { x, y, z } = shoulderPivot(world, player.position, yaw, player.handling.aiming ? 1 : 0, 0, this.#pivot)
     const forward = aimDirection(yaw, pitch, 0, Math.random)
     const { x: dx, y: dy, z: dz } = forward
-    const wall = world.rayWorld(x, y, z, dx, dy, dz, AIM_RANGE, null)
-    const reach = wall ? wall.t : AIM_RANGE
-    const enemy = world.rayEnemies(enemies, x, y, z, dx, dy, dz, reach, null)
+    const wall = world.rayWorld(x, y, z, dx, dy, dz, range, null)
+    const wallAt = wall ? wall.t : range
+    const enemy = world.rayEnemies(enemies, x, y, z, dx, dy, dz, wallAt, null)
     // Closer than this, the muzzle would have to turn back on itself.
-    const range = Math.max(MIN_AIM_RANGE, enemy ? enemy.t : reach)
-    const toX = x + dx * range - this.muzzle.x
-    const toY = y + dy * range - this.muzzle.y
-    const toZ = z + dz * range - this.muzzle.z
+    const converge = Math.max(MIN_AIM_RANGE, enemy ? enemy.t : wallAt)
+    const toX = x + dx * converge - this.muzzle.x
+    const toY = y + dy * converge - this.muzzle.y
+    const toZ = z + dz * converge - this.muzzle.z
     return {
       yaw: Math.atan2(-toX, -toZ),
       pitch: Math.atan2(toY, Math.hypot(toX, toZ)),

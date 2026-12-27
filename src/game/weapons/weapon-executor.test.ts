@@ -235,6 +235,6 @@ describe('WeaponExecutor', () => {
   })
 
   it('exposes the tuning used by the built-in capabilities', () => {
-    expect(COMBAT_TUNING.maxRange).toBe(160)
+    expect(COMBAT_TUNING.maxRange).toBe(1500)
   })
 })

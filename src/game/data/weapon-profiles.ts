@@ -77,7 +77,8 @@ export const WEAPON_PROFILES: Readonly<Record<string, WeaponProfile>> = deepFree
 
 /** Combat values shared by every weapon. */
 export const COMBAT_TUNING = deepFreeze({
-  maxRange: 160,
+  /** How far a bullet goes, in metres: the width of the kingdom (750 m from its middle to its edge), which is also as far as the camera draws, so nothing in sight is out of reach. */
+  maxRange: 1500,
   pierceStep: 0.15,
   pierceMaxIterations: 6,
   projectileGravity: 2,

@@ -26,6 +26,9 @@ import { collectEnemyViews } from './enemy-views.ts'
 
 const EMPTY_LIST: readonly never[] = Object.freeze([])
 
+/** How far the aim of a throw looks for what is under the crosshair: no grenade flies further. */
+const THROW_AIM_RANGE = 120
+
 /** An enemy actor, or a flat stand-in carrying its own coordinates. */
 export type CombatEnemy = HitTarget &
   Partial<Vec3> & {
@@ -281,7 +284,7 @@ export class CombatSystem {
     const config = delivery as unknown as Record<string, number>
     this.origin.place(player)
     this.collectEnemyViews()
-    const aim = this.origin.heading(player, this.world, this.enemyViews)
+    const aim = this.origin.heading(player, this.world, this.enemyViews, THROW_AIM_RANGE)
     const { x, y, z } = aimDirection(aim.yaw, aim.pitch, 0, Math.random)
     const speed = config.speed!
     const points = grenadeArc(
@@ -556,7 +559,7 @@ export class CombatSystem {
     }
 
     context.mods = mods
-    const aim = definition.stats.melee ? player : this.origin.heading(player, this.world, this.enemyViews)
+    const aim = definition.stats.melee ? player : this.origin.heading(player, this.world, this.enemyViews, COMBAT_TUNING.maxRange)
     context.yaw = aim.yaw
     context.pitch = aim.pitch
     context.source = createDamageSource({
