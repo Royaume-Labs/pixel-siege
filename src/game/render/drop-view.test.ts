@@ -62,8 +62,18 @@ const skinnedSidearms = (object: THREE.Object3D) => {
 }
 
 const actors = (local: SoldierLook, guest: SoldierLook, localSkins?: DropActor['skins']): DropActor[] => [
-  { id: LOCAL, position: { x: 0, y: 0, z: 0 }, look: local, skins: localSkins },
-  { id: GUEST, position: { x: 3, y: 0, z: 3 }, look: guest, skins: { pistol: PISTOL_SKIN } },
+  {
+    id: LOCAL,
+    position: { x: 0, y: 0, z: 0 },
+    look: local,
+    skins: localSkins,
+  },
+  {
+    id: GUEST,
+    position: { x: 3, y: 0, z: 3 },
+    look: guest,
+    skins: { pistol: PISTOL_SKIN },
+  },
 ]
 
 describe('the arrival', () => {
@@ -79,11 +89,24 @@ describe('the arrival', () => {
   }
 
   async function arrival() {
-    const system = new DropSystem({ mode: 'online', seed: 'kingdom', localId: LOCAL, skippable: false, zone: { x: 0, y: 0, z: 0 } })
+    const system = new DropSystem({
+      mode: 'online',
+      seed: 'kingdom',
+      localId: LOCAL,
+      skippable: false,
+      zone: { x: 0, y: 0, z: 0 },
+    })
     system.add(GUEST)
-    const view = new DropView({ modelFactory: pipeline.modelFactory, system, heightAt: () => 0 })
+    const view = new DropView({
+      modelFactory: pipeline.modelFactory,
+      system,
+      heightAt: () => 0,
+    })
     await view.load()
-    return { view, camera: new THREE.PerspectiveCamera() }
+    return {
+      view,
+      camera: new THREE.PerspectiveCamera(),
+    }
   }
 
   it(

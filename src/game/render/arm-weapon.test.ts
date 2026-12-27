@@ -11,7 +11,9 @@ vi.mock('three', async (original) => {
     ...actual,
     TextureLoader: class {
       loadAsync(url: string) {
-        return images.missing.has(url) ? Promise.reject(new Error('offline')) : Promise.resolve(new actual.Texture(url))
+        return images.missing.has(url)
+          ? Promise.reject(new Error('offline'))
+          : Promise.resolve(new actual.Texture(url))
       }
     },
   }

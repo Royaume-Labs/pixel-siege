@@ -29,7 +29,10 @@ export interface Rig extends Model {
   gun: HeldModel | null
   sidearmSkin: string | undefined
   /** Last lateral place under the canopy, and when the turn started. */
-  glide: { x: number; turning: number } | null
+  glide: {
+    x: number
+    turning: number
+  } | null
   /** The look its meshes currently show. */
   worn?: SoldierLook
 }
@@ -40,7 +43,15 @@ export interface Anchor {
 }
 
 /** Set a clip at a time of its own: the same frame for the same instant. */
-export function pose(target: { actions: Model['actions']; current?: THREE.AnimationAction | null }, name: string, time: number, loop: boolean) {
+export function pose(
+  target: {
+    actions: Model['actions']
+    current?: THREE.AnimationAction | null
+  },
+  name: string,
+  time: number,
+  loop: boolean,
+) {
   const action = target.actions.get(name)
 
   if (!action) return

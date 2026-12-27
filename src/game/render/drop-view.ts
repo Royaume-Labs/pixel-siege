@@ -102,7 +102,11 @@ export class DropView {
     const flare = await this.#models.model(ASSET_IDS.DROP_FLARE!)
 
     if (solo) {
-      const crew = await Promise.all([this.#models.rig(), this.#models.rig(), this.#models.rig()])
+      const crew = await Promise.all([
+        this.#models.rig(),
+        this.#models.rig(),
+        this.#models.rig(),
+      ])
       this.#crew = crew
     } else {
       this.#crew = [await this.#models.rig()]
@@ -206,6 +210,7 @@ export class DropView {
         rig.worn = actor.look
         dressSoldier(rig.root, actor.look, this.#models.factory).catch((error: unknown) => console.warn('Cannot dress', error))
       }
+
       if (rig && actor.skins) {
         this.#models.wearSidearm(rig, actor.skins.pistol).catch((error: unknown) => console.warn('Cannot arm', error))
       }
@@ -511,7 +516,14 @@ export class DropView {
   }
 
   /** Zombies of the crowd around a point, to hand over to the first wave. */
-  hordeNear(point: { x: number; z: number }, min: number, max: number) {
+  hordeNear(
+    point: {
+      x: number
+      z: number
+    },
+    min: number,
+    max: number,
+  ) {
     return this.#horde?.near(point, min, max) ?? []
   }
 

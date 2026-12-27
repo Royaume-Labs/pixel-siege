@@ -66,15 +66,27 @@ describe('SocketSession', () => {
     socket.hear({ type: 'welcome', code: 'ABCDE', id: 2, host: true, underway: false })
     await connecting
 
-    socket.hear({ type: 'peer-skins', id: 0, skins: { rifle: 'desert-royal', '*': 'neon' } })
-    socket.hear({ type: 'peer-skins', id: 1, skins: {} })
+    socket.hear({
+      type: 'peer-skins',
+      id: 0,
+      skins: { rifle: 'desert-royal', '*': 'neon' },
+    })
+    socket.hear({
+      type: 'peer-skins',
+      id: 1,
+      skins: {},
+    })
     expect(session.skinsOf(0)).toEqual({ rifle: 'desert-royal', '*': 'neon' })
     expect(session.skinsOf(1)).toEqual({})
     expect(session.skinsOf(2)).toEqual({})
     expect(session.skinsOf(7)).toEqual({})
 
     // What the server says again replaces what it said before.
-    socket.hear({ type: 'peer-skins', id: 1, skins: { pistol: 'classique' } })
+    socket.hear({
+      type: 'peer-skins',
+      id: 1,
+      skins: { pistol: 'classique' },
+    })
     expect(session.skinsOf(1)).toEqual({ pistol: 'classique' })
 
     session.leave()
@@ -89,7 +101,11 @@ describe('SocketSession', () => {
     const old = FakeSocket.opened[0]!
     old.hosted(0, true)
     await first
-    old.hear({ type: 'peer-skins', id: 1, skins: { rifle: 'rubis' } })
+    old.hear({
+      type: 'peer-skins',
+      id: 1,
+      skins: { rifle: 'rubis' },
+    })
     expect(session.skinsOf(1)).toEqual({ rifle: 'rubis' })
 
     const second = session.join('abcde')
@@ -100,10 +116,18 @@ describe('SocketSession', () => {
     expect(JSON.parse(fresh.sent[0]!)).toEqual({ type: 'join', code: 'abcde', player: undefined })
     expect(session.id).toBe(1)
     expect(session.skinsOf(1)).toEqual({})
-    old.hear({ type: 'peer-skins', id: 0, skins: { rifle: 'rubis' } })
+    old.hear({
+      type: 'peer-skins',
+      id: 0,
+      skins: { rifle: 'rubis' },
+    })
     expect(session.skinsOf(0)).toEqual({})
 
-    fresh.hear({ type: 'peer-skins', id: 0, skins: { rifle: 'emeraude' } })
+    fresh.hear({
+      type: 'peer-skins',
+      id: 0,
+      skins: { rifle: 'emeraude' },
+    })
     expect(session.skinsOf(0)).toEqual({ rifle: 'emeraude' })
 
     session.leave()
