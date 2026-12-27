@@ -6,7 +6,7 @@
 import { createHmac, randomBytes } from 'node:crypto'
 import { Pool } from 'pg'
 import type { ChapterStats } from '../src/shared/types/stats.ts'
-import { DAY, MAX_GAMES, MAX_KILL_ROWS, MAX_PLAYERS, MAX_ROOMS, MAX_SKIN_ROWS, type GameStore, type GameStoreOptions } from './game-store.ts'
+import { DAY, MAX_GAMES, MAX_KILL_ROWS, MAX_PLAYERS, MAX_PURCHASE_ROWS, MAX_ROOMS, MAX_SKIN_ROWS, type GameStore, type GameStoreOptions } from './game-store.ts'
 import { CREATE_TABLES } from './postgres-schema.ts'
 import { copySqliteStore } from './sqlite-to-postgres.ts'
 
@@ -279,9 +279,49 @@ export async function openPostgresStore(url: string, options: PostgresStoreOptio
         ]),
       ),
     royForgetOrder: (player) => alone(() => written('DELETE FROM roy_orders WHERE player = $1', [player])),
+    savePurchase: ({ transaction, player, item, price, wave, at }) =>
+      alone(async () => {
+        if ((await total('SELECT COUNT(*) AS total FROM roy_purchases')) >= MAX_PURCHASE_ROWS) {
+          await written('DELETE FROM roy_purchases WHERE transaction = (SELECT transaction FROM roy_purchases ORDER BY at ASC LIMIT 1)')
+        }
+
+        await written(
+          'INSERT INTO roy_purchases (tx, player, item, price, wave, at, refunded_at) VALUES ($1, $2, $3, $4, $5, $6, 0) ON CONFLICT (tx) DO UPDATE SET refunded_at = roy_purchases.refunded_at',
+          [transaction, player, item, price, wave, at],
+        )
+      }),
+    purchase: (transaction) =>
+      alone(async () => {
+        const row = (await rows('SELECT player, item, price, wave, at, refunded_at FROM roy_purchases WHERE tx = $1', [transaction]))[0]
+
+        return row === undefined
+          ? null
+          : {
+              transaction,
+              player: String(row.player),
+              item: String(row.item),
+              price: Number(row.price),
+              wave: Number(row.wave),
+              at: Number(row.at),
+              refundedAt: Number(row.refunded_at),
+            }
+      }),
+    setPurchaseRefunded: (transaction, at) =>
+      alone(() => changed('UPDATE roy_purchases SET refunded_at = $1 WHERE tx = $2', [at ?? 0, transaction])).then((count) => count > 0),
     maintenance: () => alone(async () => Boolean((await rows('SELECT enabled FROM maintenance WHERE id = 1'))[0]?.enabled)),
     setMaintenance: (enabled) =>
       alone(() => written('INSERT INTO maintenance (id, enabled) VALUES (1, $1) ON CONFLICT (id) DO UPDATE SET enabled = EXCLUDED.enabled', [Number(enabled)])),
+    meta: (name) =>
+      alone(async () => {
+        const row = (await rows('SELECT value FROM meta WHERE name = $1', [name]))[0]
+
+        return row === undefined ? null : String(row.value)
+      }),
+    remember: (name, value) =>
+      alone(async () => {
+        await written('INSERT INTO meta (name, value) VALUES ($1, $2) ON CONFLICT (name) DO NOTHING', [name, value])
+        return String((await rows('SELECT value FROM meta WHERE name = $1', [name]))[0]!.value)
+      }),
     recordKills: (player, kind, count) =>
       alone(async () => {
         const counted = await known('SELECT 1 FROM kills WHERE player = $1 AND kind = $2', [player, kind])
@@ -317,21 +357,20 @@ export async function openPostgresStore(url: string, options: PostgresStoreOptio
       }),
     topKills: (players) =>
       alone(async () =>
-        (await rows('SELECT player, SUM(count) AS kills FROM kills GROUP BY player ORDER BY kills DESC LIMIT $1', [players])).map((row) => ({
-          player: String(row.player),
-          kills: Number(row.kills),
-        })),
+        (await rows("SELECT player, SUM(count) AS kills FROM kills WHERE player LIKE 'discord:%' GROUP BY player ORDER BY kills DESC LIMIT $1", [players])).map(
+          (row) => ({ player: String(row.player), kills: Number(row.kills) }),
+        ),
       ),
     topWaves: (players) =>
       alone(async () =>
-        (await rows('SELECT player, wave FROM runs WHERE wave > 0 ORDER BY wave DESC LIMIT $1', [players])).map((row) => ({
+        (await rows("SELECT player, wave FROM runs WHERE wave > 0 AND player LIKE 'discord:%' ORDER BY wave DESC LIMIT $1", [players])).map((row) => ({
           player: String(row.player),
           wave: Number(row.wave),
         })),
       ),
     topVictories: (players) =>
       alone(async () =>
-        (await rows('SELECT player, victories FROM runs ORDER BY victories DESC LIMIT $1', [players])).map((row) => ({
+        (await rows("SELECT player, victories FROM runs WHERE player LIKE 'discord:%' ORDER BY victories DESC LIMIT $1", [players])).map((row) => ({
           player: String(row.player),
           victories: Number(row.victories),
         })),

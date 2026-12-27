@@ -210,6 +210,15 @@ describe.each(backends)('%s store', (_name, backend) => {
     expect(await store.royOrder('discord:1')).toEqual({ key: 'key', transaction: 'tx' })
     await store.royForgetOrder('discord:1')
     expect(await store.royOrder('discord:1')).toBeNull()
+
+    const paid = { transaction: 'tx-4', player: 'discord:1', item: 'armory', price: 200, wave: 3, at: 1000 }
+
+    await store.savePurchase(paid)
+    expect(await store.purchase('tx-4')).toEqual({ ...paid, refundedAt: 0 })
+    expect(await store.purchase('none')).toBeNull()
+    expect(await store.setPurchaseRefunded('none', 1)).toBe(false)
+    expect(await store.setPurchaseRefunded('tx-4', 2000)).toBe(true)
+    expect(await store.purchase('tx-4')).toEqual({ ...paid, refundedAt: 2000 })
     await store.close()
   })
 

@@ -25,6 +25,7 @@ CREATE TABLE IF NOT EXISTS roy_days (day TEXT NOT NULL, player TEXT NOT NULL, wo
 CREATE TABLE IF NOT EXISTS roy_budget (day TEXT PRIMARY KEY, budget INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS roy_runs (player TEXT PRIMARY KEY, tracked INTEGER NOT NULL, reached INTEGER NOT NULL, advanced_at BIGINT NOT NULL, rewarded_at BIGINT NOT NULL);
 CREATE TABLE IF NOT EXISTS roy_orders (player TEXT PRIMARY KEY, key TEXT NOT NULL, tx TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS roy_purchases (tx TEXT PRIMARY KEY, player TEXT NOT NULL, item TEXT NOT NULL, price INTEGER NOT NULL, wave INTEGER NOT NULL, at BIGINT NOT NULL, refunded_at BIGINT NOT NULL);
 CREATE TABLE IF NOT EXISTS maintenance (id INTEGER PRIMARY KEY CHECK (id = 1), enabled INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS kills (player TEXT NOT NULL, kind TEXT NOT NULL, count INTEGER NOT NULL, PRIMARY KEY (player, kind));
 CREATE TABLE IF NOT EXISTS runs (player TEXT PRIMARY KEY, runs INTEGER NOT NULL, victories INTEGER NOT NULL, wave INTEGER NOT NULL DEFAULT 0);
@@ -96,6 +97,12 @@ export const TABLES: Readonly<Record<string, TableShape>> = {
     columns: ['player', 'key', 'tx'],
     key: '(player)',
     merge: 'DO UPDATE SET key = EXCLUDED.key, tx = EXCLUDED.tx',
+  },
+  roy_purchases: {
+    columns: ['tx', 'player', 'item', 'price', 'wave', 'at', 'refunded_at'],
+    key: '(tx)',
+    // A purchase paid back on one side is paid back on both.
+    merge: 'DO UPDATE SET refunded_at = GREATEST(roy_purchases.refunded_at, EXCLUDED.refunded_at)',
   },
   maintenance: {
     columns: ['id', 'enabled'],

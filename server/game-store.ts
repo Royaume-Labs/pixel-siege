@@ -19,6 +19,8 @@ export const MAX_PLAYERS = 200_000
 export const DAY = 24 * 60 * 60 * 1000
 /** Sell no new skin past this, against someone filling the disk. */
 export const MAX_SKIN_ROWS = 500_000
+/** Keep no more purchases than this: only the last quarter of an hour of them can be sold back. */
+export const MAX_PURCHASE_ROWS = 100_000
 /** Count no new kill row past this, for the same reason. */
 export const MAX_KILL_ROWS = 500_000
 
@@ -37,6 +39,18 @@ export interface WardrobeRow {
   /** The payment sent to the bank, kept to be sent again if unanswered. */
   transaction: string
   owned: boolean
+}
+
+/** A purchase paid at a station, kept so that its weapon can be sold back. */
+export interface PurchaseRow {
+  transaction: string
+  player: string
+  item: string
+  price: number
+  wave: number
+  at: number
+  /** 0 while the purchase has not been paid back. */
+  refundedAt: number
 }
 
 export interface GameStore {
@@ -94,9 +108,18 @@ export interface GameStore {
   } | null>
   royRememberOrder(player: string, key: string, transaction: string): Promise<void>
   royForgetOrder(player: string): Promise<void>
+  /** Keep a purchase paid; the oldest gives way when the store is full. */
+  savePurchase(purchase: Omit<PurchaseRow, 'refundedAt'>): Promise<void>
+  purchase(transaction: string): Promise<PurchaseRow | null>
+  /** Mark the purchase paid back at `at`, or not paid back with `null`. @returns False when it is not there. */
+  setPurchaseRefunded(transaction: string, at: number | null): Promise<boolean>
   /** Whether the game is closed by an administrator. */
   maintenance(): Promise<boolean>
   setMaintenance(enabled: boolean): Promise<void>
+  /** A value kept under a name between two runs, `null` until it is written. */
+  meta(name: string): Promise<string | null>
+  /** Keeps `value` under `name` unless one is there already. @returns What is kept, whoever came first. */
+  remember(name: string, value: string): Promise<string>
   /** Zombies killed by a player, one row per kind. */
   recordKills(player: string, kind: string, count: number): Promise<void>
   /** A finished run, won or lost, and the wave it reached. */
@@ -108,21 +131,21 @@ export interface GameStore {
     victories: number
     kills: number
   }>
-  /** The players with the most zombies killed. */
+  /** The Discord players with the most zombies killed: an anonymous one is nobody to name. */
   topKills(players: number): Promise<
     {
       player: string
       kills: number
     }[]
   >
-  /** The players who went furthest in the waves. */
+  /** The Discord players who went furthest in the waves. */
   topWaves(players: number): Promise<
     {
       player: string
       wave: number
     }[]
   >
-  /** The players with the most victories. */
+  /** The Discord players with the most victories. */
   topVictories(players: number): Promise<
     {
       player: string
@@ -182,6 +205,9 @@ export function openGameStore(path: string, { now = Date.now, secret = '' }: Gam
     'CREATE TABLE IF NOT EXISTS roy_runs (player TEXT PRIMARY KEY, tracked INTEGER NOT NULL, reached INTEGER NOT NULL, advanced_at INTEGER NOT NULL, rewarded_at INTEGER NOT NULL)',
   )
   database.exec('CREATE TABLE IF NOT EXISTS roy_orders (player TEXT PRIMARY KEY, key TEXT NOT NULL, tx TEXT NOT NULL)')
+  database.exec(
+    'CREATE TABLE IF NOT EXISTS roy_purchases (tx TEXT PRIMARY KEY, player TEXT NOT NULL, item TEXT NOT NULL, price INTEGER NOT NULL, wave INTEGER NOT NULL, at INTEGER NOT NULL, refunded_at INTEGER NOT NULL)',
+  )
   // The maintenance switch: one row only, so that a restart keeps the state.
   database.exec('CREATE TABLE IF NOT EXISTS maintenance (id INTEGER PRIMARY KEY CHECK (id = 1), enabled INTEGER NOT NULL)')
   // The public counters of the game: zombies killed and runs played.
@@ -191,6 +217,8 @@ export function openGameStore(path: string, { now = Date.now, secret = '' }: Gam
   if (!(database.prepare('PRAGMA table_info(runs)').all() as { name: string }[]).some((column) => column.name === 'wave')) {
     database.exec('ALTER TABLE runs ADD COLUMN wave INTEGER NOT NULL DEFAULT 0')
   }
+  // What a restart must find again: the version announced on Discord, the credentials of the voice relay.
+  database.exec('CREATE TABLE IF NOT EXISTS meta (name TEXT PRIMARY KEY, value TEXT NOT NULL)')
 
   const skinCount = database.prepare('SELECT COUNT(*) AS total FROM skins')
   const skinSelect = database.prepare('SELECT weapon, skin, price, tx, owned FROM skins WHERE player = ? AND currency = ?')
@@ -219,14 +247,23 @@ export function openGameStore(path: string, { now = Date.now, secret = '' }: Gam
   const royOrderSelect = database.prepare('SELECT key, tx FROM roy_orders WHERE player = ?')
   const royOrderWrite = database.prepare('INSERT INTO roy_orders VALUES (?, ?, ?) ON CONFLICT(player) DO UPDATE SET key = excluded.key, tx = excluded.tx')
   const royOrderDrop = database.prepare('DELETE FROM roy_orders WHERE player = ?')
+  const purchaseCount = database.prepare('SELECT COUNT(*) AS total FROM roy_purchases')
+  const purchaseSelect = database.prepare('SELECT player, item, price, wave, at, refunded_at FROM roy_purchases WHERE tx = ?')
+  const purchaseWrite = database.prepare(
+    'INSERT INTO roy_purchases VALUES (?, ?, ?, ?, ?, ?, 0) ON CONFLICT(tx) DO UPDATE SET refunded_at = roy_purchases.refunded_at',
+  )
+  const purchaseEvict = database.prepare('DELETE FROM roy_purchases WHERE tx = (SELECT tx FROM roy_purchases ORDER BY at ASC LIMIT 1)')
+  const purchaseRefund = database.prepare('UPDATE roy_purchases SET refunded_at = ? WHERE tx = ?')
   const maintenanceSelect = database.prepare('SELECT enabled FROM maintenance WHERE id = 1')
   const maintenanceWrite = database.prepare('INSERT INTO maintenance VALUES (1, ?) ON CONFLICT(id) DO UPDATE SET enabled = excluded.enabled')
+  const metaSelect = database.prepare('SELECT value FROM meta WHERE name = ?')
+  const metaKeep = database.prepare('INSERT INTO meta VALUES (?, ?) ON CONFLICT(name) DO NOTHING')
   const killWrite = database.prepare('INSERT INTO kills VALUES (?, ?, ?) ON CONFLICT(player, kind) DO UPDATE SET count = count + excluded.count')
   const killKnown = database.prepare('SELECT 1 FROM kills WHERE player = ? AND kind = ?')
   const killCount = database.prepare('SELECT COUNT(*) AS total FROM kills')
   const killTotal = database.prepare('SELECT COALESCE(SUM(count), 0) AS kills FROM kills')
   const killOf = database.prepare('SELECT COALESCE(SUM(count), 0) AS kills FROM kills WHERE player = ?')
-  const killTop = database.prepare('SELECT player, SUM(count) AS kills FROM kills GROUP BY player ORDER BY kills DESC LIMIT ?')
+  const killTop = database.prepare("SELECT player, SUM(count) AS kills FROM kills WHERE player LIKE 'discord:%' GROUP BY player ORDER BY kills DESC LIMIT ?")
   const runWrite = database.prepare(
     'INSERT INTO runs VALUES (?, 1, ?, ?) ON CONFLICT(player) DO UPDATE SET runs = runs + 1, victories = victories + excluded.victories, wave = MAX(wave, excluded.wave)',
   )
@@ -234,8 +271,8 @@ export function openGameStore(path: string, { now = Date.now, secret = '' }: Gam
   const runCount = database.prepare('SELECT COUNT(*) AS total FROM runs')
   const runTotal = database.prepare('SELECT COALESCE(SUM(runs), 0) AS runs, COALESCE(SUM(victories), 0) AS victories FROM runs')
   const runOf = database.prepare('SELECT runs, victories, wave FROM runs WHERE player = ?')
-  const runTop = database.prepare('SELECT player, victories FROM runs ORDER BY victories DESC LIMIT ?')
-  const waveTop = database.prepare('SELECT player, wave FROM runs WHERE wave > 0 ORDER BY wave DESC LIMIT ?')
+  const runTop = database.prepare("SELECT player, victories FROM runs WHERE player LIKE 'discord:%' ORDER BY victories DESC LIMIT ?")
+  const waveTop = database.prepare("SELECT player, wave FROM runs WHERE wave > 0 AND player LIKE 'discord:%' ORDER BY wave DESC LIMIT ?")
   const playersTotal = database.prepare('SELECT COUNT(*) AS players FROM (SELECT player FROM kills UNION SELECT player FROM runs)')
   const roomCount = database.prepare('SELECT COUNT(*) AS total FROM rooms')
   const roomSelect = database.prepare('SELECT data FROM rooms WHERE code = ?')
@@ -368,8 +405,38 @@ export function openGameStore(path: string, { now = Date.now, secret = '' }: Gam
     },
     royRememberOrder: async (player, key, transaction) => void royOrderWrite.run(player, key, transaction),
     royForgetOrder: async (player) => void royOrderDrop.run(player),
+    async savePurchase({ transaction, player, item, price, wave, at }) {
+      if (Number(purchaseCount.get()!.total) >= MAX_PURCHASE_ROWS) purchaseEvict.run()
+
+      purchaseWrite.run(transaction, player, item, price, wave, at)
+    },
+    async purchase(transaction) {
+      const row = purchaseSelect.get(transaction) as Partial<Record<keyof PurchaseRow, number | string>> | undefined
+
+      return row === undefined
+        ? null
+        : {
+            transaction,
+            player: String(row.player),
+            item: String(row.item),
+            price: Number(row.price),
+            wave: Number(row.wave),
+            at: Number(row.at),
+            refundedAt: Number(row.refunded_at),
+          }
+    },
+    setPurchaseRefunded: async (transaction, at) => Number(purchaseRefund.run(at ?? 0, transaction).changes) > 0,
     maintenance: async () => Boolean((maintenanceSelect.get() as { enabled?: number } | undefined)?.enabled),
     setMaintenance: async (enabled) => void maintenanceWrite.run(Number(enabled)),
+    async meta(name) {
+      const row = metaSelect.get(name) as { value?: string } | undefined
+
+      return row === undefined ? null : String(row.value)
+    },
+    async remember(name, value) {
+      metaKeep.run(name, value)
+      return String((metaSelect.get(name) as { value: string }).value)
+    },
     async recordKills(player, kind, count) {
       if (!killKnown.get(player, kind) && Number(killCount.get()!.total) >= MAX_KILL_ROWS) return
 

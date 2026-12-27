@@ -50,7 +50,7 @@ if (!signIn) console.warn('Discord sign-in is not configured: open to anyone')
 const auth = createDiscordAuth(signIn, serverSecret())
 const roy = royConfig(process.env, signIn !== null)
 const bot = createDiscordBot(process.env.BOT_TOKEN, process.env.PUBLIC_URL, games, { maintenanceAdminId: process.env.MAINTENANCE_ADMIN_ID })
-const handleRoyRequest = createRoyApi(roy, auth.userOf, games)
+const handleRoyRequest = createRoyApi(roy, auth.userOf, games, { secret: serverSecret() })
 const skins = createSkinsApi(games, auth.userOf, signIn !== null, roy)
 
 const handleStatsRequest = createStatsApi(games, auth.userOf, signIn !== null)

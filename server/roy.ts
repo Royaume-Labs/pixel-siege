@@ -1,14 +1,17 @@
 /*
  * The player's ROY (https://roy.leroyaume.fun/openapi.json).
  * `GET /api/roy/wallet` reads the balance, `POST /api/roy/purchases` pays a
- * station to the bank, `POST /api/roy/rewards` pays a cleared wave out of it,
- * with the ROY the zombies of that wave dropped on top of it.
+ * station to the bank and answers a signed receipt, `POST /api/roy/refunds`
+ * pays a weapon back against that receipt, `POST /api/roy/rewards` pays a
+ * cleared wave out of it, with the ROY the zombies of that wave dropped on
+ * top of it.
  * The key stays here, only the signed-in member is debited or credited, and
  * this server decides every amount: it counts the waves of each run itself,
  * one new wave at a time, so a wave claimed out of thin air is neither paid
  * nor priced. Payouts are spaced, capped per member and capped against the
- * bank. The caps and the counted waves live in the store, not in memory: a
- * restart must not reset them.
+ * bank, a refund like a wave: it cannot serve to farm. The caps and the
+ * counted waves live in the store, not in memory: a restart must not reset
+ * them.
  */
 import { randomUUID } from 'node:crypto'
 import type { IncomingMessage, ServerResponse } from 'node:http'
@@ -21,6 +24,8 @@ import type { PaymentResult } from '../src/shared/types/wallet.ts'
 import type { createDiscordAuth } from './discord-auth.ts'
 import type { GameStore } from './game-store.ts'
 import { readBody } from './games-api.ts'
+import { log } from './log.ts'
+import { openReceipt, sealReceipt } from './roy-receipt.ts'
 
 const DEFAULT_URL = 'https://roy.leroyaume.fun'
 /** The two addresses of the ROY API: the dev one goes with the dev keys. */
@@ -32,14 +37,18 @@ const DAILY_REWARD = 5000
 const BANK_SHARE = 0.02
 /** A wave and the break after it take longer than this. */
 const REWARD_SPACING_MS = 60_000
+/** A weapon bought at the armoury is sold back during the same break, never later than this. */
+const REFUND_WINDOW_MS = 15 * 60 * 1000
 /** ROY requests one member may make within the window. */
 const WINDOW_MS = 10_000
 const WALLET_BURST = 10
 const ACTION_BURST = 20
 /** Most zombies one wave can claim, whatever the difficulty or the squad. */
 const MAX_LOOT_PER_WAVE = WAVES.maxCount
-/** ROY one kill of the gilded body is worth. */
-const GOLD_ROY = 500
+/** ROY the rare draw of a gilded body is worth. */
+const GILDED_JACKPOT_ROY = 500
+/** Share of the gilded bodies worth the jackpot: one in ten. The others drop 1, 5 or 10 like any kill. */
+const GILDED_JACKPOT_CHANCE = 0.1
 const ITEM_NAMES: Readonly<Record<string, string>> = {
   weapon: 'arme',
   upgrade: 'amélioration',
@@ -49,11 +58,13 @@ const ITEM_NAMES: Readonly<Record<string, string>> = {
   ammo: 'munitions',
   grenade: 'grenade',
   medkit: 'kit de soin',
+  'second-chance': 'seconde chance',
   'tune-damage': 'amélioration des dégâts',
   'tune-accuracy': 'amélioration de la précision',
   'tune-magazine': 'amélioration du chargeur',
   'tune-rate': 'amélioration de la cadence',
   'tune-reload': 'amélioration du rechargement',
+  'tune-crit': 'amélioration des coups critiques',
 }
 
 export interface RoyConfig {
@@ -64,8 +75,11 @@ export interface RoyConfig {
   bankShare: number
 }
 
-/** The ROY one zombie kill can drop, by the chance of the roll. */
+/** The ROY a zombie kill drops by chance: 1 (70 %), 5 (25 %) or 10 (5 %). */
 const lootRoy = (roll: number) => (roll < 0.7 ? 1 : roll < 0.95 ? 5 : 10)
+
+/** The ROY a gilded body drops: the jackpot one time in ten, the common loot the rest, in the same shares. */
+const gildedRoy = (roll: number) => (roll < GILDED_JACKPOT_CHANCE ? GILDED_JACKPOT_ROY : lootRoy((roll - GILDED_JACKPOT_CHANCE) / (1 - GILDED_JACKPOT_CHANCE)))
 
 /** The zombies a run may claim, or `null` when the report cannot be true. */
 function lootIn(value: unknown, wave: number): Record<string, number> | null {
@@ -91,11 +105,11 @@ function lootIn(value: unknown, wave: number): Record<string, number> | null {
   return total <= MAX_LOOT_PER_WAVE ? kills : null
 }
 
-/** The ROY the zombies of one wave are worth, gold always, the rest by chance. */
+/** The ROY the zombies of one wave are worth: every kill is a roll, the gilded body included. */
 function lootOf(kills: Record<string, number>, roll: () => number) {
   return Object.entries(kills).reduce(
     (total, [kind, count]) =>
-      total + (kind === GOLD_ZOMBIE_KIND ? count * GOLD_ROY : Array.from({ length: count }, () => lootRoy(roll())).reduce((a, b) => a + b, 0)),
+      total + Array.from({ length: count }, () => (kind === GOLD_ZOMBIE_KIND ? gildedRoy : lootRoy)(roll())).reduce((sum, roy) => sum + roy, 0),
     0,
   )
 }
@@ -187,7 +201,7 @@ export function createRoyApi(
   config: RoyConfig | null,
   userOf: ReturnType<typeof createDiscordAuth>['userOf'],
   store: GameStore,
-  { fetch: send = fetch, now = Date.now, random = Math.random } = {},
+  { fetch: send = fetch, now = Date.now, random = Math.random, secret = '' } = {},
 ) {
   /** The UTC day of `now`: the key of the daily caps. */
   const utcDay = () => new Date(now()).toISOString().slice(0, 10)
@@ -298,9 +312,117 @@ export function createRoyApi(
 
     if (!bought.run || bought.price === null) return null
 
-    const outcome = await pay(settings, discordId, bought.price, `Pixel Siege : ${ITEM_NAMES[item]} (vague ${bought.run.tracked})`, bought.transaction)
+    const { tracked } = bought.run
+    const outcome = await pay(settings, discordId, bought.price, `Pixel Siege : ${ITEM_NAMES[item]} (vague ${tracked})`, bought.transaction)
     await store.royForgetOrder(discordId)
-    return outcome
+    log('roy purchase', { discord: discordId, item, wave: tracked, price: bought.price, result: outcome.result })
+
+    if (outcome.result !== 'paid') return { ...outcome, receipt: null }
+
+    const receipt = { discordID: discordId, transactionID: bought.transaction, item, price: bought.price, at: now() }
+
+    await store.savePurchase({ transaction: bought.transaction, player: discordId, item, price: bought.price, wave: tracked, at: receipt.at })
+    return {
+      ...outcome,
+      receipt: sealReceipt(secret, receipt),
+    }
+  }
+
+  /** A weapon sold back during its break: paid out of the bank like a wave, against the receipt of its purchase. */
+  async function refund(
+    settings: RoyConfig,
+    discordId: string,
+    text: string | null,
+  ): Promise<{
+    result: PaymentResult
+    balance: number | null
+  } | null> {
+    let sealed: unknown
+
+    try {
+      sealed = JSON.parse(text ?? '')?.receipt
+    } catch {
+      return null
+    }
+
+    const refused = (reason: string, result: PaymentResult = 'unavailable') => {
+      log('roy refund', { discord: discordId, reason, result })
+      return { result, balance: null }
+    }
+    const proved = openReceipt(secret, sealed)
+
+    if (!proved) return refused('forged')
+    if (proved.discordID !== discordId) return refused('another-player')
+
+    const purchase = await store.purchase(proved.transactionID)
+
+    // The receipt only points at the purchase: the store says what it was.
+    if (!purchase || purchase.player !== discordId || purchase.item !== proved.item || purchase.price !== proved.price || purchase.at !== proved.at) {
+      return refused('unknown')
+    }
+    if (purchase.refundedAt !== 0) return refused('already-refunded')
+
+    const age = now() - purchase.at
+
+    if (age < 0 || age > REFUND_WINDOW_MS) return refused('too-old')
+    if (paying.has(discordId)) return refused('under-way')
+
+    paying.add(discordId)
+
+    try {
+      const day = utcDay()
+      const budget = await budgetOf(settings, day)
+
+      if (budget === null) return refused('no-budget')
+      if ((await store.royEarned(day, discordId)) + purchase.price > settings.dailyReward) return refused('daily-cap')
+      if (purchase.price > budget) return refused('bank-cap')
+      // Marked before the payout, and unmarked if the bank pays nothing: two
+      // refunds of one purchase are never both paid.
+      if (!(await store.setPurchaseRefunded(purchase.transaction, now()))) return refused('already-refunded')
+
+      const payout = {
+        transactionID: randomUUID(),
+        discordID: discordId,
+        amount: purchase.price,
+        reason: `Pixel Siege : arme revendue (vague ${purchase.wave})`,
+      }
+      const response = await call(settings, '/bank/payouts', payout)
+
+      if (!response.ok) {
+        await store.setPurchaseRefunded(purchase.transaction, null)
+        return refused(`bank-${response.status}`)
+      }
+
+      await store.roySpendBudget(day, budget - purchase.price)
+      await store.royEarn(day, discordId, purchase.price)
+      log('roy refund', { discord: discordId, item: purchase.item, wave: purchase.wave, price: purchase.price, result: 'paid' })
+
+      const { balance } = (await response.json()) as { balance?: number }
+
+      return {
+        result: 'paid',
+        balance: balance ?? null,
+      }
+    } finally {
+      paying.delete(discordId)
+    }
+  }
+
+  /** What the bank can still pay out that day, `null` when it cannot be known. */
+  const budgetOf = async (settings: RoyConfig, day: string) => {
+    const kept = await store.royBudget(day)
+
+    if (kept !== null) return kept
+
+    const bank = await call(settings, '/bank')
+
+    if (!bank.ok) return null
+
+    const { balance } = (await bank.json()) as { balance: number }
+    const budget = Number.isFinite(balance) ? Math.max(0, Math.floor(balance * settings.bankShare)) : 0
+
+    await store.roySpendBudget(day, budget)
+    return budget
   }
 
   async function reward(settings: RoyConfig, discordId: string, text: string | null) {
@@ -342,29 +464,24 @@ export function createRoyApi(
     // player goes back to is neither paid again nor claimed again.
     const loot = run.reached > reached ? lootOf(kills, random) : 0
     const amount = waveReward(run.tracked) + loot
-    const none = { amount: 0, balance: null }
+    const kept = (reason: string) => {
+      log('roy reward', { discord: discordId, wave: run.tracked, loot, result: reason })
+      return { amount: 0, balance: null }
+    }
 
-    if (run.rewardedAt && now() - run.rewardedAt < REWARD_SPACING_MS) return none
-    if ((await store.royEarned(utcDay(), discordId)) + amount > settings.dailyReward) return none
-    if (paying.has(discordId)) return none
+    if (run.rewardedAt && now() - run.rewardedAt < REWARD_SPACING_MS) return kept('too-soon')
+    if ((await store.royEarned(utcDay(), discordId)) + amount > settings.dailyReward) return kept('daily-cap')
+    if (paying.has(discordId)) return kept('under-way')
 
     paying.add(discordId)
 
     try {
       const day = utcDay()
-      let budget = await store.royBudget(day)
+      const budget = await budgetOf(settings, day)
 
-      if (budget === null) {
-        const bank = await call(settings, '/bank')
+      if (budget === null) return kept('no-budget')
 
-        if (!bank.ok) return none
-
-        const { balance } = (await bank.json()) as { balance: number }
-        budget = Number.isFinite(balance) ? Math.max(0, Math.floor(balance * settings.bankShare)) : 0
-        await store.roySpendBudget(day, budget)
-      }
-
-      if (amount > budget) return none
+      if (amount > budget) return kept('bank-cap')
       // Counted before the payout: one that fails unanswered may have passed.
       await store.roySpendBudget(day, budget - amount)
       await store.royEarn(day, discordId, amount)
@@ -372,9 +489,11 @@ export function createRoyApi(
       const payout = { transactionID: randomUUID(), discordID: discordId, amount, reason: `Pixel Siege : vague ${run.tracked} passée` }
       const response = await call(settings, '/bank/payouts', payout)
 
-      if (!response.ok) return none
+      if (!response.ok) return kept(`bank-${response.status}`)
 
       const { balance } = (await response.json()) as { balance?: number }
+
+      log('roy reward', { discord: discordId, wave: run.tracked, loot, result: 'paid' })
       return {
         amount,
         balance: balance ?? null,
@@ -400,7 +519,7 @@ export function createRoyApi(
       return reply(response, 200, { enabled: true, balance })
     }
 
-    const actions = { '/api/roy/purchases': purchase, '/api/roy/rewards': reward }
+    const actions = { '/api/roy/purchases': purchase, '/api/roy/refunds': refund, '/api/roy/rewards': reward }
     const action = actions[pathname as keyof typeof actions]
 
     if (!action || request.method !== 'POST') return reply(response, 404)
