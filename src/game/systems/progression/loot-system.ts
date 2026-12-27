@@ -2,7 +2,8 @@ import { LOOT_CONTAINERS } from '@/game/data/loot-containers'
 import type { ChestStyle } from '@/game/data/loot-models'
 import { isFacing } from '@/shared/utils/is-facing'
 import { LootContainer } from '@/game/systems/progression/loot-container'
-import { HEAVY_DROPS, LOOT, type PickupKind } from '@/game/data/loot'
+import { HEAVY_DROPS, LOOT, PLACE_LOOT, type PickupKind } from '@/game/data/loot'
+import { chestStyleAt } from '@/game/world/royaume/chests'
 import { rollChestContent, rollEnemyDrop } from '@/game/systems/progression/loot-rolls'
 import { CHEST_REWARDS, PICKUP_REWARDS, type Reward } from '@/game/systems/progression/rewards'
 import { ENEMY_EVENTS } from '@/game/systems/enemies/enemy-system'
@@ -157,12 +158,18 @@ export class LootSystem {
     // Weapons to start with, near where the run begins.
     spots.sort((a, b) => away(a) - away(b))
 
-    for (const [index, spot] of spots.entries()) {
-      this.addChest(spot.x, spot.z, index < guaranteedWeapons, 'farm')
+    let weapons = 0
+
+    for (const spot of spots) {
+      const style = chestStyleAt(spot.x, spot.z)
+      // The nearest chests that hold weapons, how many the start needs.
+      const weapon = weapons < guaranteedWeapons && PLACE_LOOT[style].weapon !== undefined
+      if (weapon) weapons++
+      this.addChest(spot.x, spot.z, weapon, style)
     }
   }
 
-  addChest(x: number, z: number, weapon = false, style?: ChestStyle) {
+  addChest(x: number, z: number, weapon = false, style: ChestStyle = 'ordinary') {
     const { difficulty, random, wave, events } = this.#options
     const chest: Chest = {
       id: this.#nextId++,

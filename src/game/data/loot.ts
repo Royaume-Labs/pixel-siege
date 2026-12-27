@@ -23,19 +23,6 @@ export const HEAVY_DROPS: readonly {
   { kind: 'health', offset: -0.8 },
 ])
 
-/** Cumulative upper bound of each chest content. */
-export const CHEST_TABLE: readonly {
-  type: ChestRewardType
-  below: number
-}[] = deepFreeze([
-  { type: 'weapon', below: 0.55 },
-  { type: 'ammo', below: 0.7 },
-  { type: 'health', below: 0.84 },
-  { type: 'shield', below: 0.92 },
-  { type: 'points', below: 0.97 },
-  { type: 'maxhp', below: 1 },
-])
-
 /** Rarity index reached below each bound. */
 export const CHEST_RARITY_BOUNDS: readonly number[] = deepFreeze([0.66, 0.36, 0.16, 0.05])
 
@@ -71,7 +58,8 @@ export const LOOT = deepFreeze({
     /** Chests that always hold a weapon. */
     guaranteedWeapons: 2,
     openRadius: 2.9,
-    spotRadius: 0.9,
+    /** Room kept around a chest: more than the half width of the widest, so that nothing stands over it. */
+    spotRadius: 1,
     attempts: 12,
     ammoRatio: 0.3,
     health: 35,
@@ -102,26 +90,42 @@ export const MOD_TIMERS = deepFreeze({
   dashCooldown: 1.4,
 })
 
-/** What the chests of a place hold: the weight of each content. */
+/**
+ * What the chest of a place holds: the weight of each content. The chests of
+ * the army and of the stations hold supplies alone, never a weapon; the noble
+ * and the royal chests pay in points; the zombie chest gambles on a weapon of
+ * a lesser rarity.
+ */
 export const PLACE_LOOT: Readonly<Record<ChestStyle, Readonly<Partial<Record<ChestRewardType, number>>>>> = deepFreeze({
-  home: { weapon: 4, ammo: 2, health: 3, points: 1 },
-  farm: { weapon: 5, ammo: 3, health: 2 },
-  military: { weapon: 6, ammo: 3, shield: 3 },
-  medical: { health: 6, maxhp: 1, shield: 2 },
-  shop: { weapon: 3, health: 2, points: 3, ammo: 2 },
-  bank: { points: 5, weapon: 3, shield: 2 },
-  industrial: { weapon: 5, ammo: 3, shield: 2, points: 1 },
+  ordinary: { weapon: 4, ammo: 3, health: 2, shield: 1 },
+  military: { ammo: 5, health: 3, shield: 2 },
+  supply: { ammo: 4, health: 2, shield: 2, maxhp: 1 },
+  kingdom: { weapon: 4, ammo: 3, health: 2, points: 1 },
+  noble: { weapon: 3, points: 3, shield: 2, maxhp: 1 },
+  royal: { weapon: 4, points: 4, shield: 2 },
+  zombie: { weapon: 5, ammo: 3, points: 2 },
 })
 
-/** Kinds of weapon a place favours, by the `type` of the weapon table. */
+/** Kinds of weapon a chest favours, by the `type` of the weapon table. */
 export const PLACE_WEAPONS: Readonly<Record<ChestStyle, readonly string[]>> = deepFreeze({
-  home: ['PISTOLET', 'CORPS À CORPS', 'REVOLVER'],
-  farm: ['FUSIL À POMPE', 'CORPS À CORPS', 'ARME DE JET'],
-  military: ['FUSIL D’ASSAUT', "FUSIL D'ASSAUT", 'MITRAILLEUSE', 'MITRAILLEUSE LOURDE', 'FUSIL DE PRÉCISION', 'LANCEUR'],
-  medical: ['PISTOLET'],
-  shop: ['ARME INSOLITE', 'PISTOLET'],
-  bank: ['DOUBLE PISTOLETS', 'MITRAILLETTE', 'REVOLVER'],
-  industrial: ['ARME DE JET', 'LANCE-FLAMMES', 'CANON À RAIL', 'CANON TESLA'],
+  ordinary: ['PISTOLET', 'CORPS À CORPS', 'REVOLVER'],
+  military: [],
+  supply: [],
+  kingdom: ['FUSIL À POMPE', 'MITRAILLETTE', 'PISTOLET'],
+  noble: ['ARBALÈTE', 'REVOLVER', 'FUSIL DE PRÉCISION'],
+  royal: ['FUSIL DE PRÉCISION', 'LANCEUR', 'LANCE-ROQUETTES', 'CANON TESLA', 'MITRAILLEUSE'],
+  zombie: ['CORPS À CORPS', 'MÊLÉE', 'FUSIL À POMPE'],
+})
+
+/** Times the loot of the difficulty, for the rarity of the weapon of a chest. */
+export const PLACE_QUALITY: Readonly<Record<ChestStyle, number>> = deepFreeze({
+  ordinary: 1,
+  military: 1,
+  supply: 1,
+  kingdom: 1.1,
+  noble: 1.25,
+  royal: 1.5,
+  zombie: 0.7,
 })
 
 /** Times a favoured weapon weighs what another does. */

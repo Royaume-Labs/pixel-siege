@@ -6,6 +6,7 @@ import { replicationHost } from '@/game/net/replication'
 import { emptyState, type Row, type WorldState } from '@/game/net/world-delta'
 import { createDamageSource, DAMAGE_TYPES } from '@/game/weapons/damage'
 import { LOOT } from '@/game/data/loot'
+import { chestStyle } from '@/game/data/loot-models'
 import { PROGRESSION_EVENTS } from '@/game/systems/progression/progression-system'
 import type { Player } from '@/game/entities/player/player'
 import type { Link, LinkContext } from '@/game/systems/multiplayer/context'
@@ -162,7 +163,7 @@ export function createHostLink(context: LinkContext): Link {
         z: round(z),
         content: content.type,
         weapon: content.weaponId ?? '',
-        style: style ?? 'home',
+        style: chestStyle(style),
         state: container.state,
       }),
     )

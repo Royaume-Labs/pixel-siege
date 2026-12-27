@@ -362,12 +362,11 @@ describe('loot rolls', () => {
   it('follows the thresholds of the table', () => {
     expect([0.01, 0.1, 0.3, 0.5, 0.9].map((r) => rollRarity(() => r, 1))).toEqual([4, 3, 2, 1, 0])
     expect([0.1, 0.35, 0.44, 0.5].map((r) => rollEnemyDrop(() => r, 1))).toEqual(['ammo', 'apple', 'health', null])
-    expect([0.6, 0.8, 0.9, 0.95, 0.99].map((r) => rollChestContent(() => r, { loot: 1, wave: 1 }).type)).toEqual([
+    expect([0.1, 0.5, 0.75, 0.95].map((r) => rollChestContent(() => r, { loot: 1, wave: 1, style: 'ordinary' }).type)).toEqual([
+      'weapon',
       'ammo',
       'health',
       'shield',
-      'points',
-      'maxhp',
     ])
     expect(pickWeaponId(() => 0, 1)).toBe('pistol')
   })

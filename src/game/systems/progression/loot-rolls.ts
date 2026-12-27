@@ -1,4 +1,4 @@
-import { CHEST_RARITY_BOUNDS, CHEST_TABLE, ENEMY_DROPS, LOOT, PLACE_FAVOUR, PLACE_LOOT, PLACE_WEAPONS, type ChestRewardType, type PickupKind } from '@/game/data/loot'
+import { CHEST_RARITY_BOUNDS, ENEMY_DROPS, LOOT, PLACE_FAVOUR, PLACE_LOOT, PLACE_QUALITY, PLACE_WEAPONS, type ChestRewardType, type PickupKind } from '@/game/data/loot'
 import { WEAPONS } from '@/game/data/weapons'
 import { isInPlay } from '@/game/data/kingdom-arms'
 import type { ChestStyle } from '@/game/data/loot-models'
@@ -74,19 +74,20 @@ export function rollChestContent(
   }: {
     loot: number
     wave: number
+    /** A weapon for sure, where the chest of that place holds any. */
     weapon?: boolean
-    style?: ChestStyle
+    style: ChestStyle
   },
 ): ChestContent {
   const roll = draw()
-  const type = weapon ? 'weapon' : style ? rollPlace(roll, style) : CHEST_TABLE.find(({ below }) => roll < below)!.type
+  const type = weapon && PLACE_LOOT[style].weapon !== undefined ? 'weapon' : rollPlace(roll, style)
 
   if (type !== 'weapon') return { type }
 
   return {
     type,
     weaponId: pickWeaponId(draw, wave, style),
-    rarity: rollRarity(draw, loot),
+    rarity: rollRarity(draw, loot * PLACE_QUALITY[style]),
   }
 }
 

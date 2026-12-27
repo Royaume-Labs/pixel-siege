@@ -7,6 +7,7 @@ import type { Player } from '@/game/entities/player/player'
 import type { Row } from '@/game/net/world-delta'
 import type { WeaponRegistry } from '@/game/weapons/weapon-registry'
 import { LOOT_CONTAINERS } from '@/game/data/loot-containers'
+import { chestStyle } from '@/game/data/loot-models'
 import { KingZombie } from '@/game/entities/enemy/zombies/index'
 import type { EnemySystem } from '@/game/systems/enemies/enemy-system'
 import type { GroundWeaponSystem } from '@/game/systems/ground-weapon-system'
@@ -151,7 +152,12 @@ export function restoreRun(run: CheckpointRun, saved: Checkpoint) {
       const container = new LootContainer(LOOT_CONTAINERS.chest)
       // One caught while opening has already paid out.
       container.state = state === 'closed' ? 'closed' : 'emptied'
-      return { ...chest, container }
+      // A checkpoint of before the chests of the owner names a style of then.
+      return {
+        ...chest,
+        style: chestStyle(chest.style),
+        container,
+      }
     }),
     saved.pickups,
   )
