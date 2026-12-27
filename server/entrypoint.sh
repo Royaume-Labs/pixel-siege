@@ -31,7 +31,7 @@ fi
 exec 9>"$LOCK"
 if ! flock -n 9; then
   echo "[entry] another container already holds $DATA: this one stops without touching the database." >&2
-  echo "[entry] In Coolify, turn off Rolling Updates for this application, then deploy again (docs/hosting.md)." >&2
+  echo "[entry] In Coolify, set Advanced > Container > Container naming to 'Consistent name (no rolling updates)' for this application, then deploy again (docs/hosting.md)." >&2
   exit 78
 fi
 
