@@ -8,7 +8,7 @@ One Node server (`server/main.ts`) serves the built client, the saved games (`/a
 docker compose up -d --build     # http://localhost:4173
 ```
 
-`compose.yaml` runs two services: the Node server and the PostgreSQL it keeps its data in. The server serves the built client, the saved games, the sessions, sign-in, ROY and the bot. `WEB_PORT` changes the published port, `POSTGRES_PASSWORD` the password of the database.
+`compose.yaml` runs three services: the Node server, the PostgreSQL it keeps its data in, and the voice relay (TURN). The server serves the built client, the saved games, the sessions, sign-in, ROY and the bot. `WEB_PORT` changes the published port, `POSTGRES_PASSWORD` the password of the database.
 
 The image can also be built and run alone, on its SQLite file:
 
@@ -168,7 +168,17 @@ one person on two browsers counts twice. The wave is the one the game reports.
 
 ## Voice relay (TURN)
 
-Voices go from one browser to the other; a server only helps them find each other. Two players behind strict networks (double NAT, some offices and mobile carriers) cannot reach each other directly and stay silent: a TURN server relays their voice. The game ships none: set your own (for instance [coturn](https://github.com/coturn/coturn), or a hosted one) with these variables, in Coolify under **Environment** of the service, then redeploy:
+Voices go from one browser to the other; a server only helps them find each other. Two players behind strict networks (double NAT, some offices and mobile carriers) cannot reach each other directly and stay silent: a TURN server relays their voice.
+
+`compose.yaml` deploys one, [coturn](https://github.com/coturn/coturn), as a third service, and there is nothing to configure:
+
+- It is reached at the address of the game: `PUBLIC_URL` gives its public address. The domain must point at the server itself, not at a proxy or a CDN: the relay speaks UDP and TCP, which neither of them carries. Set `PUBLIC_URL` before the first deployment, or redeploy once it is set.
+- It publishes `3478` (UDP and TCP) and the relay endpoints `49160` to `49200` (UDP): let them through the firewall of the host.
+- Its credentials are drawn by the game server at its first start, kept in the database and written into the `data` volume, where the relay reads them. `GET /api/webrtc` hands them to the browsers with the two addresses `turn:<host>:3478?transport=udp` and `turn:<host>:3478?transport=tcp`, `<host>` being the one the browser reached the game at.
+
+At the first deployment, the server starts, draws the pair and writes `/data/turn-users.db`; the relay waits for that file and starts a few seconds later. Nothing else is to be done. The image run alone (`docker run`, [above](#with-docker)) has no relay: the server then logs the pair it drew, once, for a relay you run yourself.
+
+To use another relay, a hosted one for instance, name it with these variables, in Coolify under **Environment variables**, then redeploy:
 
 | Variable           | Default | Value                                                                                                           |
 | ------------------ | ------- | --------------------------------------------------------------------------------------------------------------- |
@@ -176,4 +186,4 @@ Voices go from one browser to the other; a server only helps them find each othe
 | `TURN_USERNAME`    | none    | user the TURN server accepts                                                                                    |
 | `TURN_CREDENTIALS` | none    | its password                                                                                                    |
 
-With `TURN_URLS` unset, the game only uses a public STUN server, as before. `GET /api/webrtc` answers the list the browsers are given, which tells you what the server read. The TURN server needs its own TLS certificate for `turns:` on port 5349 when the game is served over HTTPS.
+With `TURN_URLS` set, the game gives the browsers that relay with that pair, and the shipped one is left alone. `GET /api/webrtc` answers the list the browsers are given, which tells you what the server read. A TURN server needs its own TLS certificate for `turns:` on port 5349; the shipped one serves `turn:` only.

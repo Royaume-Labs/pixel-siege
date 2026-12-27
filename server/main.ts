@@ -1,7 +1,7 @@
 /* Production server: the API, the sessions and the built client of `dist/`. */
 import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs'
 import { createServer } from 'node:http'
-import { extname, join, normalize, sep } from 'node:path'
+import { dirname, extname, join, normalize, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createGzip } from 'node:zlib'
 import { createDiscordAuth, discordConfig } from './discord-auth.ts'
@@ -14,6 +14,7 @@ import { createStatsApi } from './stats-api.ts'
 import { createTelemetryApi } from './telemetry-api.ts'
 import { createWardrobeApi } from './wardrobe-api.ts'
 import { attachSessionRelay } from './session-relay.ts'
+import { hostOf, turnCredentials, TURN_USERS_FILE, withShippedRelay, writeTurnUsers } from './turn.ts'
 import { webrtcConfig } from '../src/ui/voice/ice-servers.ts'
 
 const ROOT = fileURLToPath(new URL('../dist', import.meta.url))
@@ -45,6 +46,16 @@ const BUNDLE = /^\/assets\/[^/]+-[\w-]{8}\.\w+$/
 const COMPRESSED = new Set(['.html', '.js', '.css', '.json', '.glb', '.gltf'])
 
 const games = await openConfiguredStore()
+
+// The voice relay of the compose file shares the pair this server keeps, and reads it beside the store.
+const turn = await turnCredentials(process.env, games)
+
+writeTurnUsers(join(dirname(process.env.GAMES_DB ?? '.data/games.sqlite'), TURN_USERS_FILE), turn)
+
+// A relay run outside the compose file takes the pair from the environment: here it is, the first time.
+if (turn.drawn) {
+  console.log(`Voice relay drawn for this server: TURN_USERNAME=${turn.username} TURN_CREDENTIALS=${turn.credentials}`)
+}
 
 const signIn = discordConfig(process.env)
 
@@ -86,7 +97,9 @@ const server = createServer((request, response) => {
   const { pathname } = new URL(request.url ?? '/', 'http://localhost')
 
   if (pathname === '/api/webrtc') {
-    response.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }).end(JSON.stringify(webrtcConfig(process.env)))
+    // The shipped relay is reached at the address the browser reached the game.
+    const ice = webrtcConfig(withShippedRelay(process.env, turn, hostOf(process.env.PUBLIC_URL ?? '') || hostOf(request.headers.host ?? '')))
+    response.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }).end(JSON.stringify(ice))
     return
   }
   if (pathname === '/health') {
