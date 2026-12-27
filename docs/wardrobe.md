@@ -21,5 +21,45 @@ in the `FILES` table of the tool.
   It is kept in the browser and sent with the player rows to the other players.
 - `render/soldier-look.ts` hangs the nodes `<piece>__<bone>` under their bones,
   for the run, the other players, the arrival and the wardrobe preview.
-- Everything is free. `LOCKED_PIECES` lists what can be tried on but not worn.
+- Nothing is free except the base soldier (the first outfit of the kingdom,
+  `DEFAULT_LOOK`) and the collection "Bots du Royaume" (`FREE_PIECES`): the
+  bots are dressed by the game, not by a player. Every other piece is sold in
+  ROY (below).
+- TOUT RETIRER empties the eight slots at once: the bare soldier.
+- The first-person arms come with the weapon models and do not follow the look.
+
+## The shop
+
+Prices are in `src/game/data/wardrobe.ts` (`WARDROBE_RARITIES`, `piecePrice`),
+the API in `server/wardrobe-api.ts`. The rarity is the one of the collection.
+
+| Rarity     | Colour | Piece (ROY) | Outfit of 8 |
+| ---------- | ------ | ----------- | ----------- |
+| Commune    | grey   | 120         | 960         |
+| Rare       | blue   | 300         | 2 400       |
+| Épique     | violet | 700         | 5 600       |
+| Légendaire | gold   | 1 500       | 12 000      |
+
+| Rarity     | Collections                                                                                  |
+| ---------- | -------------------------------------------------------------------------------------------- |
+| Commune    | royaume (outfits 2 to 10)                                                                    |
+| Rare       | gendarmerie, romains, pirates, mécaniciens, explorateurs, survivants                         |
+| Épique     | chevaliers, samouraïs, alchimistes, cultes, steampunk, cyberpunk, biomécaniques, saisonniers |
+| Légendaire | gardiens, élémentaires, esprits, rainette                                                    |
+
+An hour of play is about 3 500 ROY gross the first day (the cap of 5 000 a
+day is reached around wave 15): a common outfit is a quarter of it, a
+legendary one two days at the cap.
+
+- The look stays in the browser (`src/ui/hooks/use-wardrobe.ts`), but the
+  game only receives pieces owned or free (`ownedLook`, `Game.setLook`): an
+  old save wearing a piece the player does not own falls back to the default
+  of the slot.
+- Ownership is kept by the server (`GET /api/wardrobe`,
+  `POST /api/wardrobe/purchases { piece }`), on the model of the skins: the
+  client names a piece, the server decides the price and pays the ROY bank.
+  A `GET` answering 404 (a server without the route) means everything is
+  free.
+- In the wardrobe, a piece not owned is greyed with a padlock and its price,
+  tried on in the preview when clicked, and bought on a confirmation.
 - The first-person arms come with the weapon models and do not follow the look.
