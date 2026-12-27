@@ -6,7 +6,8 @@ import { Enemy } from '../../entities/enemy/enemy.ts'
 import { KingZombie, TigerZombie, Zombie } from '../../entities/enemy/zombies/index.ts'
 import { BOSS } from '../../data/boss.ts'
 import { WAVES } from '../../data/waves.ts'
-import { DAMAGE_TYPES, applyDamage, createDamageSource } from '../../weapons/damage.ts'
+import { DAMAGE_TYPES, applyDamage, createDamageSource, resolveDamageAttacker } from '../../weapons/damage.ts'
+import { modLevel } from '../../weapons/weapon-modifiers.ts'
 import { createEnemyBehaviourRegistry, type BehaviourContext, type EnemyBehaviourRegistry } from './enemy-behaviours.ts'
 import { createEnemyRegistry, type EnemyRegistry } from './enemy-registry.ts'
 import type { DifficultyDefinition } from '../../data/difficulties.ts'
@@ -39,10 +40,20 @@ const SUMMON_DISTANCE = 2
 /** Ids below are kept for the players. */
 const FIRST_ENEMY_ID = 1000
 
+/** Distance from `from` to a player; the downed ones are out of reach. */
+function range({ alive, position }: Player, from: Vector3Like) {
+  return alive ? Math.hypot(position.x - from.x, position.z - from.z) : Infinity
+}
+
 /** The closest living player, any of them when all are down. */
 function nearest(players: readonly Player[], from: Vector3Like) {
-  const range = ({ alive, position }: Player) => (alive ? Math.hypot(position.x - from.x, position.z - from.z) : Infinity)
-  return players.reduce((best, player) => (range(player) < range(best) ? player : best))
+  let best = players[0]!
+
+  for (let i = 1; i < players.length; i++) {
+    if (range(players[i]!, from) < range(best, from)) best = players[i]!
+  }
+
+  return best
 }
 
 /**
@@ -59,6 +70,12 @@ export class EnemySystem {
     }
   >()
   readonly #moving = new WeakSet<Vector3Like>()
+  /** What one enemy perceives: filled for each of them, never rebuilt. */
+  readonly #context: BehaviourContext
+  readonly #away = { x: 0, z: 0 }
+  readonly #velocity = { x: 0, z: 0 }
+  /** The player the enemy of the frame goes for. */
+  #target: Player | null = null
   readonly registry: EnemyRegistry
   /** Enemies killed during the run. */
   kills = 0
@@ -76,7 +93,19 @@ export class EnemySystem {
     this.#difficulty = options.difficulty ?? DIFFICULTIES.normal
     this.registry = options.registry ?? createEnemyRegistry()
     this.#behaviours = options.behaviours ?? createEnemyBehaviourRegistry()
-    this.#unsubscribe = options.events.on(ACTOR_EVENTS.KILLED, ({ actor }: ActorKilledEvent) => this.#onKilled(actor))
+    const context = (this.#context = {
+      enemy: null as unknown as Enemy,
+      others: this.#enemies,
+      away: this.#away,
+      distance: 0,
+      visible: false,
+      move: this.#velocity,
+      dt: 0,
+      random: options.random,
+      strike: (share, push, launch) => this.#strike(share, push, launch),
+      summon: (kind, count) => this.#summon(context.enemy, kind, count),
+    })
+    this.#unsubscribe = options.events.on(ACTOR_EVENTS.KILLED, (event: ActorKilledEvent) => this.#onKilled(event))
   }
 
   /** Live enemies. Dead ones leave at the end of the next update. */
@@ -199,12 +228,13 @@ export class EnemySystem {
       if (enemy.spawnT > 0) return
     }
 
-    const { random } = this.#options
     const { position } = enemy
     const x = position.x - player.position.x
     const z = position.z - player.position.z
     const distance = Math.hypot(x, z) || 1
-    const away = { x: x / distance, z: z / distance }
+    const away = this.#away
+    away.x = x / distance
+    away.z = z / distance
 
     // Face the target (models look towards -Z).
     let turn = Math.atan2(x, z) - enemy.yaw
@@ -213,7 +243,9 @@ export class EnemySystem {
     if (enemy instanceof Zombie && enemy.dormant) turn = 0
     enemy.yaw += clamp(turn, -ENEMY_TUNING.turnRate * dt, ENEMY_TUNING.turnRate * dt)
 
-    const move = { x: 0, z: 0 }
+    const move = this.#velocity
+    move.x = 0
+    move.z = 0
 
     if (enemy.knock) {
       move.x += enemy.knock.x
@@ -225,25 +257,12 @@ export class EnemySystem {
     }
 
     if (player.alive) {
-      const context: BehaviourContext = {
-        enemy,
-        others: this.#enemies,
-        away,
-        distance,
-        visible: this.#sees(enemy, player),
-        move,
-        dt,
-        random,
-        strike: (share, push, launch) => {
-          enemy.touchCd = ENEMY_TUNING.touchCooldown
-          const damage = enemy.damage * share
-
-          if (this.#hurt(player, damage, enemy, DAMAGE_TYPES.MELEE)) {
-            player.shove(-away.x * push, -away.z * push, launch)
-          }
-        },
-        summon: (kind, count) => this.#summon(enemy, kind, count),
-      }
+      const context = this.#context
+      context.enemy = enemy
+      context.distance = distance
+      context.visible = this.#sees(enemy, player)
+      context.dt = dt
+      this.#target = player
       enemy.state = 'moving'
 
       for (const id of enemy.behaviours) {
@@ -254,6 +273,21 @@ export class EnemySystem {
     }
 
     this.#move(enemy, move, dt, players)
+  }
+
+  /** A blow of the enemy of the frame, thrown by `strike`. */
+  #strike(share: number, push: number, launch: number) {
+    const enemy = this.#context.enemy
+    const player = this.#target
+
+    if (!player) return
+
+    enemy.touchCd = ENEMY_TUNING.touchCooldown
+    const damage = enemy.damage * share
+
+    if (this.#hurt(player, damage, enemy, DAMAGE_TYPES.MELEE)) {
+      player.shove(-this.#away.x * push, -this.#away.z * push, launch)
+    }
   }
 
   /** Line of sight from the enemy eyes to the player. */
@@ -277,9 +311,17 @@ export class EnemySystem {
   /** Note whether a player is on the move, from where it was last. */
   #track({ position }: Player, dt: number) {
     const last = this.#lastSeen.get(position)
-    const speed = last ? Math.hypot(position.x - last.x, position.z - last.z) / dt : 0
-    if (speed > 1) this.#moving.add(position)
-    else this.#moving.delete(position)
+
+    if (last) {
+      const speed = Math.hypot(position.x - last.x, position.z - last.z) / dt
+      if (speed > 1) this.#moving.add(position)
+      else this.#moving.delete(position)
+      last.x = position.x
+      last.z = position.z
+      return
+    }
+
+    this.#moving.delete(position)
     this.#lastSeen.set(position, { x: position.x, z: position.z })
   }
 
@@ -389,23 +431,27 @@ export class EnemySystem {
 
   /** Hardened mod, then a short invulnerability. */
   #hurt(player: Player, amount: number, enemy: Enemy, damageType: string) {
-    const damage = player.mods.includes('hardened') ? amount * ENEMY_TUNING.hardenedDamageFactor : amount
+    const damage = amount * ENEMY_TUNING.hardenedDamageFactor ** modLevel(player.mods, 'hardened')
     const applied = applyDamage(player, damage, createDamageSource({ attacker: enemy, damageType }))
 
     if (applied === 0) return false
 
     player.invuln = ENEMY_TUNING.playerInvulnerability
     player.hurtT = ENEMY_TUNING.playerHurtTime
-    this.#options.events.emit(ENEMY_EVENTS.PLAYER_HURT, { enemy, damage })
+    // The machine of a stand-in tells its own player: the feedback is theirs.
+    if (player === this.#options.getPlayer()) this.#options.events.emit(ENEMY_EVENTS.PLAYER_HURT, { enemy, damage })
     return true
   }
 
-  #onKilled(actor: unknown) {
+  #onKilled({ actor, source }: { actor: unknown; source: unknown }) {
     if (!(actor instanceof Enemy) || !this.#enemies.includes(actor)) return
 
     this.kills += 1
+    // Vampire heals the one who killed, not whoever simulates the zombies.
     const player = this.#options.getPlayer()
-    if (player?.mods.includes('vampire')) player.heal(ENEMY_TUNING.vampireHeal)
+    const vampire = modLevel(player?.mods ?? [], 'vampire')
+
+    if (player && vampire && resolveDamageAttacker(source as object | null) === player) player.heal(ENEMY_TUNING.vampireHeal * vampire)
     this.#options.events.emit(ENEMY_EVENTS.KILLED, { enemy: actor, score: actor.definition.score, corpseTime: ENEMY_TUNING.corpseTime })
   }
 }

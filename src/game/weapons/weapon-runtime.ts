@@ -1,5 +1,5 @@
 import { RARITIES } from '../data/rarities.ts'
-import { TUNE_LEVELS, tuneFactor, type Tunes, type TuneStat } from '../data/stations.ts'
+import { tuneCap, tuneFactor, type Tunes, type TuneStat } from '../data/stations.ts'
 import { duplicateAmmoRefill, fireRateMultiplier, magazineSize, reloadMultiplier, startingAmmo } from './weapon-modifiers.ts'
 import type { TriggerState, WeaponDefinition } from './types.ts'
 
@@ -24,6 +24,12 @@ export class WeaponRuntime {
   declare rarityIdx: number
   /** Levels bought at the workbench. */
   tunes: Tunes = {}
+  /**
+   * What the weapon went through, kept with it wherever it travels: picked
+   * up, thrown, saved or sent to the server. `boughtWave` and `boughtPrice`
+   * say of a weapon bought at the armoury that it can still be sold back.
+   */
+  tags: Record<string, number | string> = {}
   /**
    * @param options.definition Frozen weapon definition.
    * @param options.rarityIdx Index in `data/rarities.ts`.
@@ -152,14 +158,15 @@ export class WeaponRuntime {
   }
 
   /**
-   * One more level on a characteristic.
+   * One more level on a characteristic. The rarity of the weapon says how
+   * many it may reach.
    *
    * @returns False when it is already at its last.
    */
   tune(stat: TuneStat, mods: readonly string[]) {
     const level = this.tunes[stat] ?? 0
 
-    if (level >= TUNE_LEVELS) return false
+    if (level >= tuneCap(this.rarityIdx)) return false
 
     this.tunes = { ...this.tunes, [stat]: level + 1 }
 

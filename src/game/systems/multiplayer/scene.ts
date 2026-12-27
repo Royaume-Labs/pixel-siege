@@ -14,7 +14,7 @@ export function createScene(context: LinkContext, act: (action: SceneAction) => 
     return new Map(
       items.map(({ runtime, x, y, z }) => [
         `${runtime.id}:${x.toFixed(1)}:${z.toFixed(1)}`,
-        { weapon: runtime.id, rarity: runtime.rarityIdx, tunes: runtime.tunes, x, y, z },
+        { weapon: runtime.id, rarity: runtime.rarityIdx, tunes: runtime.tunes, tags: runtime.tags, x, y, z },
       ]),
     )
   }
@@ -45,9 +45,11 @@ export function createScene(context: LinkContext, act: (action: SceneAction) => 
         const { x, y, z, radius } = action
         context.boom(x, y, z, radius)
       } else if (action.type === 'weapon-added') {
-        const { weapon, rarity, tunes, x, y, z } = action
+        const { weapon, rarity, tunes, tags, x, y, z } = action
         const runtime = context.weapons.createInstance(weapon, { rarityIdx: rarity })
         runtime.tunes = { ...tunes }
+        runtime.tags = { ...tags }
+        if (Number.isFinite(runtime.magSize)) runtime.magSize = runtime.magazine([])
         ground?.add(runtime, x, y, z)
         known = snapshot()
       } else {

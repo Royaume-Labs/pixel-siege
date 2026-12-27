@@ -30,4 +30,6 @@ export const WAVES = deepFreeze({
   sightAttempts: 10,
   /** Mods offered between two waves. */
   modChoices: 3,
+  /** Seconds the squad has to vote; then the most voted mod wins alone. */
+  choiceSeconds: 30,
 })

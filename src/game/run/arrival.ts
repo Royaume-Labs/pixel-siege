@@ -9,9 +9,10 @@ import type { RunOptions } from '../core/game-options.ts'
 import type { Game } from '../core/game.ts'
 import { BRIEFING, DROP } from '../data/drop.ts'
 import { BASE_ZOMBIE } from '../data/zombies/spawn-rules.ts'
-import { PLAYER_LOOK, PLAYER_VIEWS } from '../entities/player/player-state.ts'
+import { PLAYER_LOOK } from '../entities/player/player-state.ts'
 import { DropView } from '../render/drop-view.ts'
 import { DropSystem } from '../systems/drop/drop-system.ts'
+import { ASK_GRACE } from '../systems/drop/drop-system.ts'
 import { INPUT_ACTIONS } from '../systems/input/input-bindings.ts'
 
 export class Arrival {
@@ -26,6 +27,14 @@ export class Arrival {
   #look = { yaw: 0, pitch: 0 }
   readonly #lookDelta = { x: 0, y: 0 }
   #seen = { light: '', stage: '', flare: false, low: false, out: false }
+  /** Stands and jumps asked before the light allowed them, by seat. */
+  readonly #asks = new Map<
+    number,
+    {
+      action: 'stand' | 'jump'
+      left: number
+    }
+  >()
 
   constructor(game: Game) {
     this.#game = game
@@ -107,17 +116,34 @@ export class Arrival {
     if (!drop) return
 
     drop.add(from)
-    if (action === 'stand') drop.stand(from)
-    else if (action === 'jump') drop.jump(from)
-    else drop.vote(from)
+    if (action === 'skip') drop.vote(from)
+    // Their clock runs a little ahead of ours: kept until the light allows it.
+    else if (!this.#do(from, action)) this.#asks.set(from, { action, left: ASK_GRACE })
+  }
+
+  #do(from: number, action: 'stand' | 'jump') {
+    const drop = this.drop!
+
+    return action === 'stand' ? drop.stand(from) : drop.jump(from)
+  }
+
+  /** What was asked a little early is done as soon as it can be. */
+  #serveAsks(dt: number) {
+    for (const [id, ask] of this.#asks) {
+      if (this.#do(id, ask.action) || (ask.left -= dt) <= 0) this.#asks.delete(id)
+    }
   }
 
   /** Aboard and in the air: nobody walks, shoots or is attacked yet. */
   update(dt: number) {
     const drop = this.drop!
     const player = this.#game.player!
-    // The clock waits for the models, or the first scene would be missed.
-    if (this.view && !this.view.loaded) return
+    // The clock waits for the models, or the first scene would be missed; the
+    // session does not: the others follow this clock, or the host's.
+    if (this.view && !this.view.loaded) {
+      this.#game.link?.update(dt)
+      return
+    }
 
     const others = this.#game.link?.others ?? []
 
@@ -127,11 +153,13 @@ export class Arrival {
       for (const id of drop.jumpers.keys()) {
         if (id !== drop.localId && !others.some((o) => o.id - 1 === id)) {
           drop.remove(id)
+          this.#asks.delete(id)
         }
       }
     }
 
     drop.update(dt)
+    this.#serveAsks(dt)
 
     const input = this.#game.input
     const was = drop.grounded
@@ -158,8 +186,9 @@ export class Arrival {
       const held = (action: string) => (input.isDown?.(action) ? 1 : 0)
       const side = held(INPUT_ACTIONS.RIGHT) - held(INPUT_ACTIONS.LEFT)
       const ahead = held(INPUT_ACTIONS.FORWARD) - held(INPUT_ACTIONS.BACKWARD)
-      // The canopy flies one way, north: looking around does not turn it.
-      drop.steerBy(side, -ahead, dt)
+      // The canopy flies one way, north: looking around does not turn it. The
+      // camera hangs the other way round, so ahead is towards it.
+      drop.steerBy(-side, ahead, dt)
     }
 
     this.#moveAboard()
@@ -268,7 +297,8 @@ export class Arrival {
     player.position.x = x
     player.position.z = z
     player.position.y = this.#game.world.heightAt(x, z)
-    player.setViewMode(PLAYER_VIEWS.FIRST_PERSON)
+    // Where the player likes to stand: the eyes or behind the shoulder.
+    player.setViewMode(this.#game.viewMode)
     player.yaw = Math.atan2(x - drop.zone.x, z - drop.zone.z)
     player.pitch = 0
   }

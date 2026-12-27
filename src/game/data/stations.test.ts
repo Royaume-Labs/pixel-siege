@@ -1,0 +1,63 @@
+import { describe, expect, it } from 'vitest'
+import { buildWeaponDefinitions } from '../weapons/weapon-arsenal.ts'
+import { CRITICAL_MULTIPLIER, TUNE_LEVELS, TUNES, critChance, tuneFactor, tunesOf } from './stations.ts'
+
+const definition = (id: string) => buildWeaponDefinitions().find((entry) => entry.id === id)!
+
+describe('the workbench', () => {
+  it('opens one level per rarity, up to four', () => {
+    expect(TUNE_LEVELS).toBe(4)
+    expect([0, 1, 2, 3, 4, 9].map((rarity) => Math.min(TUNE_LEVELS, rarity + 1))).toEqual([1, 2, 3, 4, 4, 4])
+  })
+
+  it('offers only what a kind of weapon has', () => {
+    expect(tunesOf({ definition: definition('axe') })).toEqual(['damage', 'crit', 'rate'])
+    expect(tunesOf({ definition: definition('katana') })).toEqual(['damage', 'crit', 'rate'])
+    expect(tunesOf({ definition: definition('grenade') })).toEqual(['damage'])
+    // A hitscan with spread has a precision; one without, none.
+    expect(tunesOf({ definition: definition('pistol') })).toEqual(['damage', 'rate', 'magazine', 'reload', 'accuracy'])
+    expect(tunesOf({ definition: definition('sniper') })).toContain('accuracy')
+    expect(tunesOf({ definition: definition('rocket') })).not.toContain('accuracy')
+    // A firearm that scatters not has no precision to improve; one without a magazine, none to fill.
+    const pistol = definition('pistol')
+    expect(
+      tunesOf({
+        definition: {
+          ...pistol,
+          stats: { ...pistol.stats, spread: 0 },
+        },
+      }),
+    ).toEqual(['damage', 'rate', 'magazine', 'reload'])
+    expect(
+      tunesOf({
+        definition: {
+          ...pistol,
+          stats: { ...pistol.stats, mag: undefined },
+        },
+      }),
+    ).toEqual(['damage', 'rate', 'accuracy'])
+
+    for (const { id } of buildWeaponDefinitions()) {
+      const tunes = tunesOf({ definition: definition(id) })
+      expect(tunes, id).toContain('damage')
+      expect(new Set(tunes).size, id).toBe(tunes.length)
+    }
+  })
+
+  it('makes a blow critical by the level bought, never without one', () => {
+    expect(critChance(undefined)).toBe(0)
+    expect(critChance({})).toBe(0)
+    expect(critChance({ crit: 1 })).toBeCloseTo(0.1)
+    expect(critChance({ crit: 4 })).toBe(0.4)
+    expect(critChance({ crit: 9 })).toBe(0.4)
+    expect(CRITICAL_MULTIPLIER).toBe(2)
+  })
+
+  it('turns a level into a factor of the characteristic', () => {
+    expect(tuneFactor(undefined, 'damage')).toBe(1)
+    expect(tuneFactor({ damage: 2 }, 'damage')).toBeCloseTo(1 + 2 * TUNES.damage.step)
+    expect(tuneFactor({ magazine: 1 }, 'magazine')).toBeCloseTo(1 + TUNES.magazine.step)
+    expect(tuneFactor({ rate: 3 }, 'rate')).toBeCloseTo(1 - 3 * TUNES.rate.step)
+    expect(tuneFactor({ damage: 2 }, 'rate')).toBe(1)
+  })
+})

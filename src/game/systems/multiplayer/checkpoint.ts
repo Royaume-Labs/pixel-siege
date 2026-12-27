@@ -44,6 +44,8 @@ export interface Checkpoint {
   ground: {
     weapon: string
     rarity: number
+    tunes: Record<string, number>
+    tags: Record<string, number | string>
     mag: number | null
     ammo: number | null
     x: number
@@ -111,6 +113,8 @@ export function captureRun(run: CheckpointRun, difficulty: string, players: [num
     ground: (ground?.items ?? []).map(({ runtime, x, y, z }) => ({
       weapon: runtime.id,
       rarity: runtime.rarityIdx,
+      tunes: { ...runtime.tunes },
+      tags: { ...runtime.tags },
       mag: count(runtime.mag),
       ammo: count(runtime.ammo),
       x,
@@ -156,8 +160,12 @@ export function restoreRun(run: CheckpointRun, saved: Checkpoint) {
 
   ground.items.length = 0
 
-  for (const { weapon, rarity, mag, ammo, x, y, z } of saved.ground) {
+  for (const { weapon, rarity, tunes, tags, mag, ammo, x, y, z } of saved.ground) {
     const runtime = weapons.createInstance(weapon, { rarityIdx: rarity })
+    // A weapon found again keeps what was put into it.
+    runtime.tunes = { ...(tunes ?? {}) }
+    runtime.tags = { ...(tags ?? {}) }
+    runtime.magSize = runtime.magazine([])
     runtime.mag = mag ?? Infinity
     runtime.ammo = ammo ?? Infinity
     ground.add(runtime, x, y, z)

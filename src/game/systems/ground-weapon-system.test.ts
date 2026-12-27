@@ -24,15 +24,16 @@ function setup(...carried: string[]) {
 }
 
 describe('GroundWeaponSystem', () => {
-  it('picks up the weapon within reach and holds it', () => {
+  it('picks up the weapon within reach and holds it, leaving the weapon in hand where it lay', () => {
     const { system, player, lay, held } = setup('pistol')
     lay('rifle', 1)
 
     expect(system.pickUp(player)).toBe(true)
 
-    expect(held()).toEqual(['rifle', 'pistol'])
+    // The rifle takes the place of the pistol in hand: same slot, the other one on the ground.
+    expect(held()).toEqual([null, 'rifle'])
     expect(player.weaponry.current!.id).toBe('rifle')
-    expect(system.items).toEqual([])
+    expect(system.items.map((item) => item.runtime.id)).toEqual(['pistol'])
   })
 
   it('leaves what is out of reach', () => {
@@ -43,8 +44,20 @@ describe('GroundWeaponSystem', () => {
     expect(system.items).toHaveLength(1)
   })
 
-  it('leaves behind the carried weapon of the same size', () => {
+  it('replaces the weapon in hand, whatever its size', () => {
     const { system, player, lay, held } = setup('pistol', 'smg')
+    lay('rifle')
+
+    system.pickUp(player)
+
+    expect(held()).toEqual(['smg', 'rifle'])
+    expect(player.weaponry.current!.id).toBe('rifle')
+    expect(system.items.map((item) => item.runtime.id)).toEqual(['pistol'])
+  })
+
+  it('replaces the other weapon when it is the one in hand', () => {
+    const { system, player, lay, held } = setup('pistol', 'smg')
+    player.weaponry.select(0)
     lay('rifle')
 
     system.pickUp(player)

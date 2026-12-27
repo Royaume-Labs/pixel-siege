@@ -1,10 +1,13 @@
-/* A fallen player: the second wind, the wait for the next wave, the end. */
+/* A fallen player: the second winds, the second chance bought, the end. */
 import { RESPAWN_SECONDS } from '../core/constants.ts'
 import type { Game } from '../core/game.ts'
-import { SECOND_WINDS } from '../entities/player/player.ts'
+import { REVIVE_GRACE } from '../entities/player/player.ts'
+import { modLevel } from '../weapons/weapon-modifiers.ts'
 import { announceWeapon, giveStartingWeapons } from './kit.ts'
 
-// ponytail: comes back at the spawn, until the end screen exists.
+/** Immunity a level of Dernier souffle adds to the one of every second wind. */
+const LASTSTAND_GRACE = 2
+
 export function updateRespawn(game: Game, dt: number) {
   const player = game.player!
 
@@ -22,9 +25,16 @@ export function updateRespawn(game: Game, dt: number) {
 
   if (game.deadTimer < RESPAWN_SECONDS) return
 
-  game.deadTimer = 0
+  game.deadTimer = RESPAWN_SECONDS
 
-  if ((waves || game.link) && player.revive()) {
+  if (player.winds <= 0) {
+    // Nothing left to get up with: a second chance is offered, once it is gone the end comes.
+    game.chances.update(dt)
+
+    if (!player.out) return
+  } else if ((waves || game.link) && player.revive()) {
+    player.invuln = REVIVE_GRACE + LASTSTAND_GRACE * Math.max(0, modLevel(player.mods, 'laststand') - 1)
+    game.deadTimer = 0
     game.notify('SECOND SOUFFLE')
     return
   }
@@ -44,21 +54,18 @@ export function updateRespawn(game: Game, dt: number) {
   announceWeapon(game)
 }
 
-/** A player who fell is back when the next wave starts. */
+/** A player who fell is back, with what they carry, when the next wave starts. */
 export function reviveForWave(game: Game) {
   const player = game.player
 
-  if (!player) return
-  // Every wave gives the second winds back.
-  if (player.alive) player.winds = SECOND_WINDS
-  if (!game.link || player.alive) return
+  if (!player || !game.link || player.alive) return
 
   const { x = 0, z = 0 } = game.world.spawn ?? {}
-  player.reset({
-    position: { x, y: game.world.heightAt(x, z), z },
-  })
-  giveStartingWeapons(game)
-  announceWeapon(game)
+  player.getUp({ x, y: game.world.heightAt(x, z), z })
+  // Back on their feet, with no second wind to spare.
+  player.winds = 0
+  game.deadTimer = 0
+  game.chances.decline()
 }
 
 /**

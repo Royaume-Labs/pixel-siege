@@ -411,14 +411,27 @@ describe('InputSystem player controls', () => {
     const { input, send } = setup({
       bindings: {
         ...DEFAULT_SETTINGS.controls.bindings,
-        reload: ['KeyK'],
+        reload: ['KeyO'],
       },
     })
 
     send('keydown', { code: 'KeyR' })
     expect(input.wasPressed(INPUT_ACTIONS.RELOAD)).toBe(false)
-    send('keydown', { code: 'KeyK' })
+    send('keydown', { code: 'KeyO' })
     expect(input.wasPressed(INPUT_ACTIONS.RELOAD)).toBe(true)
+  })
+
+  it('gives a key to the last action bound to it', () => {
+    const { input, send } = setup({
+      bindings: {
+        ...DEFAULT_SETTINGS.controls.bindings,
+        reload: ['KeyK'],
+      },
+    })
+
+    send('keydown', { code: 'KeyK' })
+    expect(input.wasPressed(INPUT_ACTIONS.RELOAD)).toBe(false)
+    expect(input.wasPressed(INPUT_ACTIONS.OPEN_MAP)).toBe(true)
   })
 
   it('keeps a toggled sprint on until pressed again, without a dash', () => {

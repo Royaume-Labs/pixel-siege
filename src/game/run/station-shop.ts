@@ -1,21 +1,48 @@
 import type { StationOrder } from '../../shared/types/hud.ts'
 import type { PaymentResult, Wallet } from '../../shared/types/wallet.ts'
-import { GAME_STATES } from '../core/constants.ts'
+import { GAME_STATES, CORE_EVENTS } from '../core/constants.ts'
 import type { Game } from '../core/game.ts'
 import { hashSeed, SeededRandom } from '../core/rng.ts'
 import { KINGDOM_ARMS } from '../data/kingdom-arms.ts'
+import { weaponPrice } from '../data/pricing.ts'
 import { RARITIES } from '../data/rarities.ts'
-import { STATION, STATIONS, SUPPLIES, TUNE_LEVELS } from '../data/stations.ts'
+import { STATION, STATIONS, SUPPLIES, tuneCap, tunesOf } from '../data/stations.ts'
+import { WAVES } from '../data/waves.ts'
+import { GOLD_ZOMBIE_KIND } from '../data/zombies/gold.ts'
+import { SPAWN_RULES } from '../data/zombies/spawn-rules.ts'
+import { ZOMBIES } from '../data/zombies/index.ts'
 import type { Player } from '../entities/player/player.ts'
+import { PROGRESSION_EVENTS } from '../systems/progression/progression-system.ts'
 import { StationSystem, type Station } from '../systems/progression/station-system.ts'
 import { Collider } from '../world/collision/collider.ts'
+import type { WeaponRuntime } from '../weapons/weapon-runtime.ts'
 import { announceWeapon, KNIFE_ID } from './kit.ts'
 
-const PAYMENT_NOTICES: Readonly<Record<PaymentResult, string>> = {
-  paid: 'ACHAT EFFECTUÉ',
+const NOTICE: Readonly<Record<PaymentResult | 'bought back', string>> = {
+  paid: 'ACHETÉ',
+  'bought back': 'REVENDU',
   insufficient: 'FONDS INSUFFISANTS',
   'unknown-player': 'COMPTE ROY INTROUVABLE : PASSEZ PAR LE CASINO',
   unavailable: 'PAIEMENT INDISPONIBLE',
+}
+
+/** What a purchase comes to: whether it was paid, and the proof of it. */
+interface Outcome {
+  result: PaymentResult
+  /** Signed by the server for a weapon, which can then be sold back. */
+  receipt: string | null
+}
+
+/** What an order hands over. */
+interface Deal {
+  item: string
+  weapon?: {
+    id: string
+    rarity: number
+  }
+  /** The receipt of the purchase a sale gives back. */
+  receipt?: string | null
+  give(receipt: string | null): void
 }
 
 /** The box a station stops bodies with. */
@@ -45,10 +72,15 @@ export class StationShop {
   /** Choices of weapons paid for again during the current break. */
   #rerolls = { wave: 0, count: 0 }
   #walls: Collider[] = []
+  /** Kills of the local player in the wave, by kind of zombie. */
+  #killed = new Map<string, number>()
+  readonly #stopKills: () => void
 
   constructor(game: Game, account?: Wallet) {
     this.#game = game
     this.#account = account
+    this.#stopKills = game.events.on(CORE_EVENTS.PLAYER_KILL, ({ kind }: { kind: string }) => this.killed(kind))
+    game.events.on(PROGRESSION_EVENTS.WAVE_STARTED, () => this.#killed.clear())
   }
 
   /** `null` while ROY is not set up: nothing can then be bought. */
@@ -87,7 +119,7 @@ export class StationShop {
     this.stations.clear()
   }
 
-  /** Pay the local player when the wave they fought is over. */
+  /** Pay the local player when the wave they fought is over, loot of the kills included. */
   rewardWave() {
     const phase = this.#game.progression?.phase ?? null
     const cleared = this.#lastPhase === 'fighting' && (phase === 'break' || phase === 'choosing')
@@ -100,9 +132,33 @@ export class StationShop {
     if (!wallet) return
 
     const { wave } = this.#game.progression!
-    void wallet.reward(wave).then((amount) => {
+    const loot = this.lootOf(wave)
+
+    // What the kills are worth is the server's roll: 1, 5, 10, and rarely 500 for the gilded body.
+    void wallet.reward(wave, loot).then((amount) => {
       if (amount > 0) this.#game.notify(`+${amount} ROY`)
     })
+  }
+
+  /** What the player killed in `wave`, as the server pays it: nothing but real kills. */
+  lootOf(wave: number) {
+    const report: Record<string, number> = {}
+    const gilded = wave % SPAWN_RULES.goldEvery === 0 && wave < WAVES.total
+
+    for (const [kind, count] of this.#killed) {
+      if (kind === GOLD_ZOMBIE_KIND) {
+        if (gilded && count === 1) report[kind] = 1
+      } else if (Object.hasOwn(ZOMBIES, kind)) report[kind] = count
+    }
+
+    return report
+  }
+
+  /** A zombie the local player killed: worth ROY once the wave is over. */
+  killed(kind: string) {
+    this.#killed.set(kind, (this.#killed.get(kind) ?? 0) + 1)
+
+    if (kind === GOLD_ZOMBIE_KIND) this.#game.notify('CORPS DORÉ : BUTIN DE LA VAGUE À LA CLÉ')
   }
 
   /** Buy at the station the player stands at; the screen stays open. */
@@ -117,60 +173,102 @@ export class StationShop {
     if (!deal) return
 
     this.#paying = true
-    const result = await this.#charge(deal.item, deal.weapon)
+    const outcome = await this.#pay(deal)
     this.#paying = false
     // The run may have ended while the server answered.
     if (this.#game.player !== player) return
 
-    if (result === 'paid') {
-      deal.give()
+    const paid = outcome.result === 'paid'
+
+    if (paid) {
+      deal.give(outcome.receipt)
       this.#game.audio?.play('purchase')
-      if (order.type !== 'reroll') announceWeapon(this.#game)
+      if (order.type !== 'reroll' && order.type !== 'sell') announceWeapon(this.#game)
     }
 
-    this.#game.notify(result === 'paid' ? 'ACHETÉ' : PAYMENT_NOTICES[result])
+    this.#game.notify(NOTICE[paid && order.type === 'sell' ? 'bought back' : outcome.result])
     this.#game.publishHud()
   }
 
-  /** Charges the ROY API, which alone decides the price. */
-  async #charge(
-    item: string,
-    weapon?: {
-      id: string
-      rarity: number
-    },
-  ): Promise<PaymentResult> {
+  /** Charges the ROY API, which alone decides the price; a sale is paid back. */
+  async #pay(deal: Deal): Promise<Outcome> {
     const wallet = this.wallet
+    const failed: Outcome = { result: 'unavailable', receipt: null }
 
-    if (!wallet) return 'unavailable'
+    if (!wallet) return failed
 
-    return wallet.pay(item, this.#game.progression!.wave, weapon)
+    if (deal.item === 'resell') {
+      return {
+        result: deal.receipt && wallet.refund ? await wallet.refund(deal.receipt) : 'unavailable',
+        receipt: null,
+      }
+    }
+
+    const weapon = deal.weapon
+    const wave = this.#game.progression!.wave
+
+    // A server of an older version signs nothing: the weapon can still be bought.
+    if (!wallet.buy)
+      return {
+        result: await wallet.pay(deal.item, wave, weapon),
+        receipt: null,
+      }
+
+    const purchase = await wallet.buy(deal.item, wave, weapon)
+
+    return { result: purchase.result, receipt: purchase.receipt }
+  }
+
+  /**
+   * A weapon bought at the armoury during this break, as it was bought: what
+   * selling it gives back. `null` once the next wave started, or once the
+   * weapon was worked on.
+   */
+  resalePrice(weapon: WeaponRuntime, wave: number) {
+    const { boughtWave, boughtPrice, boughtRarity, boughtReceipt } = weapon.tags
+
+    if (boughtWave !== wave || typeof boughtPrice !== 'number' || typeof boughtReceipt !== 'string') return null
+    if (boughtRarity !== weapon.rarityIdx || Object.keys(weapon.tunes).length > 0) return null
+
+    return boughtPrice
   }
 
   /** What an order hands over, `null` when it cannot be had. */
-  deal(player: Player, order: StationOrder) {
+  deal(player: Player, order: StationOrder): Deal | null {
+    if (order.type === 'sell') {
+      const weapon = player.weaponry.weapons[order.slot]
+
+      if (!weapon || this.resalePrice(weapon, this.#game.progression!.wave) === null) return null
+
+      return {
+        item: 'resell',
+        receipt: String(weapon.tags.boughtReceipt),
+        give: () => this.#takeBack(player, order.slot),
+      }
+    }
     if (order.type === 'tune') {
       const weapon = player.weaponry.weapons[order.slot]
       const level = weapon?.tunes[order.stat] ?? 0
 
-      if (!weapon || level >= TUNE_LEVELS) return null
+      // The knife is a start, not a weapon to work on; each rarity opens a tier.
+      if (!weapon || weapon.id === KNIFE_ID || !tunesOf(weapon).includes(order.stat) || level >= tuneCap(weapon.rarityIdx)) return null
 
       return {
         item: `tune-${order.stat}`,
         weapon: { id: weapon.id, rarity: weapon.rarityIdx },
-        give: () => weapon.tune(order.stat, player.mods),
+        give: () => void weapon.tune(order.stat, player.mods),
       }
     }
     if (order.type === 'rarity') {
       const weapon = player.weaponry.weapons[order.slot]
 
-      if (!weapon || weapon.rarityIdx >= RARITIES.length - 1) return null
+      if (!weapon || weapon.id === KNIFE_ID || weapon.rarityIdx >= RARITIES.length - 1) return null
 
       const priced = { id: weapon.id, rarity: weapon.rarityIdx }
       return {
         item: 'forge',
         weapon: priced,
-        give: () => weapon.upgradeRarity(priced.rarity + 1),
+        give: () => void weapon.upgradeRarity(priced.rarity + 1),
       }
     }
     if (order.type === 'weapon') {
@@ -178,18 +276,35 @@ export class StationShop {
       // Thrown on the ground, it is for whoever picks it up.
       if (!offer || (offer.owned && !order.drop)) return null
 
+      const { wave } = this.#game.progression!
+      const price = weaponPrice(offer, wave)
+
       return {
         item: 'armory',
         weapon: { id: offer.id, rarity: offer.rarity },
-        give: () => {
+        give: (receipt) => {
           const options = { rarityIdx: offer.rarity, ammoFactor: this.#game.difficulty.startAmmo, mods: player.mods }
+          const { x, y, z } = player.position
 
           if (order.drop) {
-            const { x, y, z } = player.position
             this.#game.groundWeapons?.add(this.#game.weaponRegistry.createInstance(offer.id, options), x, y, z)
-          } else {
-            player.weaponry.giveWeapon(this.#game.weaponRegistry, offer.id, options)
+            return
           }
+
+          const outcome = player.weaponry.giveWeapon(this.#game.weaponRegistry, offer.id, options)
+
+          // Said on the weapon itself: it is still known once it is picked up again.
+          if (outcome.added) {
+            outcome.weapon.tags = {
+              ...outcome.weapon.tags,
+              boughtWave: wave,
+              boughtPrice: price,
+              boughtRarity: offer.rarity,
+              ...(receipt ? { boughtReceipt: receipt } : {}),
+            }
+          }
+          // The weapon it replaces is left on the ground, not lost.
+          if (outcome.dropped) this.#game.groundWeapons?.add(outcome.dropped, x, y, z)
         },
       }
     }
@@ -197,7 +312,6 @@ export class StationShop {
       const { wave } = this.#game.progression!
       return {
         item: 'reroll',
-        weapon: undefined,
         give: () => {
           this.#rerolls = { wave, count: this.#rerollCount(wave) + 1 }
         },
@@ -215,7 +329,6 @@ export class StationShop {
 
       return {
         item: kind,
-        weapon: undefined,
         give: () => void weapon.addAmmo(weapon.ammoMax),
       }
     }
@@ -223,9 +336,18 @@ export class StationShop {
 
     return {
       item: kind,
-      weapon: undefined,
       give: () => void (player.supplies[kind] += 1),
     }
+  }
+
+  /** The weapon goes back to the armoury; the one next to it comes in hand. */
+  #takeBack(player: Player, slot: number) {
+    player.weaponry.weapons[slot] = null
+
+    const next = player.weaponry.weapons.findIndex(Boolean)
+
+    if (next >= 0) player.weaponry.select(next)
+    announceWeapon(this.#game)
   }
 
   #rerollCount(wave: number) {
@@ -252,5 +374,10 @@ export class StationShop {
   reset() {
     this.#walls = []
     this.stations.clear()
+    this.#killed.clear()
+  }
+
+  dispose() {
+    this.#stopKills()
   }
 }

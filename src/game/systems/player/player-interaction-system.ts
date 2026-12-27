@@ -1,4 +1,5 @@
 import { INPUT_ACTIONS } from '../input/input-bindings.ts'
+import type { InputAction } from '../input/input-bindings.ts'
 import { PLAYER_EVENTS } from '../../entities/player/player-state.ts'
 import type { EventEmitter } from '../../core/event-bus.ts'
 import type { Player } from '../../entities/player/player.ts'
@@ -13,6 +14,8 @@ export interface InteractionContext {
 
 export interface InteractionHandler {
   enabled?(context: InteractionContext): unknown
+  /** The key that opens it; `interact` by default. */
+  action?: InputAction
   /** Truthy when the press was handled. */
   interact(context: InteractionContext): unknown
 }
@@ -28,14 +31,24 @@ export interface PlayerInteractionSystemOptions {
   world?: World | null
 }
 
+/** Keys offered during a frame, so each is given to its handlers once. */
+const offered = new Set<string>()
+
+const actionOf = (handler: InteractionHandler) => handler.action ?? INPUT_ACTIONS.INTERACT
+
 /**
- * Offers the interact key to the handlers registered on it (chest, station,
- * teammate to revive), in order: the first one that handles the press keeps it.
+ * Offers a key to the handlers bound to it (chest, station, teammate to
+ * revive), in order of registration: the first one that handles the press
+ * keeps it.
  *
  * ```js
  * interaction.register('chest', {
  *   enabled: ({ player, world }) => true,
  *   interact: ({ player, world, events }) => true, // truthy = handled
+ * })
+ * interaction.register('station', {
+ *   action: INPUT_ACTIONS.USE_STATION,
+ *   interact: () => true,
  * })
  * ```
  */
@@ -100,28 +113,43 @@ export class PlayerInteractionSystem {
   }
 
   /**
-   * Run one frame: on the `interact` edge, offer the interaction to the
-   * registered handlers.
+   * Run one frame: on the press of a key, offer it to the handlers bound
+   * to that key.
    *
    * @param _dt Unused, kept for the system contract.
    */
   update(_dt: number, player: Player): Interaction | null {
     if (this.disposed || !player || !player.alive) return null
-    if (!this.input!.wasPressed(INPUT_ACTIONS.INTERACT)) return null
 
-    return this.interact(player)
+    offered.clear()
+    let handled: Interaction | null = null
+
+    for (const handler of this.handlers.values()) {
+      const action = actionOf(handler)
+
+      if (offered.has(action) || !this.input!.wasPressed(action)) continue
+
+      offered.add(action)
+      handled = this.interact(player, action)
+
+      if (handled) break
+    }
+
+    return handled
   }
 
   /**
-   * Try every registered handler once for `player`. Emits `player-interacted`
-   * with `{ player, interaction }` when a handler handles the press.
+   * Try the handlers bound to `action` once for `player` (`interact` alone
+   * when it is not given). Emits `player-interacted` with
+   * `{ player, interaction }` when a handler handles the press.
    */
-  interact(player: Player): Interaction | null {
+  interact(player: Player, action: InputAction = INPUT_ACTIONS.INTERACT): Interaction | null {
     if (this.disposed || !player) return null
 
     const context = { player, world: this.world, events: this.events }
 
     for (const [id, handler] of this.handlers) {
+      if (actionOf(handler) !== action) continue
       if (typeof handler.enabled === 'function' && !handler.enabled(context)) {
         continue
       }

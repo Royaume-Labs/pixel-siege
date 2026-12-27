@@ -46,11 +46,48 @@ export interface HudSurroundings {
   walls: MapRect[]
 }
 
+/** A place of the whole map, in its own space. */
+export interface HudMapPoint {
+  x: number
+  y: number
+}
+
+/** The whole map, in a 256 x 256 space, north up: shown when the player opens it. */
+export interface HudWholeMap {
+  walls: MapRect[]
+  player: HudMapPoint & { heading: number }
+  /** The other players of the session. */
+  players: HudMapPoint[]
+  enemies: (HudMapPoint & { type: string })[]
+  chests: (HudMapPoint & { content: 'weapon' | 'supply' })[]
+}
+
 export interface HudMod {
   id: string
   name: string
   desc: string
   col: string
+  /** Rarity of the mod and its colour. */
+  rarity?: {
+    name: string
+    color: string
+  }
+  /** Level reached (owned) or reached by taking it (on offer), and the last one. */
+  level?: number
+  levels?: number
+}
+
+/** The vote of the squad between two waves. */
+export interface HudVote {
+  /** Votes of each offered mod, in the order of the offer. */
+  tally: readonly number[]
+  /** The mod the local player voted for, `null` while they have not. */
+  voted: string | null
+  /** Votes cast and players whose vote is waited for. */
+  voters: number
+  players: number
+  /** Seconds left before the most voted mod wins alone. */
+  seconds: number
 }
 
 /** The mega boss being fought. */
@@ -80,7 +117,10 @@ export interface HudProgress {
   wave: number
   waveCount: number
   score: number
+  /** Zombies the whole squad killed. */
   kills: number
+  /** Zombies the local player killed. */
+  ownKills: number
   /** Enemies of the wave not yet dead. */
   remaining: number
   difficulty: string
@@ -89,6 +129,8 @@ export interface HudProgress {
   mods: readonly HudMod[]
   /** Mods to choose from between two waves. */
   offer: readonly HudMod[]
+  /** The vote under way, `null` outside a session. */
+  vote?: HudVote | null
   /** Short message about what just happened, `null` without one. */
   notice: string | null
   announcement: HudAnnouncement | null
@@ -142,10 +184,13 @@ export interface HudRarity {
 }
 
 export interface HudTune {
-  stat: 'damage' | 'accuracy' | 'magazine' | 'rate' | 'reload'
+  stat: 'damage' | 'accuracy' | 'magazine' | 'rate' | 'reload' | 'crit'
   name: string
   level: number
+  /** Levels the rarity of this weapon opens: the last is closed until it is forged. */
   levels: number
+  /** Why nothing more can be bought, `null` while a level can. */
+  locked: string | null
   price: number
   /** The characteristic now and one level up. */
   now: string
@@ -164,7 +209,11 @@ export type StationOrder = { type: 'ammo' | 'medkit' | 'grenade' } | {
   type: 'weapon'
   index: number
   drop?: boolean
-} | { type: 'reroll' }
+} | { type: 'reroll' } | {
+  /** Give back a weapon bought during this break, and get its ROY back. */
+  type: 'sell'
+  slot: number
+}
 
 export type HudStation = {
   kind: 'supply' | 'armory'
@@ -173,6 +222,12 @@ export type HudStation = {
   canThrow?: boolean
   /** What another choice of weapons costs, at the armoury only. */
   reroll?: number
+  /** Weapons bought this break that the armoury takes back, at the armoury only. */
+  resale?: {
+    slot: number
+    name: string
+    price: number
+  }[]
 } | {
   kind: 'workbench'
   weapons: {
@@ -215,6 +270,8 @@ export interface HudUpdate {
   dashCooldown: number
   fps: number
   minimap: HudSurroundings
+  /** The whole map, only while the player opened it. */
+  wholeMap?: HudWholeMap | null
   /** `null` while no wave was started. */
   run: HudProgress | null
   /** Second winds left and, for one who fell, what happens next. */
@@ -225,6 +282,12 @@ export interface HudUpdate {
     out: boolean
     /** Following another player. */
     watching: boolean
+    /** A second chance on offer while the player is down, `null` otherwise. */
+    offer: {
+      seconds: number
+      price: number
+      paying: boolean
+    } | null
   }
   /** ROY: the balance of the casino. `null` while unknown or unavailable. */
   credits: number | null

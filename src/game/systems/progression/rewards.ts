@@ -2,6 +2,7 @@ import { LOOT } from '../../data/loot.ts'
 import type { Player } from '../../entities/player/player.ts'
 import type { WeaponRegistry } from '../../weapons/weapon-registry.ts'
 import type { WeaponRuntime } from '../../weapons/weapon-runtime.ts'
+import { modLevel } from '../../weapons/weapon-modifiers.ts'
 import type { ChestContent } from './loot-rolls.ts'
 
 /** What a reward may change. */
@@ -16,7 +17,8 @@ export interface RewardContext {
 
 export type Reward = (context: RewardContext, content: ChestContent) => void
 
-const factor = (player: Player, mod: string, value: number) => (player.mods.includes(mod) ? value : 1)
+/** `value` at the first level of a mod; a level adds half of it again. */
+const factor = (player: Player, mod: string, value: number) => 1 + (value - 1) * modLevel(player.mods, mod)
 
 function heal(player: Player, amount: number) {
   player.heal(Math.round(amount * factor(player, 'siphon', LOOT.siphonFactor)))

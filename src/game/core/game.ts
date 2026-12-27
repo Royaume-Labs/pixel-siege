@@ -6,7 +6,9 @@ import type { VoiceScene } from '../../shared/types/voice.ts'
 import { DIFFICULTIES, type DifficultyDefinition } from '../data/difficulties.ts'
 import type { SkinLoadout } from '../data/skins.ts'
 import { ownedLook, type SoldierLook } from '../data/wardrobe.ts'
-import { Player } from '../entities/player/player.ts'
+import { Player, type PlayerView } from '../entities/player/player.ts'
+import { PLAYER_VIEWS } from '../entities/player/player-state.ts'
+import type { Wallet } from '../../shared/types/wallet.ts'
 import type { Session } from '../net/session.ts'
 import type { AssetManager } from '../render/asset-manager.ts'
 import type { CameraManager } from '../render/camera-manager.ts'
@@ -17,13 +19,16 @@ import type { SceneManager } from '../render/scene-manager.ts'
 import { createWardrobePreview } from '../render/wardrobe-preview.ts'
 import { Arrival } from '../run/arrival.ts'
 import { hudReport } from '../run/hud-report.ts'
-import { announceWeapon, giveStartingWeapons } from '../run/kit.ts'
+import { announceWeapon } from '../run/kit.ts'
 import { wireRunEvents } from '../run/run-events.ts'
 import { updateRun } from '../run/run-frame.ts'
 import { RunSound } from '../run/run-sound.ts'
-import { createRunSystems, disposeRunSystems } from '../run/run-systems.ts'
+import { prepareRun, teardownRun } from '../run/run-lifecycle.ts'
 import { RunViews } from '../run/run-views.ts'
+import { SecondChance } from '../run/second-chance.ts'
 import { Squad } from '../run/squad.ts'
+import { Discoveries } from '../run/discoveries.ts'
+import { Hunt } from '../run/hunt.ts'
 import { StationShop } from '../run/station-shop.ts'
 import { Supplies } from '../run/supplies.ts'
 import { Teammates } from '../run/teammates.ts'
@@ -34,7 +39,6 @@ import type { CombatSystem } from '../systems/combat/combat-system.ts'
 import type { ExplosionSystem } from '../systems/combat/explosion-system.ts'
 import type { ProjectileSystem } from '../systems/combat/projectile-system.ts'
 import type { EnemySystem } from '../systems/enemies/enemy-system.ts'
-import { GroundWeaponSystem } from '../systems/ground-weapon-system.ts'
 import { INPUT_ACTIONS } from '../systems/input/input-bindings.ts'
 import { InputSystem } from '../systems/input/input-system.ts'
 import type { Checkpoint } from '../systems/multiplayer/checkpoint.ts'
@@ -45,6 +49,8 @@ import { PlayerPhysicsSystem } from '../systems/player/player-physics-system.ts'
 import type { LootSystem } from '../systems/progression/loot-system.ts'
 import type { ProgressionSystem } from '../systems/progression/progression-system.ts'
 import { createWeaponRegistry } from '../weapons/weapon-arsenal.ts'
+import { hashSeed, SeededRandom } from './rng.ts'
+import type { GroundWeaponSystem } from '../systems/ground-weapon-system.ts'
 import type { WeaponRegistry } from '../weapons/weapon-registry.ts'
 import { DEFAULT_SEED } from '../world/world-constants.ts'
 import { World } from '../world/world.ts'
@@ -54,7 +60,6 @@ import { EventBus } from './event-bus.ts'
 import { GameLoop } from './game-loop.ts'
 import type { GameOptions, Owned, RunOptions } from './game-options.ts'
 import { createRenderingStack } from './rendering-stack.ts'
-import { hashSeed, SeededRandom } from './rng.ts'
 import { TRANSITIONS } from './transitions.ts'
 
 /** Seconds a HUD message stays. */
@@ -80,6 +85,8 @@ export class Game {
   audio: AudioSystem | null
   /** The interface plays a track of the owner: no theme of our own. */
   ownMusic = false
+  /** The player cut the theme of the menus; the music of a run is not touched. */
+  menuMusicOff = false
   input: InputSystem
   world: World
   physics: PlayerPhysicsSystem
@@ -100,6 +107,10 @@ export class Game {
   /** What the player wears and carries on the weapons, kept between runs. */
   look: SoldierLook = {}
   skins: SkinLoadout = {}
+  /** First or third person, kept from one run to the next. */
+  viewMode: PlayerView = PLAYER_VIEWS.FIRST_PERSON
+  /** ROY of the player; `undefined` without a wallet, when nothing can be bought. */
+  wallet: Wallet | undefined
 
   seed: string
   readonly startingWeapons: readonly string[]
@@ -130,6 +141,10 @@ export class Game {
   hudTimer = 0
   /** Hits taken by the player in the run. */
   hurtCount = 0
+  /** Whether the whole map is shown over the run. */
+  mapOpen = false
+  /** Zombies the local player killed in the run; `enemySystem.kills` counts the squad. */
+  ownKills = 0
   deadTimer = 0
   /** Which of the standing players the camera follows. */
   watching = 0
@@ -140,6 +155,9 @@ export class Game {
   readonly sound = new RunSound(this)
   readonly arrival = new Arrival(this)
   readonly squad = new Squad(this)
+  readonly discoveries = new Discoveries(this)
+  readonly chances = new SecondChance(this)
+  readonly hunt = new Hunt(this)
   readonly teammates = new Teammates(this)
   readonly supplies = new Supplies(this)
   readonly shop: StationShop
@@ -173,6 +191,7 @@ export class Game {
     this.events = eventBus ?? new EventBus()
     this.loop = loop ?? new GameLoop(this)
     this.shop = new StationShop(this, wallet)
+    this.wallet = wallet
 
     const output = sound === undefined ? (canvas ? new Synth() : null) : sound
     // Its own stream: the gameplay RNG is never consumed by sound.
@@ -241,6 +260,7 @@ export class Game {
     if (this.owned.weaponRegistry) this.weaponRegistry?.dispose()
     this.input?.dispose?.()
     this.audio?.dispose()
+    this.shop.dispose()
     if (this.owned.renderer) this.renderer?.dispose()
     if (this.owned.sceneManager) this.sceneManager?.dispose()
     if (this.owned.cameraManager) this.cameraManager?.dispose()
@@ -258,7 +278,8 @@ export class Game {
   update(dt: number) {
     if (this.disposed) return
     // The pause menu lets the music die down, and keeps its place.
-    this.audio?.music(this.sound.track(), this.state === GAME_STATES.PAUSED)
+    const track = this.sound.track()
+    this.audio?.music(track === 'menu' && this.menuMusicOff ? null : track, this.state === GAME_STATES.PAUSED)
     const playing = this.state === GAME_STATES.PLAYING
 
     if (!playing && !(this.link && SESSION_STATES.has(this.state))) return
@@ -273,11 +294,35 @@ export class Game {
       return
     }
 
+    // The squad voted, or was left to its own devices: the screen of the vote goes.
+    if (this.state === GAME_STATES.MODS && this.progression?.phase !== 'choosing') {
+      this.closeMods()
+      return
+    }
+
+    // Everybody sits in their pause menu: the run waits, as in Black Ops II.
+    if (this.link?.frozen()) {
+      this.link.update(dt)
+      return
+    }
+
     if (playing && this.#pressed(INPUT_ACTIONS.OPEN_CHAT)) this.events.emit(CORE_EVENTS.CHAT_REQUESTED, {})
     if (playing && this.#pressed(INPUT_ACTIONS.TOGGLE_VOICE)) this.events.emit(CORE_EVENTS.VOICE_TOGGLE_REQUESTED, {})
+
+    // Down with a second chance to buy: jump to take it, reload to give up.
+    if (playing && this.chances.offer && this.player) {
+      if (this.#pressed(INPUT_ACTIONS.JUMP)) void this.chances.accept()
+      else if (this.#pressed(INPUT_ACTIONS.RELOAD)) this.chances.decline()
+    }
+
     if (this.#pressed(INPUT_ACTIONS.TOGGLE_AUDIO)) this.events.emit(CORE_EVENTS.MUTE_TOGGLED, {})
     this.time += dt
     if (playing && this.#pressed(INPUT_ACTIONS.NIGHT_VISION)) this.toggleNightVision()
+
+    if (playing && this.#pressed(INPUT_ACTIONS.OPEN_MAP)) {
+      this.mapOpen = !this.mapOpen
+      this.publishHud()
+    }
 
     if (this.player && this.arrival.underway) this.arrival.update(dt)
     else if (this.player && !updateRun(this, dt)) return
@@ -346,7 +391,7 @@ export class Game {
   createHandsPreview(canvas: HTMLCanvasElement) {
     if (!this.modelFactory) throw new Error('No models to show')
 
-    return createHandsPreview(canvas, this.modelFactory)
+    return createHandsPreview(canvas, this.modelFactory, this.look)
   }
 
   /** The soldier of the wardrobe, drawn on a canvas of its own. */
@@ -384,42 +429,20 @@ export class Game {
     this.notice = null
     this.announcement = null
     this.runWeapons = weapons ?? this.startingWeapons
-    this.#prepareRun(seed)
+    prepareRun(this, seed)
     this.arrival.arm(seed, drop)
     applyRunSettings(this)
     this.applyState(TRANSITIONS.startRun.to)
   }
 
-  #prepareRun(seed: string) {
-    this.squad.clear()
-    if (this.world.generator) this.world.regenerate(seed)
-    const { x = 0, z = 0 } = this.world.spawn ?? {}
-    this.rng = new SeededRandom(hashSeed(`combat:${seed}`))
-    const player = new Player({
-      id: 1,
-      events: this.events,
-      position: { x, y: this.world.heightAt(x, z), z },
-    })
-    player.look = this.look
-    this.player = player
-    giveStartingWeapons(this)
-    if (this.world.kingdom) this.groundWeapons = new GroundWeaponSystem(this.world)
-    createRunSystems(this, seed)
-    this.cameraController?.reset?.()
-    this.cameraController?.setWorld?.(this.world)
-    this.cameraController?.setPlayer?.(player)
-    this.views.create()
-    this.squad.join()
-    this.hudTimer = 0
-    this.deadTimer = 0
-  }
-
   pause() {
     this.#transition('pause')
+    this.link?.setPaused(true)
   }
 
   resume() {
     this.#transition('resume')
+    this.link?.setPaused(false)
   }
 
   /**
@@ -454,9 +477,9 @@ export class Game {
     }
   }
 
-  /** Switch between the first and third person views. */
+  /** Switch between the first and third person views; the choice stays for the next runs. */
   toggleView() {
-    this.player?.toggleView()
+    this.viewMode = this.player?.toggleView() ?? this.viewMode
   }
 
   /** Gives up a paused run. */
@@ -510,18 +533,15 @@ export class Game {
     if (this.player) this.link?.checkpoint?.()
   }
 
-  /** Take an offered mod; the break before the next wave starts. */
+  /** Vote for an offered mod; the break starts once the whole squad voted. */
   chooseMod(id: string) {
     this.#assertTransition('closeMods')
 
-    if (this.link?.role === 'guest') {
-      this.progression!.applyMod(id)
-      this.progression!.offer = []
-    } else {
-      this.progression!.chooseMod(id)
-    }
+    if (this.link) this.link.vote(id)
+    else this.progression!.chooseMod(id)
 
-    this.closeMods()
+    // Alone, or once everybody voted, the break starts at once.
+    if (this.progression!.phase !== 'choosing') this.closeMods()
   }
 
   closeMods() {
@@ -540,21 +560,7 @@ export class Game {
   }
 
   #teardownRun() {
-    this.squad.leave()
-    this.arrival.reset()
-    this.nightVision = false
-    this.teammates.clear()
-    this.pendingMods = false
-    this.sound.reset()
-    this.shop.reset()
-    this.supplies.hand.stow()
-    this.views.dispose()
-    disposeRunSystems(this)
-    this.groundWeapons = null
-    this.rng = null
-    this.player?.dispose()
-    this.player = null
-    this.cameraController?.reset?.()
+    teardownRun(this)
   }
 
   #transition(name: keyof typeof TRANSITIONS) {

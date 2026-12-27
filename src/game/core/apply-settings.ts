@@ -11,6 +11,7 @@ export function applySettings(game: Game, { controls, display, audio }: Readonly
   const viewChanged = display.view !== game.display.view
   game.display = display
   game.audio?.setMix(audio)
+  game.menuMusicOff = audio.menuMuted
   game.input.setControls?.(controls)
   game.loop.maxFps = display.maxFps
   game.renderer?.setQuality(Math.min(devicePixelRatio, QUALITY_PIXEL_RATIO[display.quality]), display.quality !== 'low')

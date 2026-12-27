@@ -1,0 +1,50 @@
+/*
+ * The last zombies of a wave, when the squad cannot find them: after a while
+ * they are shown through the walls, more and more, until the wave is over.
+ */
+import type { Game } from '../core/game.ts'
+import { WAVES } from '../data/waves.ts'
+
+/** Zombies left, at most, for the hunt to show them. */
+export const HUNT_MAX = 5
+/** Seconds the squad is left to look by itself once so few remain. */
+export const HUNT_GRACE = 20
+/** Seconds over which the mark goes from faint to plain. */
+export const HUNT_RAMP = 40
+
+export class Hunt {
+  /** How plainly the last zombies are shown, from 0 (not at all) to 1. */
+  glow = 0
+  #left = 0
+  readonly #game: Game
+
+  constructor(game: Game) {
+    this.#game = game
+  }
+
+  reset() {
+    this.glow = 0
+    this.#left = 0
+  }
+
+  update(dt: number) {
+    const { progression, enemySystem } = this.#game
+
+    if (!progression || !enemySystem) return
+
+    // Everything came up, a handful is left, and it is not the king: the hunt begins.
+    const left = enemySystem.enemies.filter((enemy) => enemy.alive).length
+    const hunting = progression.phase === 'fighting' && progression.wave < WAVES.total && progression.pending === 0 && left > 0 && left <= HUNT_MAX
+
+    if (!hunting) {
+      if (this.glow > 0 || this.#left > 0) this.reset()
+      return
+    }
+
+    this.#left += dt
+
+    const glow = Math.max(0, Math.min(1, (this.#left - HUNT_GRACE) / HUNT_RAMP))
+
+    if (glow !== this.glow) this.glow = glow
+  }
+}

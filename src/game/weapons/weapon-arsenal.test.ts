@@ -113,7 +113,7 @@ describe('weapon arsenal', () => {
 
     expect(byId.axe.payload).toEqual([
       { type: 'damage' },
-      { type: 'knockback', strength: 9, duration: COMBAT_TUNING.meleeKnockDuration },
+      { type: 'knockback', strength: 5, duration: COMBAT_TUNING.meleeKnockDuration },
     ])
 
     for (const id of ['pistol', 'smg', 'rifle', 'sniper', 'railgun']) {

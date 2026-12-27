@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { TUNES, tuneCap } from '../data/stations.ts'
 import { RARITIES } from '../data/rarities.ts'
 import { defineWeapon } from './weapon-definition.ts'
 import { WeaponRuntime } from './weapon-runtime.ts'
@@ -122,6 +123,29 @@ describe('WeaponRuntime', () => {
     expect(runtime.ammo).toBe(96)
     expect(() => runtime.addAmmo(-1)).toThrow(RangeError)
     expect(() => runtime.addAmmo(Number.POSITIVE_INFINITY)).toThrow(RangeError)
+  })
+
+  it('tunes a characteristic up to the cap of its rarity', () => {
+    const common = new WeaponRuntime({ definition: createDefinition(), rarityIdx: 0 })
+    const epic = new WeaponRuntime({ definition: createDefinition(), rarityIdx: 3 })
+
+    expect([0, 1, 2, 3, 4].map(tuneCap)).toEqual([1, 2, 3, 4, 4])
+
+    expect(common.tune('damage', [])).toBe(true)
+    expect(common.tunes).toEqual({ damage: 1 })
+    // One level is all a common weapon reaches.
+    expect(common.tune('damage', [])).toBe(false)
+    expect(common.tunes).toEqual({ damage: 1 })
+
+    for (let level = 1; level <= 4; level++) expect(epic.tune('rate', [])).toBe(true)
+
+    expect(epic.tunes).toEqual({ rate: 4 })
+    expect(epic.tune('rate', [])).toBe(false)
+
+    // A tune on the magazine fills it again.
+    expect(common.tune('magazine', [])).toBe(true)
+    expect(common.magSize).toBe(Math.round(12 * (1 + TUNES.magazine.step)))
+    expect(common.mag).toBe(common.magSize)
   })
 
   it('computes the shot cooldown and reload duration after the mods', () => {

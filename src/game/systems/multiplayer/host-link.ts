@@ -13,6 +13,7 @@ import type { GuestMessage, HostEvent, SceneAction } from './messages.ts'
 import { applyRow, enemyRow, playerRow, remotePlayer, round } from './rows.ts'
 import { createScene } from './scene.ts'
 import { parkedPlayer } from './checkpoint.ts'
+import { createPauseVote } from './pause-vote.ts'
 
 /** Seconds between two snapshots. */
 export const SNAPSHOT_INTERVAL = 1 / 15
@@ -30,17 +31,20 @@ export function createHostLink(context: LinkContext): Link {
   let checkpointTimer = 0
 
   const scene = createScene(context, (action) => outbox.push({ ...action, from: session.id }))
+  const pause = createPauseVote()
   const host = replicationHost(session, receive, (id) => {
     // Kept for when this player comes back.
     const gone = remotes.get(id)
     if (gone) context.park(id, parkedPlayer(gone))
     remotes.delete(id)
     others = [...remotes.values()]
+    pause.forget(id)
   })
+  const frozen = () => pause.frozen(others)
 
   /** Damage dealt here to a stand-in is felt on its own machine. */
   function welcome(id: number, row: Row) {
-    const remote = remotePlayer(id, row)
+    const remote = remotePlayer(id, row, context.weapons)
     remote.isAttacked = (damage) => {
       if (remote.isImmune()) return 0
 
@@ -63,13 +67,31 @@ export function createHostLink(context: LinkContext): Link {
     if (message.type === 'ready') return host.resync()
     if (message.type === 'pose') {
       if (remote) {
-        applyRow(remote, message.row)
+        applyRow(remote, message.row, context.weapons)
         remote.kit = String(message.row.kit ?? '')
       } else welcome(from, message.row)
 
       return
     }
     if (!remote) return
+    if (message.type === 'vote') {
+      // Counted here alone: the vote decides for the whole squad.
+      try {
+        context.progression().countVote(message.mod)
+        publish()
+      } catch {
+        // Not on offer, or voted twice: the vote of that player is lost.
+      }
+
+      return
+    }
+    if (message.type === 'pause') {
+      // Said at once: a host behind their own menu sends no snapshot.
+      pause.set(from, message.paused)
+      outbox.push({ ...message, from })
+      publish()
+      return
+    }
     if (message.type === 'drop') {
       context.dropAction?.(from, message.action)
       return
@@ -159,6 +181,7 @@ export function createHostLink(context: LinkContext): Link {
           breakLeft: Math.ceil(progression.breakLeft),
           pending: progression.pending,
           kills: enemies.kills,
+          ...progression.voteRow(),
         },
       },
     })
@@ -198,6 +221,17 @@ export function createHostLink(context: LinkContext): Link {
     act(action: SceneAction) {
       outbox.push({ ...action, from: session.id })
     },
+    setPaused(paused) {
+      pause.setLocal(paused)
+      outbox.push({ type: 'pause', paused, from: session.id })
+      publish()
+    },
+    frozen,
+    vote: (mod) => {
+      context.progression().chooseMod(mod)
+      // The others show the new count at once.
+      publish()
+    },
     update(dt) {
       scene.watch()
       // The run is lost once nobody stands nor can get back up.
@@ -208,6 +242,9 @@ export function createHostLink(context: LinkContext): Link {
         context.end()
         return
       }
+
+      // Everybody is in their pause menu: the waves, the clock and the server's copy wait.
+      if (frozen()) return
 
       checkpointTimer -= dt
 

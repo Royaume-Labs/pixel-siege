@@ -1,20 +1,29 @@
 import { kitOf } from './kit.ts'
 import { decodeLook, encodeLook } from '../../data/wardrobe.ts'
 import { KingZombie, Zombie } from '../../entities/enemy/zombies/index.ts'
+import { createWounds, type Wounds } from '../../entities/enemy/wounds.ts'
 import type { Enemy } from '../../entities/enemy/enemy.ts'
 /* Players as rows of the replicated tables, both ways. */
 import type { EvadeKind } from '../../components/player/player-movement.ts'
 import { Player } from '../../entities/player/player.ts'
 import { EventBus } from '../../core/event-bus.ts'
 import type { Row } from '../../net/world-delta.ts'
+import type { WeaponRegistry } from '../../weapons/weapon-registry.ts'
 import type { PlayerPosture } from '../../entities/player/player.ts'
 
 /** Centimetres are enough, and unmoved values cost nothing. */
 export const round = (value: number) => Math.round(value * 100) / 100
 
 const GESTURE_CLIPS = new Set(['anim-gesture-fist-bump', 'anim-gesture-middle-finger'])
+/** The wounds of a body nothing tore off yet: those of almost every row. */
+const WHOLE = JSON.stringify({ ...createWounds(), burst: undefined })
+
+const whole = ({ head, armLeft, armRight, legs, holes, taken }: Wounds) =>
+  !head && !armLeft && !armRight && !legs && !holes.length && !taken.armLeft && !taken.armRight && !taken.legs
 
 export function enemyRow(enemy: Enemy): Row {
+  const { wounds } = enemy
+
   return {
     kind: enemy.kind,
     x: round(enemy.position.x),
@@ -30,7 +39,7 @@ export function enemyRow(enemy: Enemy): Row {
     attackSeq: enemy instanceof Zombie ? enemy.attackSeq : 0,
     attackName: enemy instanceof Zombie ? enemy.attackName : '',
     stage: enemy instanceof KingZombie ? enemy.stage : 0,
-    wounds: JSON.stringify({ ...enemy.wounds, burst: undefined }),
+    wounds: whole(wounds) ? WHOLE : JSON.stringify({ ...wounds, burst: undefined }),
   }
 }
 
@@ -84,19 +93,21 @@ export function playerRow(player: Player): Row {
     reloads: player.handling.reloads,
     reloadSeconds: round(player.handling.reloadSeconds),
     aiming: player.handling.aiming,
+    // The weapon in hand, so that the others draw it, its skin included.
+    weapon: player.weaponry.current?.id ?? '',
     mods: player.mods.join(','),
   }
 }
 
 /** Stand-in for a player who plays on another machine. */
-export function remotePlayer(id: number, row: Row) {
+export function remotePlayer(id: number, row: Row, weapons?: WeaponRegistry) {
   const player = new Player({ id: id + 1, events: new EventBus() })
-  applyRow(player, row)
+  applyRow(player, row, weapons)
   player.kit = String(row.kit ?? '')
   return player
 }
 
-export function applyRow(player: Player, row: Row) {
+export function applyRow(player: Player, row: Row, weapons?: WeaponRegistry) {
   const number = (key: string) => Number(row[key]) || 0
   player.position.x = number('x')
   player.position.y = number('y')
@@ -127,4 +138,12 @@ export function applyRow(player: Player, row: Row) {
   player.mods = String(row.mods ?? '')
     .split(',')
     .filter(Boolean)
+
+  // A stand-in holds the weapon its player holds: without the registry, it holds nothing.
+  const held = String(row.weapon ?? '')
+
+  if (weapons && held && player.weaponry.current?.id !== held) {
+    player.weaponry.reset()
+    player.weaponry.pushStartingWeapon(weapons.createInstance(held))
+  }
 }

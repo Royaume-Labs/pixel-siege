@@ -8,7 +8,7 @@ export type StationKind = 'supply' | 'workbench' | 'armory'
 
 export type SupplyKind = 'ammo' | 'medkit' | 'grenade'
 
-export type TuneStat = 'damage' | 'accuracy' | 'magazine' | 'rate' | 'reload'
+export type TuneStat = 'damage' | 'accuracy' | 'magazine' | 'rate' | 'reload' | 'crit'
 
 /** Footprint in metres of each model, front towards -Z. */
 export const STATIONS: Readonly<
@@ -56,8 +56,14 @@ export const SUPPLIES: Readonly<
 /** Share of the maximum health a medkit gives back. */
 export const MEDKIT_HEAL = 0.5
 
-/** Levels a weapon can gain on each of its characteristics. */
-export const TUNE_LEVELS = 5
+/**
+ * Levels a weapon can gain on each of its characteristics: four tiers, and
+ * a rarity opens one. A common weapon improves once, the next rarity twice,
+ * and so on: going further means forging the weapon first.
+ */
+export const TUNE_LEVELS = 4
+
+export const tuneCap = (rarityIdx: number) => Math.min(TUNE_LEVELS, Math.max(1, rarityIdx + 1))
 
 /** What each level of the workbench adds, as a share of the base value. */
 export const TUNES: Readonly<
@@ -75,9 +81,48 @@ export const TUNES: Readonly<
   magazine: { name: 'CHARGEUR', step: 0.17, price: 3000 },
   rate: { name: 'CADENCE DE TIR', step: 0.07, price: 2500 },
   reload: { name: 'RECHARGEMENT', step: 0.08, price: 2000 },
+  // Blades alone: without a level, a blow is never critical.
+  crit: { name: 'COUPS CRITIQUES', step: 0.1, price: 2500 },
 })
 
 export type Tunes = Partial<Record<TuneStat, number>>
+
+/** Chance of a critical blow, by the level bought: a quarter of the levels, so 40% at most. */
+export const critChance = (tunes: Tunes | undefined) => Math.min(0.4, (tunes?.crit ?? 0) * TUNES.crit.step)
+
+/** What a critical blow deals, as a multiple of a plain one. */
+export const CRITICAL_MULTIPLIER = 2
+
+/** What the workbench needs to know of a weapon to know what it may improve. */
+export type Tuneable = {
+  stats: {
+    melee?: unknown
+    thrown?: unknown
+    mag?: number
+    spread?: number
+  }
+  delivery: { type: string }
+}
+
+/**
+ * The characteristics a kind of weapon has: a blade has no magazine to fill
+ * nor to reload, a thrown weapon has no cadence to raise, and only a firearm
+ * that scatters has a precision to improve.
+ */
+export function tunesOf(weapon: { definition: Tuneable }): TuneStat[] {
+  const { stats, delivery } = weapon.definition
+
+  if (stats.melee) return ['damage', 'crit', 'rate']
+  if (stats.thrown) return ['damage']
+
+  const tunes: TuneStat[] = ['damage', 'rate']
+  const fed = stats.mag !== undefined && Number.isFinite(stats.mag)
+
+  if (fed) tunes.push('magazine', 'reload')
+  if (delivery.type === 'hitscan' && (stats.spread ?? 0) > 0) tunes.push('accuracy')
+
+  return tunes
+}
 
 /** Factor of a characteristic: above 1 when more is better, else under it. */
 export function tuneFactor(tunes: Tunes | undefined, stat: TuneStat) {

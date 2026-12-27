@@ -4,10 +4,11 @@ import type { Game } from '../core/game.ts'
 import { armIcon, KINGDOM_ARMS } from '../data/kingdom-arms.ts'
 import { rerollPrice, supplyPrice, tunePrice, upgradePrice, weaponPrice } from '../data/pricing.ts'
 import { RARITIES } from '../data/rarities.ts'
-import { SUPPLIES, TUNE_LEVELS, tuneFactor, TUNES, type SupplyKind, type Tunes, type TuneStat } from '../data/stations.ts'
+import { critChance, SUPPLIES, TUNE_LEVELS, tuneCap, tuneFactor, TUNES, tunesOf, type SupplyKind, type Tunes, type TuneStat } from '../data/stations.ts'
 import { WEAPONS } from '../data/weapons.ts'
 import type { Player } from '../entities/player/player.ts'
 import type { WeaponRuntime } from '../weapons/weapon-runtime.ts'
+import { KNIFE_ID } from './kit.ts'
 
 function weaponIcon(id: string) {
   const model = KINGDOM_ARMS[id]?.model ?? id
@@ -23,7 +24,7 @@ function hudRarity(index: number) {
   return { name, color: css }
 }
 
-/** Each characteristic of a weapon, now and one level up. */
+/** Each characteristic of a weapon that has one, now and one level up. */
 function hudTunes(weapon: WeaponRuntime, mods: readonly string[], wave: number): HudTune[] {
   const value: Record<TuneStat, (tunes: Tunes) => string> = {
     damage: (tunes) => decimal.format(weapon.definition.stats.damage * weapon.damageMul * tuneFactor(tunes, 'damage')),
@@ -31,14 +32,21 @@ function hudTunes(weapon: WeaponRuntime, mods: readonly string[], wave: number):
     magazine: (tunes) => (weapon.magSize === Infinity ? '—' : `${weapon.magazine(mods, tunes)} balles`),
     rate: (tunes) => `${Math.round(60 / (weapon.definition.stats.cooldown * tuneFactor(tunes, 'rate')))} T/m`,
     reload: (tunes) => `${decimal.format((weapon.definition.stats.reload || 1) * tuneFactor(tunes, 'reload'))} s`,
+    crit: (tunes) => `${Math.round(critChance(tunes) * 100)} % de coups critiques`,
   }
-  return (Object.keys(TUNES) as TuneStat[]).map((stat) => {
+  // The tiers the rarity of this weapon opens; the last ones wait for a better one.
+  const cap = tuneCap(weapon.rarityIdx)
+  const locked = cap >= TUNE_LEVELS ? 'NIVEAU MAXIMUM' : 'PALIER DÉBLOQUÉ PAR LA RARETÉ SUIVANTE'
+
+  return tunesOf(weapon).map((stat) => {
     const level = weapon.tunes[stat] ?? 0
+    const full = level >= cap
     return {
       stat,
       name: TUNES[stat].name,
       level,
-      levels: TUNE_LEVELS,
+      levels: cap,
+      locked: full ? locked : null,
       price: tunePrice(stat, { id: weapon.id, rarity: weapon.rarityIdx }, wave),
       now: value[stat](weapon.tunes),
       next: value[stat]({ ...weapon.tunes, [stat]: Math.min(TUNE_LEVELS, level + 1) }),
@@ -51,7 +59,8 @@ export function stationHud(game: Game, player: Player): HudStation | null {
 
   if (!station) return null
 
-  const carried = player.weaponry.weapons
+  // The knife is never worked on.
+  const carried = player.weaponry.weapons.map((weapon) => (weapon?.id === KNIFE_ID ? null : weapon))
 
   if (station.kind === 'workbench') {
     return {
@@ -90,6 +99,11 @@ export function stationHud(game: Game, player: Player): HudStation | null {
         })),
       canThrow: Boolean(game.link),
       reroll: rerollPrice(wave),
+      resale: carried.flatMap((weapon, slot) => {
+        const price = weapon ? game.shop.resalePrice(weapon, wave) : null
+
+        return price === null ? [] : [{ slot, name: weaponName(weapon!.id), price }]
+      }),
     }
   }
 

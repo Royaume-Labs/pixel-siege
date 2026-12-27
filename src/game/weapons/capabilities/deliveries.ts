@@ -99,8 +99,8 @@ function beamFor(shot: Pick<Shot, 'beam' | 'pierce'>) {
 }
 
 /**
- * World impact FX and the
- * explosive rounds mod (world hits only, non-melee weapons).
+ * World impact FX and the explosive rounds mod: on the world and on the last
+ * zombie the bullet goes through, never for a melee weapon.
  */
 function handleWorldHit(context: CombatContext, shot: Shot, point: Vec3) {
   context.fx.particles.push({ x: point.x, y: point.y, z: point.z, count: 5, color: 0xffd9a0, speed: 3, life: 0.28, gravity: 10 })
@@ -116,6 +116,21 @@ function handleWorldHit(context: CombatContext, shot: Shot, point: Vec3) {
       source: shot.source,
     })
   }
+}
+
+/** The blast of an explosive round where the bullet stopped. */
+function detonate(context: CombatContext, shot: Shot, point: Vec3) {
+  if (!shot.explosiveRound) return
+
+  context.explode({
+    x: point.x,
+    y: point.y,
+    z: point.z,
+    radius: shot.explosiveRound.radius,
+    damageEnemies: shot.damage * shot.explosiveRound.damageFactor,
+    damagePlayer: 0,
+    source: shot.source,
+  })
 }
 
 /** One ray: pierce, falloff and impact on the world. */
@@ -166,6 +181,9 @@ function castRay(context: CombatContext, shot: Shot, direction: Vec3) {
 
         continue
       }
+
+      // The bullet stops here: an explosive round goes off around what it hit.
+      detonate(context, shot, point)
 
       resT = er.t
       break
@@ -227,6 +245,21 @@ export const meleeDelivery = Object.freeze({
     const cosArc = Math.cos(arc)
     let hit = false
     let killed = false
+    /** The zombie the blade reaches first: the one it strikes whole. */
+    let nearest = Infinity
+
+    for (const view of context.enemies) {
+      if (view.dead) continue
+
+      const ex = view.x - shooter.position.x
+      const ez = view.z - shooter.position.z
+      const distance = Math.hypot(ex, ez)
+
+      if (distance > range + view.radius) continue
+      if ((ex * fx + ez * fz) / (distance || 1) < cosArc) continue
+
+      nearest = Math.min(nearest, distance)
+    }
 
     for (const view of context.enemies) {
       if (view.dead) continue
@@ -247,7 +280,8 @@ export const meleeDelivery = Object.freeze({
         target,
         point: { x: view.x, y: view.y + view.height * 0.5, z: view.z },
         direction: { x: fx, y: 0, z: fz },
-        amount: shot.damage,
+        // Those behind it catch the back of the blade.
+        amount: shot.damage * (distance === nearest ? 1 : COMBAT_TUNING.meleeGraze),
         knockback: { x: ex / (distance || 1), z: ez / (distance || 1) },
         source: shot.source,
         weaponId: shot.weaponId,

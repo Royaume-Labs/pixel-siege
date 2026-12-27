@@ -37,8 +37,8 @@ export class SocketSession implements Session {
     return checkpoint
   }
 
-  host() {
-    return this.#connect({ type: 'host', player: this.#player })
+  host(open = false) {
+    return this.#connect({ type: 'host', player: this.#player, public: open })
   }
 
   async join(code: string) {

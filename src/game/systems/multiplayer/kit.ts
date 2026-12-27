@@ -16,6 +16,7 @@ export function kitOf(player: Player): SavedKit {
               mag: count(weapon.mag),
               ammo: count(weapon.ammo),
               tunes: { ...weapon.tunes },
+              tags: { ...weapon.tags },
             },
           ]
         : [],

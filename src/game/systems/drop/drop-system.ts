@@ -39,8 +39,10 @@ export interface DropOptions {
 }
 
 const SEATS = 12
-/** Seconds of difference with the host before the clock is moved. */
-const DRIFT = 0.25
+/** Difference with the host beyond which the clock is moved instead of drawn. */
+const CLOCK_STEP = 0.3
+/** Seconds a stand or a jump asked a little early is kept, until it can be done. */
+export const ASK_GRACE = 0.8
 
 function seatOrder(seed: string): number[] {
   let state = 2166136261
@@ -253,7 +255,11 @@ export class DropSystem {
   }
 
   apply({ time, players, votes }: DropMirror) {
-    if (Math.abs(time - this.time) > DRIFT) this.time = time
+    // Drawn to the host's clock rather than set: a jump of it would start the clips again.
+    const drift = time - this.time
+
+    if (Math.abs(drift) > CLOCK_STEP) this.time = time
+    else if (Math.abs(drift) > 0.01) this.time += drift * 0.5
 
     for (const [id, [stoodAt, jumpedAt]] of Object.entries(players)) {
       const jumper = this.add(Number(id))

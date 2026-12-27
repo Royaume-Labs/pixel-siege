@@ -39,15 +39,30 @@ export type SceneAction =
       weapon: string
       rarity: number
       tunes: Tunes
+      tags: Record<string, number | string>
     } & Point)
   | ({
       type: 'weapon-removed'
       weapon: string
     } & Point)
 
+/** A player opens or leaves their pause menu. */
+export type PauseAction = {
+  type: 'pause'
+  paused: boolean
+}
+
+/** The vote of a player for the mod of the wave to come. */
+export type VoteAction = {
+  type: 'vote'
+  mod: string
+}
+
 /** Player to host. */
 export type GuestMessage =
   | { type: 'ready' }
+  | PauseAction
+  | VoteAction
   | {
       type: 'pose'
       row: Row
@@ -112,4 +127,5 @@ export type HostEvent =
       state: DropMirror
       skipped: boolean
     }
+  | (PauseAction & { from: number })
   | (SceneAction & { from: number })

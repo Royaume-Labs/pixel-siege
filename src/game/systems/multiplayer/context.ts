@@ -58,5 +58,11 @@ export interface Link {
   ask?(action: 'stand' | 'jump' | 'skip'): void
   /** A scenery change made by the local player. */
   act(action: SceneAction): void
+  /** The local player opens or leaves their pause menu. */
+  setPaused(paused: boolean): void
+  /** Everybody plays behind their pause menu, or leaves it: nothing moves. */
+  frozen(): boolean
+  /** Vote for an offered mod, for the whole squad. */
+  vote(mod: string): void
   dispose(): void
 }

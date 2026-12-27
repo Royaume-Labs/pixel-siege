@@ -43,6 +43,8 @@ export interface AudioSettings {
   music: number
   interface: number
   muted: boolean
+  /** The theme of the menus alone is cut; a run keeps its music. */
+  menuMuted: boolean
 }
 
 export interface ChatSettings {

@@ -6,6 +6,7 @@ import { ZOMBIES } from '../../data/zombies/index.ts'
 import { ACTOR_EVENTS } from '../../entities/actor.ts'
 import { Player } from '../../entities/player/player.ts'
 import { createBoxWorld, createBox } from '../player/player-test-world.ts'
+import { createDamageSource } from '../../weapons/damage.ts'
 import { createEnemyBehaviourRegistry } from './enemy-behaviours.ts'
 import { createEnemyRegistry, EnemyRegistry } from './enemy-registry.ts'
 import { ENEMY_EVENTS, EnemySystem } from './enemy-system.ts'
@@ -123,8 +124,10 @@ describe('EnemySystem', () => {
     const enemy = system.spawn('zombie-standard', { x: 20, z: 0 })
     expect(enemy.isAttacked(500)).toBe(0)
     run(1.7)
-    enemy.isAttacked(500)
-    enemy.isAttacked(500)
+    // Vampire heals the player whose blow it was, 8 a level.
+    const blow = createDamageSource({ attacker: player, weaponId: 'pistol' })
+    enemy.isAttacked(500, blow)
+    enemy.isAttacked(500, blow)
     expect(killed).toEqual([{ enemy, score: 100, corpseTime: 1.6 }])
     expect(system.kills).toBe(1)
     expect(player.hp).toBe(player.maxHp - 20 + 8)

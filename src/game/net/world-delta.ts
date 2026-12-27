@@ -33,17 +33,44 @@ export function diffState(from: WorldState, to: WorldState): WorldDelta {
   const delta: WorldDelta = {}
 
   for (const name of TABLES) {
-    const set: Record<string, Row> = {}
+    const before = from[name]
+    const after = to[name]
+    let set: Record<string, Row> | null = null
+    let remove: string[] | null = null
 
-    for (const [id, row] of Object.entries(to[name])) {
-      const known = from[name][id]
-      const changed = Object.entries(row).filter(([key, value]) => known?.[key] !== value)
-      if (!known) set[id] = row
-      else if (changed.length) set[id] = Object.fromEntries(changed)
+    for (const id in after) {
+      const row = after[id]!
+      const known = before[id]
+
+      if (known === undefined) {
+        set ??= {}
+        set[id] = row
+        continue
+      }
+
+      let changed: Record<string, string | number | boolean> | null = null
+
+      for (const key in row) {
+        if (known[key] !== row[key]) {
+          changed ??= {}
+          changed[key] = row[key]!
+        }
+      }
+
+      if (changed) {
+        set ??= {}
+        set[id] = changed
+      }
     }
 
-    const remove = Object.keys(from[name]).filter((id) => !(id in to[name]))
-    if (remove.length || Object.keys(set).length) delta[name] = { set, remove }
+    for (const id in before) {
+      if (!(id in after)) {
+        remove ??= []
+        remove.push(id)
+      }
+    }
+
+    if (set || remove) delta[name] = { set: set ?? {}, remove: remove ?? [] }
   }
 
   return delta

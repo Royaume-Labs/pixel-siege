@@ -29,7 +29,20 @@ describe('WEAPONS', () => {
 
     expect(byId.rocket.rocket).toEqual({ speed: 34, radius: 5.5, dmg: 150 })
     expect(byId.tesla.tesla).toEqual({ range: 11, chain: 4 })
-    expect(byId.axe.melee).toEqual({ range: 3.0, arc: 1.3, knock: 9 })
+    expect(byId.axe.melee).toEqual({ range: 2.6, arc: 1.3, knock: 5 })
+  })
+
+  it('keeps the rebalanced blades', () => {
+    const byId = Object.fromEntries(WEAPONS.map((weapon) => [weapon.id, weapon]))
+
+    expect(byId.axe).toMatchObject({
+      dmg: 35,
+      cd: 0.65,
+      melee: { range: 2.6, knock: 5 },
+    })
+    expect(byId.machette).toMatchObject({ dmg: 38, cd: 0.7 })
+    expect(byId.katana).toMatchObject({ dmg: 55, cd: 0.75 })
+    expect(byId.hache).toMatchObject({ dmg: 70, cd: 1.1 })
   })
 
   it('keeps the infinite melee ammunition as Infinity', () => {

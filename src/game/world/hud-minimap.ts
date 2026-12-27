@@ -1,5 +1,5 @@
 /* What the minimap of the HUD draws: the walls around a position. */
-import type { HudSurroundings, MapRect } from '../../shared/types/hud.ts'
+import type { HudMapPoint, HudSurroundings, HudWholeMap, MapRect } from '../../shared/types/hud.ts'
 import type { World } from './world.ts'
 
 const MAP_SIZE_PX = 128
@@ -60,4 +60,70 @@ export function minimapAround(
   }
 
   return { walls }
+}
+
+/** Side of the whole map, in its own space. */
+export const WHOLE_MAP_SIZE = 256
+
+/** The walls of the whole map, in the space of the big map; they do not move in a run. */
+const wholeWalls = new WeakMap<object, MapRect[]>()
+
+/** Everything the big map shows: the walls once, and where the run stands. */
+export function wholeMap(
+  world: Pick<World, 'colliders' | 'halfExtent'>,
+  player: {
+    x: number
+    z: number
+  },
+  heading: number,
+  others: readonly {
+    x: number
+    z: number
+  }[],
+  enemies: readonly {
+    kind: string
+    x: number
+    z: number
+  }[],
+  chests: readonly {
+    x: number
+    z: number
+    content: string
+  }[],
+): HudWholeMap {
+  let walls = wholeWalls.get(world.colliders)
+
+  if (!walls) {
+    const extent = world.halfExtent * 2
+    const scale = WHOLE_MAP_SIZE / extent
+    const place = (minx: number, maxx: number, minz: number, maxz: number): MapRect => ({
+      x: Math.round((minx + world.halfExtent) * scale),
+      y: Math.round((minz + world.halfExtent) * scale),
+      width: Math.max(1, Math.round((maxx - minx) * scale)),
+      height: Math.max(1, Math.round((maxz - minz) * scale)),
+    })
+
+    walls = []
+
+    for (const c of world.colliders) {
+      if (c.maxy - c.miny < WALL_HEIGHT) continue
+
+      walls.push(place(c.minx, c.maxx, c.minz, c.maxz))
+    }
+
+    wholeWalls.set(world.colliders, walls)
+  }
+
+  const dot = ({ x, z }: { x: number; z: number }): HudMapPoint => ({
+    x: Math.round(((x + world.halfExtent) / (world.halfExtent * 2)) * WHOLE_MAP_SIZE),
+    y: Math.round(((z + world.halfExtent) / (world.halfExtent * 2)) * WHOLE_MAP_SIZE),
+  })
+
+  return {
+    walls,
+    player: { ...dot(player), heading },
+    players: others.map(dot),
+    enemies: enemies.map((enemy) => ({ ...dot(enemy), type: enemy.kind })),
+    chests: chests.map((chest) => ({ ...dot(chest), content: chest.content === 'weapon' ? 'weapon' : 'supply' })),
+  }
 }

@@ -81,10 +81,12 @@ export class Teammates {
   #showHandling(view: SoldierView, other: Player) {
     const { shots, reloads, reloadSeconds } = other.handling
     const seen = this.#handled.get(other)
-    this.#handled.set(other, { shots, reloads })
     const id = other.weaponry.current?.id
     // Nothing of what happened before they were first seen.
-    if (!seen || !id) return
+    if (!seen || !id) {
+      this.#handled.set(other, seen ?? { shots, reloads })
+      return
+    }
 
     if (reloads > seen.reloads) {
       view.arms.act(reloadSteps(reloadSeconds, null))
@@ -97,6 +99,9 @@ export class Teammates {
         view.arms.shoot(!!arm?.shells)
       }
     }
+
+    seen.shots = shots
+    seen.reloads = reloads
   }
 
   hide() {

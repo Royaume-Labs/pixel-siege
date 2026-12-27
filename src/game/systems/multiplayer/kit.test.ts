@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { parseSavedGame } from '../../../shared/types/saved-game.ts'
+import { parseSavedGame, parseSavedKit } from '../../../shared/types/saved-game.ts'
 import { EventBus } from '../../core/event-bus.ts'
 import { Player } from '../../entities/player/player.ts'
 import { createWeaponRegistry } from '../../weapons/weapon-arsenal.ts'
@@ -39,5 +39,65 @@ describe('the kit of another player', () => {
     }
 
     expect(parseSavedGame(game)).toEqual(game)
+  })
+
+  it('refuses a bad code and accepts a good one', () => {
+    const game = {
+      seed: 'A',
+      difficulty: 'normal',
+      wave: 2,
+      score: 10,
+      weapons: [],
+      mods: [],
+      guard: 0,
+    }
+
+    expect(parseSavedGame({ ...game, code: 'BCDFG' })).toEqual({ ...game, code: 'BCDFG' })
+    expect(parseSavedGame({ ...game, code: 'bcd' })).toBeNull()
+    expect(parseSavedGame({ ...game, code: 'ABC1F' })).toBeNull()
+    expect(parseSavedGame({ ...game, code: 'ABC0F' })).toBeNull()
+    expect(parseSavedGame({ ...game, code: 'ABC-F' })).toBeNull()
+    expect(parseSavedGame({ ...game, code: 12345 })).toBeNull()
+  })
+
+  it('keeps the tags and the tunes of a weapon, and refuses what is neither', () => {
+    const kit = (weapons: unknown[]) =>
+      parseSavedKit({
+        weapons,
+        mods: [],
+        guard: 0,
+      })
+
+    const weapon = {
+      id: 'rifle',
+      rarity: 1,
+      mag: 30,
+      ammo: 120,
+      tunes: { damage: 2 },
+      tags: { forged: 3, note: 'king' },
+    }
+    expect(kit([weapon])).toEqual({
+      weapons: [weapon],
+      mods: [],
+      guard: 0,
+    })
+    expect(
+      kit([
+        {
+          ...weapon,
+          tags: {
+            broken: {},
+          },
+        },
+      ]),
+    ).toBeNull()
+    expect(
+      kit([
+        {
+          ...weapon,
+          tags: { broken: Infinity },
+        },
+      ]),
+    ).toBeNull()
   })
 })

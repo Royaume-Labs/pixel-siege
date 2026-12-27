@@ -13,6 +13,8 @@ export const MAX_CHAT_LENGTH = 200
 export type Hello = {
   type: 'host'
   player?: string
+  /** A public game is listed for all; a private one is joined by its code alone. */
+  public?: boolean
 } | {
   type: 'join'
   code: string
@@ -45,7 +47,11 @@ export function parseHello(text: string): Hello | null {
   // What lets a player find their seat again.
   const player = typeof value?.player === 'string' && /^[0-9a-f]{32}$/.test(value.player) ? value.player : undefined
 
-  if (value?.type === 'host') return { type: 'host', player }
+  if (value?.type === 'host') return {
+    type: 'host',
+    player,
+    public: value.public === true,
+  }
   if (value?.type === 'join' && typeof value.code === 'string') {
     return { type: 'join', code: value.code, player }
   }

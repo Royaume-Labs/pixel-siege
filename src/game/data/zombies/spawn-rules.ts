@@ -7,7 +7,7 @@ export const MAX_HIT_SHARE = 0.6
 
 export const SPAWN_RULES = deepFreeze({
   /** Share of every wave made of variants; the rest is the base zombie. */
-  variantShare: 0.2,
+  variantShare: 0.3,
   /** Different variants of a wave, by the first wave of each band. */
   variety: [
     { fromWave: 1, min: 2, max: 3 },

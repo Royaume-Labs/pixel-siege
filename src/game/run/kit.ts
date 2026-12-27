@@ -47,9 +47,10 @@ export function restoreKit(game: Game, { weapons, mods, guard, supplies }: Saved
 
   player.weaponry.reset()
 
-  for (const { id, rarity, mag, ammo, tunes = {} } of weapons) {
+  for (const { id, rarity, mag, ammo, tunes = {}, tags = {} } of weapons) {
     const weapon = game.weaponRegistry.createInstance(id, { rarityIdx: rarity, mods: player.mods })
     weapon.tunes = tunes
+    weapon.tags = { ...tags }
     weapon.magSize = weapon.magazine(player.mods)
     weapon.mag = mag ?? Infinity
     weapon.ammo = ammo ?? Infinity

@@ -44,7 +44,9 @@ const MAX_WAVE_FACTOR = 2
 /** Share of the price of the better weapon that an upgrade costs. */
 const UPGRADE_SHARE = 0.4
 /** Share of the price of the weapon that one level of a tune costs. */
-const TUNE_SHARES: Readonly<Record<TuneStat, number>> = { damage: 0.75, accuracy: 0.5, magazine: 0.75, rate: 0.75, reload: 0.5 }
+const TUNE_SHARES: Readonly<Record<TuneStat, number>> = { damage: 0.75, accuracy: 0.5, magazine: 0.75, rate: 0.75, reload: 0.5, crit: 0.75 }
+/** A second chance: dearer than a medkit, a life is worth more than a bandage. */
+const SECOND_CHANCE_PRICE = 800
 
 const waveFactor = (wave: number) => Math.min(MAX_WAVE_FACTOR, 1 + RISE * Math.floor(Math.max(0, wave - 1) / WAVES_PER_RISE))
 
@@ -76,12 +78,16 @@ export const rerollPrice = (wave: number) => round(100 * waveFactor(wave))
 
 export const supplyPrice = (kind: SupplyKind, wave: number) => round(SUPPLIES[kind].price * waveFactor(wave))
 
+/** Price of one more second chance during a run. */
+export const secondChancePrice = (wave: number) => round(SECOND_CHANCE_PRICE * waveFactor(wave))
+
 /** Price of `item`, or `null` when it cannot be bought as described. */
 export function purchasePrice(item: string, wave: number, weapon?: PricedWeapon) {
   if (Object.hasOwn(SUPPLIES, item)) {
     return supplyPrice(item as SupplyKind, wave)
   }
   if (item === 'reroll') return rerollPrice(wave)
+  if (item === 'second-chance') return secondChancePrice(wave)
 
   const stat = item.startsWith('tune-') ? item.slice('tune-'.length) : ''
   const tune = Object.hasOwn(TUNES, stat) ? (stat as TuneStat) : null

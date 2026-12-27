@@ -35,6 +35,8 @@ export function updateRun(game: Game, dt: number) {
   // The session may have ended the run.
   if (!game.player) return false
 
+  game.discoveries.update(dt)
+  game.hunt.update(dt)
   game.teammates.update(dt)
   game.views.updateScene(dt)
   updateAim(game, player)

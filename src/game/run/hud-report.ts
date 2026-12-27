@@ -5,13 +5,14 @@ import { RESPAWN_SECONDS } from '../core/constants.ts'
 import type { Game } from '../core/game.ts'
 import { BOSS } from '../data/boss.ts'
 import { KINGDOM_ARMS } from '../data/kingdom-arms.ts'
-import { MODS, type ModDefinition } from '../data/mods.ts'
+import { MOD_RARITIES, MODS, type ModDefinition } from '../data/mods.ts'
 import { SIDEARMS } from '../data/sidearms.ts'
 import { WAVES } from '../data/waves.ts'
 import { WEAPONS } from '../data/weapons.ts'
 import type { Enemy } from '../entities/enemy/enemy.ts'
+import { hasMod, modLevel } from '../weapons/weapon-modifiers.ts'
 import { KingZombie } from '../entities/enemy/zombies/index.ts'
-import { minimapAround, minimapPoints } from '../world/hud-minimap.ts'
+import { minimapAround, minimapPoints, wholeMap } from '../world/hud-minimap.ts'
 import { watchedPlayer } from './revival.ts'
 import { stationHud } from './station-hud.ts'
 
@@ -74,9 +75,27 @@ export function hudReport(game: Game): HudUpdate {
       reviveIn: player.alive || player.out ? null : Math.max(0, RESPAWN_SECONDS - game.deadTimer),
       out: player.out,
       watching: watchedPlayer(game) !== player,
+      offer: game.chances.offer && {
+        seconds: Math.max(0, Math.ceil(game.chances.offer.left)),
+        price: game.chances.offer.price,
+        paying: game.chances.offer.paying,
+      },
     },
     swaps: Boolean(pickup && player.weaponry.weapons[SIDEARMS.has(pickup.runtime.id) ? SIDE_SLOT : MAIN_SLOT]),
     minimap: minimapAround(game.world, player.position),
+    wholeMap: game.mapOpen
+      ? wholeMap(
+          game.world,
+          player.position,
+          degrees,
+          game.link?.others.map((other) => other.position) ?? [],
+          (game.enemySystem?.enemies.filter((enemy) => enemy.alive) ?? []).map(({ kind, position }) => ({ kind, ...position })),
+          [...(game.loot?.chests.filter((chest) => chest.container.state === 'closed') ?? []), ...game.shop.stations.stations].map((at) => ({
+            ...at,
+            content: 'content' in at ? at.content.type : 'supply',
+          })),
+        )
+      : null,
     position: { x: Math.round(x), z: Math.round(z) },
     heading: ((degrees % 360) + 360) % 360,
     health: { current: Math.ceil(player.hp), max: player.maxHp },
@@ -111,19 +130,40 @@ function runHud(game: Game): HudProgress | null {
 
   if (!progression || progression.phase === 'idle') return null
 
-  const describe = ({ id, name, desc, col }: ModDefinition) => ({ id, name, desc, col })
+  const describe = ({ id, name, desc, col, rarity }: ModDefinition, level: number) => ({
+    id,
+    name,
+    desc,
+    col,
+    rarity: { name: MOD_RARITIES[rarity].name, color: MOD_RARITIES[rarity].css },
+    level,
+    levels: MOD_RARITIES[rarity].levels,
+  })
   const enemies = enemySystem!.enemies.filter((enemy) => enemy.alive)
+
+  const vote =
+    game.link && progression.phase === 'choosing'
+      ? {
+          tally: progression.tally,
+          voted: progression.voted,
+          voters: progression.voters,
+          players: 1 + game.link.others.length,
+          seconds: Math.max(0, Math.ceil(progression.choiceLeft)),
+        }
+      : null
   return {
     wave: progression.wave,
     waveCount: WAVES.total,
     score: progression.score,
     kills: enemySystem!.kills,
+    ownKills: game.ownKills,
     remaining: progression.pending + enemies.length,
     difficulty: game.difficulty.label,
     seed: game.seed,
     victory: progression.phase === 'completed',
-    mods: MODS.filter(({ id }) => player!.mods.includes(id)).map(describe),
-    offer: progression.offer.map(describe),
+    mods: MODS.filter(({ id }) => hasMod(player!.mods, id)).map((mod) => describe(mod, modLevel(player!.mods, mod.id))),
+    offer: progression.offer.map((mod) => describe(mod, progression.offerLevel(mod.id))),
+    vote,
     notice: game.notice?.text ?? null,
     announcement: game.announcement && { wave: game.announcement.wave, total: game.announcement.total, headline: game.announcement.headline },
     breakSeconds: progression.phase === 'break' ? Math.ceil(progression.breakLeft) : null,

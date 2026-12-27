@@ -19,6 +19,7 @@ import type { Player } from '../../entities/player/player.ts'
 import type { Link, LinkContext } from './context.ts'
 import type { GuestMessage, HostEvent, SceneAction } from './messages.ts'
 import { applyEnemyRow, applyRow, playerRow, remotePlayer } from './rows.ts'
+import { createPauseVote } from './pause-vote.ts'
 import { createScene } from './scene.ts'
 
 /** Seconds between two reports of the local player. */
@@ -36,6 +37,7 @@ export function createGuestLink(context: LinkContext): Link {
   let over = false
 
   const send = (message: GuestMessage) => client.sendInput(message)
+  const pause = createPauseVote()
   const scene = createScene(context, send)
   const client = replicationClient(session, (event) => receive(event as HostEvent))
 
@@ -52,6 +54,10 @@ export function createGuestLink(context: LinkContext): Link {
 
   function receive(event: HostEvent) {
     if ('from' in event) {
+      if (event.type === 'pause') {
+        pause.set(event.from, event.paused)
+        return
+      }
       // Our own changes come back: they are already done.
       if (event.from !== session.id) scene.apply(event)
       return
@@ -99,13 +105,13 @@ export function createGuestLink(context: LinkContext): Link {
 
     killed.add(enemy.id)
     events.emit(CORE_EVENTS.WEAPON_KILL, { weaponId })
+    events.emit(CORE_EVENTS.PLAYER_KILL, { kind: enemy.kind })
     events.emit(CORE_EVENTS.ZOMBIE_KILLED, { kind: enemy.kind, wave: context.progression().wave || 1 })
   }
 
   /** Damage dealt here is reported: the host owns the health of enemies. */
   function adopt(id: number, row: Row) {
     const enemy = context.enemies().adopt(id, row.kind as string, { x: Number(row.x), y: Number(row.y), z: Number(row.z) }, context.progression().wave || 1)
-    events.emit(CORE_EVENTS.ZOMBIE_SEEN, { kind: enemy.kind, wave: context.progression().wave || 1 })
     enemy.isAttacked = (damage, source) => {
       if (damage > 0) send({ type: 'hit', enemy: id, damage })
       reportKill(enemy, damage, source)
@@ -180,8 +186,8 @@ export function createGuestLink(context: LinkContext): Link {
       if (id === session.id) continue
 
       const remote = remotes.get(id)
-      if (remote) applyRow(remote, row)
-      else remotes.set(id, remotePlayer(id, row))
+      if (remote) applyRow(remote, row, context.weapons)
+      else remotes.set(id, remotePlayer(id, row, context.weapons))
     }
 
     others = [...remotes.values()]
@@ -210,6 +216,15 @@ export function createGuestLink(context: LinkContext): Link {
     act(action: SceneAction) {
       send(action)
     },
+    setPaused(paused) {
+      pause.setLocal(paused)
+      send({ type: 'pause', paused })
+    },
+    frozen: () => pause.frozen(others),
+    vote: (mod) => {
+      context.progression().voteMod(mod)
+      send({ type: 'vote', mod })
+    },
     update(dt) {
       scene.watch()
       mirror()
@@ -218,6 +233,9 @@ export function createGuestLink(context: LinkContext): Link {
         context.end()
         return
       }
+
+      // Everybody is in their pause menu: nothing is asked of the host.
+      if (pause.frozen(others)) return
 
       timer -= dt
 

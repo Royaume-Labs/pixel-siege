@@ -21,6 +21,7 @@ export const INPUT_ACTIONS = Object.freeze({
   /** Held: aim down sights (right button; Shift still dashes). */
   AIM: 'aim',
   INTERACT: 'interact',
+  USE_STATION: 'use-station',
   RELOAD: 'reload',
   DROP: 'drop-weapon',
   GRENADE: 'throw-grenade',
@@ -35,6 +36,7 @@ export const INPUT_ACTIONS = Object.freeze({
   NIGHT_VISION: 'toggle-night-vision',
   PAUSE: 'pause',
   TOGGLE_PAUSE: 'toggle-pause',
+  OPEN_MAP: 'open-map',
   OPEN_CHAT: 'open-chat',
   /** Held: talk to the players around. */
   PUSH_TO_TALK: 'push-to-talk',

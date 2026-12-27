@@ -287,9 +287,9 @@ describe('CombatSystem shots', () => {
 
       pressFire(ctx)
 
-      // A stab deals its share of the 95 damage of the knife.
-      expect(front.hp).toBeCloseTo(62)
-      expect(front.knock).toEqual({ x: 0, z: 9, t: 0.18 })
+      // The first of the three stabs deals 0.4 of the 35 damage of the knife.
+      expect(front.hp).toBeCloseTo(100 - 35 * 0.4)
+      expect(front.knock).toEqual({ x: 0, z: 5, t: 0.18 })
       expect(behind.hp).toBe(100)
       expect(side.hp).toBe(100)
       expect(far.hp).toBe(100)
@@ -298,6 +298,28 @@ describe('CombatSystem shots', () => {
       expect(ctx.player.weaponry.current!.mag).toBe(Infinity)
       expect(ctx.fired[0].fx.beams).toHaveLength(1)
       expect(ctx.fired[0].fx.beams[0]).toMatchObject({ color: 0xfff2c0, life: 0.12, thickness: 0.05 })
+    })
+
+    it('strikes only the nearest zombie of the arc whole, the others a graze', () => {
+      const front = createEnemy({
+        id: 2,
+        position: { x: 0.3, y: 0, z: 1.5 },
+      })
+      const farther = createEnemy({
+        id: 3,
+        position: { x: -0.3, y: 0, z: 2.2 },
+      })
+      const ctx = setup({
+        weapons: ['axe'],
+        enemies: [farther, front],
+      })
+
+      pressFire(ctx)
+
+      const stab = 35 * 0.4
+      expect(front.hp).toBeCloseTo(100 - stab)
+      expect(farther.hp).toBeCloseTo(100 - stab * COMBAT_TUNING.meleeGraze)
+      expect(COMBAT_TUNING.meleeGraze).toBe(0.5)
     })
   })
 

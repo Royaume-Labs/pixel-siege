@@ -72,6 +72,9 @@ interface View {
   /** Absent for the bosses, whose bar is on the HUD. */
   bar: HealthBarView | null
   reaction: HitReaction
+  /** Arrow of the hunt over the zombie, once it was shown. */
+  mark: THREE.Sprite | null
+  bob: number
   zombie: ZombieAnimator | null
   source: EnemyViewSource
 }
@@ -97,6 +100,7 @@ export class EnemyView {
   #bars = new HealthBarPaints()
   #flashes = new FlashPaints()
   #materials = new Map<number, THREE.MeshBasicMaterial>()
+  #markPaint: THREE.CanvasTexture | null = null
 
   constructor(options: EnemyViewOptions) {
     this.#options = options
@@ -104,7 +108,7 @@ export class EnemyView {
     this.group.add(this.effects.group, this.gore.group)
   }
 
-  update(dt: number, enemies: readonly EnemyViewSource[]) {
+  update(dt: number, enemies: readonly EnemyViewSource[], glow = 0) {
     this.#seen.clear()
 
     for (const enemy of enemies) {
@@ -113,6 +117,7 @@ export class EnemyView {
       this.#seen.add(enemy.id)
       const view = this.#views.get(enemy.id) ?? this.#create(enemy)
       this.#animate(view, enemy, dt)
+      this.#mark(view, enemy, dt, glow)
     }
 
     for (const [id, view] of this.#views) {
@@ -139,6 +144,7 @@ export class EnemyView {
     this.#box.dispose()
     this.#bars.dispose()
     this.#flashes.dispose()
+    this.#markPaint?.dispose()
 
     for (const material of this.#materials.values()) material.dispose()
 
@@ -172,6 +178,8 @@ export class EnemyView {
       wounds: enemy.wounds ?? null,
       bar: definition.clips?.dormant ? null : new HealthBarView(this.#bars),
       reaction: new HitReaction(this.#flashes),
+      mark: null,
+      bob: 0,
       zombie: null,
       source: enemy,
     }
@@ -277,8 +285,64 @@ export class EnemyView {
 
   #kill(view: View) {
     if (view.bar) view.bar.group.visible = false
+    if (view.mark) view.mark.visible = false
     this.#bleed(view, KILL_DROPS)
     view.zombie?.die(view.wounds)
+  }
+
+  /**
+   * The mark of the hunt: an arrow over the zombie, drawn whatever stands
+   * between, as plainly as the squad has been left looking for it.
+   */
+  #mark(view: View, enemy: EnemyViewSource, dt: number, glow: number) {
+    if (glow <= 0) {
+      if (view.mark) view.mark.visible = false
+      return
+    }
+
+    // The texture needs a canvas: without a browser the mark stays off.
+    if (!view.mark && typeof document !== 'undefined') {
+      const mark = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.#markTexture(), depthTest: false, depthWrite: false, transparent: true, fog: false }))
+      mark.renderOrder = 30
+      view.group.add(mark)
+      view.mark = mark
+    }
+
+    if (!view.mark) return
+
+    view.mark.visible = true
+    view.bob += dt
+    view.mark.position.set(0, enemy.height + BAR_GAP + 0.6 + Math.sin(view.bob * 4) * 0.12, 0)
+    view.mark.scale.set(0.7, 0.9, 1)
+    view.mark.material.opacity = glow * (0.65 + 0.35 * Math.sin(view.bob * 6))
+  }
+
+  #markTexture() {
+    if (this.#markPaint) return this.#markPaint
+
+    const canvas = document.createElement('canvas')
+    canvas.width = 64
+    canvas.height = 96
+    const context = canvas.getContext('2d')!
+    context.fillStyle = '#ff5a2a'
+    context.strokeStyle = '#1a0d0a'
+    context.lineWidth = 6
+    context.beginPath()
+    context.moveTo(32, 88)
+    context.lineTo(6, 40)
+    context.lineTo(22, 40)
+    context.lineTo(22, 6)
+    context.lineTo(42, 6)
+    context.lineTo(42, 40)
+    context.lineTo(58, 40)
+    context.closePath()
+    context.stroke()
+    context.fill()
+    const texture = new THREE.CanvasTexture(canvas)
+    texture.colorSpace = THREE.SRGBColorSpace
+    this.#markPaint = texture
+
+    return texture
   }
 
   #remove(id: number, view: View) {

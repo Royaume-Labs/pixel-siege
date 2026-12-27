@@ -13,6 +13,8 @@ export const DEFAULT_BINDINGS = Object.freeze({
   aim: Object.freeze(['Mouse2']),
   reload: Object.freeze(['KeyR']),
   interact: Object.freeze(['KeyF']),
+  /** The stations of the break: buying and tuning, apart from picking up. */
+  'use-station': Object.freeze(['KeyU']),
   'drop-weapon': Object.freeze(['KeyG']),
   'throw-grenade': Object.freeze(['KeyQ']),
   'use-medkit': Object.freeze(['KeyX']),
@@ -37,6 +39,7 @@ export const DEFAULT_BINDINGS = Object.freeze({
   'push-to-talk': Object.freeze(['KeyB']),
   'toggle-voice': Object.freeze(['KeyN']),
   'toggle-pause': Object.freeze(['KeyP']),
+  'open-map': Object.freeze(['KeyK']),
   /** Fixed: the browser always releases the pointer lock on Escape. */
   pause: Object.freeze(['Escape']),
 })

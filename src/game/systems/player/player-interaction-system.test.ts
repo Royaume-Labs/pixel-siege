@@ -113,6 +113,33 @@ describe('PlayerInteractionSystem', () => {
     expect(interacted).not.toHaveBeenCalled()
   })
 
+  it('offers a key only to the handlers bound to it', () => {
+    const { player, input, system } = setup()
+    const chest = vi.fn(() => true)
+    const station = vi.fn(() => true)
+    system.register('chest', { interact: chest })
+    system.register('station', { action: INPUT_ACTIONS.USE_STATION, interact: station })
+
+    input.pressed.add(INPUT_ACTIONS.INTERACT)
+    expect(system.update(0.016, player)).toEqual({ id: 'chest', result: true })
+    expect(station).not.toHaveBeenCalled()
+
+    input.endFrame()
+    input.pressed.add(INPUT_ACTIONS.USE_STATION)
+    expect(system.update(0.016, player)).toEqual({ id: 'station', result: true })
+    expect(chest).toHaveBeenCalledTimes(1)
+
+    // A handler that declines leaves the key to the next one bound to it.
+    input.endFrame()
+    station.mockReturnValue(false)
+    const other = vi.fn(() => 'opened')
+    system.register('other', { action: INPUT_ACTIONS.USE_STATION, interact: other })
+    input.pressed.add(INPUT_ACTIONS.USE_STATION)
+    expect(system.update(0.016, player)).toEqual({ id: 'other', result: 'opened' })
+    expect(station).toHaveBeenCalledTimes(2)
+    expect(system.interact(player, INPUT_ACTIONS.USE_STATION)).toEqual({ id: 'other', result: 'opened' })
+  })
+
   it('only reacts to the interact press edge and not to held frames', () => {
     const { player, input, system } = setup()
     const interact = vi.fn(() => true)

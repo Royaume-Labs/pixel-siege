@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { purchasePrice, upgradePrice, weaponPrice } from './pricing.ts'
+import { purchasePrice, secondChancePrice, upgradePrice, weaponPrice } from './pricing.ts'
 
 describe('pricing', () => {
   it('rises with the rarity and the type of weapon', () => {
@@ -37,5 +37,16 @@ describe('the stations of the kingdom', () => {
     expect(purchasePrice('forge', 3, legendary)).toBeNull()
     expect(purchasePrice('tune-magazine', 3)).toBeNull()
     expect(purchasePrice('tune-luck', 3, common)).toBeNull()
+    expect(purchasePrice('tune-crit', 3, common)).toBe(150)
+    expect(purchasePrice('tune-crit', 3, legendary)).toBe(600)
+  })
+
+  it('price a second chance without a weapon, dearer as the waves go', () => {
+    expect(purchasePrice('second-chance', 3)).toBe(800)
+    expect(purchasePrice('second-chance', 3, common)).toBe(800)
+    expect(secondChancePrice(1)).toBe(800)
+    expect(secondChancePrice(11)).toBe(880)
+    expect(secondChancePrice(101)).toBe(1600)
+    expect(secondChancePrice(499)).toBe(1600)
   })
 })

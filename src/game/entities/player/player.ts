@@ -35,10 +35,12 @@ export interface PlayerOptions extends PlayerSpawn {
 
 /** Most shield points a player carries. */
 export const MAX_GUARD = 100
-/** Times a player gets back up in one wave before being out. */
-export const SECOND_WINDS = 3
-/** Seconds of immunity after getting back up. */
-export const REVIVE_GRACE = 2.5
+/** Second winds a run starts with: one is included, two more can be bought. */
+export const SECOND_WINDS = 1
+/** Second winds a run holds at most, the first included. */
+export const MAX_SECOND_WINDS = 3
+/** Seconds of immunity after getting back up: time to step out of the crowd. */
+export const REVIVE_GRACE = 5
 
 const VALID_VIEWS: ReadonlySet<string> = new Set(Object.values(PLAYER_VIEWS))
 const VALID_POSTURES: ReadonlySet<string> = new Set(Object.values(PLAYER_POSTURES))
@@ -68,8 +70,10 @@ export class Player extends Actor {
   declare shieldT: number
   /** Points of the shield, lost before health. */
   declare guard: number
-  /** Second winds left in this wave. */
+  /** Second winds left in the run. */
   declare winds: number
+  /** Down with nothing left, while a second chance is still to be decided of. */
+  pending = false
   declare recoil: number
   /** Way the last shot kicked: up or down, and how far to the side. */
   declare recoilUp: number
@@ -261,9 +265,9 @@ export class Player extends Actor {
     this.weaponry.reset()
   }
 
-  /** Dead with nothing left to get back up with. */
+  /** Dead with nothing left to get back up with, and no second chance to decide of. */
   get out() {
-    return !this.alive && this.winds <= 0
+    return !this.alive && this.winds <= 0 && !this.pending
   }
 
   /**
@@ -276,12 +280,27 @@ export class Player extends Actor {
     if (this.alive || this.winds <= 0) return false
 
     this.winds--
+    this.getUp()
+    return true
+  }
+
+  /** Stand again where the player is, keeping everything carried: the next wave, a bought second chance. */
+  getUp(position?: { x: number; y?: number; z: number }) {
+    if (position) {
+      this.position.x = position.x
+      this.position.y = position.y ?? this.position.y
+      this.position.z = position.z
+    }
+
     this.alive = true
+    this.pending = false
     this.hp = this.maxHp
     this.invuln = REVIVE_GRACE
     this.hurtT = 0
     this.knock = null
-    return true
+    this.vy = 0
+    this.movement.reset()
+    this.weaponry.reloadT = 0
   }
 
   /**

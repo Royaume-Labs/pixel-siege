@@ -60,6 +60,9 @@ export function wireRunEvents(game: Game) {
     // The actor is no player here: it is one of the enemies.
     game.events.emit(CORE_EVENTS.PLAYER_KILL, { kind: (actor as Enemy).kind })
   })
+  game.events.on(CORE_EVENTS.PLAYER_KILL, () => {
+    game.ownKills += 1
+  })
   game.events.on(ACTOR_EVENTS.HIT, ({ actor, damage }: ActorHitEvent) => {
     if (actor === game.player || actor.type === 'player') return
 
@@ -72,7 +75,7 @@ export function wireRunEvents(game: Game) {
     const wave = game.progression?.wave || 1
     game.events.emit(event, { kind: enemy.kind, wave })
   }
-  game.events.on(ENEMY_EVENTS.SPAWNED, ({ enemy }: { enemy: Enemy }) => report(CORE_EVENTS.ZOMBIE_SEEN, enemy))
+  // A zombie is "seen" by the player, not by the run: `run/discoveries.ts` says it.
   game.events.on(ENEMY_EVENTS.KILLED, ({ enemy }: { enemy: Enemy }) => report(CORE_EVENTS.ZOMBIE_KILLED, enemy))
   game.events.on(ENEMY_EVENTS.PLAYER_HURT, () => {
     game.cameraController?.addShake(HURT_SHAKE)

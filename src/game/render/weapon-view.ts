@@ -1,6 +1,7 @@
 /*
  * The first-person arms and the weapon they hold, hung from an anchor that
- * copies the camera. The soldier holds the weapon seen in third person
+ * copies the camera. The arms wear the sleeves and gloves of the look of the
+ * player (`soldier-look.ts`), as the soldier seen in third person does
  * (`soldier-view.ts`). Read-only over the player.
  */
 import * as THREE from 'three'
@@ -8,8 +9,10 @@ import * as THREE from 'three'
 import { ASSET_IDS } from './asset-registry.ts'
 import { ArmAnimator, ArmLayer, clipsByName } from './arm-clips.ts'
 import type { SkinLoadout } from '../data/skins.ts'
+import type { SoldierLook } from '../data/wardrobe.ts'
 import { brighten, heldWeapon, type HeldModel } from './arm-weapon.ts'
 import { GRENADE_STEPS, GrenadeProp, grenadeClips } from './grenade-hands.ts'
+import { bareArms, dressArms } from './soldier-look.ts'
 import { WeaponRecoil } from './weapon-recoil.ts'
 import { WeaponSway } from './weapon-sway.ts'
 import type { ScopeKind } from '../data/kingdom-arms.ts'
@@ -32,11 +35,13 @@ const ARMS_SCALE = 3
 const SLEEVE_REACH = 0.55
 /** The sleeve as delivered, which the draw of a weapon keeps: it swings by the eye. */
 const SLEEVE_END = 0.044
+/** A reach no sleeve was ever given: the next frame stretches them all. */
+const UNSTRETCHED = -1
 
-/** Move the shoulder end of the sleeve under `name`. Safe to repeat. */
+/** Move the shoulder end of the sleeves under the bone `name` off screen: the exported one, or the piece of the look. Safe to repeat. */
 export function reachOffScreen(arms: THREE.Object3D, name: string, reach = SLEEVE_REACH) {
-  arms.getObjectByName(name)?.traverse((child) => {
-    if (!(child instanceof THREE.Mesh)) return
+  for (const child of arms.getObjectByName(name)?.children ?? []) {
+    if (!(child instanceof THREE.Mesh)) continue
 
     const position = child.geometry.getAttribute('position')
 
@@ -47,7 +52,7 @@ export function reachOffScreen(arms: THREE.Object3D, name: string, reach = SLEEV
     position.needsUpdate = true
     child.geometry.computeBoundingBox()
     child.geometry.computeBoundingSphere()
-  })
+  }
 }
 /** Share of the depth buffer kept for what the player holds. */
 const HELD_DEPTH = 0.05
@@ -92,8 +97,10 @@ export class PlayerWeaponView {
   weaponId: string | null
   held: HeldModel | null = null
   #skins: SkinLoadout = {}
+  /** The look whose sleeves and gloves are worn, once they have arrived. */
+  #look: SoldierLook | null = null
   arms: ModelInstance | null = null
-  #reach = SLEEVE_END
+  #reach = UNSTRETCHED
   layer: ArmLayer | null = null
   #mixer: THREE.AnimationMixer | null = null
   #hand: THREE.Object3D | null = null
@@ -148,6 +155,7 @@ export class PlayerWeaponView {
     this.#grenade = new GrenadeProp(grenade.upright, drawOnTop)
     this.#hand.add(this.#grenade.object)
     this.pivot.add(arms.object)
+    this.#dress()
     if (this.weaponId) await this.#take(this.weaponId)
     this.loaded = !this.disposed
     return this
@@ -157,8 +165,8 @@ export class PlayerWeaponView {
     if (reach === this.#reach) return
 
     this.#reach = reach
-    reachOffScreen(this.arms!.object, 'arm_left_cubes', reach)
-    reachOffScreen(this.arms!.object, 'arm_right_cubes', reach)
+    reachOffScreen(this.arms!.object, 'arm_left', reach)
+    reachOffScreen(this.arms!.object, 'arm_right', reach)
   }
 
   /** Wear these skins from now on, the weapon in hand included. */
@@ -172,6 +180,32 @@ export class PlayerWeaponView {
     this.held?.object.removeFromParent()
     this.held = null
     this.#take(id).catch((error: unknown) => console.error('Cannot show a weapon', error))
+  }
+
+  /** Wear the sleeves and gloves of this look from now on. */
+  setLook(look: SoldierLook) {
+    if (look === this.#look) return
+
+    this.#look = look
+    if (this.arms) this.#dress()
+  }
+
+  #dress() {
+    const look = this.#look
+    const { object } = this.arms!
+
+    if (!look) return
+
+    dressArms(object, look, this.#modelFactory)
+      .then((worn) => {
+        if (this.disposed) return bareArms(object)
+
+        // The new sleeves have not been stretched yet.
+        this.#reach = UNSTRETCHED
+
+        for (const node of worn ?? []) drawOnTop(node)
+      })
+      .catch((error: unknown) => console.warn('Cannot dress the arms', error))
   }
 
   async #take(id: string) {
@@ -259,6 +293,8 @@ export class PlayerWeaponView {
 
     if (!this.loaded || !player) return
 
+    if (player.look !== this.#look) this.setLook(player.look)
+
     if (camera) {
       this.anchor.position.copy(camera.position)
       this.anchor.quaternion.copy(camera.quaternion)
@@ -305,6 +341,7 @@ export class PlayerWeaponView {
     this.#grenade?.dispose()
     this.#grenade = null
     this.#mixer?.stopAllAction()
+    if (this.arms) bareArms(this.arms.object)
     this.arms?.dispose()
     this.held = this.arms = this.layer = null
     this.group.removeFromParent()

@@ -208,8 +208,9 @@ const BASE_WEAPONS: readonly WeaponDefinition[] = [
     id: 'axe',
     name: 'COUTEAU',
     type: 'MÊLÉE',
-    dmg: 95,
-    cd: 0.5,
+    // The knife of the arrival: a start, not a weapon to stay with.
+    dmg: 35,
+    cd: 0.65,
     auto: true,
     mag: Infinity,
     ammoMax: Infinity,
@@ -219,7 +220,7 @@ const BASE_WEAPONS: readonly WeaponDefinition[] = [
     sfx: 'melee',
     color: '#e6e0d0',
     recoil: 0.1,
-    melee: { range: 3.0, arc: 1.3, knock: 9 },
+    melee: { range: 2.6, arc: 1.3, knock: 5 },
     tier: 2,
   },
   {

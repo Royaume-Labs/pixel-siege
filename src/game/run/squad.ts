@@ -118,6 +118,7 @@ export class Squad {
       ...kitOf(player),
       // Those who have not come back yet keep their place.
       guests: [...(this.#game.link?.others.flatMap((other) => sentKit(other) ?? []) ?? []), ...this.#waitingKits],
+      code: this.#game.session?.code && this.#game.session.code !== 'LOCAL' ? this.#game.session.code : undefined,
     }
   }
 

@@ -8,6 +8,7 @@ import * as THREE from 'three'
 import { PLAYER_CONSTANTS } from '../core/constants.ts'
 import { KINGDOM_ARMS } from '../data/kingdom-arms.ts'
 import { DEFAULT_SHOT_EFFECTS, SHOT_EFFECTS } from '../data/shot-effects.ts'
+import type { SoldierLook } from '../data/wardrobe.ts'
 import type { Player } from '../entities/player/player.ts'
 import { atmosphereAt } from '../world/environment/atmosphere.ts'
 import { sceneryHeight } from '../world/royaume/ground.ts'
@@ -39,7 +40,7 @@ const SCRIPT: readonly (readonly [number, 'shot' | 'aim' | 'hip' | 'reload'])[] 
   [5, 'reload'],
 ]
 
-export function createHandsPreview(canvas: HTMLCanvasElement, models: ModelSource) {
+export function createHandsPreview(canvas: HTMLCanvasElement, models: ModelSource, look: SoldierLook = {}) {
   const renderer = new Renderer({ canvas })
   const map = new KingdomMap()
   const { kingdom, spawn } = map.generate('ROYAUME')
@@ -52,12 +53,13 @@ export function createHandsPreview(canvas: HTMLCanvasElement, models: ModelSourc
   renderer.sceneManager.add(shots.group)
   const camera = new THREE.PerspectiveCamera(CAMERA_DEFAULTS.fov, 1, 0.05, 600)
   camera.rotation.order = 'YXZ'
-  // The player the arms follow: walking, looking ahead.
+  // The player the arms follow: walking, looking ahead, dressed as the owner.
   const walker = {
     yaw: 0,
     pitch: 0,
     moving: true,
     grounded: true,
+    look,
     movement: {
       velocity: { x: 0, z: 0 },
       onGround: true,
@@ -164,6 +166,7 @@ export function createHandsPreview(canvas: HTMLCanvasElement, models: ModelSourc
 
       view = new PlayerWeaponView({ modelFactory: models, weaponId: id })
       view.setSkins({ ...skins })
+      view.setLook(look)
       renderer.sceneManager.add(view.group)
       await view.load()
     },

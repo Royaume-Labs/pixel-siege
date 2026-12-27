@@ -2,8 +2,9 @@ import { composeWave } from './zombie-spawner.ts'
 import { WAVES } from '../../data/waves.ts'
 import { BOSS } from '../../data/boss.ts'
 import { MOD_TIMERS } from '../../data/loot.ts'
-import { MODS, type ModDefinition } from '../../data/mods.ts'
-import { MOD_EFFECTS } from '../../weapons/weapon-modifiers.ts'
+import { MOD_UPGRADE_WEIGHT, MODS, modOf, modRarityWeight, type ModDefinition } from '../../data/mods.ts'
+import { PLAYER_MOVEMENT } from '../../entities/player/player-state.ts'
+import { MOD_EFFECTS, bigMagMultiplier, hasMod, modEntry, modLevel } from '../../weapons/weapon-modifiers.ts'
 import { ENEMY_EVENTS, type EnemySystem } from '../enemies/enemy-system.ts'
 import type { DifficultyDefinition } from '../../data/difficulties.ts'
 import type { EventBus } from '../../core/event-bus.ts'
@@ -21,7 +22,19 @@ export const PROGRESSION_EVENTS = Object.freeze({
 
 export type WavePhase = 'idle' | 'fighting' | 'choosing' | 'break' | 'completed'
 
-export type MirroredRun = Pick<ProgressionSystem, 'wave' | 'score' | 'phase' | 'breakLeft' | 'pending'>
+/** What the host tells the others of the vote, in the row of the run. */
+export interface VoteRow {
+  /** Ids on offer, joined with `|`. */
+  offer?: string
+  /** Votes per offer, in the same order. */
+  tally?: string
+  voters?: number
+  choiceLeft?: number
+  /** The mod the squad took at the last vote. */
+  chosen?: string
+}
+
+export type MirroredRun = Pick<ProgressionSystem, 'wave' | 'score' | 'phase' | 'breakLeft' | 'pending'> & VoteRow
 
 /** Everything needed to go on with a run in the middle of a wave. */
 export interface SavedProgression {
@@ -45,9 +58,9 @@ export interface ProgressionSystemOptions {
   getPlayer: () => Player | null
   /** Where waves spawn while this player is down, in a session. */
   getTarget?: () => Player | null
-  /** Everyone playing, so that the wave comes at each of them. */
+  /** Everyone playing, so that the wave comes at each of them and the mods suit them all. */
   getPlayers?: () => readonly Player[]
-  /** Players the waves are sized for. */
+  /** Players the waves are sized for, and whose votes are waited for. */
   playerCount?: () => number
   difficulty: DifficultyDefinition
   /** Gameplay RNG draw in `[0, 1)`. */
@@ -71,6 +84,10 @@ export function waveQueue(wave: number, countFactor: number, random: Draw, playe
   return composeWave(wave, size, random, previous)
 }
 
+const join = (values: readonly number[]) => values.join('|')
+
+const split = (text: string | undefined) => (text ? text.split('|').map(Number) : [])
+
 /** Waves, score, mods and shield timers of a run. */
 export class ProgressionSystem {
   wave = 0
@@ -80,11 +97,22 @@ export class ProgressionSystem {
   phase: WavePhase = 'idle'
   /** Seconds left before the next wave while `phase` is `break`. */
   breakLeft = 0
-  /** Mods on offer while `phase` is `choosing`. */
+  /** Mods on offer while `phase` is `choosing`: the same for the whole squad. */
   offer: readonly ModDefinition[] = []
+  /** Votes each offer has, from the whole squad. */
+  tally: readonly number[] = []
+  /** Votes cast, from the whole squad. */
+  voters = 0
+  /** Seconds left to vote; the most voted mod wins alone once they run out. */
+  choiceLeft = 0
+  /** The mod the local player voted for, `null` while they have not. */
+  voted: string | null = null
+  /** The mod the squad took at the last vote, told to those who mirror. */
+  chosen: string | null = null
   #queue: string[] = []
   #mirroredPending: number | null = null
   #timer = 0
+  #regenT = 0
   /** Seconds left to watch the king die. */
   #victoryLeft = 0
   /** Mean seconds between two spawns of the wave. */
@@ -102,26 +130,63 @@ export class ProgressionSystem {
     return this.#mirroredPending ?? this.#queue.length
   }
 
+  /** The level an offered mod would reach for the local player. */
+  offerLevel(id: string) {
+    return modLevel(this.#options.getPlayer()?.mods ?? [], id) + 1
+  }
+
+  /** What the host publishes of the vote. */
+  voteRow(): VoteRow {
+    return {
+      offer: this.offer.map(({ id }) => id).join('|'),
+      tally: join(this.tally),
+      voters: this.voters,
+      choiceLeft: Math.ceil(this.choiceLeft),
+      chosen: this.chosen ?? undefined,
+    }
+  }
+
   /** Follow the waves of the host, which alone runs them. */
-  mirror({ wave, score, phase, breakLeft, pending }: MirroredRun) {
-    const { events, random } = this.#options
-    const started = wave !== this.wave
-    const cleared = this.phase === 'fighting' && phase !== 'fighting'
-    this.wave = wave
-    this.score = score
-    this.phase = phase
-    this.breakLeft = breakLeft
-    this.#mirroredPending = pending
+  mirror(run: MirroredRun) {
+    const { events } = this.#options
+    const started = run.wave !== this.wave
+    // Also one who joins while the squad votes: the offer comes with the row.
+    const cleared = run.phase === 'choosing' && !this.offer.length
+    const decided = this.phase === 'choosing' && run.phase !== 'choosing'
+    this.wave = run.wave
+    this.score = run.score
+    this.phase = run.phase
+    this.breakLeft = run.breakLeft
+    this.#mirroredPending = run.pending
 
     if (started) {
       this.offer = []
-      events.emit(PROGRESSION_EVENTS.WAVE_STARTED, { wave, total: WAVES.total, enemies: pending })
-    } else if (cleared && phase !== 'completed') {
-      // Each player is offered their own mods.
-      this.offer = this.#rollOffer(random)
+      this.voted = null
+      events.emit(PROGRESSION_EVENTS.WAVE_STARTED, { wave: run.wave, total: WAVES.total, enemies: run.pending })
+      return
+    }
+
+    this.tally = split(run.tally)
+    this.voters = run.voters ?? this.voters
+    this.choiceLeft = run.choiceLeft ?? this.choiceLeft
+
+    // The host took a mod for everybody: it is ours as well.
+    if (decided) {
+      this.offer = []
+      this.voted = null
+      if (run.chosen) this.applyMod(run.chosen)
+      return
+    }
+
+    if (cleared) {
+      this.offer = (run.offer ?? '')
+        .split('|')
+        .map((id) => modOf(id))
+        .filter((mod): mod is ModDefinition => !!mod)
+      this.voted = null
 
       if (this.offer.length) {
-        events.emit(PROGRESSION_EVENTS.WAVE_CLEARED, { wave, offer: this.offer })
+        events.emit(PROGRESSION_EVENTS.WAVE_CLEARED, { wave: run.wave, offer: this.offer })
       }
     }
   }
@@ -154,15 +219,9 @@ export class ProgressionSystem {
     this.#mirroredPending = null
   }
 
-  /** Between two waves, offer mods again to who has not chosen. */
+  /** Between two waves, put the mods to the vote again. */
   reoffer() {
-    if (this.phase !== 'choosing' || this.offer.length) return
-
-    this.offer = this.#rollOffer(this.#options.random)
-
-    if (!this.offer.length) return this.#startBreak()
-
-    this.#options.events.emit(PROGRESSION_EVENTS.WAVE_CLEARED, { wave: this.wave, offer: this.offer })
+    if (this.phase === 'choosing' && !this.offer.length) this.#openVote()
   }
 
   /** The waves go on without waiting for a mod to be chosen. */
@@ -205,6 +264,12 @@ export class ProgressionSystem {
   }
 
   update(dt: number) {
+    if (this.phase === 'choosing') {
+      this.choiceLeft -= dt
+      // Left alone to choose, the squad takes what most of it asked for.
+      if (this.choiceLeft <= 0) this.#closeVote()
+    }
+
     const player = this.#options.getPlayer()
 
     if (!player) return
@@ -227,35 +292,75 @@ export class ProgressionSystem {
     }
   }
 
-  /** Take one of the offered mods; the break starts. */
+  /** Vote for an offered mod; the break starts once everybody voted. */
   chooseMod(id: string) {
     const player = this.#options.getPlayer()
+    const index = this.offer.findIndex((mod) => mod.id === id)
 
-    if (!player || !this.offer.some((mod) => mod.id === id)) {
+    if (!player || index < 0 || this.voted) {
       throw new RangeError(`Mod "${id}" is not on offer`)
     }
 
-    this.applyMod(id)
-    this.offer = []
-    this.#startBreak()
+    this.voted = id
+    this.#countVote(index)
   }
 
-  applyMod(id: string) {
-    const player = this.#options.getPlayer()
+  /** A guest says which mod they vote for; the host counts it. */
+  voteMod(id: string) {
+    if (!this.offer.some((mod) => mod.id === id) || this.voted) {
+      throw new RangeError(`Mod "${id}" is not on offer`)
+    }
 
-    if (!player || player.mods.includes(id)) return
-    if (!MODS.some((mod) => mod.id === id)) {
+    this.voted = id
+  }
+
+  /**
+   * Count on the host the vote of another player, whose own link made
+   * sure they vote once: the local `voted` is not theirs.
+   */
+  countVote(id: string) {
+    const index = this.offer.findIndex((mod) => mod.id === id)
+
+    if (index < 0) {
+      throw new RangeError(`Mod "${id}" is not on offer`)
+    }
+
+    this.#countVote(index)
+  }
+
+  #countVote(index: number) {
+    const tally = [...this.tally]
+    tally[index] += 1
+    this.tally = tally
+    this.voters += 1
+
+    if (this.voters >= (this.#options.playerCount?.() ?? 1)) this.#closeVote()
+  }
+
+  applyMod(id: string, level = modLevel(this.#options.getPlayer()?.mods ?? [], id) + 1) {
+    const player = this.#options.getPlayer()
+    const definition = modOf(id)
+
+    if (!player) return
+    if (!definition) {
       throw new RangeError(`Unknown mod: "${id}"`)
     }
+    if (level > definition.levels) return
 
-    player.mods.push(id)
-    if (id === 'bigmag') this.#growMagazines(player)
+    const before = modLevel(player.mods, id)
+    const index = player.mods.findIndex((mod) => mod === id || mod.startsWith(`${id}:`))
+
+    // In place: the weapons hold the same list.
+    if (index < 0) player.mods.push(modEntry(id, level))
+    else player.mods[index] = modEntry(id, level)
+
+    if (id === 'bigmag') this.#growMagazines(player, before)
 
     if (id === 'dashplus') {
-      player.movement.dashCooldown = MOD_TIMERS.dashCooldown
+      player.movement.dashCooldown = Math.max(MOD_TIMERS.dashCooldown, PLAYER_MOVEMENT.dashCooldown / 2 ** level)
     }
 
-    this.#options.events.emit(PROGRESSION_EVENTS.MOD_APPLIED, { id })
+    this.#options.events.emit(PROGRESSION_EVENTS.MOD_APPLIED, { id, level })
   }
 
   dispose() {
@@ -263,7 +368,9 @@ export class ProgressionSystem {
     this.#unsubscribe()
   }
 
-  #growMagazines(player: Player) {
+  #growMagazines(player: Player, before: number) {
+    const growth = bigMagMultiplier(player.mods) / (1 + MOD_EFFECTS.BIG_MAG_MULTIPLIER * before)
+
     for (const weapon of player.weaponry.weapons) {
       if (!weapon) continue
 
@@ -273,7 +380,7 @@ export class ProgressionSystem {
       }
 
       if (weapon.ammo !== Infinity) {
-        weapon.ammo = Math.round(weapon.ammo * MOD_EFFECTS.BIG_MAG_MULTIPLIER)
+        weapon.ammo = Math.round(weapon.ammo * growth)
       }
     }
   }
@@ -285,22 +392,78 @@ export class ProgressionSystem {
       if (player.shieldT > 0) return
 
       const cooldown = Math.max(MOD_TIMERS.shieldCooldownMin, MOD_TIMERS.shieldCooldownBase - MOD_TIMERS.shieldCooldownPerWave * this.wave)
-      player.shieldCd = player.mods.includes('shieldplus') ? cooldown * MOD_TIMERS.shieldCooldownFactor : cooldown
+      player.shieldCd = cooldown * MOD_TIMERS.shieldCooldownFactor ** modLevel(player.mods, 'shieldplus')
     } else if (player.shieldCd > 0) {
       player.shieldCd = Math.max(0, player.shieldCd - dt)
     }
+
+    // A point of health a second, by level, for whoever stands.
+    const regen = modLevel(player.mods, 'regen')
+
+    if (!regen || !player.alive || player.hp >= player.maxHp) return
+
+    this.#regenT += dt
+
+    if (this.#regenT >= 1) {
+      this.#regenT -= 1
+      player.heal(regen)
+    }
   }
 
+  /** The mods to vote for: new ones by rarity, owned ones to improve. */
   #rollOffer(random: Draw) {
-    const owned = this.#options.getPlayer()?.mods ?? []
-    const pool = MODS.filter((mod) => !owned.includes(mod.id))
+    const player = this.#options.getPlayer()
+    const squad = this.#options.getPlayers?.() ?? (player ? [player] : [])
+    // A mod nobody can improve any more is out of the pool.
+    const pool = MODS.filter((mod) => squad.some(({ mods }) => modLevel(mods, mod.id) < mod.levels))
 
-    for (let i = pool.length - 1; i > 0; i--) {
-      const j = Math.floor(random() * (i + 1))
-      ;[pool[i], pool[j]] = [pool[j], pool[i]]
+    const picked: ModDefinition[] = []
+
+    while (picked.length < WAVES.modChoices && pool.length) {
+      const weights = pool.map((mod) => modRarityWeight(mod.rarity, this.wave) * (squad.some(({ mods }) => hasMod(mods, mod.id)) ? MOD_UPGRADE_WEIGHT : 1))
+
+      let draw = random() * weights.reduce((sum, weight) => sum + weight, 0)
+      const index = Math.max(
+        0,
+        weights.findIndex((weight) => (draw -= weight) < 0),
+      )
+
+      picked.push(pool.splice(index, 1)[0]!)
     }
 
-    return pool.slice(0, WAVES.modChoices)
+    return picked
+  }
+
+  /** Puts the same mods to the vote of everybody; nothing when all are at their top. */
+  #openVote() {
+    this.offer = this.#rollOffer(this.#options.random)
+    this.tally = this.offer.map(() => 0)
+    this.voters = 0
+    this.voted = null
+    this.chosen = null
+    this.choiceLeft = WAVES.choiceSeconds
+    this.phase = 'choosing'
+
+    if (this.offer.length) {
+      this.#options.events.emit(PROGRESSION_EVENTS.WAVE_CLEARED, { wave: this.wave, offer: this.offer })
+    }
+  }
+
+  /** The most voted mod goes to the local player; the others take it from the row. */
+  #closeVote() {
+    const best = Math.max(...this.tally)
+    const tied = this.offer.filter((_, index) => this.tally[index] === best)
+
+    const winner = tied[Math.floor(this.#options.random() * tied.length)]
+
+    if (winner) {
+      this.chosen = winner.id
+      this.applyMod(winner.id)
+    }
+
+    this.offer = []
+    this.voted = null
+    this.#startBreak()
   }
 
   #startBreak() {
@@ -404,23 +567,16 @@ export class ProgressionSystem {
   }
 
   #clearWave() {
-    const { events, random } = this.#options
-    const wave = this.wave
+    const { events } = this.#options
 
-    if (wave >= WAVES.total) {
+    if (this.wave >= WAVES.total) {
       this.phase = 'completed'
       events.emit(PROGRESSION_EVENTS.RUN_COMPLETED, { score: this.score, kills: this.#options.enemies.kills })
       return
     }
 
-    this.offer = this.#rollOffer(random)
-    // Every mod is owned: nothing to choose between waves.
-    if (this.offer.length === 0) {
-      this.#startBreak()
-      return
-    }
-
-    this.phase = 'choosing'
-    events.emit(PROGRESSION_EVENTS.WAVE_CLEARED, { wave, offer: this.offer })
+    this.#openVote()
+    // Every mod is at its top level for everybody: nothing to choose between waves.
+    if (this.offer.length === 0) this.#startBreak()
   }
 }

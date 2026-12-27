@@ -147,6 +147,7 @@ export class RunViews {
     )
     const weapon = this.#show(new PlayerWeaponView({ modelFactory, weaponId: player!.weaponry.current!.id }))
     weapon.setSkins(skins)
+    weapon.setLook(player!.look)
     this.weapon = weapon
     this.weaponReady = weapon.load().catch((error) => {
       this.weaponLoadError = error
@@ -169,7 +170,7 @@ export class RunViews {
   /** What moves around the player. */
   updateScene(dt: number) {
     const { enemySystem, player, loot, shop } = this.#game
-    this.enemies?.update(dt, enemySystem!.enemies)
+    this.enemies?.update(dt, enemySystem!.enemies, this.#game.hunt.glow)
     this.zombieShots?.update(dt, enemySystem!.enemies)
     this.stations?.update(dt, shop.stations.stations)
     this.explosions?.update(dt)

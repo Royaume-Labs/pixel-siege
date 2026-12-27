@@ -1,12 +1,14 @@
 import { BOSS } from '../../data/boss.ts'
-import { MODS } from '../../data/mods.ts'
+import { MODS, modOf } from '../../data/mods.ts'
 import { WAVES } from '../../data/waves.ts'
+import { MOD_TIMERS } from '../../data/loot.ts'
 import { describe, expect, it } from 'vitest'
 import { EventBus } from '../../core/event-bus.ts'
 import { hashSeed, SeededRandom } from '../../core/rng.ts'
 import { DIFFICULTIES } from '../../data/difficulties.ts'
 import { Player } from '../../entities/player/player.ts'
 import { createWeaponRegistry } from '../../weapons/weapon-arsenal.ts'
+import { bigMagMultiplier, damageMultiplier, fireRateMultiplier, hasMod, modEntry, modLevel, recoilMultiplier } from '../../weapons/weapon-modifiers.ts'
 import { EnemySystem } from '../enemies/enemy-system.ts'
 import { createBoxWorld } from '../player/player-test-world.ts'
 import { pickWeaponId, rollChestContent, rollEnemyDrop, rollRarity } from './loot-rolls.ts'
@@ -20,7 +22,7 @@ const stream = (seed: string) => {
   return () => rng.next()
 }
 
-function setup() {
+function setup({ playerCount = 1 } = {}) {
   const events = new EventBus()
   const world = createBoxWorld()
   const weapons = createWeaponRegistry()
@@ -41,6 +43,7 @@ function setup() {
     world,
     enemies,
     getPlayer: () => player,
+    playerCount: () => playerCount,
     difficulty,
     random: stream('waves'),
   })
@@ -134,24 +137,96 @@ describe('waves', () => {
     expect(progression.phase).toBe('completed')
   })
 
-  it('offers three mods, then chains waves once all are owned', () => {
+  it('offers three mods, offers upgrades until every mod is at its top, then chains waves', () => {
     const { progression, clearWave, finishBreak, player } = setup()
+    const topLevels = MODS.reduce((sum, { levels }) => sum + levels, 0)
     progression.start()
 
-    for (let wave = 1; wave <= MODS.length; wave++) {
+    for (let wave = 1; wave <= topLevels; wave++) {
       expect(progression.wave).toBe(wave)
       clearWave()
-      expect(progression.offer).toHaveLength(Math.min(3, MODS.length - wave + 1))
+      // Three while three mods can still be improved, fewer only then.
+      const improvable = MODS.filter(({ id, levels }) => modLevel(player.mods, id) < levels).length
+      expect(progression.offer).toHaveLength(Math.min(3, improvable))
+      expect(progression.offer.every(({ id }) => modLevel(player.mods, id) < modOf(id)!.levels)).toBe(true)
+      expect(new Set(progression.offer.map(({ id }) => id)).size).toBe(progression.offer.length)
+      expect(progression.phase).toBe('choosing')
       progression.chooseMod(progression.offer[0].id)
       finishBreak()
     }
 
-    clearWave()
-    finishBreak()
-    expect(progression.wave).toBe(MODS.length + 2)
-    expect(progression.phase).toBe('fighting')
     expect(new Set(player.mods).size).toBe(MODS.length)
+
+    for (const { id, levels } of MODS) expect(modLevel(player.mods, id), id).toBe(levels)
+
+    clearWave()
+    expect(progression.offer).toHaveLength(0)
+    expect(progression.phase).toBe('break')
+    finishBreak()
+    expect(progression.wave).toBe(topLevels + 2)
+    expect(progression.phase).toBe('fighting')
     expect(progression.score).toBeGreaterThan(0)
+  })
+
+  it('applies the voted mod alone and starts the break at once when alone', () => {
+    const { progression, clearWave, player } = setup()
+    progression.start()
+    clearWave()
+
+    expect(progression.phase).toBe('choosing')
+    const chosen = progression.offer[1]!.id
+    progression.chooseMod(chosen)
+
+    expect(progression.tally).toEqual([0, 1, 0])
+    expect(player.mods).toEqual([chosen])
+    expect(progression.phase).toBe('break')
+    expect(progression.offer).toHaveLength(0)
+  })
+
+  it('counts the votes of the squad on the host, then draws the tie', () => {
+    const { progression, clearWave, player } = setup({ playerCount: 2 })
+    progression.start()
+    clearWave()
+
+    const [first, second] = progression.offer.map(({ id }) => id) as [string, string]
+    progression.chooseMod(first)
+    expect(progression.phase).toBe('choosing')
+    expect(player.mods).toEqual([])
+    // The local player votes once.
+    expect(() => progression.chooseMod(second)).toThrow(RangeError)
+
+    // The host counts the vote of a guest, whoever voted before.
+    progression.countVote(second)
+    expect(progression.tally).toEqual([1, 1, 0])
+    expect(progression.phase).toBe('break')
+    // One mod at its first level, whichever the draw picked.
+    expect([first, second]).toContain(player.mods[0])
+    expect(player.mods).toHaveLength(1)
+  })
+
+  it('refuses to count a mod that is not on offer', () => {
+    const { progression } = setup({ playerCount: 2 })
+    expect(() => progression.countVote('hawk')).toThrow(RangeError)
+    expect(() => progression.voteMod('hawk')).toThrow(RangeError)
+  })
+
+  it('closes the vote on the clock with the most voted mod', () => {
+    const { progression, clearWave, player } = setup({ playerCount: 2 })
+    progression.start()
+    clearWave()
+
+    expect(progression.choiceLeft).toBe(WAVES.choiceSeconds)
+    const mostVoted = progression.offer[2]!.id
+    progression.chooseMod(mostVoted)
+
+    for (let i = 0; i < WAVES.choiceSeconds / DT - 1; i++) progression.update(DT)
+
+    expect(progression.phase).toBe('choosing')
+    progression.update(2 * DT)
+
+    expect(progression.phase).toBe('break')
+    expect(progression.chosen).toBe(mostVoted)
+    expect(player.mods).toEqual([mostVoted])
   })
 
   it('breaks between two waves, then starts the next by itself', () => {
@@ -188,21 +263,90 @@ describe('waves', () => {
 })
 
 describe('mods and shield', () => {
-  it('grows magazines and reserve with bigmag, once', () => {
+  it('grows magazines and reserve with bigmag by level, and stops at its top', () => {
     const { progression, player } = setup()
     const pistol = player.weaponry.current!
     const { magSize, ammo } = pistol
-    progression.applyMod('bigmag')
+
     progression.applyMod('bigmag')
     expect(pistol.magSize).toBe(Math.round(magSize * 1.4))
     expect(pistol.mag).toBe(pistol.magSize)
     expect(pistol.ammo).toBe(Math.round(ammo * 1.4))
+
+    // The second level adds to the first, it does not replace it.
+    progression.applyMod('bigmag')
+    expect(player.mods).toEqual(['bigmag:2'])
+    expect(pistol.magSize).toBe(Math.round(magSize * 1.8))
+    expect(pistol.mag).toBe(pistol.magSize)
+    expect(pistol.ammo).toBe(Math.round(Math.round(ammo * 1.4) * (1.8 / 1.4)))
+
+    progression.applyMod('bigmag')
+    expect(player.mods).toEqual(['bigmag:3'])
+    expect(pistol.magSize).toBe(Math.round(magSize * bigMagMultiplier(['bigmag:3'])))
+
+    // bigmag reaches three levels: a fourth changes nothing.
+    progression.applyMod('bigmag')
+    expect(player.mods).toEqual(['bigmag:3'])
+    expect(pistol.magSize).toBe(Math.round(magSize * 2.2))
+  })
+
+  it('raises a mod in place and refuses a level past its last', () => {
+    const { progression, player } = setup()
+
+    progression.applyMod('steady')
+    progression.applyMod('steady')
+    expect(player.mods).toEqual(['steady:2'])
+    expect(recoilMultiplier(player.mods)).toBeCloseTo(1 - 0.25 * 1.5)
+
+    progression.applyMod('steady', 3)
+    progression.applyMod('steady', 4)
+    expect(player.mods).toEqual(['steady:3'])
+    expect(recoilMultiplier(player.mods)).toBeCloseTo(0.5)
+    expect(() => progression.applyMod('nope')).toThrow(RangeError)
+  })
+
+  it('reads levels from a mod list', () => {
+    expect(modLevel([], 'hawk')).toBe(0)
+    expect(modLevel(['hawk'], 'hawk')).toBe(1)
+    expect(modLevel(['hawk:3'], 'hawk')).toBe(3)
+    expect(modLevel(['hawked', 'hawk:x'], 'hawk')).toBe(1)
+    expect(hasMod(['hawk:2'], 'hawk')).toBe(true)
+    expect(hasMod(['rapidfire'], 'hawk')).toBe(false)
+    expect(modEntry('hawk', 1)).toBe('hawk')
+    expect(modEntry('hawk', 4)).toBe('hawk:4')
+    expect(damageMultiplier(['hawk:3'])).toBeCloseTo(1.15 ** 3)
+    expect(fireRateMultiplier(['rapidfire:2', 'overdrive'])).toBeCloseTo(1 / (1.18 ** 2 * 1.1))
   })
 
   it('shortens the dash cooldown', () => {
     const { progression, player } = setup()
     progression.applyMod('dashplus')
     expect(player.movement.dashCooldown).toBe(1.4)
+  })
+
+  it('shortens the shield cooldown by the level of shieldplus', () => {
+    const { progression, player } = setup()
+    progression.applyMod('shieldplus')
+    progression.applyMod('shieldplus')
+    expect(player.mods).toEqual(['shieldplus:2'])
+    player.shieldT = DT
+    progression.update(DT)
+    expect(player.shieldCd).toBeCloseTo(12 * MOD_TIMERS.shieldCooldownFactor ** 2)
+  })
+
+  it('heals a point a second per level of regen', () => {
+    const { progression, player } = setup()
+    progression.applyMod('regen')
+    progression.applyMod('regen')
+    player.isAttacked(10)
+    const hurt = player.hp
+
+    for (let i = 0; i < Math.round(0.9 / DT); i++) progression.update(DT)
+
+    expect(player.hp).toBe(hurt)
+
+    progression.update(0.1 + DT)
+    expect(player.hp).toBe(hurt + 2)
   })
 
   it('runs the shield out into its cooldown', () => {

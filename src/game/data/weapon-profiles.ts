@@ -84,6 +84,13 @@ export const COMBAT_TUNING = deepFreeze({
   projectileLife: 4,
   projectileMinY: 0.2,
   meleeKnockDuration: 0.18,
+  /** Share of a blow of a blade that the zombies behind the first one take. */
+  meleeGraze: 0.5,
+  /** A blow of a blade that kills, or deals this much, is followed by a recovery. */
+  meleeHeavyDamage: 60,
+  meleeRecovery: 0.5,
+  /** Share of the recovery each level of cadence takes off a blade. */
+  meleeRecoveryPerLevel: 0.2,
   meleeBeamLife: 0.12,
   meleeBeamThickness: 0.05,
   teslaConeDot: 0.55,

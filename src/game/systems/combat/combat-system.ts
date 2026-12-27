@@ -3,7 +3,8 @@ import { grenadeArc } from './grenade-arc.ts'
 import { aimDirection } from '../../weapons/capabilities/deliveries.ts'
 import { PLAYER_LOOK } from '../../entities/player/player-state.ts'
 import { COMBAT_TUNING } from '../../data/weapon-profiles.ts'
-import { MOD_EFFECTS } from '../../weapons/weapon-modifiers.ts'
+import { CRITICAL_MULTIPLIER, critChance } from '../../data/stations.ts'
+import { explosiveRound, modLevel, recoilMultiplier, weaponDamage } from '../../weapons/weapon-modifiers.ts'
 import { DAMAGE_TYPES, applyDamage, createDamageSource } from '../../weapons/damage.ts'
 import { CAPABILITY_KINDS } from '../../weapons/capability-registry.ts'
 import { DELIVERY_DAMAGE_TYPES, WeaponExecutor } from '../../weapons/weapon-executor.ts'
@@ -21,6 +22,7 @@ import type { InputSystem } from '../input/input-system.ts'
 import type { ExplosionSystem } from './explosion-system.ts'
 import type { ProjectileSystem } from './projectile-system.ts'
 import { ShotOrigin } from './shot-origin.ts'
+import { collectEnemyViews } from './enemy-views.ts'
 
 const EMPTY_LIST: readonly never[] = Object.freeze([])
 
@@ -211,33 +213,7 @@ export class CombatSystem {
    * @returns `{ actor, x, y, z, radius, height, dead }` views.
    */
   collectEnemyViews(): EnemyView[] {
-    const enemies = this.getEnemies() ?? EMPTY_LIST
-    const views = this.enemyViews
-    let count = 0
-
-    for (const enemy of enemies) {
-      if (!enemy) continue
-      // Without a `position`, the enemy carries the coordinates itself.
-      const position = enemy.position ?? (enemy as Vec3)
-      let view = views[count]
-
-      if (!view) {
-        view = { actor: enemy, x: 0, y: 0, z: 0, radius: 0, height: 0, dead: false }
-        views[count] = view
-      }
-
-      view.actor = enemy
-      view.x = position.x
-      view.y = position.y
-      view.z = position.z
-      view.radius = enemy.radius ?? 0.4
-      view.height = enemy.height ?? 1.8
-      view.dead = enemy.alive === false
-      count += 1
-    }
-
-    views.length = count
-    return views
+    return collectEnemyViews(this.enemyViews, this.getEnemies() ?? EMPTY_LIST)
   }
 
   /**
@@ -481,10 +457,26 @@ export class CombatSystem {
 
     const context = this.#prepareShot(player, weapon, mods)
     context.damageScale = triggerState.damageScale
+
+    if (definition.delivery.type === 'melee') {
+      // A blade strikes true by chance, never without a level of it.
+      const critical = critChance(weapon.tunes) > 0 && this.random() < critChance(weapon.tunes)
+
+      if (critical) context.damageScale = (context.damageScale ?? 1) * CRITICAL_MULTIPLIER
+    }
+
     const result = this.executor!.execute(weapon, context)
 
     if (definition.delivery.type === 'melee') {
       weaponry.swingT = weaponry.swingDur
+      // A blow that brings a zombie down is felt in the arm: the blade comes
+      // back slower, less so with a better cadence.
+      const heavy = weaponDamage(weapon, mods) * (context.damageScale ?? 1) >= COMBAT_TUNING.meleeHeavyDamage
+
+      if (result.killed || (result.hit && heavy)) {
+        const recovery = COMBAT_TUNING.meleeRecovery * Math.max(0.2, 1 - COMBAT_TUNING.meleeRecoveryPerLevel * (weapon.tunes.rate ?? 0))
+        weaponry.fireCd = Math.max(weaponry.fireCd, recovery)
+      }
     }
 
     if (result.empty) {
@@ -521,7 +513,7 @@ export class CombatSystem {
     this.#kickUp = -up
     player.recoilUp = up
     player.recoilSide = side
-    const push = recoil * COMBAT_TUNING.recoilPitchFactor * factor
+    const push = recoil * COMBAT_TUNING.recoilPitchFactor * factor * recoilMultiplier(player.mods ?? EMPTY_LIST)
     player.pitch = clamp(player.pitch + push * up, -PLAYER_LOOK.pitchLimit, PLAYER_LOOK.pitchLimit)
     player.yaw += push * side
   }
@@ -549,13 +541,18 @@ export class CombatSystem {
     const dynamicModifiers = this.dynamicModifiers
     dynamicModifiers.length = 0
 
-    if (Array.isArray(mods) && mods.includes('explosive') && definition.delivery.type === 'hitscan') {
-      dynamicModifiers.push({
-        type: 'explosive-round',
-        radius: MOD_EFFECTS.EXPLOSIVE_ROUND_RADIUS,
-        damageFactor: MOD_EFFECTS.EXPLOSIVE_ROUND_DAMAGE_FACTOR,
-        melee: Boolean(definition.stats.melee),
-      })
+    if (Array.isArray(mods) && definition.delivery.type === 'hitscan') {
+      const explosive = modLevel(mods, 'explosive')
+
+      if (explosive) {
+        const { radius, damageFactor } = explosiveRound(mods)
+
+        dynamicModifiers.push({ type: 'explosive-round', radius, damageFactor, melee: Boolean(definition.stats.melee) })
+      }
+
+      const piercing = modLevel(mods, 'piercing')
+
+      if (piercing) dynamicModifiers.push({ type: 'pierce', count: piercing })
     }
 
     context.mods = mods
