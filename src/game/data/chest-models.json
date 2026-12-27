@@ -1,0 +1,9 @@
+{
+  "ordinary": { "base": 0.6406, "halfX": 0.7719, "halfZ": 0.5719, "height": 1.2344 },
+  "military": { "base": 0.6125, "halfX": 0.7531, "halfZ": 0.5625, "height": 1.3156 },
+  "kingdom": { "base": 0.6125, "halfX": 0.7719, "halfZ": 0.5875, "height": 1.2406 },
+  "noble": { "base": 0.6125, "halfX": 0.7719, "halfZ": 0.5719, "height": 1.2281 },
+  "royal": { "base": 0.6125, "halfX": 0.7469, "halfZ": 0.625, "height": 1.2406 },
+  "zombie": { "base": 0.6125, "halfX": 0.7469, "halfZ": 0.575, "height": 1.2656 },
+  "supply": { "base": 0.6125, "halfX": 0.7469, "halfZ": 0.5469, "height": 1.3625 }
+}
