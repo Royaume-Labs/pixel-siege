@@ -48,9 +48,10 @@ export const SUPPLIES: Readonly<
     }
   >
 > = deepFreeze({
-  ammo: { name: 'MUNITIONS', price: 250 },
-  medkit: { name: 'SOINS', price: 500, carried: 2 },
-  grenade: { name: 'GRENADES', price: 350, carried: 4 },
+  // Cheap next to a wave's pay (100 ROY and the loot at the first wave): supplies are for the run, not for later.
+  ammo: { name: 'MUNITIONS', price: 40 },
+  medkit: { name: 'SOINS', price: 80, carried: 2 },
+  grenade: { name: 'GRENADES', price: 30, carried: 4 },
 })
 
 /** Share of the maximum health a medkit gives back. */

@@ -43,7 +43,7 @@ Two faults:
 - The cap is all or nothing: the wave that would pass it is paid 0, so a
   player stops near 4 870 and earns nothing more that day.
 
-Spendings: weapon 100 to 2 720, ammo 250, grenades 350, medkit 500 (up to ×2
+Spendings: weapon 100 to 2 720, ammo 40, grenades 30, medkit 80 (up to ×2
 later), tunes 50 to 75 % of the weapon price, skins 250 to 5 000.
 
 ## 2. XP and levels
@@ -163,8 +163,7 @@ share, sized so that the cap is reached around wave 15 at every level.
 
 ## 6. Points of vigilance
 
-1. A beginner can barely buy. With 100 ROY the first day, neither ammo (250)
-   nor medkits (500) are reachable; stations stay closed until about level 12.
+1. A beginner can buy: supplies cost 30 to 80 ROY, within the first wave's pay.
 2. Current players would fall from 5 000 to 100 a day. Proposal: turn their
    history into starting XP, 100 per best wave, 200 per run, 1 per 10 kills. A
    veteran at wave 30 with 40 runs and 6 000 kills starts at level 9.
