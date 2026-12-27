@@ -411,7 +411,16 @@ export function openGameStore(path: string, { now = Date.now, secret = '' }: Gam
       purchaseWrite.run(transaction, player, item, price, wave, at)
     },
     async purchase(transaction) {
-      const row = purchaseSelect.get(transaction) as Partial<Record<keyof PurchaseRow, number | string>> | undefined
+      const row = purchaseSelect.get(transaction) as
+        | {
+            player?: string
+            item?: string
+            price?: number
+            wave?: number
+            at?: number
+            refunded_at?: number
+          }
+        | undefined
 
       return row === undefined
         ? null

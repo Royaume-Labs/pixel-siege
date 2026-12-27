@@ -183,36 +183,6 @@ export function createRoyBank(send: typeof fetch = fetch) {
     }
   }
 
-  async function pay(
-    settings: RoyConfig,
-    discordId: string,
-    amount: number,
-    reason: string,
-    // Sent again after a lost answer, it is applied once.
-    transactionID: string = randomUUID(),
-  ): Promise<{
-    result: PaymentResult
-    balance: number | null
-  }> {
-    // The same id is sent again: the API applies it once.
-    const payment = { transactionID, discordID: discordId, amount, reason }
-    const attempt = () => call(settings, '/bank/payments', payment)
-    let response = await attempt().catch(() => null)
-    if (!response || response.status >= 500) response = await attempt()
-    if (response.status === 404) {
-      return { result: 'unknown-player', balance: null }
-    }
-    if (!response.ok && response.status !== 422) {
-      throw new Error(`Payment ${payment.transactionID} refused: ${response.status}`)
-    }
-
-    const { balance } = (await response.json()) as { balance?: number }
-    return {
-      result: response.ok ? 'paid' : 'insufficient',
-      balance: balance ?? (await balanceOf(settings, discordId)),
-    }
-  }
-
   return { call, balanceOf, pay }
 }
 
@@ -368,7 +338,7 @@ export function createRoyApi(
       log('roy refund', { discord: discordId, reason, result })
       return { result, balance: null }
     }
-    const proved = openReceipt(secret, sealed)
+    const proved = typeof sealed === 'string' ? openReceipt(secret, sealed) : null
 
     if (!proved) return refused('forged')
     if (proved.discordID !== discordId) return refused('another-player')
