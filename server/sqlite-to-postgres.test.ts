@@ -223,6 +223,8 @@ describe('the copy of a SQLite store', () => {
       },
     }).catch((error: unknown) => error as Error)
 
+    if (!(failure instanceof Error)) throw new Error('The copy should have failed')
+
     expect(failure.message).toContain('relation "kills" is broken')
     expect(failure.message).toContain('rolled back')
     expect(failure.message).toContain('Nothing was changed in the database')
