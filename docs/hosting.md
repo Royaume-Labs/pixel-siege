@@ -10,16 +10,18 @@ docker compose up -d --build     # http://localhost:4173
 
 `compose.yaml` runs three services: the Node server, the PostgreSQL it keeps its data in, and the voice relay (TURN). The server serves the built client, the saved games, the sessions, sign-in, ROY and the bot. `WEB_PORT` changes the published port, `POSTGRES_PASSWORD` the password of the database.
 
-The image can also be built and run alone, on its SQLite file:
+The image can also be built and run alone. PostgreSQL 17 then runs inside the same container ([below](#the-postgresql-of-the-image)) and keeps its data in the `/data` volume:
 
 ```bash
 docker build -t pixel-siege .
 docker run -p 4173:4173 -v pixel-siege-data:/data pixel-siege
 ```
 
+There is nothing to configure: the database, its password and the copy of an older SQLite file are handled by the entry script (`server/entrypoint.sh`). The voice relay still needs the compose file, or another TURN server ([below](#voice-relay-turn)).
+
 ## Saved games
 
-Each run is saved at the start of every wave, and can be resumed from the menu of the browser that played it. Without `DATABASE_URL`, the server writes a SQLite file (`GAMES_DB`, `.data/games.sqlite` by default, `/data/games.sqlite` in Docker); with it, PostgreSQL ([below](#postgresql)). A game unused for `GAME_TTL_DAYS` days (365) is deleted, and a store full of them makes room by dropping the least recently used one: a save is never refused.
+Each run is saved at the start of every wave, and can be resumed from the menu of the browser that played it. Without `DATABASE_URL`, the server writes a SQLite file (`GAMES_DB`, `.data/games.sqlite` by default); with it, PostgreSQL ([below](#postgresql)). The image always sets `DATABASE_URL`: to the PostgreSQL it carries, or to the one Compose gives it. A game unused for `GAME_TTL_DAYS` days (365) is deleted, and a store full of them makes room by dropping the least recently used one: a save is never refused.
 
 The id that opens a game is only stored as a keyed hash. The key is drawn at the first start and kept in a `secret` file beside the SQLite file, whatever the store; `GAMES_SECRET` overrides it. There is nothing to configure.
 
@@ -31,9 +33,22 @@ A player who leaves an online game can join it again with the same code, and fin
 
 With `DATABASE_URL` set, such as `postgres://user:password@host:5432/database`, the server keeps everything in that database instead of the SQLite file: saved games, rooms, skins bought with ROY, the caps and counted waves of ROY, progress, kills and runs. It creates its tables at the first start, and asks again for a minute while the database is still starting. It talks to PostgreSQL through [Drizzle](https://orm.drizzle.team): the tables are declared in `server/schema.ts`, and nothing else is to be installed or run.
 
-At that first start, if the SQLite file is there and the database does not hold its data yet, the server copies every table of the file into the database, in one transaction, and writes down in the database (`meta`) that it did: the copy never runs again. It logs what it copied, table by table. The file is never written again, and it is not deleted: it stays in the volume as a backup, with a dated copy beside it (`/data/games.backup-2026-12-27T10-00-00.sqlite`). Back the PostgreSQL volume up as well: it is the store from then on.
+At that first start, if the SQLite file is there and the database does not hold its data yet, the server copies every table of the file into the database, in one transaction, and writes down in the database (`meta`) that it did: the copy never runs again. It logs what it copied, table by table. The file is never written again, and it is not deleted: it stays in the volume as a backup, with a dated copy beside it (`/data/games.backup-2026-12-27T10-00-00.sqlite`). A copy that fails changes nothing: its transaction is rolled back, the server stops with a message that names the cause, and the next start tries again. Back the `/data` volume up: it holds the store from then on.
 
-In Coolify, the compose file is enough: it declares the `postgres` service, the server waits for it, and `DATABASE_URL` points at it by default. Set `POSTGRES_PASSWORD` before the first deployment. To use another database instead, a PostgreSQL service of Coolify for instance:
+### The PostgreSQL of the image
+
+Built from the `Dockerfile` alone, the image carries PostgreSQL 17 (the same major as the `postgres:17-alpine` of `compose.yaml`), and `server/entrypoint.sh` runs it beside the server as the same `node` user, without root:
+
+- The cluster lives in `/data/postgres`; nothing is kept elsewhere. The volume stays owned by uid 1000, and the files of the old version are left untouched.
+- At the first start the script initialises the cluster, draws the password of the role `pixel_siege` into `/data/postgres/password` (mode `0600`, never printed), starts PostgreSQL on `127.0.0.1:5432` only (no port is exposed), creates the role and the database `pixel_siege` when they are missing, sets `DATABASE_URL`, then starts the server. An interrupted first start is completed at the next one.
+- On `SIGTERM` it stops the server first, then PostgreSQL; if the server or PostgreSQL dies, the container stops so that Docker starts it again.
+- `/data` then holds `games.sqlite` (kept as the backup) and its dated copies, `secret`, `turn-users.db`, `postgres/` and `postgres.lock`. The first start takes a few seconds more for the initialisation: give the health check in Coolify a start period of a minute.
+- **One container at a time on `/data/postgres`.** The script takes an exclusive lock on `/data/postgres.lock` and stops at once (exit code 78) when another container holds it. Coolify's rolling update starts the new container while the old one still runs: in the application, under **Advanced > Container > Container naming**, choose **Consistent name (no rolling updates)**, then deploy.
+- The very first deployment of this image runs while the previous one (on SQLite) may still be writing `games.sqlite`: the copy is a consistent snapshot, but what the old server writes after it stays in the file. Deploy at a quiet moment, or stop the old container first.
+
+### With Compose, or another database
+
+In Coolify, the compose file is enough: it declares the `postgres` service, the server waits for it, and `DATABASE_URL` points at it by default; the embedded PostgreSQL then stays off. Set `POSTGRES_PASSWORD` before the first deployment. To use another database instead, a PostgreSQL service of Coolify for instance:
 
 1. Create the PostgreSQL service in the same project, and make sure the game can reach it (same Docker network).
 2. Copy its internal connection string on its page.

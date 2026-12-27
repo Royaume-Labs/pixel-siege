@@ -212,18 +212,24 @@ describe('the copy of a SQLite store', () => {
     await filled(file)
     const { sql, asked } = recording()
 
-    await expect(
-      copySqliteStore(file, {
-        query: async (text, values) => {
-          if (text.startsWith('INSERT INTO kills')) {
-            asked.push({ text, values })
-            throw new Error('relation "kills" is broken')
-          }
+    const failure = await copySqliteStore(file, {
+      query: async (text, values) => {
+        if (text.startsWith('INSERT INTO kills')) {
+          asked.push({ text, values })
+          throw new Error('relation "kills" is broken')
+        }
 
-          return sql.query(text, values)
-        },
-      }),
-    ).rejects.toThrow('is broken')
+        return sql.query(text, values)
+      },
+    }).catch((error: unknown) => error as Error)
+
+    if (!(failure instanceof Error)) throw new Error('The copy should have failed')
+
+    expect(failure.message).toContain('relation "kills" is broken')
+    expect(failure.message).toContain('rolled back')
+    expect(failure.message).toContain('Nothing was changed in the database')
+    expect(failure.message).toContain('SQLite file is untouched')
+    expect(failure.message).toContain('The next start tries the copy again')
 
     // The tables before the broken one were written, and none of it stays.
     expect(asked.some(({ text }) => text.startsWith('INSERT INTO games'))).toBe(true)

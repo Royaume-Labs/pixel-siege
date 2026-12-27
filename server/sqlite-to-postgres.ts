@@ -106,6 +106,11 @@ export async function copySqliteStore(path: string, sql: SqlRunner, { now = Date
     return counts
   } catch (error) {
     await sql.query('ROLLBACK').catch(() => undefined)
-    throw error
+    const reason = error instanceof Error ? error.message : String(error)
+    throw new Error(
+      `The copy of ${path} into PostgreSQL failed and its transaction was rolled back: ${reason}\n` +
+        'Nothing was changed in the database and the SQLite file is untouched. The next start tries the copy again.',
+      { cause: error },
+    )
   }
 }
