@@ -68,6 +68,8 @@ annoncée qu'une fois.
   partie, 350 à 400 dans les dernières vagues, sans explosion du butin.
 - Le plafond de ROY gagnés par jour passe de 5 000 à 12 000 : une longue
   session est payée en entier.
+- Le jour et la nuit se voient : la nuit est sombre et bleutée, les fenêtres et
+  les lampes éclairent ; le jour est clair et chaud, sous un ciel bleu.
 
 ### Interface
 
