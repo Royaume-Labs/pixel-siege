@@ -25,7 +25,6 @@ export class Arrival {
   readonly #game: Game
   #look = { yaw: 0, pitch: 0 }
   readonly #lookDelta = { x: 0, y: 0 }
-  readonly #skips = new Set<number>()
   #seen = { light: '', stage: '', flare: false, low: false, out: false }
 
   constructor(game: Game) {
@@ -81,7 +80,6 @@ export class Arrival {
       zone: { x, y: this.#game.world.heightAt(x, z), z },
       authoritative: this.#game.link?.role !== 'guest',
     })
-    this.#skips.clear()
     this.#look = { yaw: 0, pitch: 0 }
     this.#seen = { light: 'red', stage: '', flare: false, low: false, out: false }
 
@@ -111,11 +109,7 @@ export class Arrival {
     drop.add(from)
     if (action === 'stand') drop.stand(from)
     else if (action === 'jump') drop.jump(from)
-    else {
-      this.#skips.add(from)
-      const everyone = [...drop.jumpers.keys()]
-      if (everyone.every((id) => this.#skips.has(id))) drop.skip()
-    }
+    else drop.vote(from)
   }
 
   /** Aboard and in the air: nobody walks, shoots or is attacked yet. */
@@ -362,7 +356,7 @@ export class Arrival {
       flare: drop.cabinTime >= DROP[drop.mode].flare && drop.cabinTime < DROP[drop.mode].flare + 4,
       jumpOrder: drop.mode === 'solo' && drop.light === 'green' && stage === 'seated',
       fade: this.view?.fade ?? 0,
-      skip: drop.skippable ? { votes: this.#skips.size, players: drop.jumpers.size } : null,
+      skip: drop.skippable ? { votes: drop.votes.size, players: drop.jumpers.size } : null,
     }
   }
 

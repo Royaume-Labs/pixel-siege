@@ -80,4 +80,29 @@ describe('DropSystem', () => {
     expect(guest.stage(1).stage).toBe(host.stage(1).stage)
     expect(guest.jumpers.get(0)).toEqual(host.jumpers.get(0))
   })
+
+  it('skips once everybody aboard has voted', () => {
+    const system = drop({ skippable: true })
+
+    system.add(1)
+    system.add(2)
+    system.vote(0)
+    expect(system.skipped).toBe(false)
+    system.vote(1)
+    expect(system.skipped).toBe(false)
+    system.vote(2)
+    expect(system.skipped).toBe(true)
+  })
+
+  it('carries the votes to the guests over the mirror', () => {
+    const host = drop()
+    const guest = drop({ localId: 1, authoritative: false })
+
+    host.add(1)
+    host.vote(0)
+    guest.apply(host.mirror())
+
+    expect(guest.votes.size).toBe(1)
+    expect(guest.skipped).toBe(false)
+  })
 })

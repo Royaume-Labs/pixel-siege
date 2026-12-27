@@ -14,10 +14,11 @@ export interface Jumper {
   jumpedAt: number | null
 }
 
-/** Times of stands and jumps, as sent by the host. */
+/** Times of stands and jumps, and the skip votes, as sent by the host. */
 export interface DropMirror {
   time: number
   players: Readonly<Record<string, readonly [number | null, number | null]>>
+  votes: readonly number[]
 }
 
 export interface Point {
@@ -100,6 +101,17 @@ export class DropSystem {
 
   remove(id: number) {
     if (id !== this.localId) this.jumpers.delete(id)
+  }
+
+  /** The players who voted to skip, shown to everyone. */
+  readonly votes = new Set<number>()
+
+  /** One vote to skip: once everybody aboard has voted, the arrival is skipped. */
+  vote(id: number) {
+    this.add(id)
+    this.votes.add(id)
+
+    if ([...this.jumpers.keys()].every((aboard) => this.votes.has(aboard))) this.skip()
   }
 
   /** Seconds since boarding; negative during the aerial shot. */
@@ -236,10 +248,11 @@ export class DropSystem {
     return {
       time: this.time,
       players: Object.fromEntries([...this.jumpers.values()].map((j) => [j.id, [j.stoodAt, j.jumpedAt]])),
+      votes: [...this.votes],
     }
   }
 
-  apply({ time, players }: DropMirror) {
+  apply({ time, players, votes }: DropMirror) {
     if (Math.abs(time - this.time) > DRIFT) this.time = time
 
     for (const [id, [stoodAt, jumpedAt]] of Object.entries(players)) {
@@ -247,6 +260,8 @@ export class DropSystem {
       jumper.stoodAt = stoodAt
       jumper.jumpedAt = jumpedAt
     }
+    // Merged, not replaced: a vote of ours still on its way is not lost.
+    for (const id of votes) this.votes.add(id)
   }
 
   /** Cabin time at which a player is out of the aircraft. */
