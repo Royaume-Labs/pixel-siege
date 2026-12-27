@@ -78,7 +78,7 @@ export function read(gltf: Gltf, data: Buffer, index: number): number[] {
 }
 
 /** `v` turned by the quaternion `q`. */
-function rotate([x, y, z]: number[], [qx, qy, qz, qw]: number[]) {
+export function rotate([x, y, z]: number[], [qx, qy, qz, qw]: number[]) {
   const tx = 2 * (qy! * z! - qz! * y!)
   const ty = 2 * (qz! * x! - qx! * z!)
   const tz = 2 * (qx! * y! - qy! * x!)
