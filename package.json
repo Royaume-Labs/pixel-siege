@@ -19,6 +19,7 @@
     "@base-ui/react": "^1.10.0",
     "@fontsource/barlow-condensed": "^6.0.0",
     "@fontsource/vt323": "^5.3.1",
+    "drizzle-orm": "^0.45.4",
     "pg": "^8.23.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
