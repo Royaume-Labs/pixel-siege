@@ -4,6 +4,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { MAX_PLAYERS, SESSION_ENDPOINT } from '../src/game/net/protocol.ts'
 import type { SessionMessage } from '../src/game/net/session.ts'
 import { SocketSession } from '../src/game/net/socket-session.ts'
+import { openGameStore } from './game-store.ts'
 import { attachSessionRelay } from './session-relay.ts'
 
 const server = createServer()
@@ -176,6 +177,41 @@ describe('session relay', () => {
     }
 
     expect(reason).toBe('Too many attempts')
+  })
+})
+
+describe('a run the server lost', () => {
+  it('is found again after a restart, before any checkpoint', async () => {
+    const store = openGameStore(':memory:')
+    const first = createServer()
+
+    attachSessionRelay(first, undefined, store)
+    await new Promise<void>((resolve) => first.listen(0, resolve))
+    const { port } = first.address() as AddressInfo
+    const host = new SocketSession(`ws://localhost:${port}${SESSION_ENDPOINT}`)
+    const code = await host.host()
+    host.send({ type: 'start-run', seed: 'A', difficulty: 'normal' })
+    // The server dies before the host sent its first checkpoint.
+    await eventually(() => expect(store.loadRoom(code)).not.toBeNull())
+    host.leave()
+    first.close()
+
+    const second = createServer()
+
+    attachSessionRelay(second, undefined, store)
+    await new Promise<void>((resolve) => second.listen(0, resolve))
+    const other = second.address() as AddressInfo
+    const back = new SocketSession(`ws://localhost:${other.port}${SESSION_ENDPOINT}`)
+    const inbox: SessionMessage[] = []
+
+    back.receive((message) => inbox.push(message))
+    await back.join(code)
+    expect(back.isHost).toBe(true)
+    // No checkpoint yet: the run starts over, but the room is there.
+    expect(back.takeCheckpoint()).toBeUndefined()
+    await eventually(() => expect(inbox).toContainEqual({ type: 'start-run', seed: 'A', difficulty: 'normal' }))
+    back.leave()
+    second.close()
   })
 })
 

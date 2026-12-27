@@ -261,7 +261,9 @@ export function attachSessionRelay(
       const { seed, difficulty } = message
       room.run = { seed, difficulty }
       room.checkpoint = null
-      store.removeRoom(code)
+      // Saved at once: a server that dies before the first checkpoint, two
+      // seconds later, leaves the squad a room to come back to.
+      save(code, room)
     }
 
     for (const [other, peer] of room.players) {
