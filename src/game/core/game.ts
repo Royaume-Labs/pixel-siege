@@ -113,7 +113,8 @@ export class Game {
   wallet: Wallet | undefined
 
   seed: string
-  readonly startingWeapons: readonly string[]
+  /** The loadout given to the game, or `null` for the one of each difficulty. */
+  readonly startingWeapons: readonly string[] | null
   runWeapons: readonly string[]
   difficulty: DifficultyDefinition = DIFFICULTIES.normal
   /** Gameplay draws of the current run, `null` outside a run. */
@@ -175,7 +176,7 @@ export class Game {
     assetManager = null,
     modelFactory = null,
     seed = DEFAULT_SEED,
-    loadout = DIFFICULTIES.normal.start,
+    loadout,
     world,
     overview = false,
     hour,
@@ -214,8 +215,8 @@ export class Game {
     this.drawn = Boolean(canvas)
 
     this.seed = seed
-    this.startingWeapons = loadout
-    this.runWeapons = loadout
+    this.startingWeapons = loadout ?? null
+    this.runWeapons = loadout ?? DIFFICULTIES.normal.start
     this.overview = overview
     this.forcedHour = hour
     this.world = world ?? new World()
@@ -428,7 +429,7 @@ export class Game {
     this.difficulty = DIFFICULTIES[difficulty]
     this.notice = null
     this.announcement = null
-    this.runWeapons = weapons ?? this.startingWeapons
+    this.runWeapons = weapons ?? this.startingWeapons ?? this.difficulty.start
     prepareRun(this, seed)
     this.arrival.arm(seed, drop)
     applyRunSettings(this)

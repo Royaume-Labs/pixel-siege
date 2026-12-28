@@ -36,7 +36,7 @@ export const DIFFICULTIES: Readonly<Record<DifficultyId, DifficultyDefinition>> 
     speed: 0.9,
     scoreMul: 0.7,
     loot: 1.5,
-    start: ['axe'],
+    start: ['heavy-assault-rifle', 'magnum-revolver'],
     startAmmo: 1.2,
   },
   normal: {
@@ -48,7 +48,7 @@ export const DIFFICULTIES: Readonly<Record<DifficultyId, DifficultyDefinition>> 
     speed: 1.0,
     scoreMul: 1.0,
     loot: 1.0,
-    start: ['axe'],
+    start: ['rifle', 'pistol'],
     startAmmo: 1.0,
   },
   hard: {
@@ -60,7 +60,7 @@ export const DIFFICULTIES: Readonly<Record<DifficultyId, DifficultyDefinition>> 
     speed: 1.08,
     scoreMul: 1.5,
     loot: 0.75,
-    start: ['axe'],
+    start: ['tactical-carbine', 'compact-pistol'],
     startAmmo: 0.85,
   },
   nightmare: {
@@ -72,7 +72,7 @@ export const DIFFICULTIES: Readonly<Record<DifficultyId, DifficultyDefinition>> 
     speed: 1.18,
     scoreMul: 2.2,
     loot: 0.55,
-    start: ['axe'],
+    start: ['shotgun', 'machette'],
     startAmmo: 0.7,
   },
 })

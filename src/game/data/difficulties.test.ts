@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { DIFFICULTIES } from '@/game/data/difficulties'
 import { expectDeeplyFrozen } from '@/game/data/frozen.test-helper'
+import { WEAPONS } from '@/game/data/weapons'
 
 describe('DIFFICULTIES', () => {
   it('contains the four difficulties in order', () => {
@@ -9,6 +10,18 @@ describe('DIFFICULTIES', () => {
 
   it('keeps the definitions unchanged', () => {
     expect(DIFFICULTIES).toMatchSnapshot()
+  })
+
+  it('gives each difficulty its own deployment weapons', () => {
+    const loadouts = Object.values(DIFFICULTIES).map(({ start }) => start.join('+'))
+
+    expect(new Set(loadouts).size).toBe(4)
+
+    for (const difficulty of Object.values(DIFFICULTIES)) {
+      expect(difficulty.start).toHaveLength(2)
+
+      for (const id of difficulty.start) expect(WEAPONS.some((weapon) => weapon.id === id)).toBe(true)
+    }
   })
 
   it('is deeply immutable', () => {
