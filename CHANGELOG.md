@@ -33,7 +33,7 @@ annoncée qu'une fois.
 ### Mises à jour
 
 - La page Mises à jour reprend la disposition des statistiques : les versions à gauche, tout le contenu de la version à droite.
-- Le bot Discord n'envoie plus qu'une seule carte courte par version, avec les points importants ; le reste se lit dans le jeu.
+- Le bot Discord n'envoie plus qu'une seule carte courte par version, avec les points importants et un bouton « Voir le changelog complet » ; le reste se lit dans le jeu.
 
 ### Boutique et équipement
 
@@ -51,6 +51,7 @@ annoncée qu'une fois.
 ### Difficultés et parties
 
 - Chaque difficulté a ses armes de déploiement : AK-47 et Desert Eagle en facile, M4A1 et pistolet en normal, SCAR-H et P226 en difficile, fusil à pompe et machette en cauchemar.
+- L'écran de déploiement présente les armes de la difficulté en étiquettes et son record à part.
 - Reprendre une partie ne laisse plus les zombies attaquer derrière l'écran de chargement : la vague ne démarre qu'une fois le soldat et son arme prêts.
 - Le chargement d'une reprise n'attend plus la musique d'arrivée.
 
