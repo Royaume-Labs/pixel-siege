@@ -63,6 +63,19 @@ COPY --from=build /app/src/game/net ./src/game/net
 COPY --from=build /app/src/shared ./src/shared
 # The WebRTC addresses the server hands out at /api/webrtc.
 COPY --from=build /app/src/ui/voice/ice-servers.ts ./src/ui/voice/ice-servers.ts
+# The server must link before the image is kept: a name imported that nothing
+# exports, or a file of `src/` the lines above left out, stops the build here
+# rather than the server at each start of its container. `main.ts` is loaded as
+# its imports alone, so that nothing starts.
+RUN node --import ./server/alias.mjs --input-type=module -e "\
+import { readFileSync } from 'node:fs';\
+import { registerHooks } from 'node:module';\
+import { pathToFileURL } from 'node:url';\
+const main = pathToFileURL('server/main.ts').href;\
+const imports = /^import\s+(?:type\s+)?(?:[^\x27\x22]*?\sfrom\s+)?[\x27\x22][^\x27\x22]+[\x27\x22]/gm;\
+registerHooks({ load: (url, context, next) => url === main ? { format: 'module', shortCircuit: true, source: readFileSync(new URL(url), 'utf8').match(imports)?.join('\n') ?? '' } : next(url, context) });\
+await import(main);\
+console.log('server/main.ts linked')"
 USER node
 VOLUME /data
 EXPOSE 4173
