@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
-import { canWear, decodeLook, DEFAULT_LOOK, encodeLook, FREE_PIECES, fullLook, ownedLook, piecePrice, rarityOfPiece, WARDROBE_COLLECTIONS, WARDROBE_RARITIES, WARDROBE_SLOTS, type WardrobeRarity } from '@/game/data/wardrobe'
+import { canWear, decodeLook, DEFAULT_LOOK, encodeLook, FREE_PIECES, fullLook, OUTFIT_DISCOUNTS, outfitDeal, outfitDiscount, outfitOf, outfitPiecePrice, ownedLook, piecePrice, rarityOfPiece, SOLD_OUTFITS, WARDROBE_COLLECTIONS, WARDROBE_RARITIES, WARDROBE_SLOTS, type WardrobeRarity } from '@/game/data/wardrobe'
 
 function nodesOf(path: string) {
   const glb = readFileSync(`public/assets/models/${path}`)
@@ -42,7 +42,7 @@ describe('wardrobe', () => {
     expect(piecePrice('nope')).toBeNull()
   })
 
-  it('prices an outfit by rarity: common for an hour, legendary for about two', () => {
+  it('prices an outfit by rarity: common for an hour, legendary for about two, exclusive above all', () => {
     const outfit = (rarity: WardrobeRarity) => WARDROBE_RARITIES[rarity].price * WARDROBE_SLOTS.length
 
     expect(Object.values(WARDROBE_RARITIES).map(({ price }) => price)).toEqual([120, 300, 700, 1500])
@@ -50,6 +50,7 @@ describe('wardrobe', () => {
     expect(outfit('rare')).toBe(2400)
     expect(outfit('epic')).toBe(5600)
     expect(outfit('legendary')).toBe(12_000)
+    expect(outfit('exclusive')).toBe(32_000)
 
     for (const { pieces } of WARDROBE_COLLECTIONS) {
       for (const { id } of pieces) {
@@ -83,3 +84,42 @@ describe('wardrobe', () => {
     expect(decodeLook('x,x,x,x,x,x,x,x')).toEqual(DEFAULT_LOOK)
   })
 })
+
+  it('sells every outfit but the base soldier, the bots of the kingdom included, with a share off the whole', () => {
+    const sold = new Set(SOLD_OUTFITS.map(({ collection, number }) => `${collection}:${number}`))
+
+    expect(sold.has('royaume:1')).toBe(false)
+    expect(['bots:1', 'bots:4', 'pirates:1', 'pirates:2', 'pirates:3', 'rainette:8'].every((key) => sold.has(key))).toBe(true)
+
+    const corsair = outfitOf('pirates', 1)!
+    const pieces = WARDROBE_SLOTS.map((slot) => corsair.pieces[slot])!
+
+    expect(outfitOf('pirates', 4)).toBeUndefined()
+    expect(outfitOf('nope', 1)).toBeUndefined()
+    expect(outfitOf('pirates', '1')).toBeUndefined()
+
+    const alone = pieces.map((piece) => piecePrice(piece)!)
+    const whole = pieces.map((piece) => outfitPiecePrice(piece)!)
+
+    expect(whole).toEqual(alone.map((price) => price * (1 - outfitDiscount(pieces[0]!))))
+    // The commoner the skin, the larger the share taken off.
+    expect(Object.values(OUTFIT_DISCOUNTS)).toEqual([...Object.values(OUTFIT_DISCOUNTS)].sort((a, b) => b - a))
+    expect(new Set(Object.values(OUTFIT_DISCOUNTS)).size).toBe(Object.keys(OUTFIT_DISCOUNTS).length)
+    expect(outfitPiecePrice(DEFAULT_LOOK.casque!)).toBeNull()
+
+    const deal = outfitDeal(corsair, new Set())
+    expect(deal).toEqual({ missing: pieces, full: alone.reduce((sum, price) => sum + price), price: whole.reduce((sum, price) => sum + price) })
+
+    // What is owned, or free, is never sold again: the share holds for the rest.
+    const partly = outfitDeal(corsair, new Set([pieces[0]!, pieces[1]!]))
+    expect(partly).toEqual({
+      missing: pieces.slice(2),
+      full: alone.slice(2).reduce((sum, price) => sum + price),
+      price: whole.slice(2).reduce((sum, price) => sum + price),
+    })
+    expect(outfitDeal(corsair, new Set(pieces))).toEqual({
+      missing: [],
+      full: 0,
+      price: 0,
+    })
+  })

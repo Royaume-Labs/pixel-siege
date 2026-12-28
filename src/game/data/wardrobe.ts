@@ -41,12 +41,6 @@ export const WARDROBE_RARITIES: Readonly<
 })
 
 /**
- * The bots of the kingdom: soldiers no player dresses, so nothing to sell
- * there. The base soldier comes from the first outfit of the kingdom.
- */
-const FREE_COLLECTIONS: readonly string[] = ['bots']
-
-/**
  * Rarity of the pieces sold, by collection. Soldiers of this world are worth
  * less than the ones of legend, and the least human of all.
  */
@@ -111,6 +105,56 @@ export const piecePrice = (piece: string): number | null => {
 
 /** Whether a piece may be worn: nothing, a free piece, or one the player owns. */
 export const canWear = (piece: string, owned: ReadonlySet<string>) => piece === '' || FREE_PIECES.has(piece) || owned.has(piece)
+/** Share taken off every piece bought with the whole outfit it belongs to: the commoner the skin, the larger the share. */
+export const OUTFIT_DISCOUNTS: Readonly<Record<WardrobeRarity, number>> = deepFreeze({ common: 0.3, rare: 0.2, epic: 0.15, legendary: 0.1, exclusive: 0.05 })
+
+/** Share taken off a piece bought with its whole outfit, by its rarity. */
+export const outfitDiscount = (piece: string): number => OUTFIT_DISCOUNTS[rarityOfPiece(piece) ?? 'common']
+
+/** Price of a piece bought with its whole outfit. */
+export const outfitPiecePrice = (piece: string): number | null => {
+  const price = piecePrice(piece)
+  return price === null ? null : Math.round(price * (1 - outfitDiscount(piece)))
+}
+
+/** Eight pieces, one per slot, sold together as one skin. */
+export interface Outfit {
+  collection: string
+  number: number
+  name: string
+  pieces: SoldierLook
+}
+
+/** Every outfit with a piece for sale: the base soldier has none. */
+export const SOLD_OUTFITS: readonly Outfit[] = WARDROBE_COLLECTIONS.flatMap(({ id, outfits }) =>
+  outfits
+    .filter(({ pieces }) => Object.values(pieces).some((piece) => piecePrice(piece) !== null))
+    .map(({ number, name, pieces }) => ({ collection: id, number, name, pieces })),
+)
+
+/** How a gift, or anything kept, names an outfit: its collection and its number. */
+export const outfitKey = ({ collection, number }: Outfit) => `${collection}:${number}`
+
+/** The outfit a key names, `undefined` when there is none for sale. */
+export const outfitByKey = (key: string): Outfit | undefined => {
+  const [collection, number] = key.split(':')
+  return outfitOf(collection, Number(number))
+}
+
+/** The outfit `number` of a collection, `undefined` when there is none for sale. */
+export const outfitOf = (collection: string, number: unknown): Outfit | undefined =>
+  SOLD_OUTFITS.find((outfit) => outfit.collection === collection && outfit.number === number)
+
+/** What an outfit still costs its buyer: the pieces to buy, their price alone, and their price together. */
+export function outfitDeal({ pieces }: Outfit, owned: ReadonlySet<string>) {
+  const missing = WARDROBE_SLOTS.map((slot) => pieces[slot]).filter((piece): piece is string => !!piece && !canWear(piece, owned))
+
+  const full = missing.reduce((sum, piece) => sum + (piecePrice(piece) ?? 0), 0)
+  const price = missing.reduce((sum, piece) => sum + (outfitPiecePrice(piece) ?? 0), 0)
+
+  return { missing, full, price }
+}
+
 
 function fits(slot: string, piece: unknown): piece is string {
   return piece === '' || PIECES.get(piece as string)?.slot === slot

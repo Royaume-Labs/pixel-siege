@@ -1,5 +1,90 @@
 /* BOUTIQUE and CASIER: the skins on the left, the weapon in hand drawn behind by the game. */
 
+/* The ways into the shop: a tile each, from the left edge, filling the height left under the title. */
+.ui-page:has(.shop__sections) {
+  min-height: 100%;
+}
+
+.shop__sections {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: calc(12 * var(--ui-unit));
+  flex: 1;
+  min-height: 0;
+}
+
+/* Skins personnage: the choice between whole skins and pieces, and what the choice saves. */
+.shop-character__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(10 * var(--ui-unit)) calc(16 * var(--ui-unit));
+}
+
+.shop-character__bar .ui-note {
+  margin-left: auto;
+}
+
+/* A skin given, not taken yet: said above the lists, as a purchase is. */
+.shop__gift {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(8 * var(--ui-unit)) calc(16 * var(--ui-unit));
+  padding: calc(10 * var(--ui-unit)) calc(16 * var(--ui-unit));
+  background:
+    linear-gradient(180deg, var(--color-accent-soft), rgb(240 180 60 / 0.04)), linear-gradient(180deg, var(--color-bg-overlay), var(--color-bg-raised));
+  border: 1px solid var(--color-accent);
+}
+
+.shop__gift b {
+  color: var(--color-accent);
+  letter-spacing: var(--track);
+  text-transform: uppercase;
+}
+
+.shop__gift .ui-button {
+  margin-left: auto;
+}
+
+/* The pieces one by one: the soldier on the left, every collection on the right. */
+.shop-character {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: calc(20 * var(--ui-unit));
+  flex: 1;
+  min-height: 0;
+}
+
+.shop-character__pieces {
+  min-height: 0;
+  padding: calc(2 * var(--ui-unit)) calc(6 * var(--ui-unit)) calc(6 * var(--ui-unit)) calc(2 * var(--ui-unit));
+  overflow-y: auto;
+}
+
+.shop-pieces__collection {
+  margin-bottom: calc(10 * var(--ui-unit));
+}
+
+/* The pieces of one slot, under the name of the slot. */
+.shop-character__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(calc(130 * var(--ui-unit)), 1fr));
+  gap: calc(8 * var(--ui-unit));
+}
+
+@media (max-width: 1000px) {
+  .shop__sections {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .shop-character {
+    grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+}
+
 .skin-shop__note {
   margin: 0;
   text-align: center;
