@@ -10,6 +10,53 @@ Une version est annoncée quand son en-tête `## [x.y.z] - AAAA-MM-JJ` est dans 
 fichier : ajoutez-le au moment de la publier, jamais avant. Chaque version n'est
 annoncée qu'une fois.
 
+## [0.5.1] - 2026-12-28
+
+### À retenir
+
+- Une barre d’endurance sous la vie : le sprint, les roulades, les glissades et le super saut la puisent, le repos la remplit. Vide, vous êtes essoufflé et le sprint ne repart qu’avec un peu d’air.
+- Un zombie se tire dès qu’il sort du sol : plus une balle ni une grenade de perdue sur une vague qui remonte.
+- La carte du joueur, en bas à gauche, se pose sur un fond sombre et flouté comme les armes et la vague, avec un seul second souffle à côté des ROY.
+- Les caisses militaires rendent parfois des grenades ou une trousse de soin.
+- Sur la page d’un skin, chaque pièce s’achète directement depuis « Contenu du skin », sans passer par la page de la pièce.
+- Le bot Discord connaît votre fiche : `/profil` montre votre tenue et sa photo, vos statistiques, vos rangs et vos ROY ; `/classement` se parcours par onglets.
+
+### Endurance
+
+- Une barre d’endurance, fine et ambre, sous la barre de vie. Elle se vide en sprintant, et chaque roulade, glissade ou super saut en coûte un morceau.
+- Elle se remplit dès que vous arrêtez de vous dépenser, après un court instant.
+- Une barre vide vous essouffle : le sprint s’arrête, et il ne reprend que lorsque vous avez repris un peu d’endurance. Les roulades et le super saut refusent aussi de partir sans assez d’endurance.
+
+### Interface
+
+- La carte du joueur (nom, vie, endurance, ROY) se pose sur un fond translucide et flouté, comme celles des armes, de la vague et de la carte.
+- Un seul second souffle est montré, à gauche des ROY : c’est celui qu’une partie tient.
+- La minimap dit quelle touche ouvre la carte du royaume en grand.
+- L’écusson tricolore des Gilets jaunes affiche son rouge.
+
+### Commandes
+
+- Deux emplacements d’armes, et pas neuf : les commandes n’en listent que deux, comme le sac.
+- Les touches s’écrivent comme sur votre clavier, et non comme sur un clavier américain : un Z azerty reste un Z, partout dans le jeu, dès la première visite.
+
+### Butin
+
+- Les caisses militaires contiennent parfois deux grenades ou une trousse de soin, en plus des munitions, des soins et du bouclier.
+
+### Boutique
+
+- Sur la page d’un skin, chaque pièce pas encore possédée a son bouton d’achat dans « Contenu du skin », toujours en deux clics ; cliquer sur la pièce ouvre toujours sa page pour l’essayer.
+- Le bouton « Acheter ses pièces séparément » disparaît de la page d’un skin : la vue « Pièces séparées » reste en haut de la boutique.
+- Le vestiaire le dit clair : un essai ne s’achète pas ici, mais à la boutique, pièce par pièce ou en skin complet.
+
+### Discord
+
+- `/profil` montre un joueur comme le jeu le connaît : ses statistiques et ses rangs, la tenue qu’il porte avec sa photo, les skins de ses armes, ce qu’il possède et les ROY sur son compte. La carte prend la couleur de la rareté de sa tenue.
+- `/classement` se change en un clic d’onglet : Zombies, Vagues, Victoires ; un bouton « Mon profil » ouvre votre fiche.
+- `/stats` donne le jeu en chiffres et les meilleurs de chaque classement ; `/aide` liste ce que sait faire le bot.
+- Les salons annoncés ont un bouton « Rejoindre la partie ».
+- La tenue que vous portez au vestiaire est partagée automatiquement avec le bot, avec sa photo.
+
 ## [0.5.0] - 2026-12-28
 
 ### À retenir
