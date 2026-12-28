@@ -164,3 +164,76 @@ html:not(.phone) .install-prompt {
   margin-right: 0.3em;
   vertical-align: -0.2em;
 }
+
+/* Mises à jour: the versions on the left, the notes of the picked one on the right. */
+.changelog {
+  display: flex;
+  flex-direction: column;
+  gap: calc(14 * var(--ui-unit));
+  text-align: left;
+}
+
+.changelog__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: calc(4 * var(--ui-unit)) calc(14 * var(--ui-unit));
+  margin-bottom: calc(12 * var(--ui-unit));
+  padding-bottom: calc(8 * var(--ui-unit));
+  border-bottom: 1px solid var(--color-line);
+}
+
+.changelog__version {
+  font-size: calc(42 * var(--ui-unit));
+  color: var(--color-accent);
+}
+
+.changelog__date {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: calc(13 * var(--ui-unit));
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text-dim);
+}
+
+.changelog__sections {
+  display: flex;
+  flex-direction: column;
+  gap: calc(12 * var(--ui-unit));
+}
+
+.changelog__section-title {
+  margin: 0 0 calc(6 * var(--ui-unit));
+  font-family: var(--font-display);
+  font-size: calc(24 * var(--ui-unit));
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text);
+}
+
+.changelog__list {
+  display: flex;
+  flex-direction: column;
+  gap: calc(4 * var(--ui-unit));
+  margin: 0;
+  padding-left: calc(18 * var(--ui-unit));
+  font-size: calc(15 * var(--ui-unit));
+  line-height: 1.45;
+  color: var(--color-text);
+}
+
+.changelog__list li::marker {
+  color: var(--color-accent);
+}
+
+.changelog__section--highlights {
+  padding: calc(10 * var(--ui-unit)) calc(14 * var(--ui-unit));
+  background: var(--color-accent-soft);
+  border-left: 2px solid var(--color-accent);
+}
+
+.changelog__section--highlights .changelog__section-title {
+  color: var(--color-accent);
+}

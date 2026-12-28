@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Button } from '@/ui/components/button'
+import { classNames } from '@/ui/components/class-names'
 import { Heading } from '@/ui/components/heading'
 import { MenuList } from '@/ui/components/menu-list'
 import { Screen, type KeyHint, type ScreenVeil } from '@/ui/components/screen'
@@ -20,6 +21,8 @@ export interface EntryMenuProps {
   /** What the chapter is, told under the entries of the home. */
   intel?: ReactNode
   onBack?: () => void
+  /** Whether the briefing plate of the focused entry is shown on the right. */
+  briefing?: boolean
   veil?: ScreenVeil
   hints?: KeyHint[]
   children?: ReactNode
@@ -30,7 +33,7 @@ export interface EntryMenuProps {
  * the focused one on the right. Entries without `onSelect` are still to
  * come: disabled and tagged.
  */
-export function EntryMenu({ label, title, subtitle, level, entries, intel, onBack, veil, hints = [], children }: EntryMenuProps) {
+export function EntryMenu({ label, title, subtitle, level, entries, intel, onBack, briefing = true, veil, hints = [], children }: EntryMenuProps) {
   const [focused, setFocused] = useState(entries[0]?.label)
   const columnRef = useRef<HTMLDivElement>(null)
   const current = entries.find((entry) => entry.label === focused)
@@ -41,7 +44,7 @@ export function EntryMenu({ label, title, subtitle, level, entries, intel, onBac
   return (
     <Screen
       label={label}
-      className="menu-screen"
+      className={classNames('menu-screen', !briefing && 'menu-screen--no-brief')}
       veil={veil}
       hints={[
         { keys: '↑ ↓', label: 'Naviguer' },
@@ -69,18 +72,15 @@ export function EntryMenu({ label, title, subtitle, level, entries, intel, onBac
               {!entry.onSelect && <span className="ui-button__tag">Bientôt</span>}
             </Button>
           ))}
-          {onBack && (
-            <Button variant="nav" className="ui-back" onClick={onBack}>
-              RETOUR
-            </Button>
-          )}
         </MenuList>
       </div>
-      <aside className="menu-screen__brief ui-panel" aria-label="Briefing">
-        <p className="ui-heading__kicker">Briefing</p>
-        <h2 className="menu-screen__brief-title">{current?.label}</h2>
-        {current?.brief && <p>{current.brief}</p>}
-      </aside>
+      {briefing && (
+        <aside className="menu-screen__brief ui-panel" aria-label="Briefing">
+          <p className="ui-heading__kicker">Briefing</p>
+          <h2 className="menu-screen__brief-title">{current?.label}</h2>
+          {current?.brief && <p>{current.brief}</p>}
+        </aside>
+      )}
       {intel && <div className="menu-screen__intel">{intel}</div>}
       {children}
     </Screen>

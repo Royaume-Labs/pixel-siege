@@ -7,6 +7,10 @@
   gap: calc(40 * var(--ui-unit));
 }
 
+.menu-screen--no-brief .ui-screen__body {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .menu-screen__column {
   display: flex;
   flex-direction: column;
@@ -373,4 +377,70 @@ html:not(.phone) .menu-screen__column--page .ui-back {
   to {
     transform: translateZ(var(--panorama-half)) rotateY(360deg);
   }
+}
+
+/* Home: the soldier walks on the right, the way into the game on the left. */
+.home-screen .ui-screen__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: calc(32 * var(--ui-unit));
+}
+
+.home-screen__intro {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(18 * var(--ui-unit));
+  width: min(calc(520 * var(--ui-unit)), 100%);
+}
+
+.home-screen__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(10 * var(--ui-unit));
+}
+
+.home-screen__actions .ui-button--primary {
+  min-width: calc(230 * var(--ui-unit));
+  min-height: calc(56 * var(--ui-unit));
+  font-size: calc(20 * var(--ui-unit));
+}
+
+.home-screen__hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  align-self: stretch;
+  min-height: calc(380 * var(--ui-unit));
+  margin: 0;
+  padding: calc(16 * var(--ui-unit)) calc(20 * var(--ui-unit)) calc(18 * var(--ui-unit));
+  background: radial-gradient(ellipse at 50% 35%, rgb(240 180 60 / 0.1), transparent 58%), linear-gradient(180deg, rgb(24 27 31 / 0.55), rgb(8 9 11 / 0.35));
+  border: 1px solid var(--color-line);
+  border-left: 3px solid var(--color-accent);
+}
+
+.home-screen__canvas {
+  width: 100%;
+  height: calc(480 * var(--ui-unit));
+  max-height: 62vh;
+}
+
+.home-screen__hero-tag {
+  position: absolute;
+  right: calc(16 * var(--ui-unit));
+  bottom: calc(12 * var(--ui-unit));
+  font-family: var(--font-mono);
+  font-size: calc(12 * var(--ui-unit));
+  letter-spacing: var(--track-wide);
+  text-transform: uppercase;
+  color: var(--color-text-dim);
+}
+
+.home-screen__hero-error {
+  margin: 0;
+  color: var(--color-text-dim);
 }

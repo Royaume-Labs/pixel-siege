@@ -27,6 +27,7 @@ describe('MenuScreen', () => {
   afterEach(() => {
     rendered?.unmount()
     rendered = null
+    window.history.replaceState(null, '', '/')
     vi.unstubAllGlobals()
   })
 
@@ -121,23 +122,42 @@ describe('MenuScreen', () => {
     expect(render({ shop: shop('roy') }).textContent).toContain('BOUTIQUE')
   })
 
-  it('walks the enabled home entries with the arrow keys', () => {
-    render()
+  it('opens the sections from the top navigation bar, multiplayer in place of play', () => {
+    const container = render()
+    const link = (text: string) => [...container.querySelectorAll('.top-nav__link')].find((element) => element.textContent === text)
 
-    expect(document.activeElement!.textContent).toBe('JOUER')
-    press('ArrowDown')
-    expect(document.activeElement!.textContent).toBe('VESTIAIRE')
-    press('ArrowUp')
-    press('ArrowUp')
-    expect(document.activeElement!.textContent).toBe('STATISTIQUES')
+    expect(link('JOUER')).toBeUndefined()
+    expect(link('MULTIJOUEUR')).toBeDefined()
+    click(link('VESTIAIRE')!)
+    expect(container.textContent).toContain('VESTIAIRE')
+    expect(container.querySelector('.top-nav__link[aria-current="page"]')!.textContent).toBe('VESTIAIRE')
+    click(link('STATISTIQUES')!)
+    expect(container.querySelector('.top-nav__link[aria-current="page"]')!.textContent).toBe('STATISTIQUES')
+    click(container.querySelector('[aria-label="Accueil"]')!)
+    expect(container.querySelector('.home-screen')).not.toBeNull()
+  })
+
+  it('offers to start or resume a solo game on the home, without the old texts', () => {
+    const container = render({
+      savedGames: [{ id: 'save-1', difficulty: 'normal', wave: 3, score: 1200, savedAt: 1 }],
+      onResumeGame: () => {},
+      onDeleteGame: () => {},
+    })
+
+    expect(container.textContent).not.toContain('Opération Royaume')
+    expect(container.textContent).not.toContain('Toute l’interface')
+    expect(container.textContent).toContain('Votre opérateur')
+    expect(button(container, 'REPRENDRE')).toBeDefined()
+    expect(button(container, 'DÉMARRER UNE PARTIE')).toBeDefined()
+    click(button(container, 'REPRENDRE')!)
+    expect(container.textContent).toContain('MES PARTIES')
   })
 
   it('deploys with the picked difficulty and nothing else', () => {
     const onPlay = vi.fn()
     const container = render({ onPlay })
 
-    click(button(container, 'JOUER')!)
-    click(button(container, 'SOLO')!)
+    click(button(container, 'DÉMARRER UNE PARTIE')!)
     click(container.querySelectorAll('[role="radio"]')[1])
     click(button(container, 'DÉPLOYER')!)
 
@@ -147,28 +167,15 @@ describe('MenuScreen', () => {
   it('steps back one screen per Escape', () => {
     const container = render()
 
-    click(button(container, 'JOUER')!)
-    click(button(container, 'SOLO')!)
-    press('Escape')
-    expect(button(container, 'SOLO')).toBeDefined()
-    press('Escape')
-
-    expect(button(container, 'JOUER')).toBeDefined()
-  })
-
-  it('goes from the mode straight to the deployment, without a chapter to pick', () => {
-    const container = render()
-
-    click(button(container, 'JOUER')!)
-    click(button(container, 'SOLO')!)
-
+    click(button(container, 'DÉMARRER UNE PARTIE')!)
     expect(button(container, 'DÉPLOYER')).toBeDefined()
+    press('Escape')
+    expect(button(container, 'DÉMARRER UNE PARTIE')).toBeDefined()
   })
 
   it('keeps the ways into a session disabled until a session layer is given', () => {
     const container = render()
 
-    click(button(container, 'JOUER')!)
     click(button(container, 'MULTIJOUEUR')!)
 
     // Tagged as still to come, so their text does not match exactly.
@@ -183,7 +190,6 @@ describe('MenuScreen', () => {
     const multiplayer = { onHost: vi.fn(), onJoin: vi.fn() }
     const container = render({ multiplayer })
 
-    click(button(container, 'JOUER')!)
     click(button(container, 'MULTIJOUEUR')!)
     click(button(container, 'HÉBERGER UNE PARTIE')!)
 
@@ -203,7 +209,6 @@ describe('MenuScreen', () => {
     const multiplayer = { onHost: vi.fn(), onJoin: vi.fn(), previousCode: 'ABC123' }
     const container = render({ multiplayer })
 
-    click(button(container, 'JOUER')!)
     click(button(container, 'MULTIJOUEUR')!)
     click(button(container, 'REJOINDRE PAR CODE')!)
 
@@ -228,11 +233,11 @@ describe('MenuScreen', () => {
     })
     expect(button(container, 'REJOINDRE')!.disabled).toBe(true)
 
-    // Back to the ways in, then back to the mode.
+    // Back to the ways in, then back to the home.
     press('Escape')
     expect(button(container, 'REJOINDRE PAR CODE')).toBeDefined()
     press('Escape')
-    expect(button(container, 'MULTIJOUEUR')).toBeDefined()
+    expect(container.querySelector('.home-screen')).not.toBeNull()
   })
 
   it('lists the public games on their own screen and joins one with a click', async () => {
@@ -243,7 +248,6 @@ describe('MenuScreen', () => {
     const multiplayer = { onHost: vi.fn(), onJoin: vi.fn() }
     const container = render({ multiplayer })
 
-    click(button(container, 'JOUER')!)
     click(button(container, 'MULTIJOUEUR')!)
     click(button(container, 'PARTIES PUBLIQUES')!)
     await settle()
@@ -259,7 +263,6 @@ describe('MenuScreen', () => {
     publicRooms(null)
     const container = render()
 
-    click(button(container, 'JOUER')!)
     click(button(container, 'MULTIJOUEUR')!)
     click(button(container, 'PARTIES PUBLIQUES')!)
     await settle()
@@ -272,5 +275,21 @@ describe('MenuScreen', () => {
     click(container.querySelector('[aria-label="Paramètres"]')!)
 
     expect(container.textContent).toContain('CONTRÔLES')
+  })
+
+  it('opens the updates from the corner of a menu', () => {
+    const container = render()
+
+    click(container.querySelector('[aria-label="Mises à jour"]')!)
+
+    expect(container.textContent).toContain('MISES À JOUR')
+  })
+
+  it('opens the updates straight from a link', () => {
+    window.history.replaceState(null, '', '/?updates')
+    const container = render()
+
+    expect(container.textContent).toContain('MISES À JOUR')
+    expect(window.location.search).toBe('')
   })
 })

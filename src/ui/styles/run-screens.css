@@ -1,7 +1,7 @@
 /* Deployment: the difficulties across the screen, like a mission select. */
 .deployment .ui-screen__body {
   display: grid;
-  grid-template-columns: 1fr calc(400 * var(--ui-unit));
+  grid-template-columns: minmax(0, 1fr) calc(400 * var(--ui-unit));
   grid-template-rows: auto 1fr auto;
   gap: calc(16 * var(--ui-unit)) calc(32 * var(--ui-unit));
 }
@@ -15,11 +15,12 @@
 }
 
 .deployment .ui-options {
-  grid-column: 1 / -1;
+  grid-column: 1;
   grid-row: 2;
   align-self: end;
-  grid-template-columns: repeat(4, 1fr);
-  width: calc(760 * var(--ui-unit));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  width: 100%;
+  max-width: calc(920 * var(--ui-unit));
   gap: calc(10 * var(--ui-unit));
 }
 
@@ -85,9 +86,18 @@
   align-self: stretch;
   display: flex;
   flex-direction: column;
-  min-width: 0;
-  width: auto;
+  box-sizing: border-box;
+  width: calc(400 * var(--ui-unit));
+  min-width: calc(400 * var(--ui-unit));
+  max-width: calc(400 * var(--ui-unit));
   margin: 0;
+  padding: calc(18 * var(--ui-unit)) calc(22 * var(--ui-unit)) calc(20 * var(--ui-unit));
+  overflow-wrap: anywhere;
+}
+
+.deployment .menu-screen__brief > p:first-of-type {
+  min-height: calc(45 * var(--ui-unit));
+  margin-bottom: calc(8 * var(--ui-unit));
 }
 
 /* The figures of the briefing sit at its bottom, under the text. */
@@ -95,14 +105,56 @@
   margin-bottom: auto;
 }
 
-.deployment .menu-screen__brief .menu-screen__line {
-  margin-top: calc(6 * var(--ui-unit));
-  padding-top: calc(6 * var(--ui-unit));
+.deployment__gear {
+  display: flex;
+  flex-direction: column;
+  gap: calc(8 * var(--ui-unit));
+  margin-top: calc(16 * var(--ui-unit));
+  padding-top: calc(12 * var(--ui-unit));
+  border-top: 1px solid var(--color-line);
 }
 
-.deployment .menu-screen__brief .menu-screen__line:first-of-type {
-  margin-top: calc(20 * var(--ui-unit));
-  padding-top: calc(12 * var(--ui-unit));
+.deployment__info-label {
+  font-size: calc(13 * var(--ui-unit));
+  font-weight: 600;
+  letter-spacing: var(--track);
+  text-transform: uppercase;
+  color: var(--color-text-dim);
+}
+
+.deployment__weapons {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: calc(6 * var(--ui-unit));
+  min-height: calc(32 * var(--ui-unit));
+}
+
+.deployment__weapon {
+  padding: calc(4 * var(--ui-unit)) calc(9 * var(--ui-unit));
+  font-size: calc(13 * var(--ui-unit));
+  font-weight: 700;
+  letter-spacing: var(--track);
+  text-transform: uppercase;
+  color: var(--color-accent);
+  background: var(--color-accent-soft);
+  border: 1px solid rgb(240 180 60 / 0.45);
+}
+
+.deployment__record {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: calc(8 * var(--ui-unit));
+  margin: calc(12 * var(--ui-unit)) 0 0;
+  padding-top: calc(10 * var(--ui-unit));
+  border-top: 1px solid var(--color-line);
+}
+
+.deployment__record b {
+  font-family: var(--font-mono);
+  font-weight: 400;
+  color: var(--color-accent);
 }
 
 .deployment__bar {
@@ -120,14 +172,27 @@
 }
 
 @media (max-width: 1000px) {
+  .deployment .ui-screen__body {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto auto;
+  }
+
   .deployment .ui-options {
-    width: auto;
+    width: 100%;
     grid-template-columns: repeat(2, 1fr);
   }
 
   .deployment .ui-option {
     height: auto;
     aspect-ratio: 4 / 3;
+  }
+
+  .deployment .menu-screen__brief {
+    grid-column: 1;
+    grid-row: 4;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
   }
 }
 

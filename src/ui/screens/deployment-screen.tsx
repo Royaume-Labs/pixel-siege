@@ -96,9 +96,6 @@ export function DeploymentScreen({ difficulties, difficulty, onDifficultyChange,
           onChange={onDifficultyChange}
         />
         <div className="deployment__bar">
-          <Button className="ui-back" onClick={onBack}>
-            RETOUR
-          </Button>
           <Button type="submit" variant="primary">
             DÉPLOYER
           </Button>
@@ -116,11 +113,18 @@ export function DeploymentScreen({ difficulties, difficulty, onDifficultyChange,
             text={`×${multiplier.format(picked[stat.key])}`}
           />
         ))}
-        <p className="menu-screen__line">
-          <span>Équipement</span> {picked.weapons.join(' + ')}
-        </p>
-        <p className="menu-screen__line">
-          <span>Record</span> {best ? formatNumber(best.score) : '—'}
+        <div className="deployment__gear">
+          <span className="deployment__info-label">Équipement</span>
+          <div className="deployment__weapons">
+            {picked.weapons.map((weapon) => (
+              <span key={weapon} className="deployment__weapon">
+                {weapon}
+              </span>
+            ))}
+          </div>
+        </div>
+        <p className="menu-screen__line deployment__record">
+          <span>Record</span> <b>{best ? formatNumber(best.score) : '—'}</b>
         </p>
       </Panel>
     </Screen>

@@ -1,0 +1,120 @@
+import { RoyIcon } from '@/ui/components/roy-icon'
+
+export interface Profile {
+  name: string
+  avatarUrl: string
+  /** ROY balance, `null` when unknown. */
+  roy: number | null
+}
+
+export interface NavItem {
+  label: string
+  onSelect: () => void
+  active?: boolean
+}
+
+export interface TopNavProps {
+  /** Absent without a Discord session. */
+  profile?: Profile
+  /** The sections of the main menu; none in a run or in a lobby. */
+  items?: readonly NavItem[]
+  /** Makes the brand a way back to the home screen. */
+  onHome?: () => void
+  onSettings: () => void
+  /** Opens the page of the updates; the button is there only when given. */
+  onUpdates?: () => void
+  /** Whether the theme of the menus is cut, and what cuts or restores it. */
+  menuMuted?: boolean
+  onMenuMusic?: () => void
+}
+
+/** A line drawing of a speaker; `waves` are heard, `cross` says it is cut. */
+const SPEAKER = 'M11 5 6 9H2v6h4l5 4z'
+const WAVES = 'M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14'
+const CROSS = 'M17 9l6 6M23 9l-6 6'
+/** A sheet of news, its lines written. */
+const UPDATES = 'M5 4h14v16H5zM8 8h8M8 12h8M8 16h5'
+/** A gear of eight teeth. */
+const GEAR =
+  'M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z'
+
+const Brand = ({ onHome }: {
+  onHome?: () => void
+}) => {
+  const content = (
+    <>
+      Pixel <b>Siege</b>
+    </>
+  )
+  return onHome ? (
+    <button type="button" className="top-nav__brand" aria-label="Accueil" onClick={onHome}>
+      {content}
+    </button>
+  ) : (
+    <span className="top-nav__brand">{content}</span>
+  )
+}
+
+/**
+ * Bar of the top of every menu: the sections of the game, the updates, the
+ * music, the settings, and who is playing.
+ */
+export function TopNav({ profile, items = [], onHome, onSettings, onUpdates, menuMuted, onMenuMusic }: TopNavProps) {
+  return (
+    <header className="top-nav">
+      <Brand onHome={onHome} />
+      {items.length > 0 && (
+        <nav className="top-nav__links" aria-label="Navigation principale">
+          {items.map((item) => (
+            <button key={item.label} type="button" className="top-nav__link" aria-current={item.active ? 'page' : undefined} onClick={item.onSelect}>
+              {item.label}
+            </button>
+          ))}
+        </nav>
+      )}
+      <div className="top-nav__actions">
+        {onUpdates && (
+          <button type="button" className="top-nav__action top-nav__action--updates" aria-label="Mises à jour" onClick={onUpdates}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d={UPDATES} />
+            </svg>
+            <span>Mises à jour</span>
+          </button>
+        )}
+        {onMenuMusic && (
+          <button
+            type="button"
+            className="top-nav__action"
+            aria-label={menuMuted ? 'Remettre la musique des menus' : 'Couper la musique des menus'}
+            aria-pressed={menuMuted}
+            onClick={onMenuMusic}
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d={SPEAKER} />
+              <path d={menuMuted ? CROSS : WAVES} />
+            </svg>
+          </button>
+        )}
+        <button type="button" className="top-nav__action" aria-label="Paramètres" onClick={onSettings}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d={GEAR} />
+          </svg>
+        </button>
+        {profile && (
+          <div className="top-nav__profile">
+            <img className="top-nav__avatar" src={profile.avatarUrl} alt="" />
+            <div>
+              <p className="top-nav__name">{profile.name}</p>
+              {profile.roy !== null && (
+                <p className="top-nav__roy">
+                  <RoyIcon />
+                  {new Intl.NumberFormat('fr-FR').format(profile.roy)} ROY
+                </p>
+              )}
+            </div>
+          </div>
+        )}
+      </div>
+    </header>
+  )
+}

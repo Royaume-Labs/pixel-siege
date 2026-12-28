@@ -4,11 +4,12 @@ import { Button } from '@/ui/components/button'
 import { Heading } from '@/ui/components/heading'
 import { Panel } from '@/ui/components/panel'
 import { Squad } from '@/ui/components/squad'
-import { ProfileBadge, type Profile } from '@/ui/components/profile-badge'
+import { TopNav, type Profile } from '@/ui/components/top-nav'
 import { Screen, type KeyHint } from '@/ui/components/screen'
 import { difficultyImage } from '@/ui/difficulty-image'
 import { useEscape } from '@/ui/hooks/use-escape'
 import type { Lobby } from '@/ui/hooks/use-lobby'
+import { ChangelogScreen } from '@/ui/screens/changelog-screen'
 import { SettingsScreen } from '@/ui/screens/settings-screen'
 
 export interface LobbyScreenProps {
@@ -45,11 +46,35 @@ export function LobbyScreen({
   menuMuted,
   onMenuMusic,
 }: LobbyScreenProps) {
-  const [settingsOpen, setSettingsOpen] = useState(false)
-  useEscape(settingsOpen ? undefined : onLeave)
+  const [page, setPage] = useState<'settings' | 'updates' | null>(null)
+  useEscape(page ? undefined : onLeave)
+  const back = () => setPage(null)
+  const topNav = (onHome?: () => void) => (
+    <TopNav
+      profile={profile}
+      onHome={onHome}
+      onSettings={() => setPage('settings')}
+      onUpdates={() => setPage('updates')}
+      menuMuted={menuMuted}
+      onMenuMusic={onMenuMusic}
+    />
+  )
 
-  if (settingsOpen) {
-    return <SettingsScreen settings={settings} onChange={onSettingsChange} onBack={() => setSettingsOpen(false)} />
+  if (page === 'settings') {
+    return (
+      <>
+        {topNav(back)}
+        <SettingsScreen settings={settings} onChange={onSettingsChange} onBack={back} />
+      </>
+    )
+  }
+  if (page === 'updates') {
+    return (
+      <>
+        {topNav(back)}
+        <ChangelogScreen onBack={back} />
+      </>
+    )
   }
 
   return (
@@ -86,7 +111,7 @@ export function LobbyScreen({
           </Button>
         </div>
       </Screen>
-      <ProfileBadge profile={profile} onSettings={() => setSettingsOpen(true)} menuMuted={menuMuted} onMenuMusic={onMenuMusic} />
+      {topNav()}
     </>
   )
 }

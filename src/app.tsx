@@ -79,6 +79,8 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
   const skins = useSkins()
   const wardrobeAccount = useWardrobeAccount()
   const createHandsPreview = useCallback((canvas: HTMLCanvasElement) => game!.createHandsPreview(canvas), [game])
+  const heroSkins = skins.account?.equipped
+  const createHeroPreview = useCallback((canvas: HTMLCanvasElement) => game!.createHeroPreview(canvas, heroSkins ?? {}), [game, heroSkins])
   const [difficulty, setDifficulty] = useState('normal')
   const state = useGameState(game)
   const bestiary = bestiaryEntries(useBestiary())
@@ -395,6 +397,7 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
             onBuy: wardrobeAccount.buy,
             onRefresh: () => void wardrobeAccount.refresh(),
           }}
+          hero={{ createPreview: createHeroPreview }}
           savedWardrobe={savedWardrobe}
           onWardrobeChange={saveWardrobe}
         />

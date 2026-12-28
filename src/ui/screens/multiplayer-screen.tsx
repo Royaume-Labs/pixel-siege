@@ -40,6 +40,7 @@ export function MultiplayerScreen({ onHost, onJoin, previousCode = '', onBack }:
       title="MULTIJOUEUR"
       subtitle="Opération en escouade"
       onBack={onBack}
+      briefing={false}
       entries={[
         {
           label: 'HÉBERGER UNE PARTIE',
@@ -84,9 +85,6 @@ function HostPage({ onHost, onBack }: Pick<MultiplayerScreenProps, 'onHost' | 'o
         <Button variant="primary" disabled={!onHost} onClick={() => onHost?.(open)}>
           HÉBERGER
         </Button>
-        <Button className="ui-back" onClick={onBack}>
-          RETOUR
-        </Button>
       </div>
     </Screen>
   )
@@ -115,10 +113,7 @@ function CodePage({ onJoin, previousCode = '', onBack }: Pick<MultiplayerScreenP
             {again ? 'REPRENDRE' : 'REJOINDRE'}
           </Button>
         </form>
-        <p className="ui-note">Cinq caractères, donnés par l'hôte de la partie.</p>
-        <Button className="ui-back" onClick={onBack}>
-          RETOUR
-        </Button>
+        <p className="ui-note">Cinq caractères, donnés par l’hôte de la partie.</p>
       </div>
     </Screen>
   )
@@ -154,9 +149,6 @@ function PublicPage({ onJoin, onBack }: Pick<MultiplayerScreenProps, 'onJoin' | 
             ))}
           </ul>
         )}
-        <Button className="ui-back" onClick={onBack}>
-          RETOUR
-        </Button>
       </div>
     </Screen>
   )

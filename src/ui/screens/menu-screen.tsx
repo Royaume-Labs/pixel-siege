@@ -1,21 +1,22 @@
 import type { Settings } from '@/shared/types/settings'
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
+import { Button } from '@/ui/components/button'
 import { GameLogo } from '@/ui/components/game-logo'
 import { InstallPrompt } from '@/ui/components/install-prompt'
-import { ProfileBadge, type Profile } from '@/ui/components/profile-badge'
-import { WAVES } from '@/game/data/waves'
+import { Screen } from '@/ui/components/screen'
+import { TopNav, type NavItem, type Profile } from '@/ui/components/top-nav'
 import { BestiaryScreen } from '@/ui/screens/bestiary-screen'
 import type { BestiaryEntry } from '@/ui/screens/bestiary-types'
+import { ChangelogScreen } from '@/ui/screens/changelog-screen'
 import { DeploymentScreen, type MenuDifficulty } from '@/ui/screens/deployment-screen'
-import { EntryMenu } from '@/ui/screens/entry-menu'
-import { formatNumber } from '@/ui/screens/hud-format'
+import { HomeHero, type HeroPreview } from '@/ui/screens/home-hero'
+import { LockerScreen, type LockerScreenProps } from '@/ui/screens/locker-screen'
 import { MultiplayerScreen, type MultiplayerScreenProps } from '@/ui/screens/multiplayer-screen'
 import { SavedGamesScreen, type SavedGamesScreenProps } from '@/ui/screens/saved-games-screen'
 import { SettingsScreen } from '@/ui/screens/settings-screen'
+import { SkinShopScreen, type SkinShopScreenProps } from '@/ui/screens/skin-shop-screen'
 import { BestScore, StatisticsScreen } from '@/ui/screens/statistics-screen'
 import { WardrobeScreen, type WardrobeScreenProps } from '@/ui/screens/wardrobe-screen'
-import { SkinShopScreen, type SkinShopScreenProps } from '@/ui/screens/skin-shop-screen'
-import { LockerScreen, type LockerScreenProps } from '@/ui/screens/locker-screen'
 
 export interface MenuScreenProps {
   difficulties: MenuDifficulty[]
@@ -35,8 +36,49 @@ export interface MenuScreenProps {
   shop: Omit<SkinShopScreenProps, 'onBack'>
   locker: Omit<LockerScreenProps, 'onBack'>
   wardrobe: Omit<WardrobeScreenProps, 'saved' | 'onChange' | 'onBack'>
+  /** The soldier walking on the home screen, dressed with `savedWardrobe`. */
+  hero?: { createPreview?: (canvas: HTMLCanvasElement) => Promise<HeroPreview> }
   savedWardrobe: WardrobeScreenProps['saved']
   onWardrobeChange: WardrobeScreenProps['onChange']
+}
+
+/** The home: the soldier of the player, and the ways into a solo run. */
+function HomeScreen({
+  hero,
+  look,
+  canResume,
+  onStart,
+  onResume,
+}: {
+  hero?: MenuScreenProps['hero']
+  look: WardrobeScreenProps['saved']['look']
+  canResume: boolean
+  onStart: () => void
+  onResume: () => void
+}) {
+  return (
+    <Screen label="Menu principal" className="home-screen">
+      <div className="home-screen__intro">
+        <GameLogo />
+        <div className="home-screen__actions">
+          {canResume ? (
+            <>
+              <Button variant="primary" onClick={onResume}>
+                REPRENDRE
+              </Button>
+              <Button onClick={onStart}>DÉMARRER UNE PARTIE</Button>
+            </>
+          ) : (
+            <Button variant="primary" onClick={onStart}>
+              DÉMARRER UNE PARTIE
+            </Button>
+          )}
+        </div>
+      </div>
+      <HomeHero createPreview={hero?.createPreview} look={look} />
+      <InstallPrompt />
+    </Screen>
+  )
 }
 
 /**
@@ -62,23 +104,78 @@ export function MenuScreen({
   shop,
   locker,
   wardrobe,
+  hero,
   savedWardrobe,
   onWardrobeChange,
 }: MenuScreenProps) {
-  const [view, setView] = useState('home')
+  const [view, setView] = useState(() => (new URLSearchParams(window.location.search).has('updates') ? 'updates' : 'home'))
   const [difficulty, setDifficulty] = useState('normal')
   const home = () => setView('home')
 
-  // Every menu keeps the player and the settings in its top right corner.
+  useEffect(() => {
+    if (window.location.search) window.history.replaceState(null, '', window.location.pathname)
+  }, [])
+  const canShop = shop.account?.currency === 'roy'
+
+  const items: NavItem[] = [
+    {
+      label: 'MULTIJOUEUR',
+      active: view === 'multiplayer',
+      onSelect: () => setView('multiplayer'),
+    },
+    {
+      label: 'VESTIAIRE',
+      active: view === 'wardrobe',
+      onSelect: () => setView('wardrobe'),
+    },
+    {
+      label: 'CASIER',
+      active: view === 'locker',
+      onSelect: () => setView('locker'),
+    },
+    // Skins are only sold for real ROY.
+    ...(canShop
+      ? [
+          {
+            label: 'BOUTIQUE',
+            active: view === 'shop',
+            onSelect: () => setView('shop'),
+          },
+        ]
+      : []),
+    {
+      label: 'BESTIAIRE',
+      active: view === 'bestiary',
+      onSelect: () => setView('bestiary'),
+    },
+    {
+      label: 'STATISTIQUES',
+      active: view === 'statistics',
+      onSelect: () => setView('statistics'),
+    },
+  ]
+
   const framed = (page: ReactNode) => (
     <>
+      <TopNav
+        profile={profile}
+        items={items}
+        onHome={home}
+        onSettings={() => setView('settings')}
+        onUpdates={() => setView('updates')}
+        menuMuted={menuMuted}
+        onMenuMusic={onMenuMusic}
+      />
       {page}
-      <ProfileBadge profile={profile} onSettings={() => setView('settings')} menuMuted={menuMuted} onMenuMusic={onMenuMusic} />
     </>
   )
 
   if (view === 'settings') {
-    return <SettingsScreen settings={settings} onChange={onSettingsChange} onBack={home} />
+    return framed(<SettingsScreen settings={settings} onChange={onSettingsChange} onBack={home} />)
+  }
+
+  if (view === 'updates') {
+    return framed(<ChangelogScreen onBack={home} />)
   }
 
   if (view === 'wardrobe') {
@@ -103,30 +200,6 @@ export function MenuScreen({
     return framed(<SavedGamesScreen games={savedGames} difficulties={difficulties} onResume={onResumeGame} onDelete={onDeleteGame} onBack={home} />)
   }
 
-  if (view === 'mode') {
-    return framed(
-      <EntryMenu
-        key="mode"
-        label="Choix du mode"
-        title="JOUER"
-        subtitle="Choisissez votre mode"
-        onBack={home}
-        entries={[
-          {
-            label: 'SOLO',
-            brief: 'Seul contre les vagues, à la difficulté de votre choix.',
-            onSelect: () => setView('solo'),
-          },
-          {
-            label: 'MULTIJOUEUR',
-            brief: 'Formez une escouade : rejoignez une partie publique, ou par code.',
-            onSelect: () => setView('multiplayer'),
-          },
-        ]}
-      />,
-    )
-  }
-
   if (view === 'solo') {
     return framed(
       <DeploymentScreen
@@ -134,82 +207,23 @@ export function MenuScreen({
         difficulty={difficulty}
         onDifficultyChange={setDifficulty}
         bestScores={bestScores}
-        onBack={() => setView('mode')}
+        onBack={home}
         onDeploy={() => onPlay({ difficulty })}
       />,
     )
   }
 
   if (view === 'multiplayer') {
-    return framed(<MultiplayerScreen {...multiplayer} onBack={() => setView('mode')} />)
+    return framed(<MultiplayerScreen {...multiplayer} onBack={home} />)
   }
 
   return framed(
-    <>
-      <EntryMenu
-        key="home"
-        label="Menu principal"
-        level={1}
-        title={<GameLogo />}
-        intel={
-          <>
-            <span>Opération Royaume</span>
-            <span>
-              Chapitre <b>1</b>
-            </span>
-            <span>
-              <b>{formatNumber(WAVES.total)}</b> vagues
-            </span>
-          </>
-        }
-        entries={[
-          {
-            label: 'JOUER',
-            brief: "Survivez aux vagues. Tombez, et votre seconde chance s'achete.",
-            onSelect: () => setView('mode'),
-          },
-          ...(savedGames.length > 0
-            ? [
-                {
-                  label: 'REPRENDRE',
-                  brief: 'Vos parties en cours, là où vous les avez laissées.',
-                  onSelect: () => setView('saved'),
-                },
-              ]
-            : []),
-          {
-            label: 'VESTIAIRE',
-            brief: 'Composez votre soldat ou choisissez un skin.',
-            onSelect: () => setView('wardrobe'),
-          },
-          {
-            label: 'CASIER',
-            brief: 'Équipez vos skins et voyez-les en main.',
-            onSelect: () => setView('locker'),
-          },
-          // Skins are only sold for real ROY.
-          ...(shop.account?.currency === 'roy'
-            ? [
-                {
-                  label: 'BOUTIQUE',
-                  brief: 'Des skins pour vos armes.',
-                  onSelect: () => setView('shop'),
-                },
-              ]
-            : []),
-          {
-            label: 'BESTIAIRE',
-            brief: 'Les zombies que vous avez rencontrés.',
-            onSelect: () => setView('bestiary'),
-          },
-          {
-            label: 'STATISTIQUES',
-            brief: "Jusqu'où sont allés les joueurs.",
-            onSelect: () => setView('statistics'),
-          },
-        ]}
-      />
-      <InstallPrompt />
-    </>,
+    <HomeScreen
+      hero={hero}
+      look={savedWardrobe.look}
+      canResume={savedGames.length > 0 && !!onResumeGame && !!onDeleteGame}
+      onStart={() => setView('solo')}
+      onResume={() => setView('saved')}
+    />,
   )
 }

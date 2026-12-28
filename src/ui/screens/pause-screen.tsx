@@ -2,11 +2,13 @@ import type { Settings } from '@/shared/types/settings'
 import type { HudRun } from '@/ui/screens/hud-types'
 import { useState } from 'react'
 import { ConfirmDialog } from '@/ui/components/confirm-dialog'
-import { ProfileBadge, type Profile } from '@/ui/components/profile-badge'
+import { TopNav, type Profile } from '@/ui/components/top-nav'
+
 import { useEscapeRelease } from '@/ui/hooks/use-escape'
 import { useIsTouch } from '@/ui/hooks/use-touch-screen'
 import { BestiaryScreen } from '@/ui/screens/bestiary-screen'
 import type { BestiaryEntry } from '@/ui/screens/bestiary-types'
+import { ChangelogScreen } from '@/ui/screens/changelog-screen'
 import { EntryMenu } from '@/ui/screens/entry-menu'
 import { formatNumber } from '@/ui/screens/hud-format'
 import { InventoryScreen, type InventoryScreenProps } from '@/ui/screens/inventory-screen'
@@ -59,23 +61,56 @@ export function PauseScreen({
 }: PauseScreenProps) {
   // `null`, or the page or dialog opened from the menu.
   const touch = useIsTouch()
-  const [open, setOpen] = useState<'inventory' | 'trophies' | 'bestiary' | 'settings' | 'quit' | 'abandon' | 'restart' | null>(focusZombie ? 'bestiary' : null)
+  const [open, setOpen] = useState<'inventory' | 'trophies' | 'bestiary' | 'updates' | 'settings' | 'quit' | 'abandon' | 'restart' | null>(
+    focusZombie ? 'bestiary' : null,
+  )
   const veil = multiplayer ? 'dim' : 'blur'
   const close = () => setOpen(null)
+  const topNav = (onHome?: () => void) => (
+    <TopNav profile={profile} onHome={onHome} onSettings={() => setOpen('settings')} onUpdates={() => setOpen('updates')} />
+  )
 
   useEscapeRelease(open ? undefined : onResume)
 
   if (open === 'inventory') {
-    return <InventoryScreen weapons={weapons} mods={mods} veil={veil} onTrophies={() => setOpen('trophies')} onBack={close} />
+    return (
+      <>
+        {topNav(close)}
+        <InventoryScreen weapons={weapons} mods={mods} veil={veil} onTrophies={() => setOpen('trophies')} onBack={close} />
+      </>
+    )
   }
   if (open === 'trophies') {
-    return <TrophiesScreen weapons={trophies} veil={veil} onBack={close} />
+    return (
+      <>
+        {topNav(close)}
+        <TrophiesScreen weapons={trophies} veil={veil} onBack={close} />
+      </>
+    )
   }
   if (open === 'bestiary') {
-    return <BestiaryScreen zombies={bestiary} initialId={focusZombie} veil={veil} onBack={close} />
+    return (
+      <>
+        {topNav(close)}
+        <BestiaryScreen zombies={bestiary} initialId={focusZombie} veil={veil} onBack={close} />
+      </>
+    )
+  }
+  if (open === 'updates') {
+    return (
+      <>
+        {topNav(close)}
+        <ChangelogScreen veil={veil} onBack={close} />
+      </>
+    )
   }
   if (open === 'settings') {
-    return <SettingsScreen settings={settings} onChange={onSettingsChange} veil={veil} onBack={close} />
+    return (
+      <>
+        {topNav(close)}
+        <SettingsScreen settings={settings} onChange={onSettingsChange} veil={veil} onBack={close} />
+      </>
+    )
   }
 
   const progress = run
@@ -156,7 +191,7 @@ export function PauseScreen({
           />
         )}
       </EntryMenu>
-      <ProfileBadge profile={profile} onSettings={() => setOpen('settings')} />
+      {topNav()}
     </>
   )
 }

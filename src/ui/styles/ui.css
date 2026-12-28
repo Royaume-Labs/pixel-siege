@@ -156,6 +156,11 @@
   padding: calc(36 * var(--ui-unit)) calc(64 * var(--ui-unit)) calc(28 * var(--ui-unit));
 }
 
+/* The top navigation bar floats over the screens that show it. */
+body:has(.top-nav) .ui-screen__body {
+  padding-top: calc(80 * var(--ui-unit));
+}
+
 .ui-screen__hints {
   flex-shrink: 0;
   display: flex;
@@ -583,13 +588,7 @@
   width: 100%;
 }
 
-.ui-page__back {
-  align-self: flex-start;
-}
-
-/* The way back sits at the bottom left of every page. A page that takes the
-   whole width keeps that corner for its content: RETOUR then stands at its
-   top right, beside the title. Phones keep their own layout (phone.css). */
+/* The way out of a lobby sits at the bottom left, where a page once had RETOUR. */
 html:not(.phone) .ui-back {
   position: fixed;
   left: calc(48 * var(--ui-unit));
@@ -599,27 +598,6 @@ html:not(.phone) .ui-back {
 
 html:not(.phone) .ui-screen:has(.ui-back) .ui-screen__body {
   padding-bottom: calc(110 * var(--ui-unit));
-}
-
-html:not(.phone) .ui-page--full {
-  position: relative;
-  /* Starts under the badge of the corner, at the height of RETOUR. */
-  margin-top: calc(40 * var(--ui-unit));
-}
-
-html:not(.phone) .ui-page--full > .ui-back {
-  top: 0;
-  right: 0;
-  bottom: auto;
-  left: auto;
-}
-
-html:not(.phone) .ui-screen:has(.ui-page--full) .ui-screen__body {
-  padding-top: calc(24 * var(--ui-unit));
-}
-
-html:not(.phone) .ui-screen:has(.ui-page--full) .ui-screen__body {
-  padding-bottom: calc(28 * var(--ui-unit));
 }
 
 /* The lists of skins and of the bestiary take the height left under their page. */
@@ -804,66 +782,160 @@ html:not(.phone) .ui-screen:has(.ui-page--full) .ui-screen__body {
   outline: none;
 }
 
-/* Profile: who plays, top right of every menu. */
-.profile-badge {
+/* Top navigation: the sections, the updates, the music, the settings and the player. */
+.top-nav {
   position: fixed;
-  z-index: 21;
-  top: calc(20 * var(--ui-unit));
-  right: calc(28 * var(--ui-unit));
+  inset: 0 0 auto 0;
+  z-index: 25;
   display: flex;
   align-items: stretch;
-  gap: calc(8 * var(--ui-unit));
+  gap: calc(14 * var(--ui-unit));
+  height: calc(58 * var(--ui-unit));
+  padding: 0 calc(24 * var(--ui-unit));
+  background: rgb(8 9 11 / 0.94);
+  border-bottom: 1px solid var(--color-line-strong);
+  backdrop-filter: blur(calc(10 * var(--ui-unit)));
   font-family: var(--font-body);
   font-size: calc(14 * var(--ui-unit));
+  color: var(--color-text);
 }
 
-.profile-badge__card {
-  display: flex;
+.top-nav__brand {
+  display: inline-flex;
   align-items: center;
-  gap: calc(12 * var(--ui-unit));
-  padding: calc(6 * var(--ui-unit)) calc(16 * var(--ui-unit)) calc(6 * var(--ui-unit)) calc(6 * var(--ui-unit));
+  gap: 0.18em;
+  flex-shrink: 0;
+  padding: 0;
+  font-family: var(--font-display);
+  font-size: calc(30 * var(--ui-unit));
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text);
+  background: none;
+  border: 0;
 }
 
-.profile-badge__settings {
-  display: grid;
-  place-items: center;
-  width: calc(44 * var(--ui-unit));
-  min-height: calc(44 * var(--ui-unit));
-  padding: 0;
-  color: var(--color-text-dim);
+button.top-nav__brand {
   cursor: pointer;
 }
 
-.profile-badge__settings svg {
-  width: calc(22 * var(--ui-unit));
+button.top-nav__brand:hover,
+button.top-nav__brand:focus-visible {
+  color: var(--color-accent);
 }
 
-.profile-badge__settings:hover,
-.profile-badge__settings:focus-visible {
+.top-nav__brand b {
+  font-weight: 400;
+  color: var(--color-accent);
+}
+
+.top-nav__links {
+  display: flex;
+  align-items: stretch;
+  gap: calc(2 * var(--ui-unit));
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.top-nav__link {
+  flex-shrink: 0;
+  padding: 0 calc(11 * var(--ui-unit));
+  font-family: var(--font-body);
+  font-size: calc(13 * var(--ui-unit));
+  font-weight: 600;
+  letter-spacing: var(--track);
+  text-transform: uppercase;
+  color: var(--color-text-dim);
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  transition:
+    color var(--duration),
+    border-color var(--duration);
+}
+
+.top-nav__link:hover,
+.top-nav__link:focus-visible {
+  color: var(--color-text);
+}
+
+.top-nav__link[aria-current='page'] {
+  color: var(--color-accent);
+  border-bottom-color: var(--color-accent);
+}
+
+.top-nav__actions {
+  display: flex;
+  align-items: center;
+  gap: calc(6 * var(--ui-unit));
+  margin-left: auto;
+}
+
+.top-nav__action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(6 * var(--ui-unit));
+  box-sizing: border-box;
+  height: calc(40 * var(--ui-unit));
+  min-width: calc(40 * var(--ui-unit));
+  padding: 0 calc(10 * var(--ui-unit));
+  font-family: var(--font-body);
+  font-size: calc(12 * var(--ui-unit));
+  font-weight: 600;
+  letter-spacing: var(--track);
+  text-transform: uppercase;
+  color: var(--color-text-dim);
+  background: rgb(255 255 255 / 0.03);
+  border: 1px solid var(--color-line);
+  cursor: pointer;
+}
+
+.top-nav__action svg {
+  flex-shrink: 0;
+  width: calc(19 * var(--ui-unit));
+  height: calc(19 * var(--ui-unit));
+}
+
+.top-nav__action:hover,
+.top-nav__action:focus-visible {
   color: var(--color-accent);
   border-color: var(--color-accent);
 }
 
-.profile-badge p {
+.top-nav__profile {
+  display: flex;
+  align-items: center;
+  gap: calc(8 * var(--ui-unit));
+  box-sizing: border-box;
+  height: calc(40 * var(--ui-unit));
+  padding: calc(3 * var(--ui-unit)) calc(12 * var(--ui-unit)) calc(3 * var(--ui-unit)) calc(4 * var(--ui-unit));
+  background: rgb(255 255 255 / 0.03);
+  border: 1px solid var(--color-line);
+}
+
+.top-nav__profile p {
   margin: 0;
   line-height: 1.2;
 }
 
-.profile-badge__avatar {
-  width: calc(40 * var(--ui-unit));
-  height: calc(40 * var(--ui-unit));
+.top-nav__avatar {
+  width: calc(32 * var(--ui-unit));
+  height: calc(32 * var(--ui-unit));
   object-fit: cover;
   border: 1px solid var(--color-line-strong);
 }
 
-.profile-badge__name {
+.top-nav__name {
   font-weight: 700;
   letter-spacing: var(--track);
   text-transform: uppercase;
   color: var(--color-text);
 }
 
-.profile-badge__roy {
+.top-nav__roy {
   font-family: var(--font-mono);
   color: var(--color-accent);
 }

@@ -5,12 +5,39 @@
 
 html.phone .ui-screen,
 html.phone .ui-dialog,
-html.phone .profile-badge {
+html.phone .top-nav {
   --ui-unit: 0.7px;
 }
 
 html.phone .ui-screen__body {
   padding: 10px max(24px, env(safe-area-inset-left), env(safe-area-inset-right));
+}
+
+html.phone body:has(.top-nav) .ui-screen__body {
+  padding-top: 46px;
+}
+
+html.phone .top-nav {
+  padding: 0 10px;
+  gap: 6px;
+}
+
+html.phone .top-nav__brand {
+  font-size: 20px;
+}
+
+html.phone .top-nav__link {
+  font-size: 12px;
+  padding: 0 7px;
+}
+
+html.phone .top-nav__action--updates span,
+html.phone .top-nav__profile div {
+  display: none;
+}
+
+html.phone .top-nav__profile {
+  padding: 2px;
 }
 
 /* Keys to press: there are none. */
@@ -91,13 +118,6 @@ html.phone .menu-screen__column--page {
 html.phone .ui-page {
   width: 100%;
   gap: 8px;
-}
-
-html.phone .ui-page__back {
-  align-self: flex-end;
-  position: sticky;
-  bottom: 6px;
-  z-index: 2;
 }
 
 html.phone .ui-bindings {

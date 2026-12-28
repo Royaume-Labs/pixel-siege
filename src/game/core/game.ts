@@ -13,6 +13,7 @@ import type { Session } from '@/game/net/session'
 import type { AssetManager } from '@/game/render/asset-manager'
 import type { CameraManager } from '@/game/render/camera-manager'
 import { createHandsPreview } from '@/game/render/hands-preview'
+import { createHeroPreview } from '@/game/render/hero-preview'
 import type { ModelFactory } from '@/game/render/model-factory'
 import type { Renderer } from '@/game/render/renderer'
 import type { SceneManager } from '@/game/render/scene-manager'
@@ -388,20 +389,24 @@ export class Game {
     if (this.views.character) this.views.character.skins = skins
   }
 
-  /** A weapon in the hands of the player, drawn for the locker and the shop. */
   createHandsPreview(canvas: HTMLCanvasElement) {
     if (!this.modelFactory) throw new Error('No models to show')
 
     return createHandsPreview(canvas, this.modelFactory, this.look)
   }
 
-  /** The soldier of the wardrobe, drawn on a canvas of its own. */
   createWardrobePreview(canvas: HTMLCanvasElement) {
     if (!this.modelFactory) {
       return Promise.reject(new Error('No models to show'))
     }
 
     return createWardrobePreview(canvas, this.modelFactory)
+  }
+
+  createHeroPreview(canvas: HTMLCanvasElement, skins: SkinLoadout = {}) {
+    return this.modelFactory
+      ? createHeroPreview(canvas, this.modelFactory, skins)
+      : Promise.reject(new Error('No models to show'))
   }
 
   /** Draws the frame, in every state. */
