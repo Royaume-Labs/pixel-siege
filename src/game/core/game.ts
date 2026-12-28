@@ -12,12 +12,11 @@ import type { Wallet } from "@/shared/types/wallet"
 import type { Session } from "@/game/net/session"
 import type { AssetManager } from "@/game/render/asset-manager"
 import type { CameraManager } from "@/game/render/camera-manager"
-import { createHandsPreview } from "@/game/render/hands-preview"
-import { createHeroPreview } from "@/game/render/hero-preview"
+import type { GpuInfo } from "@/game/render/gpu-tier"
 import type { ModelFactory } from "@/game/render/model-factory"
+import { QUALITY, type Quality } from "@/game/render/quality"
 import type { Renderer } from "@/game/render/renderer"
 import type { SceneManager } from "@/game/render/scene-manager"
-import { createWardrobePreview } from "@/game/render/wardrobe-preview"
 import { Arrival } from "@/game/run/arrival"
 import { hudReport } from "@/game/run/hud-report"
 import { announceWeapon } from "@/game/run/kit"
@@ -96,6 +95,10 @@ export class Game {
   cameraController: CameraController | null
   weaponRegistry: WeaponRegistry
   renderer: Renderer | null
+  /** What the machine bears, as its WebGL context says: nothing told, the middle tier. */
+  gpu: GpuInfo = { renderer: "", tier: "medium" }
+  /** What the game draws at: the quality of the tier in play, the highest until the settings say. */
+  quality: Quality = QUALITY.high
   sceneManager: SceneManager | null
   cameraManager: CameraManager | null
   assetManager: AssetManager | null
@@ -211,6 +214,9 @@ export class Game {
 
     const stack = createRenderingStack({ canvas, width, height, pixelRatio, renderer, sceneManager, cameraManager, assetManager, modelFactory })
     this.renderer = stack.renderer
+    // The machine is read once, from the context the game draws with: a headless game knows nothing of it.
+    const cores = typeof navigator !== "undefined" && navigator.hardwareConcurrency ? navigator.hardwareConcurrency : 8
+    if (this.renderer?.webgl?.getContext) this.gpu = this.renderer.gpu(cores)
     this.sceneManager = stack.sceneManager
     this.cameraManager = stack.cameraManager
     this.assetManager = stack.assetManager
@@ -390,26 +396,6 @@ export class Game {
     this.skins = skins
     this.views.weapon?.setSkins(skins)
     if (this.views.character) this.views.character.skins = skins
-  }
-
-  createHandsPreview(canvas: HTMLCanvasElement) {
-    if (!this.modelFactory) throw new Error("No models to show")
-
-    return createHandsPreview(canvas, this.modelFactory, this.look)
-  }
-
-  createWardrobePreview(canvas: HTMLCanvasElement) {
-    if (!this.modelFactory) {
-      return Promise.reject(new Error("No models to show"))
-    }
-
-    return createWardrobePreview(canvas, this.modelFactory)
-  }
-
-  createHeroPreview(canvas: HTMLCanvasElement, skins: SkinLoadout = {}) {
-    return this.modelFactory
-      ? createHeroPreview(canvas, this.modelFactory, skins)
-      : Promise.reject(new Error("No models to show"))
   }
 
   /** Draws the frame, in every state. */

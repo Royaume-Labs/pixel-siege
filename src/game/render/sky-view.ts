@@ -91,6 +91,10 @@ export interface SkyTarget {
   fog: THREE.FogExp2
   hemisphereLight: THREE.HemisphereLight
   sunLight: THREE.DirectionalLight
+  /** Half side of the shadow map the quality asks, in pixels; 0 for none. */
+  shadowMapSize: number
+  /** How far the kingdom is drawn, 1 for all of it: the fog thickens as it shortens. */
+  drawDistance: number
   webgl: {
     shadowMap?: {
       enabled: boolean
@@ -124,6 +128,8 @@ export class SkyView {
   private readonly dome: THREE.Mesh
   private readonly sunTarget = new THREE.Object3D()
   private lit: THREE.DirectionalLight | null = null
+  /** Half side of the shadow map last given to the sun. */
+  private sized = 0
 
   private tint: SkyColours | undefined
   /** How far the kingdom is freed, 0 to 1. */
@@ -190,11 +196,12 @@ export class SkyView {
 
     target.scene.background = null
     target.fog.color.copy(horizon.value)
-    target.fog.density = FOG
+    // The fog thickens as the kingdom is drawn nearer: where the drawing stops, the fog already hides it.
+    target.fog.density = FOG / (target.drawDistance || 1)
     // Filmic response: bright sun rolls off instead of clipping.
     target.webgl.toneMapping = THREE.ACESFilmicToneMapping
     target.webgl.toneMappingExposure = 1.15
-    if (this.lit !== target.sunLight) this.castShadows(target)
+    if (this.lit !== target.sunLight || this.sized !== target.shadowMapSize) this.castShadows(target)
 
     // By night the same light stands in for the moon. It follows the viewer in
     // steps, so shadow edges do not crawl.
@@ -227,7 +234,9 @@ export class SkyView {
   }
 
   private castShadows(target: SkyTarget) {
+    const first = this.lit !== target.sunLight
     this.lit = target.sunLight
+    this.sized = target.shadowMapSize
 
     if (target.webgl.shadowMap) {
       target.webgl.shadowMap.enabled = true
@@ -237,7 +246,15 @@ export class SkyView {
     const { shadow } = target.sunLight
     target.sunLight.castShadow = true
     target.sunLight.target = this.sunTarget
-    shadow.mapSize.set(2048, 2048)
+    // No shadow asked for: the sun keeps a small map, that nothing redraws.
+    const size = target.shadowMapSize || 256
+
+    if (!first && shadow.map) {
+      shadow.map.dispose()
+      shadow.map = null
+    }
+
+    shadow.mapSize.set(size, size)
     shadow.bias = -0.0004
     shadow.normalBias = 0.05
     shadow.camera.left = shadow.camera.bottom = -SHADOW_RANGE

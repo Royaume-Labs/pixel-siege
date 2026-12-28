@@ -9,6 +9,7 @@ import { KingZombie } from "@/game/entities/enemy/zombies/index"
 import type { ArmAnimator } from "@/game/render/arm-clips"
 import { DamageNumbersView } from "@/game/render/damage-numbers-view"
 import { EnemyView } from "@/game/render/enemy-view"
+import { kindsOfWave } from "@/game/systems/progression/zombie-spawner"
 import { ExplosionView } from "@/game/render/explosion-view"
 import { GrenadeArcView } from "@/game/render/grenade-arc-view"
 import { GroundWeaponsView } from "@/game/render/ground-weapons-view"
@@ -19,6 +20,7 @@ import type { ModelFactory } from "@/game/render/model-factory"
 import type { GltfResource } from "@/game/render/model-loader"
 import { ProjectileView } from "@/game/render/projectile-view"
 import { ShotEffectsView } from "@/game/render/shot-effects-view"
+import type { Quality } from "@/game/render/quality"
 import { KINGDOM_SKY, SkyView } from "@/game/render/sky-view"
 import { SoldierView } from "@/game/render/soldier-view"
 import { StationView } from "@/game/render/station-view"
@@ -26,12 +28,16 @@ import { KINGDOM_THEME } from "@/game/render/theme"
 import { PlayerWeaponView } from "@/game/render/weapon-view"
 import { ZombieShotsView } from "@/game/render/zombie-shots-view"
 import type { Vec3 } from "@/game/weapons/types"
+import type { ProjectileRecord } from "@/game/systems/combat/projectile-system"
 import { atmosphereAt } from "@/game/world/environment/atmosphere"
 
 interface View {
   readonly group: THREE.Object3D
   dispose(): void
 }
+
+/** Stands for the enemies of a game without a system of them: one list for all. */
+const NO_ENEMIES: readonly never[] = Object.freeze([])
 
 const DISPOSED = [
   "loot",
@@ -88,6 +94,10 @@ export class RunViews {
   }
   readonly #game: Game
   #liberation = new Liberation()
+  /** The rounds in flight, filled afresh each frame: one made per frame would be garbage at once. */
+  readonly #rounds: ProjectileRecord[] = []
+  /** The world and the sky the liberation paints, as they are: kept from one frame to the next. */
+  readonly #painted: (KingdomView | SkyView | null)[] = [null, null]
 
   constructor(game: Game) {
     this.#game = game
@@ -101,29 +111,79 @@ export class RunViews {
     if (!sceneManager) return
 
     const heightAt = (x: number, z: number) => world.heightAt(x, z)
+    const quality = this.#game.quality
     this.#liberation = new Liberation()
     this.loot = this.#show(new LootView({ load: this.modelsOf("loot"), heightAt }))
     this.enemies = this.#show(new EnemyView({ load: this.modelsOf("enemies"), heightAt }))
-    this.stations = this.#show(new StationView())
+    this.enemies.setQuality(quality)
+    this.stations = this.#show(new StationView(quality))
     this.grenadeArc = this.#show(new GrenadeArcView())
     this.explosions = this.#show(new ExplosionView())
     this.zombieShots = this.#show(new ZombieShotsView())
 
     if (typeof document !== "undefined") {
       const surfaceAt = (from: Vec3, to: Vec3) => this.#game.sound.surfaceStruck(from, to)
-      this.shots = this.#show(new ShotEffectsView({ surfaceAt, heightAt }))
-      this.remoteShots = this.#show(new ShotEffectsView({ surfaceAt, heightAt }))
+      this.shots = this.#show(new ShotEffectsView({ surfaceAt, heightAt, quality }))
+      this.remoteShots = this.#show(new ShotEffectsView({ surfaceAt, heightAt, quality }))
       this.damageNumbers = this.#show(new DamageNumbersView())
     }
 
     this.#showWorld()
     if (drawn) this.projectiles = this.#show(new ProjectileView())
 
-    if (!modelFactory) return
+    if (modelFactory) {
+      this.chestWeapons = this.#show(new GroundWeaponsView(modelFactory))
+      if (this.#game.groundWeapons) this.groundWeapons = this.#show(new GroundWeaponsView(modelFactory))
+      this.#showPlayer(modelFactory)
+    }
 
-    this.chestWeapons = this.#show(new GroundWeaponsView(modelFactory))
-    if (this.#game.groundWeapons) this.groundWeapons = this.#show(new GroundWeaponsView(modelFactory))
-    this.#showPlayer(modelFactory)
+    // The start of the run stands the lights of the arrival next: compiled before them, every program would be built again on the first frame.
+    queueMicrotask(() => this.warmUp())
+  }
+
+  /**
+   * The quality in play, from the settings between two frames: each view does
+   * what it asks of it. The arrival stands its own view; it is told here, as
+   * the settings reach the run through us.
+   */
+  setQuality(quality: Quality) {
+    this.shots?.setQuality(quality)
+    this.remoteShots?.setQuality(quality)
+    this.stations?.setQuality(quality)
+    this.enemies?.setQuality(quality)
+    this.world?.setDrawDistance(quality.drawDistance)
+    this.#game.arrival.view?.setQuality(quality)
+    this.warmUp()
+  }
+
+  /** The wave whose models were last asked for: the next one is asked for once, during the break before it. */
+  #preloaded = -1
+
+  /**
+   * The models of the zombies the next wave may bring are loaded during the
+   * break, not at their first spawn in the fight: a kind's first model
+   * costs some sixty milliseconds to parse and join.
+   */
+  #preloadNextWave() {
+    const { progression } = this.#game
+
+    if (!progression || !this.enemies || progression.phase === "fighting" || progression.wave === this.#preloaded) return
+
+    this.#preloaded = progression.wave
+    void this.enemies.preload(kindsOfWave(progression.wave + 1))
+  }
+
+  /**
+   * Builds the programs of the scene over the frames to come, so that none is
+   * built when its material first shows. Nothing outside a run or without a
+   * renderer. Fire and forget: a program it fails to build is built when drawn.
+   */
+  warmUp() {
+    const { renderer, cameraManager } = this.#game
+
+    if (!renderer || !cameraManager || !this.enemies) return
+
+    void renderer.webgl?.compileAsync?.(renderer.scene, cameraManager.camera)?.catch(() => {})
   }
 
   #show<T extends View>(view: T) {
@@ -136,7 +196,7 @@ export class RunViews {
     const character = this.#show(new SoldierView({ modelFactory, look: player!.look }))
     character.skins = skins
     this.character = character
-    this.characterReady = character.load().then(
+    const characterReady = character.load().then(
       () =>
         character.group.traverse((node) => {
           node.castShadow = node.receiveShadow = true
@@ -145,13 +205,17 @@ export class RunViews {
         this.characterLoadError = error
       },
     )
+    this.characterReady = characterReady
     const weapon = this.#show(new PlayerWeaponView({ modelFactory, weaponId: player!.weaponry.current!.id }))
     weapon.setSkins(skins)
     weapon.setLook(player!.look)
     this.weapon = weapon
-    this.weaponReady = weapon.load().catch((error) => {
+    const weaponReady = weapon.load().catch((error) => {
       this.weaponLoadError = error
     })
+    this.weaponReady = weaponReady
+    // Built as their models land, not when first drawn.
+    void Promise.all([characterReady, weaponReady]).then(() => this.warmUp())
   }
 
   /** Loader of the models of a folder, none without a browser. */
@@ -170,7 +234,8 @@ export class RunViews {
   /** What moves around the player. */
   updateScene(dt: number) {
     const { enemySystem, player, loot, shop } = this.#game
-    this.enemies?.update(dt, enemySystem!.enemies, this.#game.hunt.glow)
+    this.#preloadNextWave()
+    this.enemies?.update(dt, enemySystem!.enemies, this.#game.hunt.glow, player!.position)
     this.zombieShots?.update(dt, enemySystem!.enemies)
     this.stations?.update(dt, shop.stations.stations)
     this.explosions?.update(dt)
@@ -190,7 +255,15 @@ export class RunViews {
     const player = game.player!
     this.groundWeapons?.update(dt, game.groundWeapons!.items, player.position)
     const liberating = this.#liberate(dt)
-    const rounds = [...(game.projectileSystem?.projectiles ?? []), ...(game.ghostRounds?.projectiles ?? [])]
+    const rounds = this.#rounds
+    rounds.length = 0
+    // The rounds of the other players fly among the local ones: one list for both views.
+    const own = game.projectileSystem?.projectiles
+    const ghost = game.ghostRounds?.projectiles
+
+    if (own) for (const round of own) rounds.push(round)
+    if (ghost) for (const round of ghost) rounds.push(round)
+
     this.projectiles?.update(dt, rounds, this.shownWeapon.locate("muzzle", this.projectiles.muzzle))
 
     if (this.character) {
@@ -230,13 +303,19 @@ export class RunViews {
 
     if (!camera || !this.#game.world.kingdom) return false
 
-    const enemies = this.#game.enemySystem?.enemies ?? []
-    this.#liberation.update(
-      dt,
-      enemies.some((enemy) => enemy instanceof KingZombie && enemy.alive),
-      camera,
-      [this.world, this.sky],
-    )
+    // Looked for in place: a list of the enemies, or a closure, made each frame would be garbage at once.
+    let king = false
+
+    for (const enemy of this.#game.enemySystem?.enemies ?? NO_ENEMIES) {
+      if (enemy instanceof KingZombie && enemy.alive) {
+        king = true
+        break
+      }
+    }
+
+    this.#painted[0] = this.world
+    this.#painted[1] = this.sky
+    this.#liberation.update(dt, king, camera, this.#painted)
     return this.#liberation.filming
   }
 
@@ -248,6 +327,7 @@ export class RunViews {
     if (!kingdom) return
 
     this.world = new KingdomView(kingdom)
+    this.world.setDrawDistance(this.#game.quality.drawDistance)
     this.#game.sceneManager.add(this.world.group)
     this.#game.renderer?.applyTheme?.(KINGDOM_THEME)
 
@@ -256,6 +336,8 @@ export class RunViews {
       this.#game.cameraManager.camera.far = this.#game.world.halfExtent * 2
       this.#game.cameraManager.camera.updateProjectionMatrix()
     }
+
+    this.#showSky()
 
     if (!this.#game.overview || !this.#game.cameraManager) return
 
@@ -269,19 +351,29 @@ export class RunViews {
     if (this.#game.renderer?.fog) this.#game.renderer.fog.density = 0
   }
 
-  #updateSky() {
+  /**
+   * The sky is stood with the run and drawn once at once: it sets the tone and
+   * turns the shadows on, which every shader is built after, the warm-up included.
+   */
+  #showSky() {
     // No sky over the map seen from above: it would hide it in fog.
-    if (!this.#game.renderer?.sunLight || !this.#game.cameraManager || this.#game.overview) return
-    if (!this.#game.world.kingdom) return
+    const { renderer, cameraManager, overview } = this.#game
 
-    if (!this.sky) {
-      this.sky = new SkyView(KINGDOM_SKY)
-      this.#game.sceneManager!.add(this.sky.group)
-    }
+    if (!renderer?.sunLight || !cameraManager || overview) return
+
+    this.sky = new SkyView(KINGDOM_SKY)
+    this.#game.sceneManager!.add(this.sky.group)
+    this.#updateSky()
+  }
+
+  #updateSky() {
+    const { renderer, cameraManager } = this.#game
+
+    if (!this.sky || !renderer || !cameraManager) return
 
     const sky = atmosphereAt(this.#game.time, this.#game.forcedHour)
     this.atmosphere = sky
-    this.sky.update(sky, this.#game.renderer, this.#game.cameraManager.camera, this.#game.time)
+    this.sky.update(sky, renderer, cameraManager.camera, this.#game.time)
   }
 
   /** What animates the arms: in first person, then on the soldier. */
@@ -302,5 +394,6 @@ export class RunViews {
     this.weaponReady = null
     this.weaponLoadError = null
     this.weaponState = createWeaponState()
+    this.#rounds.length = 0
   }
 }

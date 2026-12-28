@@ -1,6 +1,6 @@
 /*
  * Draws the kingdom: the ground, the roads, the castle hill, the town and the
- * forest. Far chunks are left out.
+ * forest. Far chunks are left out, nearer when the machine draws less.
  */
 import * as THREE from "three"
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js"
@@ -20,11 +20,23 @@ const SMALL_DISTANCE = 150
 /** Side of a cell of the ground, in metres. */
 const CELL = 8
 
+/**
+ * Meshes shown and hidden together, judged from one point: a chunk of trees
+ * from its centre, a chunk of light pools from its first lamp, a halo from
+ * itself. They show while the viewer is nearer than `distance`, scaled by the
+ * draw distance, plus the `margin`: the side of the chunk, standing for its
+ * farthest mesh.
+ */
 interface Chunk {
-  mesh: THREE.Object3D
-  x: number
-  z: number
-  range: number
+  readonly meshes: THREE.Object3D[]
+  readonly x: number
+  readonly z: number
+  readonly distance: number
+  readonly margin: number
+  /** Squared reach at the draw distance in play. */
+  reach: number
+  /** What its meshes show now; they are written only when it changes. */
+  shown: boolean
 }
 
 function group<T>(items: readonly T[], key: (item: T) => string) {
@@ -47,6 +59,8 @@ export class KingdomView {
   readonly #town: KingdomTownView
   /** Resolves once the models stand in the town. */
   readonly ready: Promise<void>
+  #scale = 1
+  #position: THREE.Vector3 | null = null
 
   constructor(scene: KingdomScene) {
     this.#ground()
@@ -63,11 +77,35 @@ export class KingdomView {
   update(position?: THREE.Vector3) {
     if (!position) return
 
+    this.#position = position
     this.#town.update(position)
 
-    for (const { mesh, x, z, range } of this.#chunks) {
-      mesh.visible = Math.hypot(position.x - x, position.z - z) < range
+    const chunks = this.#chunks
+
+    for (let i = 0; i < chunks.length; i++) {
+      const chunk = chunks[i]!
+      const dx = position.x - chunk.x
+      const dz = position.z - chunk.z
+      const shown = dx * dx + dz * dz < chunk.reach
+
+      if (shown === chunk.shown) continue
+
+      chunk.shown = shown
+
+      for (const mesh of chunk.meshes) mesh.visible = shown
     }
+  }
+
+  /** How far the kingdom is drawn, 1 for all of it; applied at once where the viewer stands. */
+  setDrawDistance(scale: number) {
+    if (scale === this.#scale) return
+
+    this.#scale = scale
+
+    for (const chunk of this.#chunks) chunk.reach = (chunk.distance * scale + chunk.margin) ** 2
+
+    this.#town.setDrawDistance(scale)
+    if (this.#position) this.update(this.#position)
   }
 
   /** Red flags turn blue, `share` going 0 to 1. */
@@ -99,11 +137,26 @@ export class KingdomView {
     return material
   }
 
-  #add(mesh: THREE.InstancedMesh, x: number, z: number, range: number) {
+  /** A chunk of meshes that show now, as a mesh does when it is created. */
+  #chunk(x: number, z: number, distance: number, margin: number): Chunk {
+    const chunk: Chunk = {
+      meshes: [],
+      x,
+      z,
+      distance,
+      margin,
+      reach: (distance * this.#scale + margin) ** 2,
+      shown: true,
+    }
+    this.#chunks.push(chunk)
+    return chunk
+  }
+
+  #add(mesh: THREE.InstancedMesh, chunk: Chunk) {
     mesh.computeBoundingSphere()
     mesh.receiveShadow = true
     this.group.add(mesh)
-    this.#chunks.push({ mesh, x, z, range })
+    chunk.meshes.push(mesh)
   }
 
   #ground() {
@@ -368,6 +421,8 @@ export class KingdomView {
       (t) => `${t.species}|${t.size}|${Math.floor(t.x / TREE_CHUNK)}|${Math.floor(t.z / TREE_CHUNK)}`,
     )
 
+    const chunks = new Map<string, Chunk>()
+
     for (const list of groups.values()) {
       const first = list[0]!
       const key = `${first.species}|${first.size}`
@@ -379,9 +434,14 @@ export class KingdomView {
 
       const mesh = new THREE.InstancedMesh(geometry, leaves, list.length)
       list.forEach((tree, n) => mesh.setMatrixAt(n, place(tree)))
-      const x = (Math.floor(first.x / TREE_CHUNK) + 0.5) * TREE_CHUNK
-      const z = (Math.floor(first.z / TREE_CHUNK) + 0.5) * TREE_CHUNK
-      this.#add(mesh, x, z, DRAW_DISTANCE + TREE_CHUNK)
+
+      const i = Math.floor(first.x / TREE_CHUNK)
+      const j = Math.floor(first.z / TREE_CHUNK)
+      const cell = `${i}|${j}`
+      let chunk = chunks.get(cell)
+
+      if (!chunk) chunks.set(cell, (chunk = this.#chunk((i + 0.5) * TREE_CHUNK, (j + 0.5) * TREE_CHUNK, DRAW_DISTANCE, TREE_CHUNK)))
+      this.#add(mesh, chunk)
     }
     // Far trees are two cubes each: baked into one mesh per chunk.
     const shapes = new Map<string, THREE.BufferGeometry>()
@@ -430,7 +490,7 @@ export class KingdomView {
       sprite.position.set(x, y, z)
       sprite.scale.setScalar(size)
       this.group.add(sprite)
-      this.#chunks.push({ mesh: sprite, x, z, range: SMALL_DISTANCE })
+      this.#chunk(x, z, SMALL_DISTANCE, 0).meshes.push(sprite)
     }
 
     const patch = this.#material(
@@ -446,7 +506,7 @@ export class KingdomView {
         mesh.setMatrixAt(n, matrix.makeScale(size, 1, size).setPosition(x, y, z))
       })
       const [x, , z] = list[0]!
-      this.#add(mesh, x, z, SMALL_DISTANCE + CHUNK)
+      this.#add(mesh, this.#chunk(x, z, SMALL_DISTANCE, CHUNK))
     }
   }
 }

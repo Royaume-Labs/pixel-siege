@@ -5,6 +5,10 @@ import { DEFAULT_SETTINGS, SETTING_RANGES } from "@/shared/constants/settings"
 import type { Settings } from "@/shared/types/settings"
 
 const KEY = "pixel-siege:settings"
+/** The shape of the settings saved, as a number: a save born before a change in it is read as of then. */
+const VERSION_KEY = "pixel-siege:settings-version"
+/** 2: the quality is auto by default, and read from the machine. */
+const VERSION = 2
 const listeners = new Set<() => void>()
 
 /** Kept when the browser refuses to store. */
@@ -44,7 +48,7 @@ const RANGES: Readonly<Record<string, Range>> = {
 
 const CHOICES: Readonly<Record<string, readonly string[]>> = {
   view: ["first", "third"],
-  quality: ["high", "medium", "low"],
+  quality: ["auto", "high", "medium", "low"],
   crosshair: ["white", "green", "yellow", "cyan", "red", "none"],
   mode: ["push-to-talk", "voice-activity"],
 }
@@ -110,11 +114,36 @@ export function parseSettings(source: string): Settings {
   return settings as unknown as Settings
 }
 
+/** The version told in this page, when the storage refuses to keep it. */
+let told = 1
+
+/** The version of the settings saved in this browser, 1 for a save born before any was told. */
+function version(): number {
+  try {
+    return Math.max(told, Number(window.localStorage.getItem(VERSION_KEY)) || 1)
+  } catch {
+    return told
+  }
+}
+
+/**
+ * A save born before the auto quality says "high", the default then: it was
+ * never a choice, and the machine is read again.
+ */
+function migrate(settings: Settings) {
+  if (version() >= VERSION) return settings
+
+  return {
+    ...settings,
+    display: { ...settings.display, quality: settings.display.quality === "high" ? "auto" : settings.display.quality },
+  }
+}
+
 function snapshot() {
   const current = read()
 
   if (cache?.text !== current) {
-    cache = { text: current, settings: parseSettings(current) }
+    cache = { text: current, settings: migrate(parseSettings(current)) }
   }
 
   return cache.settings
@@ -122,9 +151,11 @@ function snapshot() {
 
 export function saveSettings(settings: Readonly<Settings>) {
   text = JSON.stringify(settings)
+  told = VERSION
 
   try {
     window.localStorage.setItem(KEY, text)
+    window.localStorage.setItem(VERSION_KEY, String(VERSION))
   } catch {
     // Storage refused: the settings last as long as the page.
   }

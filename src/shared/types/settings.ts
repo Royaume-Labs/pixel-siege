@@ -14,7 +14,8 @@ export interface ControlSettings {
 
 export interface DisplaySettings {
   view: "first" | "third"
-  quality: "high" | "medium" | "low"
+  /** `auto` reads the machine and lets the resolution follow the frames; the others are the player's word. */
+  quality: "auto" | "high" | "medium" | "low"
   fullscreen: boolean
   /** Vertical field of view in degrees. */
   fov: number

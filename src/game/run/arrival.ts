@@ -98,6 +98,7 @@ export class Arrival {
     const zombies = this.#game.views.modelsOf("enemies")
     const view = new DropView({
       modelFactory: this.#game.modelFactory,
+      quality: this.#game.quality,
       zombie: zombies && (() => zombies(BASE_ZOMBIE)),
       system: this.drop,
       heightAt: (ax, az) => world.heightAt(ax, az),

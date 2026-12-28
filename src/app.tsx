@@ -6,6 +6,7 @@ import { reportSaveError, RunSaves } from "@/app/run-saves"
 import { TalkLayer } from "@/app/talk-layer"
 import { useFullscreen } from "@/app/use-fullscreen"
 import { useGame } from "@/app/use-game"
+import * as previews from "@/game/core/game-previews"
 import { useTalk } from "@/app/use-talk"
 import { GAME_STATES } from "@/game/core/constants"
 import { DIFFICULTIES, squadDifficulty } from "@/game/data/difficulties"
@@ -33,6 +34,7 @@ import { useProgressReport } from "@/ui/hooks/use-chapter-stats"
 import type { DiscordProfile } from "@/ui/hooks/use-discord-session"
 import { loadDropTrack, useDropMusic } from "@/ui/hooks/use-drop-music"
 import { useGameState } from "@/ui/hooks/use-game-state"
+import { tellGpu } from "@/ui/hooks/machine-gpu"
 import { useInterfaceSounds } from "@/ui/hooks/use-interface-sounds"
 import { useKeyLabels } from "@/ui/hooks/use-key-labels"
 import { lastCode, useLobby } from "@/ui/hooks/use-lobby"
@@ -70,6 +72,10 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
   const [loading, setLoading] = useState(false)
   const [saves] = useState(() => new RunSaves())
   const { game, failed, live, clearLive, wardrobe, discovery, nextDiscovery } = useGame(canvasRef, { maps, wallet, saves })
+  // The settings screen advises a quality from what the game read of the machine.
+  useEffect(() => {
+    if (game) tellGpu(game.gpu)
+  }, [game])
   /** A run started over is not flown in again. */
   const onFoot = useRef(false)
   /** Save the next run starts from. */
@@ -84,10 +90,10 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
   const wardrobeAccount = useWardrobeAccount()
   // A piece the player does not own never leaves the shop, not even one kept in the saved look: what is worn is read through what is owned.
   const worn = useMemo(() => ({ look: ownedLook(savedWardrobe.look, wardrobeAccount.owned) }), [savedWardrobe.look, wardrobeAccount.owned])
-  const createHandsPreview = useCallback((canvas: HTMLCanvasElement) => game!.createHandsPreview(canvas), [game])
+  const createHandsPreview = useCallback((canvas: HTMLCanvasElement) => previews.createHandsPreview(game!, canvas), [game])
   const createShowcase = useCallback((canvas: HTMLCanvasElement) => createModelShowcase(canvas, game!.modelFactory), [game])
   const heroSkins = skins.account?.equipped
-  const createHeroPreview = useCallback((canvas: HTMLCanvasElement) => game!.createHeroPreview(canvas, heroSkins ?? {}), [game, heroSkins])
+  const createHeroPreview = useCallback((canvas: HTMLCanvasElement) => previews.createHeroPreview(game!, canvas, heroSkins ?? {}), [game, heroSkins])
   const [difficulty, setDifficulty] = useState("normal")
   const state = useGameState(game)
   const bestiary = bestiaryEntries(useBestiary())

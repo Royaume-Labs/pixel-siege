@@ -1,4 +1,7 @@
-/* The flare that marks where to land: its smoke and its glow. */
+/*
+ * The flare that marks where to land: its model and its smoke. Its light is
+ * the arrival's, standing in the scene from the start of the run.
+ */
 import * as THREE from "three"
 import type { Point } from "@/game/systems/drop/drop-system"
 import { SOLDIER_SCALE } from "@/game/render/drop-rigs"
@@ -24,11 +27,13 @@ function puffMap(): THREE.Texture | null {
   return map
 }
 
+/** How brightly the light of the flare burns, which flickers. */
+export const flareGlow = (clock: number) => 18 + Math.sin(clock * 23) * 6
+
 export class DropFlare {
   readonly group = new THREE.Group()
   readonly #flare: THREE.Object3D
   readonly #zone: Point
-  readonly #glow = new THREE.PointLight(0xff5a2a, 18, 60, 1.4)
   readonly #smoke: THREE.Sprite[] = []
   readonly #material = new THREE.SpriteMaterial({ map: puffMap(), color: 0xd8583a, transparent: true, opacity: 0.3, depthWrite: false })
 
@@ -37,8 +42,7 @@ export class DropFlare {
     this.#zone = zone
     flare.scale.setScalar(SOLDIER_SCALE * 3)
     flare.position.set(zone.x, zone.y, zone.z)
-    this.#glow.position.set(zone.x, zone.y + 2.5, zone.z)
-    this.group.add(flare, this.#glow)
+    this.group.add(flare)
 
     for (let i = 0; i < SMOKE; i++) this.#smoke.push(new THREE.Sprite(this.#material))
 
@@ -46,16 +50,17 @@ export class DropFlare {
   }
 
   update(lit: boolean, clock: number) {
-    this.#flare.visible = this.#glow.visible = lit
+    this.#flare.visible = lit
     const zone = this.#zone
-    this.#smoke.forEach((puff, index) => {
+
+    for (let i = 0; i < SMOKE; i++) {
+      const puff = this.#smoke[i]!
       puff.visible = lit
-      const age = (clock * 0.18 + index / SMOKE) % 1
+      const age = (clock * 0.18 + i / SMOKE) % 1
       const size = 1 + age * 7
       puff.scale.set(size, size, 1)
-      puff.position.set(zone.x + Math.sin(index * 2.4) * age * 3 + age * age * 9, zone.y + 0.8 + age * 26, zone.z + Math.cos(index * 1.7) * age * 3)
-    })
-    this.#glow.intensity = 18 + Math.sin(clock * 23) * 6
+      puff.position.set(zone.x + Math.sin(i * 2.4) * age * 3 + age * age * 9, zone.y + 0.8 + age * 26, zone.z + Math.cos(i * 1.7) * age * 3)
+    }
   }
 
   /** The flare itself stays, to light the ground. */

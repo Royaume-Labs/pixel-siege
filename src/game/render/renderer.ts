@@ -1,19 +1,11 @@
 import type { SkyTarget } from "@/game/render/sky-view"
 import * as THREE from "three"
+import { readGpu } from "@/game/render/gpu-tier"
+import { QUALITY, type Quality } from "@/game/render/quality"
 import type { RendererTheme } from "@/game/render/theme"
 import { SceneManager } from "@/game/render/scene-manager"
 
-/** Highest device pixel ratio drawn. */
-export const MAX_PIXEL_RATIO = 1.5
-
 const WEBGL_OPTIONS = Object.freeze({ antialias: false, powerPreference: "high-performance" as const })
-
-/**
- * Shortest time between two redraws of the sun shadows, in milliseconds. Every
- * frame up to 75 Hz, then every other frame at 144 Hz: the shadow pass costs a
- * large share of a frame and the eye does not follow it that fast.
- */
-const SHADOW_INTERVAL = 1000 / 75
 
 const FOG_COLOR = 0x000000
 const FOG_DENSITY = 0.009
@@ -26,10 +18,22 @@ const SUN_COLOR = 0xffffff
 const SUN_INTENSITY = 1.8
 const SUN_POSITION = Object.freeze({ x: 40, y: 80, z: 25 })
 
-/** Clamp a device pixel ratio to `MAX_PIXEL_RATIO`. */
-export function clampPixelRatio(pixelRatio: number): number {
+/** The resolution follows the machine in the auto quality: under this frame time it goes down, far under it goes back up. */
+const SLOW_FRAME_MS = 20
+const FAST_FRAME_MS = 11
+/** Every window of this length, the frames of the window are judged. */
+const WINDOW_MS = 2000
+/** The resolution moves by this share at a time, between these bounds. */
+const SCALE_STEP = 0.15
+const SCALE_MIN = 0.5
+const SCALE_MAX = 1
+/** A frame longer than that was a pause, not a slow frame: the tab was hidden. */
+const PAUSE_MS = 250
+
+/** Clamp a device pixel ratio to what a screen can show and a frame can afford. */
+export function clampPixelRatio(pixelRatio: number) {
   const value = Number.isFinite(pixelRatio) && pixelRatio > 0 ? pixelRatio : 1
-  return Math.min(value, MAX_PIXEL_RATIO)
+  return Math.min(value, QUALITY.high.pixelRatio)
 }
 
 function defaultPixelRatio() {
@@ -43,9 +47,12 @@ function defaultCreateWebGLRenderer(options: THREE.WebGLRendererParameters) {
 /** The part of `THREE.WebGLRenderer` this class drives. */
 export interface WebGLRendererLike extends NonNullable<SkyTarget["webgl"]> {
   outputColorSpace?: string
+  getContext?(): WebGLRenderingContext | WebGL2RenderingContext | null
   setPixelRatio(pixelRatio: number): void
   setSize(width: number, height: number, updateStyle?: boolean): void
   render(scene: THREE.Scene, camera: THREE.Camera): void
+  /** Compiles the programs of a scene before its first frame, over a few frames. */
+  compileAsync?(scene: THREE.Scene, camera: THREE.Camera): Promise<unknown>
   dispose?(): void
   forceContextLoss?(): void
 }
@@ -63,18 +70,18 @@ export interface RendererOptions {
   createWebGLRenderer?: (options: THREE.WebGLRendererParameters) => WebGLRendererLike
 }
 
-/** Theme values the renderer applies (from `data/themes.ts`). */
 /**
  * Three.js rendering infrastructure.
  *
  * Owns the WebGL renderer, the root scene link, the fog and the lights. It
  * exposes an explicit `render(camera)` call and never runs gameplay logic,
- * never updates entities and never reads input.
+ * never updates entities and never reads input. The quality it is given says
+ * the resolution and the shadows; in the auto quality, the resolution also
+ * follows the frames the machine really draws.
  */
 export class Renderer {
   declare ownsSceneManager: boolean
   declare disposed: boolean
-  declare shadows: boolean
   declare now: () => number
   declare shadowTime: number
   declare sceneManager: SceneManager
@@ -83,6 +90,16 @@ export class Renderer {
   declare fog: THREE.FogExp2
   declare scene: THREE.Scene
   declare webgl: WebGLRendererLike
+  /** What the quality asks: set by `setQuality`. */
+  declare quality: Quality
+  /** The pixel ratio of the screen, as given: the quality and the frames scale it. */
+  declare devicePixelRatio: number
+  /** Whether the resolution follows the frames: the auto quality, with no cap on the frames. */
+  adaptive = false
+  #scale = SCALE_MAX
+  #lastFrame: number | null = null
+  #window = { from: 0, frames: 0, total: 0, fast: 0 }
+
   constructor({
     canvas = null,
     width = 1,
@@ -97,6 +114,8 @@ export class Renderer {
     this.scene = this.sceneManager.scene
 
     this.webgl = createWebGLRenderer(canvas ? { canvas, ...WEBGL_OPTIONS } : { ...WEBGL_OPTIONS })
+    this.quality = QUALITY.high
+    this.devicePixelRatio = pixelRatio
     this.webgl.setPixelRatio(clampPixelRatio(pixelRatio))
     this.webgl.setSize(width, height, false)
     this.webgl.outputColorSpace = THREE.SRGBColorSpace
@@ -110,10 +129,40 @@ export class Renderer {
     this.sceneManager.add(this.hemisphereLight)
     this.sceneManager.add(this.sunLight)
 
-    this.shadows = true
     this.now = now
     this.shadowTime = -Infinity
     this.disposed = false
+  }
+
+  /** Whether the sun casts a shadow at all, as the quality says. */
+  get shadows() {
+    return this.quality.shadowMapSize > 0
+  }
+
+  /** Half side of the shadow map, as the quality says: the sky gives it to the sun. */
+  get shadowMapSize() {
+    return this.quality.shadowMapSize
+  }
+
+  /** Shortest time between two redraws of the shadows, as the quality says. */
+  get shadowInterval() {
+    return this.quality.shadowInterval
+  }
+
+  /** How far the kingdom is drawn, as the quality says: the sky thickens the fog to hide where it stops. */
+  get drawDistance() {
+    return this.quality.drawDistance
+  }
+
+  /** The pixel ratio really drawn: the one of the screen, capped by the quality, scaled to the frames. */
+  get pixelRatio() {
+    const asked = Number.isFinite(this.devicePixelRatio) && this.devicePixelRatio > 0 ? this.devicePixelRatio * this.#scale : 1
+    return Math.min(asked, this.quality.pixelRatio)
+  }
+
+  /** What the context of the game says of its machine. */
+  gpu(cores = 8) {
+    return readGpu(this.webgl.getContext?.() ?? null, cores)
   }
 
   /**
@@ -128,18 +177,27 @@ export class Renderer {
     if (!target) {
       throw new TypeError("Renderer.render requires a camera")
     }
-    // The sky turns shadows on once; the low quality turns them back off.
+    // The sky turns shadows on once; a quality without them turns them back off.
     if (!this.shadows) this.sunLight.castShadow = false
     this.#scheduleShadows()
+    if (this.adaptive) this.#followFrames()
     this.webgl.render(this.scene, target)
   }
 
-  /** Cap the pixel ratio and switch the sun shadows. */
-  setQuality(pixelRatio: number, shadows: boolean) {
+  /** Apply a quality: what it asks of the resolution and of the shadows. */
+  setQuality(quality: Quality, pixelRatio = this.devicePixelRatio) {
     this.#assertNotDisposed()
-    this.webgl.setPixelRatio(clampPixelRatio(pixelRatio))
-    if (shadows && !this.shadows) this.sunLight.castShadow = true
-    this.shadows = shadows
+    this.quality = quality
+    this.devicePixelRatio = pixelRatio
+    // The frames have their word again from the start.
+    this.#scale = SCALE_MAX
+    this.#applyPixelRatio()
+    if (!this.shadows) this.sunLight.castShadow = false
+    else if (this.sunLight.shadow.map) {
+      // The map of another size is worth nothing: the sky sizes the next one.
+      this.sunLight.shadow.map.dispose()
+      this.sunLight.shadow.map = null
+    }
   }
 
   /**
@@ -156,10 +214,8 @@ export class Renderer {
       throw new RangeError("Renderer viewport dimensions must be positive")
     }
 
-    if (pixelRatio !== undefined) {
-      this.webgl.setPixelRatio(clampPixelRatio(pixelRatio))
-    }
-
+    if (pixelRatio !== undefined) this.devicePixelRatio = pixelRatio
+    this.#applyPixelRatio()
     this.webgl.setSize(width, height, false)
   }
 
@@ -211,6 +267,54 @@ export class Renderer {
     this.disposed = true
   }
 
+  #applyPixelRatio() {
+    this.webgl.setPixelRatio(this.pixelRatio)
+  }
+
+  /**
+   * The resolution follows the frames: a window of frames slower than
+   * `SLOW_FRAME_MS` brings the resolution down a step, three windows in a
+   * row faster than `FAST_FRAME_MS` take it back up one. A machine that
+   * keeps up is left alone, whatever its resolution.
+   */
+  #followFrames() {
+    const time = this.now()
+    const last = this.#lastFrame
+    this.#lastFrame = time
+
+    if (last === null) return
+
+    const frame = time - last
+    // A pause is no frame: the window goes on from here.
+    if (frame > PAUSE_MS) return
+
+    const window = this.#window
+
+    if (time - window.from > WINDOW_MS) {
+      const mean = window.frames ? window.total / window.frames : 0
+
+      if (mean > SLOW_FRAME_MS) {
+        this.#scale = Math.max(SCALE_MIN, this.#scale - SCALE_STEP)
+        this.#applyPixelRatio()
+        window.fast = 0
+      } else if (mean && mean < FAST_FRAME_MS) {
+        // Only a machine with room to spare, for a while, gets more to draw.
+        if (++window.fast >= 3 && this.#scale < SCALE_MAX) {
+          this.#scale = Math.min(SCALE_MAX, this.#scale + SCALE_STEP)
+          this.#applyPixelRatio()
+          window.fast = 0
+        }
+      } else window.fast = 0
+
+      window.from = time
+      window.frames = 0
+      window.total = 0
+    }
+
+    window.frames++
+    window.total += frame
+  }
+
   /** Ask for a new shadow map only when the last one is old enough. */
   #scheduleShadows() {
     const { shadowMap } = this.webgl
@@ -220,7 +324,7 @@ export class Renderer {
     shadowMap.autoUpdate = false
     const time = this.now()
 
-    if (time - this.shadowTime < SHADOW_INTERVAL) return
+    if (time - this.shadowTime < this.shadowInterval) return
 
     this.shadowTime = time
     shadowMap.needsUpdate = true
