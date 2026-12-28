@@ -697,6 +697,18 @@ html:not(.phone) .ui-screen:has(.ui-back) .ui-screen__body {
   color: var(--color-text-dim);
 }
 
+/* A page that fills the screen as well: what it holds is what scrolls. */
+.ui-page--fill {
+  flex: 1;
+  min-height: 0;
+}
+
+.ui-screen__body:has(.ui-page--fill) {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
 .ui-list dd {
   margin: 0;
   font-family: var(--font-mono);
