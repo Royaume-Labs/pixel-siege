@@ -10,12 +10,16 @@ Une version est annoncée quand son en-tête `## [x.y.z] - AAAA-MM-JJ` est dans 
 fichier : ajoutez-le au moment de la publier, jamais avant. Chaque version n'est
 annoncée qu'une fois.
 
-## [0.4.0] - À venir
+## [0.4.0] - 2026-12-28
 
 ### À retenir
 
 - Des zombies marchent sur le nom du jeu, en haut de l'écran : survolez-le, l'escouade arrive en hélicoptère et les abat.
 - L'accueil s'allège : plus de logo, et les boutons Reprendre et Démarrer une partie alignés dans une même colonne.
+- En multijoueur, les autres joueurs se déplacent en douceur, sans saccades ni animations qui se figent.
+- Un coéquipier à terre reste visible en entier, avec son animation de chute.
+- Le nom et la barre de vie d'un coéquipier suivent son personnage sans sauter.
+- Ouvrir plusieurs fois la boutique, le casier ou la garde-robe en pleine partie ne casse plus les textures.
 
 ### Accueil et navigation
 
@@ -23,6 +27,17 @@ annoncée qu'une fois.
 - Dans la barre du haut, « Siege » s'écrit en rouge, la couleur d'un royaume pris d'assaut : des zombies marchent sur le sommet des lettres et juste dessous.
 - Survolez « Pixel Siege » : le nom passe au bleu, un hélicoptère arrive, deux soldats descendent en rappel et les zombies tombent. Ils restent au sol, et les soldats en faction, tant que la souris est sur le nom.
 - Ces animations n'apparaissent que sur ordinateur ; rien ne change sur téléphone et tablette.
+
+### Multijoueur
+
+- Les joueurs des autres machines avancent sans à-coups entre deux mises à jour du réseau : leurs pas ne se téléportent plus, et leurs animations (course, pas de côté, roulade, glissade) s'enchaînent naturellement.
+- Le personnage d'un coéquipier mort reste devant tous en entier : son animation de chute se joue, au lieu de disparaître en une paire de jambes.
+- Un coéquipier réapparu loin de là rejoint sa place d'un coup, sans traverser la carte à pied.
+- Le nom et la barre de vie au-dessus d'un coéquipier suivent son corps en douceur.
+
+### Affichage
+
+- Les textures ne se cassent plus en cours de partie après avoir ouvert et refermé plusieurs fois la boutique, le casier ou la garde-robe.
 
 ## [0.3.0] - 2026-12-27
 
