@@ -1,9 +1,9 @@
-import { clamp } from '@/shared/utils/math'
-import { PLAYER_EVENTS, PLAYER_MOVEMENT } from '@/game/entities/player/player-state'
-import { WORLD_HALF_EXTENT } from '@/game/world/world-constants'
-import type { EventEmitter } from '@/game/core/event-bus'
-import type { Player } from '@/game/entities/player/player'
-import type { CircleHit } from '@/game/world/collision/collision-queries'
+import { clamp } from "@/shared/utils/math"
+import { PLAYER_EVENTS, PLAYER_MOVEMENT } from "@/game/entities/player/player-state"
+import { WORLD_HALF_EXTENT } from "@/game/world/world-constants"
+import type { EventEmitter } from "@/game/core/event-bus"
+import type { Player } from "@/game/entities/player/player"
+import type { CircleHit } from "@/game/world/collision/collision-queries"
 
 /** The queries of `World` the player systems use. */
 export interface PhysicsWorld {
@@ -55,11 +55,11 @@ export class PlayerPhysicsSystem {
       // Both are required: the empty default only serves the checks.
     }: PlayerPhysicsSystemOptions = {} as PlayerPhysicsSystemOptions,
   ) {
-    if (!world || typeof world.collideCircle !== 'function') {
-      throw new TypeError('PlayerPhysicsSystem requires a world exposing collideCircle()')
+    if (!world || typeof world.collideCircle !== "function") {
+      throw new TypeError("PlayerPhysicsSystem requires a world exposing collideCircle()")
     }
-    if (!events || typeof events.emit !== 'function') {
-      throw new TypeError('PlayerPhysicsSystem requires an event bus')
+    if (!events || typeof events.emit !== "function") {
+      throw new TypeError("PlayerPhysicsSystem requires an event bus")
     }
 
     this.world = world
@@ -103,7 +103,7 @@ export class PlayerPhysicsSystem {
    * First press on the ground: a jump. Second one in the air: a super-jump, with a
    * boost forward and a slam on landing.
    */
-  jump(player: Player): 'jump' | 'super-jump' | null {
+  jump(player: Player): "jump" | "super-jump" | null {
     if (!player.alive) return null
 
     const movement = player.movement
@@ -113,16 +113,16 @@ export class PlayerPhysicsSystem {
       player.vy = config.jumpImpulse
       movement.beginJump()
       this.events!.emit(PLAYER_EVENTS.JUMPED, { player })
-      return 'jump'
+      return "jump"
     }
 
-    if (movement.jumps === 1 && !movement.superUsed) {
+    if (movement.superJumpLeft) {
       player.vy = config.superJumpImpulse
       const fx = -Math.sin(player.yaw)
       const fz = -Math.cos(player.yaw)
       movement.beginSuperJump(fx, fz)
       this.events!.emit(PLAYER_EVENTS.SUPER_JUMPED, { player })
-      return 'super-jump'
+      return "super-jump"
     }
 
     return null

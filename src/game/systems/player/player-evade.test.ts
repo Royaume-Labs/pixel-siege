@@ -1,12 +1,12 @@
-import { describe, expect, it } from 'vitest'
-import { EventBus } from '@/game/core/event-bus'
-import { Player } from '@/game/entities/player/player'
-import { PLAYER_MOVEMENT } from '@/game/entities/player/player-state'
-import { INPUT_ACTIONS } from '@/game/systems/input/input-bindings'
-import type { InputAction } from '@/game/systems/input/input-bindings'
-import { PlayerMovementSystem } from '@/game/systems/player/player-movement-system'
-import { PlayerPhysicsSystem } from '@/game/systems/player/player-physics-system'
-import { createBoxWorld, createStubInput } from '@/game/systems/player/player-test-world'
+import { describe, expect, it } from "vitest"
+import { EventBus } from "@/game/core/event-bus"
+import { Player } from "@/game/entities/player/player"
+import { PLAYER_MOVEMENT } from "@/game/entities/player/player-state"
+import { INPUT_ACTIONS } from "@/game/systems/input/input-bindings"
+import type { InputAction } from "@/game/systems/input/input-bindings"
+import { PlayerMovementSystem } from "@/game/systems/player/player-movement-system"
+import { PlayerPhysicsSystem } from "@/game/systems/player/player-physics-system"
+import { createBoxWorld, createStubInput } from "@/game/systems/player/player-test-world"
 
 const DT = 1 / 60
 const { FORWARD, BACKWARD, LEFT, RIGHT, JUMP } = INPUT_ACTIONS
@@ -34,13 +34,13 @@ function setup() {
   return { world, player, input, run, tap }
 }
 
-describe('double tap evades', () => {
+describe("double tap evades", () => {
   it.each([
-    [FORWARD, 'roll-forward', 0, -1],
-    [BACKWARD, 'roll-backward', 0, 1],
-    [LEFT, 'slide-left', -1, 0],
-    [RIGHT, 'slide-right', 1, 0],
-  ])('%s twice starts %s', (action, kind, x, z) => {
+    [FORWARD, "roll-forward", 0, -1],
+    [BACKWARD, "roll-backward", 0, 1],
+    [LEFT, "slide-left", -1, 0],
+    [RIGHT, "slide-right", 1, 0],
+  ])("%s twice starts %s", (action, kind, x, z) => {
     const { player, tap, run } = setup()
     tap(action)
     expect(player.movement.evade).toBeNull()
@@ -53,7 +53,7 @@ describe('double tap evades', () => {
     expect(Math.sign(Math.round(player.position.z - start.z))).toBe(z)
   })
 
-  it('ignores slow taps and taps of two directions', () => {
+  it("ignores slow taps and taps of two directions", () => {
     const { player, tap, run } = setup()
     tap(FORWARD)
     run(PLAYER_MOVEMENT.doubleTapWindow)
@@ -62,7 +62,7 @@ describe('double tap evades', () => {
     expect(player.movement.evade).toBeNull()
   })
 
-  it('needs the ground, blocks the jump and cools down', () => {
+  it("needs the ground, blocks the jump and cools down", () => {
     const { player, tap, run, input } = setup()
     input.pressed.add(JUMP)
     run(DT)
@@ -84,8 +84,8 @@ describe('double tap evades', () => {
   })
 })
 
-describe('walk inertia', () => {
-  it('reaches full speed and stops within a few frames', () => {
+describe("walk inertia", () => {
+  it("reaches full speed and stops within a few frames", () => {
     const { player, input, run } = setup()
     input.down.add(FORWARD)
     run(DT)
@@ -100,23 +100,23 @@ describe('walk inertia', () => {
   })
 })
 
-describe('slide key', () => {
+describe("slide key", () => {
   const { SLIDE } = INPUT_ACTIONS
 
-  it('slides along the run, faster than it, then runs on', () => {
+  it("slides along the run, faster than it, then runs on", () => {
     const { player, input, run } = setup()
     input.down.add(FORWARD)
     run(0.3)
     input.pressed.add(SLIDE)
     run(0.1)
-    expect(player.movement.evade?.kind).toBe('slide')
+    expect(player.movement.evade?.kind).toBe("slide")
     expect(-player.movement.velocity.z).toBeGreaterThan(PLAYER_MOVEMENT.baseSpeed)
     run(1.5)
     expect(player.movement.evade).toBeNull()
     expect(-player.movement.velocity.z).toBeCloseTo(PLAYER_MOVEMENT.baseSpeed)
   })
 
-  it('carries its speed into a jump', () => {
+  it("carries its speed into a jump", () => {
     const { player, input, run } = setup()
     input.down.add(FORWARD)
     run(0.3)
@@ -129,7 +129,7 @@ describe('slide key', () => {
     expect(-player.movement.velocity.z).toBeGreaterThan(PLAYER_MOVEMENT.baseSpeed * 1.5)
   })
 
-  it('needs a direction', () => {
+  it("needs a direction", () => {
     const { player, input, run } = setup()
     input.pressed.add(SLIDE)
     run(DT)
@@ -137,7 +137,7 @@ describe('slide key', () => {
   })
 })
 
-describe('relief', () => {
+describe("relief", () => {
   // Ground falling towards -z, the way the player runs.
   function slope() {
     const context = setup()
@@ -148,13 +148,13 @@ describe('relief', () => {
       result.support = 40 + Math.min(0, pos.z * 0.3)
       return result
     }
-    Object.defineProperty(world, 'halfExtent', { value: 200 })
-    Object.defineProperty(world, 'hasRelief', { value: true })
+    Object.defineProperty(world, "halfExtent", { value: 200 })
+    Object.defineProperty(world, "hasRelief", { value: true })
     context.player.position.y = 40
     return context
   }
 
-  it('runs down a slope without leaving the ground, and holds a slide', () => {
+  it("runs down a slope without leaving the ground, and holds a slide", () => {
     const { player, input, run } = slope()
     input.down.add(FORWARD)
     run(0.5)
@@ -162,14 +162,14 @@ describe('relief', () => {
     input.pressed.add(INPUT_ACTIONS.SLIDE)
     run(PLAYER_MOVEMENT.groundSlideDuration + 0.2)
     expect(player.movement.onGround).toBe(true)
-    expect(player.movement.evade?.kind).toBe('slide')
+    expect(player.movement.evade?.kind).toBe("slide")
   })
 })
 
-describe('rivals movement', () => {
-  const speed = (player: ReturnType<typeof setup>['player']) => Math.hypot(player.movement.velocity.x, player.movement.velocity.z)
+describe("rivals movement", () => {
+  const speed = (player: ReturnType<typeof setup>["player"]) => Math.hypot(player.movement.velocity.x, player.movement.velocity.z)
 
-  it('leaves a slide faster by jumping, and slides again on landing', () => {
+  it("leaves a slide faster by jumping, and slides again on landing", () => {
     const { player, input, run } = setup()
     input.down.add(FORWARD)
     run(0.3)
@@ -183,26 +183,26 @@ describe('rivals movement', () => {
     const carried = speed(player)
     run(0.8)
     expect(player.movement.onGround).toBe(true)
-    expect(player.movement.evade?.kind).toBe('slide')
+    expect(player.movement.evade?.kind).toBe("slide")
     expect(player.movement.evade?.speed).toBeCloseTo(carried)
   })
 
-  it('crouches on the held slide key and walks slower', () => {
+  it("crouches on the held slide key and walks slower", () => {
     const { player, input, run } = setup()
     input.down.add(INPUT_ACTIONS.SLIDE)
     run(0.1)
-    expect(player.posture).toBe('crouched')
+    expect(player.posture).toBe("crouched")
     input.down.add(FORWARD)
     run(0.5)
     expect(speed(player)).toBeCloseTo(player.movement.config.baseSpeed / 2)
     input.down.delete(INPUT_ACTIONS.SLIDE)
     run(0.1)
-    expect(player.posture).toBe('standing')
+    expect(player.posture).toBe("standing")
   })
 })
 
-describe('boost recharge', () => {
-  it('gives no speed to a boost key pressed before the recharge', () => {
+describe("boost recharge", () => {
+  it("gives no speed to a boost key pressed before the recharge", () => {
     const { player, input, run } = setup()
     const speed = () => Math.hypot(player.movement.velocity.x, player.movement.velocity.z)
     const press = () => {
@@ -219,5 +219,25 @@ describe('boost recharge', () => {
     run(0.5)
     expect(player.movement.sprinting).toBe(false)
     expect(speed()).toBeCloseTo(player.movement.config.baseSpeed)
+  })
+})
+
+describe("the endurance of an evade", () => {
+  const { evadeStamina, staminaMax } = PLAYER_MOVEMENT
+
+  it("is spent by a roll, and nothing starts without enough of it", () => {
+    const { player, tap } = setup()
+    tap(FORWARD)
+    tap(FORWARD)
+    expect(player.movement.evade?.kind).toBe("roll-forward")
+    expect(player.movement.stamina).toBeCloseTo(staminaMax - evadeStamina, 5)
+
+    const tired = setup()
+    tired.player.movement.stamina = evadeStamina - 1
+    tired.player.movement.staminaIdle = 0
+    tired.tap(FORWARD)
+    tired.tap(FORWARD)
+    expect(tired.player.movement.evade).toBeNull()
+    expect(tired.player.movement.stamina).toBe(evadeStamina - 1)
   })
 })

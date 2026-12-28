@@ -1,4 +1,4 @@
-import { PLAYER_CONSTANTS, PLAYER_VIEWS, THIRD_PERSON_CAMERA } from '@/game/core/constants'
+import { PLAYER_CONSTANTS, PLAYER_VIEWS, THIRD_PERSON_CAMERA } from "@/game/core/constants"
 
 export { PLAYER_VIEWS }
 
@@ -53,6 +53,19 @@ export const PLAYER_MOVEMENT = Object.freeze({
   slideSpeed: 11,
   /** Seconds after an evade before the next one. */
   evadeCooldown: 0.35,
+  /** Endurance a bar holds: what the sprint, the evades and the super-jump draw from. */
+  staminaMax: 100,
+  /** Endurance a sprint burns in a second: a full bar holds five seconds of it. */
+  sprintStamina: 20,
+  /** Endurance of a roll or a slide. */
+  evadeStamina: 20,
+  /** Endurance of the super-jump. */
+  superJumpStamina: 20,
+  /** Endurance rest gives back in a second, once the delay after a spend has passed. */
+  staminaRegen: 35,
+  staminaRegenDelay: 0.6,
+  /** A bar run dry winds the player: sprinting takes this much of it back. */
+  sprintStaminaMin: 15,
   worldBoundMargin: 2,
   landingTolerance: 0.001,
   /** Drop per frame that still counts as running down the relief. */
@@ -77,12 +90,12 @@ export const PLAYER_LANDING_ANIMATION_TIME = 0.12
  * All payloads are documented at their emission site.
  */
 export const PLAYER_EVENTS = Object.freeze({
-  SHIELD_BROKEN: 'player-shield-broken',
-  JUMPED: 'player-jumped',
-  SUPER_JUMPED: 'player-super-jumped',
-  DASHED: 'player-dashed',
-  LANDED: 'player-landed',
-  SLAM_IMPACT: 'player-slam-impact',
-  VIEW_CHANGED: 'player-view-changed',
-  INTERACTED: 'player-interacted',
+  SHIELD_BROKEN: "player-shield-broken",
+  JUMPED: "player-jumped",
+  SUPER_JUMPED: "player-super-jumped",
+  DASHED: "player-dashed",
+  LANDED: "player-landed",
+  SLAM_IMPACT: "player-slam-impact",
+  VIEW_CHANGED: "player-view-changed",
+  INTERACTED: "player-interacted",
 })

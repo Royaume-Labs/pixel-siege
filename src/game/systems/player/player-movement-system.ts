@@ -1,13 +1,13 @@
-import { clamp } from '@/shared/utils/math'
-import { ENEMY_TUNING } from '@/game/data/enemy-tuning'
-import { INPUT_ACTIONS } from '@/game/systems/input/input-bindings'
-import { PLAYER_EVENTS, PLAYER_LOOK } from '@/game/entities/player/player-state'
-import type { EventEmitter } from '@/game/core/event-bus'
-import type { Player } from '@/game/entities/player/player'
-import type { InputSystem } from '@/game/systems/input/input-system'
-import type { PlayerPhysicsSystem } from '@/game/systems/player/player-physics-system'
-import { boostSlideJump, evadeSpeed, readEvadeTaps, readSlideKey, slideOnLanding } from '@/game/systems/player/player-evade'
-import { PLAYER_POSTURES } from '@/game/core/constants'
+import { clamp } from "@/shared/utils/math"
+import { ENEMY_TUNING } from "@/game/data/enemy-tuning"
+import { INPUT_ACTIONS } from "@/game/systems/input/input-bindings"
+import { PLAYER_EVENTS, PLAYER_LOOK } from "@/game/entities/player/player-state"
+import type { EventEmitter } from "@/game/core/event-bus"
+import type { Player } from "@/game/entities/player/player"
+import type { InputSystem } from "@/game/systems/input/input-system"
+import type { PlayerPhysicsSystem } from "@/game/systems/player/player-physics-system"
+import { boostSlideJump, evadeSpeed, readEvadeTaps, readSlideKey, slideOnLanding } from "@/game/systems/player/player-evade"
+import { PLAYER_POSTURES } from "@/game/core/constants"
 
 function lerp(from: number, to: number, t: number) {
   return from + (to - from) * t
@@ -15,8 +15,8 @@ function lerp(from: number, to: number, t: number) {
 
 /** Action, clip and length of each gesture. */
 const GESTURES = [
-  [INPUT_ACTIONS.FIST_BUMP, 'anim-gesture-fist-bump', 1.25],
-  [INPUT_ACTIONS.TAUNT, 'anim-gesture-middle-finger', 1.75],
+  [INPUT_ACTIONS.FIST_BUMP, "anim-gesture-fist-bump", 1.25],
+  [INPUT_ACTIONS.TAUNT, "anim-gesture-middle-finger", 1.75],
 ] as const
 
 export interface PlayerMovementSystemOptions {
@@ -113,16 +113,16 @@ export class PlayerMovementSystem {
     }: PlayerMovementSystemOptions = {} as PlayerMovementSystemOptions,
   ) {
     if (!player) {
-      throw new TypeError('PlayerMovementSystem requires a player')
+      throw new TypeError("PlayerMovementSystem requires a player")
     }
     if (!input) {
-      throw new TypeError('PlayerMovementSystem requires an input system')
+      throw new TypeError("PlayerMovementSystem requires an input system")
     }
     if (!physics) {
-      throw new TypeError('PlayerMovementSystem requires a physics system')
+      throw new TypeError("PlayerMovementSystem requires a physics system")
     }
-    if (!events || typeof events.emit !== 'function') {
-      throw new TypeError('PlayerMovementSystem requires an event bus')
+    if (!events || typeof events.emit !== "function") {
+      throw new TypeError("PlayerMovementSystem requires an event bus")
     }
 
     this.player = player
@@ -167,7 +167,7 @@ export class PlayerMovementSystem {
     const { evade, onGround } = player.movement
     player.movement.uphill = onGround && player.feetY - height > 0.01
 
-    if (evade?.kind === 'slide' && onGround && height - player.feetY > 0.01) {
+    if (evade?.kind === "slide" && onGround && height - player.feetY > 0.01) {
       evade.time = Math.max(0, evade.time - dt * 0.8)
     }
 
@@ -249,7 +249,7 @@ export class PlayerMovementSystem {
 
     const movement = player.movement
     // A jump cuts a slide short and leaves with its speed; a roll finishes.
-    const sliding = movement.evade?.kind.startsWith('slide') ?? false
+    const sliding = movement.evade?.kind.startsWith("slide") ?? false
 
     if (movement.evade) {
       if (!sliding) return
@@ -258,7 +258,10 @@ export class PlayerMovementSystem {
       movement.evadeCd = movement.config.evadeCooldown
     }
 
-    if (this.physics!.jump(player) === 'jump' && sliding) {
+    // The super-jump draws endurance: a press without enough of it does nothing.
+    if (!movement.onGround && movement.superJumpLeft && !movement.spendStamina(movement.config.superJumpStamina)) return
+
+    if (this.physics!.jump(player) === "jump" && sliding) {
       boostSlideJump(player)
     }
   }
@@ -275,10 +278,13 @@ export class PlayerMovementSystem {
     }
   }
 
-  // A blocked player is not running: the run-up starts over.
+  // A blocked player is not running: the run-up starts over, and only a stride costs endurance.
   #updateSprint(player: Player, dt: number, advanced: boolean) {
     const movement = player.movement
-    movement.sprintTime = movement.sprinting && advanced ? movement.sprintTime + dt : 0
+    const sprinting = movement.sprinting && advanced
+
+    movement.sprintTime = sprinting ? movement.sprintTime + dt : 0
+    if (sprinting) movement.drainStamina(dt)
   }
 
   #tickTimers(player: Player, dt: number) {
@@ -316,7 +322,8 @@ export class PlayerMovementSystem {
       player.posture !== PLAYER_POSTURES.CROUCHED &&
       this.input!.isDown(INPUT_ACTIONS.DASH) &&
       !movement.sprintLocked &&
-      !this.input!.isDown(INPUT_ACTIONS.AIM)
+      !this.input!.isDown(INPUT_ACTIONS.AIM) &&
+      movement.canSprint
 
     // A dash ignores the speed multiplier.
     const baseSpeed =
@@ -334,7 +341,7 @@ export class PlayerMovementSystem {
       vx = evade.x * pace
       vz = evade.z * pace
       // A slide hands its speed over, to the run or to a jump.
-      const kept = evade.kind.startsWith('slide') ? 1 : 0
+      const kept = evade.kind.startsWith("slide") ? 1 : 0
       movement.velocity.x = vx * kept
       movement.velocity.z = vz * kept
     }

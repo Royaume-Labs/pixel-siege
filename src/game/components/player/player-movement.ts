@@ -1,9 +1,9 @@
-import { PLAYER_MOVEMENT } from '@/game/entities/player/player-state'
+import { PLAYER_MOVEMENT } from "@/game/entities/player/player-state"
 
 /** Movement constants, `PLAYER_MOVEMENT` by default. */
 export type PlayerMovementConfig = { [Key in keyof typeof PLAYER_MOVEMENT]: number }
 
-export type EvadeKind = 'roll-forward' | 'roll-backward' | 'slide' | 'slide-left' | 'slide-right'
+export type EvadeKind = "roll-forward" | "roll-backward" | "slide" | "slide-left" | "slide-right"
 
 /** Roll or side slide in progress, `(x, z)` being its direction. */
 export interface Evade {
@@ -51,6 +51,12 @@ export class PlayerMovement {
   declare sprinting: boolean
   /** The boost key was pressed while recharging: no sprint from that hold. */
   declare sprintLocked: boolean
+  /** Endurance left, up to `staminaMax`. */
+  declare stamina: number
+  /** Seconds since endurance was last spent: the refill waits for the delay. */
+  declare staminaIdle: number
+  /** The bar ran dry: sprinting takes a share of endurance back first. */
+  declare winded: boolean
   declare velocity: {
     x: number
     z: number
@@ -92,6 +98,9 @@ export class PlayerMovement {
     this.sprintLocked = false
     /** Seconds sprinted without being stopped. */
     this.sprintTime = 0
+    this.stamina = this.config.staminaMax
+    this.staminaIdle = this.config.staminaRegenDelay
+    this.winded = false
     /** Shoulder charge in progress: `{ door, time, x, z }`, else null. */
 
     this.velocity = { x: 0, z: 0 }
@@ -121,6 +130,41 @@ export class PlayerMovement {
 
     if (this.dashT > 0) this.dashT = Math.max(0, this.dashT - dt)
     if (this.dashCd > 0) this.dashCd = Math.max(0, this.dashCd - dt)
+
+    // Rest gives endurance back, once the delay after the last spend has passed.
+    this.staminaIdle += dt
+
+    if (this.staminaIdle < this.config.staminaRegenDelay) return
+
+    this.stamina = Math.min(this.config.staminaMax, this.stamina + this.config.staminaRegen * dt)
+    if (this.winded && this.stamina >= this.config.sprintStaminaMin) this.winded = false
+  }
+
+  /** Whether a sprint may go on: a winded player waits for a share of endurance back. */
+  get canSprint() {
+    return this.winded ? this.stamina >= this.config.sprintStaminaMin : this.stamina > 0
+  }
+
+  /** Whether the jump in the air is still to come: the super-jump. */
+  get superJumpLeft() {
+    return this.jumps === 1 && !this.superUsed
+  }
+
+  /** Endurance a sprint burns over `dt`: a bar run dry leaves the player winded. */
+  drainStamina(dt: number) {
+    this.stamina = Math.max(0, this.stamina - this.config.sprintStamina * dt)
+    this.staminaIdle = 0
+    if (this.stamina <= 0) this.winded = true
+  }
+
+  /** Spends `cost` endurance when it is there. @returns False, and spends nothing, when it is not. */
+  spendStamina(cost: number) {
+    if (this.stamina < cost) return false
+
+    this.stamina = Math.max(0, this.stamina - cost)
+    this.staminaIdle = 0
+    if (this.stamina <= 0) this.winded = true
+    return true
   }
 
   /** Whether a dash is currently moving the player. */
@@ -152,7 +196,7 @@ export class PlayerMovement {
    * Start a roll or a side slide in the normalized direction `(x, z)`.
    */
   startEvade(kind: EvadeKind, x: number, z: number, speed?: number) {
-    const duration = kind.startsWith('roll') ? this.config.rollDuration : kind === 'slide' ? this.config.groundSlideDuration : this.config.slideDuration
+    const duration = kind.startsWith("roll") ? this.config.rollDuration : kind === "slide" ? this.config.groundSlideDuration : this.config.slideDuration
     this.evade = { kind, time: 0, duration, x, z }
     if (speed !== undefined) this.evade.speed = speed
   }

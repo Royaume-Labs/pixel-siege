@@ -1,8 +1,8 @@
-import { zoneAt } from '@/game/world/royaume/zones'
-import type { HudSnapshot, HudUpdate } from '@/ui/screens/hud-types'
+import { zoneAt } from "@/game/world/royaume/zones"
+import type { HudSnapshot, HudUpdate } from "@/ui/screens/hud-types"
 
 // A run without waves has nothing to show.
-export const NO_RUN = { wave: 0, waveCount: 0, score: 0, kills: 0, ownKills: 0, difficulty: '', seed: '' }
+export const NO_RUN = { wave: 0, waveCount: 0, score: 0, kills: 0, ownKills: 0, difficulty: "", seed: "" }
 
 /** The HUD of a run: only what the game publishes, nothing made up. */
 export function hudSnapshot(live: HudUpdate, standing?: string): HudSnapshot {
@@ -11,6 +11,7 @@ export function hudSnapshot(live: HudUpdate, standing?: string): HudSnapshot {
     position,
     health,
     guard,
+    stamina,
     hurt,
     dead,
     weapons,
@@ -44,7 +45,7 @@ export function hudSnapshot(live: HudUpdate, standing?: string): HudSnapshot {
     supplies,
     station,
     life,
-    vitals: { health, guard },
+    vitals: { health, guard, stamina },
     hurt,
     minimap: { ...minimap, chests: run?.chests ?? [], enemies: run?.enemies ?? [] },
     wholeMap: live.wholeMap ?? null,

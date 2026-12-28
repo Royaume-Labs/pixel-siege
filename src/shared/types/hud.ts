@@ -59,7 +59,7 @@ export interface HudWholeMap {
   /** The other players of the session. */
   players: HudMapPoint[]
   enemies: (HudMapPoint & { type: string })[]
-  chests: (HudMapPoint & { content: 'weapon' | 'supply' })[]
+  chests: (HudMapPoint & { content: "weapon" | "supply" })[]
 }
 
 export interface HudMod {
@@ -140,7 +140,7 @@ export interface HudProgress {
   chests: {
     x: number
     y: number
-    content: 'weapon' | 'supply'
+    content: "weapon" | "supply"
   }[]
   enemies: {
     x: number
@@ -151,12 +151,12 @@ export interface HudProgress {
 
 /** Payload of the `CORE_EVENTS.HUD_UPDATED` event. */
 export interface DropHud {
-  mode: 'solo' | 'online'
+  mode: "solo" | "online"
   stage: string
   opening: boolean
-  light: 'red' | 'orange' | 'green'
+  light: "red" | "orange" | "green"
   countdown: number
-  prompt: 'stand' | 'jump' | null
+  prompt: "stand" | "jump" | null
   /** Briefing line of the aerial shot. */
   line: string | null
   flare: boolean
@@ -184,7 +184,7 @@ export interface HudRarity {
 }
 
 export interface HudTune {
-  stat: 'damage' | 'accuracy' | 'magazine' | 'rate' | 'reload' | 'crit' | 'pierce'
+  stat: "damage" | "accuracy" | "magazine" | "rate" | "reload" | "crit" | "pierce"
   name: string
   level: number
   /** Levels the rarity of this weapon opens: the last is closed until it is forged. */
@@ -198,25 +198,25 @@ export interface HudTune {
 }
 
 /** What is asked of the station the player stands at. */
-export type StationOrder = { type: 'ammo' | 'medkit' | 'grenade' } | {
-  type: 'tune'
+export type StationOrder = { type: "ammo" | "medkit" | "grenade" } | {
+  type: "tune"
   slot: number
-  stat: HudTune['stat']
+  stat: HudTune["stat"]
 } | {
-  type: 'rarity'
+  type: "rarity"
   slot: number
 } | {
-  type: 'weapon'
+  type: "weapon"
   index: number
   drop?: boolean
-} | { type: 'reroll' } | {
+} | { type: "reroll" } | {
   /** Give back a weapon bought during this break, and get its ROY back. */
-  type: 'sell'
+  type: "sell"
   slot: number
 }
 
 export type HudStation = {
-  kind: 'supply' | 'armory'
+  kind: "supply" | "armory"
   offers: HudOffer[]
   /** Teammates can be bought weapons, thrown on the ground. */
   canThrow?: boolean
@@ -229,7 +229,7 @@ export type HudStation = {
     price: number
   }[]
 } | {
-  kind: 'workbench'
+  kind: "workbench"
   weapons: {
     slot: number
     name: string
@@ -248,7 +248,7 @@ export type HudStation = {
 
 export interface HudUpdate {
   /** Scope to lay over the screen down the sights, `null` otherwise. */
-  scope?: 'sniper' | 'svd' | 'crossbow' | null
+  scope?: "sniper" | "svd" | "crossbow" | null
   drop?: DropHud | null
   nightVision?: boolean
   position: MapPosition
@@ -259,6 +259,11 @@ export interface HudUpdate {
   }
   /** Shield points, drawn joined to the health bar. */
   guard: number
+  /** Endurance, drawn as a thin bar under the health. */
+  stamina: {
+    current: number
+    max: number
+  }
   /** Counts the hits taken in the run, so that each one can flash. */
   hurt: number
   dead: boolean

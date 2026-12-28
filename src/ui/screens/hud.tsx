@@ -1,24 +1,24 @@
-import type { HudSnapshot } from '@/ui/screens/hud-types'
-import type { CSSProperties } from 'react'
-import { DEFAULT_SETTINGS } from '@/shared/constants/settings'
-import type { HudSettings } from '@/shared/types/settings'
-import { BossBar } from '@/ui/components/boss-bar'
-import { CompassBar } from '@/ui/components/compass-bar'
-import { DamageOverlay } from '@/ui/components/damage-overlay'
-import { Crosshair } from '@/ui/components/crosshair'
-import { FullMap } from '@/ui/components/full-map'
-import { InteractPrompt } from '@/ui/components/interact-prompt'
-import { LifeStatus } from '@/ui/components/life-status'
-import { Minimap } from '@/ui/components/minimap'
-import { SupplyCounts } from '@/ui/components/supply-counts'
-import { Vitals } from '@/ui/components/vitals'
-import { WaveAnnouncement } from '@/ui/components/wave-announcement'
-import { WaveStatus } from '@/ui/components/wave-status'
-import { WeaponPanel } from '@/ui/components/weapon-panel'
+import type { HudSnapshot } from "@/ui/screens/hud-types"
+import type { CSSProperties } from "react"
+import { DEFAULT_SETTINGS } from "@/shared/constants/settings"
+import type { HudSettings } from "@/shared/types/settings"
+import { BossBar } from "@/ui/components/boss-bar"
+import { CompassBar } from "@/ui/components/compass-bar"
+import { DamageOverlay } from "@/ui/components/damage-overlay"
+import { Crosshair } from "@/ui/components/crosshair"
+import { FullMap } from "@/ui/components/full-map"
+import { InteractPrompt } from "@/ui/components/interact-prompt"
+import { LifeStatus } from "@/ui/components/life-status"
+import { Minimap } from "@/ui/components/minimap"
+import { SupplyCounts } from "@/ui/components/supply-counts"
+import { Vitals } from "@/ui/components/vitals"
+import { WaveAnnouncement } from "@/ui/components/wave-announcement"
+import { WaveStatus } from "@/ui/components/wave-status"
+import { WeaponPanel } from "@/ui/components/weapon-panel"
 
-const STATION_NAMES = { supply: 'le ravitaillement', workbench: 'l’établi', armory: 'l’armurerie' }
+const STATION_NAMES = { supply: "le ravitaillement", workbench: "l’établi", armory: "l’armurerie" }
 
-const CROSSHAIR_COLORS = { white: '#eaffff', green: '#5dff6a', yellow: '#ffe14d', cyan: '#4de8ff', red: '#ff5a4d' }
+const CROSSHAIR_COLORS = { white: "#eaffff", green: "#5dff6a", yellow: "#ffe14d", cyan: "#4de8ff", red: "#ff5a4d" }
 
 export interface HudProps {
   snapshot: Readonly<HudSnapshot>
@@ -46,13 +46,13 @@ export interface HudProps {
  */
 export function Hud({
   snapshot,
-  playerName = 'Soldat',
+  playerName = "Soldat",
   settings = DEFAULT_SETTINGS.hud,
-  interactKey = 'F',
-  stationKey = 'U',
-  grenadeKey = 'A',
-  medkitKey = 'X',
-  mapKey = 'K',
+  interactKey = "F",
+  stationKey = "U",
+  grenadeKey = "A",
+  medkitKey = "X",
+  mapKey = "K",
   fps,
   onSelectWeapon,
 }: HudProps) {
@@ -63,15 +63,15 @@ export function Hud({
       className="hud"
       style={
         {
-          '--hud-scale': settings.scale / 100,
-          '--crosshair-color': settings.crosshair === 'none' ? undefined : CROSSHAIR_COLORS[settings.crosshair],
+          "--hud-scale": settings.scale / 100,
+          "--crosshair-color": settings.crosshair === "none" ? undefined : CROSSHAIR_COLORS[settings.crosshair],
         } as CSSProperties
       }
     >
       {snapshot.scope && <img className="hud__scope" src={`/assets/ui/scope-${snapshot.scope}.png`} alt="" />}
       <DamageOverlay hurt={snapshot.hurt ?? 0} health={vitals.health} />
       {fps !== undefined && <p className="hud__fps">{Math.round(fps)} IPS</p>}
-      <div className="hud__map">{settings.minimap && <Minimap heading={heading} {...minimap} zone={snapshot.zone} />}</div>
+      <div className="hud__map">{settings.minimap && <Minimap heading={heading} {...minimap} zone={snapshot.zone} mapKey={mapKey} />}</div>
       {run && <WaveStatus {...run} />}
       {settings.compass && <CompassBar heading={heading} />}
       {snapshot.boss && <BossBar {...snapshot.boss} />}
@@ -79,7 +79,7 @@ export function Hud({
       {snapshot.station ? (
         <InteractPrompt keyName={stationKey} label="ouvrir" detail={STATION_NAMES[snapshot.station.kind]} />
       ) : snapshot.pickup ? (
-        <InteractPrompt keyName={interactKey} label={snapshot.swaps ? 'échanger' : 'ramasser'} detail={snapshot.pickup} />
+        <InteractPrompt keyName={interactKey} label={snapshot.swaps ? "échanger" : "ramasser"} detail={snapshot.pickup} />
       ) : (
         snapshot.chestInReach && <InteractPrompt keyName={interactKey} label="ouvrir" detail="le coffre" />
       )}
@@ -93,11 +93,18 @@ export function Hud({
           VOUS ÊTES MORT
         </p>
       )}
-      <Vitals name={playerName} health={vitals.health} guard={vitals.guard} credits={snapshot.credits} winds={run ? snapshot.life?.winds : undefined} />
+      <Vitals
+        name={playerName}
+        health={vitals.health}
+        guard={vitals.guard}
+        stamina={vitals.stamina}
+        credits={snapshot.credits}
+        winds={run ? snapshot.life?.winds : undefined}
+      />
       {run && snapshot.life && <LifeStatus {...snapshot.life} />}
       <WeaponPanel {...weapons} onSelect={onSelectWeapon} />
       {snapshot.supplies && <SupplyCounts {...snapshot.supplies} grenadeKey={grenadeKey} medkitKey={medkitKey} />}
-      {settings.crosshair !== 'none' && !snapshot.scope && <Crosshair />}
+      {settings.crosshair !== "none" && !snapshot.scope && <Crosshair />}
       {snapshot.wholeMap && <FullMap map={snapshot.wholeMap} closeKey={mapKey} />}
     </div>
   )
