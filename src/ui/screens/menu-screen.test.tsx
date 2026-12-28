@@ -35,6 +35,7 @@ const CLOTHES = {
   onBuy: async () => "failed" as const,
   onBuyOutfit: async () => "failed" as const,
   onClaimGift: async () => "failed" as const,
+  onSeeGifts: () => {},
   onRefresh: () => {},
 }
 

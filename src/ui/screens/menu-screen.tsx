@@ -132,8 +132,8 @@ export function MenuScreen({
   }, [])
   const canShop = shop.weapons.account?.currency === "roy"
   const { release, prompt, markRead, markLater } = useUnreadRelease()
-  /** The skins given and not taken: said on the home as a wave is, until taken or put off. */
-  const gifts = (shop.character.account?.gifts ?? []).flatMap((key) => outfitByKey(key) ?? [])
+  /** The skins given and not said yet: said on the home once, then taken or put off for good. */
+  const gifts = (shop.character.account?.unsaid ?? shop.character.account?.gifts ?? []).flatMap((key) => outfitByKey(key) ?? [])
 
   const notice = useGiftNotice(gifts.map(outfitKey))
   /** The gift whose page the shop opens on, when it is taken from the home. */
@@ -271,7 +271,10 @@ export function MenuScreen({
               setAtGift(outfitKey(gifts[0]!))
               setView("shop")
             }}
-            onLater={notice.later}
+            onLater={() => {
+              notice.later()
+              shop.character.onSeeGifts()
+            }}
           />
         ) : undefined
       }

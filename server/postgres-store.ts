@@ -4,14 +4,14 @@
  * must not both find room for one more.
  */
 import { createHmac, randomBytes } from "node:crypto"
-import { and, count, desc, eq, gt, like, lt, min, sql, type SQL } from "drizzle-orm"
+import { and, count, desc, eq, gt, isNull, like, lt, min, sql, type SQL } from "drizzle-orm"
 import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres"
 import { type AnyPgColumn, union } from "drizzle-orm/pg-core"
 import { Pool } from "pg"
 import type { ChapterStats } from "@/shared/types/stats"
 import type { KillDetail, ZoneKind } from "@/shared/types/telemetry"
 import { DAY, MAX_GAMES, MAX_KILL_ROWS, MAX_PLAYERS, MAX_PURCHASE_ROWS, MAX_ROOMS, MAX_SKIN_ROWS, type GameStore, type GameStoreOptions } from "./game-store.ts"
-import { CREATE_TABLES } from "./postgres-schema.ts"
+import { CREATE_TABLES, MIGRATE_TABLES } from "./postgres-schema.ts"
 import { games, killDetails, kills, maintenance, meta, portraits, progress, rooms, royBudget, royDays, royOrders, royPurchases, royRuns, runs, skins, wardrobe, wardrobeGifts, worn, wornLook } from "./schema.ts"
 
 /** The database may still be starting when the server comes up. */
@@ -42,7 +42,8 @@ async function createTables(db: NodePgDatabase, attempts: number, delayMs: numbe
   for (let attempt = 1; ; attempt++) {
     try {
       // Drizzle leaves the creation of a table to `drizzle-kit`, a migration tool the server does without: `postgres-schema.ts` holds the statements.
-      return await db.execute(sql.raw(CREATE_TABLES))
+      await db.execute(sql.raw(CREATE_TABLES))
+      return await db.execute(sql.raw(MIGRATE_TABLES))
     } catch (error) {
       const reason = error instanceof Error ? error.message : String(error)
 
@@ -198,19 +199,52 @@ export async function openPostgresStore(url: string, options: PostgresStoreOptio
       write(() =>
         db.delete(wardrobe).where(and(eq(wardrobe.player, player), eq(wardrobe.currency, currency), eq(wardrobe.piece, piece), eq(wardrobe.owned, 0))),
       ),
+    // A gift is kept once given, taken or not, said or not: only what is still to do is listed.
     wardrobeGifts: (player, currency) =>
       alone(async () =>
         (
           await db
             .select({ gift: wardrobeGifts.gift })
             .from(wardrobeGifts)
-            .where(and(eq(wardrobeGifts.player, player), eq(wardrobeGifts.currency, currency)))
+            .where(and(eq(wardrobeGifts.player, player), eq(wardrobeGifts.currency, currency), isNull(wardrobeGifts.takenAt)))
         ).map(({ gift }) => gift),
       ),
-    saveWardrobeGift: (player, currency, gift) =>
-      write(() => db.insert(wardrobeGifts).values({ player, currency, gift, at: new Date().toISOString() }).onConflictDoNothing()),
-    dropWardrobeGift: (player, currency, gift) =>
-      write(() => db.delete(wardrobeGifts).where(and(eq(wardrobeGifts.player, player), eq(wardrobeGifts.currency, currency), eq(wardrobeGifts.gift, gift)))),
+    wardrobeGiftsUnsaid: (player, currency) =>
+      alone(async () =>
+        (
+          await db
+            .select({ gift: wardrobeGifts.gift })
+            .from(wardrobeGifts)
+            .where(and(eq(wardrobeGifts.player, player), eq(wardrobeGifts.currency, currency), isNull(wardrobeGifts.takenAt), isNull(wardrobeGifts.seenAt)))
+        ).map(({ gift }) => gift),
+      ),
+    saveWardrobeGift: (player, currency, gift, taken = false) => {
+      const at = new Date(now()).toISOString()
+
+      return write(() =>
+        db
+          .insert(wardrobeGifts)
+          .values({ player, currency, gift, at, takenAt: taken ? at : null, seenAt: taken ? at : null })
+          .onConflictDoNothing(),
+      )
+    },
+    takeWardrobeGift: (player, currency, gift) => {
+      const at = new Date(now()).toISOString()
+
+      return write(() =>
+        db
+          .update(wardrobeGifts)
+          .set({ takenAt: at, seenAt: at })
+          .where(and(eq(wardrobeGifts.player, player), eq(wardrobeGifts.currency, currency), eq(wardrobeGifts.gift, gift))),
+      )
+    },
+    sayWardrobeGift: (player, currency, gift) =>
+      write(() =>
+        db
+          .update(wardrobeGifts)
+          .set({ seenAt: new Date(now()).toISOString() })
+          .where(and(eq(wardrobeGifts.player, player), eq(wardrobeGifts.currency, currency), eq(wardrobeGifts.gift, gift), isNull(wardrobeGifts.seenAt))),
+      ),
     // The clock is read when the call comes, not when its turn comes: calls
     // made in order are used in order, whoever is late to answer.
     create: (data) => {

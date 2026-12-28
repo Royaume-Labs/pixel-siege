@@ -141,6 +141,34 @@ describe.skipIf(!TEST_DATABASE_URL)("PostgreSQL store", () => {
     await store.close()
   })
 
+  it("keeps a gift as it is, taken or said, across a restart", async () => {
+    const store = await testing.open({ kept: true })
+
+    const player = "discord:1"
+
+    await store.saveWardrobeGift(player, "roy", "bots:1")
+    await store.saveWardrobeGift(player, "roy", "bots:2", true)
+    expect(await store.wardrobeGifts(player, "roy")).toEqual(["bots:1"])
+    expect(await store.wardrobeGiftsUnsaid(player, "roy")).toEqual(["bots:1"])
+
+    // Given again at a start: a gift already there stays as it is.
+    await store.saveWardrobeGift(player, "roy", "bots:2")
+    expect(await store.wardrobeGifts(player, "roy")).toEqual(["bots:1"])
+
+    await store.sayWardrobeGift(player, "roy", "bots:1")
+    expect(await store.wardrobeGifts(player, "roy")).toEqual(["bots:1"])
+    expect(await store.wardrobeGiftsUnsaid(player, "roy")).toEqual([])
+
+    await store.takeWardrobeGift(player, "roy", "bots:1")
+    expect(await store.wardrobeGifts(player, "roy")).toEqual([])
+    await store.close()
+
+    const reopened = await testing.open({ kept: true })
+    expect(await reopened.wardrobeGifts(player, "roy")).toEqual([])
+    expect(await reopened.wardrobeGiftsUnsaid(player, "roy")).toEqual([])
+    await reopened.close()
+  })
+
   it("keeps the skins, the worn ones and the ROY caps", async () => {
     const store = await testing.open()
 

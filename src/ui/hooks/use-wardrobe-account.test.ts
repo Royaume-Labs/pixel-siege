@@ -66,12 +66,13 @@ test("reads what the server owns, and buys through it", async () => {
   await hook.show()
 
   expect(hook.get().selling).toBe(true)
-  // A server from before the gifts says nothing of them.
+  // A server from before the gifts were said once says nothing of it: every gift is to say.
   expect(hook.get().account).toEqual({
     currency: "roy",
     balance: 4000,
     owned: ["casque_02"],
     gifts: [],
+    unsaid: [],
   })
   expect(hook.get().owned.has("casque_02")).toBe(true)
 

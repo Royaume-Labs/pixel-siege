@@ -64,9 +64,19 @@ export const wardrobe = pgTable(
   ],
 )
 
+/** A skin given to a player: once, and kept, taken or not, said or not. */
 export const wardrobeGifts = pgTable(
   "wardrobe_gifts",
-  { player: text("player").notNull(), currency: text("currency").notNull(), gift: text("gift").notNull(), at: text("at").notNull() },
+  {
+    player: text("player").notNull(),
+    currency: text("currency").notNull(),
+    gift: text("gift").notNull(),
+    at: text("at").notNull(),
+    /** Set once the skin is taken: a restart never gives it again. */
+    takenAt: text("taken_at"),
+    /** Set once the gift was said on the home, taken or put off: never said again. */
+    seenAt: text("seen_at"),
+  },
   (table) => [
     primaryKey({
       columns: [table.player, table.currency, table.gift],

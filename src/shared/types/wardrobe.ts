@@ -8,6 +8,8 @@ export interface WardrobeAccount {
   owned: readonly string[]
   /** Skins given to the player and not taken yet, each as `collection:number`. */
   gifts: readonly string[]
+  /** Among the gifts, the ones not said on the home yet: said once, then never again. */
+  unsaid?: readonly string[]
 }
 
 /** What `POST /api/wardrobe/gifts` answers once the skin given is the player's. */

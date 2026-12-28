@@ -81,10 +81,14 @@ export interface GameStore {
   dropWardrobePiece(player: string, currency: string, piece: string): Promise<void>
   /** Skins given to a player and not taken yet, each as `collection:number`. */
   wardrobeGifts(player: string, currency: string): Promise<string[]>
-  /** A gift is written down; one already there stays as it is. */
-  saveWardrobeGift(player: string, currency: string, gift: string): Promise<void>
-  /** The gift taken: forgotten from then on. */
-  dropWardrobeGift(player: string, currency: string, gift: string): Promise<void>
+  /** Among those, the ones not said on the home yet. */
+  wardrobeGiftsUnsaid(player: string, currency: string): Promise<string[]>
+  /** A gift is written down, `taken` when the player holds what it gives already; one already there stays as it is. */
+  saveWardrobeGift(player: string, currency: string, gift: string, taken?: boolean): Promise<void>
+  /** The gift taken: kept as taken from then on, so that a restart never offers it again. */
+  takeWardrobeGift(player: string, currency: string, gift: string): Promise<void>
+  /** The gift was said on the home: it is not said again, taken or not. */
+  sayWardrobeGift(player: string, currency: string, gift: string): Promise<void>
   /** @returns The id of the new game: when the store is full, the least recently used one gives way. */
   create(data: string): Promise<string>
   /** Reading a game counts as using it. */

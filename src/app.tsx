@@ -405,7 +405,14 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
               onWear: (weapon, skin) => void skins.wear(weapon, skin),
               onRefresh: skins.refresh,
             },
-            character: { ...wardrobeSale, saved: worn, onChange: saveWardrobe, onBuyOutfit: wardrobeAccount.buyOutfit, onClaimGift: wardrobeAccount.claimGift },
+            character: {
+              ...wardrobeSale,
+              saved: worn,
+              onChange: saveWardrobe,
+              onBuyOutfit: wardrobeAccount.buyOutfit,
+              onClaimGift: wardrobeAccount.claimGift,
+              onSeeGifts: () => void wardrobeAccount.seeGifts(),
+            },
             createShowcase,
           }}
           locker={{

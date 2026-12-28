@@ -47,10 +47,14 @@ export interface WardrobeStore {
   savePortrait(player: string, portrait: string): Promise<void>
   /** Skins given to a player and not taken yet, each as `collection:number`. */
   wardrobeGifts(player: string, currency: string): Promise<string[]>
-  /** A gift is written down; one already there stays as it is. */
-  saveWardrobeGift(player: string, currency: string, gift: string): Promise<void>
-  /** The gift taken: forgotten from then on. */
-  dropWardrobeGift(player: string, currency: string, gift: string): Promise<void>
+  /** Among those, the ones not said on the home yet. */
+  wardrobeGiftsUnsaid(player: string, currency: string): Promise<string[]>
+  /** A gift is written down, `taken` when the player holds what it gives already; one already there stays as it is. */
+  saveWardrobeGift(player: string, currency: string, gift: string, taken?: boolean): Promise<void>
+  /** The gift taken: kept as taken from then on, so that a restart never offers it again. */
+  takeWardrobeGift(player: string, currency: string, gift: string): Promise<void>
+  /** The gift was said on the home: it is not said again, taken or not. */
+  sayWardrobeGift(player: string, currency: string, gift: string): Promise<void>
 }
 
 interface Player {
@@ -110,12 +114,6 @@ export function createWardrobeApi(
     return false
   }
 
-  // The skins the owner gives are written down at each start: one not taken yet is never lost.
-  const writeGifts = async () => {
-    for (const { discord, outfit } of GIVEN) await store.saveWardrobeGift(`discord:${discord}`, currency, outfit)
-  }
-  void writeGifts().catch((error: unknown) => console.error("Cannot write the gifts down", error))
-
   function playerOf(request: IncomingMessage): Player | null {
     if (signInConfigured) {
       const user = userOf(request)
@@ -128,6 +126,20 @@ export function createWardrobeApi(
 
   const ownedBy = async (key: string) => (await store.wardrobe(key, currency)).filter((row) => row.owned).map((row) => row.piece)
 
+  // The skins the owner gives are written down at each start: a gift is given once, and kept, taken or not.
+  const writeGifts = async () => {
+    for (const { discord, outfit } of GIVEN) {
+      const key = `discord:${discord}`
+      const pieces = Object.values(outfitByKey(outfit)?.pieces ?? {}).filter(Boolean)
+
+      const owned = new Set(await ownedBy(key))
+      // A player who holds the outfit already took its gift, or bought it: it is not offered again.
+      const taken = pieces.length > 0 && pieces.every((piece) => owned.has(piece))
+      await store.saveWardrobeGift(key, currency, outfit, taken)
+    }
+  }
+  void writeGifts().catch((error: unknown) => console.error("Cannot write the gifts down", error))
+
   async function account(player: Player): Promise<WardrobeAccount> {
     const balance = roy && (await bank.balanceOf(roy, player.discordId!).catch(() => null))
     return {
@@ -135,6 +147,7 @@ export function createWardrobeApi(
       balance,
       owned: await ownedBy(player.key),
       gifts: await store.wardrobeGifts(player.key, currency),
+      unsaid: await store.wardrobeGiftsUnsaid(player.key, currency),
     }
   }
 
@@ -199,11 +212,11 @@ export function createWardrobeApi(
     return "paid"
   }
 
-  /** The gift taken: every piece of its skin is the player's from then on, and the gift is forgotten. */
+  /** The gift taken: every piece of its skin is the player's from then on, and the gift is kept as taken. */
   async function takeGift({ key, discordId }: Player, gift: string): Promise<boolean> {
     const outfit = outfitByKey(gift)
 
-    // Only the player's own gift, still there, is taken.
+    // Only the player's own gift, still to take, is taken.
     if (!outfit || !(await store.wardrobeGifts(key, currency)).includes(gift)) return false
 
     const owned = new Set(await ownedBy(key))
@@ -213,7 +226,7 @@ export function createWardrobeApi(
       if (!(await store.saveWardrobePiece(key, currency, { piece, price: 0, transaction: `gift:${gift}`, owned: true }))) throw new Error("Store full")
     }
 
-    await store.dropWardrobeGift(key, currency, gift)
+    await store.takeWardrobeGift(key, currency, gift)
     log("wardrobe gift taken", { discord: discordId, gift })
     return true
   }
@@ -248,6 +261,7 @@ export function createWardrobeApi(
 
     const whole = pathname === "/api/wardrobe/outfits"
     const given = pathname === "/api/wardrobe/gifts"
+    const said = pathname === "/api/wardrobe/gifts/seen"
     const worn = pathname === "/api/wardrobe/worn"
 
     if (worn && request.method === "PUT") {
@@ -277,10 +291,17 @@ export function createWardrobeApi(
       return reply(204)
     }
 
-    if (request.method !== "POST" || !(whole || given || pathname === "/api/wardrobe/purchases")) return reply(404)
+    if (request.method !== "POST" || !(whole || given || said || pathname === "/api/wardrobe/purchases")) return reply(404)
     if (!player) return reply(401)
     // A JSON type cannot be sent by another site without its consent.
     if (request.headers["content-type"] !== "application/json") return reply(415)
+
+    // The gifts were said on the home, and put off: never said again, taken or not.
+    if (said) {
+      for (const gift of await store.wardrobeGiftsUnsaid(player.key, currency)) await store.sayWardrobeGift(player.key, currency, gift)
+
+      return reply(204)
+    }
 
     const order = await orderOf(request)
 

@@ -16,6 +16,8 @@ export interface WardrobeOwnership {
   buyOutfit: (collection: string, number: number) => Promise<WardrobePurchase | "failed">
   /** Takes a skin the player was given: its pieces are theirs from then on. */
   claimGift: (gift: string) => Promise<WardrobePurchase | "failed">
+  /** The gifts were said on the home and put off: the home stays quiet about them from then on. */
+  seeGifts: () => Promise<void>
 }
 
 const json = (body: object) => ({
@@ -42,9 +44,9 @@ export function useWardrobeAccount(): WardrobeOwnership {
 
       if (!response.ok) throw new Error(`Status ${response.status}`)
 
-      // A server from before the gifts says nothing of them.
+      // A server from before the gifts were said once tells nothing of it: every gift is to say.
       const read = (await response.json()) as WardrobeAccount
-      setAccount({ ...read, gifts: read.gifts ?? [] })
+      setAccount({ ...read, gifts: read.gifts ?? [], unsaid: read.unsaid ?? read.gifts ?? [] })
       setSelling(true)
     } catch (error) {
       console.error("Cannot read the wardrobe", error)
@@ -70,10 +72,24 @@ export function useWardrobeAccount(): WardrobeOwnership {
   const buy = useCallback((piece: string) => order("/api/wardrobe/purchases", { piece }), [order])
   const buyOutfit = useCallback((collection: string, number: number) => order("/api/wardrobe/outfits", { collection, number }), [order])
   const claimGift = useCallback((gift: string) => order("/api/wardrobe/gifts", { gift }), [order])
+  /** Best effort: a server without the route keeps its gifts to say, and the home stays quiet for the visit anyway. */
+  const seeGifts = useCallback(async () => {
+    try {
+      const response = await fetch("/api/wardrobe/gifts/seen", json({}))
+
+      // No route: a development server without ROY.
+      if (response.status === 404) return
+      if (!response.ok) throw new Error(`Status ${response.status}`)
+
+      await refresh()
+    } catch (error) {
+      console.error("Cannot put the gifts off", error)
+    }
+  }, [refresh])
 
   useEffect(() => {
     void refresh()
   }, [refresh])
 
-  return { account, selling, owned, refresh, buy, buyOutfit, claimGift }
+  return { account, selling, owned, refresh, buy, buyOutfit, claimGift, seeGifts }
 }

@@ -19,6 +19,8 @@ export type WardrobeShopScreenProps = WardrobeScreenProps & {
   onBuyOutfit: (collection: string, number: number) => Promise<WardrobePurchase | "failed">
   /** Takes a skin the player was given, as `collection:number`. */
   onClaimGift: (gift: string) => Promise<WardrobePurchase | "failed">
+  /** The gifts were said on the home and put off: the home says them no more. */
+  onSeeGifts: () => void
   /** The skin whose page opens first, as `collection:number`. */
   opened?: string
 }

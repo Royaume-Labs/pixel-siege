@@ -26,6 +26,7 @@ const props = (): WardrobeShopScreenProps => ({
   onBuy: vi.fn(async () => "paid" as const),
   onBuyOutfit: vi.fn(async () => "paid" as const),
   onClaimGift: vi.fn(async () => "claimed" as const),
+  onSeeGifts: vi.fn(),
   onRefresh: () => {},
   saved: {
     look: {},

@@ -15,7 +15,7 @@ CREATE TABLE IF NOT EXISTS progress (chapter TEXT NOT NULL, player TEXT NOT NULL
 CREATE TABLE IF NOT EXISTS worn (player TEXT NOT NULL, weapon TEXT NOT NULL, skin TEXT NOT NULL, PRIMARY KEY (player, weapon));
 CREATE TABLE IF NOT EXISTS skins (player TEXT NOT NULL, currency TEXT NOT NULL, weapon TEXT NOT NULL, skin TEXT NOT NULL, price INTEGER NOT NULL, tx TEXT NOT NULL, owned INTEGER NOT NULL, PRIMARY KEY (player, currency, weapon, skin));
 CREATE TABLE IF NOT EXISTS wardrobe (player TEXT NOT NULL, currency TEXT NOT NULL, piece TEXT NOT NULL, price INTEGER NOT NULL, tx TEXT NOT NULL, owned INTEGER NOT NULL, PRIMARY KEY (player, currency, piece));
-CREATE TABLE IF NOT EXISTS wardrobe_gifts (player TEXT NOT NULL, currency TEXT NOT NULL, gift TEXT NOT NULL, at TEXT NOT NULL, PRIMARY KEY (player, currency, gift));
+CREATE TABLE IF NOT EXISTS wardrobe_gifts (player TEXT NOT NULL, currency TEXT NOT NULL, gift TEXT NOT NULL, at TEXT NOT NULL, taken_at TEXT, seen_at TEXT, PRIMARY KEY (player, currency, gift));
 CREATE TABLE IF NOT EXISTS roy_days (day TEXT NOT NULL, player TEXT NOT NULL, won INTEGER NOT NULL, PRIMARY KEY (day, player));
 CREATE TABLE IF NOT EXISTS roy_budget (day TEXT PRIMARY KEY, budget INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS roy_runs (player TEXT PRIMARY KEY, tracked INTEGER NOT NULL, reached INTEGER NOT NULL, advanced_at BIGINT NOT NULL, rewarded_at BIGINT NOT NULL);
@@ -28,4 +28,13 @@ CREATE TABLE IF NOT EXISTS kill_details (day TEXT NOT NULL, player TEXT NOT NULL
 CREATE TABLE IF NOT EXISTS meta (name TEXT PRIMARY KEY, value TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS worn_look (player TEXT PRIMARY KEY, look TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS portraits (player TEXT PRIMARY KEY, portrait TEXT NOT NULL, at BIGINT NOT NULL);
+`
+
+/**
+ * What a database born before a column gets, once the tables are there:
+ * `CREATE TABLE IF NOT EXISTS` leaves a table already there as it is.
+ */
+export const MIGRATE_TABLES = `
+ALTER TABLE wardrobe_gifts ADD COLUMN IF NOT EXISTS taken_at TEXT;
+ALTER TABLE wardrobe_gifts ADD COLUMN IF NOT EXISTS seen_at TEXT;
 `

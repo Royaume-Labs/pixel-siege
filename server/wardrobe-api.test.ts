@@ -36,7 +36,14 @@ function bank(balance: number) {
 /** The rows and the gifts of one currency and player, as the store keeps them. */
 function fakeStore(full = false) {
   const rows = new Map<string, WardrobeRow>()
-  const gifts = new Set<string>()
+  /** Every gift kept, by its key, with whether it was taken and whether it was said. */
+  const gifts = new Map<
+    string,
+    {
+      taken: boolean
+      said: boolean
+    }
+  >()
   /** The look line of each player, and their portrait as drawn. */
   const worn = new Map<string, string>()
   const portraits = new Map<
@@ -64,9 +71,15 @@ function fakeStore(full = false) {
 
       if (!rows.get(id)?.owned) rows.delete(id)
     },
-    wardrobeGifts: async (player, currency) => [...gifts].filter((id) => id.startsWith(of(player, currency))).map((id) => id.split("|")[2]!),
-    saveWardrobeGift: async (player, currency, gift) => void gifts.add(key(player, currency, gift)),
-    dropWardrobeGift: async (player, currency, gift) => void gifts.delete(key(player, currency, gift)),
+    wardrobeGifts: async (player, currency) =>
+      [...gifts.entries()].filter(([id, { taken }]) => !taken && id.startsWith(of(player, currency))).map(([id]) => id.split("|")[2]!),
+    wardrobeGiftsUnsaid: async (player, currency) =>
+      [...gifts.entries()].filter(([id, { taken, said }]) => !taken && !said && id.startsWith(of(player, currency))).map(([id]) => id.split("|")[2]!),
+    saveWardrobeGift: async (player, currency, gift, taken = false) => {
+      if (!gifts.has(key(player, currency, gift))) gifts.set(key(player, currency, gift), { taken, said: taken })
+    },
+    takeWardrobeGift: async (player, currency, gift) => void gifts.set(key(player, currency, gift), { taken: true, said: true }),
+    sayWardrobeGift: async (player, currency, gift) => void gifts.set(key(player, currency, gift), { taken: false, said: true }),
     wornLook: async (player) => worn.get(player) ?? null,
     wearLook: async (player, look) => void worn.set(player, look),
     portrait: async (player) => portraits.get(player) ?? null,
@@ -88,8 +101,23 @@ const WHOLE = (pieces: readonly string[]) => pieces.reduce((sum, piece) => sum +
 /** The account Glitch is given to, among the gifts of the owner. */
 const GLITCH = GIVEN.find(({ outfit }) => outfit === "bots:4")!
 
-async function start({ roy = true, send = bank(45_000).send, signIn = true, full = false, member = "1" } = {}) {
-  const { store, rows, gifts, worn, portraits } = fakeStore(full)
+async function start({
+  roy = true,
+  send = bank(45_000).send,
+  signIn = true,
+  full = false,
+  member = "1",
+  /** The store of a server that stopped: what it keeps is still there. */
+  kept,
+}: {
+  roy?: boolean
+  send?: typeof fetch
+  signIn?: boolean
+  full?: boolean
+  member?: string
+  kept?: ReturnType<typeof fakeStore>
+} = {}) {
+  const { store, rows, gifts, worn, portraits } = kept ?? fakeStore(full)
   const api = createWardrobeApi(
     store,
     (request) => (request.headers.cookie === "member" ? { id: member, name: "A", avatarUrl: "" } : null),
@@ -133,6 +161,7 @@ describe("wardrobe shop", () => {
       balance: 45_000 - PRICE,
       owned: [SOLD],
       gifts: [],
+      unsaid: [],
     })
     expect([...shop.rows.values()]).toEqual([{ piece: SOLD, price: PRICE, transaction: expect.any(String), owned: true }])
   })
@@ -262,22 +291,50 @@ describe("wardrobe shop", () => {
 
   it("writes the gifts of the owner down at each start, and hands one over when taken", async () => {
     const roy = bank(0)
-    const shop = await start({ send: roy.send, member: GLITCH.discord })
+    const kept = fakeStore()
+    const shop = await start({ send: roy.send, member: GLITCH.discord, kept })
 
     // Every gift of the owner is there, once, whoever asks.
-    expect([...shop.gifts].sort()).toEqual(GIVEN.map(({ discord, outfit }) => `discord:${discord}|roy|${outfit}`).sort())
-    expect((await shop.account()).gifts).toEqual(["bots:4"])
+    expect([...kept.gifts.keys()].sort()).toEqual(GIVEN.map(({ discord, outfit }) => `discord:${discord}|roy|${outfit}`).sort())
+    const before = await shop.account()
+    expect(before.gifts).toEqual(["bots:4"])
+    expect(before.unsaid).toEqual(["bots:4"])
 
     expect(await (await shop.takeGift("bots:4")).json()).toEqual({ result: "claimed" })
     const glitch = outfitOf("bots", 4)!
 
     expect((await shop.account()).owned.sort()).toEqual(Object.values(glitch.pieces).sort())
-    expect((await shop.account()).gifts).toEqual([])
+    const after = await shop.account()
+    expect(after.gifts).toEqual([])
+    expect(after.unsaid).toEqual([])
     // A gift costs nothing, and the pieces are not paid for again.
     expect(roy.state.balance).toBe(0)
     expect(roy.state.payments).toBe(0)
     expect([...shop.rows.values()].every((row) => row.owned && row.price === 0)).toBe(true)
     expect((await shop.takeGift("bots:4")).status).toBe(400)
+
+    // The next start finds the gift taken: it is never offered, nor said, again.
+    const again = await start({ send: bank(0).send, member: GLITCH.discord, kept })
+
+    const later = await again.account()
+    expect(later.gifts).toEqual([])
+    expect(later.unsaid).toEqual([])
+  })
+
+  it("says a gift once on the home, and keeps it in the shop to take once put off", async () => {
+    const kept = fakeStore()
+    const shop = await start({ member: GLITCH.discord, kept })
+    expect((await shop.account()).unsaid).toEqual(["bots:4"])
+
+    // Put off: the shop still lists it, the home says it no more.
+    expect((await shop.call("/api/wardrobe/gifts/seen", "POST", {})).status).toBe(204)
+    const putOff = await shop.account()
+    expect(putOff.gifts).toEqual(["bots:4"])
+    expect(putOff.unsaid).toEqual([])
+
+    const again = await start({ member: GLITCH.discord, kept })
+    expect((await again.account()).unsaid).toEqual([])
+    expect(await (await again.takeGift("bots:4")).json()).toEqual({ result: "claimed" })
   })
 
   it("gives no skin but to whom it was given", async () => {
