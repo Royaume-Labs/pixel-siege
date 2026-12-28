@@ -77,6 +77,28 @@ const join = (values: readonly number[]) => values.join("|")
 
 const split = (text: string | undefined) => (text ? text.split("|").map(Number) : [])
 
+/** How many of `actors` stand: counted where they are, as a list of them would be thrown away at once. */
+const standing = (actors: readonly { alive: boolean }[]) => {
+  let count = 0
+
+  for (let i = 0; i < actors.length; i++) if (actors[i]!.alive) count++
+
+  return count
+}
+
+/** The `n`-th of `actors` that stands, `undefined` without so many. */
+const standingAt = <T extends { alive: boolean }>(actors: readonly T[], n: number): T | undefined => {
+  for (let i = 0; i < actors.length; i++) if (actors[i]!.alive && n-- === 0) return actors[i]!
+}
+
+/** Whom a zombie comes up around: the local player alone, or one at random of those standing when others play. One draw, whoever stands. */
+const aroundWhom = (player: Player, squad: readonly Player[] | undefined, random: Draw): Player => {
+  if (!squad) return player
+
+  const count = standing(squad)
+  return count > 1 ? (standingAt(squad, Math.floor(random() * count)) ?? player) : player
+}
+
 /** Waves, score, mods and shield timers of a run. */
 export class ProgressionSystem {
   wave = 0
@@ -282,7 +304,7 @@ export class ProgressionSystem {
 
     if (this.wave >= WAVES.total) this.#fightTheKing(dt)
     else if (this.#queue.length > 0) this.#spawnNext(target, dt)
-    else if (!this.#options.enemies.enemies.some((enemy) => enemy.alive)) {
+    else if (standing(this.#options.enemies.enemies) === 0) {
       this.#clearWave()
     }
   }
@@ -492,17 +514,15 @@ export class ProgressionSystem {
 
     if (this.#timer > 0) return
 
-    const alive = this.#options.enemies.enemies.filter((enemy) => enemy.alive)
+    const { enemies, random } = this.#options
 
-    if (alive.length >= WAVES.liveCap) return
+    if (standing(enemies.enemies) >= WAVES.liveCap) return
     // With others, each zombie comes up around one of them, not all on one.
-    const squad = this.#options.getPlayers?.().filter(({ alive }) => alive) ?? []
-    const around = squad.length > 1 ? squad[Math.floor(this.#options.random() * squad.length)]! : player
+    const around = aroundWhom(player, this.#options.getPlayers?.(), random)
     const spot = this.#spawnSpot(around)
 
     if (!spot) return
 
-    const { enemies, random } = this.#options
     const kind = this.#queue.shift()!
     enemies.spawn(kind, spot, this.wave)
     const spread = 1 + (random() * 2 - 1) * WAVES.spawnJitter
@@ -533,7 +553,9 @@ export class ProgressionSystem {
   #fightTheKing(dt: number) {
     const { enemies } = this.#options
 
-    if (enemies.enemies.some((enemy) => enemy.alive && enemy.kind === BOSS.king)) return
+    for (const enemy of enemies.enemies) {
+      if (enemy.alive && enemy.kind === BOSS.king) return
+    }
 
     for (const enemy of enemies.enemies) if (enemy.alive) enemy.die()
 

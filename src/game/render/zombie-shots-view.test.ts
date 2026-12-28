@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest"
 
 import { blowKind } from "@/game/data/zombies/blow-kind"
 import { ABYSSAL_ZOMBIE } from "@/game/data/zombies/abyssal"
+import { KING_ZOMBIE } from "@/game/data/zombies/king"
 import { ZombieShotsView, type Thrower } from "@/game/render/zombie-shots-view"
 
 const thrower = (): Thrower => ({
@@ -37,6 +38,28 @@ describe("the shots of the zombies", () => {
   it("shows nothing of a blow started before the enemy was seen", () => {
     const view = new ZombieShotsView()
     view.update(0.1, [{ ...thrower(), attackSeq: 3, attackName: "attack_pressure_orb" }])
+    expect(view.count).toBe(0)
+    view.dispose()
+  })
+
+  it("throws a shot for each blow of an attack that lands several", () => {
+    const view = new ZombieShotsView()
+    const king: Thrower = { ...thrower(), definition: KING_ZOMBIE }
+    expect(blowKind(KING_ZOMBIE, "attack_earthquake_stab")).toBe("wave")
+
+    view.update(0.5, [king])
+    king.attackSeq = 1
+    king.attackName = "attack_earthquake_stab"
+    view.update(0.5, [king])
+    expect(view.count).toBe(3)
+
+    // Each wave leaves the sword when its blow lands: 1.82 s, 2.2 s, 2.6 s into the attack.
+    for (let step = 0; step < 4; step++) view.update(0.5, [king])
+
+    expect(view.count).toBe(2)
+    view.update(0.5, [king])
+    expect(view.count).toBe(1)
+    view.update(0.5, [king])
     expect(view.count).toBe(0)
     view.dispose()
   })
