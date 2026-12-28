@@ -29,6 +29,7 @@ CREATE TABLE IF NOT EXISTS progress (chapter TEXT NOT NULL, player TEXT NOT NULL
 CREATE TABLE IF NOT EXISTS worn (player TEXT NOT NULL, weapon TEXT NOT NULL, skin TEXT NOT NULL, PRIMARY KEY (player, weapon));
 CREATE TABLE IF NOT EXISTS skins (player TEXT NOT NULL, currency TEXT NOT NULL, weapon TEXT NOT NULL, skin TEXT NOT NULL, price INTEGER NOT NULL, tx TEXT NOT NULL, owned INTEGER NOT NULL, PRIMARY KEY (player, currency, weapon, skin));
 CREATE TABLE IF NOT EXISTS wardrobe (player TEXT NOT NULL, currency TEXT NOT NULL, piece TEXT NOT NULL, price INTEGER NOT NULL, tx TEXT NOT NULL, owned INTEGER NOT NULL, PRIMARY KEY (player, currency, piece));
+CREATE TABLE IF NOT EXISTS wardrobe_gifts (player TEXT NOT NULL, currency TEXT NOT NULL, gift TEXT NOT NULL, at TEXT NOT NULL, PRIMARY KEY (player, currency, gift));
 CREATE TABLE IF NOT EXISTS roy_days (day TEXT NOT NULL, player TEXT NOT NULL, won INTEGER NOT NULL, PRIMARY KEY (day, player));
 CREATE TABLE IF NOT EXISTS roy_budget (day TEXT PRIMARY KEY, budget INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS roy_runs (player TEXT PRIMARY KEY, tracked INTEGER NOT NULL, reached INTEGER NOT NULL, advanced_at BIGINT NOT NULL, rewarded_at BIGINT NOT NULL);
@@ -76,6 +77,8 @@ const MERGES: readonly [table: PgTable, merge: string][] = [
   [tables.worn, 'DO UPDATE SET skin = EXCLUDED.skin'],
   [tables.skins, 'DO UPDATE SET price = EXCLUDED.price, tx = EXCLUDED.tx, owned = GREATEST(skins.owned, EXCLUDED.owned)'],
   [tables.wardrobe, 'DO UPDATE SET price = EXCLUDED.price, tx = EXCLUDED.tx, owned = GREATEST(wardrobe.owned, EXCLUDED.owned)'],
+  // A gift is the same on both sides: when it was given is all that may differ.
+  [tables.wardrobeGifts, 'DO UPDATE SET at = EXCLUDED.at'],
   [tables.royDays, 'DO UPDATE SET won = GREATEST(roy_days.won, EXCLUDED.won)'],
   // The budget is what is left: the smaller one keeps the bank safe.
   [tables.royBudget, 'DO UPDATE SET budget = LEAST(roy_budget.budget, EXCLUDED.budget)'],

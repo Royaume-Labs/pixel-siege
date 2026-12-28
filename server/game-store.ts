@@ -69,6 +69,12 @@ export interface GameStore {
   saveWardrobePiece(player: string, currency: string, row: WardrobeRow): Promise<boolean>
   /** Forget a payment the bank refused; a bought piece stays. */
   dropWardrobePiece(player: string, currency: string, piece: string): Promise<void>
+  /** Skins given to a player and not taken yet, each as `collection:number`. */
+  wardrobeGifts(player: string, currency: string): Promise<string[]>
+  /** A gift is written down; one already there stays as it is. */
+  saveWardrobeGift(player: string, currency: string, gift: string): Promise<void>
+  /** The gift taken: forgotten from then on. */
+  dropWardrobeGift(player: string, currency: string, gift: string): Promise<void>
   /** @returns The id of the new game: when the store is full, the least recently used one gives way. */
   create(data: string): Promise<string>
   /** Reading a game counts as using it. */
@@ -198,6 +204,10 @@ export function openGameStore(path: string, { now = Date.now, secret = '' }: Gam
   database.exec(
     'CREATE TABLE IF NOT EXISTS wardrobe (player TEXT NOT NULL, currency TEXT NOT NULL, piece TEXT NOT NULL, price INTEGER NOT NULL, tx TEXT NOT NULL, owned INTEGER NOT NULL, PRIMARY KEY (player, currency, piece))',
   )
+  // The skins given and not taken yet: a row goes as its gift is.
+  database.exec(
+    'CREATE TABLE IF NOT EXISTS wardrobe_gifts (player TEXT NOT NULL, currency TEXT NOT NULL, gift TEXT NOT NULL, at TEXT NOT NULL, PRIMARY KEY (player, currency, gift))',
+  )
   // The ROY caps and the counted waves of a run: a restart must not forget them.
   database.exec('CREATE TABLE IF NOT EXISTS roy_days (day TEXT NOT NULL, player TEXT NOT NULL, won INTEGER NOT NULL, PRIMARY KEY (day, player))')
   database.exec('CREATE TABLE IF NOT EXISTS roy_budget (day TEXT PRIMARY KEY, budget INTEGER NOT NULL)')
@@ -235,6 +245,9 @@ export function openGameStore(path: string, { now = Date.now, secret = '' }: Gam
     'INSERT INTO wardrobe VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(player, currency, piece) DO UPDATE SET price = excluded.price, tx = excluded.tx, owned = MAX(owned, excluded.owned)',
   )
   const wardrobeDrop = database.prepare('DELETE FROM wardrobe WHERE player = ? AND currency = ? AND piece = ? AND owned = 0')
+  const wardrobeGiftSelect = database.prepare('SELECT gift FROM wardrobe_gifts WHERE player = ? AND currency = ?')
+  const wardrobeGiftWrite = database.prepare('INSERT INTO wardrobe_gifts VALUES (?, ?, ?, ?) ON CONFLICT(player, currency, gift) DO NOTHING')
+  const wardrobeGiftDrop = database.prepare('DELETE FROM wardrobe_gifts WHERE player = ? AND currency = ? AND gift = ?')
   const royEarnedSelect = database.prepare('SELECT won FROM roy_days WHERE day = ? AND player = ?')
   const royEarnedWrite = database.prepare('INSERT INTO roy_days VALUES (?, ?, ?) ON CONFLICT(day, player) DO UPDATE SET won = won + excluded.won')
   const royBudgetSelect = database.prepare('SELECT budget FROM roy_budget WHERE day = ?')
@@ -340,6 +353,9 @@ export function openGameStore(path: string, { now = Date.now, secret = '' }: Gam
       return true
     },
     dropWardrobePiece: async (player, currency, piece) => void wardrobeDrop.run(player, currency, piece),
+    wardrobeGifts: async (player, currency) => wardrobeGiftSelect.all(player, currency).map((row) => String(row.gift)),
+    saveWardrobeGift: async (player, currency, gift) => void wardrobeGiftWrite.run(player, currency, gift, new Date().toISOString()),
+    dropWardrobeGift: async (player, currency, gift) => void wardrobeGiftDrop.run(player, currency, gift),
     async create(data) {
       if (Number(count.get()!.total) >= MAX_GAMES) gameEvict.run()
       // Unguessable: knowing it is what gives access to the game.

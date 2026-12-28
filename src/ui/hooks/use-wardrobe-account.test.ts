@@ -66,10 +66,12 @@ test('reads what the server owns, and buys through it', async () => {
   await hook.show()
 
   expect(hook.get().selling).toBe(true)
+  // A server from before the gifts says nothing of them.
   expect(hook.get().account).toEqual({
     currency: 'roy',
     balance: 4000,
     owned: ['casque_02'],
+    gifts: [],
   })
   expect(hook.get().owned.has('casque_02')).toBe(true)
 
@@ -82,6 +84,34 @@ test('reads what the server owns, and buys through it', async () => {
   })
   // The account is read again once bought.
   expect(calls.at(-1)!.url).toBe('/api/wardrobe')
+  hook.unmount()
+})
+
+test('takes a skin the server says the player was given', async () => {
+  const calls = serve({
+    '/api/wardrobe': {
+      status: 200,
+      body: {
+        currency: 'roy',
+        balance: 4000,
+        owned: [],
+        gifts: ['bots:4'],
+      },
+    },
+    '/api/wardrobe/gifts': {
+      status: 200,
+      body: { result: 'claimed' },
+    },
+  })
+  const hook = mount()
+  await hook.show()
+
+  expect(hook.get().account?.gifts).toEqual(['bots:4'])
+  expect(await act(async () => hook.get().claimGift('bots:4'))).toBe('claimed')
+  expect(calls.at(-2)).toMatchObject({
+    url: '/api/wardrobe/gifts',
+    init: { method: 'POST', body: JSON.stringify({ gift: 'bots:4' }) },
+  })
   hook.unmount()
 })
 

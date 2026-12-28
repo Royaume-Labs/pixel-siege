@@ -3,6 +3,7 @@ import type { AddressInfo } from 'node:net'
 import { afterEach, describe, expect, it } from 'vitest'
 import { DEFAULT_LOOK, FREE_PIECES, outfitDeal, outfitOf, outfitPiecePrice, piecePrice, rarityOfPiece, WARDROBE_COLLECTIONS, WARDROBE_RARITIES } from '../src/game/data/wardrobe.ts'
 import { createWardrobeApi, type WardrobeRow, type WardrobeStore } from './wardrobe-api.ts'
+import { GIVEN } from './wardrobe-gifts.ts'
 
 const servers: Server[] = []
 
@@ -35,7 +36,9 @@ function bank(balance: number) {
 /** The rows and the gifts of one currency and player, as the store keeps them. */
 function fakeStore(full = false) {
   const rows = new Map<string, WardrobeRow>()
-  const key = (player: string, currency: string, piece: string) => `${player}|${currency}|${piece}`
+  const gifts = new Set<string>()
+  const key = (player: string, currency: string, thing: string) => `${player}|${currency}|${thing}`
+  const of = (player: string, currency: string) => `${player}|${currency}|`
   const store: WardrobeStore = {
     wardrobe: async (player, currency) => [...rows.entries()].filter(([id]) => id.startsWith(of(player, currency))).map(([, row]) => row),
     saveWardrobePiece: async (player, currency, row) => {
@@ -53,6 +56,9 @@ function fakeStore(full = false) {
     },
   }
   return { store, rows }
+}
+  }
+  return { store, rows, gifts }
 }
     wardrobeGifts: async (player, currency) => [...gifts].filter((id) => id.startsWith(of(player, currency))).map((id) => id.split('|')[2]!),
     saveWardrobeGift: async (player, currency, gift) => void gifts.add(key(player, currency, gift)),
@@ -111,6 +117,7 @@ describe('wardrobe shop', () => {
     expect(await bought.json()).toEqual({ result: 'paid' })
     expect(await (await shop.buy(SOLD)).json()).toEqual({ result: 'owned' })
     expect(await shop.account()).toEqual({
+      gifts: [],
       currency: 'roy',
       balance: 45_000 - PRICE,
       owned: [SOLD],

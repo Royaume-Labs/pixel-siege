@@ -11,7 +11,7 @@ import { Pool } from 'pg'
 import type { ChapterStats } from '../src/shared/types/stats.ts'
 import { DAY, MAX_GAMES, MAX_KILL_ROWS, MAX_PLAYERS, MAX_PURCHASE_ROWS, MAX_ROOMS, MAX_SKIN_ROWS, type GameStore, type GameStoreOptions } from './game-store.ts'
 import { CREATE_TABLES } from './postgres-schema.ts'
-import { games, kills, maintenance, meta, progress, rooms, royBudget, royDays, royOrders, royPurchases, royRuns, runs, skins, wardrobe, worn } from './schema.ts'
+import { games, kills, maintenance, meta, progress, rooms, royBudget, royDays, royOrders, royPurchases, royRuns, runs, skins, wardrobe, wardrobeGifts, worn } from './schema.ts'
 import { copySqliteStore } from './sqlite-to-postgres.ts'
 
 /** The database may still be starting when the server comes up. */
@@ -187,6 +187,19 @@ export async function openPostgresStore(url: string, options: PostgresStoreOptio
       write(() =>
         db.delete(wardrobe).where(and(eq(wardrobe.player, player), eq(wardrobe.currency, currency), eq(wardrobe.piece, piece), eq(wardrobe.owned, 0))),
       ),
+    wardrobeGifts: (player, currency) =>
+      alone(async () =>
+        (
+          await db
+            .select({ gift: wardrobeGifts.gift })
+            .from(wardrobeGifts)
+            .where(and(eq(wardrobeGifts.player, player), eq(wardrobeGifts.currency, currency)))
+        ).map(({ gift }) => gift),
+      ),
+    saveWardrobeGift: (player, currency, gift) =>
+      write(() => db.insert(wardrobeGifts).values({ player, currency, gift, at: new Date().toISOString() }).onConflictDoNothing()),
+    dropWardrobeGift: (player, currency, gift) =>
+      write(() => db.delete(wardrobeGifts).where(and(eq(wardrobeGifts.player, player), eq(wardrobeGifts.currency, currency), eq(wardrobeGifts.gift, gift)))),
     // The clock is read when the call comes, not when its turn comes: calls
     // made in order are used in order, whoever is late to answer.
     create: (data) => {

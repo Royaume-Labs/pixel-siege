@@ -6,6 +6,9 @@ export interface WardrobeAccount {
   balance: number | null
   /** Ids of the pieces bought; the free ones are not listed. */
   owned: readonly string[]
+  /** Skins given to the player and not taken yet, each as `collection:number`. */
+  gifts: readonly string[]
 }
 
-export type WardrobePurchase = 'paid' | 'owned' | 'insufficient' | 'unknown-player'
+/** What `POST /api/wardrobe/gifts` answers once the skin given is the player's. */
+export type WardrobePurchase = 'paid' | 'owned' | 'insufficient' | 'unknown-player' | 'claimed'

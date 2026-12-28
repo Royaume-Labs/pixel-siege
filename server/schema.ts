@@ -65,6 +65,16 @@ export const wardrobe = pgTable(
   ],
 )
 
+export const wardrobeGifts = pgTable(
+  'wardrobe_gifts',
+  { player: text('player').notNull(), currency: text('currency').notNull(), gift: text('gift').notNull(), at: text('at').notNull() },
+  (table) => [
+    primaryKey({
+      columns: [table.player, table.currency, table.gift],
+    }),
+  ],
+)
+
 export const royDays = pgTable('roy_days', { day: text('day').notNull(), player: text('player').notNull(), won: integer('won').notNull() }, (table) => [
   primaryKey({
     columns: [table.day, table.player],

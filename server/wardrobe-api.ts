@@ -16,6 +16,7 @@ import { readBody } from './games-api.ts'
 import { log } from './log.ts'
 import { createRoyBank, type RoyConfig } from './roy.ts'
 import { anonymousId, PLAYER_COOKIE, PLAYER_SECONDS } from './stats-api.ts'
+import { GIVEN } from './wardrobe-gifts.ts'
 
 export interface WardrobeRow {
   piece: string
@@ -33,6 +34,12 @@ export interface WardrobeStore {
   saveWardrobePiece(player: string, currency: string, row: WardrobeRow): Promise<boolean>
   /** Forget a payment the bank refused; a bought piece stays. */
   dropWardrobePiece(player: string, currency: string, piece: string): Promise<void>
+  /** Skins given to a player and not taken yet, each as `collection:number`. */
+  wardrobeGifts(player: string, currency: string): Promise<string[]>
+  /** A gift is written down; one already there stays as it is. */
+  saveWardrobeGift(player: string, currency: string, gift: string): Promise<void>
+  /** The gift taken: forgotten from then on. */
+  dropWardrobeGift(player: string, currency: string, gift: string): Promise<void>
 }
 
 interface Player {
@@ -54,6 +61,12 @@ export function createWardrobeApi(
   /** Players with a purchase under way: one at a time. */
   const buying = new Set<string>()
 
+  // The skins the owner gives are written down at each start: one not taken yet is never lost.
+  const writeGifts = async () => {
+    for (const { discord, outfit } of GIVEN) await store.saveWardrobeGift(`discord:${discord}`, currency, outfit)
+  }
+  void writeGifts().catch((error: unknown) => console.error('Cannot write the gifts down', error))
+
   function playerOf(request: IncomingMessage): Player | null {
     if (signInConfigured) {
       const user = userOf(request)
@@ -61,12 +74,6 @@ export function createWardrobeApi(
     }
 
     const id = anonymousId(request)
-  // The skins the owner gives are written down at each start: one not taken yet is never lost.
-  const writeGifts = async () => {
-    for (const { discord, outfit } of GIVEN) await store.saveWardrobeGift(`discord:${discord}`, currency, outfit)
-  }
-  void writeGifts().catch((error: unknown) => console.error('Cannot write the gifts down', error))
-
     return id ? { key: `anonymous:${id}`, discordId: null } : null
   }
 
@@ -78,6 +85,7 @@ export function createWardrobeApi(
       currency,
       balance,
       owned: await ownedBy(player.key),
+      gifts: await store.wardrobeGifts(player.key, currency),
     }
   }
 

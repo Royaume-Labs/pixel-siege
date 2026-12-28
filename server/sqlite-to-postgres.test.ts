@@ -56,6 +56,7 @@ async function filled(path: string) {
   await store.saveSkin('discord:1', 'roy', skin(true))
   await store.saveSkin('discord:1', 'roy', { ...skin(false), skin: 'roi-debene' })
   await store.saveWardrobePiece('discord:1', 'roy', { piece: 'helmet-blue', price: 1200, transaction: 'tx-3', owned: true })
+  await store.saveWardrobeGift('discord:1', 'roy', 'bots:4')
 
   const game = await store.create('{"wave":4}')
   await store.saveRoom('ABCDE', '{"nextId":2}')
@@ -92,6 +93,7 @@ const COUNTS = {
   worn: 1,
   skins: 1_206,
   wardrobe: 1,
+  wardrobe_gifts: 1,
   roy_days: 1,
   roy_budget: 1,
   roy_runs: 1,
@@ -181,7 +183,7 @@ describe('the copy of a SQLite store', () => {
     expect(said.mock.calls.map(([line]) => line)).toEqual([
       'Copied ' +
         file +
-        ' into PostgreSQL: games=1, rooms=1, progress=1, worn=1, skins=1206, wardrobe=1, roy_days=1, roy_budget=1, roy_runs=1, roy_orders=1, roy_purchases=1, maintenance=1, kills=1, runs=1',
+        ' into PostgreSQL: games=1, rooms=1, progress=1, worn=1, skins=1206, wardrobe=1, wardrobe_gifts=1, roy_days=1, roy_budget=1, roy_runs=1, roy_orders=1, roy_purchases=1, maintenance=1, kills=1, runs=1',
       `The SQLite file is kept as a backup, with a dated copy: ${join(folder, 'games.backup-2026-12-27T10-00-00.sqlite')}`,
     ])
   })
