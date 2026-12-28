@@ -107,11 +107,13 @@
   border-left: 3px solid var(--color-line-strong);
 }
 
+/* Picked: the amber tint over the opaque plate, never instead of it. */
 .ui-card[aria-pressed='true'] {
   border-color: var(--color-accent);
   border-left-color: var(--color-accent);
   color: var(--color-text);
-  background: linear-gradient(180deg, var(--color-accent-soft), rgb(240 180 60 / 0.02));
+  background:
+    linear-gradient(180deg, var(--color-accent-soft), rgb(240 180 60 / 0.02)), linear-gradient(180deg, var(--color-bg-overlay), var(--color-bg-raised));
 }
 
 .ui-card:disabled {
@@ -124,8 +126,6 @@
   color: var(--color-text);
 }
 
-.ui-card-grid {
-  display: grid;
 /* A buy button says what it costs: the amount in figures. */
 .buy-for {
   display: inline-flex;
@@ -139,6 +139,8 @@
   letter-spacing: 0.04em;
 }
 
+.ui-card-grid {
+  display: grid;
   grid-template-columns: repeat(auto-fit, minmax(calc(190 * var(--ui-unit)), 1fr));
   gap: calc(10 * var(--ui-unit));
   margin-top: calc(12 * var(--ui-unit));
@@ -173,8 +175,6 @@
   border-left-width: 3px;
 }
 
-/* Statistics: a label, a gauge, a share. */
-.stats-list {
 /* A way into a shop: a picture drawn behind its title, the whole tile one button. */
 .ui-preview-tile {
   position: relative;
@@ -276,6 +276,8 @@
   color: var(--color-text-dim);
 }
 
+/* Statistics: a label, a gauge, a share. */
+.stats-list {
   display: flex;
   flex-direction: column;
   gap: calc(8 * var(--ui-unit));

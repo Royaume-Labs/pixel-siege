@@ -697,6 +697,18 @@ body:has(.top-nav) .ui-screen__body {
   width: 100%;
 }
 
+/* A page that fills the screen as well: what it holds is what scrolls. */
+.ui-page--fill {
+  flex: 1;
+  min-height: 0;
+}
+
+.ui-screen__body:has(.ui-page--fill) {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
 /* The way out of a lobby sits at the bottom left, where a page once had RETOUR. */
 html:not(.phone) .ui-back {
   position: fixed;
@@ -804,18 +816,6 @@ html:not(.phone) .ui-screen:has(.ui-back) .ui-screen__body {
 
 .ui-list dt {
   color: var(--color-text-dim);
-}
-
-/* A page that fills the screen as well: what it holds is what scrolls. */
-.ui-page--fill {
-  flex: 1;
-  min-height: 0;
-}
-
-.ui-screen__body:has(.ui-page--fill) {
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
 }
 
 .ui-list dd {
