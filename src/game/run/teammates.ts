@@ -43,7 +43,7 @@ export class Teammates {
       let view = this.#views.get(other)
 
       if (!view) {
-        view = new SoldierView({ modelFactory: this.#game.modelFactory, look: other.look })
+        view = new SoldierView({ modelFactory: this.#game.modelFactory, look: other.look, remote: true })
         this.#game.sceneManager.add(view.group)
         void view.load().catch((error: unknown) => {
           this.#game.views.characterLoadError = error
@@ -73,8 +73,9 @@ export class Teammates {
     }
 
     tag.update(other.alive ? other.hp / other.maxHp : 0)
-    const { x, y, z } = other.position
-    tag.sprite.position.set(x, y + TAG_HEIGHT, z)
+    // The tag follows the body as it is drawn, gliding between two snapshots.
+    const at = view.thirdPerson?.root.position ?? other.position
+    tag.sprite.position.set(at.x, at.y + TAG_HEIGHT, at.z)
   }
 
   /** A teammate shoots, strikes and reloads where the others can see it. */

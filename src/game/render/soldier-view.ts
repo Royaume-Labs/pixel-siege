@@ -13,6 +13,7 @@ import { ArmAnimator, ArmLayer, clipsByName, type ArmPose } from '@/game/render/
 import { heldWeapon, type HeldModel } from '@/game/render/arm-weapon'
 import { selectCharacterClip, slideTurn } from '@/game/render/soldier-clips'
 import { dressSoldier } from '@/game/render/soldier-look'
+import { RemotePose } from '@/game/render/remote-pose'
 import type { SkinLoadout } from '@/game/data/skins'
 import type { SoldierLook } from '@/game/data/wardrobe'
 import type { Player } from '@/game/entities/player/player'
@@ -101,15 +102,25 @@ export class SoldierView {
   #weaponId: string | null = null
   #carried = new Map<string, Promise<HeldModel | null>>()
   #modelFactory: ModelSource
+  /** A soldier of another machine: drawn whole, gliding between its snapshots. */
+  #remote: boolean
+  #remotePose: RemotePose | null = null
+  #where: {
+    x: number
+    y: number
+    z: number
+    yaw: number
+  } = { x: 0, y: 0, z: 0, yaw: 0 }
   #loading: Promise<this> | null = null
   #last: {
     x: number
     z: number
   } | null = null
 
-  constructor({ modelFactory, look = {} }: { modelFactory: ModelSource; look?: SoldierLook }) {
+  constructor({ modelFactory, look = {}, remote = false }: { modelFactory: ModelSource; look?: SoldierLook; remote?: boolean }) {
     this.#worn = look
     this.#modelFactory = modelFactory
+    this.#remote = remote
     this.group.name = 'player-character'
   }
 
@@ -186,20 +197,22 @@ export class SoldierView {
       }
     }
 
-    const firstPerson = player.isFirstPersonView()
+    // A soldier of another machine is seen whole, even downed: its player's
+    // own death would otherwise hide the body that falls.
+    const firstPerson = this.#remote ? false : player.isFirstPersonView()
     fps.root.visible = firstPerson && player.posture !== PLAYER_POSTURES.PRONE
     tps.root.visible = !firstPerson
 
-    const { x, y, z } = player.position
-    const yaw = player.yaw + slideTurn(player.movement)
-    fps.root.position.set(x + Math.sin(player.yaw) * FPS_BACKWARD_OFFSET, y, z + Math.cos(player.yaw) * FPS_BACKWARD_OFFSET)
+    const where = this.#whereOf(player, dt)
+    const yaw = where.yaw + slideTurn(player.movement)
+    fps.root.position.set(where.x + Math.sin(where.yaw) * FPS_BACKWARD_OFFSET, where.y, where.z + Math.cos(where.yaw) * FPS_BACKWARD_OFFSET)
     fps.root.rotation.set(0, yaw, 0)
-    tps.root.position.set(x, y, z)
+    tps.root.position.set(where.x, where.y, where.z)
     tps.root.rotation.set(0, yaw, 0)
 
     const last = this.#last
-    const velocity = last && dt > 0 ? { x: (x - last.x) / dt, z: (z - last.z) / dt } : { x: 0, z: 0 }
-    this.#last = { x, z }
+    const velocity = last && dt > 0 ? { x: (where.x - last.x) / dt, z: (where.z - last.z) / dt } : { x: 0, z: 0 }
+    this.#last = { x: where.x, z: where.z }
 
     const state = selectCharacterClip(player, velocity)
     const name = SOLDIER_CLIPS[state.name] ?? 'idle'
@@ -226,6 +239,21 @@ export class SoldierView {
       body.bend = armed && body === tps ? player.pitch : 0
       torso?.rotateX(body.bend)
     }
+  }
+
+  /** Where the soldier is drawn this frame: where the player is, or a remote one gliding there. */
+  #whereOf(player: Player, dt: number) {
+    const where = this.#where
+
+    if (!this.#remote) {
+      where.x = player.position.x
+      where.y = player.position.y
+      where.z = player.position.z
+      where.yaw = player.yaw
+      return where
+    }
+
+    return (this.#remotePose ??= new RemotePose()).update(dt, player, where)
   }
 
   /** Put the weapon of this id in the right hand, loading it the first time. */
