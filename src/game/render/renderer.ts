@@ -47,6 +47,7 @@ export interface WebGLRendererLike extends NonNullable<SkyTarget['webgl']> {
   setSize(width: number, height: number, updateStyle?: boolean): void
   render(scene: THREE.Scene, camera: THREE.Camera): void
   dispose?(): void
+  forceContextLoss?(): void
 }
 
 export interface RendererOptions {
@@ -178,6 +179,17 @@ export class Renderer {
     this.hemisphereLight.intensity = theme.hemi
     this.hemisphereLight.color.setHex(theme.sky)
     this.hemisphereLight.groundColor.setHex(theme.fog).multiplyScalar(0.5)
+  }
+
+  /**
+   * Give the WebGL context of the canvas back to the browser at once,
+   * instead of after the canvas is collected: each context the page keeps
+   * is one the game may need. For the canvas of a preview, which is
+   * leaving; the canvas of the game may be taken back by a later renderer,
+   * and a lost context cannot be.
+   */
+  loseContext() {
+    this.webgl.forceContextLoss?.()
   }
 
   /**

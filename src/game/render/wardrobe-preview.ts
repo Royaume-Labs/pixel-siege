@@ -143,6 +143,8 @@ export async function createWardrobePreview(canvas: HTMLCanvasElement, models: M
       soldier.dispose()
       model.dispose()
       renderer.dispose()
+      // The canvas is leaving: its context goes back now, not when collected.
+      renderer.forceContextLoss()
     },
   }
 }

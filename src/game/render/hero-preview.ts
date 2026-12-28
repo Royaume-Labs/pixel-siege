@@ -277,6 +277,8 @@ export async function createHeroPreview(canvas: HTMLCanvasElement, models: Model
       mixer.stopAllAction()
       soldier.dispose()
       renderer.dispose()
+      // The canvas is leaving: its context goes back now, not when collected.
+      renderer.forceContextLoss()
     },
   }
 }

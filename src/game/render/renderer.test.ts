@@ -127,6 +127,21 @@ describe('Renderer', () => {
     expect(() => renderer.render(new THREE.Camera())).toThrow('disposed')
   })
 
+  it('gives the WebGL context back when asked to lose it', () => {
+    const webgl = { ...createFakeWebGL(), forceContextLoss: vi.fn() }
+    const renderer = new Renderer({ createWebGLRenderer: vi.fn(() => webgl) })
+
+    renderer.loseContext()
+
+    expect(webgl.forceContextLoss).toHaveBeenCalledTimes(1)
+  })
+
+  it('leaves a renderer without forceContextLoss alone', () => {
+    const { renderer } = createRenderer()
+
+    expect(() => renderer.loseContext()).not.toThrow()
+  })
+
   it('leaves an externally owned scene manager open on dispose', () => {
     const sceneManager = new SceneManager()
     const { renderer } = createRenderer({ sceneManager })

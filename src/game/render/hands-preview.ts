@@ -175,6 +175,8 @@ export function createHandsPreview(canvas: HTMLCanvasElement, models: ModelSourc
       view?.dispose()
       shots.dispose()
       town.dispose()
+      // The canvas is leaving: its context goes back now, not when collected.
+      renderer.loseContext()
       renderer.dispose()
     },
   }
