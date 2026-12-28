@@ -29,7 +29,7 @@ function hudTunes(weapon: WeaponRuntime, mods: readonly string[], wave: number):
   const value: Record<TuneStat, (tunes: Tunes, current?: boolean) => string> = {
     damage: (tunes) => decimal.format(weapon.definition.stats.damage * weapon.damageMul * tuneFactor(tunes, 'damage')),
     accuracy: (tunes) => `${Math.round(tuneFactor(tunes, 'accuracy') * 100)} % de dispersion`,
-    magazine: (tunes, current = false) => (weapon.magSize === Infinity ? '—' : `${current ? weapon.magSize : weapon.magazine(mods, tunes)} balles`),
+    magazine: (tunes, current = false) => (weapon.magSize === Infinity ? 'Sans chargeur' : `${current ? weapon.magSize : weapon.magazine(mods, tunes)} balles`),
     rate: (tunes) => `${Math.round(60 / (weapon.definition.stats.cooldown * tuneFactor(tunes, 'rate')))} T/m`,
     reload: (tunes) => `${decimal.format((weapon.definition.stats.reload || 1) * tuneFactor(tunes, 'reload'))} s`,
     crit: (tunes) => `${Math.round(critChance(tunes) * 100)} % de coups critiques`,

@@ -77,7 +77,7 @@ export function KeyBindings({ bindings, onChange, actions }: KeyBindingsProps) {
                 aria-pressed={waiting}
                 onClick={() => setCapture({ action, slot })}
               >
-                {waiting ? '…' : code ? label(code) : '—'}
+                {waiting ? '…' : code ? label(code) : 'Aucune'}
               </button>
             )
           })}

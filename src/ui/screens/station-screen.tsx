@@ -51,7 +51,7 @@ export function StationScreen({ station, credits, seconds = null, multiplayer = 
   useEffect(() => rootRef.current!.querySelector('button')!.focus(), [])
 
   const short = (price: number) => credits !== null && credits < price
-  const balance = `${credits === null ? '—' : formatNumber(credits)} ROY`
+  const balance = `${credits === null ? '?' : formatNumber(credits)} ROY`
   const title = TITLES[station.kind]
 
   const weapon = station.kind === 'workbench' ? (station.weapons.find((carried) => carried.slot === slot) ?? station.weapons[0]) : undefined

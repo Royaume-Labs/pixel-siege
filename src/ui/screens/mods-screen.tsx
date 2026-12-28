@@ -41,7 +41,7 @@ export function ModsScreen({ mods, vote, multiplayer = false, onPick }: ModsScre
 
   const waiting = vote?.voted
     ? vote.voters < vote.players
-      ? `En attente de ${formatNumber(vote.players - vote.voters)} vote${vote.players - vote.voters > 1 ? 's' : ''} — ${Math.floor(vote.seconds / 60)}:${String(vote.seconds % 60).padStart(2, '0')}`
+      ? `En attente de ${formatNumber(vote.players - vote.voters)} vote${vote.players - vote.voters > 1 ? 's' : ''} · ${Math.floor(vote.seconds / 60)}:${String(vote.seconds % 60).padStart(2, '0')}`
       : 'La partie reprend…'
     : null
 

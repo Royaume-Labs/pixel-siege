@@ -8,10 +8,10 @@ export interface UpdateBannerProps {
 /** Tells the players in game that a deployment is replacing the server. */
 export function UpdateBanner({ online = false, inGame = false }: UpdateBannerProps) {
   const message = online
-    ? 'Mise à jour du serveur en cours — la partie en ligne va être coupée puis pourra être reprise après rechargement.'
+    ? 'Mise à jour du serveur en cours : la partie en ligne va être coupée puis pourra être reprise après rechargement.'
     : inGame
-      ? 'Mise à jour en cours — terminez votre vague puis rechargez la page pour l’appliquer.'
-      : 'Mise à jour en cours — rechargez la page dans un instant.'
+      ? 'Mise à jour en cours : terminez votre vague puis rechargez la page pour l’appliquer.'
+      : 'Mise à jour en cours : rechargez la page dans un instant.'
 
   return (
     <div className="update-banner" role="status">

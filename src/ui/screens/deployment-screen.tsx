@@ -124,7 +124,7 @@ export function DeploymentScreen({ difficulties, difficulty, onDifficultyChange,
           </div>
         </div>
         <p className="menu-screen__line deployment__record">
-          <span>Record</span> <b>{best ? formatNumber(best.score) : '—'}</b>
+          <span>Record</span> <b>{best ? formatNumber(best.score) : 'aucun'}</b>
         </p>
       </Panel>
     </Screen>
