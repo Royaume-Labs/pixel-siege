@@ -14,12 +14,22 @@ annoncée qu'une fois.
 
 ### À retenir
 
+- Le jeu règle tout seul sa qualité en fonction de votre machine, et la résolution suit les images par seconde : sur un PC portable, le jeu s’adapte au lieu de ramer.
 - Une barre d’endurance sous la vie : le sprint, les roulades, les glissades et le super saut la puisent, le repos la remplit. Vide, vous êtes essoufflé et le sprint ne repart qu’avec un peu d’air.
 - Un zombie se tire dès qu’il sort du sol : plus une balle ni une grenade de perdue sur une vague qui remonte.
-- La carte du joueur, en bas à gauche, se pose sur un fond sombre et flouté comme les armes et la vague, avec un seul second souffle à côté des ROY.
-- Les caisses militaires rendent parfois des grenades ou une trousse de soin.
-- Sur la page d’un skin, chaque pièce s’achète directement depuis « Contenu du skin », sans passer par la page de la pièce.
-- Le bot Discord connaît votre fiche : `/profil` montre votre tenue et sa photo, vos statistiques, vos rangs et vos ROY ; `/classement` se parcours par onglets.
+- Les statistiques sont séparées entre le solo et le multijoueur : une vague atteinte en escouade ne compte pas pour votre solo, et votre meilleure vague suit votre partie en cours.
+- Les cadeaux de skins ne s’annoncent qu’une fois : « Plus tard » les laisse dans la boutique sans vous les redire à chaque retour.
+- Le bot Discord connaît votre fiche : `/profil` montre votre tenue et sa photo, vos statistiques solo et multijoueur et vos ROY ; `/classement` se parcours par mode et par onglet.
+
+### Performances
+
+- Au premier lancement, le jeu lit votre carte graphique et choisit la qualité conseillée : élevée sur une carte dédiée, moyenne sur le processeur d’un PC portable, basse sur une machine sans carte. L’écran des réglages dit ce qu’il a reconnu.
+- En qualité « Auto », la résolution baisse toute seule quand les images par seconde tombent, et remonte quand la machine a de la marge. Rien ne bouge si vous plafonnez vous-même les images par seconde.
+- Les zombies hors champ ne sont plus dessinés, et ils ne projettent plus d’ombre en qualité moyenne : c’est la moitié du travail en moins dans les moments chargés.
+- Le royaume se dessine moins loin en qualité moyenne et basse, et le brouillard s’épaissit d’autant pour que rien ne se coupe à l’œil.
+- Les modèles des zombies de la prochaine vague se chargent pendant la pause, et non à leur première apparition au milieu du combat.
+- Les tirs n’allument plus de lumière à chaque tir en qualité moyenne : chaque lumière coûte sur chaque pixel, et chaque lumière allumée ou éteinte recompilait tous les shaders.
+- Plus d’objets créés à chaque image : les à-coups liés au nettoyage de la mémoire disparaissent.
 
 ### Endurance
 
@@ -49,11 +59,21 @@ annoncée qu'une fois.
 - Le bouton « Acheter ses pièces séparément » disparaît de la page d’un skin : la vue « Pièces séparées » reste en haut de la boutique.
 - Le vestiaire le dit clair : un essai ne s’achète pas ici, mais à la boutique, pièce par pièce ou en skin complet.
 
+### Cadeaux
+
+- Un skin offert n’est annoncé qu’une fois à l’arrivée. « Récupérer » le prend, « Plus tard » le laisse dans la boutique, marqué « Cadeau », sans vous le redire à chaque retour ou à chaque mise à jour du jeu.
+
+### Statistiques
+
+- Solo et multijoueur sont comptés à part : les zombies tués, les parties et la meilleure vague.
+- La meilleure vague est envoyée au fur et à mesure, à chaque vague commencée, terminée et à chaque fois que vous quittez : votre fiche Discord est à jour pendant votre partie, et plus seulement à sa fin.
+- En reprenant une partie laissée sur l’écran des améliorations, la vague que vous veniez de finir n’est plus annoncée comme si elle commençait.
+
 ### Discord
 
-- `/profil` montre un joueur comme le jeu le connaît : ses statistiques et ses rangs, la tenue qu’il porte avec sa photo, les skins de ses armes, ce qu’il possède et les ROY sur son compte. La carte prend la couleur de la rareté de sa tenue.
-- `/classement` se change en un clic d’onglet : Zombies, Vagues, Victoires ; un bouton « Mon profil » ouvre votre fiche.
-- `/stats` donne le jeu en chiffres et les meilleurs de chaque classement ; `/aide` liste ce que sait faire le bot.
+- `/profil` montre un joueur comme le jeu le connaît : ses statistiques et ses rangs en solo et en multijoueur, la tenue qu’il porte avec sa photo, les skins de ses armes, ce qu’il possède et les ROY sur son compte. La carte prend la couleur de la rareté de sa tenue.
+- `/classement` se change en un clic d’onglet : Zombies ou Vagues, Solo ou Multijoueur ; un bouton « Mon profil » ouvre votre fiche.
+- `/stats` donne le jeu en chiffres et les meilleurs en solo ; `/aide` liste ce que sait faire le bot.
 - Les salons annoncés ont un bouton « Rejoindre la partie ».
 - La tenue que vous portez au vestiaire est partagée automatiquement avec le bot, avec sa photo.
 
