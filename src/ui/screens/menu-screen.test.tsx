@@ -50,8 +50,8 @@ describe('MenuScreen', () => {
     vi.unstubAllGlobals()
   })
 
-  /** The server answers with these public games, or cannot be reached. */
-  const publicRooms = (rooms: object[] | null) => {
+  /** The server answers with these games, or cannot be reached. */
+  const games = (rooms: object[] | null) => {
     vi.stubGlobal(
       'fetch',
       vi.fn(async () => {
@@ -290,31 +290,53 @@ describe('MenuScreen', () => {
     expect(container.querySelector('.home-screen')).not.toBeNull()
   })
 
-  it('lists the public games on their own screen and joins one with a click', async () => {
-    publicRooms([
-      { code: 'LMNOP', players: 1, wave: 0, underway: false },
-      { code: 'STUVW', players: 3, wave: 12, underway: true },
+  it('lists the games, public and private, and takes up or joins one with a click', async () => {
+    const room = (id: string, mine: boolean, open: boolean, players: number, wave: number, underway: boolean, paused = false) => ({
+      id,
+      code: id,
+      mine,
+      open,
+      players,
+      max: 12,
+      wave,
+      underway,
+      paused,
+      since: underway ? Date.now() - 25 * 60_000 : null,
+    })
+    games([
+      room('LMNOP', false, true, 1, 0, false),
+      room('STUVW', false, true, 3, 12, true),
+      { ...room('', false, false, 2, 4, true, true), id: 'hidden-1', code: null },
+      room('ABCDE', true, false, 0, 7, true),
     ])
     const multiplayer = { onHost: vi.fn(), onJoin: vi.fn() }
     const container = render({ multiplayer })
 
     click(button(container, 'MULTIJOUEUR')!)
-    click(button(container, 'PARTIES PUBLIQUES')!)
+    click(button(container, 'LES PARTIES')!)
     await settle()
 
     const rooms = [...container.querySelectorAll('.rooms__room')]
-    expect(rooms.map((room) => room.textContent)).toEqual(['LMNOP1 joueur · en attenteREJOINDRE', 'STUVW3 joueurs · vague 12REJOINDRE'])
-    click(rooms[1].querySelector('button')!)
+    expect(rooms.map((room) => room.textContent)).toEqual([
+      'LMNOP1 / 12 joueurs · en attenteREJOINDRE',
+      'STUVW3 / 12 joueurs · vague 12 · depuis 25 minREJOINDRE',
+      'PRIVÉE2 / 12 joueurs · en pause, vague 4 · depuis 25 minpar code',
+      'ABCDE0 / 12 joueurs · vague 7 · depuis 25 minREPRENDRE',
+    ])
+    // A private game of others is there to be seen, not to be entered without its code.
+    expect(rooms[2]!.querySelector('button')).toBeNull()
+
+    click(rooms[3]!.querySelector('button')!)
     expect(multiplayer.onJoin).toHaveBeenCalledOnce()
-    expect(multiplayer.onJoin).toHaveBeenCalledWith('STUVW')
+    expect(multiplayer.onJoin).toHaveBeenCalledWith('ABCDE')
   })
 
-  it('says the public games cannot be read', async () => {
-    publicRooms(null)
+  it('says the games cannot be read', async () => {
+    games(null)
     const container = render()
 
     click(button(container, 'MULTIJOUEUR')!)
-    click(button(container, 'PARTIES PUBLIQUES')!)
+    click(button(container, 'LES PARTIES')!)
     await settle()
 
     expect(container.textContent).toContain('Impossible de lire la liste des parties.')

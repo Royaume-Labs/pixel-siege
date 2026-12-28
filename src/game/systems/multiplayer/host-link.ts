@@ -36,10 +36,13 @@ export function createHostLink(context: LinkContext): Link {
   const host = replicationHost(session, receive, (id) => {
     // Kept for when this player comes back.
     const gone = remotes.get(id)
+    const was = pause.frozen(others)
     if (gone) context.park(id, parkedPlayer(gone))
     remotes.delete(id)
     others = [...remotes.values()]
     pause.forget(id)
+    // One less to wait for: a squad frozen on them goes on, and the server's copy of the run says so.
+    if (was !== pause.frozen(others)) checkpoint()
   })
   const frozen = () => pause.frozen(others)
 
@@ -88,9 +91,12 @@ export function createHostLink(context: LinkContext): Link {
     }
     if (message.type === 'pause') {
       // Said at once: a host behind their own menu sends no snapshot.
+      const was = frozen()
       pause.set(from, message.paused)
       outbox.push({ ...message, from })
       publish()
+      // The squad froze, or went on: the server's copy of the run says which at once.
+      if (was !== frozen()) checkpoint()
       return
     }
     if (message.type === 'drop') {
@@ -223,9 +229,12 @@ export function createHostLink(context: LinkContext): Link {
       outbox.push({ ...action, from: session.id })
     },
     setPaused(paused) {
+      const was = frozen()
       pause.setLocal(paused)
       outbox.push({ type: 'pause', paused, from: session.id })
       publish()
+      // The squad froze, or went on: the server's copy of the run says which at once.
+      if (was !== frozen()) checkpoint()
     },
     frozen,
     vote: (mod) => {

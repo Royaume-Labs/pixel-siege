@@ -10,6 +10,50 @@ Une version est annoncée quand son en-tête `## [x.y.z] - AAAA-MM-JJ` est dans 
 fichier : ajoutez-le au moment de la publier, jamais avant. Chaque version n'est
 annoncée qu'une fois.
 
+## [0.5.0] - 2026-12-28
+
+### À retenir
+
+- Une partie en solo reprend exactement où elle s'est arrêtée, en pleine vague comme sur l'écran des améliorations : quitter ou fermer l'onglet n'enlève plus rien.
+- Le panneau Multijoueur liste toutes les parties, privées comprises : joueurs, vague, pause, depuis quand. La vôtre s'y reprend d'un clic, à tout moment.
+- Tirer dans la tête fait trois fois plus de dégâts, à chaque fois, avec toutes les armes à distance. Ce n'est pas un coup critique : celui-ci reste le coup de lame qui porte juste par hasard.
+- Les membres comptent : un tir dans un bras ou une jambe fait moins de dégâts, et un membre assez touché est arraché. Un zombie sans jambes rampe.
+- Un zombie tué d'un tir à la tête tombe avec sa propre animation.
+- Les mods proposés à la fin d'une vague sont les mêmes quand vous revenez : quitter sur l'écran des améliorations ne les change pas.
+
+### Parties enregistrées
+
+- Reprendre une partie en solo la remet telle que vous l'avez laissée : votre place, votre vie, votre bouclier, vos munitions, l'arme en main, les grenades et les trousses, vos mods, la vague en cours avec les zombies déjà là et ceux à venir, les coffres ouverts, le butin au sol, les armes posées et les stations de la pause.
+- La partie est enregistrée chaque fois que vous pouvez la quitter : à la pause, sur l'écran des améliorations, après un choix, à la sortie d'une station, au début de chaque vague, en quittant pour le menu, et en fermant l'onglet.
+- Pendant une vague, elle est enregistrée toutes les 20 secondes : un onglet fermé d'un coup ne fait jamais perdre plus.
+- La ROY que la vague vient de rapporter est conservée : quitter pile quand les améliorations apparaissent, puis revenir et choisir, paie la vague comme si de rien n'était.
+- La reprise retrouve l'heure du ciel et ce que le hasard allait donner : les zombies à venir et le butin à tomber sont les mêmes que si vous n'étiez pas parti.
+- Un joueur à terre garde la seconde chance qu'on lui proposait, avec le temps qu'il lui restait pour la prendre.
+- Le menu de la pause le dit : « La partie reste enregistrée là où vous la laissez, à reprendre plus tard. »
+- « Recommencer » tient sa promesse : la partie qu'on recommence n'est plus à reprendre dans « Mes parties ».
+- Une partie en ligne dont le salon a disparu reprend là où son hôte s'est arrêté, au lieu du début de la vague.
+- Une partie enregistrée avant cette version reprend une dernière fois au début de sa vague, puis elle est gardée comme les autres.
+
+### Multijoueur
+
+- Le panneau Multijoueur a une liste unique, « Les parties » : toutes y figurent, publiques comme privées, avec leurs joueurs (« 3 / 12 »), la vague en cours ou « en attente », « en pause » quand toute l'escouade est dans son menu, et depuis quand la partie dure.
+- Une partie où vous avez joué porte « REPRENDRE » : on la reprend à tout moment, en pleine vague compris, avec son équipement et l'endroit où l'on se tenait. Une partie publique porte « REJOINDRE ».
+- Une partie privée d'autres joueurs se voit sans son code et reste protégée : on n'y entre que par son code.
+- Les parties en ligne n'apparaissent plus dans « Mes parties » : elles appartiennent au serveur, pas à celui qui les a ouvertes. « Mes parties » ne garde que le solo.
+- Une partie dont tout le monde est parti reste listée, même vide, et se retrouve après un redémarrage du serveur. Seule une partie terminée en disparaît.
+- Les parties en ligne déjà dans « Mes parties » avant cette version y restent et reprennent comme avant.
+
+### Combat
+
+- Un tir à la tête inflige trois fois les dégâts d'un tir au corps, à chaque fois et avec toutes les armes à distance.
+- Le coup critique reste ce qu'il était : un coup de lame qui porte juste par hasard, avec le réglage « Coups critiques » de l'établi. Il n'a rien à voir avec le tir à la tête.
+- Un seul tir ne prend jamais plus de 60 % de la vie d'un zombie, à la tête comme ailleurs : un tir à la tête ne tue pas d'un coup un zombie en pleine santé.
+- Un tir dans un bras fait 60 % des dégâts d'un tir au corps, un tir dans une jambe 75 %.
+- Un bras ou une jambe assez touché est arraché ; un zombie sans jambes rampe, plus bas et plus lent.
+- Un tir au corps qui prend assez de la vie d'un zombie lui ouvre un trou, jusqu'à trois.
+- Le roi et son tigre n'ont pas de membre à viser : un tir vaut le même prix partout sur eux. Sur les zombies cuirassés et mutants, tout ce qui n'est pas la tête compte comme un coup au corps.
+- Le bestiaire dit juste : « Tir à la tête : dégâts × 3 » était affiché sans jamais être appliqué.
+
 ## [0.4.0] - 2026-12-28
 
 ### À retenir

@@ -19,8 +19,8 @@ function solo() {
 const PLAYER_KEY = 'pixel-siege:player-key'
 const CODE_KEY = 'pixel-siege:last-code'
 
-/** Names this browser to the server, to find its seat again. */
-function playerKey() {
+/** Names this browser to the server, to find its seat and its games again. */
+export function playerKey() {
   const fresh = Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) => byte.toString(16).padStart(2, '0')).join('')
 
   try {

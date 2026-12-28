@@ -8,6 +8,7 @@ import type { IncomingMessage } from 'node:http'
 import type { Duplex } from 'node:stream'
 import { WebSocket, WebSocketServer } from 'ws'
 import { MAX_CHECKPOINT_BYTES, MAX_MESSAGE_BYTES, MAX_PLAYERS, SESSION_ENDPOINT, parseHello, parsePlayerMessage } from '../src/game/net/protocol.ts'
+import { listedRoom, waveOf, type KeptRoom, type SessionRelay } from './session-list.ts'
 import { log } from './log.ts'
 
 const CODE_LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
@@ -62,6 +63,8 @@ interface SavedRoom {
   checkpoint: unknown
   /** Asked by the host: a public game is listed for all. */
   public: boolean
+  /** When the run started, in milliseconds; `null` while the squad waits. */
+  startedAt: number | null
 }
 
 interface Room extends SavedRoom {
@@ -71,15 +74,6 @@ interface Room extends SavedRoom {
   /** Who each seated player is, when the sign-in knows them. */
   members: Map<number, RoomMember | null>
   host: number
-}
-
-/** A public game, as the list of them tells it. */
-export interface PublicRoom {
-  code: string
-  players: number
-  /** Wave under way, 0 while the squad waits in the lobby. */
-  wave: number
-  underway: boolean
 }
 
 /** Where the rooms nobody is in wait. The store answers later: nothing here holds the server up for it. */
@@ -99,13 +93,6 @@ function memoryRooms(): RoomStore {
     removeRoom: async (code) => void saved.delete(code),
     loadRooms: async () => [...saved.values()],
   }
-}
-
-/** The wave a checkpoint is at, 0 for none: the list shows it to whoever looks. */
-const waveOf = (checkpoint: unknown) => {
-  const wave = (checkpoint as { progression?: { wave?: unknown } } | null)?.progression?.wave
-
-  return typeof wave === 'number' && Number.isInteger(wave) && wave > 0 ? wave : 0
 }
 
 /** A room as the store kept it, or `null` when it cannot be read. */
@@ -132,7 +119,7 @@ export function attachSessionRelay(
   /** The skins of the player behind a connection, as this server knows them. */
   skinsOf: SkinsOf = () => ({}),
   hooks: RoomHooks = {},
-) {
+): SessionRelay {
   const rooms = new Map<string, Room>()
   const sockets = new WebSocketServer({ noServer: true, maxPayload: MAX_CHECKPOINT_BYTES })
   /** Wrong codes tried by each address, within the window. */
@@ -143,8 +130,8 @@ export function attachSessionRelay(
   const claimed = new Set<string>()
   /** Rooms being read back from the store: players coming back together get the same one. */
   const reviving = new Map<string, Promise<Room | undefined>>()
-  /** The public rooms nobody is in, kept by the store: listed until the game forgets them. */
-  const dormant = new Map<string, PublicRoom>()
+  /** The rooms nobody is in, kept by the store: listed until the game forgets them. */
+  const dormant = new Map<string, KeptRoom>()
 
   // Read once: the rooms the server left are then listed, until a player joins them.
   void store
@@ -152,23 +139,29 @@ export function attachSessionRelay(
     .then((kept) => {
       for (const data of kept) {
         const saved = read(data)
+        // A private lobby nobody opened is nothing to come back to; a run under way is.
+        if (!saved?.code || !(saved.public || saved.run !== null || saved.checkpoint !== null)) continue
 
-        if (saved?.public && saved.code) dormant.set(saved.code, {
-          code: saved.code,
+        dormant.set(saved.code, {
           players: 0,
-          wave: waveOf(saved.checkpoint),
-          underway: saved.checkpoint !== null,
+          public: saved.public === true,
+          seats: saved.seats,
+          run: saved.run,
+          checkpoint: saved.checkpoint,
+          startedAt: saved.startedAt ?? null,
         })
       }
     })
     .catch((error: unknown) => console.error('Reading the rooms failed', error))
 
   const memberOf = (room: Room, id: number) => room.members.get(id)?.id
-  const summaryOf = (code: string, room: Room): PublicRoom => ({
-    code,
+  const keptOf = (room: Room): KeptRoom => ({
     players: room.players.size,
-    wave: waveOf(room.checkpoint),
-    underway: room.run !== null || room.checkpoint !== null,
+    public: room.public,
+    seats: room.seats,
+    run: room.run,
+    checkpoint: room.checkpoint,
+    startedAt: room.startedAt,
   })
 
   const codeBlocked = (address: string) => (wrongCodes.get(address) ?? []).filter((time) => Date.now() - time < CODE_WINDOW_MS).length >= CODE_FAILS
@@ -198,6 +191,7 @@ export function attachSessionRelay(
     checkpoint: null,
     run: null,
     public: false,
+    startedAt: null,
   })
 
   /** Runs `open` with a code no room uses, saved or live; the code is taken until `open` is done. */
@@ -218,11 +212,11 @@ export function attachSessionRelay(
   }
 
   /** Written at once, in the order asked, and without waiting for the answer.
-  // The code travels with the room: the store keeps it hashed, and a public
-  // room has to be listed, and so named, before anybody joins it again. */
-  const save = (code: string, { nextId, seats, run, checkpoint, public: open }: Room) =>
+  // The code travels with the room: the store keeps it hashed, and a game
+  // has to be listed, and so named, before anybody joins it again. */
+  const save = (code: string, { nextId, seats, run, checkpoint, public: open, startedAt }: Room) =>
     void store
-      .saveRoom(code, JSON.stringify({ nextId, seats, run, checkpoint, public: open, code }))
+      .saveRoom(code, JSON.stringify({ nextId, seats, run, checkpoint, public: open, startedAt, code }))
       .catch((error: unknown) => console.error('Saving a room failed', error))
   const forget = (code: string) => {
     log('room removed', { code })
@@ -241,7 +235,15 @@ export function attachSessionRelay(
 
         if (!saved) return undefined
 
-        const room: Room = { ...saved, public: saved.public === true, players: new Map(), skins: new Map(), members: new Map(), host: 0 }
+        const room: Room = {
+          ...saved,
+          public: saved.public === true,
+          startedAt: saved.startedAt ?? null,
+          players: new Map(),
+          skins: new Map(),
+          members: new Map(),
+          host: 0,
+        }
         rooms.set(code, room)
         dormant.delete(code)
         return room
@@ -348,12 +350,12 @@ export function attachSessionRelay(
         return
       }
 
-      // The time it is kept starts now.
+      // The time it is kept starts now: the game stays listed, and comes back for whoever holds its code.
       save(code, room)
-      const kept: PublicRoom = { code, players: 0, wave: waveOf(room.checkpoint), underway: room.run !== null || room.checkpoint !== null }
+      const kept = keptOf(room)
 
-      log('room saved', { code, public: room.public, wave: kept.wave, underway: kept.underway })
-      if (room.public) dormant.set(code, kept)
+      log('room saved', { code, public: room.public, wave: waveOf(kept.checkpoint), underway: kept.run !== null || kept.checkpoint !== null })
+      dormant.set(code, kept)
 
       return
     }
@@ -429,6 +431,7 @@ export function attachSessionRelay(
       const { seed, difficulty } = message
       room.run = { seed, difficulty }
       room.checkpoint = null
+      room.startedAt = Date.now()
       // Saved at once: a server that dies before the first checkpoint, two
       // seconds later, leaves the squad a room to come back to.
       save(code, room)
@@ -529,6 +532,7 @@ export function attachSessionRelay(
           run: null,
           checkpoint: null,
           public: false,
+          startedAt: null,
           code,
         }),
       )
@@ -541,8 +545,11 @@ export function attachSessionRelay(
     get size() {
       return rooms.size
     },
-    /** The public games: those being played and those waiting for a squad. */
-    list: (): PublicRoom[] => [...[...rooms].filter(([, room]) => room.public).map(([code, room]) => summaryOf(code, room)), ...dormant.values()],
+    /** The games, those being played first: told to `player`, whose own are marked. */
+    list: (player?: string) => [
+      ...[...rooms].map(([code, room]) => listedRoom(code, keptOf(room), player)),
+      ...[...dormant].map(([code, kept]) => listedRoom(code, kept, player)),
+    ],
     reserve,
   }
 }

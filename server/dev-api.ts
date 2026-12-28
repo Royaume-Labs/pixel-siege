@@ -11,6 +11,7 @@ import { createSkinsApi } from './skins-api.ts'
 import { createStatsApi } from './stats-api.ts'
 import { createTelemetryApi } from './telemetry-api.ts'
 import { attachSessionRelay, type RoomHooks } from './session-relay.ts'
+import { handleSessionList, type SessionRelay } from './session-list.ts'
 import { createUpdateNotice } from './update-notice.ts'
 import { createWardrobeApi } from './wardrobe-api.ts'
 
@@ -65,15 +66,27 @@ export function open(server: { httpServer?: HttpServer | null }): Promise<{ midd
 
   loadLocalEnv()
   const auth = discordAuth()
+  /** The sessions, once their relay is attached to the server of Vite. */
+  let sessions: SessionRelay | null = null
   // One attempt: a developer without a database gets the reason at once, not a minute later.
-  const opened = openConfiguredStore(process.env, 1).then((games) => ({ games, ...api(auth, games) }))
+  const opened = openConfiguredStore(process.env, 1).then((games) => {
+    const rest = api(auth, games)
+    const middleware: Connect.NextHandleFunction = (request, response, next) => {
+      // Before the rest, which the sign-in may refuse: a game is there to be found by all.
+      if (sessions && handleSessionList(sessions, request, response)) return
+
+      rest.middleware(request, response, next)
+    }
+
+    return { games, middleware, wornBy: rest.wornBy, relay: rest.relay, bot: rest.bot }
+  })
 
   void opened.then(({ games, wornBy, relay, bot }) => {
     if (!server.httpServer) return
 
-    const attached = attachSessionRelay(server.httpServer, auth.allows, games, wornBy, relay)
+    sessions = attachSessionRelay(server.httpServer, auth.allows, games, wornBy, relay)
 
-    bot.setReserve(attached.reserve)
+    bot.setReserve(sessions.reserve)
   })
 
   return opened

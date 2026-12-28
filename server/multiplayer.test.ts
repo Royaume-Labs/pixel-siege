@@ -4,6 +4,7 @@ import type { AddressInfo } from 'node:net'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { Game } from '../src/game/core/game.ts'
 import type { GameLoop } from '../src/game/core/game-loop.ts'
+import { MAX_HIT_SHARE } from '../src/game/data/zombies/spawn-rules.ts'
 import { SESSION_ENDPOINT } from '../src/game/net/protocol.ts'
 import { SocketSession } from '../src/game/net/socket-session.ts'
 import { playerRow } from '../src/game/systems/multiplayer/rows.ts'
@@ -13,6 +14,7 @@ import { attachSessionRelay } from './session-relay.ts'
 const server = createServer()
 const sessions: SocketSession[] = []
 const games: Game[] = []
+let relay: ReturnType<typeof attachSessionRelay>
 
 function createGame(session: SocketSession) {
   const loop = { start() {}, stop() {}, dispose() {} } as unknown as GameLoop
@@ -41,7 +43,7 @@ let host: Game
 let guest: Game
 
 beforeAll(async () => {
-  attachSessionRelay(server)
+  relay = attachSessionRelay(server)
   await new Promise<void>((resolve) => server.listen(0, resolve))
   const { port } = server.address() as AddressInfo
   url = `ws://localhost:${port}${SESSION_ENDPOINT}`
@@ -93,6 +95,38 @@ describe('a run shared by two players', () => {
 
     await play(() => guest.loot!.chests[0].container.state !== 'closed')
     expect(host.loot!.chests[0].container.state).not.toBe('closed')
+  })
+
+  it('says in the list of the games that the squad paused, then that it went on', async () => {
+    // The one game of this server: it is private, so its code is nobody's here.
+    const game = () => relay.list()[0]!
+
+    // The host alone in their menu freezes nothing: the guest plays on, and the run goes on being reported.
+    host.pause()
+    await play(() => game().wave > 0)
+    expect(game().paused).toBe(false)
+
+    guest.pause()
+    await play(() => game().paused === true)
+    expect(game()).toMatchObject({ players: 2, underway: true })
+
+    guest.resume()
+    await play(() => game().paused === false)
+    host.resume()
+    await play(() => host.state === 'playing' && guest.state === 'playing')
+  })
+
+  it('tears on the host what a guest shot, never past the share of one hit, and says it back', async () => {
+    await play(() => guest.enemySystem!.enemies.some((enemy) => enemy.spawnT <= 0 && enemy.hp === enemy.maxHp))
+    const seen = guest.enemySystem!.enemies.find((enemy) => enemy.spawnT <= 0 && enemy.hp === enemy.maxHp)!
+    const real = host.enemySystem!.enemies.find(({ id }) => id === seen.id)!
+
+    // The arm of a guest's bullet, as the guest's own shot located it.
+    seen.wound({ zone: 'armLeft', x: -0.3, y: 0.8, z: 0 }, 1e6, 'shot-of-the-guest')
+
+    await play(() => real.wounds.armLeft === true)
+    expect(real.wounds.taken.armLeft).toBe(real.maxHp * MAX_HIT_SHARE)
+    await play(() => seen.wounds.armLeft === true)
   })
 
   it('forgets a player who leaves', async () => {
