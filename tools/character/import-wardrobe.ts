@@ -9,9 +9,9 @@
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { append, decode, emptyShape, Glb, KINDS, kindOf, load, read, type Gltf, type Node } from '../shared/glb-merge.ts'
-
+import { append, decode, emptyShape, Glb, load, read, type Gltf, type Node } from '../shared/glb-merge.ts'
 import { playerBlue } from '../shared/player-blue.ts'
+import { piecesOf, writePieces } from '../shared/wardrobe-pieces.ts'
 
 /** File of each collection of the delivery: file names are in English. */
 const FILES: Readonly<Record<string, string>> = {
@@ -35,6 +35,7 @@ const FILES: Readonly<Record<string, string>> = {
   biomecaniques: 'biomechanics',
   saisonniers: 'seasonal',
   rainette: 'rainette',
+  giletsjaunes: 'yellow-vests',
 }
 
 const MODELS = 'public/assets/models/character'
@@ -53,36 +54,6 @@ function isPlayerPatch(name: string) {
   if (!bone || KEEP_RED.includes(piece)) return false
 
   return piece.includes('ecusson') || CRESTS.includes(piece)
-}
-
-/** Names of the piece groups, and the cubes under each. */
-function piecesOf(gltf: Gltf) {
-  return gltf.nodes.filter(({ name }) => name.includes('__'))
-}
-
-function writePieces(path: string, source: ReturnType<typeof load>) {
-  const { gltf, data } = source
-  const glb = new Glb()
-  const nodes: Node[] = []
-
-  for (const group of piecesOf(gltf)) {
-    const shapes = KINDS.map(emptyShape)
-
-    for (const child of group.children ?? []) {
-      const cube = gltf.nodes[child]!
-
-      if (cube.mesh === undefined) {
-        throw new Error(`${group.name}: nested group ${cube.name}`)
-      }
-
-      append(shapes[kindOf(cube.name)]!, gltf, data, cube)
-    }
-
-    const mesh = glb.mesh(group.name, shapes)
-    if (mesh !== null) nodes.push({ name: group.name, mesh })
-  }
-
-  glb.write(path, { nodes, roots: nodes.map((_, i) => i), image: decode(gltf.images[0]!.uri), sampler: gltf.samplers[0] })
 }
 
 /** The skeleton with the cubes of the body alone, and every clip. */
