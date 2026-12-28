@@ -1,5 +1,5 @@
-import { useEffect } from 'react'
-import { currentSettings, saveSettings } from '@/ui/hooks/use-settings'
+import { useEffect } from "react"
+import { currentSettings, saveSettings } from "@/ui/hooks/use-settings"
 
 function saveFullscreen(fullscreen: boolean) {
   const settings = currentSettings()
@@ -23,7 +23,7 @@ export function useFullscreen(fullscreen: boolean) {
   // Escape or F11 leaves the full screen without the switch.
   useEffect(() => {
     const follow = () => saveFullscreen(Boolean(document.fullscreenElement))
-    document.addEventListener('fullscreenchange', follow)
-    return () => document.removeEventListener('fullscreenchange', follow)
+    document.addEventListener("fullscreenchange", follow)
+    return () => document.removeEventListener("fullscreenchange", follow)
   }, [])
 }

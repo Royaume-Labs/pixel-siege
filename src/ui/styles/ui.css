@@ -30,7 +30,7 @@
 /* Viewfinder brackets on two corners, for what is picked or watched. */
 .ui-panel--bracket::before,
 .ui-panel--bracket::after {
-  content: '';
+  content: "";
   position: absolute;
   width: calc(12 * var(--ui-unit));
   height: calc(12 * var(--ui-unit));
@@ -98,7 +98,7 @@
 }
 
 .ui-heading--rule::after {
-  content: '';
+  content: "";
   display: block;
   width: calc(56 * var(--ui-unit));
   height: 2px;
@@ -629,7 +629,7 @@ body:has(.top-nav) .ui-screen__body {
 
 .ui-button--nav:hover,
 .ui-button--nav:focus,
-.ui-button--nav[data-active='true'] {
+.ui-button--nav[data-active="true"] {
   color: var(--color-text);
   background: linear-gradient(90deg, rgb(255 255 255 / 0.08), rgb(255 255 255 / 0.02));
   border-left-color: var(--color-accent);
@@ -638,7 +638,7 @@ body:has(.top-nav) .ui-screen__body {
 
 .ui-button--nav:hover::before,
 .ui-button--nav:focus::before,
-.ui-button--nav[data-active='true']::before {
+.ui-button--nav[data-active="true"]::before {
   color: var(--color-accent);
 }
 
@@ -897,7 +897,7 @@ html:not(.phone) .ui-screen:has(.ui-back) .ui-screen__body {
 
 .ui-bindings__key:hover,
 .ui-bindings__key:focus-visible,
-.ui-bindings__key[aria-pressed='true'] {
+.ui-bindings__key[aria-pressed="true"] {
   color: var(--color-accent);
   border-color: var(--color-accent);
   outline: none;
@@ -1032,7 +1032,7 @@ button.top-nav__brand:focus-visible b {
   color: var(--color-text);
 }
 
-.top-nav__link[aria-current='page'] {
+.top-nav__link[aria-current="page"] {
   color: var(--color-accent);
   border-bottom-color: var(--color-accent);
 }
@@ -1052,7 +1052,7 @@ button.top-nav__brand:focus-visible b {
 }
 
 /* The page it opens is the one shown: its name in the accent, still. */
-.top-nav__link--shine[aria-current='page'] {
+.top-nav__link--shine[aria-current="page"] {
   color: var(--color-accent);
   background: none;
   filter: none;

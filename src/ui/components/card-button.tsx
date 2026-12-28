@@ -1,7 +1,7 @@
-import { classNames } from '@/ui/components/class-names'
-import { Panel, type PanelProps } from '@/ui/components/panel'
+import { classNames } from "@/ui/components/class-names"
+import { Panel, type PanelProps } from "@/ui/components/panel"
 
-export type CardButtonProps = Omit<PanelProps, 'as' | 'title'> & {
+export type CardButtonProps = Omit<PanelProps, "as" | "title"> & {
   title: React.ReactNode
   description: React.ReactNode
 }
@@ -14,7 +14,7 @@ export type CardButtonProps = Omit<PanelProps, 'as' | 'title'> & {
  */
 export function CardButton({ title, description, className, ...rest }: CardButtonProps) {
   return (
-    <Panel as="button" type="button" className={classNames('ui-card', className)} {...rest}>
+    <Panel as="button" type="button" className={classNames("ui-card", className)} {...rest}>
       <span className="ui-card__title">{title}</span>
       <span className="ui-card__description">{description}</span>
     </Panel>

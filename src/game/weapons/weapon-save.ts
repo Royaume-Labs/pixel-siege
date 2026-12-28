@@ -1,8 +1,8 @@
 /* A weapon as a save keeps it, and back. */
-import type { SavedWeapon } from '@/shared/types/saved-run'
-import { count } from '@/shared/utils/math'
-import type { WeaponRegistry } from '@/game/weapons/weapon-registry'
-import type { WeaponRuntime } from '@/game/weapons/weapon-runtime'
+import type { SavedWeapon } from "@/shared/types/saved-run"
+import { count } from "@/shared/utils/math"
+import type { WeaponRegistry } from "@/game/weapons/weapon-registry"
+import type { WeaponRuntime } from "@/game/weapons/weapon-runtime"
 
 /** What a save keeps of a weapon: what it is, what it holds and what was put into it. */
 export function savedWeapon(weapon: WeaponRuntime): SavedWeapon {

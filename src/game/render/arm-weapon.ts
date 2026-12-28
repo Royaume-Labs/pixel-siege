@@ -2,12 +2,12 @@
  * The weapon put in the hand of the arms or of the soldier, under their
  * `weapon_right` bone.
  */
-import * as THREE from 'three'
+import * as THREE from "three"
 
-import { armAssetId, KINGDOM_ARMS, type KingdomArm } from '@/game/data/kingdom-arms'
-import { COMMON_SKIN, skinFile, skinOf, type SkinDefinition } from '@/game/data/skins'
-import { ArmLayer, clipsByName } from '@/game/render/arm-clips'
-import type { ModelSource } from '@/game/render/model-factory'
+import { armAssetId, KINGDOM_ARMS, type KingdomArm } from "@/game/data/kingdom-arms"
+import { COMMON_SKIN, skinFile, skinOf, type SkinDefinition } from "@/game/data/skins"
+import { ArmLayer, clipsByName } from "@/game/render/arm-clips"
+import type { ModelSource } from "@/game/render/model-factory"
 
 /** How much of their own colour the hands and weapons keep in the dark. */
 const GLOW = 0.35
@@ -66,7 +66,7 @@ function skinTexture(url: string, repeat: number) {
  */
 export async function wearSkin(object: THREE.Object3D, weapon: string, { id, glow, anim }: SkinDefinition): Promise<THREE.Material[]> {
   const [frames = 1, speed = 0, repeat = 1] = anim ?? []
-  const [map, shining] = await Promise.all([skinTexture(skinFile(weapon, id), repeat), glow ? skinTexture(skinFile(weapon, id, '-glow'), repeat) : null])
+  const [map, shining] = await Promise.all([skinTexture(skinFile(weapon, id), repeat), glow ? skinTexture(skinFile(weapon, id, "-glow"), repeat) : null])
 
   const materials: THREE.Material[] = []
   object.traverse((node) => {
@@ -114,7 +114,7 @@ export async function heldWeapon(id: string, models: ModelSource, skinId?: strin
   if (skin && skin.id !== COMMON_SKIN) {
     // A skin that cannot load leaves the weapon in its base look.
     worn = await wearSkin(object, id, skin).catch((error: unknown) => {
-      console.warn('Cannot load a skin', error)
+      console.warn("Cannot load a skin", error)
       return []
     })
   }

@@ -1,9 +1,9 @@
 /* The three ways the arrival is filmed. */
-import * as THREE from 'three'
-import { DROP } from '@/game/data/drop'
-import { PLAYER_DIMENSIONS } from '@/game/entities/player/player-state'
-import type { DropSystem } from '@/game/systems/drop/drop-system'
-import { LEAVE, smooth, SOLDIER_SCALE, type Anchor, type Rig } from '@/game/render/drop-rigs'
+import * as THREE from "three"
+import { DROP } from "@/game/data/drop"
+import { PLAYER_DIMENSIONS } from "@/game/entities/player/player-state"
+import type { DropSystem } from "@/game/systems/drop/drop-system"
+import { LEAVE, smooth, SOLDIER_SCALE, type Anchor, type Rig } from "@/game/render/drop-rigs"
 
 /** How far a head turns, on board. */
 const DROP_HEAD_TURN = 1.75
@@ -36,7 +36,7 @@ export function doorYaw(from: THREE.Vector3, door: THREE.Vector3) {
 export function film(shot: DropShot, camera: THREE.PerspectiveCamera) {
   const system = shot.system
   const u = system.time / system.opening
-  const solo = system.mode === 'solo'
+  const solo = system.mode === "solo"
   const length = (solo ? 20 : 34) * SOLDIER_SCALE
   const centre = shot.craft.position.clone().add(new THREE.Vector3(0, (solo ? 2 : 5) * SOLDIER_SCALE, 0))
   const close = smooth((u - 0.8) / 0.2)
@@ -61,13 +61,13 @@ export function follow(shot: DropShot, look: DropLook, camera: THREE.Perspective
       .add(new THREE.Vector3(0, DOOR_SHOT.up, 0)),
   )
 
-  if (stage !== 'freefall') {
+  if (stage !== "freefall") {
     camera.position.copy(door)
     camera.lookAt(body)
     return
   }
 
-  const orbit = new THREE.Euler(Math.min(0.6, Math.max(-0.9, look.pitch)), look.yaw, 0, 'YXZ')
+  const orbit = new THREE.Euler(Math.min(0.6, Math.max(-0.9, look.pitch)), look.yaw, 0, "YXZ")
   const chase = new THREE.Vector3(0, CHASE.up, CHASE.back).applyEuler(orbit).add(body)
   const leaving = smooth(t / LEAVE)
   camera.position.lerpVectors(door, chase, leaving)
@@ -86,22 +86,22 @@ export function see(shot: DropShot, look: DropLook, camera: THREE.PerspectiveCam
   let pitch = 0
   let turn = look.yaw
 
-  if (stage === 'standing' && shot.system.mode === 'solo') {
+  if (stage === "standing" && shot.system.mode === "solo") {
     // Away from the jumpmaster, who sits right in front of this seat.
     const door = shot.exit.position
     const towards = doorYaw(rig.root.position, door) - bodyYaw
     yaw += towards * smooth(t / DROP.standUp)
   }
 
-  if (stage === 'seated' || stage === 'standing' || stage === 'queued') {
+  if (stage === "seated" || stage === "standing" || stage === "queued") {
     turn = Math.min(DROP_HEAD_TURN, Math.max(-DROP_HEAD_TURN, turn))
     pitch = -0.08
-  } else if (stage === 'canopy' || stage === 'landing') {
+  } else if (stage === "canopy" || stage === "landing") {
     pitch = -0.35
   }
 
   yaw += turn
   pitch = Math.min(1.35, Math.max(-1.45, pitch + look.pitch))
-  camera.rotation.set(pitch, yaw, 0, 'YXZ')
+  camera.rotation.set(pitch, yaw, 0, "YXZ")
   camera.position.set(eye.x - Math.sin(yaw) * 0.14, eye.y + 0.17, eye.z - Math.cos(yaw) * 0.14)
 }

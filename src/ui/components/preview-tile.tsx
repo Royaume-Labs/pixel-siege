@@ -2,7 +2,7 @@
  * A way into a shop: a picture drawn behind its title, the whole tile one
  * button. Dimmed, and tagged, when what it opens is still to come.
  */
-import type { ButtonHTMLAttributes, ReactNode } from 'react'
+import type { ButtonHTMLAttributes, ReactNode } from "react"
 
 export interface PreviewTileProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   title: string

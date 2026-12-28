@@ -1,20 +1,20 @@
-import * as THREE from 'three'
-import { describe, expect, it, vi } from 'vitest'
-import { AssetManager } from '@/game/render/asset-manager'
-import { ModelFactory, ModelInstance } from '@/game/render/model-factory'
-import { ModelLoader } from '@/game/render/model-loader'
+import * as THREE from "three"
+import { describe, expect, it, vi } from "vitest"
+import { AssetManager } from "@/game/render/asset-manager"
+import { ModelFactory, ModelInstance } from "@/game/render/model-factory"
+import { ModelLoader } from "@/game/render/model-loader"
 
 function createSourceGltf() {
   const scene = new THREE.Group()
-  scene.name = 'source'
+  scene.name = "source"
   const geometry = new THREE.BoxGeometry()
   const material = new THREE.MeshBasicMaterial()
   const mesh = new THREE.Mesh(geometry, material)
-  mesh.name = 'body'
+  mesh.name = "body"
   scene.add(mesh)
   return {
     scene,
-    animations: [new THREE.AnimationClip('idle')],
+    animations: [new THREE.AnimationClip("idle")],
   }
 }
 
@@ -24,13 +24,13 @@ function createFactory(gltf = createSourceGltf()) {
   const assetManager = new AssetManager({
     loaders: { model: modelLoader },
   })
-  assetManager.register('PLAYER_MODEL', 'models/player.glb')
+  assetManager.register("PLAYER_MODEL", "models/player.glb")
   const factory = new ModelFactory({ assetManager, modelLoader })
   return { factory, assetManager, modelLoader, loader, gltf }
 }
 
-describe('ModelFactory', () => {
-  it('requires an asset manager and a model loader', () => {
+describe("ModelFactory", () => {
+  it("requires an asset manager and a model loader", () => {
     expect(() => new ModelFactory()).toThrow(TypeError)
     expect(
       () =>
@@ -42,11 +42,11 @@ describe('ModelFactory', () => {
     ).toThrow(TypeError)
   })
 
-  it('loads, instantiates and configures a model', async () => {
+  it("loads, instantiates and configures a model", async () => {
     const { factory } = createFactory()
     const parent = new THREE.Group()
 
-    const instance = await factory.create('PLAYER_MODEL', {
+    const instance = await factory.create("PLAYER_MODEL", {
       visible: false,
       castShadow: true,
       receiveShadow: true,
@@ -56,8 +56,8 @@ describe('ModelFactory', () => {
     parent.add(instance.object)
 
     expect(instance).toBeInstanceOf(ModelInstance)
-    expect(instance.id).toBe('PLAYER_MODEL')
-    expect(instance.animations.map((clip) => clip.name)).toEqual(['idle'])
+    expect(instance.id).toBe("PLAYER_MODEL")
+    expect(instance.animations.map((clip) => clip.name)).toEqual(["idle"])
     expect(instance.object.visible).toBe(false)
     expect(instance.object.position.toArray()).toEqual([1, 2, 3])
     expect(instance.object.scale.toArray()).toEqual([2, 2, 2])
@@ -66,12 +66,12 @@ describe('ModelFactory', () => {
     expect(instance.object.children[0].receiveShadow).toBe(true)
   })
 
-  it('creates isolated instances from the same cached model', async () => {
+  it("creates isolated instances from the same cached model", async () => {
     const { factory, loader, gltf } = createFactory()
 
-    const first = await factory.create('PLAYER_MODEL')
+    const first = await factory.create("PLAYER_MODEL")
 
-    const second = await factory.create('PLAYER_MODEL')
+    const second = await factory.create("PLAYER_MODEL")
 
     expect(loader.loadAsync).toHaveBeenCalledTimes(1)
     expect(first.object).not.toBe(second.object)
@@ -87,24 +87,24 @@ describe('ModelFactory', () => {
     expect((second.object.children[0] as THREE.Mesh).geometry).toBeDefined()
   })
 
-  it('rejects unregistered models and propagates loading errors', async () => {
+  it("rejects unregistered models and propagates loading errors", async () => {
     const { factory } = createFactory()
-    expect(factory.hasModel('ENEMY_DRONE')).toBe(false)
-    expect(factory.hasModel('PLAYER_MODEL')).toBe(true)
+    expect(factory.hasModel("ENEMY_DRONE")).toBe(false)
+    expect(factory.hasModel("PLAYER_MODEL")).toBe(true)
 
-    await expect(factory.create('ENEMY_DRONE')).rejects.toThrow('not registered')
+    await expect(factory.create("ENEMY_DRONE")).rejects.toThrow("not registered")
 
     const failing = createFactory()
-    failing.loader.loadAsync.mockRejectedValueOnce(new Error('corrupt file'))
-    await expect(failing.factory.create('PLAYER_MODEL')).rejects.toThrow('corrupt file')
+    failing.loader.loadAsync.mockRejectedValueOnce(new Error("corrupt file"))
+    await expect(failing.factory.create("PLAYER_MODEL")).rejects.toThrow("corrupt file")
   })
 
-  it('refuses new instances after dispose', async () => {
+  it("refuses new instances after dispose", async () => {
     const { factory } = createFactory()
 
     factory.dispose()
     factory.dispose()
 
-    await expect(factory.create('PLAYER_MODEL')).rejects.toThrow('disposed')
+    await expect(factory.create("PLAYER_MODEL")).rejects.toThrow("disposed")
   })
 })

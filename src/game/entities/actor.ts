@@ -1,10 +1,10 @@
-import type { EventEmitter } from '@/game/core/event-bus'
-import { Entity, type EntityOptions } from '@/game/entities/entity'
+import type { EventEmitter } from "@/game/core/event-bus"
+import { Entity, type EntityOptions } from "@/game/entities/entity"
 
 /**
  * Facts emitted by every actor on the injected event bus.
  */
-export const ACTOR_EVENTS = Object.freeze({ HIT: 'actor-hit', KILLED: 'actor-killed' })
+export const ACTOR_EVENTS = Object.freeze({ HIT: "actor-hit", KILLED: "actor-killed" })
 
 /** Push applied to an actor for `t` seconds, in metres per second. */
 export interface Knockback {
@@ -62,10 +62,10 @@ export class Actor extends Entity {
     super({ id, type, position })
 
     if (!Number.isFinite(maxHp) || maxHp <= 0) {
-      throw new RangeError('Actor maxHp must be a positive finite number')
+      throw new RangeError("Actor maxHp must be a positive finite number")
     }
-    if (!events || typeof events.emit !== 'function') {
-      throw new TypeError('Actor requires an event bus with an emit method')
+    if (!events || typeof events.emit !== "function") {
+      throw new TypeError("Actor requires an event bus with an emit method")
     }
 
     this.maxHp = maxHp
@@ -93,7 +93,7 @@ export class Actor extends Entity {
    */
   isAttacked(damage: number, source: ActorDamageSource = null): number {
     if (!Number.isFinite(damage) || damage < 0) {
-      throw new RangeError('Damage must be a non-negative finite number')
+      throw new RangeError("Damage must be a non-negative finite number")
     }
     if (!this.alive || this.hp === 0 || damage === 0 || this.isImmune()) {
       return 0
@@ -120,7 +120,7 @@ export class Actor extends Entity {
    */
   heal(amount: number): number {
     if (!Number.isFinite(amount) || amount < 0) {
-      throw new RangeError('Heal amount must be a non-negative finite number')
+      throw new RangeError("Heal amount must be a non-negative finite number")
     }
     if (!this.alive || this.hp === 0) return 0
 

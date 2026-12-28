@@ -1,14 +1,14 @@
 /* The pixel surfaces of the kingdom, painted once on small canvases. */
-import * as THREE from 'three'
-import { draws } from '@/game/world/royaume/builder'
+import * as THREE from "three"
+import { draws } from "@/game/world/royaume/builder"
 
 type Paint = (g: CanvasRenderingContext2D) => void
 
 function canvas(width: number, height: number, paint: Paint, repeat = true) {
-  const element = document.createElement('canvas')
+  const element = document.createElement("canvas")
   element.width = width
   element.height = height
-  paint(element.getContext('2d')!)
+  paint(element.getContext("2d")!)
   const texture = new THREE.CanvasTexture(element)
   texture.magFilter = THREE.NearestFilter
   texture.colorSpace = THREE.SRGBColorSpace
@@ -65,11 +65,11 @@ const stripes = (a: number, b: number) =>
 
 /** The crown of the kingdom, 12 by 8 pixels. */
 function crown(g: CanvasRenderingContext2D, x: number, y: number) {
-  const rows = ['o....oo....o', 'oo..o..o..oo', 'o.oo....oo.o', 'o..........o', 'oooooooooooo', 'o.o.o..o.o.o', 'oooooooooooo']
-  g.fillStyle = '#f2c14a'
+  const rows = ["o....oo....o", "oo..o..o..oo", "o.oo....oo.o", "o..........o", "oooooooooooo", "o.o.o..o.o.o", "oooooooooooo"]
+  g.fillStyle = "#f2c14a"
   rows.forEach((row, j) => {
     for (let i = 0; i < row.length; i++) {
-      if (row[i] === 'o') g.fillRect(x + i, y + j, 1, 1)
+      if (row[i] === "o") g.fillRect(x + i, y + j, 1, 1)
     }
   })
 }
@@ -79,11 +79,11 @@ const banner = () =>
     20,
     46,
     (g) => {
-      g.fillStyle = '#4a2c06'
+      g.fillStyle = "#4a2c06"
       g.fillRect(0, 0, 20, 46)
-      g.fillStyle = '#d9a93a'
+      g.fillStyle = "#d9a93a"
       g.fillRect(1, 1, 18, 44)
-      g.fillStyle = '#9c2228'
+      g.fillStyle = "#9c2228"
       g.fillRect(2, 2, 16, 42)
       crown(g, 4, 16)
     },
@@ -97,27 +97,27 @@ const quarantine = () =>
     160,
     96,
     (g) => {
-      g.fillStyle = '#8e2226'
+      g.fillStyle = "#8e2226"
       g.fillRect(0, 0, 160, 96)
-      g.strokeStyle = '#e8e0d0'
+      g.strokeStyle = "#e8e0d0"
       g.lineWidth = 3
       g.strokeRect(3, 3, 154, 90)
-      g.fillStyle = '#f1ead8'
-      g.font = 'bold 22px monospace'
-      g.fillText('ZONE', 12, 30)
-      g.font = 'bold 17px monospace'
-      g.fillText('QUARANTAINE', 12, 52)
-      g.font = 'bold 34px monospace'
-      g.fillText('A-3', 12, 85)
+      g.fillStyle = "#f1ead8"
+      g.font = "bold 22px monospace"
+      g.fillText("ZONE", 12, 30)
+      g.font = "bold 17px monospace"
+      g.fillText("QUARANTAINE", 12, 52)
+      g.font = "bold 34px monospace"
+      g.fillText("A-3", 12, 85)
     },
     false,
   )
 
 const hazard = () =>
   canvas(16, 16, (g) => {
-    g.fillStyle = '#e2b12c'
+    g.fillStyle = "#e2b12c"
     g.fillRect(0, 0, 16, 16)
-    g.fillStyle = '#26232a'
+    g.fillStyle = "#26232a"
 
     for (let y = 0; y < 16; y++) {
       for (let x = 0; x < 16; x++) {
@@ -139,8 +139,8 @@ const rose = () =>
 
           const a = Math.atan2(y - 15.5, x - 15.5)
           const lead = d > 13 || Math.abs(Math.sin(a * 6)) < 0.25 || Math.abs(d - 7) < 1
-          const glass = Math.floor(a * 2) & 1 ? '#ff7a3a' : '#ffd060'
-          g.fillStyle = lead ? '#3a3040' : d < 3 ? '#fff0a0' : d < 7 ? '#ffb54a' : glass
+          const glass = Math.floor(a * 2) & 1 ? "#ff7a3a" : "#ffd060"
+          g.fillStyle = lead ? "#3a3040" : d < 3 ? "#fff0a0" : d < 7 ? "#ffb54a" : glass
           g.fillRect(x, y, 1, 1)
         }
       }
@@ -208,7 +208,7 @@ const LIT: Record<string, [color: number, emissive: number, power: number]> = {
 function tileByWorld(material: THREE.MeshLambertMaterial) {
   material.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader.replace(
-      '#include <uv_vertex>',
+      "#include <uv_vertex>",
       `#include <uv_vertex>
       vec4 boxWorld = vec4(position, 1.0);
       #ifdef USE_INSTANCING
@@ -220,7 +220,7 @@ function tileByWorld(material: THREE.MeshLambertMaterial) {
         : boxNormal.x > 0.5 ? boxWorld.zy : boxWorld.xy) / 2.0;`,
     )
   }
-  material.customProgramCacheKey = () => 'kingdom-tiled'
+  material.customProgramCacheKey = () => "kingdom-tiled"
   return material
 }
 
@@ -231,10 +231,10 @@ export function kingdomMaterial(key: string): THREE.Material {
     const [color, emissive, emissiveIntensity] = lit
     return new THREE.MeshLambertMaterial({ color, emissive, emissiveIntensity })
   }
-  if (key === 'winDark') {
+  if (key === "winDark") {
     return new THREE.MeshLambertMaterial({ color: 0x252a40 })
   }
-  if (key === 'smoke') {
+  if (key === "smoke") {
     return new THREE.MeshLambertMaterial({ color: 0x3a2c40, transparent: true, opacity: 0.38, depthWrite: false })
   }
 

@@ -2,7 +2,7 @@
  * What a monster shows when struck: its body flashes and is squashed for a
  * moment, and blood (or sparks) flies out of it.
  */
-import * as THREE from 'three'
+import * as THREE from "three"
 
 /** Seconds the flash and the recoil last. */
 export const FLASH_TIME = 0.12

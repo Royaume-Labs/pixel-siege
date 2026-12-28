@@ -1,5 +1,5 @@
-import { THIRD_PERSON_CAMERA } from '@/game/core/constants'
-import type { CameraWorld } from '@/game/systems/camera/camera-collision'
+import { THIRD_PERSON_CAMERA } from "@/game/core/constants"
+import type { CameraWorld } from "@/game/systems/camera/camera-collision"
 
 /**
  * The point the third-person camera turns around, beside and above the

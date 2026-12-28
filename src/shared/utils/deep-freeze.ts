@@ -1,5 +1,5 @@
 function freeze(value: unknown, seen: WeakSet<WeakKey>): unknown {
-  if (value === null || typeof value !== 'object' || seen.has(value)) {
+  if (value === null || typeof value !== "object" || seen.has(value)) {
     return value
   }
 
@@ -18,7 +18,7 @@ function freeze(value: unknown, seen: WeakSet<WeakKey>): unknown {
  * definition table cannot be mutated at any depth.
  */
 export function deepFreeze<T>(value: T): T {
-  if (value === null || typeof value !== 'object') {
+  if (value === null || typeof value !== "object") {
     return value
   }
 

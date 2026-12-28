@@ -3,11 +3,11 @@
  * land with the blow. Only a picture, read off the enemies, so that the host
  * and the guests see the same without anything more being sent.
  */
-import * as THREE from 'three'
+import * as THREE from "three"
 
-import { blowColour, blowKind } from '@/game/data/zombies/blow-kind'
-import type { ZombieSpec } from '@/game/data/zombies/zombie-spec'
-import { ParticlePool } from '@/game/render/particle-pool'
+import { blowColour, blowKind } from "@/game/data/zombies/blow-kind"
+import type { ZombieSpec } from "@/game/data/zombies/zombie-spec"
+import { ParticlePool } from "@/game/render/particle-pool"
 
 export interface Thrower {
   position: {
@@ -31,7 +31,7 @@ const POUR = 0.45
 const PAST = 1.5
 
 interface Shot {
-  kind: 'bolt' | 'jet' | 'wave'
+  kind: "bolt" | "jet" | "wave"
   /** Seconds before it starts, then seconds it still lasts. */
   wait: number
   left: number
@@ -47,7 +47,7 @@ export class ZombieShotsView {
   readonly #shots: Shot[] = []
 
   constructor() {
-    this.group.name = 'zombie-shots'
+    this.group.name = "zombie-shots"
     this.group.add(this.#particles.points)
   }
 
@@ -89,13 +89,13 @@ export class ZombieShotsView {
     const height = enemy.height ?? spec!.height
     const radius = enemy.radius ?? spec!.radius
     const far = radius + attack.reach + PAST
-    const from = new THREE.Vector3(x, y + (kind === 'wave' ? 0.2 : height * 0.65), z)
-    const to = new THREE.Vector3(x - Math.sin(enemy.yaw) * far, y + (kind === 'wave' ? 0.2 : 1.2), z - Math.cos(enemy.yaw) * far)
+    const from = new THREE.Vector3(x, y + (kind === "wave" ? 0.2 : height * 0.65), z)
+    const to = new THREE.Vector3(x - Math.sin(enemy.yaw) * far, y + (kind === "wave" ? 0.2 : 1.2), z - Math.cos(enemy.yaw) * far)
     const colour = blowColour(clip, spec!.eye)
-    const lasts = kind === 'bolt' ? FLIGHT : kind === 'jet' ? POUR : 0.35
+    const lasts = kind === "bolt" ? FLIGHT : kind === "jet" ? POUR : 0.35
 
     for (const at of attack.hits ?? [attack.hitAt]) {
-      this.#shots.push({ kind, wait: Math.max(0, at - (kind === 'wave' ? 0 : lasts)), left: lasts, from, to, colour })
+      this.#shots.push({ kind, wait: Math.max(0, at - (kind === "wave" ? 0 : lasts)), left: lasts, from, to, colour })
     }
   }
 
@@ -110,7 +110,7 @@ export class ZombieShotsView {
     const particles = this.#particles
     shot.left -= dt
 
-    if (kind === 'wave') {
+    if (kind === "wave") {
       // A ring of earth running outwards, once.
       const reach = from.distanceTo(to)
 
@@ -122,7 +122,7 @@ export class ZombieShotsView {
 
       return true
     }
-    if (kind === 'jet') {
+    if (kind === "jet") {
       const speed = 2.4
 
       for (let k = 0; k < 4; k++) {

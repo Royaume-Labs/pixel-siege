@@ -1,19 +1,19 @@
-import { existsSync, readFileSync, readdirSync } from 'node:fs'
-import * as THREE from 'three'
-import { describe, expect, it } from 'vitest'
-import { LOOT_CONTAINERS } from '@/game/data/loot-containers'
-import { CHEST_SHAPE, CHEST_STYLES, chestModel, chestStyle, ITEM_MODELS, type ChestStyle } from '@/game/data/loot-models'
-import { LootView } from '@/game/render/loot-view'
+import { existsSync, readFileSync, readdirSync } from "node:fs"
+import * as THREE from "three"
+import { describe, expect, it } from "vitest"
+import { LOOT_CONTAINERS } from "@/game/data/loot-containers"
+import { CHEST_SHAPE, CHEST_STYLES, chestModel, chestStyle, ITEM_MODELS, type ChestStyle } from "@/game/data/loot-models"
+import { LootView } from "@/game/render/loot-view"
 
-const FOLDER = 'public/assets/models/loot/'
-const SOURCES = 'art/loot/chests'
+const FOLDER = "public/assets/models/loot/"
+const SOURCES = "art/loot/chests"
 
-const chest = (state: string, type = 'ammo', style: ChestStyle = 'ordinary') => ({
+const chest = (state: string, type = "ammo", style: ChestStyle = "ordinary") => ({
   id: 2,
   x: 0,
   z: 0,
   style,
-  content: { type, weaponId: 'rifle' },
+  content: { type, weaponId: "rifle" },
   container: { state, definition: LOOT_CONTAINERS.chest },
 })
 
@@ -26,18 +26,18 @@ const nothing = {
 /** What a loaded chest of the owner looks like to the view: a `lid` over a `body`, its clips. */
 function loadedChest() {
   const lid = new THREE.Group()
-  lid.name = 'lid'
+  lid.name = "lid"
   const body = new THREE.Group()
-  body.name = 'body'
+  body.name = "body"
   body.add(new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial()))
   const scene = new THREE.Group()
   scene.add(lid, body)
   const clip = (name: string, keys: number[], values: number[]) =>
-    new THREE.AnimationClip(name, keys[keys.length - 1]!, [new THREE.QuaternionKeyframeTrack('lid.quaternion', keys, values)])
+    new THREE.AnimationClip(name, keys[keys.length - 1]!, [new THREE.QuaternionKeyframeTrack("lid.quaternion", keys, values)])
   const open = [0.6, 0, 0, 0.8]
   const animations = [
-    clip('opening', [0, 0.9], [0, 0, 0, 1, ...open]),
-    clip('open', [0, 0.1], [...open, ...open]),
+    clip("opening", [0, 0.9], [0, 0, 0, 1, ...open]),
+    clip("open", [0, 0.1], [...open, ...open]),
   ]
 
   return { scene, animations }
@@ -46,10 +46,10 @@ function loadedChest() {
 /** The view once the model it asked for is in. */
 const settled = () => new Promise((resolve) => setTimeout(resolve, 0))
 
-const lidOf = (view: LootView) => view.group.getObjectByName('lid')!
+const lidOf = (view: LootView) => view.group.getObjectByName("lid")!
 
-describe('loot models', () => {
-  it('have their file and source', () => {
+describe("loot models", () => {
+  it("have their file and source", () => {
     expect(CHEST_STYLES).toHaveLength(7)
 
     for (const style of CHEST_STYLES) {
@@ -70,14 +70,14 @@ describe('loot models', () => {
     for (const name of folders) {
       expect(existsSync(`${SOURCES}/${name}/${name}.bbmodel`), name).toBe(true)
       expect(existsSync(`${SOURCES}/${name}/${name}.png`), name).toBe(true)
-      expect(JSON.parse(readFileSync(`${SOURCES}/${name}/${name}.bbmodel`, 'utf8')).name, name).toBe(name)
+      expect(JSON.parse(readFileSync(`${SOURCES}/${name}/${name}.bbmodel`, "utf8")).name, name).toBe(name)
     }
   })
 
-  it('give every chest the clips the view plays and a lid to turn', () => {
+  it("give every chest the clips the view plays and a lid to turn", () => {
     for (const style of CHEST_STYLES) {
       const glb = readFileSync(`${FOLDER}${chestModel(style)}.glb`)
-      const json = glb.toString('utf8', 20, 20 + glb.readUInt32LE(12))
+      const json = glb.toString("utf8", 20, 20 + glb.readUInt32LE(12))
       const { animations, nodes } = JSON.parse(json) as {
         animations: { name: string }[]
         nodes: { name: string }[]
@@ -86,13 +86,13 @@ describe('loot models', () => {
 
       // Nothing of the French of the delivery is left in the model.
       expect(json, style).toMatch(/^[ -~]*$/)
-      expect(names.slice(0, 2), style).toEqual(['opening', 'open'])
+      expect(names.slice(0, 2), style).toEqual(["opening", "open"])
       expect(
-        names.filter((name) => name !== 'opening' && name !== 'open' && name !== 'idle'),
+        names.filter((name) => name !== "opening" && name !== "open" && name !== "idle"),
         style,
       ).toEqual([])
       expect(
-        nodes.some(({ name }) => name === 'lid'),
+        nodes.some(({ name }) => name === "lid"),
         style,
       ).toBe(true)
       // The model is measured by the importer: its pivot stands above its lowest point.
@@ -101,27 +101,27 @@ describe('loot models', () => {
     }
   })
 
-  it('name the style of a chest from whatever a checkpoint or a session row held', () => {
-    expect(chestStyle('royal')).toBe('royal')
-    expect(chestStyle('bank')).toBe('noble')
-    expect(chestStyle('farm')).toBe('ordinary')
-    expect(chestStyle(undefined)).toBe('ordinary')
-    expect(chestStyle('something-else')).toBe('ordinary')
-    expect(CHEST_STYLES).toContain(chestStyle('home'))
+  it("name the style of a chest from whatever a checkpoint or a session row held", () => {
+    expect(chestStyle("royal")).toBe("royal")
+    expect(chestStyle("bank")).toBe("noble")
+    expect(chestStyle("farm")).toBe("ordinary")
+    expect(chestStyle(undefined)).toBe("ordinary")
+    expect(chestStyle("something-else")).toBe("ordinary")
+    expect(CHEST_STYLES).toContain(chestStyle("home"))
   })
 })
 
-describe('LootView', () => {
-  it('shows each object and removes what is gone', () => {
+describe("LootView", () => {
+  it("shows each object and removes what is gone", () => {
     const view = new LootView({
       heightAt: () => 2,
     })
-    const pickups = [{ id: 1, kind: 'ammo', x: 0, y: 3, z: 0 }]
+    const pickups = [{ id: 1, kind: "ammo", x: 0, y: 3, z: 0 }]
     view.update(
       0,
       {
         pickups,
-        chests: [chest('closed')],
+        chests: [chest("closed")],
       },
       viewer,
     )
@@ -131,7 +131,7 @@ describe('LootView', () => {
       0,
       {
         pickups: [],
-        chests: [chest('open')],
+        chests: [chest("open")],
       },
       viewer,
     )
@@ -143,7 +143,7 @@ describe('LootView', () => {
     expect(view.group.children).toHaveLength(0)
   })
 
-  it('rests a chest on its base, over the lowest ground under its corners', () => {
+  it("rests a chest on its base, over the lowest ground under its corners", () => {
     // A slope rising towards -z, like the ramp of the castle.
     const view = new LootView({
       heightAt: (x, z) => -z / 2,
@@ -153,7 +153,7 @@ describe('LootView', () => {
       0,
       {
         pickups: [],
-        chests: [chest('closed')],
+        chests: [chest("closed")],
       },
       viewer,
     )
@@ -166,7 +166,7 @@ describe('LootView', () => {
     expect(shown!.position.y + shown!.children[0]!.position.y - CHEST_SHAPE.ordinary.height / 2).toBeCloseTo(-halfZ / 2)
   })
 
-  it('hands the weapon of an open chest to the weapons view', () => {
+  it("hands the weapon of an open chest to the weapons view", () => {
     const view = new LootView({
       heightAt: () => 0,
     })
@@ -174,15 +174,15 @@ describe('LootView', () => {
       0,
       {
         pickups: [],
-        chests: [chest('open', 'weapon')],
+        chests: [chest("open", "weapon")],
       },
       viewer,
     )
-    expect(view.weapons.map(({ runtime }) => runtime.id)).toEqual(['rifle'])
+    expect(view.weapons.map(({ runtime }) => runtime.id)).toEqual(["rifle"])
     expect(view.group.children).toHaveLength(1)
   })
 
-  it('plays the opening on the lid, then holds it open', async () => {
+  it("plays the opening on the lid, then holds it open", async () => {
     const view = new LootView({
       heightAt: () => 0,
       load: () => Promise.resolve(loadedChest()),
@@ -191,7 +191,7 @@ describe('LootView', () => {
       0,
       {
         pickups: [],
-        chests: [chest('opening')],
+        chests: [chest("opening")],
       },
       viewer,
     )
@@ -200,7 +200,7 @@ describe('LootView', () => {
       0,
       {
         pickups: [],
-        chests: [chest('opening')],
+        chests: [chest("opening")],
       },
       viewer,
     )
@@ -210,7 +210,7 @@ describe('LootView', () => {
       0.45,
       {
         pickups: [],
-        chests: [chest('opening')],
+        chests: [chest("opening")],
       },
       viewer,
     )
@@ -221,7 +221,7 @@ describe('LootView', () => {
       1,
       {
         pickups: [],
-        chests: [chest('opening')],
+        chests: [chest("opening")],
       },
       viewer,
     )
@@ -230,14 +230,14 @@ describe('LootView', () => {
       0,
       {
         pickups: [],
-        chests: [chest('emptied')],
+        chests: [chest("emptied")],
       },
       viewer,
     )
     expect(lidOf(view).quaternion.x).toBeCloseTo(0.6)
   })
 
-  it('poses a chest already open, as a session mirrors it, and never culls one', async () => {
+  it("poses a chest already open, as a session mirrors it, and never culls one", async () => {
     const view = new LootView({
       heightAt: () => 0,
       load: () => Promise.resolve(loadedChest()),
@@ -246,7 +246,7 @@ describe('LootView', () => {
       0,
       {
         pickups: [],
-        chests: [chest('open')],
+        chests: [chest("open")],
       },
       viewer,
     )
@@ -255,13 +255,13 @@ describe('LootView', () => {
       0,
       {
         pickups: [],
-        chests: [chest('open')],
+        chests: [chest("open")],
       },
       viewer,
     )
 
     expect(lidOf(view).quaternion.x).toBeCloseTo(0.6)
-    const mesh = view.group.getObjectByName('body')!.children[0]!
+    const mesh = view.group.getObjectByName("body")!.children[0]!
     expect(mesh.frustumCulled).toBe(false)
     expect(mesh.castShadow).toBe(true)
   })

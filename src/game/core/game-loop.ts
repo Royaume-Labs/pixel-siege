@@ -1,4 +1,4 @@
-import { DEFAULT_DELTA_TIME, MAX_DELTA_TIME } from '@/game/core/constants'
+import { DEFAULT_DELTA_TIME, MAX_DELTA_TIME } from "@/game/core/constants"
 
 const MILLISECONDS_PER_SECOND = 1000
 
@@ -42,8 +42,8 @@ export class GameLoop {
    * @param timers Optional overrides used by tests.
    */
   constructor(game: LoopTarget, { requestFrame, cancelFrame, now }: LoopTimers = {}) {
-    if (!game || typeof game.update !== 'function' || typeof game.render !== 'function') {
-      throw new TypeError('GameLoop requires a game with update(dt) and render() methods')
+    if (!game || typeof game.update !== "function" || typeof game.render !== "function") {
+      throw new TypeError("GameLoop requires a game with update(dt) and render() methods")
     }
 
     this.game = game

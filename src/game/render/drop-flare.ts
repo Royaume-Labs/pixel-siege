@@ -1,23 +1,23 @@
 /* The flare that marks where to land: its smoke and its glow. */
-import * as THREE from 'three'
-import type { Point } from '@/game/systems/drop/drop-system'
-import { SOLDIER_SCALE } from '@/game/render/drop-rigs'
+import * as THREE from "three"
+import type { Point } from "@/game/systems/drop/drop-system"
+import { SOLDIER_SCALE } from "@/game/render/drop-rigs"
 
 const SMOKE = 36
 
 /** A round soft puff: a bare sprite is a square. */
 function puffMap(): THREE.Texture | null {
-  if (typeof document === 'undefined') return null
+  if (typeof document === "undefined") return null
 
-  const canvas = document.createElement('canvas')
+  const canvas = document.createElement("canvas")
   canvas.width = canvas.height = 64
-  const context = canvas.getContext('2d')
+  const context = canvas.getContext("2d")
 
   if (!context) return null
 
   const fade = context.createRadialGradient(32, 32, 0, 32, 32, 32)
-  fade.addColorStop(0.35, '#fff')
-  fade.addColorStop(1, 'rgba(255,255,255,0)')
+  fade.addColorStop(0.35, "#fff")
+  fade.addColorStop(1, "rgba(255,255,255,0)")
   context.fillStyle = fade
   context.fillRect(0, 0, 64, 64)
   const map = new THREE.CanvasTexture(canvas)

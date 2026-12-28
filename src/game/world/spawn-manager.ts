@@ -1,6 +1,6 @@
-import { isInsideWorldBounds } from '@/game/world/collision/collision-queries'
-import type { QueryCollider } from '@/game/world/collision/collision-queries'
-import { DEFAULT_SPAWN, type Point } from '@/game/world/world-constants'
+import { isInsideWorldBounds } from "@/game/world/collision/collision-queries"
+import type { QueryCollider } from "@/game/world/collision/collision-queries"
+import { DEFAULT_SPAWN, type Point } from "@/game/world/world-constants"
 
 export interface SpawnSource {
   colliders?: readonly QueryCollider[]

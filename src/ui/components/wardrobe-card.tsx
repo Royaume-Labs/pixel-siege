@@ -1,7 +1,7 @@
-import type { ButtonHTMLAttributes } from 'react'
-import { CardButton } from '@/ui/components/card-button'
-import { PadlockIcon } from '@/ui/components/padlock-icon'
-import { RoyPrice } from '@/ui/components/wardrobe-offer'
+import type { ButtonHTMLAttributes } from "react"
+import { CardButton } from "@/ui/components/card-button"
+import { PadlockIcon } from "@/ui/components/padlock-icon"
+import { RoyPrice } from "@/ui/components/wardrobe-offer"
 
 export interface WardrobeCardProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   label: string
@@ -20,8 +20,8 @@ export interface WardrobeCardProps extends ButtonHTMLAttributes<HTMLButtonElemen
 export function WardrobeCard({ label, detail, picture, selected, locked, price, loading, onClick, ...rest }: WardrobeCardProps) {
   return (
     <CardButton
-      className={`wardrobe__card${locked ? ' wardrobe__card--locked' : ''}`}
-      title={picture ? <img src={picture} alt="" /> : <span className={`wardrobe__blank${loading ? ' wardrobe__blank--loading' : ''}`} />}
+      className={`wardrobe__card${locked ? " wardrobe__card--locked" : ""}`}
+      title={picture ? <img src={picture} alt="" /> : <span className={`wardrobe__blank${loading ? " wardrobe__blank--loading" : ""}`} />}
       description={
         locked ? (
           <>

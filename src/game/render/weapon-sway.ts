@@ -3,7 +3,7 @@
  * with the stride, cants into a slide, tucks into a roll, rocks in a crawl
  * and floats through a jump. Visual only.
  */
-import type { Player } from '@/game/entities/player/player'
+import type { Player } from "@/game/entities/player/player"
 
 /** How fast the weapon catches up with where it should be. */
 const FOLLOW_RATE = 14
@@ -46,12 +46,12 @@ export class WeaponSway {
     const vz = movement?.velocity?.z ?? 0
     const speed = Math.hypot(vx, vz)
     const side = vx * Math.cos(player.yaw) - vz * Math.sin(player.yaw)
-    const sliding = movement?.evade?.kind.startsWith('slide') ?? false
+    const sliding = movement?.evade?.kind.startsWith("slide") ?? false
     const grounded = movement?.onGround ?? true
     const evade = movement?.evade
-    const rolling = evade?.kind.startsWith('roll') ?? false
+    const rolling = evade?.kind.startsWith("roll") ?? false
     const tuck = rolling ? Math.sin((evade!.time / evade!.duration) * Math.PI) : 0
-    const prone = player.posture === 'prone'
+    const prone = player.posture === "prone"
     const stride = grounded && !sliding && !rolling && !prone ? Math.min(1, speed / 7) : 0
     this.#phase += dt * speed * (prone ? CRAWL_STRIDE : STRIDE)
     // Elbow after elbow: the weapon rocks from one side to the other.

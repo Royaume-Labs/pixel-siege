@@ -1,9 +1,9 @@
-import * as THREE from 'three'
-import { describe, expect, it, vi } from 'vitest'
-import { KINGDOM_THEME } from '@/game/render/theme'
-import { CameraManager } from '@/game/render/camera-manager'
-import { Renderer, clampPixelRatio, MAX_PIXEL_RATIO } from '@/game/render/renderer'
-import { SceneManager } from '@/game/render/scene-manager'
+import * as THREE from "three"
+import { describe, expect, it, vi } from "vitest"
+import { KINGDOM_THEME } from "@/game/render/theme"
+import { CameraManager } from "@/game/render/camera-manager"
+import { Renderer, clampPixelRatio, MAX_PIXEL_RATIO } from "@/game/render/renderer"
+import { SceneManager } from "@/game/render/scene-manager"
 
 function createFakeWebGL() {
   return {
@@ -11,7 +11,7 @@ function createFakeWebGL() {
     setSize: vi.fn(),
     render: vi.fn(),
     dispose: vi.fn(),
-    outputColorSpace: '',
+    outputColorSpace: "",
   }
 }
 
@@ -22,28 +22,28 @@ function createRenderer(overrides = {}) {
   return { renderer, webgl, createWebGLRenderer }
 }
 
-describe('Renderer', () => {
-  it('creates and configures the WebGL renderer', () => {
+describe("Renderer", () => {
+  it("creates and configures the WebGL renderer", () => {
     // Stand-in: the fake WebGL factory only forwards it.
-    const canvas = { name: 'canvas' } as unknown as HTMLCanvasElement
+    const canvas = { name: "canvas" } as unknown as HTMLCanvasElement
     const { renderer, webgl, createWebGLRenderer } = createRenderer({ canvas, width: 1280, height: 720, pixelRatio: 3 })
 
-    expect(createWebGLRenderer).toHaveBeenCalledWith({ canvas, antialias: false, powerPreference: 'high-performance' })
+    expect(createWebGLRenderer).toHaveBeenCalledWith({ canvas, antialias: false, powerPreference: "high-performance" })
     expect(webgl.setPixelRatio).toHaveBeenCalledWith(MAX_PIXEL_RATIO)
     expect(webgl.setSize).toHaveBeenCalledWith(1280, 720, false)
     expect(webgl.outputColorSpace).toBe(THREE.SRGBColorSpace)
     expect(renderer.scene).toBeInstanceOf(THREE.Scene)
   })
 
-  it('lets Three.js create the canvas when none is provided', () => {
+  it("lets Three.js create the canvas when none is provided", () => {
     const { createWebGLRenderer } = createRenderer()
 
     const options = createWebGLRenderer.mock.calls[0][0]
-    expect(options).toEqual({ antialias: false, powerPreference: 'high-performance' })
-    expect(options).not.toHaveProperty('canvas')
+    expect(options).toEqual({ antialias: false, powerPreference: "high-performance" })
+    expect(options).not.toHaveProperty("canvas")
   })
 
-  it('clamps pixel ratios to the maximum of 1.5', () => {
+  it("clamps pixel ratios to the maximum of 1.5", () => {
     expect(clampPixelRatio(2)).toBe(1.5)
     expect(clampPixelRatio(1.25)).toBe(1.25)
     expect(clampPixelRatio(0)).toBe(1)
@@ -51,7 +51,7 @@ describe('Renderer', () => {
     expect(MAX_PIXEL_RATIO).toBe(1.5)
   })
 
-  it('configures the fog and lights', () => {
+  it("configures the fog and lights", () => {
     const { renderer } = createRenderer()
 
     expect(renderer.scene.fog).toBeInstanceOf(THREE.FogExp2)
@@ -65,7 +65,7 @@ describe('Renderer', () => {
     expect(renderer.scene.children).toContain(renderer.sunLight)
   })
 
-  it('applies a theme to background, fog and lights', () => {
+  it("applies a theme to background, fog and lights", () => {
     const { renderer } = createRenderer()
     const theme = KINGDOM_THEME
 
@@ -83,7 +83,7 @@ describe('Renderer', () => {
     expect(() => renderer.applyTheme(null)).toThrow(TypeError)
   })
 
-  it('renders the scene with an explicit camera or camera manager', () => {
+  it("renders the scene with an explicit camera or camera manager", () => {
     const { renderer, webgl } = createRenderer()
     const cameraManager = new CameraManager()
 
@@ -97,7 +97,7 @@ describe('Renderer', () => {
     expect(() => renderer.render()).toThrow(TypeError)
   })
 
-  it('manages viewport resizing and pixel ratio updates', () => {
+  it("manages viewport resizing and pixel ratio updates", () => {
     const { renderer, webgl } = createRenderer({ width: 800, height: 600 })
 
     renderer.resize(1024, 512)
@@ -109,7 +109,7 @@ describe('Renderer', () => {
     expect(() => renderer.resize(0, 512)).toThrow(RangeError)
   })
 
-  it('disposes WebGL resources, lights and its own scene manager', () => {
+  it("disposes WebGL resources, lights and its own scene manager", () => {
     const { renderer, webgl } = createRenderer()
     const sceneManager = renderer.sceneManager
 
@@ -124,10 +124,10 @@ describe('Renderer', () => {
     expect(renderer.disposed).toBe(true)
     expect(renderer.ownsSceneManager).toBe(true)
     expect(sceneManager.disposed).toBe(true)
-    expect(() => renderer.render(new THREE.Camera())).toThrow('disposed')
+    expect(() => renderer.render(new THREE.Camera())).toThrow("disposed")
   })
 
-  it('gives the WebGL context back when asked to lose it', () => {
+  it("gives the WebGL context back when asked to lose it", () => {
     const webgl = { ...createFakeWebGL(), forceContextLoss: vi.fn() }
     const renderer = new Renderer({ createWebGLRenderer: vi.fn(() => webgl) })
 
@@ -136,13 +136,13 @@ describe('Renderer', () => {
     expect(webgl.forceContextLoss).toHaveBeenCalledTimes(1)
   })
 
-  it('leaves a renderer without forceContextLoss alone', () => {
+  it("leaves a renderer without forceContextLoss alone", () => {
     const { renderer } = createRenderer()
 
     expect(() => renderer.loseContext()).not.toThrow()
   })
 
-  it('leaves an externally owned scene manager open on dispose', () => {
+  it("leaves an externally owned scene manager open on dispose", () => {
     const sceneManager = new SceneManager()
     const { renderer } = createRenderer({ sceneManager })
 
@@ -153,7 +153,7 @@ describe('Renderer', () => {
     expect(sceneManager.children).toHaveLength(0)
   })
 
-  it('redraws the sun shadows at most every other frame on a 144 Hz screen', () => {
+  it("redraws the sun shadows at most every other frame on a 144 Hz screen", () => {
     let time = 0
     const webgl = {
       ...createFakeWebGL(),

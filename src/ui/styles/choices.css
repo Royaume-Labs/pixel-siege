@@ -73,7 +73,7 @@
 
 /* A marker on the tile that is checked, top left. */
 .ui-option[data-checked]::after {
-  content: '';
+  content: "";
   position: absolute;
   top: calc(6 * var(--ui-unit));
   left: calc(6 * var(--ui-unit));
@@ -108,7 +108,7 @@
 }
 
 /* Picked: the amber tint over the opaque plate, never instead of it. */
-.ui-card[aria-pressed='true'] {
+.ui-card[aria-pressed="true"] {
   border-color: var(--color-accent);
   border-left-color: var(--color-accent);
   color: var(--color-text);
@@ -198,7 +198,7 @@
 
 /* The title reads over the picture: dark under it, the text above all. */
 .ui-preview-tile::after {
-  content: '';
+  content: "";
   position: absolute;
   inset: auto 0 0;
   height: 62%;

@@ -1,19 +1,19 @@
-import type { HudUpdate } from '@/shared/types/hud'
-import { Button } from '@/ui/components/button'
-import { Heading } from '@/ui/components/heading'
-import { Panel } from '@/ui/components/panel'
-import { RoyIcon } from '@/ui/components/roy-icon'
-import { Screen } from '@/ui/components/screen'
+import type { HudUpdate } from "@/shared/types/hud"
+import { Button } from "@/ui/components/button"
+import { Heading } from "@/ui/components/heading"
+import { Panel } from "@/ui/components/panel"
+import { RoyIcon } from "@/ui/components/roy-icon"
+import { Screen } from "@/ui/components/screen"
 
 export interface SecondChanceOfferProps {
-  offer: NonNullable<HudUpdate['life']['offer']>
+  offer: NonNullable<HudUpdate["life"]["offer"]>
   buyKey: string
   declineKey: string
   onBuy: () => void
   onDecline: () => void
 }
 
-const formatNumber = new Intl.NumberFormat('fr-FR').format
+const formatNumber = new Intl.NumberFormat("fr-FR").format
 
 /**
  * The player is down: a few seconds to buy the second chance of the run, or
@@ -27,8 +27,8 @@ export function SecondChanceOffer({ offer, buyKey, declineKey, onBuy, onDecline 
       veil="dim"
       className="ui-screen--centered chance"
       hints={[
-        { keys: buyKey, label: 'Acheter' },
-        { keys: declineKey, label: 'Renoncer' },
+        { keys: buyKey, label: "Acheter" },
+        { keys: declineKey, label: "Renoncer" },
       ]}
     >
       <Heading level={1} title="SECONDE CHANCE ?" subtitle="Vous êtes à terre. Achetez votre seconde chance, ou la partie s'arrête là." />
@@ -44,7 +44,7 @@ export function SecondChanceOffer({ offer, buyKey, declineKey, onBuy, onDecline 
         </Button>
       </div>
       <p className="ui-note" role="status">
-        {offer.paying ? 'Paiement en cours…' : 'Une seule par partie. 5 s d’immunité une fois relevé.'}
+        {offer.paying ? "Paiement en cours…" : "Une seule par partie. 5 s d’immunité une fois relevé."}
       </p>
     </Screen>
   )

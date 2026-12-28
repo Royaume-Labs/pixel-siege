@@ -1,7 +1,7 @@
 name: Content production
 description: Model, texture, animation or loot asset supplied by the owner
-title: '[Content] content: short description'
-labels: ['type:content', 'blocked:owner-input', 'order:free', 'priority:p1']
+title: "[Content] content: short description"
+labels: ["type:content", "blocked:owner-input", "order:free", "priority:p1"]
 body:
   - type: dropdown
     id: area

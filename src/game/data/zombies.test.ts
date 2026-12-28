@@ -1,7 +1,7 @@
-import { readFileSync } from 'node:fs'
-import { describe, expect, it } from 'vitest'
+import { readFileSync } from "node:fs"
+import { describe, expect, it } from "vitest"
 
-import { ZOMBIES } from '@/game/data/zombies/index'
+import { ZOMBIES } from "@/game/data/zombies/index"
 
 function model(kind: string) {
   const file = readFileSync(`public/assets/models/enemies/${kind}.glb`)
@@ -11,8 +11,8 @@ function model(kind: string) {
   }
 }
 
-describe('zombies', () => {
-  it.each(Object.entries(ZOMBIES))('%s only names clips its model has', (kind, spec) => {
+describe("zombies", () => {
+  it.each(Object.entries(ZOMBIES))("%s only names clips its model has", (kind, spec) => {
     const { nodes, animations } = model(kind)
     const clips = new Set(animations.map(({ name }) => name))
     const { idle, move, death, headshot } = spec.clips
@@ -22,23 +22,23 @@ describe('zombies', () => {
       ...idle,
       ...death,
       headshot,
-      ...('crawl' in spec.clips ? [spec.clips.crawl!] : []),
-      spec.clips.emerge ?? 'emerge_from_ground',
-      spec.clips.hit ?? 'hit_front',
-      ...('dormant' in spec.clips ? [spec.clips.dormant!] : []),
+      ...("crawl" in spec.clips ? [spec.clips.crawl!] : []),
+      spec.clips.emerge ?? "emerge_from_ground",
+      spec.clips.hit ?? "hit_front",
+      ...("dormant" in spec.clips ? [spec.clips.dormant!] : []),
     ]
     expect(named.filter((clip) => !clips.has(clip))).toEqual([])
-    expect(nodes.map(({ name }) => name)).toEqual(expect.arrayContaining(['head', 'arm_left', 'arm_right']))
+    expect(nodes.map(({ name }) => name)).toEqual(expect.arrayContaining(["head", "arm_left", "arm_right"]))
   })
 
-  it.each(Object.entries(ZOMBIES))('%s lands within each blow', (_, spec) => {
+  it.each(Object.entries(ZOMBIES))("%s lands within each blow", (_, spec) => {
     for (const { hitAt, duration } of spec.attacks) {
       expect(hitAt).toBeLessThan(duration)
     }
   })
 
-  it('sends the victim of an uppercut a few metres up', () => {
-    const { launch } = ZOMBIES['zombie-mutant'].attacks.find(({ clip }) => clip === 'uppercut')!
+  it("sends the victim of an uppercut a few metres up", () => {
+    const { launch } = ZOMBIES["zombie-mutant"].attacks.find(({ clip }) => clip === "uppercut")!
     const height = launch ** 2 / (2 * 25)
     expect(height).toBeGreaterThan(2)
     expect(height).toBeLessThan(3)

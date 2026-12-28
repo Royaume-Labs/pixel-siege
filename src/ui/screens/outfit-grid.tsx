@@ -4,14 +4,14 @@
  * they cost together. The pictures come collection by collection; what is
  * still to come is said.
  */
-import { useRef, type CSSProperties } from 'react'
-import { outfitDeal, outfitKey, SOLD_OUTFITS, WARDROBE_RARITIES, WARDROBE_SLOTS, type Outfit } from '@/game/data/wardrobe'
-import { OutfitPrice } from '@/ui/components/outfit-price'
-import { useSoldierPictures, useSoldierPreview, type PictureShot, type SoldierPreview } from '@/ui/hooks/use-soldier-preview'
-import { useVisibleGroups } from '@/ui/hooks/use-visible-groups'
-import type { Look } from '@/ui/hooks/use-wardrobe'
-import type { WardrobeCollection } from '@/ui/screens/wardrobe-screen'
-import { rarityOfCollection, shortName } from '@/ui/screens/wardrobe-wording'
+import { useRef, type CSSProperties } from "react"
+import { outfitDeal, outfitKey, SOLD_OUTFITS, WARDROBE_RARITIES, WARDROBE_SLOTS, type Outfit } from "@/game/data/wardrobe"
+import { OutfitPrice } from "@/ui/components/outfit-price"
+import { useSoldierPictures, useSoldierPreview, type PictureShot, type SoldierPreview } from "@/ui/hooks/use-soldier-preview"
+import { useVisibleGroups } from "@/ui/hooks/use-visible-groups"
+import type { Look } from "@/ui/hooks/use-wardrobe"
+import type { WardrobeCollection } from "@/ui/screens/wardrobe-screen"
+import { rarityOfCollection, shortName } from "@/ui/screens/wardrobe-wording"
 
 export interface OutfitGridProps {
   collections: readonly WardrobeCollection[]
@@ -24,7 +24,7 @@ export interface OutfitGridProps {
   onOpen: (outfit: Outfit) => void
 }
 
-const tint = (color: string) => ({ '--rarity': color }) as CSSProperties
+const tint = (color: string) => ({ "--rarity": color }) as CSSProperties
 
 const keyOf = outfitKey
 
@@ -32,7 +32,7 @@ const keyOf = outfitKey
 const outfitsOf = (id: string) => SOLD_OUTFITS.filter((outfit) => outfit.collection === id)
 
 /** How far the pictures of a collection are, until they are all there. */
-const progress = (count: number, waiting: number) => (waiting > 0 ? `Chargement ${count - waiting} / ${count}` : `${count} skin${count > 1 ? 's' : ''}`)
+const progress = (count: number, waiting: number) => (waiting > 0 ? `Chargement ${count - waiting} / ${count}` : `${count} skin${count > 1 ? "s" : ""}`)
 
 export function OutfitGrid({ collections, owned, look, gifts, createPreview, onOpen }: OutfitGridProps) {
   // A canvas never shown: the pictures of the cards are taken through it.
@@ -94,13 +94,13 @@ export function OutfitGrid({ collections, owned, look, gifts, createPreview, onO
                       {given ? (
                         <span className="outfit__offered">Cadeau</span>
                       ) : complete ? (
-                        <span className="outfit__owned">{worn ? 'Porté' : 'Possédé'}</span>
+                        <span className="outfit__owned">{worn ? "Porté" : "Possédé"}</span>
                       ) : (
                         <>
                           <OutfitPrice full={deal.full} price={deal.price} />
                           {deal.missing.length < WARDROBE_SLOTS.length && (
                             <span className="outfit__left">
-                              {deal.missing.length} pièce{deal.missing.length > 1 ? 's' : ''} à acheter
+                              {deal.missing.length} pièce{deal.missing.length > 1 ? "s" : ""} à acheter
                             </span>
                           )}
                         </>

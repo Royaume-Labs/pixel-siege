@@ -1,17 +1,17 @@
-import type { InputAction } from '@/game/systems/input/input-bindings'
-import { describe, expect, it, vi } from 'vitest'
-import { EventBus } from '@/game/core/event-bus'
-import { PlayerMovement } from '@/game/components/player/player-movement'
-import { Player } from '@/game/entities/player/player'
-import { PLAYER_EVENTS, PLAYER_LOOK, PLAYER_MOVEMENT, PLAYER_VIEWS } from '@/game/entities/player/player-state'
-import { WORLD_HALF_EXTENT } from '@/game/world/world-constants'
-import { INPUT_ACTIONS } from '@/game/systems/input/input-bindings'
-import { PlayerMovementSystem, type Body } from '@/game/systems/player/player-movement-system'
-import { PlayerPhysicsSystem } from '@/game/systems/player/player-physics-system'
-import { createBox, createBoxWorld, createStubInput } from '@/game/systems/player/player-test-world'
-import type { PlayerOptions } from '@/game/entities/player/player'
-import type { Collider } from '@/game/world/collision/collider'
-import type { PlayerMovementConfig } from '@/game/components/player/player-movement'
+import type { InputAction } from "@/game/systems/input/input-bindings"
+import { describe, expect, it, vi } from "vitest"
+import { EventBus } from "@/game/core/event-bus"
+import { PlayerMovement } from "@/game/components/player/player-movement"
+import { Player } from "@/game/entities/player/player"
+import { PLAYER_EVENTS, PLAYER_LOOK, PLAYER_MOVEMENT, PLAYER_VIEWS } from "@/game/entities/player/player-state"
+import { WORLD_HALF_EXTENT } from "@/game/world/world-constants"
+import { INPUT_ACTIONS } from "@/game/systems/input/input-bindings"
+import { PlayerMovementSystem, type Body } from "@/game/systems/player/player-movement-system"
+import { PlayerPhysicsSystem } from "@/game/systems/player/player-physics-system"
+import { createBox, createBoxWorld, createStubInput } from "@/game/systems/player/player-test-world"
+import type { PlayerOptions } from "@/game/entities/player/player"
+import type { Collider } from "@/game/world/collision/collider"
+import type { PlayerMovementConfig } from "@/game/components/player/player-movement"
 
 interface SetupOptions {
   bodies?: () => Body[]
@@ -36,8 +36,8 @@ function setup({ box = null, player = {}, movement, bodies }: SetupOptions = {})
   return { events, world, player: instance, input, physics, system }
 }
 
-describe('PlayerMovementSystem', () => {
-  it('validates its dependencies', () => {
+describe("PlayerMovementSystem", () => {
+  it("validates its dependencies", () => {
     const events = new EventBus()
     const player = new Player({ id: 1, events })
     const input = createStubInput()
@@ -54,7 +54,7 @@ describe('PlayerMovementSystem', () => {
     expect(() => new PlayerMovementSystem({ player, input, physics })).toThrow(/event bus/)
   })
 
-  it('moves forward along the yaw direction at the running speed', () => {
+  it("moves forward along the yaw direction at the running speed", () => {
     const { player, input, system } = setup()
     // The default yaw is Math.PI: forward = (-sin yaw, -cos yaw) = +Z.
     input.down.add(INPUT_ACTIONS.FORWARD)
@@ -69,7 +69,7 @@ describe('PlayerMovementSystem', () => {
     expect(player.grounded).toBe(true)
   })
 
-  it('moves backward, strafes and normalizes diagonal movement', () => {
+  it("moves backward, strafes and normalizes diagonal movement", () => {
     const { player, input, system } = setup()
 
     input.down.add(INPUT_ACTIONS.BACKWARD)
@@ -104,7 +104,7 @@ describe('PlayerMovementSystem', () => {
     expect(player.position.x).toBeCloseTo(-distance / Math.SQRT2, 6)
   })
 
-  it('rotates the movement vector with the player yaw', () => {
+  it("rotates the movement vector with the player yaw", () => {
     const { player, input, system } = setup()
     player.yaw = Math.PI / 2
     input.down.add(INPUT_ACTIONS.FORWARD)
@@ -122,7 +122,7 @@ describe('PlayerMovementSystem', () => {
     expect(player.position.z).toBeCloseTo(-PLAYER_MOVEMENT.baseSpeed * 0.05)
   })
 
-  it('is frame-rate independent for equal simulated time', () => {
+  it("is frame-rate independent for equal simulated time", () => {
     const single = setup()
     const stepped = setup()
     single.input.down.add(INPUT_ACTIONS.FORWARD)
@@ -138,7 +138,7 @@ describe('PlayerMovementSystem', () => {
     expect(stepped.player.position.z).toBeCloseTo(single.player.position.z, 6)
   })
 
-  it('slows horizontal movement in the air and decays the walk cycle when idle', () => {
+  it("slows horizontal movement in the air and decays the walk cycle when idle", () => {
     const { player, input, system } = setup()
     player.position.y = 5
     player.grounded = false
@@ -157,7 +157,7 @@ describe('PlayerMovementSystem', () => {
     expect(player.walkPhase).toBeLessThan(0.8)
   })
 
-  it('applies the movement speed multiplier outside the dash', () => {
+  it("applies the movement speed multiplier outside the dash", () => {
     const { player, input, system } = setup()
     player.movement.speedMultiplier = 1.5
     input.down.add(INPUT_ACTIONS.FORWARD)
@@ -167,7 +167,7 @@ describe('PlayerMovementSystem', () => {
     expect(player.position.z).toBeCloseTo(PLAYER_MOVEMENT.baseSpeed * 1.5 * 0.05, 6)
   })
 
-  it('does not move a dead player and ignores look and view edges', () => {
+  it("does not move a dead player and ignores look and view edges", () => {
     const { events, player, input, system } = setup()
     const toggled = vi.fn()
     events.on(PLAYER_EVENTS.VIEW_CHANGED, toggled)
@@ -185,7 +185,7 @@ describe('PlayerMovementSystem', () => {
     expect(input.look.x).toBe(100)
   })
 
-  it('applies the accumulated mouse look and clamps the pitch', () => {
+  it("applies the accumulated mouse look and clamps the pitch", () => {
     const { player, input, system } = setup()
     player.yaw = 1
 
@@ -211,7 +211,7 @@ describe('PlayerMovementSystem', () => {
     expect(player.pitch).toBe(PLAYER_LOOK.pitchLimit)
   })
 
-  it('toggles the view once per toggle-view press', () => {
+  it("toggles the view once per toggle-view press", () => {
     const { events, player, input, system } = setup()
     const changed = vi.fn()
     events.on(PLAYER_EVENTS.VIEW_CHANGED, changed)
@@ -233,7 +233,7 @@ describe('PlayerMovementSystem', () => {
     expect(changed).toHaveBeenCalledTimes(2)
   })
 
-  it('dashes in the facing direction without input and grants invulnerability', () => {
+  it("dashes in the facing direction without input and grants invulnerability", () => {
     const { events, player, input, system } = setup()
     const dashed = vi.fn()
     events.on(PLAYER_EVENTS.DASHED, dashed)
@@ -253,7 +253,7 @@ describe('PlayerMovementSystem', () => {
     expect(player.position.z).toBeCloseTo(PLAYER_MOVEMENT.dashSpeed * 0.05)
   })
 
-  it('dashes along the input direction and normalizes it', () => {
+  it("dashes along the input direction and normalizes it", () => {
     const { player, input, system } = setup()
     input.down.add(INPUT_ACTIONS.FORWARD)
     input.down.add(INPUT_ACTIONS.RIGHT)
@@ -268,7 +268,7 @@ describe('PlayerMovementSystem', () => {
     expect(dashDir.z).toBeCloseTo(Math.SQRT1_2)
   })
 
-  it('bypasses the speed multiplier while dashing', () => {
+  it("bypasses the speed multiplier while dashing", () => {
     const { player, input, system } = setup()
     player.movement.speedMultiplier = 1.5
     input.down.add(INPUT_ACTIONS.FORWARD)
@@ -280,7 +280,7 @@ describe('PlayerMovementSystem', () => {
     expect(player.position.z).toBeCloseTo((PLAYER_MOVEMENT.baseSpeed + PLAYER_MOVEMENT.dashSpeed) * 0.05, 6)
   })
 
-  it('prevents a new dash during the dash and its cooldown, then allows it again', () => {
+  it("prevents a new dash during the dash and its cooldown, then allows it again", () => {
     const { events, player, input, system } = setup()
     const dashed = vi.fn()
     events.on(PLAYER_EVENTS.DASHED, dashed)
@@ -307,7 +307,7 @@ describe('PlayerMovementSystem', () => {
     expect(dashed).toHaveBeenCalledTimes(2)
   })
 
-  it('ignores the dash input while dead', () => {
+  it("ignores the dash input while dead", () => {
     const { events, player, input, system } = setup()
     const dashed = vi.fn()
     events.on(PLAYER_EVENTS.DASHED, dashed)
@@ -320,7 +320,7 @@ describe('PlayerMovementSystem', () => {
     expect(dashed).not.toHaveBeenCalled()
   })
 
-  it('jumps, super-jumps once while airborne and ignores a third press', () => {
+  it("jumps, super-jumps once while airborne and ignores a third press", () => {
     const { events, player, input, system } = setup()
     const jumped = vi.fn()
     const superJumped = vi.fn()
@@ -356,7 +356,7 @@ describe('PlayerMovementSystem', () => {
     expect(player.vy).toBeLessThan(vyBefore)
   })
 
-  it('applies the super-jump forward boost along the player facing direction', () => {
+  it("applies the super-jump forward boost along the player facing direction", () => {
     const { player, input, system } = setup()
     player.yaw = 0
     input.pressed.add(INPUT_ACTIONS.JUMP)
@@ -375,7 +375,7 @@ describe('PlayerMovementSystem', () => {
     expect(player.movement.forwardBoost).toBeGreaterThan(0)
   })
 
-  it('ignores the jump input while dead', () => {
+  it("ignores the jump input while dead", () => {
     const { events, player, input, system } = setup()
     const jumped = vi.fn()
     events.on(PLAYER_EVENTS.JUMPED, jumped)
@@ -388,7 +388,7 @@ describe('PlayerMovementSystem', () => {
     expect(player.vy).toBe(0)
   })
 
-  it('lands after a jump and resets the jump chain', () => {
+  it("lands after a jump and resets the jump chain", () => {
     const { events, player, input, system } = setup()
     const landed = vi.fn()
     events.on(PLAYER_EVENTS.LANDED, landed)
@@ -412,7 +412,7 @@ describe('PlayerMovementSystem', () => {
     expect(landed).toHaveBeenCalledTimes(1)
   })
 
-  it('decays the player timers every frame', () => {
+  it("decays the player timers every frame", () => {
     const { player, system } = setup()
     player.invuln = 1
     player.hurtT = 1
@@ -428,7 +428,7 @@ describe('PlayerMovementSystem', () => {
     expect(player.bobTime).toBeCloseTo(0.1 * PLAYER_MOVEMENT.idleBobRate, 6)
   })
 
-  it('stops against a building wall without entering the collider', () => {
+  it("stops against a building wall without entering the collider", () => {
     const wall = createBox({ minx: 1, maxx: 3, miny: 0, maxy: 3, minz: -3, maxz: 3 })
     const { player, input, system } = setup({ box: wall })
     player.yaw = -Math.PI / 2
@@ -442,7 +442,7 @@ describe('PlayerMovementSystem', () => {
     expect(player.position.y).toBe(0)
   })
 
-  it('slides along a wall instead of getting stuck when moving diagonally', () => {
+  it("slides along a wall instead of getting stuck when moving diagonally", () => {
     const wall = createBox({ minx: 1, maxx: 3, miny: 0, maxy: 3, minz: -3, maxz: 3 })
     const { player, input, system } = setup({ box: wall })
     player.yaw = -Math.PI / 2
@@ -456,7 +456,7 @@ describe('PlayerMovementSystem', () => {
     expect(player.position.z).toBeLessThan(wall.maxz)
   })
 
-  it('collides with prop colliders as well as buildings', () => {
+  it("collides with prop colliders as well as buildings", () => {
     const crate = createBox({ minx: -0.5, maxx: 0.5, miny: 0, maxy: 1, minz: -2, maxz: -1 })
     const { player, input, system } = setup({ box: crate })
     player.yaw = 0
@@ -468,7 +468,7 @@ describe('PlayerMovementSystem', () => {
     expect(player.position.x).toBeCloseTo(0, 6)
   })
 
-  it('clamps the player inside the world bounds on both axes', () => {
+  it("clamps the player inside the world bounds on both axes", () => {
     const limit = WORLD_HALF_EXTENT - PLAYER_MOVEMENT.worldBoundMargin
     const { player, input, system } = setup()
 
@@ -502,7 +502,7 @@ describe('PlayerMovementSystem', () => {
     expect(player.position.z).toBe(-limit)
   })
 
-  it('disposes its references and becomes inert', () => {
+  it("disposes its references and becomes inert", () => {
     const { player, input, system } = setup()
     input.down.add(INPUT_ACTIONS.FORWARD)
 
@@ -516,7 +516,7 @@ describe('PlayerMovementSystem', () => {
   })
 })
 
-describe('sprinting', () => {
+describe("sprinting", () => {
   const { sprintMultiplier, baseSpeed } = PLAYER_MOVEMENT
   const DT = 1 / 60
 
@@ -529,13 +529,13 @@ describe('sprinting', () => {
     return player
   }
 
-  it('runs faster while Shift is held going forward', () => {
+  it("runs faster while Shift is held going forward", () => {
     const player = sprint([INPUT_ACTIONS.FORWARD, INPUT_ACTIONS.DASH])
     expect(player.movement.sprinting).toBe(true)
     expect(player.position.z).toBeCloseTo(baseSpeed * sprintMultiplier * (DT / 2))
   })
 
-  it('does not sprint backwards or while aiming', () => {
+  it("does not sprint backwards or while aiming", () => {
     const { BACKWARD, FORWARD, DASH, AIM } = INPUT_ACTIONS
 
     for (const keys of [
@@ -548,7 +548,7 @@ describe('sprinting', () => {
   })
 })
 
-describe('PlayerMovementSystem against bodies', () => {
+describe("PlayerMovementSystem against bodies", () => {
   const body = (x: number, z: number, spawnT = 0): Body => ({
     position: { x, y: 0, z },
     radius: 0.46,
@@ -569,15 +569,15 @@ describe('PlayerMovementSystem against bodies', () => {
     return player.position
   }
 
-  it('stops the player short of a body it walks into', () => {
+  it("stops the player short of a body it walks into", () => {
     expect(walk([body(0, 3)]).z).toBeCloseTo(3 - 1.26)
   })
 
-  it('does not let one long step carry the player through', () => {
+  it("does not let one long step carry the player through", () => {
     expect(walk([body(0, 2)], 0.5, 1).z).toBeLessThan(2)
   })
 
-  it('walks through a body still coming out of the ground', () => {
+  it("walks through a body still coming out of the ground", () => {
     expect(walk([body(0, 3, 0.3)]).z).toBeGreaterThan(4)
   })
 })

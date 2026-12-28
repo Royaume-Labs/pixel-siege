@@ -1,7 +1,7 @@
-import { RARITIES } from '@/game/data/rarities'
-import { tuneCap, tuneFactor, type Tunes, type TuneStat } from '@/game/data/stations'
-import { duplicateAmmoRefill, fireRateMultiplier, magazineSize, reloadMultiplier, reserveSize, startingAmmo } from '@/game/weapons/weapon-modifiers'
-import type { TriggerState, WeaponDefinition } from '@/game/weapons/types'
+import { RARITIES } from "@/game/data/rarities"
+import { tuneCap, tuneFactor, type Tunes, type TuneStat } from "@/game/data/stations"
+import { duplicateAmmoRefill, fireRateMultiplier, magazineSize, reloadMultiplier, reserveSize, startingAmmo } from "@/game/weapons/weapon-modifiers"
+import type { TriggerState, WeaponDefinition } from "@/game/weapons/types"
 
 const RARITY_INDEX = new Map(RARITIES.map((rarity, index) => [rarity.id, index]))
 
@@ -47,8 +47,8 @@ export class WeaponRuntime {
     ammoFactor?: number
     mods?: readonly string[]
   }) {
-    if (!definition || typeof definition !== 'object') {
-      throw new TypeError('WeaponRuntime requires a definition')
+    if (!definition || typeof definition !== "object") {
+      throw new TypeError("WeaponRuntime requires a definition")
     }
 
     const rarity = RARITIES[rarityIdx]
@@ -57,7 +57,7 @@ export class WeaponRuntime {
       throw new RangeError(`Unknown rarity index: ${rarityIdx}`)
     }
     if (!Number.isFinite(ammoFactor) || ammoFactor < 0) {
-      throw new RangeError('WeaponRuntime ammoFactor must be non-negative')
+      throw new RangeError("WeaponRuntime ammoFactor must be non-negative")
     }
 
     this.definition = definition
@@ -127,7 +127,7 @@ export class WeaponRuntime {
   addAmmo(amount: number): number {
     if (this.ammoMax === Infinity) return 0
     if (!Number.isFinite(amount) || amount < 0) {
-      throw new RangeError('Ammo amount must be a non-negative finite number')
+      throw new RangeError("Ammo amount must be a non-negative finite number")
     }
     if (this.ammo >= this.ammoMax) return 0
 
@@ -140,14 +140,14 @@ export class WeaponRuntime {
    * Cooldown between two shots after the fire rate modifier.
    */
   shotCooldown(mods: readonly string[]): number {
-    return this.definition.stats.cooldown * fireRateMultiplier(mods) * tuneFactor(this.tunes, 'rate')
+    return this.definition.stats.cooldown * fireRateMultiplier(mods) * tuneFactor(this.tunes, "rate")
   }
 
   /**
    * Reload duration after the fast reload modifier.
    */
   reloadDuration(mods: readonly string[]): number {
-    return (this.definition.stats.reload || 1) * reloadMultiplier(mods) * tuneFactor(this.tunes, 'reload')
+    return (this.definition.stats.reload || 1) * reloadMultiplier(mods) * tuneFactor(this.tunes, "reload")
   }
 
   /** Magazine of this weapon with its rarity, the mods and its tunes. */
@@ -156,7 +156,7 @@ export class WeaponRuntime {
 
     if (base === undefined) return this.magSize
 
-    return Math.round(magazineSize(base, this.rarity, mods) * tuneFactor(tunes, 'magazine'))
+    return Math.round(magazineSize(base, this.rarity, mods) * tuneFactor(tunes, "magazine"))
   }
 
   /**
@@ -204,7 +204,7 @@ export class WeaponRuntime {
 
     this.tunes = { ...this.tunes, [stat]: level + 1 }
 
-    if (stat === 'magazine' && this.magSize !== Infinity) {
+    if (stat === "magazine" && this.magSize !== Infinity) {
       this.magSize = this.magazine(mods)
       this.mag = this.magSize
     }

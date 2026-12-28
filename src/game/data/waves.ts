@@ -1,4 +1,4 @@
-import { deepFreeze } from '@/shared/utils/deep-freeze'
+import { deepFreeze } from "@/shared/utils/deep-freeze"
 
 /** Waves of a run. */
 export const WAVES = deepFreeze({

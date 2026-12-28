@@ -1,34 +1,34 @@
-import type { BestScore } from '@/ui/screens/statistics-screen'
-import { useEffect, useRef, type FormEvent, type KeyboardEvent } from 'react'
-import { Button } from '@/ui/components/button'
-import { Heading } from '@/ui/components/heading'
-import { OptionGroup } from '@/ui/components/option-group'
-import { Panel } from '@/ui/components/panel'
-import { Screen } from '@/ui/components/screen'
-import { StatBar } from '@/ui/components/stat-bar'
-import { difficultyImage } from '@/ui/difficulty-image'
-import { useEscape } from '@/ui/hooks/use-escape'
-import { formatNumber } from '@/ui/screens/hud-format'
+import type { BestScore } from "@/ui/screens/statistics-screen"
+import { useEffect, useRef, type FormEvent, type KeyboardEvent } from "react"
+import { Button } from "@/ui/components/button"
+import { Heading } from "@/ui/components/heading"
+import { OptionGroup } from "@/ui/components/option-group"
+import { Panel } from "@/ui/components/panel"
+import { Screen } from "@/ui/components/screen"
+import { StatBar } from "@/ui/components/stat-bar"
+import { difficultyImage } from "@/ui/difficulty-image"
+import { useEscape } from "@/ui/hooks/use-escape"
+import { formatNumber } from "@/ui/screens/hud-format"
 
 const BRIEFINGS: Readonly<Record<string, string>> = {
-  easy: 'Reconnaissance. Ennemis fragiles, butin généreux.',
-  normal: 'L’opération telle qu’elle a été planifiée.',
-  hard: 'Résistance renforcée. Les réserves se font rares.',
-  nightmare: 'Aucune marge d’erreur. Bonne chance.',
+  easy: "Reconnaissance. Ennemis fragiles, butin généreux.",
+  normal: "L’opération telle qu’elle a été planifiée.",
+  hard: "Résistance renforcée. Les réserves se font rares.",
+  nightmare: "Aucune marge d’erreur. Bonne chance.",
 }
 
 const STATS: {
-  key: 'count' | 'health' | 'damage' | 'loot' | 'score'
+  key: "count" | "health" | "damage" | "loot" | "score"
   label: string
 }[] = [
-  { key: 'count', label: 'Effectifs ennemis' },
-  { key: 'health', label: 'Santé ennemie' },
-  { key: 'damage', label: 'Dégâts subis' },
-  { key: 'loot', label: 'Butin' },
-  { key: 'score', label: 'Score' },
+  { key: "count", label: "Effectifs ennemis" },
+  { key: "health", label: "Santé ennemie" },
+  { key: "damage", label: "Dégâts subis" },
+  { key: "loot", label: "Butin" },
+  { key: "score", label: "Score" },
 ]
 
-const multiplier = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 2 })
+const multiplier = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 2 })
 
 /** Stats are multipliers of the normal difficulty. */
 export interface MenuDifficulty {
@@ -61,12 +61,12 @@ export function DeploymentScreen({ difficulties, difficulty, onDifficultyChange,
   const picked = difficulties.find((entry) => entry.id === difficulty)!
   const best = bestScores.find((entry) => entry.difficulty === difficulty)
 
-  useEffect(() => formRef.current!.querySelector<HTMLElement>('[data-checked]')!.focus(), [])
+  useEffect(() => formRef.current!.querySelector<HTMLElement>("[data-checked]")!.focus(), [])
   useEscape(onBack)
 
   // A radio tile is not a native field: Enter has to submit by hand.
   function handleKeyDown(event: KeyboardEvent<HTMLFormElement>) {
-    if (event.key !== 'Enter' || (event.target as HTMLElement & { role: string }).role !== 'radio') return
+    if (event.key !== "Enter" || (event.target as HTMLElement & { role: string }).role !== "radio") return
 
     event.preventDefault()
     formRef.current!.requestSubmit()
@@ -82,9 +82,9 @@ export function DeploymentScreen({ difficulties, difficulty, onDifficultyChange,
       label="Déploiement"
       className="menu-screen deployment"
       hints={[
-        { keys: '↑ ↓', label: 'Difficulté' },
-        { keys: 'Entrée', label: 'Déployer' },
-        { keys: 'Échap', label: 'Retour' },
+        { keys: "↑ ↓", label: "Difficulté" },
+        { keys: "Entrée", label: "Déployer" },
+        { keys: "Échap", label: "Retour" },
       ]}
     >
       <form ref={formRef} onSubmit={handleSubmit} onKeyDown={handleKeyDown}>
@@ -124,7 +124,7 @@ export function DeploymentScreen({ difficulties, difficulty, onDifficultyChange,
           </div>
         </div>
         <p className="menu-screen__line deployment__record">
-          <span>Record</span> <b>{best ? formatNumber(best.score) : 'aucun'}</b>
+          <span>Record</span> <b>{best ? formatNumber(best.score) : "aucun"}</b>
         </p>
       </Panel>
     </Screen>

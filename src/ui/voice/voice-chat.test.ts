@@ -1,6 +1,6 @@
-import { describe, expect, it, vi } from 'vitest'
-import type { PlayerMessage, SessionMessage } from '@/game/net/session'
-import { RETRY_MS, VoiceChat } from '@/ui/voice/voice-chat'
+import { describe, expect, it, vi } from "vitest"
+import type { PlayerMessage, SessionMessage } from "@/game/net/session"
+import { RETRY_MS, VoiceChat } from "@/ui/voice/voice-chat"
 
 /** Sessions of one room, delivering signals as the relay does. */
 function room(late = false) {
@@ -13,13 +13,13 @@ function room(late = false) {
   return (id: number) => ({
     id,
     send(message: PlayerMessage) {
-      if (message.type !== 'signal') return
+      if (message.type !== "signal") return
 
       players.forEach((_, other) => {
         if (other === id) return
         if (message.to !== undefined && message.to !== other) return
 
-        deliver(other, { type: 'signal', from: id, data: message.data })
+        deliver(other, { type: "signal", from: id, data: message.data })
       })
     },
     receive(listener: (message: SessionMessage) => void) {
@@ -38,7 +38,7 @@ function fakePeer() {
     closed: false,
     addTrack() {},
     async setLocalDescription() {
-      const type = peer.remoteDescription ? 'answer' : 'offer'
+      const type = peer.remoteDescription ? "answer" : "offer"
       peer.localDescription = { type, sdp: type }
     },
     async setRemoteDescription(description: RTCSessionDescriptionInit) {
@@ -65,7 +65,7 @@ function join(session: ReturnType<ReturnType<typeof room>>, refuseFirstOffer = f
 
       if (refuseFirstOffer && !peers.length) {
         peer.setRemoteDescription = async (description: RTCSessionDescriptionInit) => {
-          if (description.type === 'offer') throw new Error('Refused')
+          if (description.type === "offer") throw new Error("Refused")
 
           return accept(description)
         }
@@ -81,11 +81,11 @@ function join(session: ReturnType<ReturnType<typeof room>>, refuseFirstOffer = f
 
 const settled = () => new Promise((resolve) => setTimeout(resolve))
 
-describe('VoiceChat', () => {
+describe("VoiceChat", () => {
   it.each([
     [0, 1],
     [1, 0],
-  ])('connects once, whoever turns it on first (%i)', async (first, second) => {
+  ])("connects once, whoever turns it on first (%i)", async (first, second) => {
     const session = room()
     const sessions = [
       session(0),
@@ -98,11 +98,11 @@ describe('VoiceChat', () => {
     const [low, high] = players
     expect(low.peers).toHaveLength(1)
     expect(high.peers).toHaveLength(1)
-    expect(low.peers[0].remoteDescription?.type).toBe('answer')
-    expect(high.peers[0].remoteDescription?.type).toBe('offer')
+    expect(low.peers[0].remoteDescription?.type).toBe("answer")
+    expect(high.peers[0].remoteDescription?.type).toBe("offer")
   })
 
-  it('keeps one connection when two hellos cross', async () => {
+  it("keeps one connection when two hellos cross", async () => {
     const session = room(true)
     const low = join(session(0))
     const high = join(session(1))
@@ -112,26 +112,26 @@ describe('VoiceChat', () => {
     expect(low.peers).toHaveLength(1)
     expect(high.peers).toHaveLength(1)
     expect(low.peers[0].closed).toBe(false)
-    expect(low.peers[0].remoteDescription?.type).toBe('answer')
-    expect(high.peers[0].remoteDescription?.type).toBe('offer')
+    expect(low.peers[0].remoteDescription?.type).toBe("answer")
+    expect(high.peers[0].remoteDescription?.type).toBe("offer")
   })
 
-  it('ignores an answer nobody asked for', async () => {
+  it("ignores an answer nobody asked for", async () => {
     const session = room()
     const player = join(session(0))
     session(1).send({
-      type: 'signal',
+      type: "signal",
       to: 0,
       data: {
-        kind: 'description',
-        description: { type: 'answer', sdp: 'late' },
+        kind: "description",
+        description: { type: "answer", sdp: "late" },
       },
     })
     await settled()
     expect(player.peers).toHaveLength(0)
   })
 
-  it('starts the connection again when an offer is refused', async () => {
+  it("starts the connection again when an offer is refused", async () => {
     vi.useFakeTimers()
 
     try {
@@ -142,14 +142,14 @@ describe('VoiceChat', () => {
 
       expect(high.peers).toHaveLength(2)
       expect(high.peers[0].closed).toBe(true)
-      expect(high.peers[1].remoteDescription?.type).toBe('offer')
-      expect(low.peers.at(-1)?.remoteDescription?.type).toBe('answer')
+      expect(high.peers[1].remoteDescription?.type).toBe("offer")
+      expect(low.peers.at(-1)?.remoteDescription?.type).toBe("answer")
     } finally {
       vi.useRealTimers()
     }
   })
 
-  it('closes the connection of a player who turns it off', async () => {
+  it("closes the connection of a player who turns it off", async () => {
     const session = room()
     const host = join(session(0))
     const guest = join(session(1))

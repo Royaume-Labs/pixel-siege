@@ -1,7 +1,7 @@
 name: TypeScript migration
 description: Step of the TypeScript migration
-title: '[TS N] refactor(typescript): short description'
-labels: ['area:typescript', 'priority:p0', 'order:strict', 'type:refactor']
+title: "[TS N] refactor(typescript): short description"
+labels: ["area:typescript", "priority:p0", "order:strict", "type:refactor"]
 body:
   - type: input
     id: step

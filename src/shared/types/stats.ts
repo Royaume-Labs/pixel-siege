@@ -1,6 +1,6 @@
 /* How far the players got in a chapter, as the server tells it. */
 
-export const CHAPTERS = ['royaume'] as const
+export const CHAPTERS = ["royaume"] as const
 
 export interface ChapterStats {
   /** Players who started the chapter. */

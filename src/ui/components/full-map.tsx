@@ -1,4 +1,4 @@
-import type { HudWholeMap } from '@/shared/types/hud'
+import type { HudWholeMap } from "@/shared/types/hud"
 
 export interface FullMapProps {
   map: HudWholeMap
@@ -8,10 +8,10 @@ export interface FullMapProps {
 
 const SIZE = 256
 const POINTS = [
-  ['N', '50%', '0%'],
-  ['E', '100%', '50%'],
-  ['S', '50%', '100%'],
-  ['O', '0%', '50%'],
+  ["N", "50%", "0%"],
+  ["E", "100%", "50%"],
+  ["S", "50%", "100%"],
+  ["O", "0%", "50%"],
 ] as const
 
 /**

@@ -1,4 +1,4 @@
-import type { PlayerMessage, Session, SessionMessage } from '@/game/net/session'
+import type { PlayerMessage, Session, SessionMessage } from "@/game/net/session"
 
 /** Solo play: one player, host of itself, and no socket. */
 export class LocalSession implements Session {
@@ -9,7 +9,7 @@ export class LocalSession implements Session {
 
   // Not `async`: the code is set before the promise is even awaited.
   host() {
-    this.code = 'LOCAL'
+    this.code = "LOCAL"
     return Promise.resolve(this.code)
   }
 
@@ -19,11 +19,11 @@ export class LocalSession implements Session {
   }
 
   send(message: PlayerMessage) {
-    if (this.code === null) throw new Error('Not in a session')
+    if (this.code === null) throw new Error("Not in a session")
     // Nobody else to connect a voice to.
-    if (message.type === 'signal' || message.type === 'checkpoint') return
+    if (message.type === "signal" || message.type === "checkpoint") return
 
-    const delivered: SessionMessage = message.type === 'input' || message.type === 'chat' ? { ...message, from: 0 } : message
+    const delivered: SessionMessage = message.type === "input" || message.type === "chat" ? { ...message, from: 0 } : message
 
     for (const listener of this.#listeners) listener(delivered)
   }

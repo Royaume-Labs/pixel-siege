@@ -1,20 +1,20 @@
-import { kitOf } from '@/game/systems/multiplayer/kit'
-import { decodeLook, encodeLook } from '@/game/data/wardrobe'
-import { KingZombie, Zombie } from '@/game/entities/enemy/zombies/index'
-import { createWounds, type Wounds } from '@/game/entities/enemy/wounds'
-import type { Enemy } from '@/game/entities/enemy/enemy'
+import { kitOf } from "@/game/systems/multiplayer/kit"
+import { decodeLook, encodeLook } from "@/game/data/wardrobe"
+import { KingZombie, Zombie } from "@/game/entities/enemy/zombies/index"
+import { createWounds, type Wounds } from "@/game/entities/enemy/wounds"
+import type { Enemy } from "@/game/entities/enemy/enemy"
 /* Players as rows of the replicated tables, both ways. */
-import type { EvadeKind } from '@/game/components/player/player-movement'
-import { Player } from '@/game/entities/player/player'
-import { EventBus } from '@/game/core/event-bus'
-import type { Row } from '@/game/net/world-delta'
-import type { WeaponRegistry } from '@/game/weapons/weapon-registry'
-import type { PlayerPosture } from '@/game/entities/player/player'
+import type { EvadeKind } from "@/game/components/player/player-movement"
+import { Player } from "@/game/entities/player/player"
+import { EventBus } from "@/game/core/event-bus"
+import type { Row } from "@/game/net/world-delta"
+import type { WeaponRegistry } from "@/game/weapons/weapon-registry"
+import type { PlayerPosture } from "@/game/entities/player/player"
 
 /** Centimetres are enough, and unmoved values cost nothing. */
 export const round = (value: number) => Math.round(value * 100) / 100
 
-const GESTURE_CLIPS = new Set(['anim-gesture-fist-bump', 'anim-gesture-middle-finger'])
+const GESTURE_CLIPS = new Set(["anim-gesture-fist-bump", "anim-gesture-middle-finger"])
 /** The wounds of a body nothing tore off yet: those of almost every row. */
 const WHOLE = JSON.stringify({ ...createWounds(), burst: undefined })
 
@@ -37,7 +37,7 @@ export function enemyRow(enemy: Enemy): Row {
     spawnDuration: enemy.spawnDuration,
     attackCd: round(Math.max(0, enemy.attackCd)),
     attackSeq: enemy instanceof Zombie ? enemy.attackSeq : 0,
-    attackName: enemy instanceof Zombie ? enemy.attackName : '',
+    attackName: enemy instanceof Zombie ? enemy.attackName : "",
     stage: enemy instanceof KingZombie ? enemy.stage : 0,
     wounds: whole(wounds) ? WHOLE : JSON.stringify({ ...wounds, burst: undefined }),
   }
@@ -45,24 +45,24 @@ export function enemyRow(enemy: Enemy): Row {
 
 export function applyEnemyRow(enemy: Enemy, row: Row) {
   const number = (name: string) => Number(row[name])
-  enemy.position.x = number('x')
-  enemy.position.y = number('y')
-  enemy.position.z = number('z')
-  enemy.yaw = number('yaw')
-  enemy.maxHp = number('maxHp')
-  enemy.hp = number('hp')
-  enemy.height = number('height')
-  enemy.spawnT = number('spawnT')
-  enemy.spawnDuration = number('spawnDuration')
-  enemy.attackCd = number('attackCd')
-  enemy.state = enemy.spawnT > 0 ? 'spawning' : 'moving'
+  enemy.position.x = number("x")
+  enemy.position.y = number("y")
+  enemy.position.z = number("z")
+  enemy.yaw = number("yaw")
+  enemy.maxHp = number("maxHp")
+  enemy.hp = number("hp")
+  enemy.height = number("height")
+  enemy.spawnT = number("spawnT")
+  enemy.spawnDuration = number("spawnDuration")
+  enemy.attackCd = number("attackCd")
+  enemy.state = enemy.spawnT > 0 ? "spawning" : "moving"
 
   if (enemy instanceof Zombie) {
-    enemy.attackSeq = number('attackSeq')
+    enemy.attackSeq = number("attackSeq")
     enemy.attackName = String(row.attackName)
   }
 
-  if (enemy instanceof KingZombie) enemy.stage = number('stage')
+  if (enemy instanceof KingZombie) enemy.stage = number("stage")
 
   if (row.wounds) {
     Object.assign(enemy.wounds, JSON.parse(row.wounds as string))
@@ -82,20 +82,20 @@ export function playerRow(player: Player): Row {
     alive: player.alive,
     winds: player.winds,
     look: encodeLook(player.look),
-    gesture: player.gesture?.clip ?? '',
+    gesture: player.gesture?.clip ?? "",
     hurtT: round(player.hurtT),
     kit: player.kit ?? JSON.stringify(kitOf(player)),
     posture: player.posture,
     moving: movement.moving,
     walkPhase: round(movement.walkPhase),
-    evade: movement.evade?.kind ?? '',
+    evade: movement.evade?.kind ?? "",
     shots: player.handling.shots,
     reloads: player.handling.reloads,
     reloadSeconds: round(player.handling.reloadSeconds),
     aiming: player.handling.aiming,
     // The weapon in hand, so that the others draw it, its skin included.
-    weapon: player.weaponry.current?.id ?? '',
-    mods: player.mods.join(','),
+    weapon: player.weaponry.current?.id ?? "",
+    mods: player.mods.join(","),
   }
 }
 
@@ -103,44 +103,44 @@ export function playerRow(player: Player): Row {
 export function remotePlayer(id: number, row: Row, weapons?: WeaponRegistry) {
   const player = new Player({ id: id + 1, events: new EventBus() })
   applyRow(player, row, weapons)
-  player.kit = String(row.kit ?? '')
+  player.kit = String(row.kit ?? "")
   return player
 }
 
 export function applyRow(player: Player, row: Row, weapons?: WeaponRegistry) {
   const number = (key: string) => Number(row[key]) || 0
-  player.position.x = number('x')
-  player.position.y = number('y')
-  player.position.z = number('z')
-  player.yaw = number('yaw')
-  player.pitch = number('pitch')
-  player.maxHp = number('maxHp') || player.maxHp
-  player.hp = number('hp')
+  player.position.x = number("x")
+  player.position.y = number("y")
+  player.position.z = number("z")
+  player.yaw = number("yaw")
+  player.pitch = number("pitch")
+  player.maxHp = number("maxHp") || player.maxHp
+  player.hp = number("hp")
   player.alive = Boolean(row.alive)
-  player.winds = number('winds')
+  player.winds = number("winds")
   player.setPosture(row.posture as PlayerPosture)
   player.movement.moving = Boolean(row.moving)
-  player.movement.walkPhase = number('walkPhase')
-  player.handling.shots = number('shots')
-  player.handling.reloads = number('reloads')
-  player.handling.reloadSeconds = number('reloadSeconds')
+  player.movement.walkPhase = number("walkPhase")
+  player.handling.shots = number("shots")
+  player.handling.reloads = number("reloads")
+  player.handling.reloadSeconds = number("reloadSeconds")
   player.handling.aiming = Boolean(row.aiming)
-  const look = String(row.look ?? '')
+  const look = String(row.look ?? "")
   if (look !== encodeLook(player.look)) player.look = decodeLook(look)
-  const gesture = String(row.gesture ?? '')
+  const gesture = String(row.gesture ?? "")
   player.gesture = GESTURE_CLIPS.has(gesture) ? { clip: gesture, left: 1 } : null
-  player.hurtT = number('hurtT')
-  const evade = String(row.evade ?? '') as EvadeKind | ''
+  player.hurtT = number("hurtT")
+  const evade = String(row.evade ?? "") as EvadeKind | ""
   if (!evade) player.movement.evade = null
   else if (player.movement.evade?.kind !== evade) {
     player.movement.startEvade(evade, 0, 0)
   }
-  player.mods = String(row.mods ?? '')
-    .split(',')
+  player.mods = String(row.mods ?? "")
+    .split(",")
     .filter(Boolean)
 
   // A stand-in holds the weapon its player holds: without the registry, it holds nothing.
-  const held = String(row.weapon ?? '')
+  const held = String(row.weapon ?? "")
 
   if (weapons && held && player.weaponry.current?.id !== held) {
     player.weaponry.reset()

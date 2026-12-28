@@ -3,12 +3,12 @@
  * Shown front three quarters, turned from the outside while it is looked at.
  * The picture of the ways into the shop.
  */
-import * as THREE from 'three'
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
-import { brighten, heldWeapon } from '@/game/render/arm-weapon'
-import type { ModelSource } from '@/game/render/model-factory'
+import * as THREE from "three"
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js"
+import { brighten, heldWeapon } from "@/game/render/arm-weapon"
+import type { ModelSource } from "@/game/render/model-factory"
 
-const ROOT = '/assets/models'
+const ROOT = "/assets/models"
 const FOV = 30
 
 /** How a model is first set: the turn of the pivot, its lean, and the room left around it. */
@@ -47,7 +47,7 @@ function free(root: THREE.Object3D) {
 }
 
 export async function createModelShowcase(canvas: HTMLCanvasElement, models: ModelSource | null) {
-  if (!models) throw new Error('No models to show')
+  if (!models) throw new Error("No models to show")
 
   const loader = new GLTFLoader()
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true })

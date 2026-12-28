@@ -226,7 +226,7 @@ html:not(.phone) .menu-screen__column--page .ui-back {
 }
 
 /* The privacy chosen: a lit segment among two. */
-.rooms__privacy .ui-button[aria-pressed='true'] {
+.rooms__privacy .ui-button[aria-pressed="true"] {
   color: var(--color-accent-ink);
   background: var(--color-accent);
   border-color: var(--color-accent);
@@ -346,7 +346,7 @@ html:not(.phone) .menu-screen__column--page .ui-back {
 
 /* Darker towards the edges: the menus sit on the dark side. */
 .panorama::after {
-  content: '';
+  content: "";
   position: absolute;
   inset: 0;
   background: linear-gradient(90deg, rgb(6 7 9 / 0.75), transparent 55%), radial-gradient(ellipse at center, transparent 50%, rgb(6 7 9 / 0.7) 100%);

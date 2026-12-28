@@ -1,6 +1,6 @@
-import { describe, expect, it } from 'vitest'
-import type { Player } from '@/game/entities/player/player'
-import { WeaponSway } from '@/game/render/weapon-sway'
+import { describe, expect, it } from "vitest"
+import type { Player } from "@/game/entities/player/player"
+import { WeaponSway } from "@/game/render/weapon-sway"
 
 const player = (over: object = {}) =>
   ({
@@ -15,8 +15,8 @@ const player = (over: object = {}) =>
     ...over,
   }) as unknown as Player
 
-describe('WeaponSway', () => {
-  it('lags behind the look, then comes back', () => {
+describe("WeaponSway", () => {
+  it("lags behind the look, then comes back", () => {
     const sway = new WeaponSway()
     const body = player()
     sway.update(1 / 60, body, false)
@@ -29,11 +29,11 @@ describe('WeaponSway', () => {
     expect(sway.yaw).toBeCloseTo(0, 3)
   })
 
-  it('cants into a slide, barely so down the sights', () => {
+  it("cants into a slide, barely so down the sights", () => {
     const body = player({
       movement: {
         velocity: { x: 0, z: -10 },
-        evade: { kind: 'slide' },
+        evade: { kind: "slide" },
         onGround: true,
       },
     })
@@ -49,11 +49,11 @@ describe('WeaponSway', () => {
     expect(sights.roll).toBeLessThan(0.05)
   })
 
-  it('tucks the weapon away through a roll', () => {
+  it("tucks the weapon away through a roll", () => {
     const body = player({
       movement: {
         velocity: { x: 0, z: -8 },
-        evade: { kind: 'roll-forward', time: 0.3, duration: 0.6 },
+        evade: { kind: "roll-forward", time: 0.3, duration: 0.6 },
         onGround: true,
       },
     })

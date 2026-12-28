@@ -60,7 +60,7 @@
 
 .hud-frame::before,
 .hud-frame::after {
-  content: '';
+  content: "";
   position: absolute;
   width: calc(8 * var(--hud-unit));
   height: calc(8 * var(--hud-unit));

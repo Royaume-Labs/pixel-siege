@@ -10,7 +10,7 @@
  * cooldown exactly like the `tryFire()`.
  */
 
-import type { TriggerInput, TriggerState } from '@/game/weapons/types'
+import type { TriggerInput, TriggerState } from "@/game/weapons/types"
 
 /** One shot per press. */
 export const tapTrigger = Object.freeze({
@@ -41,12 +41,12 @@ export const knifeTrigger = Object.freeze({
     state.rest = Math.max(0, (state.rest ?? 0) - dt)
 
     if (!state.remaining) {
-      if (input.altPressed && state.rest === 0) state.attack = 'slash'
-      else if (input.pressed || input.held) state.attack = 'stab'
+      if (input.altPressed && state.rest === 0) state.attack = "slash"
+      else if (input.pressed || input.held) state.attack = "stab"
       else return 0
       state.remaining = KNIFE[state.attack].hits
       state.step = -1
-      if (state.attack === 'slash') state.rest = KNIFE.slash.rest
+      if (state.attack === "slash") state.rest = KNIFE.slash.rest
     }
 
     if (state.timer > 0) return 0

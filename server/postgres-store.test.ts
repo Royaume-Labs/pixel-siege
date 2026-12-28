@@ -1,17 +1,17 @@
-import { describe, expect, it, vi } from 'vitest'
-import { MAX_PURCHASE_ROWS } from './game-store.ts'
-import { openPostgresStore } from './postgres-store.ts'
-import { TEST_DATABASE_URL, testStore } from './test-store.ts'
+import { describe, expect, it, vi } from "vitest"
+import { MAX_PURCHASE_ROWS } from "./game-store.ts"
+import { openPostgresStore } from "./postgres-store.ts"
+import { TEST_DATABASE_URL, testStore } from "./test-store.ts"
 
-const testing = testStore('purchases')
+const testing = testStore("purchases")
 
-describe('the PostgreSQL store', () => {
-  it('asks again while the database refuses, then gives up', async () => {
-    const warned = vi.spyOn(console, 'warn').mockImplementation(() => {})
+describe("the PostgreSQL store", () => {
+  it("asks again while the database refuses, then gives up", async () => {
+    const warned = vi.spyOn(console, "warn").mockImplementation(() => {})
 
     // Nothing listens there: every attempt is refused at once.
-    await expect(openPostgresStore('postgres://nobody@127.0.0.1:1/none', { connectAttempts: 3, connectDelayMs: 1 })).rejects.toThrow(
-      'PostgreSQL answered nothing after 3 attempts',
+    await expect(openPostgresStore("postgres://nobody@127.0.0.1:1/none", { connectAttempts: 3, connectDelayMs: 1 })).rejects.toThrow(
+      "PostgreSQL answered nothing after 3 attempts",
     )
     expect(warned).toHaveBeenCalledTimes(2)
 
@@ -19,8 +19,8 @@ describe('the PostgreSQL store', () => {
   })
 })
 
-describe.skipIf(!TEST_DATABASE_URL)('the PostgreSQL store, on a database', () => {
-  it('gives the oldest purchase way when the table is full', { timeout: 60_000 }, async () => {
+describe.skipIf(!TEST_DATABASE_URL)("the PostgreSQL store, on a database", () => {
+  it("gives the oldest purchase way when the table is full", { timeout: 60_000 }, async () => {
     const store = await testing.open()
 
     const fill = testing.client()
@@ -33,17 +33,17 @@ describe.skipIf(!TEST_DATABASE_URL)('the PostgreSQL store, on a database', () =>
     )
     await fill.end()
 
-    await store.savePurchase({ transaction: 'tx-late', player: 'discord:1', item: 'armory', price: 200, wave: 3, at: MAX_PURCHASE_ROWS + 1 })
+    await store.savePurchase({ transaction: "tx-late", player: "discord:1", item: "armory", price: 200, wave: 3, at: MAX_PURCHASE_ROWS + 1 })
 
-    expect(await store.purchase('tx-1')).toBeNull()
-    expect(await store.purchase('tx-2')).toMatchObject({ at: 2 })
-    expect(await store.purchase('tx-late')).toMatchObject({ at: MAX_PURCHASE_ROWS + 1 })
+    expect(await store.purchase("tx-1")).toBeNull()
+    expect(await store.purchase("tx-2")).toMatchObject({ at: 2 })
+    expect(await store.purchase("tx-late")).toMatchObject({ at: MAX_PURCHASE_ROWS + 1 })
     await store.close()
 
     const counted = testing.client()
 
     await counted.connect()
-    expect((await counted.query('SELECT count(*)::int AS total FROM roy_purchases')).rows[0].total).toBe(MAX_PURCHASE_ROWS)
+    expect((await counted.query("SELECT count(*)::int AS total FROM roy_purchases")).rows[0].total).toBe(MAX_PURCHASE_ROWS)
     await counted.end()
   })
 })

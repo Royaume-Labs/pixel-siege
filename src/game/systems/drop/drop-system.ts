@@ -2,10 +2,10 @@
  * The clock of the arrival and what each player does in it: stand, jump, fall,
  * glide, land. No rendering; the host of a session decides stands and jumps.
  */
-import { DROP, type DropMode } from '@/game/data/drop'
+import { DROP, type DropMode } from "@/game/data/drop"
 
-export type DropLight = 'red' | 'orange' | 'green'
-export type DropStage = 'seated' | 'standing' | 'queued' | 'running' | 'exiting' | 'freefall' | 'canopy' | 'landing' | 'landed'
+export type DropLight = "red" | "orange" | "green"
+export type DropStage = "seated" | "standing" | "queued" | "running" | "exiting" | "freefall" | "canopy" | "landing" | "landed"
 
 export interface Jumper {
   id: number
@@ -93,7 +93,7 @@ export class DropSystem {
     let jumper = this.jumpers.get(id)
 
     if (!jumper) {
-      const seat = this.mode === 'solo' ? 0 : this.#seats[id % SEATS]!
+      const seat = this.mode === "solo" ? 0 : this.#seats[id % SEATS]!
       jumper = { id, seat, stoodAt: null, jumpedAt: null }
       this.jumpers.set(id, jumper)
     }
@@ -125,10 +125,10 @@ export class DropSystem {
     const t = this.cabinTime
     const times = DROP[this.mode]
 
-    if (t >= times.green) return 'green'
+    if (t >= times.green) return "green"
 
-    const ready = this.mode === 'online' ? DROP.online.orange : DROP.solo.door
-    return t >= ready ? 'orange' : 'red'
+    const ready = this.mode === "online" ? DROP.online.orange : DROP.solo.door
+    return t >= ready ? "orange" : "red"
   }
 
   /** Seconds left before the light turns green. */
@@ -157,7 +157,7 @@ export class DropSystem {
 
   /** Metres from the spot of a player to the edge. */
   runSeconds(id: number): number {
-    if (this.mode === 'solo') return 0.8
+    if (this.mode === "solo") return 0.8
 
     const spot = DROP.line.front - DROP.line.gap * this.lineIndex(id)
     return (128 - spot) / 16 / DROP.run
@@ -178,30 +178,30 @@ export class DropSystem {
     return true
   }
 
-  prompt(id: number): 'stand' | 'jump' | null {
+  prompt(id: number): "stand" | "jump" | null {
     const jumper = this.jumpers.get(id)
 
     if (!jumper || jumper.jumpedAt !== null || this.cabinTime < 0) return null
-    if (this.mode === 'solo') {
-      return this.light === 'green' ? 'jump' : null
+    if (this.mode === "solo") {
+      return this.light === "green" ? "jump" : null
     }
     if (jumper.stoodAt === null) {
-      return this.light === 'red' ? null : 'stand'
+      return this.light === "red" ? null : "stand"
     }
 
     const walking = this.cabinTime < jumper.stoodAt + DROP.standUp
-    return this.light === 'green' && !walking && this.#doorFree(id) ? 'jump' : null
+    return this.light === "green" && !walking && this.#doorFree(id) ? "jump" : null
   }
 
   stand(id: number): boolean {
-    if (this.prompt(id) !== 'stand') return false
+    if (this.prompt(id) !== "stand") return false
 
     this.jumpers.get(id)!.stoodAt = this.cabinTime
     return true
   }
 
   jump(id: number): boolean {
-    if (this.prompt(id) !== 'jump') return false
+    if (this.prompt(id) !== "jump") return false
 
     this.#jumpNow(this.jumpers.get(id)!, this.cabinTime)
     return true
@@ -224,7 +224,7 @@ export class DropSystem {
 
     const t = this.cabinTime
 
-    if (this.mode === 'online' && t >= DROP.online.green) {
+    if (this.mode === "online" && t >= DROP.online.green) {
       for (const jumper of this.jumpers.values()) {
         jumper.stoodAt ??= DROP.online.green
       }
@@ -276,7 +276,7 @@ export class DropSystem {
 
     if (!jumper || jumper.jumpedAt === null) return null
 
-    const rise = this.mode === 'solo' ? DROP.standUp : 0
+    const rise = this.mode === "solo" ? DROP.standUp : 0
     return jumper.jumpedAt + rise + this.runSeconds(id) + DROP.jumpExit
   }
 
@@ -285,31 +285,31 @@ export class DropSystem {
     stage: DropStage
     t: number
   } {
-    if (this.skipped) return { stage: 'landed', t: 0 }
+    if (this.skipped) return { stage: "landed", t: 0 }
 
     const jumper = this.jumpers.get(id)
     const now = this.cabinTime
 
-    if (!jumper || jumper.stoodAt === null) return { stage: 'seated', t: now }
+    if (!jumper || jumper.stoodAt === null) return { stage: "seated", t: now }
     if (jumper.jumpedAt === null) {
       const t = now - jumper.stoodAt
-      return t < DROP.standUp ? { stage: 'standing', t } : { stage: 'queued', t: t - DROP.standUp }
+      return t < DROP.standUp ? { stage: "standing", t } : { stage: "queued", t: t - DROP.standUp }
     }
 
     let t = now - jumper.jumpedAt
 
-    if (this.mode === 'solo') {
-      if (t < DROP.standUp) return { stage: 'standing', t }
+    if (this.mode === "solo") {
+      if (t < DROP.standUp) return { stage: "standing", t }
 
       t -= DROP.standUp
     }
 
     const steps: [DropStage, number][] = [
-      ['running', this.runSeconds(id)],
-      ['exiting', DROP.jumpExit],
-      ['freefall', DROP.freefall],
-      ['canopy', DROP.canopy],
-      ['landing', DROP.touchdown],
+      ["running", this.runSeconds(id)],
+      ["exiting", DROP.jumpExit],
+      ["freefall", DROP.freefall],
+      ["canopy", DROP.canopy],
+      ["landing", DROP.touchdown],
     ]
 
     for (const [stage, duration] of steps) {
@@ -318,12 +318,12 @@ export class DropSystem {
       t -= duration
     }
 
-    return { stage: 'landed', t }
+    return { stage: "landed", t }
   }
 
   /** The local player has the ground under their feet again. */
   get grounded() {
-    return this.stage(this.localId).stage === 'landed'
+    return this.stage(this.localId).stage === "landed"
   }
 
   /** Cabin time the last player lands, once everyone has jumped. */

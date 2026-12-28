@@ -1,19 +1,19 @@
-import { describe, expect, it } from 'vitest'
-import { PLAYER_VIEWS } from '@/game/core/constants'
-import { EventBus } from '@/game/core/event-bus'
-import { COMBAT_TUNING } from '@/game/data/weapon-profiles'
-import { STANDARD_ZOMBIE } from '@/game/data/zombies/standard'
-import { MAX_HIT_SHARE } from '@/game/data/zombies/spawn-rules'
-import { PLAYER_DIMENSIONS } from '@/game/entities/player/player-state'
-import { StandardZombie } from '@/game/entities/enemy/zombies/standard-zombie'
-import { aimDirection } from '@/game/weapons/capabilities/deliveries'
-import { World } from '@/game/world/world'
-import { KingdomMap } from '@/game/world/royaume/kingdom-map'
-import { groundHeight } from '@/game/world/royaume/ground'
-import { shoulderPivot } from '@/game/systems/camera/third-person-framing'
-import { createBox, createBoxWorld } from '@/game/systems/player/player-test-world'
-import { pressFire, setup, type Context } from '@/game/systems/combat/combat-test-helper'
-import type { BodyZone } from '@/game/entities/enemy/wounds'
+import { describe, expect, it } from "vitest"
+import { PLAYER_VIEWS } from "@/game/core/constants"
+import { EventBus } from "@/game/core/event-bus"
+import { COMBAT_TUNING } from "@/game/data/weapon-profiles"
+import { STANDARD_ZOMBIE } from "@/game/data/zombies/standard"
+import { MAX_HIT_SHARE } from "@/game/data/zombies/spawn-rules"
+import { PLAYER_DIMENSIONS } from "@/game/entities/player/player-state"
+import { StandardZombie } from "@/game/entities/enemy/zombies/standard-zombie"
+import { aimDirection } from "@/game/weapons/capabilities/deliveries"
+import { World } from "@/game/world/world"
+import { KingdomMap } from "@/game/world/royaume/kingdom-map"
+import { groundHeight } from "@/game/world/royaume/ground"
+import { shoulderPivot } from "@/game/systems/camera/third-person-framing"
+import { createBox, createBoxWorld } from "@/game/systems/player/player-test-world"
+import { pressFire, setup, type Context } from "@/game/systems/combat/combat-test-helper"
+import type { BodyZone } from "@/game/entities/enemy/wounds"
 
 const SPEC = STANDARD_ZOMBIE
 /** Where a shot is aimed on a body, as a share of its height: the middle of the torso, of the head. */
@@ -31,16 +31,16 @@ const FIRST_PERSON: Aim = { view: PLAYER_VIEWS.FIRST_PERSON }
 const THIRD_PERSON: Aim = { view: PLAYER_VIEWS.THIRD_PERSON }
 const SIGHTS_UP: Aim = { view: PLAYER_VIEWS.THIRD_PERSON, aiming: true }
 const VIEWS: [string, Aim][] = [
-  ['first person', FIRST_PERSON],
-  ['third person', THIRD_PERSON],
-  ['third person, sights up', SIGHTS_UP],
+  ["first person", FIRST_PERSON],
+  ["third person", THIRD_PERSON],
+  ["third person, sights up", SIGHTS_UP],
 ]
 
 /** A standard zombie past its entrance, during which nothing hurts it. */
 function standingZombie(id: number, x: number, y: number, z: number) {
   const enemy = new StandardZombie({
     id,
-    kind: 'zombie-standard',
+    kind: "zombie-standard",
     definition: SPEC,
     behaviours: [],
     events: new EventBus(),
@@ -108,11 +108,11 @@ function shoot(weapon: string, aim: Aim, zone: Zone, distance: number, world = c
   }
 }
 
-describe('CombatSystem at long range', () => {
-  describe.each(VIEWS)('from %s', (_label, aim) => {
-    it.each([40, 120, 160] as const)('lands a sniper shot on the torso and on the head of a zombie %i m ahead', (distance) => {
-      for (const zone of ['torso', 'head'] as const) {
-        const shot = shoot('sniper', aim, zone, distance)
+describe("CombatSystem at long range", () => {
+  describe.each(VIEWS)("from %s", (_label, aim) => {
+    it.each([40, 120, 160] as const)("lands a sniper shot on the torso and on the head of a zombie %i m ahead", (distance) => {
+      for (const zone of ["torso", "head"] as const) {
+        const shot = shoot("sniper", aim, zone, distance)
 
         expect(shot.zone).toBe(zone)
         // A zombie never loses more than a share of its health to one hit.
@@ -120,32 +120,32 @@ describe('CombatSystem at long range', () => {
       }
     })
 
-    it('reaches a zombie further than 160 m', () => {
+    it("reaches a zombie further than 160 m", () => {
       for (const distance of [180, 400]) {
-        const shot = shoot('sniper', aim, 'head', distance)
+        const shot = shoot("sniper", aim, "head", distance)
 
-        expect(shot.zone).toBe('head')
+        expect(shot.zone).toBe("head")
         expect(shot.enemy.hp).toBeLessThan(SPEC.hp)
       }
     })
 
-    it('hits the torso of a zombie 120 m ahead with the rifle', () => {
-      const shot = shoot('rifle', aim, 'torso', 120)
+    it("hits the torso of a zombie 120 m ahead with the rifle", () => {
+      const shot = shoot("rifle", aim, "torso", 120)
 
-      expect(shot.zone).toBe('torso')
+      expect(shot.zone).toBe("torso")
       expect(shot.enemy.hp).toBeCloseTo(SPEC.hp - 27)
     })
   })
 
-  it('counts the pellets of a shotgun past the distance of their falloff', () => {
-    const shot = shoot('shotgun', FIRST_PERSON, 'torso', 120)
+  it("counts the pellets of a shotgun past the distance of their falloff", () => {
+    const shot = shoot("shotgun", FIRST_PERSON, "torso", 120)
 
-    expect(shot.zone).toBe('torso')
+    expect(shot.zone).toBe("torso")
     // 26 m behind, a pellet keeps 35 % of its 14 damage.
     expect(shot.enemy.hp).toBeCloseTo(SPEC.hp - 9 * 14 * 0.35)
   })
 
-  describe('a thin obstacle between', () => {
+  describe("a thin obstacle between", () => {
     const distance = 120
     const eye = PLAYER_DIMENSIONS.eyeHeight
     const torso = AIMED_AT.torso * SPEC.height
@@ -153,18 +153,18 @@ describe('CombatSystem at long range', () => {
     const bulletAt = (z: number) => eye + ((torso - eye) * z) / distance
     const fence = { minx: -3, maxx: 3, minz: 10, maxz: 10.14 }
 
-    it('does not stop the shot when the bullet passes over it', () => {
+    it("does not stop the shot when the bullet passes over it", () => {
       // The bullet lowers by half a millimetre across the fence: its top stays 2 mm under the bullet.
       const low = createBox({ ...fence, miny: 0, maxy: bulletAt(fence.maxz) - 0.002 })
-      const shot = shoot('sniper', FIRST_PERSON, 'torso', distance, createBoxWorld({ box: low }))
+      const shot = shoot("sniper", FIRST_PERSON, "torso", distance, createBoxWorld({ box: low }))
 
-      expect(shot.zone).toBe('torso')
+      expect(shot.zone).toBe("torso")
       expect(shot.enemy.hp).toBeLessThan(SPEC.hp)
     })
 
-    it('stops the shot where the bullet crosses it', () => {
+    it("stops the shot where the bullet crosses it", () => {
       const high = createBox({ ...fence, miny: 0, maxy: bulletAt(fence.minz) + 0.002 })
-      const shot = shoot('sniper', FIRST_PERSON, 'torso', distance, createBoxWorld({ box: high }))
+      const shot = shoot("sniper", FIRST_PERSON, "torso", distance, createBoxWorld({ box: high }))
 
       expect(shot.zone).toBeNull()
       expect(shot.enemy.hp).toBe(SPEC.hp)
@@ -172,8 +172,8 @@ describe('CombatSystem at long range', () => {
     })
   })
 
-  describe('on the relief of the kingdom', () => {
-    const kingdom = new World({ generator: new KingdomMap() }).regenerate('A')
+  describe("on the relief of the kingdom", () => {
+    const kingdom = new World({ generator: new KingdomMap() }).regenerate("A")
     const ramp = { x: 0, foot: -270 }
 
     /** Fire from the foot of the ramp at the torso of a zombie on the ground `ahead` metres up its axis. */
@@ -183,17 +183,17 @@ describe('CombatSystem at long range', () => {
       const pitch = Math.atan2(enemy.position.y + AIMED_AT.torso * SPEC.height - (feet.y + PLAYER_DIMENSIONS.eyeHeight), ahead)
       return {
         enemy,
-        ctx: fire('sniper', FIRST_PERSON, pitch, [enemy], kingdom, feet, 0),
+        ctx: fire("sniper", FIRST_PERSON, pitch, [enemy], kingdom, feet, 0),
       }
     }
 
-    it('hits a zombie up the slope of the ramp', () => {
+    it("hits a zombie up the slope of the ramp", () => {
       const shot = upTheRamp(73)
 
-      expect(landed(shot.ctx, shot.enemy)).toBe('torso')
+      expect(landed(shot.ctx, shot.enemy)).toBe("torso")
     })
 
-    it('leaves the shot on the ramp when its surface hides the zombie', () => {
+    it("leaves the shot on the ramp when its surface hides the zombie", () => {
       const shot = upTheRamp(93)
       const end = shot.ctx.fired[0]!.fx.beams[0]!.to
 

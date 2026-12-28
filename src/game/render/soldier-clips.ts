@@ -1,9 +1,9 @@
-import { PLAYER_POSTURES } from '@/game/core/constants'
-import type { Player } from '@/game/entities/player/player'
+import { PLAYER_POSTURES } from "@/game/core/constants"
+import type { Player } from "@/game/entities/player/player"
 
 /** The player state clip selection reads. */
-export type CharacterClipState = Pick<Player, 'posture' | 'moving' | 'grounded' | 'vy' | 'yaw'> &
-  Partial<Pick<Player, 'alive' | 'hurtT' | 'landingTimer' | 'gesture'>> & {
+export type CharacterClipState = Pick<Player, "posture" | "moving" | "grounded" | "vy" | "yaw"> &
+  Partial<Pick<Player, "alive" | "hurtT" | "landingTimer" | "gesture">> & {
     movement?: {
       sprinting?: boolean
       evade?: {
@@ -20,14 +20,14 @@ export const SLIDE_TURN = 1.25
 const SLIDE_TURN_SHARE = 1 / 6
 
 /** Heading offset of the third-person body during a side slide. */
-export function slideTurn(evade: CharacterClipState['movement']) {
+export function slideTurn(evade: CharacterClipState["movement"]) {
   const slide = evade?.evade
   // Only the side slides turn the body: the other goes where it looks.
-  if (!slide?.kind.startsWith('slide-')) return 0
+  if (!slide?.kind.startsWith("slide-")) return 0
 
   const progress = slide.time / slide.duration
   const ease = Math.min(1, progress / SLIDE_TURN_SHARE, (1 - progress) / SLIDE_TURN_SHARE)
-  return (slide.kind === 'slide-left' ? 1 : -1) * SLIDE_TURN * ease
+  return (slide.kind === "slide-left" ? 1 : -1) * SLIDE_TURN * ease
 }
 
 /** Intention below this share of a direction does not pick a sideways gait. */
@@ -38,7 +38,7 @@ const STRAFE_THRESHOLD = 0.1
  * `forward`, `backward`, `left` or `right`. Forward wins on diagonals.
  */
 function gaitDirection(
-  { yaw }: Pick<Player, 'yaw'>,
+  { yaw }: Pick<Player, "yaw">,
   velocity: {
     x: number
     z: number
@@ -50,26 +50,26 @@ function gaitDirection(
   const right = velocity.x * cos - velocity.z * sin
 
   if (Math.abs(forward) >= Math.abs(right) - STRAFE_THRESHOLD) {
-    return forward < 0 ? 'backward' : 'forward'
+    return forward < 0 ? "backward" : "forward"
   }
 
-  return right < 0 ? 'left' : 'right'
+  return right < 0 ? "left" : "right"
 }
 
 // Upright gaits run; sprinting forward swaps in `anim-sprint`.
 const STANDING_GAITS = Object.freeze({
-  forward: 'anim-run-forward',
-  backward: 'anim-walk-backward',
-  left: 'anim-run-strafe-left',
-  right: 'anim-run-strafe-right',
+  forward: "anim-run-forward",
+  backward: "anim-walk-backward",
+  left: "anim-run-strafe-left",
+  right: "anim-run-strafe-right",
 })
 const CROUCHED_GAITS = Object.freeze({
-  forward: 'anim-crouch-walk',
-  backward: 'anim-crouch-walk',
-  left: 'anim-crouch-strafe-left',
-  right: 'anim-crouch-strafe-right',
+  forward: "anim-crouch-walk",
+  backward: "anim-crouch-walk",
+  left: "anim-crouch-strafe-left",
+  right: "anim-crouch-strafe-right",
 })
-const PRONE_GAITS = Object.freeze({ forward: 'anim-crawl-forward', backward: 'anim-crawl-backward', left: 'anim-crawl-strafe', right: 'anim-crawl-strafe' })
+const PRONE_GAITS = Object.freeze({ forward: "anim-crawl-forward", backward: "anim-crawl-backward", left: "anim-crawl-strafe", right: "anim-crawl-strafe" })
 
 /**
  * Clip the third-person representation plays for a player state.
@@ -90,38 +90,38 @@ export function selectCharacterClip(
   const loop = (name: string) => ({ name, loop: true })
   const once = (name: string) => ({ name, loop: false })
 
-  if (player.alive === false) return once('anim-fall-backward')
+  if (player.alive === false) return once("anim-fall-backward")
 
   const evade = player.movement?.evade?.kind
 
   if (evade) {
-    return evade.startsWith('roll') ? once(`anim-${evade}`) : loop('anim-slide-glide')
+    return evade.startsWith("roll") ? once(`anim-${evade}`) : loop("anim-slide-glide")
   }
   // Standing still, what happens to the body shows before its idle.
   if (!moving && grounded && posture === PLAYER_POSTURES.STANDING) {
     if (player.gesture) return once(player.gesture.clip)
-    if ((player.hurtT ?? 0) > 0) return once('anim-impact-reaction')
-    if ((player.landingTimer ?? 0) > 0) return once('anim-jump-landing')
+    if ((player.hurtT ?? 0) > 0) return once("anim-impact-reaction")
+    if ((player.landingTimer ?? 0) > 0) return once("anim-jump-landing")
   }
 
   switch (posture) {
     case PLAYER_POSTURES.CROUCHED:
-      return loop(moving ? CROUCHED_GAITS[gaitDirection(player, velocity)] : 'anim-idle-crouched')
+      return loop(moving ? CROUCHED_GAITS[gaitDirection(player, velocity)] : "anim-idle-crouched")
     case PLAYER_POSTURES.PRONE:
-      return loop(moving ? PRONE_GAITS[gaitDirection(player, velocity)] : 'anim-idle-prone')
+      return loop(moving ? PRONE_GAITS[gaitDirection(player, velocity)] : "anim-idle-prone")
     case PLAYER_POSTURES.SLIDING:
-      return loop('anim-slide-glide')
+      return loop("anim-slide-glide")
     case PLAYER_POSTURES.ROLLING:
-      return once('anim-roll-forward')
+      return once("anim-roll-forward")
     default:
       if (!grounded) {
-        return player.vy > 0 ? loop('anim-jump-airborne') : once('anim-jump-descent')
+        return player.vy > 0 ? loop("anim-jump-airborne") : once("anim-jump-descent")
       }
-      if (!moving) return loop('anim-idle-breathing')
+      if (!moving) return loop("anim-idle-breathing")
 
       {
         const gait = gaitDirection(player, velocity)
-        return loop(gait === 'forward' && player.movement?.sprinting ? 'anim-sprint' : STANDING_GAITS[gait])
+        return loop(gait === "forward" && player.movement?.sprinting ? "anim-sprint" : STANDING_GAITS[gait])
       }
   }
 }

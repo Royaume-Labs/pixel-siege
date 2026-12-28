@@ -1,4 +1,4 @@
-import { deepFreeze } from '@/shared/utils/deep-freeze'
+import { deepFreeze } from "@/shared/utils/deep-freeze"
 
 export interface LootContainerDefinition {
   /** Clip of the model that opens the container. */
@@ -14,9 +14,9 @@ export interface LootContainerDefinition {
   }[]
 }
 
-export const LOOT_CONTAINERS: Readonly<Record<'chest', LootContainerDefinition>> = deepFreeze({
+export const LOOT_CONTAINERS: Readonly<Record<"chest", LootContainerDefinition>> = deepFreeze({
   chest: {
-    openAnimation: 'opening',
+    openAnimation: "opening",
     /** The length of the opening clip of the owner's chests. */
     openSeconds: 0.9,
     revealSeconds: 0.8,

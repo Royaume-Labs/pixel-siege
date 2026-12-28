@@ -1,8 +1,8 @@
-import type { SavedGame } from '@/shared/types/saved-game'
-import { deleteGame, leaveGame, saveGame } from '@/ui/hooks/use-saved-games'
+import type { SavedGame } from "@/shared/types/saved-game"
+import { deleteGame, leaveGame, saveGame } from "@/ui/hooks/use-saved-games"
 
 export function reportSaveError(error: unknown) {
-  console.error('Cannot reach the saved games', error)
+  console.error("Cannot reach the saved games", error)
 }
 
 /** The save of the run under way, on the server. */

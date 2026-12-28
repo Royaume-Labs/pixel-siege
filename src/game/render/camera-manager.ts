@@ -1,10 +1,10 @@
-import * as THREE from 'three'
+import * as THREE from "three"
 
 /** Perspective of the game camera. */
 export const CAMERA_DEFAULTS = Object.freeze({ fov: 78, aspect: 1, near: 0.06, far: 500 })
 
 /** View modes of the camera. `CameraController` gives each one its pose. */
-export const CAMERA_VIEWS = Object.freeze({ FIRST_PERSON: 'first-person', THIRD_PERSON: 'third-person' })
+export const CAMERA_VIEWS = Object.freeze({ FIRST_PERSON: "first-person", THIRD_PERSON: "third-person" })
 
 const VALID_VIEWS: ReadonlySet<string> = new Set(Object.values(CAMERA_VIEWS))
 
@@ -67,7 +67,7 @@ export class CameraManager {
     this.#assertNotDisposed()
 
     if (!(width > 0) || !(height > 0)) {
-      throw new RangeError('Camera viewport dimensions must be positive')
+      throw new RangeError("Camera viewport dimensions must be positive")
     }
 
     this.camera.aspect = width / height
@@ -83,7 +83,7 @@ export class CameraManager {
     this.#assertNotDisposed()
 
     if (!Number.isFinite(fov) || fov <= 0) {
-      throw new RangeError('Camera fov must be a positive finite number')
+      throw new RangeError("Camera fov must be a positive finite number")
     }
 
     this.camera.fov = fov
@@ -109,7 +109,7 @@ export class CameraManager {
 
   #assertNotDisposed() {
     if (this.disposed) {
-      throw new Error('Cannot use a disposed camera manager')
+      throw new Error("Cannot use a disposed camera manager")
     }
   }
 }

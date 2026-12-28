@@ -1,4 +1,4 @@
-import { useEffect, useState, type RefObject } from 'react'
+import { useEffect, useState, type RefObject } from "react"
 
 /**
  * The groups of a list that are on screen or near it, by their `data-group`:
@@ -10,13 +10,13 @@ export function useVisibleGroups(container: RefObject<HTMLElement | null>, count
   useEffect(() => {
     const root = container.current
 
-    if (!root || typeof IntersectionObserver === 'undefined') return undefined
+    if (!root || typeof IntersectionObserver === "undefined") return undefined
 
     const shown = new Set<string>()
     const observer = new IntersectionObserver(
       (entries) => {
         for (const { target, isIntersecting } of entries) {
-          const group = target.getAttribute('data-group')!
+          const group = target.getAttribute("data-group")!
 
           if (isIntersecting) shown.add(group)
           else shown.delete(group)
@@ -24,10 +24,10 @@ export function useVisibleGroups(container: RefObject<HTMLElement | null>, count
 
         setVisible(new Set(shown))
       },
-      { root, rootMargin: '240px 0px' },
+      { root, rootMargin: "240px 0px" },
     )
 
-    for (const group of root.querySelectorAll('[data-group]')) observer.observe(group)
+    for (const group of root.querySelectorAll("[data-group]")) observer.observe(group)
 
     return () => observer.disconnect()
   }, [container, count])

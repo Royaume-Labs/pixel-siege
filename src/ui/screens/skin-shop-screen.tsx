@@ -2,17 +2,17 @@
  * BOUTIQUE: the skins for sale, then the page of one: what it is on the left,
  * the weapon in hand on the right. Bought on a confirmation: never in one click.
  */
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
-import { KINGDOM_ARMS } from '@/game/data/kingdom-arms'
-import { ALL_WEAPONS, COMMON_SKIN, skinFile, SKIN_RARITIES, skinKey, skinPrice, skinsOf, type SkinDefinition } from '@/game/data/skins'
-import type { SkinAccount, SkinPurchase } from '@/shared/types/skins'
-import { Button } from '@/ui/components/button'
-import { CardButton } from '@/ui/components/card-button'
-import { ConfirmDialog } from '@/ui/components/confirm-dialog'
-import { PageScreen } from '@/ui/components/page-screen'
-import { PurchaseAnnouncement } from '@/ui/components/purchase-announcement'
-import { RoyIcon } from '@/ui/components/roy-icon'
-import { formatNumber } from '@/ui/screens/hud-format'
+import { useEffect, useRef, useState, type CSSProperties } from "react"
+import { KINGDOM_ARMS } from "@/game/data/kingdom-arms"
+import { ALL_WEAPONS, COMMON_SKIN, skinFile, SKIN_RARITIES, skinKey, skinPrice, skinsOf, type SkinDefinition } from "@/game/data/skins"
+import type { SkinAccount, SkinPurchase } from "@/shared/types/skins"
+import { Button } from "@/ui/components/button"
+import { CardButton } from "@/ui/components/card-button"
+import { ConfirmDialog } from "@/ui/components/confirm-dialog"
+import { PageScreen } from "@/ui/components/page-screen"
+import { PurchaseAnnouncement } from "@/ui/components/purchase-announcement"
+import { RoyIcon } from "@/ui/components/roy-icon"
+import { formatNumber } from "@/ui/screens/hud-format"
 
 /** The weapon drawn by the game on the canvas it is given. */
 export interface SkinPreview {
@@ -24,7 +24,7 @@ export interface SkinShopScreenProps {
   /** `null` until the server has answered. */
   account: SkinAccount | null
   createPreview: (canvas: HTMLCanvasElement) => SkinPreview
-  onBuy: (weapon: string, skin: string) => Promise<SkinPurchase | 'failed'>
+  onBuy: (weapon: string, skin: string) => Promise<SkinPurchase | "failed">
   onWear: (weapon: string, skin: string) => void
   onRefresh: () => void
   onBack: () => void
@@ -47,41 +47,41 @@ function offersOf(filter: string): Offer[] {
 }
 
 const REFUSALS: Readonly<Record<string, string>> = {
-  insufficient: 'Pas assez de ROY.',
-  'unknown-player': 'Aucun compte ROY : connectez-vous d’abord au casino.',
-  failed: 'Achat impossible pour le moment.',
+  insufficient: "Pas assez de ROY.",
+  "unknown-player": "Aucun compte ROY : connectez-vous d’abord au casino.",
+  failed: "Achat impossible pour le moment.",
 }
 
-const tint = (color: string) => ({ '--rarity': color }) as CSSProperties
+const tint = (color: string) => ({ "--rarity": color }) as CSSProperties
 
 /** A reel of film, for a skin that moves. */
-const FILM = 'M1 2h10v1H1zM1 9h10v1H1zM2 3h2v2H2zM6 3h2v2H6zM10 3h1v2h-1zM2 7h2v2H2zM6 7h2v2H6zM10 7h1v2h-1z'
+const FILM = "M1 2h10v1H1zM1 9h10v1H1zM2 3h2v2H2zM6 3h2v2H6zM10 3h1v2h-1zM2 7h2v2H2zM6 7h2v2H6zM10 7h1v2h-1z"
 /** A spark, for a skin that shines. */
-const SPARK = 'M5 0h2v4h4v2H7v6H5V6H1V4h4z'
+const SPARK = "M5 0h2v4h4v2H7v6H5V6H1V4h4z"
 
-const appliesTo = ({ weapon, skin }: Offer) => (skin.universal ? 'Toutes les armes' : KINGDOM_ARMS[weapon]!.name)
+const appliesTo = ({ weapon, skin }: Offer) => (skin.universal ? "Toutes les armes" : KINGDOM_ARMS[weapon]!.name)
 
 /** What makes a skin more than a colour: it moves, or it shines. */
 const BADGES: Readonly<
   Record<
-    'anim' | 'glow',
+    "anim" | "glow",
     {
       label: string
       title: string
     }
   >
 > = {
-  anim: { label: 'ANIMÉ', title: 'Skin animé' },
-  glow: { label: 'LUMINEUX', title: 'Skin lumineux' },
+  anim: { label: "ANIMÉ", title: "Skin animé" },
+  glow: { label: "LUMINEUX", title: "Skin lumineux" },
 }
 
 function badges(skin: SkinDefinition) {
-  return (Object.keys(BADGES) as ('anim' | 'glow')[])
+  return (Object.keys(BADGES) as ("anim" | "glow")[])
     .filter((effect) => skin[effect])
     .map((effect) => (
       <span key={effect} className={`skin-shop__badge skin-shop__badge--${effect}`} title={BADGES[effect].title}>
         <svg viewBox="0 0 12 12" shapeRendering="crispEdges" aria-hidden="true">
-          <path fill="currentColor" fillRule="evenodd" d={effect === 'anim' ? FILM : SPARK} />
+          <path fill="currentColor" fillRule="evenodd" d={effect === "anim" ? FILM : SPARK} />
         </svg>
         {BADGES[effect].label}
       </span>
@@ -97,7 +97,7 @@ export function SkinShopScreen({ account, createPreview, onBuy, onWear, onRefres
   const [example, setExample] = useState(0)
   const [asking, setAsking] = useState(false)
   const [buying, setBuying] = useState(false)
-  const [note, setNote] = useState('')
+  const [note, setNote] = useState("")
   const [bought, setBought] = useState<{
     key: number
     name: string
@@ -130,7 +130,7 @@ export function SkinShopScreen({ account, createPreview, onBuy, onWear, onRefres
   useEffect(() => {
     if (!shown || !skinId) return
 
-    preview.current?.show(shown, skinId).catch((error: unknown) => console.error('Cannot show a skin', error))
+    preview.current?.show(shown, skinId).catch((error: unknown) => console.error("Cannot show a skin", error))
   }, [shown, skinId])
 
   const owns = ({ weapon, skin }: Offer) => !!account?.owned.includes(skinKey(weapon, skin.id))
@@ -168,18 +168,18 @@ export function SkinShopScreen({ account, createPreview, onBuy, onWear, onRefres
                 title={entry.skin.name}
                 description={
                   <>
-                    <img className="skin-shop__icon" src={skinFile(entry.weapon, entry.skin.id, '-icon')} alt="" loading="lazy" />
+                    <img className="skin-shop__icon" src={skinFile(entry.weapon, entry.skin.id, "-icon")} alt="" loading="lazy" />
                     <b className="skin-shop__rarity">{name}</b> {badges(entry.skin)}
                     <br />
                     {appliesTo(entry)}
                     <br />
-                    {owns(entry) ? 'Possédé' : price(entry)}
+                    {owns(entry) ? "Possédé" : price(entry)}
                   </>
                 }
                 onClick={() => {
                   setOfferAt(at)
                   setExample(0)
-                  setNote('')
+                  setNote("")
                 }}
               />
             )
@@ -196,7 +196,7 @@ export function SkinShopScreen({ account, createPreview, onBuy, onWear, onRefres
   // From one skin to the next without closing its preview.
   const step = (way: number) => {
     setExample(0)
-    setNote('')
+    setNote("")
     setOfferAt((offerAt + way + offers.length) % offers.length)
   }
 
@@ -205,8 +205,8 @@ export function SkinShopScreen({ account, createPreview, onBuy, onWear, onRefres
     setBuying(true)
     const result = await onBuy(weapon, skin.id)
     setBuying(false)
-    setNote(REFUSALS[result] ?? '')
-    if (result === 'paid') setBought((last) => ({ key: (last?.key ?? 0) + 1, name: skin.name }))
+    setNote(REFUSALS[result] ?? "")
+    if (result === "paid") setBought((last) => ({ key: (last?.key ?? 0) + 1, name: skin.name }))
   }
 
   return (
@@ -231,7 +231,7 @@ export function SkinShopScreen({ account, createPreview, onBuy, onWear, onRefres
           </dl>
           {skin.universal && <Button onClick={() => setExample((at) => (at + 1) % WEAPONS.length)}>CHANGER L’ARME D’EXEMPLE</Button>}
           <Button variant="primary" disabled={!account || buying || worn(offer)} onClick={() => (owns(offer) ? onWear(target, skin.id) : setAsking(true))}>
-            {worn(offer) ? 'ÉQUIPÉ' : owns(offer) ? 'ÉQUIPER' : 'ACHETER'}
+            {worn(offer) ? "ÉQUIPÉ" : owns(offer) ? "ÉQUIPER" : "ACHETER"}
           </Button>
           <p className="skin-shop__note" role="status">
             {note}

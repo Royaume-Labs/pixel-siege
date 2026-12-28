@@ -1,7 +1,7 @@
 /** What `GET /api/wardrobe` tells the signed-in player. */
 export interface WardrobeAccount {
   /** `test` keeps past purchases apart when no ROY key is set: nothing is sold then. */
-  currency: 'roy' | 'test'
+  currency: "roy" | "test"
   /** `null` while the balance cannot be read. */
   balance: number | null
   /** Ids of the pieces bought; the free ones are not listed. */
@@ -11,4 +11,4 @@ export interface WardrobeAccount {
 }
 
 /** What `POST /api/wardrobe/gifts` answers once the skin given is the player's. */
-export type WardrobePurchase = 'paid' | 'owned' | 'insufficient' | 'unknown-player' | 'claimed'
+export type WardrobePurchase = "paid" | "owned" | "insufficient" | "unknown-player" | "claimed"

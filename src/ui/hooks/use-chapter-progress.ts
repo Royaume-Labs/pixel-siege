@@ -1,4 +1,4 @@
-const KEY = 'pixel-siege:chapter-1'
+const KEY = "pixel-siege:chapter-1"
 /** How far the chapter was taken, solo and online alike. */
 export interface ChapterProgress {
   bestWave: number
@@ -8,10 +8,10 @@ export interface ChapterProgress {
 /** Stored as text so that the snapshot stays stable between renders. */
 function read() {
   try {
-    return window.localStorage.getItem(KEY) ?? '{}'
+    return window.localStorage.getItem(KEY) ?? "{}"
   } catch {
     // Storage can be refused by the browser: no progress kept then.
-    return '{}'
+    return "{}"
   }
 }
 

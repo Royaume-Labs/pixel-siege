@@ -2,12 +2,12 @@
  * The soldier of the wardrobe, on its own canvas: turned by the player, and
  * pictured for the squares of the pieces and outfits.
  */
-import * as THREE from 'three'
+import * as THREE from "three"
 
-import type { SoldierLook } from '@/game/data/wardrobe'
-import { ASSET_IDS } from '@/game/render/asset-registry'
-import { dressSoldier } from '@/game/render/soldier-look'
-import type { ModelSource } from '@/game/render/model-factory'
+import type { SoldierLook } from "@/game/data/wardrobe"
+import { ASSET_IDS } from "@/game/render/asset-registry"
+import { dressSoldier } from "@/game/render/soldier-look"
+import type { ModelSource } from "@/game/render/model-factory"
 
 const FOV = 30
 const TURNED = 0.45
@@ -52,7 +52,7 @@ export async function createWardrobePreview(canvas: HTMLCanvasElement, models: M
     scene.add(object)
     const mixer = new THREE.AnimationMixer(object)
     mixers.push(mixer)
-    const idle = animations.find((clip) => clip.name === 'idle')
+    const idle = animations.find((clip) => clip.name === "idle")
     if (idle) mixer.clipAction(idle).play()
     mixer.update(0)
     return object
@@ -112,19 +112,19 @@ export async function createWardrobePreview(canvas: HTMLCanvasElement, models: M
     },
     /** Picture of the soldier wearing `look`, `''` once nobody waits. */
     thumbnail(look: SoldierLook, slot: string | null, wanted: () => boolean): Promise<string> {
-      const key = `${slot ?? ''}:${JSON.stringify(look)}`
+      const key = `${slot ?? ""}:${JSON.stringify(look)}`
       // One after the other: they share the soldier.
       const picture = pictures.then(async () => {
         const known = taken.get(key)
 
         if (known) return known
-        if (disposed || !wanted()) return ''
+        if (disposed || !wanted()) return ""
 
         await dressSoldier(pictured, look, models)
 
-        if (disposed) return ''
+        if (disposed) return ""
         // What is carried on the back is seen from behind.
-        pictured.rotation.y = slot === 'dos' ? TURNED + Math.PI : TURNED
+        pictured.rotation.y = slot === "dos" ? TURNED + Math.PI : TURNED
         aim(slot)
         renderer.setPixelRatio(1)
         draw(pictured, THUMBNAIL, THUMBNAIL)

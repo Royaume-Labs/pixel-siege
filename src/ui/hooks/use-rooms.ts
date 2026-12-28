@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react'
-import type { ListedRoom } from '@/shared/types/room'
-import { playerKey } from '@/ui/hooks/use-lobby'
+import { useEffect, useState } from "react"
+import type { ListedRoom } from "@/shared/types/room"
+import { playerKey } from "@/ui/hooks/use-lobby"
 
 /** Seconds between two reads of the list: it changes as squads come and go. */
 const EVERY_MS = 5000
@@ -23,7 +23,7 @@ export function useRooms(enabled = true) {
     const read = async () => {
       try {
         const response = await fetch(`/api/sessions?player=${player}`, {
-          headers: { 'Cache-Control': 'no-store' },
+          headers: { "Cache-Control": "no-store" },
         })
 
         if (!response.ok) throw new Error(`Status ${response.status}`)
@@ -35,7 +35,7 @@ export function useRooms(enabled = true) {
         setRooms(Array.isArray(list.rooms) ? list.rooms : [])
         setFailed(false)
       } catch (error) {
-        console.error('Cannot read the games', error)
+        console.error("Cannot read the games", error)
         if (live) setFailed(true)
       }
     }

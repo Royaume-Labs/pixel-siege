@@ -1,9 +1,9 @@
-import type { SkinLoadout } from '@/game/data/skins'
+import type { SkinLoadout } from "@/game/data/skins"
 
 /** What `GET /api/skins` tells the signed-in player. */
 export interface SkinAccount {
   /** `test` keeps past purchases apart when no ROY key is set: nothing is sold then. */
-  currency: 'roy' | 'test'
+  currency: "roy" | "test"
   /** `null` while the balance cannot be read. */
   balance: number | null
   /** `weapon:skin` of every skin bought, `*:skin` for a universal one. */
@@ -11,4 +11,4 @@ export interface SkinAccount {
   equipped: SkinLoadout
 }
 
-export type SkinPurchase = 'paid' | 'owned' | 'insufficient' | 'unknown-player'
+export type SkinPurchase = "paid" | "owned" | "insufficient" | "unknown-player"

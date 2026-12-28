@@ -1,16 +1,16 @@
-import { describe, expect, it } from 'vitest'
-import { EventBus } from '@/game/core/event-bus'
-import { COMBAT_TUNING } from '@/game/data/weapon-profiles'
-import type { WeaponRuntime } from '@/game/weapons/weapon-runtime'
-import { Player } from '@/game/entities/player/player'
-import { PLAYER_LOOK } from '@/game/entities/player/player-state'
-import { INPUT_ACTIONS } from '@/game/systems/input/input-bindings'
-import { createStubInput } from '@/game/systems/player/player-test-world'
-import { CombatSystem } from '@/game/systems/combat/combat-system'
-import { createEnemy, setup, pressFire, holdFire, releaseFire } from '@/game/systems/combat/combat-test-helper'
+import { describe, expect, it } from "vitest"
+import { EventBus } from "@/game/core/event-bus"
+import { COMBAT_TUNING } from "@/game/data/weapon-profiles"
+import type { WeaponRuntime } from "@/game/weapons/weapon-runtime"
+import { Player } from "@/game/entities/player/player"
+import { PLAYER_LOOK } from "@/game/entities/player/player-state"
+import { INPUT_ACTIONS } from "@/game/systems/input/input-bindings"
+import { createStubInput } from "@/game/systems/player/player-test-world"
+import { CombatSystem } from "@/game/systems/combat/combat-system"
+import { createEnemy, setup, pressFire, holdFire, releaseFire } from "@/game/systems/combat/combat-test-helper"
 
-describe('CombatSystem', () => {
-  it('validates its dependencies', () => {
+describe("CombatSystem", () => {
+  it("validates its dependencies", () => {
     const events = new EventBus()
     const player = new Player({ id: 1, events })
     const input = createStubInput()
@@ -24,22 +24,22 @@ describe('CombatSystem', () => {
     expect(() => new CombatSystem({ player, input })).toThrow(/registry/)
   })
 
-  it('initialises the movement speed multiplier from the equipped weapon', () => {
+  it("initialises the movement speed multiplier from the equipped weapon", () => {
     const heavy = setup({
-      weapons: ['heavy-machine-gun'],
+      weapons: ["heavy-machine-gun"],
     })
     expect(heavy.player.movement.speedMultiplier).toBe(0.65)
 
     const pistol = setup({
-      weapons: ['pistol'],
+      weapons: ["pistol"],
     })
     expect(pistol.player.movement.speedMultiplier).toBe(1)
   })
 
-  describe('triggers', () => {
-    it('fires a tap weapon once per press and ignores the held trigger', () => {
+  describe("triggers", () => {
+    it("fires a tap weapon once per press and ignores the held trigger", () => {
       const ctx = setup({
-        weapons: ['pistol'],
+        weapons: ["pistol"],
       })
 
       pressFire(ctx)
@@ -59,9 +59,9 @@ describe('CombatSystem', () => {
       expect(ctx.player.weaponry.current!.mag).toBe(10)
     })
 
-    it('fires an automatic weapon while the trigger is held, gated by cooldown', () => {
+    it("fires an automatic weapon while the trigger is held, gated by cooldown", () => {
       const ctx = setup({
-        weapons: ['smg'],
+        weapons: ["smg"],
       })
 
       holdFire(ctx, 0.01)
@@ -80,9 +80,9 @@ describe('CombatSystem', () => {
       expect(ctx.fired).toHaveLength(2)
     })
 
-    it('blocks firing while swapping or reloading', () => {
+    it("blocks firing while swapping or reloading", () => {
       const ctx = setup({
-        weapons: ['pistol'],
+        weapons: ["pistol"],
       })
       ctx.player.weaponry.swapT = 0.2
       pressFire(ctx)
@@ -94,9 +94,9 @@ describe('CombatSystem', () => {
       expect(ctx.fired).toHaveLength(0)
     })
 
-    it('does nothing when the player is dead', () => {
+    it("does nothing when the player is dead", () => {
       const ctx = setup({
-        weapons: ['pistol'],
+        weapons: ["pistol"],
       })
       ctx.player.alive = false
 
@@ -106,7 +106,7 @@ describe('CombatSystem', () => {
       expect(ctx.player.weaponry.current!.mag).toBe(12)
     })
 
-    it('does nothing without an equipped weapon', () => {
+    it("does nothing without an equipped weapon", () => {
       const ctx = setup({
         weapons: [],
       })
@@ -115,10 +115,10 @@ describe('CombatSystem', () => {
       expect(ctx.fired).toHaveLength(0)
     })
 
-    it('reduces the cooldown with the rapid fire mod', () => {
+    it("reduces the cooldown with the rapid fire mod", () => {
       const ctx = setup({
-        weapons: ['smg'],
-        mods: ['rapidfire'],
+        weapons: ["smg"],
+        mods: ["rapidfire"],
       })
 
       pressFire(ctx)
@@ -127,10 +127,10 @@ describe('CombatSystem', () => {
     })
   })
 
-  describe('ammunition and reload', () => {
-    it('starts a reload when firing with an empty magazine and ammo in reserve', () => {
+  describe("ammunition and reload", () => {
+    it("starts a reload when firing with an empty magazine and ammo in reserve", () => {
       const ctx = setup({
-        weapons: ['pistol'],
+        weapons: ["pistol"],
       })
       const pistol = ctx.player.weaponry.current!
       pistol.mag = 0
@@ -138,14 +138,14 @@ describe('CombatSystem', () => {
       pressFire(ctx)
 
       expect(ctx.reloadStarted).toHaveLength(1)
-      expect(ctx.reloadStarted[0]).toMatchObject({ player: ctx.player, weaponId: 'pistol', duration: 0.95 })
+      expect(ctx.reloadStarted[0]).toMatchObject({ player: ctx.player, weaponId: "pistol", duration: 0.95 })
       expect(ctx.player.weaponry.reloadT).toBe(0.95)
       expect(ctx.fired).toHaveLength(0)
     })
 
-    it('completes the reload when the timer elapses', () => {
+    it("completes the reload when the timer elapses", () => {
       const ctx = setup({
-        weapons: ['pistol'],
+        weapons: ["pistol"],
       })
       const pistol = ctx.player.weaponry.current!
       pistol.mag = 0
@@ -159,15 +159,15 @@ describe('CombatSystem', () => {
 
       ctx.system.update(0.5)
       expect(ctx.reloadFinished).toHaveLength(1)
-      expect(ctx.reloadFinished[0]).toMatchObject({ weaponId: 'pistol' })
+      expect(ctx.reloadFinished[0]).toMatchObject({ weaponId: "pistol" })
       expect(pistol.mag).toBe(12)
       expect(pistol.ammo).toBe(84)
     })
 
-    it('reloads on the reload action with the fast reload mod', () => {
+    it("reloads on the reload action with the fast reload mod", () => {
       const ctx = setup({
-        weapons: ['pistol'],
-        mods: ['fastreload'],
+        weapons: ["pistol"],
+        mods: ["fastreload"],
       })
       const pistol = ctx.player.weaponry.current!
       pistol.mag = 4
@@ -181,9 +181,9 @@ describe('CombatSystem', () => {
       expect(ctx.player.weaponry.reloadT).toBeCloseTo(0.95 * 0.65)
     })
 
-    it('ignores a reload when the magazine is full', () => {
+    it("ignores a reload when the magazine is full", () => {
       const ctx = setup({
-        weapons: ['pistol'],
+        weapons: ["pistol"],
       })
 
       ctx.input.pressed.add(INPUT_ACTIONS.RELOAD)
@@ -195,9 +195,9 @@ describe('CombatSystem', () => {
       expect(ctx.player.weaponry.reloadT).toBe(0)
     })
 
-    it('reports an empty reload when no reserve ammunition remains', () => {
+    it("reports an empty reload when no reserve ammunition remains", () => {
       const ctx = setup({
-        weapons: ['pistol'],
+        weapons: ["pistol"],
       })
       const pistol = ctx.player.weaponry.current!
       pistol.mag = 4
@@ -208,12 +208,12 @@ describe('CombatSystem', () => {
       ctx.input.endFrame()
 
       expect(ctx.reloadStarted).toHaveLength(0)
-      expect(ctx.emptied).toEqual([{ player: ctx.player, weaponId: 'pistol', outOfAmmo: true }])
+      expect(ctx.emptied).toEqual([{ player: ctx.player, weaponId: "pistol", outOfAmmo: true }])
     })
 
-    it('clicks empty and switches to a weapon that still has ammunition', () => {
+    it("clicks empty and switches to a weapon that still has ammunition", () => {
       const ctx = setup({
-        weapons: ['pistol', 'smg'],
+        weapons: ["pistol", "smg"],
       })
       const [, pistol] = ctx.player.weaponry.weapons as WeaponRuntime[]
       pistol.mag = 0
@@ -221,18 +221,18 @@ describe('CombatSystem', () => {
 
       pressFire(ctx)
 
-      expect(ctx.emptied).toEqual([{ player: ctx.player, weaponId: 'pistol', outOfAmmo: true }])
+      expect(ctx.emptied).toEqual([{ player: ctx.player, weaponId: "pistol", outOfAmmo: true }])
       expect(ctx.player.weaponry.fireCd).toBe(COMBAT_TUNING.emptyClickCooldown)
       expect(ctx.player.weaponry.curW).toBe(0)
-      expect(ctx.player.weaponry.current!.id).toBe('smg')
+      expect(ctx.player.weaponry.current!.id).toBe("smg")
       expect(ctx.switched).toHaveLength(1)
-      expect(ctx.switched[0]).toMatchObject({ weaponId: 'smg', index: 0, silent: false })
+      expect(ctx.switched[0]).toMatchObject({ weaponId: "smg", index: 0, silent: false })
       expect(ctx.fired).toHaveLength(0)
     })
 
-    it('stays on the empty weapon when no other weapon has ammunition', () => {
+    it("stays on the empty weapon when no other weapon has ammunition", () => {
       const ctx = setup({
-        weapons: ['pistol', ['smg', { ammoFactor: 0 }]],
+        weapons: ["pistol", ["smg", { ammoFactor: 0 }]],
       })
       const [smg, pistol] = ctx.player.weaponry.weapons as WeaponRuntime[]
       pistol.mag = 0
@@ -248,18 +248,18 @@ describe('CombatSystem', () => {
     })
   })
 
-  describe('weapon selection', () => {
-    it('selects a slot from the input and emits the switch fact', () => {
+  describe("weapon selection", () => {
+    it("selects a slot from the input and emits the switch fact", () => {
       const ctx = setup({
-        weapons: ['pistol', 'smg'],
+        weapons: ["pistol", "smg"],
       })
 
       ctx.setSlot(1)
       ctx.system.update(0.016)
 
       expect(ctx.player.weaponry.curW).toBe(0)
-      expect(ctx.player.weaponry.current!.id).toBe('smg')
-      expect(ctx.switched).toEqual([{ player: ctx.player, weaponId: 'smg', index: 0, silent: false }])
+      expect(ctx.player.weaponry.current!.id).toBe("smg")
+      expect(ctx.switched).toEqual([{ player: ctx.player, weaponId: "smg", index: 0, silent: false }])
       expect(ctx.player.weaponry.swapT).toBeCloseTo(0.22)
 
       // Selecting the current slot again does not emit.
@@ -268,28 +268,28 @@ describe('CombatSystem', () => {
       expect(ctx.switched).toHaveLength(1)
     })
 
-    it('cycles weapons with the mouse wheel', () => {
+    it("cycles weapons with the mouse wheel", () => {
       const ctx = setup({
-        weapons: ['pistol', 'smg'],
+        weapons: ["pistol", "smg"],
       })
 
       ctx.setWheel(1)
       ctx.system.update(0.016)
-      expect(ctx.player.weaponry.current!.id).toBe('smg')
+      expect(ctx.player.weaponry.current!.id).toBe("smg")
 
       ctx.setWheel(1)
       ctx.system.update(0.016)
-      expect(ctx.player.weaponry.current!.id).toBe('pistol')
+      expect(ctx.player.weaponry.current!.id).toBe("pistol")
 
       ctx.setWheel(-1)
       ctx.system.update(0.016)
-      expect(ctx.player.weaponry.current!.id).toBe('smg')
+      expect(ctx.player.weaponry.current!.id).toBe("smg")
       expect(ctx.switched).toHaveLength(3)
     })
 
-    it('recomputes the movement speed multiplier after a switch', () => {
+    it("recomputes the movement speed multiplier after a switch", () => {
       const ctx = setup({
-        weapons: ['pistol', 'high-rate-machine-gun'],
+        weapons: ["pistol", "high-rate-machine-gun"],
       })
       expect(ctx.player.movement.speedMultiplier).toBe(1)
 
@@ -300,10 +300,10 @@ describe('CombatSystem', () => {
     })
   })
 
-  describe('recoil', () => {
-    it('accumulates the visual recoil and pushes the pitch up', () => {
+  describe("recoil", () => {
+    it("accumulates the visual recoil and pushes the pitch up", () => {
       const ctx = setup({
-        weapons: ['pistol'],
+        weapons: ["pistol"],
       })
 
       pressFire(ctx)
@@ -313,9 +313,9 @@ describe('CombatSystem', () => {
       expect(ctx.player.pitch).toBeCloseTo(0.05 * COMBAT_TUNING.recoilPitchFactor * factor)
     })
 
-    it('answers each kick with one the other way', () => {
+    it("answers each kick with one the other way", () => {
       const ctx = setup({
-        weapons: ['pistol'],
+        weapons: ["pistol"],
       })
 
       pressFire(ctx)
@@ -327,9 +327,9 @@ describe('CombatSystem', () => {
       expect(ctx.player.pitch).toBeCloseTo(0)
     })
 
-    it('caps the visual recoil and clamps the pitch', () => {
+    it("caps the visual recoil and clamps the pitch", () => {
       const ctx = setup({
-        weapons: ['sniper'],
+        weapons: ["sniper"],
       })
       const player = ctx.player
       player.pitch = PLAYER_LOOK.pitchLimit - 0.001
@@ -342,8 +342,8 @@ describe('CombatSystem', () => {
     })
   })
 
-  describe('lifecycle', () => {
-    it('exposes reusable enemy views with defaults', () => {
+  describe("lifecycle", () => {
+    it("exposes reusable enemy views with defaults", () => {
       const enemy = createEnemy({
         position: { x: 1, y: 2, z: 3 },
         radius: 0.6,
@@ -363,7 +363,7 @@ describe('CombatSystem', () => {
       expect(ctx.system.collectEnemyViews()[0].dead).toBe(true)
     })
 
-    it('accepts plain targets exposing position only', () => {
+    it("accepts plain targets exposing position only", () => {
       const ctx = setup({
         enemies: [
           {
@@ -377,9 +377,9 @@ describe('CombatSystem', () => {
       expect(views[0]).toMatchObject({ x: 4, y: 5, z: 6, radius: 0.4, height: 1.8 })
     })
 
-    it('resets its per-shot state', () => {
+    it("resets its per-shot state", () => {
       const ctx = setup({
-        weapons: ['pistol'],
+        weapons: ["pistol"],
       })
       pressFire(ctx)
       expect(ctx.system.fx.beams.length).toBeGreaterThan(0)
@@ -392,9 +392,9 @@ describe('CombatSystem', () => {
       expect(ctx.system.dynamicModifiers).toHaveLength(0)
     })
 
-    it('stops updating and releases its references once disposed', () => {
+    it("stops updating and releases its references once disposed", () => {
       const ctx = setup({
-        weapons: ['pistol'],
+        weapons: ["pistol"],
       })
 
       ctx.system.dispose()

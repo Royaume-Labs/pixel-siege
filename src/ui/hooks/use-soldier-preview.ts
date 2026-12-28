@@ -1,5 +1,5 @@
-import { useEffect, useState, type RefObject } from 'react'
-import type { Look } from '@/ui/hooks/use-wardrobe'
+import { useEffect, useState, type RefObject } from "react"
+import type { Look } from "@/ui/hooks/use-wardrobe"
 
 /** The soldier drawn by the game on the canvas it is given. */
 export interface SoldierPreview {
@@ -33,7 +33,7 @@ export function useSoldierPreview(
         setPreview(value)
       })
       .catch((error: unknown) => {
-        console.warn('Cannot show the soldier', error)
+        console.warn("Cannot show the soldier", error)
         setFailed(true)
       })
     return () => {
@@ -46,7 +46,7 @@ export function useSoldierPreview(
   // As text: the same pieces in another order of keys are the same look.
   const shownLook = JSON.stringify(look)
   useEffect(() => {
-    preview?.show(JSON.parse(shownLook) as Look).catch((error: unknown) => console.warn('Cannot dress', error))
+    preview?.show(JSON.parse(shownLook) as Look).catch((error: unknown) => console.warn("Cannot dress", error))
   }, [preview, shownLook])
 
   return { preview, failed }
@@ -83,7 +83,7 @@ export function useSoldierPictures(preview: SoldierPreview | null, shots: readon
 
           if (picture) setPictures((all) => ({ ...all, [key]: picture }))
         })
-        .catch((error: unknown) => console.warn('Cannot picture', error))
+        .catch((error: unknown) => console.warn("Cannot picture", error))
         .finally(() => {
           if (!left) setAnswered((all) => new Set(all).add(key))
         })

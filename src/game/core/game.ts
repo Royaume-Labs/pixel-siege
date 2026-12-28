@@ -1,68 +1,68 @@
-import { DEFAULT_SETTINGS } from '@/shared/constants/settings'
-import type { HudAnnouncement } from '@/shared/types/hud'
-import type { SavedGame } from '@/shared/types/saved-game'
-import type { Settings } from '@/shared/types/settings'
-import type { VoiceScene } from '@/shared/types/voice'
-import { DIFFICULTIES, type DifficultyDefinition } from '@/game/data/difficulties'
-import type { SkinLoadout } from '@/game/data/skins'
-import { ownedLook, type SoldierLook } from '@/game/data/wardrobe'
-import { Player, type PlayerView } from '@/game/entities/player/player'
-import { PLAYER_VIEWS } from '@/game/entities/player/player-state'
-import type { Wallet } from '@/shared/types/wallet'
-import type { Session } from '@/game/net/session'
-import type { AssetManager } from '@/game/render/asset-manager'
-import type { CameraManager } from '@/game/render/camera-manager'
-import { createHandsPreview } from '@/game/render/hands-preview'
-import { createHeroPreview } from '@/game/render/hero-preview'
-import type { ModelFactory } from '@/game/render/model-factory'
-import type { Renderer } from '@/game/render/renderer'
-import type { SceneManager } from '@/game/render/scene-manager'
-import { createWardrobePreview } from '@/game/render/wardrobe-preview'
-import { Arrival } from '@/game/run/arrival'
-import { hudReport } from '@/game/run/hud-report'
-import { announceWeapon } from '@/game/run/kit'
-import { wireRunEvents } from '@/game/run/run-events'
-import { updateRun } from '@/game/run/run-frame'
-import { RunSound } from '@/game/run/run-sound'
-import { prepareRun, teardownRun } from '@/game/run/run-lifecycle'
-import { RunViews } from '@/game/run/run-views'
-import type { RunStreams } from '@/game/run/run-systems'
-import { SecondChance } from '@/game/run/second-chance'
-import { Squad } from '@/game/run/squad'
-import { Discoveries } from '@/game/run/discoveries'
-import { Hunt } from '@/game/run/hunt'
-import { StationShop } from '@/game/run/station-shop'
-import { Supplies } from '@/game/run/supplies'
-import { Teammates } from '@/game/run/teammates'
-import { AudioSystem } from '@/game/systems/audio/audio-system'
-import { Synth } from '@/game/systems/audio/synth'
-import { CameraController } from '@/game/systems/camera/camera-controller'
-import type { CombatSystem } from '@/game/systems/combat/combat-system'
-import type { ExplosionSystem } from '@/game/systems/combat/explosion-system'
-import type { ProjectileSystem } from '@/game/systems/combat/projectile-system'
-import type { EnemySystem } from '@/game/systems/enemies/enemy-system'
-import { INPUT_ACTIONS } from '@/game/systems/input/input-bindings'
-import { InputSystem } from '@/game/systems/input/input-system'
-import type { Checkpoint } from '@/game/systems/multiplayer/checkpoint'
-import type { Link } from '@/game/systems/multiplayer/context'
-import { PlayerInteractionSystem } from '@/game/systems/player/player-interaction-system'
-import type { PlayerMovementSystem } from '@/game/systems/player/player-movement-system'
-import { PlayerPhysicsSystem } from '@/game/systems/player/player-physics-system'
-import type { LootSystem } from '@/game/systems/progression/loot-system'
-import type { ProgressionSystem } from '@/game/systems/progression/progression-system'
-import { createWeaponRegistry } from '@/game/weapons/weapon-arsenal'
-import { hashSeed, SeededRandom } from '@/game/core/rng'
-import type { GroundWeaponSystem } from '@/game/systems/ground-weapon-system'
-import type { WeaponRegistry } from '@/game/weapons/weapon-registry'
-import { DEFAULT_SEED } from '@/game/world/world-constants'
-import { World } from '@/game/world/world'
-import { CORE_EVENTS, GAME_STATES, HUD_INTERVAL, type GameState } from '@/game/core/constants'
-import { applyRunSettings, applySettings } from '@/game/core/apply-settings'
-import { EventBus } from '@/game/core/event-bus'
-import { GameLoop } from '@/game/core/game-loop'
-import type { GameOptions, Owned, RunOptions } from '@/game/core/game-options'
-import { createRenderingStack } from '@/game/core/rendering-stack'
-import { TRANSITIONS } from '@/game/core/transitions'
+import { DEFAULT_SETTINGS } from "@/shared/constants/settings"
+import type { HudAnnouncement } from "@/shared/types/hud"
+import type { SavedGame } from "@/shared/types/saved-game"
+import type { Settings } from "@/shared/types/settings"
+import type { VoiceScene } from "@/shared/types/voice"
+import { DIFFICULTIES, type DifficultyDefinition } from "@/game/data/difficulties"
+import type { SkinLoadout } from "@/game/data/skins"
+import { ownedLook, type SoldierLook } from "@/game/data/wardrobe"
+import { Player, type PlayerView } from "@/game/entities/player/player"
+import { PLAYER_VIEWS } from "@/game/entities/player/player-state"
+import type { Wallet } from "@/shared/types/wallet"
+import type { Session } from "@/game/net/session"
+import type { AssetManager } from "@/game/render/asset-manager"
+import type { CameraManager } from "@/game/render/camera-manager"
+import { createHandsPreview } from "@/game/render/hands-preview"
+import { createHeroPreview } from "@/game/render/hero-preview"
+import type { ModelFactory } from "@/game/render/model-factory"
+import type { Renderer } from "@/game/render/renderer"
+import type { SceneManager } from "@/game/render/scene-manager"
+import { createWardrobePreview } from "@/game/render/wardrobe-preview"
+import { Arrival } from "@/game/run/arrival"
+import { hudReport } from "@/game/run/hud-report"
+import { announceWeapon } from "@/game/run/kit"
+import { wireRunEvents } from "@/game/run/run-events"
+import { updateRun } from "@/game/run/run-frame"
+import { RunSound } from "@/game/run/run-sound"
+import { prepareRun, teardownRun } from "@/game/run/run-lifecycle"
+import { RunViews } from "@/game/run/run-views"
+import type { RunStreams } from "@/game/run/run-systems"
+import { SecondChance } from "@/game/run/second-chance"
+import { Squad } from "@/game/run/squad"
+import { Discoveries } from "@/game/run/discoveries"
+import { Hunt } from "@/game/run/hunt"
+import { StationShop } from "@/game/run/station-shop"
+import { Supplies } from "@/game/run/supplies"
+import { Teammates } from "@/game/run/teammates"
+import { AudioSystem } from "@/game/systems/audio/audio-system"
+import { Synth } from "@/game/systems/audio/synth"
+import { CameraController } from "@/game/systems/camera/camera-controller"
+import type { CombatSystem } from "@/game/systems/combat/combat-system"
+import type { ExplosionSystem } from "@/game/systems/combat/explosion-system"
+import type { ProjectileSystem } from "@/game/systems/combat/projectile-system"
+import type { EnemySystem } from "@/game/systems/enemies/enemy-system"
+import { INPUT_ACTIONS } from "@/game/systems/input/input-bindings"
+import { InputSystem } from "@/game/systems/input/input-system"
+import type { Checkpoint } from "@/game/systems/multiplayer/checkpoint"
+import type { Link } from "@/game/systems/multiplayer/context"
+import { PlayerInteractionSystem } from "@/game/systems/player/player-interaction-system"
+import type { PlayerMovementSystem } from "@/game/systems/player/player-movement-system"
+import { PlayerPhysicsSystem } from "@/game/systems/player/player-physics-system"
+import type { LootSystem } from "@/game/systems/progression/loot-system"
+import type { ProgressionSystem } from "@/game/systems/progression/progression-system"
+import { createWeaponRegistry } from "@/game/weapons/weapon-arsenal"
+import { hashSeed, SeededRandom } from "@/game/core/rng"
+import type { GroundWeaponSystem } from "@/game/systems/ground-weapon-system"
+import type { WeaponRegistry } from "@/game/weapons/weapon-registry"
+import { DEFAULT_SEED } from "@/game/world/world-constants"
+import { World } from "@/game/world/world"
+import { CORE_EVENTS, GAME_STATES, HUD_INTERVAL, type GameState } from "@/game/core/constants"
+import { applyRunSettings, applySettings } from "@/game/core/apply-settings"
+import { EventBus } from "@/game/core/event-bus"
+import { GameLoop } from "@/game/core/game-loop"
+import type { GameOptions, Owned, RunOptions } from "@/game/core/game-options"
+import { createRenderingStack } from "@/game/core/rendering-stack"
+import { TRANSITIONS } from "@/game/core/transitions"
 
 /** Seconds a HUD message stays. */
 const NOTICE_SECONDS = 2.5
@@ -78,12 +78,12 @@ const SESSION_STATES: ReadonlySet<string> = new Set([GAME_STATES.PAUSED, GAME_ST
  */
 export class Game {
   events: EventBus
-  loop: NonNullable<GameOptions['loop']>
+  loop: NonNullable<GameOptions["loop"]>
   state: GameState = GAME_STATES.MENU
   /** Seconds of gameplay since the start of the run. */
   time = 0
   disposed = false
-  display: Readonly<Settings['display']> = DEFAULT_SETTINGS.display
+  display: Readonly<Settings["display"]> = DEFAULT_SETTINGS.display
   audio: AudioSystem | null
   /** The interface plays a track of the owner: no theme of our own. */
   ownMusic = false
@@ -200,7 +200,7 @@ export class Game {
 
     const output = sound === undefined ? (canvas ? new Synth() : null) : sound
     // Its own stream: the gameplay RNG is never consumed by sound.
-    const noise = new SeededRandom(hashSeed('audio'))
+    const noise = new SeededRandom(hashSeed("audio"))
     this.audio =
       output &&
       new AudioSystem({
@@ -228,7 +228,7 @@ export class Game {
     this.input.attach?.()
     this.physics = physics ?? new PlayerPhysicsSystem({ world: this.world, events: this.events })
     this.interaction = interaction ?? new PlayerInteractionSystem({ input: this.input, events: this.events, world: this.world })
-    this.interaction.register?.('ground-weapon', {
+    this.interaction.register?.("ground-weapon", {
       enabled: ({ player }) => this.groundWeapons?.nearest(player.position, player.yaw),
       interact: ({ player }) => {
         if (!this.groundWeapons?.pickUp(player)) return false
@@ -284,7 +284,7 @@ export class Game {
     if (this.disposed) return
     // The pause menu lets the music die down, and keeps its place.
     const track = this.sound.track()
-    this.audio?.music(track === 'menu' && this.menuMusicOff ? null : track, this.state === GAME_STATES.PAUSED)
+    this.audio?.music(track === "menu" && this.menuMusicOff ? null : track, this.state === GAME_STATES.PAUSED)
     const playing = this.state === GAME_STATES.PLAYING
 
     if (!playing && !(this.link && SESSION_STATES.has(this.state))) return
@@ -300,7 +300,7 @@ export class Game {
     }
 
     // The squad voted, or was left to its own devices: the screen of the vote goes.
-    if (this.state === GAME_STATES.MODS && this.progression?.phase !== 'choosing') {
+    if (this.state === GAME_STATES.MODS && this.progression?.phase !== "choosing") {
       this.closeMods()
       return
     }
@@ -393,14 +393,14 @@ export class Game {
   }
 
   createHandsPreview(canvas: HTMLCanvasElement) {
-    if (!this.modelFactory) throw new Error('No models to show')
+    if (!this.modelFactory) throw new Error("No models to show")
 
     return createHandsPreview(canvas, this.modelFactory, this.look)
   }
 
   createWardrobePreview(canvas: HTMLCanvasElement) {
     if (!this.modelFactory) {
-      return Promise.reject(new Error('No models to show'))
+      return Promise.reject(new Error("No models to show"))
     }
 
     return createWardrobePreview(canvas, this.modelFactory)
@@ -409,7 +409,7 @@ export class Game {
   createHeroPreview(canvas: HTMLCanvasElement, skins: SkinLoadout = {}) {
     return this.modelFactory
       ? createHeroPreview(canvas, this.modelFactory, skins)
-      : Promise.reject(new Error('No models to show'))
+      : Promise.reject(new Error("No models to show"))
   }
 
   /** Draws the frame, in every state. */
@@ -428,8 +428,8 @@ export class Game {
   }
 
   /** Starts a run from the menu, on the world of `seed`. */
-  startRun(seed: string = this.seed, { weapons, difficulty = 'normal', session = null, drop = null }: RunOptions = {}) {
-    this.#assertTransition('startRun')
+  startRun(seed: string = this.seed, { weapons, difficulty = "normal", session = null, drop = null }: RunOptions = {}) {
+    this.#assertTransition("startRun")
     this.seed = seed
     teardownRun(this)
     this.session = session
@@ -445,12 +445,12 @@ export class Game {
   }
 
   pause() {
-    this.#transition('pause')
+    this.#transition("pause")
     this.link?.setPaused(true)
   }
 
   resume() {
-    this.#transition('resume')
+    this.#transition("resume")
     this.link?.setPaused(false)
   }
 
@@ -493,24 +493,24 @@ export class Game {
 
   /** Gives up a paused run. */
   abandonRun() {
-    this.#transition('abandonRun')
+    this.#transition("abandonRun")
     teardownRun(this)
   }
 
   /** The mods offered at the end of a wave. */
   openMods() {
-    this.#transition('openMods')
+    this.#transition("openMods")
   }
 
   /** The player opens a weapon machine: free the pointer for its offers. */
   openShop() {
-    this.#transition('openShop')
+    this.#transition("openShop")
     this.input?.exitPointerLock?.()
     if (this.player) this.publishHud()
   }
 
   closeShop() {
-    this.#assertTransition('closeShop')
+    this.#assertTransition("closeShop")
     this.input?.endFrame?.()
     this.applyState(TRANSITIONS.closeShop.to)
     this.input?.requestPointerLock?.()
@@ -520,8 +520,8 @@ export class Game {
   startWaves(save?: SavedGame) {
     this.#assertNotDisposed()
     // The waves of a guest are those of its host.
-    if (this.link?.role === 'guest') return
-    if (!this.progression || this.progression.phase !== 'idle') return
+    if (this.link?.role === "guest") return
+    if (!this.progression || this.progression.phase !== "idle") return
     // A run everybody had left is taken up where it stood.
     const checkpoint = this.link && this.session?.takeCheckpoint()
 
@@ -546,28 +546,28 @@ export class Game {
 
   /** Vote for an offered mod; the break starts once the whole squad voted. */
   chooseMod(id: string) {
-    this.#assertTransition('closeMods')
+    this.#assertTransition("closeMods")
 
     if (this.link) this.link.vote(id)
     else this.progression!.chooseMod(id)
 
     // Alone, or once everybody voted, the break starts at once.
-    if (this.progression!.phase !== 'choosing') this.closeMods()
+    if (this.progression!.phase !== "choosing") this.closeMods()
   }
 
   closeMods() {
-    this.#transition('closeMods')
+    this.#transition("closeMods")
   }
 
   /** Ends the run, won or lost. */
   endRun() {
-    this.#transition('endRun')
-    this.events.emit('run-ended', { victory: this.progression?.phase === 'completed' })
+    this.#transition("endRun")
+    this.events.emit("run-ended", { victory: this.progression?.phase === "completed" })
     teardownRun(this)
   }
 
   returnToMenu() {
-    this.#transition('returnToMenu')
+    this.#transition("returnToMenu")
   }
 
   #transition(name: keyof typeof TRANSITIONS) {
@@ -594,7 +594,7 @@ export class Game {
 
   #assertNotDisposed() {
     if (this.disposed) {
-      throw new Error('Cannot use a disposed game')
+      throw new Error("Cannot use a disposed game")
     }
   }
 }

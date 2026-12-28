@@ -1,11 +1,11 @@
-import * as THREE from 'three'
-import { describe, expect, it, vi } from 'vitest'
-import { DamageNumbersView } from '@/game/render/damage-numbers-view'
+import * as THREE from "three"
+import { describe, expect, it, vi } from "vitest"
+import { DamageNumbersView } from "@/game/render/damage-numbers-view"
 
-describe('DamageNumbersView', () => {
+describe("DamageNumbersView", () => {
   const painter = () => vi.fn(() => new THREE.Texture())
 
-  it('shows a number that rises and fades away', () => {
+  it("shows a number that rises and fades away", () => {
     const view = new DamageNumbersView(painter())
     view.show(1, 2, 3, 24.4)
     const sprite = view.group.children[0]
@@ -17,7 +17,7 @@ describe('DamageNumbersView', () => {
     view.dispose()
   })
 
-  it('paints each value once and keeps a fixed pool', () => {
+  it("paints each value once and keeps a fixed pool", () => {
     const paint = painter()
     const view = new DamageNumbersView(paint)
 

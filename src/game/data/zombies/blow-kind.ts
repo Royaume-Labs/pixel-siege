@@ -2,14 +2,14 @@
  * What a blow throws into the air, read off what the bestiary says of it, so
  * that the picture and the words cannot drift apart.
  */
-import type { ZombieSpec } from '@/game/data/zombies/zombie-spec'
+import type { ZombieSpec } from "@/game/data/zombies/zombie-spec"
 
-export type BlowKind = 'bolt' | 'jet' | 'wave'
+export type BlowKind = "bolt" | "jet" | "wave"
 
 const WORDS: readonly (readonly [BlowKind, RegExp])[] = [
-  ['bolt', /^Un projectile/],
-  ['jet', /^Un jet/],
-  ['wave', /onde/],
+  ["bolt", /^Un projectile/],
+  ["jet", /^Un jet/],
+  ["wave", /onde/],
 ]
 
 export function blowKind(spec: ZombieSpec, clip: string): BlowKind | null {

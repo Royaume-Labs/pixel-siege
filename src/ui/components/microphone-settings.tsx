@@ -1,14 +1,14 @@
-import { useEffect, useState } from 'react'
-import type { VoiceSettings } from '@/shared/types/settings'
-import { BaseSelect } from '@/ui/base/select'
-import { createMeter, openMicrophone } from '@/ui/voice/browser-audio'
-import { Button } from '@/ui/components/button'
+import { useEffect, useState } from "react"
+import type { VoiceSettings } from "@/shared/types/settings"
+import { BaseSelect } from "@/ui/base/select"
+import { createMeter, openMicrophone } from "@/ui/voice/browser-audio"
+import { Button } from "@/ui/components/button"
 
 /** Milliseconds between two readings of the level. */
 const UPDATE_MS = 50
 
 /** Value of the list for the system default, stored as an empty string. */
-const DEFAULT_DEVICE = 'default'
+const DEFAULT_DEVICE = "default"
 
 export interface MicrophoneSettingsProps {
   settings: Readonly<VoiceSettings>
@@ -55,10 +55,10 @@ export function MicrophoneSettings({ settings, onDeviceChange }: MicrophoneSetti
       if (closed) return
 
       setFailed(false)
-      setDevices(all.filter((device) => device.kind === 'audioinput'))
+      setDevices(all.filter((device) => device.kind === "audioinput"))
     }
     start().catch((error: unknown) => {
-      console.error('Cannot test the microphone', error)
+      console.error("Cannot test the microphone", error)
       if (!closed) setFailed(true)
     })
     return () => {
@@ -92,7 +92,7 @@ export function MicrophoneSettings({ settings, onDeviceChange }: MicrophoneSetti
   )
 
   const items = [
-    { value: DEFAULT_DEVICE, label: 'Micro par défaut' },
+    { value: DEFAULT_DEVICE, label: "Micro par défaut" },
     ...devices
       // The `default` entry of Chrome repeats the line above.
       .filter(({ deviceId, label }) => label && deviceId !== DEFAULT_DEVICE)
@@ -100,7 +100,7 @@ export function MicrophoneSettings({ settings, onDeviceChange }: MicrophoneSetti
   ]
   // The level as the others get it: after the gain.
   const heard = micGain > 0 ? Math.min(100, Math.max(0, level + (20 * Math.log10(micGain / 100)) / 0.6)) : 0
-  const passes = mode === 'voice-activity' && heard > 0 && heard >= threshold
+  const passes = mode === "voice-activity" && heard > 0 && heard >= threshold
 
   return (
     <>
@@ -110,11 +110,11 @@ export function MicrophoneSettings({ settings, onDeviceChange }: MicrophoneSetti
           label="Micro utilisé"
           items={items}
           value={items.some((item) => item.value === microphone) ? microphone : DEFAULT_DEVICE}
-          onValueChange={(value) => onDeviceChange(!value || value === DEFAULT_DEVICE ? '' : (value as string))}
+          onValueChange={(value) => onDeviceChange(!value || value === DEFAULT_DEVICE ? "" : (value as string))}
         />
       </div>
       <label>
-        <span className="ui-label">{passes ? 'Test du micro : votre voix passe' : 'Test du micro : parlez'}</span>
+        <span className="ui-label">{passes ? "Test du micro : votre voix passe" : "Test du micro : parlez"}</span>
         <meter className="ui-meter" min={0} max={100} value={heard} />
       </label>
     </>

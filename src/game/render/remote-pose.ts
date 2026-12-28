@@ -4,7 +4,7 @@
  * This carries the drawn pose from one snapshot to the next, so the body
  * glides instead of stepping. Visual only.
  */
-import type { Player } from '@/game/entities/player/player'
+import type { Player } from "@/game/entities/player/player"
 
 /** Share of the gap to the last snapshot closed each second. */
 const FOLLOW_RATE = 12

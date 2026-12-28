@@ -1,9 +1,9 @@
 /* A fallen player: the second winds, the second chance bought, the end. */
-import { RESPAWN_SECONDS } from '@/game/core/constants'
-import type { Game } from '@/game/core/game'
-import { REVIVE_GRACE } from '@/game/entities/player/player'
-import { modLevel } from '@/game/weapons/weapon-modifiers'
-import { announceWeapon, giveStartingWeapons } from '@/game/run/kit'
+import { RESPAWN_SECONDS } from "@/game/core/constants"
+import type { Game } from "@/game/core/game"
+import { REVIVE_GRACE } from "@/game/entities/player/player"
+import { modLevel } from "@/game/weapons/weapon-modifiers"
+import { announceWeapon, giveStartingWeapons } from "@/game/run/kit"
 
 /** Immunity a level of Dernier souffle adds to the one of every second wind. */
 const LASTSTAND_GRACE = 2
@@ -17,7 +17,7 @@ export function updateRespawn(game: Game, dt: number) {
   }
   // In a session those who are out wait for the next wave; the host ends
   // the run.
-  const waves = game.progression && game.progression.phase !== 'idle'
+  const waves = game.progression && game.progression.phase !== "idle"
 
   if (game.link && player.out) return
 
@@ -33,9 +33,9 @@ export function updateRespawn(game: Game, dt: number) {
 
     if (!player.out) return
   } else if ((waves || game.link) && player.revive()) {
-    player.invuln = REVIVE_GRACE + LASTSTAND_GRACE * Math.max(0, modLevel(player.mods, 'laststand') - 1)
+    player.invuln = REVIVE_GRACE + LASTSTAND_GRACE * Math.max(0, modLevel(player.mods, "laststand") - 1)
     game.deadTimer = 0
-    game.notify('SECOND SOUFFLE')
+    game.notify("SECOND SOUFFLE")
     return
   }
   // A death ends a run with waves.

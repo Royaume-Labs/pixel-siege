@@ -1,9 +1,9 @@
-import * as THREE from 'three'
-import { describe, expect, it, vi } from 'vitest'
-import { ModelLoader } from '@/game/render/model-loader'
+import * as THREE from "three"
+import { describe, expect, it, vi } from "vitest"
+import { ModelLoader } from "@/game/render/model-loader"
 
-describe('ModelLoader', () => {
-  it('loads glTF resources through loadAsync', async () => {
+describe("ModelLoader", () => {
+  it("loads glTF resources through loadAsync", async () => {
     const gltf = {
       scene: new THREE.Group(),
       animations: [],
@@ -11,36 +11,36 @@ describe('ModelLoader', () => {
     const loader = { loadAsync: vi.fn(async () => gltf) }
     const modelLoader = new ModelLoader({ loader })
 
-    await expect(modelLoader.load('/assets/models/a.glb')).resolves.toBe(gltf)
-    expect(loader.loadAsync).toHaveBeenCalledWith('/assets/models/a.glb')
+    await expect(modelLoader.load("/assets/models/a.glb")).resolves.toBe(gltf)
+    expect(loader.loadAsync).toHaveBeenCalledWith("/assets/models/a.glb")
   })
 
-  it('supports callback-style loaders', async () => {
+  it("supports callback-style loaders", async () => {
     const gltf = { scene: new THREE.Group() }
     const loader = { load: vi.fn((url, onLoad) => onLoad(gltf)) }
     const modelLoader = new ModelLoader({ loader })
 
-    await expect(modelLoader.load('a.glb')).resolves.toBe(gltf)
-    expect(loader.load).toHaveBeenCalledWith('a.glb', expect.any(Function), undefined, expect.any(Function))
+    await expect(modelLoader.load("a.glb")).resolves.toBe(gltf)
+    expect(loader.load).toHaveBeenCalledWith("a.glb", expect.any(Function), undefined, expect.any(Function))
   })
 
-  it('wraps loading errors with the model url', async () => {
-    const loader = { loadAsync: vi.fn().mockRejectedValue(new Error('404')) }
+  it("wraps loading errors with the model url", async () => {
+    const loader = { loadAsync: vi.fn().mockRejectedValue(new Error("404")) }
     const modelLoader = new ModelLoader({ loader })
 
-    await expect(modelLoader.load('missing.glb')).rejects.toThrow('Failed to load model "missing.glb": 404')
-    await expect(modelLoader.load('')).rejects.toThrow(TypeError)
+    await expect(modelLoader.load("missing.glb")).rejects.toThrow('Failed to load model "missing.glb": 404')
+    await expect(modelLoader.load("")).rejects.toThrow(TypeError)
   })
 
-  it('clones scenes with shared geometry and materials but independent transforms', () => {
+  it("clones scenes with shared geometry and materials but independent transforms", () => {
     const geometry = new THREE.BoxGeometry()
     const material = new THREE.MeshBasicMaterial()
     const scene = new THREE.Group()
-    scene.name = 'source'
+    scene.name = "source"
     const mesh = new THREE.Mesh(geometry, material)
     mesh.position.set(1, 2, 3)
     scene.add(mesh)
-    const animations = [new THREE.AnimationClip('idle')]
+    const animations = [new THREE.AnimationClip("idle")]
     const modelLoader = new ModelLoader({
       loader: { loadAsync: vi.fn() },
     })
@@ -63,7 +63,7 @@ describe('ModelLoader', () => {
     expect(mesh.position.toArray()).toEqual([1, 2, 3])
   })
 
-  it('clones skinned meshes with an independent skeleton', () => {
+  it("clones skinned meshes with an independent skeleton", () => {
     const geometry = new THREE.BoxGeometry()
     const material = new THREE.MeshBasicMaterial()
     const bone = new THREE.Bone()
@@ -87,7 +87,7 @@ describe('ModelLoader', () => {
     expect(clonedMesh.material).toBe(material)
   })
 
-  it('rejects a resource without a scene', () => {
+  it("rejects a resource without a scene", () => {
     const modelLoader = new ModelLoader({
       loader: { loadAsync: vi.fn() },
     })

@@ -1,10 +1,10 @@
-import type { Game } from '@/game/core/game'
-import { KINGDOM_ARMS } from '@/game/data/kingdom-arms'
-import { WEAPONS } from '@/game/data/weapons'
-import type { Player } from '@/game/entities/player/player'
-import { reloadSteps } from '@/game/render/arm-clips'
-import { PlayerTag, TAG_HEIGHT } from '@/game/render/player-tag'
-import { SoldierView } from '@/game/render/soldier-view'
+import type { Game } from "@/game/core/game"
+import { KINGDOM_ARMS } from "@/game/data/kingdom-arms"
+import { WEAPONS } from "@/game/data/weapons"
+import type { Player } from "@/game/entities/player/player"
+import { reloadSteps } from "@/game/render/arm-clips"
+import { PlayerTag, TAG_HEIGHT } from "@/game/render/player-tag"
+import { SoldierView } from "@/game/render/soldier-view"
 
 /** The players of the other machines, as this one draws them. */
 export class Teammates {
@@ -62,7 +62,7 @@ export class Teammates {
 
   /** Who a teammate is and how they are doing, over their head. */
   #tag(view: SoldierView, other: Player) {
-    if (typeof document === 'undefined') return
+    if (typeof document === "undefined") return
 
     let tag = this.#tags.get(other)
 
@@ -95,7 +95,7 @@ export class Teammates {
       const arm = KINGDOM_ARMS[id]
 
       if (WEAPONS.find((weapon) => weapon.id === id)?.melee) {
-        view.arms.swing('stab')
+        view.arms.swing("stab")
       } else {
         view.arms.shoot(!!arm?.shells)
       }

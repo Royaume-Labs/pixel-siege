@@ -2,9 +2,9 @@
  * Plays the clips of one zombie from what the game records: its pace, the
  * blow it throws, its wounds and its death. Read-only over the enemy.
  */
-import * as THREE from 'three'
+import * as THREE from "three"
 
-import type { ZombieSpec } from '@/game/data/zombies/index'
+import type { ZombieSpec } from "@/game/data/zombies/index"
 
 /** What has been shot off, as the game records it. */
 export interface WoundSource {
@@ -92,7 +92,7 @@ export class ZombieAnimator {
   }
 
   #emerge({ spawnT, spawnDuration }: ZombieSource) {
-    const action = this.#play(this.#spec.clips.emerge ?? 'emerge_from_ground')
+    const action = this.#play(this.#spec.clips.emerge ?? "emerge_from_ground")
 
     if (!action) return
 
@@ -141,9 +141,9 @@ export class ZombieAnimator {
 
     this.#headless = wounds.head
     this.#legless = wounds.legs
-    this.#hide('head', wounds.head)
-    this.#hide('arm_right', wounds.armRight)
-    this.#hide('arm_left', wounds.armLeft)
+    this.#hide("head", wounds.head)
+    this.#hide("arm_right", wounds.armRight)
+    this.#hide("arm_left", wounds.armLeft)
   }
 
   #hide(name: string, lost: boolean) {

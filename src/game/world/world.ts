@@ -1,10 +1,10 @@
-import type { KingdomScene } from '@/game/world/royaume/plan'
-import { groundHeight, PLAY } from '@/game/world/royaume/ground'
-import { collideCircle, rayEnemies, rayWorld, type CircleHit, type EnemyHit, type EnemyView, type RayHit } from '@/game/world/collision/collision-queries'
-import type { Collider } from '@/game/world/collision/collider'
-import { ColliderGrid } from '@/game/world/collision/collider-grid'
-import { SpawnManager } from '@/game/world/spawn-manager'
-import { DEFAULT_SPAWN, WORLD_HALF_EXTENT, type Point } from '@/game/world/world-constants'
+import type { KingdomScene } from "@/game/world/royaume/plan"
+import { groundHeight, PLAY } from "@/game/world/royaume/ground"
+import { collideCircle, rayEnemies, rayWorld, type CircleHit, type EnemyHit, type EnemyView, type RayHit } from "@/game/world/collision/collision-queries"
+import type { Collider } from "@/game/world/collision/collider"
+import { ColliderGrid } from "@/game/world/collision/collider-grid"
+import { SpawnManager } from "@/game/world/spawn-manager"
+import { DEFAULT_SPAWN, WORLD_HALF_EXTENT, type Point } from "@/game/world/world-constants"
 
 /** Sampling distance of rays against the relief, in metres. */
 const TERRAIN_RAY_STEP = 0.25
@@ -36,7 +36,7 @@ export class World {
   readonly generator: WorldGeneratorLike | null
   #disposed = false
   #generated = false
-  #seedStr = ''
+  #seedStr = ""
   #colliders: Collider[] = []
   #collidersView: readonly Collider[] | null = null
   #spawn: Readonly<Point> = DEFAULT_SPAWN
@@ -100,9 +100,9 @@ export class World {
    * generator throws, the previous map stays.
    */
   regenerate(seed: unknown): World {
-    if (this.#disposed) throw new Error('Cannot use a disposed world')
+    if (this.#disposed) throw new Error("Cannot use a disposed world")
     if (this.generator === null) {
-      throw new Error('A world needs a generator to regenerate')
+      throw new Error("A world needs a generator to regenerate")
     }
 
     const next = this.generator.generate(seed)
@@ -245,7 +245,7 @@ export class World {
     this.#spawn = DEFAULT_SPAWN
     this.#kingdom = null
     this.#spawnManager = new SpawnManager()
-    this.#seedStr = ''
+    this.#seedStr = ""
     this.#generated = false
   }
 }

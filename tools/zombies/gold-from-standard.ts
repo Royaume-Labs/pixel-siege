@@ -4,11 +4,11 @@
  *
  *   node tools/zombies/gold-from-standard.ts
  */
-import { readFileSync, writeFileSync } from 'node:fs'
-import { deflateSync, inflateSync } from 'node:zlib'
+import { readFileSync, writeFileSync } from "node:fs"
+import { deflateSync, inflateSync } from "node:zlib"
 
-const SOURCE = 'public/assets/models/enemies/zombie-standard.glb'
-const TARGET = 'public/assets/models/enemies/zombie-gold.glb'
+const SOURCE = "public/assets/models/enemies/zombie-standard.glb"
+const TARGET = "public/assets/models/enemies/zombie-gold.glb"
 
 /** The gilded tone of the treasury, from `GOLD_ZOMBIE.col`. */
 const GOLD = [1, 0.831, 0.278] as const
@@ -75,7 +75,7 @@ function decodePng(png: Buffer): Png {
     const length = png.readUInt32BE(at)
     const type = png.subarray(at + 4, at + 8).toString()
 
-    if (type === 'IDAT') compressed.push(png.subarray(at + 8, at + 8 + length))
+    if (type === "IDAT") compressed.push(png.subarray(at + 8, at + 8 + length))
     at += 12 + length
   }
 
@@ -138,9 +138,9 @@ const encodePng = ({ width, height, data }: Png) => {
   head[9] = 6
   return Buffer.concat([
     Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
-    chunk('IHDR', head),
-    chunk('IDAT', deflateSync(raw, { level: 9 })),
-    chunk('IEND', Buffer.alloc(0)),
+    chunk("IHDR", head),
+    chunk("IDAT", deflateSync(raw, { level: 9 })),
+    chunk("IEND", Buffer.alloc(0)),
   ])
 }
 
@@ -186,19 +186,19 @@ json.buffers[0]!.byteLength = fresh.length
 
 const text = Buffer.concat([
   Buffer.from(JSON.stringify(json)),
-  Buffer.alloc((4 - (JSON.stringify(json).length % 4)) % 4, ' '),
+  Buffer.alloc((4 - (JSON.stringify(json).length % 4)) % 4, " "),
 ])
 const header = Buffer.alloc(20)
 
-header.write('glTF', 0)
+header.write("glTF", 0)
 header.writeUInt32LE(2, 4)
 header.writeUInt32LE(28 + text.length + fresh.length, 8)
 header.writeUInt32LE(text.length, 12)
-header.write('JSON', 16)
+header.write("JSON", 16)
 
 const binaryHead = Buffer.alloc(8)
 
 binaryHead.writeUInt32LE(fresh.length, 0)
-binaryHead.write('BIN\0', 4)
+binaryHead.write("BIN\0", 4)
 writeFileSync(TARGET, Buffer.concat([header, text, binaryHead, fresh]))
 console.log(`zombie-gold.glb rebuilt from the standard zombie (${(fresh.length / 1e6).toFixed(1)} MB of binary)`)

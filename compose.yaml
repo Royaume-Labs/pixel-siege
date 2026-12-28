@@ -9,7 +9,7 @@ services:
       postgres:
         condition: service_healthy
     ports:
-      - '${WEB_PORT:-4173}:4173'
+      - "${WEB_PORT:-4173}:4173"
     environment:
       # A year: a returning player finds their save, a squad its room.
       GAME_TTL_DAYS: ${GAME_TTL_DAYS:-365}
@@ -53,10 +53,10 @@ services:
       server:
         condition: service_started
     ports:
-      - '3478:3478'
-      - '3478:3478/udp'
+      - "3478:3478"
+      - "3478:3478/udp"
       # The relay endpoints, UDP only: a TCP allocation relays over UDP too.
-      - '49160-49200:49160-49200/udp'
+      - "49160-49200:49160-49200/udp"
     environment:
       PUBLIC_URL: ${PUBLIC_URL:-}
     volumes:
@@ -89,7 +89,7 @@ services:
     volumes:
       - postgres:/var/lib/postgresql/data
     healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U pixel_siege -d pixel_siege']
+      test: ["CMD-SHELL", "pg_isready -U pixel_siege -d pixel_siege"]
       interval: 5s
       timeout: 3s
       retries: 12

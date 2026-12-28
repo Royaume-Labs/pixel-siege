@@ -1,11 +1,11 @@
 /* The models of the arrival, with their clips: aircraft, soldiers and what they wear. */
-import * as THREE from 'three'
-import { PLAYER_DIMENSIONS } from '@/game/entities/player/player-state'
-import type { SoldierLook } from '@/game/data/wardrobe'
-import { heldWeapon, type HeldModel } from '@/game/render/arm-weapon'
-import { ASSET_IDS } from '@/game/render/asset-registry'
-import type { ModelSource } from '@/game/render/model-factory'
-import { dressSoldier } from '@/game/render/soldier-look'
+import * as THREE from "three"
+import { PLAYER_DIMENSIONS } from "@/game/entities/player/player-state"
+import type { SoldierLook } from "@/game/data/wardrobe"
+import { heldWeapon, type HeldModel } from "@/game/render/arm-weapon"
+import { ASSET_IDS } from "@/game/render/asset-registry"
+import type { ModelSource } from "@/game/render/model-factory"
+import { dressSoldier } from "@/game/render/soldier-look"
 
 /** Size of the soldier in the game against its export, 2.05 m tall. */
 export const SOLDIER_SCALE = PLAYER_DIMENSIONS.height / 2.05
@@ -45,7 +45,7 @@ export interface Anchor {
 /** Set a clip at a time of its own: the same frame for the same instant. */
 export function pose(
   target: {
-    actions: Model['actions']
+    actions: Model["actions"]
     current?: THREE.AnimationAction | null
   },
   name: string,
@@ -110,7 +110,7 @@ export class DropModels {
     const [pack, goggles, gun, chute] = await Promise.all([
       this.model(ASSET_IDS.DROP_PARACHUTE_PACK!),
       this.model(ASSET_IDS.DROP_NIGHT_VISION_GOGGLES!),
-      heldWeapon('pistol', this.factory),
+      heldWeapon("pistol", this.factory),
       this.model(ASSET_IDS.DROP_PARACHUTE!),
     ])
 
@@ -127,11 +127,11 @@ export class DropModels {
       part.updateMatrixWorld(true)
       target.attach(part)
     }
-    wear(pack.root, 'torso')
-    wear(goggles.root, 'head')
+    wear(pack.root, "torso")
+    wear(goggles.root, "head")
 
     if (gun) {
-      root.getObjectByName('weapon_right')?.add(gun.object)
+      root.getObjectByName("weapon_right")?.add(gun.object)
       this.owned.push(gun)
     }
 
@@ -144,7 +144,7 @@ export class DropModels {
       chute,
       pack: pack.root,
       goggles: goggles.root,
-      head: root.getObjectByName('head') ?? null,
+      head: root.getObjectByName("head") ?? null,
       tag: null,
       gun: gun ?? null,
       sidearmSkin: undefined,
@@ -162,11 +162,11 @@ export class DropModels {
     if (rig.sidearmSkin === skin) return
 
     rig.sidearmSkin = skin
-    const gun = await heldWeapon('pistol', this.factory, skin)
+    const gun = await heldWeapon("pistol", this.factory, skin)
     // A newer choice came meanwhile: this one is never shown.
     if (rig.sidearmSkin !== skin) return gun?.dispose()
 
-    const hand = rig.root.getObjectByName('weapon_right')
+    const hand = rig.root.getObjectByName("weapon_right")
     const shown = rig.gun?.object.visible ?? false
 
     this.#release(rig.gun)
@@ -189,21 +189,21 @@ export class DropModels {
 
   /** The name of a teammate, over their head. */
   nameTag(text: string): THREE.Sprite | null {
-    if (typeof document === 'undefined') return null
+    if (typeof document === "undefined") return null
 
-    const canvas = document.createElement('canvas')
+    const canvas = document.createElement("canvas")
     canvas.width = 256
     canvas.height = 48
-    const context = canvas.getContext('2d')
+    const context = canvas.getContext("2d")
 
     if (!context) return null
 
-    context.font = 'bold 32px sans-serif'
-    context.textAlign = 'center'
-    context.textBaseline = 'middle'
+    context.font = "bold 32px sans-serif"
+    context.textAlign = "center"
+    context.textBaseline = "middle"
     context.lineWidth = 6
-    context.strokeStyle = '#000'
-    context.fillStyle = '#fff'
+    context.strokeStyle = "#000"
+    context.fillStyle = "#fff"
     context.strokeText(text, 128, 24)
     context.fillText(text, 128, 24)
     const map = new THREE.CanvasTexture(canvas)

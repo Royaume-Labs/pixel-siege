@@ -1,9 +1,9 @@
-import type { ScreenVeil } from '@/ui/components/screen'
-import { PageScreen } from '@/ui/components/page-screen'
-import { Panel } from '@/ui/components/panel'
-import { TrophyCup } from '@/ui/components/trophy-cup'
-import { formatNumber } from '@/ui/screens/hud-format'
-import { trophyOf } from '@/ui/screens/trophies'
+import type { ScreenVeil } from "@/ui/components/screen"
+import { PageScreen } from "@/ui/components/page-screen"
+import { Panel } from "@/ui/components/panel"
+import { TrophyCup } from "@/ui/components/trophy-cup"
+import { formatNumber } from "@/ui/screens/hud-format"
+import { trophyOf } from "@/ui/screens/trophies"
 
 export interface WeaponTrophy {
   id: string

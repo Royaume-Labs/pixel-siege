@@ -1,5 +1,5 @@
-import type { HudBoss } from '@/ui/screens/hud-types'
-import { formatNumber, toPercent } from '@/ui/screens/hud-format'
+import type { HudBoss } from "@/ui/screens/hud-types"
+import { formatNumber, toPercent } from "@/ui/screens/hud-format"
 
 /**
  * Health of the mega boss, under the compass. Each boss has its own look
@@ -7,7 +7,7 @@ import { formatNumber, toPercent } from '@/ui/screens/hud-format'
  */
 export function BossBar({ kind, name, health, maxHealth, stage, stages, guarded }: HudBoss) {
   return (
-    <section className={`boss-bar boss-bar--${kind}${guarded ? ' boss-bar--guarded' : ''}`} aria-label={`Boss : ${name}`}>
+    <section className={`boss-bar boss-bar--${kind}${guarded ? " boss-bar--guarded" : ""}`} aria-label={`Boss : ${name}`}>
       <h2 className="boss-bar__name ui-title">{name}</h2>
       <div className="boss-bar__track" role="meter" aria-label="Vie du boss" aria-valuemin={0} aria-valuemax={maxHealth} aria-valuenow={health}>
         <div className="boss-bar__fill" style={{ width: `${toPercent(health, maxHealth)}%` }} />
@@ -17,7 +17,7 @@ export function BossBar({ kind, name, health, maxHealth, stage, stages, guarded 
       </div>
       <p className="boss-bar__detail">
         PALIER {stage} / {stages} · {formatNumber(health)} PV
-        {guarded && ' · INVULNÉRABLE'}
+        {guarded && " · INVULNÉRABLE"}
       </p>
     </section>
   )

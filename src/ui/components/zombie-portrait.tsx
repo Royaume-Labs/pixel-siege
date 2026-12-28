@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react'
+import type { CSSProperties } from "react"
 
 export interface ZombiePortraitProps {
   /** Sprite sheet of 16 views side by side. */
@@ -11,10 +11,10 @@ export interface ZombiePortraitProps {
 export function ZombiePortrait({ image, name, turning }: ZombiePortraitProps) {
   return (
     <span
-      className={turning ? 'zombie-portrait zombie-portrait--turning' : 'zombie-portrait'}
+      className={turning ? "zombie-portrait zombie-portrait--turning" : "zombie-portrait"}
       role="img"
       aria-label={name}
-      style={{ '--sheet': `url("${image}")` } as CSSProperties}
+      style={{ "--sheet": `url("${image}")` } as CSSProperties}
     />
   )
 }

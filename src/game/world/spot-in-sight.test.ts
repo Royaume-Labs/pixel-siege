@@ -1,7 +1,7 @@
-import { describe, expect, it } from 'vitest'
-import { SeededRandom } from '@/game/core/rng'
-import { createBox, createBoxWorld } from '@/game/systems/player/player-test-world'
-import { randomSpotInSight } from '@/game/world/spot-in-sight'
+import { describe, expect, it } from "vitest"
+import { SeededRandom } from "@/game/core/rng"
+import { createBox, createBoxWorld } from "@/game/systems/player/player-test-world"
+import { randomSpotInSight } from "@/game/world/spot-in-sight"
 
 const EYE = 1.64
 const RING = { min: 5, max: 10 }
@@ -19,8 +19,8 @@ function drawn(...turns: number[]) {
   }
 }
 
-describe('randomSpotInSight', () => {
-  it('finds a free spot in the ring, the same for the same draws', () => {
+describe("randomSpotInSight", () => {
+  it("finds a free spot in the ring, the same for the same draws", () => {
     const world = createBoxWorld({ box: createBox({ minx: -1, maxx: 1, miny: 0, maxy: 3, minz: 6, maxz: 6.5 }) })
     const find = () => {
       const rng = new SeededRandom(5)
@@ -39,7 +39,7 @@ describe('randomSpotInSight', () => {
     expect(find()).toEqual(find())
   })
 
-  it('passes over a spot a wall hides for the first one in sight', () => {
+  it("passes over a spot a wall hides for the first one in sight", () => {
     // A wall across the north of the player.
     const world = createBoxWorld({ box: createBox({ minx: -30, maxx: 30, miny: 0, maxy: 3, minz: 6, maxz: 7 }) })
     const { random, taken } = drawn(0.25, 0.75)
@@ -49,7 +49,7 @@ describe('randomSpotInSight', () => {
     expect(taken()).toBe(4)
   })
 
-  it('settles for the last free spot when every one is hidden', () => {
+  it("settles for the last free spot when every one is hidden", () => {
     // A wall through the player: whatever the ring holds is behind it.
     const world = createBoxWorld({ box: createBox({ minx: -30, maxx: 30, miny: 0, maxy: 3, minz: -0.5, maxz: 0.5 }) })
     const { random, taken } = drawn(0.05, 0.55)
@@ -60,7 +60,7 @@ describe('randomSpotInSight', () => {
     expect(taken()).toBe(4)
   })
 
-  it('leaves out the spots `clear` refuses', () => {
+  it("leaves out the spots `clear` refuses", () => {
     const world = createBoxWorld()
     const { random } = drawn(0, 0.5)
     const spot = randomSpotInSight(world, random, player, EYE, RING, 10, (x) => x < 0)!
@@ -68,7 +68,7 @@ describe('randomSpotInSight', () => {
     expect(spot.x).toBeCloseTo(-REACH)
   })
 
-  it('gives up when nothing is free', () => {
+  it("gives up when nothing is free", () => {
     const world = createBoxWorld({ box: createBox({ minx: -80, maxx: 80, miny: 0, maxy: 3, minz: -80, maxz: 80 }) })
 
     expect(randomSpotInSight(world, () => 0.5, player, EYE, RING, 10)).toBeNull()

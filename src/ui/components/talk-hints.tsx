@@ -1,4 +1,4 @@
-import type { TalkHint } from '@/ui/components/talk-hints-keys'
+import type { TalkHint } from "@/ui/components/talk-hints-keys"
 
 export interface TalkHintsProps {
   hints: readonly TalkHint[]
@@ -12,7 +12,7 @@ export function TalkHints({ hints }: TalkHintsProps) {
     <p className="talk-hints">
       {hints.map((hint, index) => (
         <span key={hint.label}>
-          {index > 0 && ' · '}
+          {index > 0 && " · "}
           <kbd className="talk-hints__key">{hint.keys}</kbd> {hint.label}
         </span>
       ))}

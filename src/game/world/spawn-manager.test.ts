@@ -1,14 +1,14 @@
-import { describe, expect, it, vi } from 'vitest'
-import { SeededRandom } from '@/game/core/rng'
-import { Collider } from '@/game/world/collision/collider'
-import { SpawnManager } from '@/game/world/spawn-manager'
+import { describe, expect, it, vi } from "vitest"
+import { SeededRandom } from "@/game/core/rng"
+import { Collider } from "@/game/world/collision/collider"
+import { SpawnManager } from "@/game/world/spawn-manager"
 
 const box = (options = {}) => new Collider({ minx: 10, maxx: 12, miny: 0, maxy: 3, minz: 10, maxz: 12, ...options })
 
 const around = (...colliders: Collider[]) => new SpawnManager({ colliders, halfExtent: 80 })
 
-describe('SpawnManager', () => {
-  it('keeps away from the walls and from the edge of the map', () => {
+describe("SpawnManager", () => {
+  it("keeps away from the walls and from the edge of the map", () => {
     const spots = around(box())
     expect(spots.isFreeSpot(0, 0)).toBe(true)
     expect(spots.isFreeSpot(11, 11)).toBe(false)
@@ -19,7 +19,7 @@ describe('SpawnManager', () => {
     expect(spots.isFreeSpot(78, 0)).toBe(false)
   })
 
-  it('ignores what does not stop a body', () => {
+  it("ignores what does not stop a body", () => {
     for (const options of [
       { alive: false },
       { solid: false },
@@ -29,7 +29,7 @@ describe('SpawnManager', () => {
     }
   })
 
-  it('finds free spots in the ring, the same for the same draws', () => {
+  it("finds free spots in the ring, the same for the same draws", () => {
     const spots = around(box())
     const find = () => {
       const rng = new SeededRandom(3)
@@ -46,7 +46,7 @@ describe('SpawnManager', () => {
     expect(find()).toEqual(find())
   })
 
-  it('gives up when nothing is free', () => {
+  it("gives up when nothing is free", () => {
     const random = vi.fn(() => 0.5)
     const walled = around(box({ minx: -80, maxx: 80, minz: -80, maxz: 80 }))
     expect(walled.randomFreeSpot(random, { x: 0, z: 0 }, 1, 9)).toBeNull()

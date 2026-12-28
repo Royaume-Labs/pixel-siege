@@ -1,9 +1,9 @@
 /*
  * Weapons lying on the ground, dropped and picked up by the players.
  */
-import { isFacing } from '@/shared/utils/is-facing'
-import type { Player } from '@/game/entities/player/player'
-import type { WeaponRuntime } from '@/game/weapons/weapon-runtime'
+import { isFacing } from "@/shared/utils/is-facing"
+import type { Player } from "@/game/entities/player/player"
+import type { WeaponRuntime } from "@/game/weapons/weapon-runtime"
 
 export interface GroundWeapon {
   id: number

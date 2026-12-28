@@ -3,9 +3,9 @@
  * the game only says what is bought, and at which wave. Everything rises with
  * the wave; what goes on a weapon also rises with its rarity.
  */
-import { SUPPLIES, TUNES, type SupplyKind, type TuneStat } from '@/game/data/stations'
-import { RARITIES } from '@/game/data/rarities'
-import { WEAPONS } from '@/game/data/weapons'
+import { SUPPLIES, TUNES, type SupplyKind, type TuneStat } from "@/game/data/stations"
+import { RARITIES } from "@/game/data/rarities"
+import { WEAPONS } from "@/game/data/weapons"
 
 /** What the price of a weapon or of its upgrade depends on. */
 export interface PricedWeapon {
@@ -16,20 +16,20 @@ export interface PricedWeapon {
 
 /** Price factor of each type of weapon, 1 for a type left out. */
 export const TYPE_FACTORS: Readonly<Record<string, number>> = {
-  'CORPS À CORPS': 0.5,
+  "CORPS À CORPS": 0.5,
   MÊLÉE: 0.6,
   PISTOLET: 0.6,
   REVOLVER: 0.7,
-  'ARME DE JET': 0.7,
+  "ARME DE JET": 0.7,
   MITRAILLETTE: 0.8,
-  'FUSIL À POMPE': 0.9,
+  "FUSIL À POMPE": 0.9,
   MITRAILLEUSE: 1.2,
-  'FUSIL DE PRÉCISION': 1.4,
+  "FUSIL DE PRÉCISION": 1.4,
   LANCEUR: 1.4,
-  'CANON À RAIL': 1.5,
+  "CANON À RAIL": 1.5,
   ARBALÈTE: 1.5,
-  'CANON TESLA': 1.6,
-  'LANCE-ROQUETTES': 1.7,
+  "CANON TESLA": 1.6,
+  "LANCE-ROQUETTES": 1.7,
 }
 /** One factor per rarity, from common to legendary. */
 const RARITY_FACTORS = [1, 1.4, 2, 2.8, 4]
@@ -59,7 +59,7 @@ const round = (price: number) => Math.round(price / 10) * 10
 
 export function weaponPrice({ id, rarity }: PricedWeapon, wave: number) {
   const type = Object.values(WEAPONS).find((weapon) => weapon.id === id)?.type
-  return round(BASE_PRICE * waveFactor(wave) * (TYPE_FACTORS[type ?? ''] ?? 1) * RARITY_FACTORS[rarity])
+  return round(BASE_PRICE * waveFactor(wave) * (TYPE_FACTORS[type ?? ""] ?? 1) * RARITY_FACTORS[rarity])
 }
 
 /** Price of raising a weapon by one rarity. */
@@ -100,15 +100,15 @@ export function purchasePrice(item: string, wave: number, weapon?: PricedWeapon)
   if (Object.hasOwn(SUPPLIES, item)) {
     return supplyPrice(item as SupplyKind, wave)
   }
-  if (item === 'reroll') return rerollPrice(wave)
-  if (item === 'second-chance') return secondChancePrice(wave)
+  if (item === "reroll") return rerollPrice(wave)
+  if (item === "second-chance") return secondChancePrice(wave)
 
-  const stat = item.startsWith('tune-') ? item.slice('tune-'.length) : ''
+  const stat = item.startsWith("tune-") ? item.slice("tune-".length) : ""
   const tune = Object.hasOwn(TUNES, stat) ? (stat as TuneStat) : null
 
-  if (!tune && item !== 'armory' && item !== 'forge') return null
+  if (!tune && item !== "armory" && item !== "forge") return null
 
-  const raises = item === 'forge'
+  const raises = item === "forge"
   const known = Object.values(WEAPONS).some(({ id }) => id === weapon?.id)
   // There is nothing above the last rarity.
   const last = RARITIES.length - (raises ? 2 : 1)

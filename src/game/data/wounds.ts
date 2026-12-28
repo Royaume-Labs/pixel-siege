@@ -1,4 +1,4 @@
-import { deepFreeze } from '@/shared/utils/deep-freeze'
+import { deepFreeze } from "@/shared/utils/deep-freeze"
 
 /** Parts a body can lose, which also decides where shots count. */
 export interface Anatomy {
@@ -13,11 +13,11 @@ const SOLID: Anatomy = { head: false, arms: false, legs: false }
 
 /** The kinds that keep some of their parts. */
 const ANATOMIES: Readonly<Record<string, Anatomy>> = {
-  'zombie-king': SOLID,
-  'zombie-tiger': SOLID,
+  "zombie-king": SOLID,
+  "zombie-tiger": SOLID,
   // No clip drags it without legs, and its plates stay on.
-  'zombie-armored': HEAD_ONLY,
-  'zombie-mutant': HEAD_ONLY,
+  "zombie-armored": HEAD_ONLY,
+  "zombie-mutant": HEAD_ONLY,
 }
 
 export function anatomyOf(kind: string): Anatomy {

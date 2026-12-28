@@ -3,8 +3,8 @@
  * the music bus, heard where no recording (`SCORE`) is loaded. The audio system
  * chains the bars of one track for as long as its moment lasts.
  */
-import { deepFreeze } from '@/shared/utils/deep-freeze'
-import { noise, saw, sine, sound, square, tri, type SoundDefinition, type SoundLayer } from '@/game/data/sound-recipes'
+import { deepFreeze } from "@/shared/utils/deep-freeze"
+import { noise, saw, sine, sound, square, tri, type SoundDefinition, type SoundLayer } from "@/game/data/sound-recipes"
 
 export interface Track {
   /** Length of one bar. */
@@ -16,9 +16,9 @@ const STEPS = 8
 
 const kick = (delay: number, gain = 0.5) => sine(130, 42, 0.16, { delay, gain })
 
-const snare = (delay: number, gain = 0.22) => noise(2800, 1100, 0.13, { delay, gain, filter: 'bandpass' })
+const snare = (delay: number, gain = 0.22) => noise(2800, 1100, 0.13, { delay, gain, filter: "bandpass" })
 
-const hat = (delay: number, gain = 0.07) => noise(8000, 7000, 0.04, { delay, gain, filter: 'highpass' })
+const hat = (delay: number, gain = 0.07) => noise(8000, 7000, 0.04, { delay, gain, filter: "highpass" })
 
 /** Note `semitones` away from `root`. */
 const note = (root: number, semitones: number) => root * 2 ** (semitones / 12)
@@ -36,7 +36,7 @@ function track(tempo: number, chords: readonly number[], write: (root: number, s
   const step = 60 / tempo / 2
   return {
     seconds: step * STEPS,
-    bars: chords.map((chord, bar) => sound(write(note(55, chord), step, bar), { bus: 'music', jitter: 0 })),
+    bars: chords.map((chord, bar) => sound(write(note(55, chord), step, bar), { bus: "music", jitter: 0 })),
   }
 }
 
@@ -104,8 +104,8 @@ export type MusicId = keyof typeof MUSIC
  * without one, or whose file has not arrived, plays its synthesized bars.
  */
 export const SCORE: Readonly<Partial<Record<MusicId, string>>> = deepFreeze({
-  menu: '/assets/audio/score/menu.mp3',
-  calm: '/assets/audio/score/calm.mp3',
-  combat: '/assets/audio/score/combat.mp3',
-  boss: '/assets/audio/score/boss.mp3',
+  menu: "/assets/audio/score/menu.mp3",
+  calm: "/assets/audio/score/calm.mp3",
+  combat: "/assets/audio/score/combat.mp3",
+  boss: "/assets/audio/score/boss.mp3",
 })

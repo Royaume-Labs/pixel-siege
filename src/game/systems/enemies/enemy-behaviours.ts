@@ -1,7 +1,7 @@
-import { ENEMY_TUNING } from '@/game/data/enemy-tuning'
-import type { Enemy } from '@/game/entities/enemy/enemy'
-import { KingZombie, TigerZombie, Zombie } from '@/game/entities/enemy/zombies/index'
-import { BOSS } from '@/game/data/boss'
+import { ENEMY_TUNING } from "@/game/data/enemy-tuning"
+import type { Enemy } from "@/game/entities/enemy/enemy"
+import { KingZombie, TigerZombie, Zombie } from "@/game/entities/enemy/zombies/index"
+import { BOSS } from "@/game/data/boss"
 
 /** What one enemy perceives during one frame. */
 export interface BehaviourContext {
@@ -36,11 +36,11 @@ export interface EnemyBehaviour {
 
 /** Walk straight at the target until in melee reach. */
 const chase: EnemyBehaviour = {
-  id: 'chase',
+  id: "chase",
   update({ enemy, away, distance, move }) {
     if (enemy instanceof Zombie && enemy.rooted) {
       // Planted on its feet for the whole swing, unless the blow rushes.
-      enemy.state = 'holding'
+      enemy.state = "holding"
       const dash = enemy.attack?.dash
 
       if (!dash || enemy.elapsed < dash[0] || enemy.elapsed > dash[1]) return
@@ -54,7 +54,7 @@ const chase: EnemyBehaviour = {
       move.x -= away.x * speed
       move.z -= away.z * speed
     } else {
-      enemy.state = 'holding'
+      enemy.state = "holding"
     }
   },
 }
@@ -64,7 +64,7 @@ const DASH_SPEED = 3
 
 /** Picks a blow in reach; it hurts only if the target is still there. */
 const zombieAttack: EnemyBehaviour = {
-  id: 'zombie-attack',
+  id: "zombie-attack",
   update(context) {
     const { enemy, distance, dt, random } = context
 
@@ -100,7 +100,7 @@ const zombieAttack: EnemyBehaviour = {
 }
 
 const separation: EnemyBehaviour = {
-  id: 'separation',
+  id: "separation",
   update({ enemy, others, move }) {
     for (const other of others) {
       if (other === enemy || !other.alive) continue
@@ -122,7 +122,7 @@ const separation: EnemyBehaviour = {
 
 /** Slide sideways for a while after being blocked. */
 const avoidObstacles: EnemyBehaviour = {
-  id: 'avoid-obstacles',
+  id: "avoid-obstacles",
   update({ enemy, away, move, dt }) {
     if (enemy.avoidT <= 0) return
 
@@ -138,8 +138,8 @@ export class EnemyBehaviourRegistry {
   #behaviours = new Map<string, EnemyBehaviour>()
 
   register(behaviour: EnemyBehaviour) {
-    if (!behaviour.id || typeof behaviour.update !== 'function') {
-      throw new TypeError('Enemy behaviour requires an id and update()')
+    if (!behaviour.id || typeof behaviour.update !== "function") {
+      throw new TypeError("Enemy behaviour requires an id and update()")
     }
     if (this.#behaviours.has(behaviour.id)) {
       throw new RangeError(`Behaviour "${behaviour.id}" is already registered`)

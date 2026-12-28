@@ -10,8 +10,8 @@ export interface Given {
 }
 
 export const GIVEN: readonly Given[] = [
-  { discord: '233351173665456129', outfit: 'bots:2' },
-  { discord: '161097653214511104', outfit: 'bots:1' },
-  { discord: '504392983244832780', outfit: 'bots:4' },
-  { discord: '965544860528562216', outfit: 'bots:3' },
+  { discord: "233351173665456129", outfit: "bots:2" },
+  { discord: "161097653214511104", outfit: "bots:1" },
+  { discord: "504392983244832780", outfit: "bots:4" },
+  { discord: "965544860528562216", outfit: "bots:3" },
 ]

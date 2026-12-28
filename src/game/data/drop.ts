@@ -2,9 +2,9 @@
  * Timings and distances of the arrival: helicopter alone, cargo plane online.
  * Times are seconds, distances metres. Model anchors are in Blockbench units.
  */
-import { deepFreeze } from '@/shared/utils/deep-freeze'
+import { deepFreeze } from "@/shared/utils/deep-freeze"
 
-export type DropMode = 'solo' | 'online'
+export type DropMode = "solo" | "online"
 
 export const DROP = deepFreeze({
   /** Aerial shot and briefing before boarding. */
@@ -39,8 +39,8 @@ export const DROP = deepFreeze({
 })
 
 export const BRIEFING: readonly string[] = deepFreeze([
-  'Le royaume est tombé. Les zombies ont pris la ville et le château.',
-  'Nos troupes au sol ne répondent plus depuis trois nuits.',
-  'Votre escouade saute cette nuit, derrière leurs lignes.',
-  'Mission : survivre, et libérer le royaume.',
+  "Le royaume est tombé. Les zombies ont pris la ville et le château.",
+  "Nos troupes au sol ne répondent plus depuis trois nuits.",
+  "Votre escouade saute cette nuit, derrière leurs lignes.",
+  "Mission : survivre, et libérer le royaume.",
 ])

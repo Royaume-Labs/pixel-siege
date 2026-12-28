@@ -1,15 +1,15 @@
-import type { SavedGame, SavedKit } from '@/shared/types/saved-game'
-import { GAME_STATES } from '@/game/core/constants'
-import type { Game } from '@/game/core/game'
-import { DEFAULT_SHOT_EFFECTS, SHOT_EFFECTS } from '@/game/data/shot-effects'
-import { captureRun, parkedPlayer, placePlayer, restoreRun, type Checkpoint, type CheckpointRun, type Parked } from '@/game/systems/multiplayer/checkpoint'
-import type { LinkContext } from '@/game/systems/multiplayer/context'
-import { createGuestLink } from '@/game/systems/multiplayer/guest-link'
-import { createHostLink } from '@/game/systems/multiplayer/host-link'
-import { kitOf } from '@/game/systems/multiplayer/kit'
-import { restoreKit } from '@/game/run/kit'
-import { waveAnnouncement } from '@/game/run/run-events'
-import { snapshotOf, takeUpRun } from '@/game/run/run-snapshot'
+import type { SavedGame, SavedKit } from "@/shared/types/saved-game"
+import { GAME_STATES } from "@/game/core/constants"
+import type { Game } from "@/game/core/game"
+import { DEFAULT_SHOT_EFFECTS, SHOT_EFFECTS } from "@/game/data/shot-effects"
+import { captureRun, parkedPlayer, placePlayer, restoreRun, type Checkpoint, type CheckpointRun, type Parked } from "@/game/systems/multiplayer/checkpoint"
+import type { LinkContext } from "@/game/systems/multiplayer/context"
+import { createGuestLink } from "@/game/systems/multiplayer/guest-link"
+import { createHostLink } from "@/game/systems/multiplayer/host-link"
+import { kitOf } from "@/game/systems/multiplayer/kit"
+import { restoreKit } from "@/game/run/kit"
+import { waveAnnouncement } from "@/game/run/run-events"
+import { snapshotOf, takeUpRun } from "@/game/run/run-snapshot"
 
 /** The players of a session: their link, their saves, their places. */
 export class Squad {
@@ -28,7 +28,7 @@ export class Squad {
   join() {
     const { session } = this.#game
 
-    if (!session?.code || session.code === 'LOCAL') return
+    if (!session?.code || session.code === "LOCAL") return
 
     const context: LinkContext = {
       gunfire: ({ weapon, aim, beams, particles }) => {
@@ -87,7 +87,7 @@ export class Squad {
       checkpoint: (others) => {
         const { player, progression } = this.#game
 
-        if (!player || !progression || progression.phase === 'idle') return null
+        if (!player || !progression || progression.phase === "idle") return null
 
         return {
           ...captureRun(this.#checkpointRun(), this.#game.difficulty.id, [...this.#parked, ...others, [session.id, parkedPlayer(player)]]),
@@ -103,7 +103,7 @@ export class Squad {
     }
     this.#game.link = session.isHost ? createHostLink(context) : createGuestLink(context)
     this.#stopTakeOver = session.receive((message) => {
-      if (message.type === 'promoted') this.#takeOver(context, message.present)
+      if (message.type === "promoted") this.#takeOver(context, message.present)
     })
   }
 
@@ -113,10 +113,10 @@ export class Squad {
    */
   save(): SavedGame | null {
     const { player, progression, session } = this.#game
-    const online = Boolean(session?.code && session.code !== 'LOCAL')
+    const online = Boolean(session?.code && session.code !== "LOCAL")
 
-    if (!player || !progression || progression.phase === 'idle' || online) return null
-    if (this.#game.link?.role === 'guest') return null
+    if (!player || !progression || progression.phase === "idle" || online) return null
+    if (this.#game.link?.role === "guest") return null
 
     return {
       seed: this.#game.seed,
@@ -160,7 +160,7 @@ export class Squad {
     const { link, progression, session, arrival } = this.#game
     const saved = session?.takeCheckpoint() as Checkpoint | undefined
 
-    if (link?.role !== 'guest' || !progression) return
+    if (link?.role !== "guest" || !progression) return
 
     link.dispose()
     this.#game.loot!.requests = null
@@ -194,10 +194,10 @@ export class Squad {
     this.restore(save)
     takeUpRun(game, save.state!)
     // Left at the mods: the same ones are offered again, or the break starts once none is left to offer.
-    if (progression!.phase === 'choosing' && !progression!.offer.length) progression!.skipChoice()
+    if (progression!.phase === "choosing" && !progression!.offer.length) progression!.skipChoice()
     game.announcement = waveAnnouncement(progression!.wave)
     game.publishHud()
-    if (progression!.phase === 'choosing') game.openMods()
+    if (progression!.phase === "choosing") game.openMods()
   }
 
   /** Nobody is waited for at the start of a run. */

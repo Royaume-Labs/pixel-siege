@@ -1,10 +1,10 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { Button } from '@/ui/components/button'
-import { classNames } from '@/ui/components/class-names'
-import { Heading } from '@/ui/components/heading'
-import { MenuList } from '@/ui/components/menu-list'
-import { Screen, type KeyHint, type ScreenVeil } from '@/ui/components/screen'
-import { useEscape } from '@/ui/hooks/use-escape'
+import { useEffect, useRef, useState, type ReactNode } from "react"
+import { Button } from "@/ui/components/button"
+import { classNames } from "@/ui/components/class-names"
+import { Heading } from "@/ui/components/heading"
+import { MenuList } from "@/ui/components/menu-list"
+import { Screen, type KeyHint, type ScreenVeil } from "@/ui/components/screen"
+import { useEscape } from "@/ui/hooks/use-escape"
 
 export interface MenuEntry {
   label: string
@@ -38,18 +38,18 @@ export function EntryMenu({ label, title, subtitle, level, entries, intel, onBac
   const columnRef = useRef<HTMLDivElement>(null)
   const current = entries.find((entry) => entry.label === focused)
 
-  useEffect(() => columnRef.current!.querySelector<HTMLButtonElement>('button:not(:disabled)')!.focus(), [])
+  useEffect(() => columnRef.current!.querySelector<HTMLButtonElement>("button:not(:disabled)")!.focus(), [])
   useEscape(onBack)
 
   return (
     <Screen
       label={label}
-      className={classNames('menu-screen', !briefing && 'menu-screen--no-brief')}
+      className={classNames("menu-screen", !briefing && "menu-screen--no-brief")}
       veil={veil}
       hints={[
-        { keys: '↑ ↓', label: 'Naviguer' },
-        { keys: 'Entrée', label: 'Sélectionner' },
-        ...(onBack ? [{ keys: 'Échap', label: 'Retour' }] : []),
+        { keys: "↑ ↓", label: "Naviguer" },
+        { keys: "Entrée", label: "Sélectionner" },
+        ...(onBack ? [{ keys: "Échap", label: "Retour" }] : []),
         ...hints,
       ]}
     >

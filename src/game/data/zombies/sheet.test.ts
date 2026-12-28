@@ -1,13 +1,13 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it } from "vitest"
 
-import { createEnemyRegistry } from '@/game/systems/enemies/enemy-registry'
-import { EventBus } from '@/game/core/event-bus'
-import { DIFFICULTIES } from '@/game/data/difficulties'
-import { ZOMBIES, type ZombieKind } from '@/game/data/zombies/index'
-import { zombieSheet } from '@/game/data/zombies/sheet'
+import { createEnemyRegistry } from "@/game/systems/enemies/enemy-registry"
+import { EventBus } from "@/game/core/event-bus"
+import { DIFFICULTIES } from "@/game/data/difficulties"
+import { ZOMBIES, type ZombieKind } from "@/game/data/zombies/index"
+import { zombieSheet } from "@/game/data/zombies/sheet"
 
-describe('zombie sheet', () => {
-  it.each(Object.keys(ZOMBIES) as ZombieKind[])('%s announces the health it really has and names every blow', (kind) => {
+describe("zombie sheet", () => {
+  it.each(Object.keys(ZOMBIES) as ZombieKind[])("%s announces the health it really has and names every blow", (kind) => {
     const enemy = createEnemyRegistry().create(kind, {
       id: 1,
       position: { x: 0, y: 0, z: 0 },

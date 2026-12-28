@@ -1,24 +1,24 @@
-import { LOOT_CONTAINERS } from '@/game/data/loot-containers'
-import type { ChestStyle } from '@/game/data/loot-models'
-import { isFacing } from '@/shared/utils/is-facing'
-import { LootContainer } from '@/game/systems/progression/loot-container'
-import { HEAVY_DROPS, LOOT, PLACE_LOOT, type PickupKind } from '@/game/data/loot'
-import { chestStyleAt } from '@/game/world/royaume/chests'
-import { rollChestContent, rollEnemyDrop } from '@/game/systems/progression/loot-rolls'
-import { CHEST_REWARDS, PICKUP_REWARDS, type Reward } from '@/game/systems/progression/rewards'
-import { ENEMY_EVENTS } from '@/game/systems/enemies/enemy-system'
-import type { DifficultyDefinition } from '@/game/data/difficulties'
-import type { EventBus } from '@/game/core/event-bus'
-import type { Enemy } from '@/game/entities/enemy/enemy'
-import type { World } from '@/game/world/world'
-import type { ChestContent, Draw } from '@/game/systems/progression/loot-rolls'
-import type { RewardContext } from '@/game/systems/progression/rewards'
+import { LOOT_CONTAINERS } from "@/game/data/loot-containers"
+import type { ChestStyle } from "@/game/data/loot-models"
+import { isFacing } from "@/shared/utils/is-facing"
+import { LootContainer } from "@/game/systems/progression/loot-container"
+import { HEAVY_DROPS, LOOT, PLACE_LOOT, type PickupKind } from "@/game/data/loot"
+import { chestStyleAt } from "@/game/world/royaume/chests"
+import { rollChestContent, rollEnemyDrop } from "@/game/systems/progression/loot-rolls"
+import { CHEST_REWARDS, PICKUP_REWARDS, type Reward } from "@/game/systems/progression/rewards"
+import { ENEMY_EVENTS } from "@/game/systems/enemies/enemy-system"
+import type { DifficultyDefinition } from "@/game/data/difficulties"
+import type { EventBus } from "@/game/core/event-bus"
+import type { Enemy } from "@/game/entities/enemy/enemy"
+import type { World } from "@/game/world/world"
+import type { ChestContent, Draw } from "@/game/systems/progression/loot-rolls"
+import type { RewardContext } from "@/game/systems/progression/rewards"
 
 export const LOOT_EVENTS = Object.freeze({
-  PICKUP_SPAWNED: 'pickup-spawned',
-  PICKUP_REMOVED: 'pickup-removed',
-  CHEST_SPAWNED: 'chest-spawned',
-  CHEST_OPENED: 'chest-opened',
+  PICKUP_SPAWNED: "pickup-spawned",
+  PICKUP_REMOVED: "pickup-removed",
+  CHEST_SPAWNED: "chest-spawned",
+  CHEST_OPENED: "chest-opened",
 })
 
 export interface Pickup {
@@ -54,7 +54,7 @@ export interface LootRequests {
   take(pickup: Pickup): void
 }
 
-export type LootWorld = Pick<World, 'heightAt' | 'spawnManager' | 'halfExtent' | 'spawn'>
+export type LootWorld = Pick<World, "heightAt" | "spawnManager" | "halfExtent" | "spawn">
 
 export interface LootSystemOptions {
   events: EventBus
@@ -88,8 +88,8 @@ export class LootSystem {
   }
 
   /** Add a pickup or chest reward type. */
-  registerReward(source: 'pickup' | 'chest', type: string, reward: Reward) {
-    const rewards = source === 'pickup' ? this.#pickupRewards : this.#chestRewards
+  registerReward(source: "pickup" | "chest", type: string, reward: Reward) {
+    const rewards = source === "pickup" ? this.#pickupRewards : this.#chestRewards
 
     if (rewards.has(type)) {
       throw new RangeError(`Reward "${type}" is already registered`)
@@ -130,7 +130,7 @@ export class LootSystem {
     const { chunk, perChunk, playersPerExtra, attempts, spotRadius } = LOOT.chest
     const { easyBonus, guaranteedWeapons } = LOOT.chest
     const half = world.halfExtent
-    const wanted = perChunk + Math.floor(players / playersPerExtra) + (difficulty.id === 'easy' ? easyBonus : 0)
+    const wanted = perChunk + Math.floor(players / playersPerExtra) + (difficulty.id === "easy" ? easyBonus : 0)
     const side = Math.ceil((half * 2) / chunk)
     const spots: {
       x: number
@@ -169,7 +169,7 @@ export class LootSystem {
     }
   }
 
-  addChest(x: number, z: number, weapon = false, style: ChestStyle = 'ordinary') {
+  addChest(x: number, z: number, weapon = false, style: ChestStyle = "ordinary") {
     const { difficulty, random, wave, events } = this.#options
     const chest: Chest = {
       id: this.#nextId++,
@@ -201,7 +201,7 @@ export class LootSystem {
     for (const chest of this.chests) {
       const distance = Math.hypot(chest.x - x, chest.z - z)
 
-      if (chest.container.state === 'closed' && distance < best && isFacing(yaw, chest.x - x, chest.z - z)) {
+      if (chest.container.state === "closed" && distance < best && isFacing(yaw, chest.x - x, chest.z - z)) {
         near = chest
         best = distance
       }
@@ -217,7 +217,7 @@ export class LootSystem {
   open(chest: Chest, claim?: Claim) {
     const { container, content } = chest
 
-    if (container.state !== 'closed' || !this.#options.context()) return false
+    if (container.state !== "closed" || !this.#options.context()) return false
     if (this.requests) {
       this.requests.open(chest)
       return true
@@ -306,9 +306,9 @@ export class LootSystem {
   }
 
   /** Apply to the local player what the host granted. */
-  receive(source: 'pickup' | 'chest', content: ChestContent) {
+  receive(source: "pickup" | "chest", content: ChestContent) {
     const context = this.#options.context()
-    const rewards = source === 'pickup' ? this.#pickupRewards : this.#chestRewards
+    const rewards = source === "pickup" ? this.#pickupRewards : this.#chestRewards
     if (context) rewards.get(content.type)?.(context, content)
   }
 

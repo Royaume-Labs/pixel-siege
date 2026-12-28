@@ -5,18 +5,18 @@
  * `@/` alias the API meets in `src/`: Node loads the API, the alias registered,
  * once a server runs (docs/architecture.md). Node reads TypeScript from 22.18.
  */
-import { register } from 'node:module'
-import type { Connect, HttpServer, Plugin } from 'vite'
+import { register } from "node:module"
+import type { Connect, HttpServer, Plugin } from "vite"
 
-const API = new URL('./dev-api.ts', import.meta.url).href
+const API = new URL("./dev-api.ts", import.meta.url).href
 
-type Api = typeof import('./dev-api.ts')
+type Api = typeof import("./dev-api.ts")
 
 /** Serves the API and the sessions of a Vite server, once its store answers. */
 function attach(server: { middlewares: Connect.Server; httpServer?: HttpServer | null }) {
-  if (!process.features.typescript) throw new Error('The API of the Vite servers needs Node 22.18 or later')
+  if (!process.features.typescript) throw new Error("The API of the Vite servers needs Node 22.18 or later")
 
-  register('./alias-hooks.mjs', import.meta.url)
+  register("./alias-hooks.mjs", import.meta.url)
   const opened: Promise<{ middleware: Connect.NextHandleFunction }> = import(API).then((api: Api) => api.open(server))
 
   // A request waits for the API rather than falls through to the pages.
@@ -24,7 +24,7 @@ function attach(server: { middlewares: Connect.Server; httpServer?: HttpServer |
     void opened.then(
       ({ middleware }) => middleware(request, response, next),
       (error: unknown) => {
-        console.error('The API cannot be opened', error)
+        console.error("The API cannot be opened", error)
         response.writeHead(500).end()
       },
     )
@@ -32,5 +32,5 @@ function attach(server: { middlewares: Connect.Server; httpServer?: HttpServer |
 }
 
 export function gameApi(): Plugin {
-  return { name: 'pixel-siege-api', configureServer: attach, configurePreviewServer: attach }
+  return { name: "pixel-siege-api", configureServer: attach, configurePreviewServer: attach }
 }

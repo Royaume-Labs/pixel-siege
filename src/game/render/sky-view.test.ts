@@ -1,8 +1,8 @@
-import { DirectionalLight, FogExp2, HemisphereLight, PerspectiveCamera, Scene } from 'three'
-import { describe, expect, it } from 'vitest'
+import { DirectionalLight, FogExp2, HemisphereLight, PerspectiveCamera, Scene } from "three"
+import { describe, expect, it } from "vitest"
 
-import { atmosphereAt } from '@/game/world/environment/atmosphere'
-import { KINGDOM_SKY, SkyView, type SkyTarget } from '@/game/render/sky-view'
+import { atmosphereAt } from "@/game/world/environment/atmosphere"
+import { KINGDOM_SKY, SkyView, type SkyTarget } from "@/game/render/sky-view"
 
 /** What the sky drives, once drawn at `hour`. */
 function drawn(sky: SkyView, hour: number): SkyTarget {
@@ -17,8 +17,8 @@ function drawn(sky: SkyView, hour: number): SkyTarget {
   return target
 }
 
-describe('the sky of the kingdom', () => {
-  it('leaves the night to the moon and the day to the sun', () => {
+describe("the sky of the kingdom", () => {
+  it("leaves the night to the moon and the day to the sun", () => {
     const sky = new SkyView(KINGDOM_SKY)
     const midnight = drawn(sky, 0)
     const noon = drawn(sky, 12)
@@ -32,7 +32,7 @@ describe('the sky of the kingdom', () => {
     expect(noon.webgl.toneMappingExposure!).toBeLessThan(midnight.webgl.toneMappingExposure!)
   })
 
-  it('gives the day the sky of its hour and the night the one of the kingdom', () => {
+  it("gives the day the sky of its hour and the night the one of the kingdom", () => {
     const taken = new SkyView(KINGDOM_SKY)
     const clear = new SkyView()
 
@@ -40,7 +40,7 @@ describe('the sky of the kingdom', () => {
     expect(drawn(taken, 0).fog.color.r).toBeGreaterThan(drawn(clear, 0).fog.color.r * 5)
   })
 
-  it('keeps the dawn of the freed kingdom at any hour', () => {
+  it("keeps the dawn of the freed kingdom at any hour", () => {
     const freed = new SkyView(KINGDOM_SKY)
     freed.liberate(1)
 

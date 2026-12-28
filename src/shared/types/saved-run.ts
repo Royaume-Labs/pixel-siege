@@ -3,7 +3,7 @@
  * player, the wave, the world and the draws still to come. It travels inside a
  * saved game, sent by the browser, so it is checked on arrival.
  */
-import { isAmount, isBoolean, isCount, isList, isNumber, isOneOf, isRecord, isShape, isText, nullable, type Check } from '@/shared/utils/shape'
+import { isAmount, isBoolean, isCount, isList, isNumber, isOneOf, isRecord, isShape, isText, nullable, type Check } from "@/shared/utils/shape"
 
 export interface SavedWeapon {
   id: string
@@ -53,7 +53,7 @@ export interface SavedPlayer {
 export interface SavedProgression {
   wave: number
   score: number
-  phase: 'idle' | 'fighting' | 'choosing' | 'break' | 'completed'
+  phase: "idle" | "fighting" | "choosing" | "break" | "completed"
   breakLeft: number
   /** Kinds of zombies still to come in the wave. */
   queue: string[]
@@ -145,7 +145,7 @@ export interface SavedChest {
     weaponId?: string
     rarity?: number
   }
-  state: 'closed' | 'opening' | 'open' | 'emptied'
+  state: "closed" | "opening" | "open" | "emptied"
   /** Seconds left on the clock of its state. */
   left: number
 }
@@ -238,7 +238,7 @@ export const isWeapon: Check = (value) => {
   const weapon = value as SavedWeapon
 
   return (
-    isShape({ id: name, rarity: isCount, mag: nullable(isCount), ammo: nullable(isCount) }, ['tunes', 'tags', 'magSize', 'ammoMax'])(value) &&
+    isShape({ id: name, rarity: isCount, mag: nullable(isCount), ammo: nullable(isCount) }, ["tunes", "tags", "magSize", "ammoMax"])(value) &&
     (weapon.tunes === undefined || isTags(weapon.tunes)) &&
     (weapon.tags === undefined || isTags(weapon.tags)) &&
     (weapon.magSize === undefined || nullable(isCount)(weapon.magSize)) &&
@@ -281,7 +281,7 @@ const isEnemy: Check = (value) => {
         knock: nullable(isShape({ x: isNumber, z: isNumber, t: isNumber })),
         seq: isCount,
       },
-      ['wounds', 'blow', 'king', 'delay'],
+      ["wounds", "blow", "king", "delay"],
     )(value) &&
     (enemy.wounds === undefined || isWounds(enemy.wounds)) &&
     (enemy.blow === undefined || isShape({ clip: isText(64), elapsed: isAmount })(enemy.blow)) &&
@@ -291,10 +291,10 @@ const isEnemy: Check = (value) => {
 }
 
 const isContent: Check = (value) => {
-  const content = value as SavedChest['content']
+  const content = value as SavedChest["content"]
 
   return (
-    isShape({ type: isText(32, false) }, ['weaponId', 'rarity'])(value) &&
+    isShape({ type: isText(32, false) }, ["weaponId", "rarity"])(value) &&
     (content.weaponId === undefined || isText(64, false)(content.weaponId)) &&
     (content.rarity === undefined || isCount(content.rarity))
   )
@@ -306,7 +306,7 @@ const isChest = isShape({
   z: isNumber,
   style: isText(32),
   content: isContent,
-  state: isOneOf('closed', 'opening', 'open', 'emptied'),
+  state: isOneOf("closed", "opening", "open", "emptied"),
   left: isAmount,
 })
 
@@ -324,7 +324,7 @@ const isProgression: Check = (value) => {
       {
         wave: isCount,
         score: isCount,
-        phase: isOneOf('idle', 'fighting', 'choosing', 'break', 'completed'),
+        phase: isOneOf("idle", "fighting", "choosing", "break", "completed"),
         breakLeft: isNumber,
         queue: isList(MOST.queue, name),
         previous: isList(MOST.queue, name),
@@ -332,7 +332,7 @@ const isProgression: Check = (value) => {
         pace: isNumber,
         victoryLeft: isNumber,
       },
-      ['offer', 'choiceLeft'],
+      ["offer", "choiceLeft"],
     )(value) &&
     (offer === undefined || isList(MOST.offer, name)(offer))
   )

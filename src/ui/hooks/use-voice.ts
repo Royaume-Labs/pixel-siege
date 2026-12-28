@@ -1,12 +1,12 @@
-import { useEffect, useRef, useState } from 'react'
-import { INPUT_ACTIONS } from '@/game/systems/input/input-bindings'
-import type { Session } from '@/game/net/session'
-import type { VoiceSettings } from '@/shared/types/settings'
-import type { VoiceScene } from '@/shared/types/voice'
-import { iceServers, openBrowserAudio, type BrowserAudio } from '@/ui/voice/browser-audio'
-import { spatialize } from '@/ui/voice/spatialize'
-import { createVoiceDetector } from '@/ui/voice/voice-detection'
-import { VoiceChat } from '@/ui/voice/voice-chat'
+import { useEffect, useRef, useState } from "react"
+import { INPUT_ACTIONS } from "@/game/systems/input/input-bindings"
+import type { Session } from "@/game/net/session"
+import type { VoiceSettings } from "@/shared/types/settings"
+import type { VoiceScene } from "@/shared/types/voice"
+import { iceServers, openBrowserAudio, type BrowserAudio } from "@/ui/voice/browser-audio"
+import { spatialize } from "@/ui/voice/spatialize"
+import { createVoiceDetector } from "@/ui/voice/voice-detection"
+import { VoiceChat } from "@/ui/voice/voice-chat"
 
 /** Milliseconds between two updates of the voices. */
 const UPDATE_MS = 50
@@ -19,21 +19,21 @@ export interface VoiceSource {
 
 export interface VoiceState {
   /** `off`: cut, or on but not opened yet. `refused`: the browser was not allowed to. */
-  status: 'off' | 'starting' | 'on' | 'failed' | 'refused'
+  status: "off" | "starting" | "on" | "failed" | "refused"
   talking: boolean
   /** Seats of the players heard speaking. */
   speakers: number[]
 }
 
 /** DOMException name when the player, or the browser, said no to the microphone. */
-const REFUSED = ['NotAllowedError', 'PermissionDeniedError', 'SecurityError']
+const REFUSED = ["NotAllowedError", "PermissionDeniedError", "SecurityError"]
 
 /**
  * Proximity voice chat of a session, open while `active`. `session` is `null`
  * alone; `attempt` asks for the microphone again when it was refused.
  */
 export function useVoice(game: VoiceSource | null, session: Session | null, settings: Readonly<VoiceSettings>, active: boolean, attempt = 0): VoiceState {
-  const [status, setStatus] = useState<VoiceState['status']>('off')
+  const [status, setStatus] = useState<VoiceState["status"]>("off")
   const [talking, setTalking] = useState(false)
   const [speakers, setSpeakers] = useState<number[]>([])
   const latest = useRef(settings)
@@ -55,7 +55,7 @@ export function useVoice(game: VoiceSource | null, session: Session | null, sett
     function update() {
       const { mode, threshold, micGain, volume, range } = latest.current
       const speaking =
-        mode === 'voice-activity'
+        mode === "voice-activity"
           ? detect(audio!.level(), threshold, performance.now())
           : game!.input.isDown(INPUT_ACTIONS.PUSH_TO_TALK)
       audio!.speak(speaking, micGain / 100)
@@ -73,20 +73,20 @@ export function useVoice(game: VoiceSource | null, session: Session | null, sett
       setSpeakers((current) => (current.join() === heard.join() ? current : heard))
     }
 
-    setStatus('starting')
+    setStatus("starting")
     iceServers()
-      .then((servers) => openBrowserAudio(microphone ?? '', servers))
+      .then((servers) => openBrowserAudio(microphone ?? "", servers))
       .then((opened) => {
         if (closed) return opened.close()
 
         audio = opened
         chat = new VoiceChat({ session, ...opened })
         timer = window.setInterval(update, UPDATE_MS)
-        setStatus('on')
+        setStatus("on")
       })
       .catch((error: unknown) => {
-        console.error('Cannot open the voice chat', error)
-        if (!closed) setStatus(REFUSED.includes((error as { name?: string }).name ?? '') ? 'refused' : 'failed')
+        console.error("Cannot open the voice chat", error)
+        if (!closed) setStatus(REFUSED.includes((error as { name?: string }).name ?? "") ? "refused" : "failed")
       })
 
     return () => {
@@ -96,11 +96,11 @@ export function useVoice(game: VoiceSource | null, session: Session | null, sett
       try {
         chat?.dispose()
       } catch (error) {
-        console.error('Cannot leave the voice chat', error)
+        console.error("Cannot leave the voice chat", error)
       }
 
       audio?.close()
-      setStatus('off')
+      setStatus("off")
       setTalking(false)
       setSpeakers([])
     }

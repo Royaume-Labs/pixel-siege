@@ -1,8 +1,8 @@
-import { describe, expect, it } from 'vitest'
-import { TUNES } from '@/game/data/stations'
-import { COMBAT_TUNING } from '@/game/data/weapon-profiles'
-import { createWeaponRegistry } from '@/game/weapons/weapon-arsenal'
-import { MAIN_SLOT, SIDE_SLOT, Weaponry } from '@/game/components/player/weaponry'
+import { describe, expect, it } from "vitest"
+import { TUNES } from "@/game/data/stations"
+import { COMBAT_TUNING } from "@/game/data/weapon-profiles"
+import { createWeaponRegistry } from "@/game/weapons/weapon-arsenal"
+import { MAIN_SLOT, SIDE_SLOT, Weaponry } from "@/game/components/player/weaponry"
 
 function setup() {
   const registry = createWeaponRegistry()
@@ -10,8 +10,8 @@ function setup() {
   return { registry, weaponry }
 }
 
-describe('Weaponry', () => {
-  it('starts with an empty inventory and idle timers', () => {
+describe("Weaponry", () => {
+  it("starts with an empty inventory and idle timers", () => {
     const { weaponry } = setup()
 
     expect(weaponry.weapons).toEqual([null, null])
@@ -25,15 +25,15 @@ describe('Weaponry', () => {
     expect(weaponry.switchDelay).toBe(COMBAT_TUNING.switchDelay)
   })
 
-  it('puts big weapons and small ones in their own slot', () => {
+  it("puts big weapons and small ones in their own slot", () => {
     const { registry, weaponry } = setup()
 
-    const first = weaponry.giveWeapon(registry, 'pistol')
+    const first = weaponry.giveWeapon(registry, "pistol")
     expect(first.added).toBe(true)
     expect(weaponry.curW).toBe(SIDE_SLOT)
 
     // SMG has a higher tier than the pistol: auto-equipped silently.
-    const second = weaponry.giveWeapon(registry, 'smg')
+    const second = weaponry.giveWeapon(registry, "smg")
     expect(second.equipped).toBe(true)
     expect(second.dropped).toBeNull()
     expect(weaponry.curW).toBe(MAIN_SLOT)
@@ -41,38 +41,38 @@ describe('Weaponry', () => {
     expect(weaponry.length).toBe(2)
   })
 
-  it('carries no third weapon: the one of the same size is left behind', () => {
+  it("carries no third weapon: the one of the same size is left behind", () => {
     const { registry, weaponry } = setup()
-    weaponry.giveWeapon(registry, 'axe')
-    weaponry.giveWeapon(registry, 'smg')
+    weaponry.giveWeapon(registry, "axe")
+    weaponry.giveWeapon(registry, "smg")
 
-    expect(weaponry.giveWeapon(registry, 'pistol').dropped!.id).toBe('axe')
-    expect(weaponry.giveWeapon(registry, 'shotgun').dropped!.id).toBe('smg')
-    expect(weaponry.weapons.map((weapon) => weapon?.id)).toEqual(['shotgun', 'pistol'])
-    expect(weaponry.pushStartingWeapon(registry.createInstance('rifle'))).toBe(false)
+    expect(weaponry.giveWeapon(registry, "pistol").dropped!.id).toBe("axe")
+    expect(weaponry.giveWeapon(registry, "shotgun").dropped!.id).toBe("smg")
+    expect(weaponry.weapons.map((weapon) => weapon?.id)).toEqual(["shotgun", "pistol"])
+    expect(weaponry.pushStartingWeapon(registry.createInstance("rifle"))).toBe(false)
   })
 
-  it('skips the empty slot when cycling', () => {
+  it("skips the empty slot when cycling", () => {
     const { registry, weaponry } = setup()
-    weaponry.pushStartingWeapon(registry.createInstance('axe'))
+    weaponry.pushStartingWeapon(registry.createInstance("axe"))
 
     expect(weaponry.select(MAIN_SLOT)).toBe(false)
     expect(weaponry.cycle(1)).toBe(false)
     expect(weaponry.curW).toBe(SIDE_SLOT)
   })
 
-  it('upgrades the rarity of a duplicate and refills its ammunition', () => {
+  it("upgrades the rarity of a duplicate and refills its ammunition", () => {
     const { registry, weaponry } = setup()
-    weaponry.giveWeapon(registry, 'pistol', { rarityIdx: 0 })
+    weaponry.giveWeapon(registry, "pistol", { rarityIdx: 0 })
     const pistol = weaponry.current
     pistol!.ammo = 10
 
-    const upgrade = weaponry.giveWeapon(registry, 'pistol', { rarityIdx: 2 })
+    const upgrade = weaponry.giveWeapon(registry, "pistol", { rarityIdx: 2 })
     expect(upgrade).toMatchObject({ added: false, upgraded: true, ammoAdded: 0, equipped: false })
-    expect(pistol!.rarity.id).toBe('rare')
+    expect(pistol!.rarity.id).toBe("rare")
     expect(pistol!.ammo).toBe(10)
 
-    const duplicate = weaponry.giveWeapon(registry, 'pistol', { rarityIdx: 2 })
+    const duplicate = weaponry.giveWeapon(registry, "pistol", { rarityIdx: 2 })
     expect(duplicate.added).toBe(false)
     expect(duplicate.upgraded).toBe(false)
     expect(duplicate.ammoAdded).toBe(34)
@@ -80,32 +80,32 @@ describe('Weaponry', () => {
     expect(weaponry.length).toBe(1)
   })
 
-  it('passes the ammo factor and mods when creating a runtime', () => {
+  it("passes the ammo factor and mods when creating a runtime", () => {
     const { registry, weaponry } = setup()
 
-    const outcome = weaponry.giveWeapon(registry, 'pistol', {
+    const outcome = weaponry.giveWeapon(registry, "pistol", {
       ammoFactor: 0.5,
-      mods: ['bigmag'],
+      mods: ["bigmag"],
     })
 
     expect(outcome.weapon.ammo).toBe(67)
     expect(outcome.weapon.magSize).toBe(17)
   })
 
-  it('adds a starting weapon without the auto-equip rule', () => {
+  it("adds a starting weapon without the auto-equip rule", () => {
     const { registry, weaponry } = setup()
-    weaponry.pushStartingWeapon(registry.createInstance('pistol'))
-    weaponry.pushStartingWeapon(registry.createInstance('rifle'))
+    weaponry.pushStartingWeapon(registry.createInstance("pistol"))
+    weaponry.pushStartingWeapon(registry.createInstance("rifle"))
 
     expect(weaponry.length).toBe(2)
     expect(weaponry.curW).toBe(SIDE_SLOT)
-    expect(weaponry.current!.id).toBe('pistol')
+    expect(weaponry.current!.id).toBe("pistol")
   })
 
-  it('selects a weapon slot and arms the swap timers', () => {
+  it("selects a weapon slot and arms the swap timers", () => {
     const { registry, weaponry } = setup()
-    weaponry.pushStartingWeapon(registry.createInstance('pistol'))
-    weaponry.pushStartingWeapon(registry.createInstance('smg'))
+    weaponry.pushStartingWeapon(registry.createInstance("pistol"))
+    weaponry.pushStartingWeapon(registry.createInstance("smg"))
     weaponry.reloadT = 0.4
     weaponry.fireCd = 0
 
@@ -121,12 +121,12 @@ describe('Weaponry', () => {
     expect(weaponry.fireCd).toBe(COMBAT_TUNING.switchFireCooldown)
   })
 
-  it('cycles only when the player owns several weapons and wraps around', () => {
+  it("cycles only when the player owns several weapons and wraps around", () => {
     const { registry, weaponry } = setup()
-    weaponry.pushStartingWeapon(registry.createInstance('pistol'))
+    weaponry.pushStartingWeapon(registry.createInstance("pistol"))
     expect(weaponry.cycle(1)).toBe(false)
 
-    weaponry.pushStartingWeapon(registry.createInstance('smg'))
+    weaponry.pushStartingWeapon(registry.createInstance("smg"))
     expect(weaponry.cycle(1)).toBe(true)
     expect(weaponry.curW).toBe(MAIN_SLOT)
     expect(weaponry.cycle(1)).toBe(true)
@@ -135,15 +135,15 @@ describe('Weaponry', () => {
     expect(weaponry.curW).toBe(MAIN_SLOT)
   })
 
-  it('starts a reload only when the magazine is not full and ammo remains', () => {
+  it("starts a reload only when the magazine is not full and ammo remains", () => {
     const { registry, weaponry } = setup()
-    weaponry.pushStartingWeapon(registry.createInstance('pistol'))
+    weaponry.pushStartingWeapon(registry.createInstance("pistol"))
     const pistol = weaponry.current
 
     expect(weaponry.beginReload([])).toEqual({ started: false, empty: false, instant: false })
 
     pistol!.mag = 4
-    const started = weaponry.beginReload(['fastreload'])
+    const started = weaponry.beginReload(["fastreload"])
     expect(started).toEqual({ started: true, empty: false, instant: false })
     expect(weaponry.reloadT).toBeCloseTo(0.95 * 0.65)
     expect(weaponry.reloadDur).toBeCloseTo(0.95 * 0.65)
@@ -156,17 +156,17 @@ describe('Weaponry', () => {
     expect(weaponry.beginReload([])).toEqual({ started: false, empty: true, instant: false })
   })
 
-  it('never reloads a melee weapon with infinite stores', () => {
+  it("never reloads a melee weapon with infinite stores", () => {
     const { registry, weaponry } = setup()
-    weaponry.pushStartingWeapon(registry.createInstance('axe'))
+    weaponry.pushStartingWeapon(registry.createInstance("axe"))
 
     expect(weaponry.beginReload([]).started).toBe(false)
     expect(weaponry.reloadT).toBe(0)
   })
 
-  it('refills the magazine instantly when the reserve is unlimited', () => {
+  it("refills the magazine instantly when the reserve is unlimited", () => {
     const { registry, weaponry } = setup()
-    const runtime = registry.createInstance('pistol')
+    const runtime = registry.createInstance("pistol")
     // Simulate an unlimited-reserve definition with a finite magazine.
     runtime.definition = {
       ...runtime.definition,
@@ -180,9 +180,9 @@ describe('Weaponry', () => {
     expect(runtime.ammo).toBe(96)
   })
 
-  it('finishes a reload by taking rounds from the reserve', () => {
+  it("finishes a reload by taking rounds from the reserve", () => {
     const { registry, weaponry } = setup()
-    weaponry.pushStartingWeapon(registry.createInstance('pistol'))
+    weaponry.pushStartingWeapon(registry.createInstance("pistol"))
     const pistol = weaponry.current
 
     pistol!.mag = 4
@@ -198,9 +198,9 @@ describe('Weaponry', () => {
     expect(pistol!.ammo).toBe(0)
   })
 
-  it('completes a reload when its timer elapses during tick', () => {
+  it("completes a reload when its timer elapses during tick", () => {
     const { registry, weaponry } = setup()
-    weaponry.pushStartingWeapon(registry.createInstance('pistol'))
+    weaponry.pushStartingWeapon(registry.createInstance("pistol"))
     const pistol = weaponry.current
     pistol!.mag = 0
 
@@ -216,9 +216,9 @@ describe('Weaponry', () => {
     expect(weaponry.tick(0.1)).toEqual({ reloadFinished: false })
   })
 
-  it('decays the fire, swap and swing timers without going below zero', () => {
+  it("decays the fire, swap and swing timers without going below zero", () => {
     const { registry, weaponry } = setup()
-    weaponry.pushStartingWeapon(registry.createInstance('axe'))
+    weaponry.pushStartingWeapon(registry.createInstance("axe"))
     weaponry.fireCd = 0.1
     weaponry.swapT = 0.05
     weaponry.swingT = 0.2
@@ -234,9 +234,9 @@ describe('Weaponry', () => {
     expect(weaponry.swingT).toBe(0)
   })
 
-  it('consumes a round and arms the shot cooldown', () => {
+  it("consumes a round and arms the shot cooldown", () => {
     const { registry, weaponry } = setup()
-    weaponry.pushStartingWeapon(registry.createInstance('pistol'))
+    weaponry.pushStartingWeapon(registry.createInstance("pistol"))
 
     weaponry.consumeShot(0.26)
 
@@ -247,13 +247,13 @@ describe('Weaponry', () => {
     expect(() => empty.consumeShot(1)).not.toThrow()
   })
 
-  it('keeps the best tunes of both weapons when taking a duplicate', () => {
+  it("keeps the best tunes of both weapons when taking a duplicate", () => {
     const { registry, weaponry } = setup()
-    weaponry.giveWeapon(registry, 'pistol')
+    weaponry.giveWeapon(registry, "pistol")
     const carried = weaponry.current!
-    expect(carried.tune('damage', [])).toBe(true)
-    const ground = registry.createInstance('pistol')
-    expect(ground.tune('magazine', [])).toBe(true)
+    expect(carried.tune("damage", [])).toBe(true)
+    const ground = registry.createInstance("pistol")
+    expect(ground.tune("magazine", [])).toBe(true)
     ground.mag = ground.magSize
 
     const outcome = weaponry.take(ground)
@@ -264,9 +264,9 @@ describe('Weaponry', () => {
     expect(carried.mag).toBe(carried.magSize)
   })
 
-  it('resets every field', () => {
+  it("resets every field", () => {
     const { registry, weaponry } = setup()
-    weaponry.pushStartingWeapon(registry.createInstance('pistol'))
+    weaponry.pushStartingWeapon(registry.createInstance("pistol"))
     weaponry.curW = 1
     weaponry.fireCd = 1
     weaponry.reloadT = 1

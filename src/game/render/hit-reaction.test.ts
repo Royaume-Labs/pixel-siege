@@ -1,6 +1,6 @@
-import * as THREE from 'three'
-import { describe, expect, it } from 'vitest'
-import { FlashPaints, HitReaction } from '@/game/render/hit-reaction'
+import * as THREE from "three"
+import { describe, expect, it } from "vitest"
+import { FlashPaints, HitReaction } from "@/game/render/hit-reaction"
 
 function monster() {
   const material = new THREE.MeshStandardMaterial()
@@ -12,8 +12,8 @@ function monster() {
   }
 }
 
-describe('HitReaction', () => {
-  it('flashes and squashes the body, then gives it back', () => {
+describe("HitReaction", () => {
+  it("flashes and squashes the body, then gives it back", () => {
     const { body, mesh, material } = monster()
     const reaction = new HitReaction(new FlashPaints())
     expect(reaction.update(0.05, body, 12)).toBe(12)
@@ -26,7 +26,7 @@ describe('HitReaction', () => {
     expect(body.scale.toArray()).toEqual([1, 1, 1])
   })
 
-  it('gathers damage dealt every frame into spaced reactions', () => {
+  it("gathers damage dealt every frame into spaced reactions", () => {
     const { body } = monster()
     const reaction = new HitReaction(new FlashPaints())
     const shown = Array.from({ length: 12 }, () => reaction.update(1 / 60, body, 1))

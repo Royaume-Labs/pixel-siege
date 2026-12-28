@@ -3,8 +3,8 @@
  * what they cost together, with the share taken off said beside. A buy
  * button says what it costs.
  */
-import { RoyIcon } from '@/ui/components/roy-icon'
-import { formatNumber } from '@/ui/screens/hud-format'
+import { RoyIcon } from "@/ui/components/roy-icon"
+import { formatNumber } from "@/ui/screens/hud-format"
 
 export interface OutfitPriceProps {
   /** What the pieces cost alone. */
@@ -16,7 +16,7 @@ export interface OutfitPriceProps {
 export function OutfitPrice({ full, price }: OutfitPriceProps) {
   const deal = full > price
   // The share shows as it falls on the pieces, whatever their rarity.
-  const off = deal ? `−${Math.round((1 - price / full) * 100)}\u00a0%` : ''
+  const off = deal ? `−${Math.round((1 - price / full) * 100)}\u00a0%` : ""
 
   return (
     <span className="outfit__price">

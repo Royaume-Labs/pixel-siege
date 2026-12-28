@@ -1,7 +1,7 @@
-import { CAPABILITY_KINDS, type CapabilityRegistry } from '@/game/weapons/capability-registry'
-import type { CapabilityDescriptor, CapabilityKind, WeaponDefinition } from '@/game/weapons/types'
-import { weaponDamage } from '@/game/weapons/weapon-modifiers'
-import { WeaponRuntime } from '@/game/weapons/weapon-runtime'
+import { CAPABILITY_KINDS, type CapabilityRegistry } from "@/game/weapons/capability-registry"
+import type { CapabilityDescriptor, CapabilityKind, WeaponDefinition } from "@/game/weapons/types"
+import { weaponDamage } from "@/game/weapons/weapon-modifiers"
+import { WeaponRuntime } from "@/game/weapons/weapon-runtime"
 
 /**
  * Registry and factory of weapon definitions.
@@ -18,7 +18,7 @@ export class WeaponRegistry {
   declare definitions: Map<string, WeaponDefinition>
   constructor({ capabilities }: { capabilities?: CapabilityRegistry } = {}) {
     if (!capabilities) {
-      throw new TypeError('WeaponRegistry requires a capability registry')
+      throw new TypeError("WeaponRegistry requires a capability registry")
     }
 
     this.capabilities = capabilities
@@ -35,8 +35,8 @@ export class WeaponRegistry {
   register(definition: WeaponDefinition): WeaponDefinition {
     this.#assertNotDisposed()
 
-    if (!definition || typeof definition !== 'object' || !definition.id) {
-      throw new TypeError('WeaponRegistry.register requires a definition')
+    if (!definition || typeof definition !== "object" || !definition.id) {
+      throw new TypeError("WeaponRegistry.register requires a definition")
     }
     if (this.definitions.has(definition.id)) {
       throw new Error(`Weapon "${definition.id}" is already registered`)
@@ -138,7 +138,7 @@ export class WeaponRegistry {
 
   #assertNotDisposed() {
     if (this.disposed) {
-      throw new Error('Cannot use a disposed weapon registry')
+      throw new Error("Cannot use a disposed weapon registry")
     }
   }
 }

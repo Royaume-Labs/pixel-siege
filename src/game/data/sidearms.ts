@@ -3,13 +3,13 @@
  * hand. Every other weapon takes the big one.
  */
 export const SIDEARMS: ReadonlySet<string> = new Set([
-  'pistol',
-  'semi-automatic-pistol',
-  'magnum-revolver',
-  'compact-pistol',
-  'axe',
-  'machette',
-  'katana',
-  'hache',
-  'grenade',
+  "pistol",
+  "semi-automatic-pistol",
+  "magnum-revolver",
+  "compact-pistol",
+  "axe",
+  "machette",
+  "katana",
+  "hache",
+  "grenade",
 ])

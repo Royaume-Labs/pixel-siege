@@ -2,12 +2,12 @@
  * The second chance: a run starts with none, and a player down has a few
  * seconds to buy one, once in a run. Declined or lost, the run is over.
  */
-import { MAX_SECOND_WINDS, REVIVE_GRACE } from '@/game/entities/player/player'
-import type { Game } from '@/game/core/game'
-import { secondChancePrice } from '@/game/data/pricing'
-import { modLevel } from '@/game/weapons/weapon-modifiers'
-import type { PaymentResult } from '@/shared/types/wallet'
-import type { SavedRun } from '@/shared/types/saved-run'
+import { MAX_SECOND_WINDS, REVIVE_GRACE } from "@/game/entities/player/player"
+import type { Game } from "@/game/core/game"
+import { secondChancePrice } from "@/game/data/pricing"
+import { modLevel } from "@/game/weapons/weapon-modifiers"
+import type { PaymentResult } from "@/shared/types/wallet"
+import type { SavedRun } from "@/shared/types/saved-run"
 
 /** Seconds a player down has to make up their mind. */
 export const CHANCE_SECONDS = 20
@@ -15,10 +15,10 @@ export const CHANCE_SECONDS = 20
 const LASTSTAND_GRACE = 2
 
 const NOTICE: Readonly<Record<PaymentResult, string>> = {
-  paid: 'SECOND SOUFFLE',
-  insufficient: 'FONDS INSUFFISANTS',
-  'unknown-player': 'COMPTE ROY INTROUVABLE : PASSEZ PAR LE CASINO',
-  unavailable: 'PAIEMENT INDISPONIBLE',
+  paid: "SECOND SOUFFLE",
+  insufficient: "FONDS INSUFFISANTS",
+  "unknown-player": "COMPTE ROY INTROUVABLE : PASSEZ PAR LE CASINO",
+  unavailable: "PAIEMENT INDISPONIBLE",
 }
 
 export interface ChanceOffer {
@@ -56,7 +56,7 @@ export class SecondChance {
   }
 
   /** The chances as a save keeps them: those bought, the one given up, and the offer under way. */
-  save(): SavedRun['chances'] {
+  save(): SavedRun["chances"] {
     return {
       bought: this.#bought,
       givenUp: this.#givenUp,
@@ -65,7 +65,7 @@ export class SecondChance {
   }
 
   /** Take them up where a save left them; an offer stands only to a player still down. */
-  restore(saved: SavedRun['chances']) {
+  restore(saved: SavedRun["chances"]) {
     const { player, progression } = this.#game
 
     this.#bought = saved.bought
@@ -116,14 +116,14 @@ export class SecondChance {
     offer.paying = true
     game.publishHud()
 
-    const result: PaymentResult = game.wallet?.enabled ? await game.wallet.pay('second-chance', game.progression?.wave ?? 1) : 'unavailable'
+    const result: PaymentResult = game.wallet?.enabled ? await game.wallet.pay("second-chance", game.progression?.wave ?? 1) : "unavailable"
 
     // The run may have ended while the server answered.
     if (game.player !== player || this.offer !== offer) return
 
     offer.paying = false
 
-    if (result !== 'paid') {
+    if (result !== "paid") {
       game.notify(NOTICE[result])
       game.publishHud()
       return
@@ -133,7 +133,7 @@ export class SecondChance {
     this.offer = null
     player.winds += 1
     player.revive()
-    player.invuln = REVIVE_GRACE + LASTSTAND_GRACE * Math.max(0, modLevel(player.mods, 'laststand') - 1)
+    player.invuln = REVIVE_GRACE + LASTSTAND_GRACE * Math.max(0, modLevel(player.mods, "laststand") - 1)
     game.deadTimer = 0
     game.notify(NOTICE.paid)
     game.publishHud()

@@ -2,8 +2,8 @@
  * Where the stations of the kingdom stand: around the player of this machine
  * for the length of a break, nowhere while a wave is on.
  */
-import { STATION, STATIONS, type StationKind } from '@/game/data/stations'
-import { isFacing } from '@/shared/utils/is-facing'
+import { STATION, STATIONS, type StationKind } from "@/game/data/stations"
+import { isFacing } from "@/shared/utils/is-facing"
 
 export interface Station {
   kind: StationKind

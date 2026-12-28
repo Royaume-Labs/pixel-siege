@@ -3,11 +3,11 @@
  * world and the steps of the player going. Gameplay
  * never asks for a sound: it only says what happened.
  */
-import { CORE_EVENTS, GAME_STATES } from '@/game/core/constants'
-import type { EventBus } from '@/game/core/event-bus'
-import { SOUNDS, type LoopId, type Material, type SoundDefinition, type Voice } from '@/game/data/sounds'
-import { MUSIC, SCORE, type MusicId } from '@/game/data/music'
-import type { AudioMix, SoundOutput } from '@/game/systems/audio/synth'
+import { CORE_EVENTS, GAME_STATES } from "@/game/core/constants"
+import type { EventBus } from "@/game/core/event-bus"
+import { SOUNDS, type LoopId, type Material, type SoundDefinition, type Voice } from "@/game/data/sounds"
+import { MUSIC, SCORE, type MusicId } from "@/game/data/music"
+import type { AudioMix, SoundOutput } from "@/game/systems/audio/synth"
 
 export interface Position {
   x: number
@@ -79,9 +79,9 @@ export function hear(listener: Listener, at: Position, range = HEARING) {
 }
 
 export function voiceOf({ definition }: Speaker): Voice {
-  if (definition.heavy) return 'heavy'
+  if (definition.heavy) return "heavy"
 
-  return definition.speed > 4 ? 'quick' : 'walker'
+  return definition.speed > 4 ? "quick" : "walker"
 }
 
 export class AudioSystem {
@@ -172,7 +172,7 @@ export class AudioSystem {
     this.was = null
     this.last.clear()
 
-    for (const id of ['wind', 'rotor', 'airplane', 'freefall'] as const) {
+    for (const id of ["wind", "rotor", "airplane", "freefall"] as const) {
       this.output.setLoop(id, 0)
     }
   }
@@ -223,11 +223,11 @@ export class AudioSystem {
     const { alive } = listener
 
     if (was) {
-      if (was.alive !== alive) this.play(alive ? 'respawn' : 'death')
-      if (was.aiming !== aiming) this.play('aim', null, 0.5)
+      if (was.alive !== alive) this.play(alive ? "respawn" : "death")
+      if (was.aiming !== aiming) this.play("aim", null, 0.5)
 
       if (countdown !== null && countdown <= 5 && was.countdown !== countdown) {
-        this.play('countdown')
+        this.play("countdown")
       }
 
       was.alive = alive
@@ -281,12 +281,12 @@ export class AudioSystem {
 
     if (low && this.timers.heart <= 0) {
       this.timers.heart = 0.9
-      this.play('heartbeat', null, 0.8)
+      this.play("heartbeat", null, 0.8)
     }
 
     if ((low || listener.movement.sprinting) && this.timers.breath <= 0) {
       this.timers.breath = listener.movement.sprinting ? 0.7 : 1.4
-      this.play('breath', null, 0.8)
+      this.play("breath", null, 0.8)
     }
   }
 
@@ -300,13 +300,13 @@ export class AudioSystem {
     if (!enemy.alive) return
 
     const { gain } = hear(listener, enemy.position, 40)
-    if (gain > 0) this.utter('voice', enemy)
+    if (gain > 0) this.utter("voice", enemy)
   }
 
   /** The own voice of a zombie, or the one of its build for the others. */
-  private utter(moment: 'voice' | 'attack' | 'death', enemy: Speaker) {
+  private utter(moment: "voice" | "attack" | "death", enemy: Speaker) {
     const own = `${moment}-${enemy.kind}`
-    const shared = moment === 'attack' ? 'enemy-attack' : `${moment}-${voiceOf(enemy)}`
+    const shared = moment === "attack" ? "enemy-attack" : `${moment}-${voiceOf(enemy)}`
     this.play(own in SOUNDS ? own : shared, enemy.position)
   }
 
@@ -314,25 +314,25 @@ export class AudioSystem {
     if (this.timers.war > 0) return
 
     this.timers.war = 2 + this.random() * 5
-    this.play(this.random() < 0.55 ? 'artillery' : 'distant-fire')
+    this.play(this.random() < 0.55 ? "artillery" : "distant-fire")
   }
 
   private ambience({ hour }: Scene) {
-    this.loop('wind', WIND)
+    this.loop("wind", WIND)
 
     if (this.timers.bird > 0) return
 
     this.timers.bird = 3 + this.random() * 7
     const night = hour < 6 || hour > 20
     const pick = this.random()
-    if (pick < 0.12) this.play('bell')
-    else if (pick < 0.4) this.play('distant-moan')
-    else if (night) this.play(pick < 0.55 ? 'owl' : 'cricket')
-    else this.play(pick < 0.7 ? 'crow' : 'bird')
+    if (pick < 0.12) this.play("bell")
+    else if (pick < 0.4) this.play("distant-moan")
+    else if (night) this.play(pick < 0.55 ? "owl" : "cricket")
+    else this.play(pick < 0.7 ? "crow" : "bird")
   }
 
   private listen(events: EventBus) {
-    const on = <P>(name: Parameters<EventBus['on']>[0], run: (p: P) => void) => this.unsubscribe.push(events.on<P>(name, run))
+    const on = <P>(name: Parameters<EventBus["on"]>[0], run: (p: P) => void) => this.unsubscribe.push(events.on<P>(name, run))
     type Weapon = { weaponId: string | null }
     type At = {
       x: number
@@ -341,65 +341,65 @@ export class AudioSystem {
     }
     type Body = { position: Position }
 
-    on('weapon-fired', ({ weaponId }: Weapon) => {
+    on("weapon-fired", ({ weaponId }: Weapon) => {
       this.last.delete(`shot-${weaponId}`)
       this.play(`shot-${weaponId}`, null, 0.8)
     })
-    on('weapon-reload-started', ({ weaponId }: Weapon) => this.play(`reload-${weaponId}`))
-    on('weapon-reload-finished', () => this.play('reload-done', null, 0.7))
-    on('weapon-empty', () => this.play('weapon-empty'))
-    on('weapon-switched', ({ silent }: {
+    on("weapon-reload-started", ({ weaponId }: Weapon) => this.play(`reload-${weaponId}`))
+    on("weapon-reload-finished", () => this.play("reload-done", null, 0.7))
+    on("weapon-empty", () => this.play("weapon-empty"))
+    on("weapon-switched", ({ silent }: {
       silent?: boolean
     }) => {
-      if (!silent) this.play('weapon-switch', null, 0.7)
+      if (!silent) this.play("weapon-switch", null, 0.7)
     })
-    on('weapon-dropped', () => this.play('weapon-drop'))
-    on('weapon-projectile-impacted', ({ point }: { point: At }) => this.play('impact-metal', point))
-    on('surface-hit', (p: At & { material: Material }) => this.play(`impact-${p.material}`, p, 0.9))
+    on("weapon-dropped", () => this.play("weapon-drop"))
+    on("weapon-projectile-impacted", ({ point }: { point: At }) => this.play("impact-metal", point))
+    on("surface-hit", (p: At & { material: Material }) => this.play(`impact-${p.material}`, p, 0.9))
 
-    on('player-jumped', () => this.play('jump'))
-    on('player-super-jumped', () => this.play('super-jump'))
-    on('player-dashed', () => this.play('dash'))
-    on('player-landed', ({ hard, slamming }: {
+    on("player-jumped", () => this.play("jump"))
+    on("player-super-jumped", () => this.play("super-jump"))
+    on("player-dashed", () => this.play("dash"))
+    on("player-landed", ({ hard, slamming }: {
       hard: boolean
       slamming: boolean
     }) => {
       if (slamming) return
 
-      this.play(hard ? 'land-hard' : 'land', null, hard ? 1 : 0.6)
+      this.play(hard ? "land-hard" : "land", null, hard ? 1 : 0.6)
     })
-    on('player-slam-impact', () => this.play('slam'))
-    on('player-interacted', () => this.play('interact', null, 0.6))
-    on('player-view-changed', () => this.play('view'))
-    on('enemy-hurt-player', () => this.play('hurt'))
-    on('enemy-hurt-player', ({ enemy }: {
+    on("player-slam-impact", () => this.play("slam"))
+    on("player-interacted", () => this.play("interact", null, 0.6))
+    on("player-view-changed", () => this.play("view"))
+    on("enemy-hurt-player", () => this.play("hurt"))
+    on("enemy-hurt-player", ({ enemy }: {
       enemy?: Speaker
     }) => {
-      if (enemy) this.utter('attack', enemy)
+      if (enemy) this.utter("attack", enemy)
     })
 
-    on('actor-hit', ({ actor }: {
+    on("actor-hit", ({ actor }: {
       actor: Body & { type: string }
     }) => {
-      if (actor.type === 'enemy') this.play('flesh', actor.position)
+      if (actor.type === "enemy") this.play("flesh", actor.position)
     })
-    on('enemy-dismembered', ({ position }: Body) => this.play('dismember', position))
-    on('enemy-spawned', ({ enemy }: { enemy: Speaker }) => this.play('stage' in enemy ? 'boss-spawn' : 'enemy-spawn', enemy.position))
-    on('enemy-killed', ({ enemy }: { enemy: Speaker }) => this.utter('death', enemy))
+    on("enemy-dismembered", ({ position }: Body) => this.play("dismember", position))
+    on("enemy-spawned", ({ enemy }: { enemy: Speaker }) => this.play("stage" in enemy ? "boss-spawn" : "enemy-spawn", enemy.position))
+    on("enemy-killed", ({ enemy }: { enemy: Speaker }) => this.utter("death", enemy))
     // Seen by a guest, who does not decide of the deaths.
-    on('enemy-fell', ({ enemy }: { enemy: Speaker }) => this.utter('death', enemy))
-    on('boss-stage-changed', () => this.play('boss-stage'))
+    on("enemy-fell", ({ enemy }: { enemy: Speaker }) => this.utter("death", enemy))
+    on("boss-stage-changed", () => this.play("boss-stage"))
 
-    on('explosion', (p: At) => this.play('explosion', p, 1.2))
-    on('chest-opened', () => this.play('chest-open'))
-    on('pickup-spawned', ({ pickup }: { pickup: At }) => this.play('pickup-spawn', pickup, 0.7))
-    on('pickup-removed', ({ pickup, collected }: { pickup: At; collected: boolean }) =>
-      collected ? this.play('pickup-take') : this.play('pickup-fade', pickup),
+    on("explosion", (p: At) => this.play("explosion", p, 1.2))
+    on("chest-opened", () => this.play("chest-open"))
+    on("pickup-spawned", ({ pickup }: { pickup: At }) => this.play("pickup-spawn", pickup, 0.7))
+    on("pickup-removed", ({ pickup, collected }: { pickup: At; collected: boolean }) =>
+      collected ? this.play("pickup-take") : this.play("pickup-fade", pickup),
     )
 
-    on('wave-started', () => this.play('wave-start'))
-    on('wave-cleared', () => this.play('wave-clear'))
-    on('mod-applied', () => this.play('mod-pick'))
+    on("wave-started", () => this.play("wave-start"))
+    on("wave-cleared", () => this.play("wave-clear"))
+    on("mod-applied", () => this.play("mod-pick"))
 
     on(CORE_EVENTS.GAME_STATE_CHANGED, ({ state, previousState }: {
       state: string
@@ -407,16 +407,16 @@ export class AudioSystem {
     }) => {
       const playing = state === GAME_STATES.PLAYING
       this.output.setWorldPaused(!playing)
-      if (state === GAME_STATES.PAUSED) this.play('pause')
+      if (state === GAME_STATES.PAUSED) this.play("pause")
 
       if (previousState === GAME_STATES.PAUSED && playing) {
-        this.play('resume')
+        this.play("resume")
       }
 
       if (previousState === GAME_STATES.MENU && playing) {
-        this.play('run-start')
+        this.play("run-start")
       }
     })
-    on('run-ended', ({ victory }: { victory: boolean }) => this.play(victory ? 'victory' : 'defeat'))
+    on("run-ended", ({ victory }: { victory: boolean }) => this.play(victory ? "victory" : "defeat"))
   }
 }

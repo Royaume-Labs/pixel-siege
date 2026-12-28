@@ -1,6 +1,6 @@
-import { useMemo, useSyncExternalStore } from 'react'
+import { useMemo, useSyncExternalStore } from "react"
 
-const KEY = 'pixel-siege:wardrobe'
+const KEY = "pixel-siege:wardrobe"
 const listeners = new Set<() => void>()
 
 export type Look = Readonly<Record<string, string>>
@@ -12,17 +12,17 @@ export interface SavedWardrobe {
 /** Stored as text so that the snapshot stays stable between renders. */
 function read() {
   try {
-    return window.localStorage.getItem(KEY) ?? '{}'
+    return window.localStorage.getItem(KEY) ?? "{}"
   } catch {
     // Storage can be refused by the browser: the base soldier then.
-    return '{}'
+    return "{}"
   }
 }
 
 function parseLook(value: unknown): Look {
-  if (!value || typeof value !== 'object') return {}
+  if (!value || typeof value !== "object") return {}
 
-  return Object.fromEntries(Object.entries(value).filter(([, option]) => typeof option === 'string')) as Look
+  return Object.fromEntries(Object.entries(value).filter(([, option]) => typeof option === "string")) as Look
 }
 
 export function parseWardrobe(text: string): SavedWardrobe {

@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
-import { ALL_PIECES } from '@/game/data/wardrobe'
-import type { WardrobeAccount, WardrobePurchase } from '@/shared/types/wardrobe'
+import { useCallback, useEffect, useMemo, useState } from "react"
+import { ALL_PIECES } from "@/game/data/wardrobe"
+import type { WardrobeAccount, WardrobePurchase } from "@/shared/types/wardrobe"
 
 /** What the page needs to dress the soldier with what the player owns. */
 export interface WardrobeOwnership {
@@ -11,16 +11,16 @@ export interface WardrobeOwnership {
   /** Pieces the player may wear: bought or free. Every piece where nothing is sold. */
   owned: ReadonlySet<string>
   refresh: () => Promise<void>
-  buy: (piece: string) => Promise<WardrobePurchase | 'failed'>
+  buy: (piece: string) => Promise<WardrobePurchase | "failed">
   /** A whole outfit, with its share off; the server prices it. */
-  buyOutfit: (collection: string, number: number) => Promise<WardrobePurchase | 'failed'>
+  buyOutfit: (collection: string, number: number) => Promise<WardrobePurchase | "failed">
   /** Takes a skin the player was given: its pieces are theirs from then on. */
-  claimGift: (gift: string) => Promise<WardrobePurchase | 'failed'>
+  claimGift: (gift: string) => Promise<WardrobePurchase | "failed">
 }
 
 const json = (body: object) => ({
-  method: 'POST',
-  headers: { 'Content-Type': 'application/json' },
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
   body: JSON.stringify(body),
 })
 
@@ -35,7 +35,7 @@ export function useWardrobeAccount(): WardrobeOwnership {
 
   const refresh = useCallback(async () => {
     try {
-      const response = await fetch('/api/wardrobe')
+      const response = await fetch("/api/wardrobe")
 
       // No route: a development server without ROY, where everything is free.
       if (response.status === 404) return setSelling(false)
@@ -47,12 +47,12 @@ export function useWardrobeAccount(): WardrobeOwnership {
       setAccount({ ...read, gifts: read.gifts ?? [] })
       setSelling(true)
     } catch (error) {
-      console.error('Cannot read the wardrobe', error)
+      console.error("Cannot read the wardrobe", error)
     }
   }, [])
 
   /** Orders `body` on `path`; the server alone says what was paid. */
-  const order = useCallback(async (path: string, body: object): Promise<WardrobePurchase | 'failed'> => {
+  const order = useCallback(async (path: string, body: object): Promise<WardrobePurchase | "failed"> => {
     try {
       const response = await fetch(path, json(body))
 
@@ -62,14 +62,14 @@ export function useWardrobeAccount(): WardrobeOwnership {
       await refresh()
       return result
     } catch (error) {
-      console.error('Cannot buy', error)
-      return 'failed'
+      console.error("Cannot buy", error)
+      return "failed"
     }
   }, [refresh])
 
-  const buy = useCallback((piece: string) => order('/api/wardrobe/purchases', { piece }), [order])
-  const buyOutfit = useCallback((collection: string, number: number) => order('/api/wardrobe/outfits', { collection, number }), [order])
-  const claimGift = useCallback((gift: string) => order('/api/wardrobe/gifts', { gift }), [order])
+  const buy = useCallback((piece: string) => order("/api/wardrobe/purchases", { piece }), [order])
+  const buyOutfit = useCallback((collection: string, number: number) => order("/api/wardrobe/outfits", { collection, number }), [order])
+  const claimGift = useCallback((gift: string) => order("/api/wardrobe/gifts", { gift }), [order])
 
   useEffect(() => {
     void refresh()

@@ -1,6 +1,6 @@
-import { Select } from '@base-ui/react/select'
+import { Select } from "@base-ui/react/select"
 
-export type BaseSelectProps = Omit<Select.Root.Props<string>, 'items'> & {
+export type BaseSelectProps = Omit<Select.Root.Props<string>, "items"> & {
   label: string
   items: {
     value: string

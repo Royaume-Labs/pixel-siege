@@ -4,22 +4,22 @@
  * player (`soldier-look.ts`), as the soldier seen in third person does
  * (`soldier-view.ts`). Read-only over the player.
  */
-import * as THREE from 'three'
+import * as THREE from "three"
 
-import { ASSET_IDS } from '@/game/render/asset-registry'
-import { ArmAnimator, ArmLayer, clipsByName } from '@/game/render/arm-clips'
-import type { SkinLoadout } from '@/game/data/skins'
-import type { SoldierLook } from '@/game/data/wardrobe'
-import { brighten, heldWeapon, type HeldModel } from '@/game/render/arm-weapon'
-import { GRENADE_STEPS, GrenadeProp, grenadeClips } from '@/game/render/grenade-hands'
-import { bareArms, dressArms } from '@/game/render/soldier-look'
-import { WeaponRecoil } from '@/game/render/weapon-recoil'
-import { WeaponSway } from '@/game/render/weapon-sway'
-import type { ScopeKind } from '@/game/data/kingdom-arms'
-import type { KickLook } from '@/game/data/shot-effects'
-import type { Player } from '@/game/entities/player/player'
-import type { GrenadePhase } from '@/game/systems/combat/grenade-hand'
-import type { ModelInstance, ModelSource } from '@/game/render/model-factory'
+import { ASSET_IDS } from "@/game/render/asset-registry"
+import { ArmAnimator, ArmLayer, clipsByName } from "@/game/render/arm-clips"
+import type { SkinLoadout } from "@/game/data/skins"
+import type { SoldierLook } from "@/game/data/wardrobe"
+import { brighten, heldWeapon, type HeldModel } from "@/game/render/arm-weapon"
+import { GRENADE_STEPS, GrenadeProp, grenadeClips } from "@/game/render/grenade-hands"
+import { bareArms, dressArms } from "@/game/render/soldier-look"
+import { WeaponRecoil } from "@/game/render/weapon-recoil"
+import { WeaponSway } from "@/game/render/weapon-sway"
+import type { ScopeKind } from "@/game/data/kingdom-arms"
+import type { KickLook } from "@/game/data/shot-effects"
+import type { Player } from "@/game/entities/player/player"
+import type { GrenadePhase } from "@/game/systems/combat/grenade-hand"
+import type { ModelInstance, ModelSource } from "@/game/render/model-factory"
 
 /** Time to bring the weapon to the sights, that of the clip cross fade. */
 const AIM_SECONDS = 0.15
@@ -45,7 +45,7 @@ export function reachOffScreen(arms: THREE.Object3D, name: string, reach = SLEEV
     for (const mesh of child instanceof THREE.Group ? child.children : [child]) {
       if (!(mesh instanceof THREE.Mesh)) continue
 
-      const position = mesh.geometry.getAttribute('position')
+      const position = mesh.geometry.getAttribute("position")
 
       for (let i = 0; i < position.count; i++) {
         if (position.getY(i) > 0) position.setY(i, reach)
@@ -121,8 +121,8 @@ export class PlayerWeaponView {
   constructor({ modelFactory, weaponId }: { modelFactory: ModelSource; weaponId: string }) {
     this.#modelFactory = modelFactory
     this.weaponId = weaponId
-    this.group.name = 'player-weapon'
-    this.anchor.name = 'first-person-anchor'
+    this.group.name = "player-weapon"
+    this.anchor.name = "first-person-anchor"
     this.pivot.scale.setScalar(ARMS_SCALE)
     this.anchor.add(this.pivot)
     this.group.add(this.anchor)
@@ -153,8 +153,8 @@ export class PlayerWeaponView {
     for (const clip of grenade.clips.values()) clips.set(clip.name, clip)
 
     this.layer = new ArmLayer(this.#mixer, clips)
-    this.#hand = arms.object.getObjectByName('weapon_right') ?? arms.object
-    this.#leftHand = arms.object.getObjectByName('weapon_left') ?? null
+    this.#hand = arms.object.getObjectByName("weapon_right") ?? arms.object
+    this.#leftHand = arms.object.getObjectByName("weapon_left") ?? null
     this.#grenade = new GrenadeProp(grenade.upright, drawOnTop)
     this.#hand.add(this.#grenade.object)
     this.pivot.add(arms.object)
@@ -168,8 +168,8 @@ export class PlayerWeaponView {
     if (reach === this.#reach) return
 
     this.#reach = reach
-    reachOffScreen(this.arms!.object, 'arm_left', reach)
-    reachOffScreen(this.arms!.object, 'arm_right', reach)
+    reachOffScreen(this.arms!.object, "arm_left", reach)
+    reachOffScreen(this.arms!.object, "arm_right", reach)
   }
 
   /** Wear these skins from now on, the weapon in hand included. */
@@ -182,7 +182,7 @@ export class PlayerWeaponView {
 
     this.held?.object.removeFromParent()
     this.held = null
-    this.#take(id).catch((error: unknown) => console.error('Cannot show a weapon', error))
+    this.#take(id).catch((error: unknown) => console.error("Cannot show a weapon", error))
   }
 
   /** Wear the sleeves and gloves of this look from now on. */
@@ -208,12 +208,12 @@ export class PlayerWeaponView {
 
         for (const node of worn ?? []) drawOnTop(node)
       })
-      .catch((error: unknown) => console.warn('Cannot dress the arms', error))
+      .catch((error: unknown) => console.warn("Cannot dress the arms", error))
   }
 
   async #take(id: string) {
     const skin = this.#skins[id]
-    const key = `${id}:${skin ?? ''}`
+    const key = `${id}:${skin ?? ""}`
     let carried = this.#carried.get(key)
 
     if (!carried) {
@@ -246,7 +246,7 @@ export class PlayerWeaponView {
 
     if (!this.arms || weaponId === null) return
 
-    this.#take(weaponId).catch((error: unknown) => console.error('Cannot load a weapon', error))
+    this.#take(weaponId).catch((error: unknown) => console.error("Cannot load a weapon", error))
   }
 
   /** Show the grenade instead of the weapon; `null` takes the weapon back. */
@@ -280,7 +280,7 @@ export class PlayerWeaponView {
   locate(part: string, out: THREE.Vector3): THREE.Vector3 | null {
     if (!this.held || !this.pivot.visible || this.#grenadePhase) return null
 
-    const node = this.held.object.getObjectByName(part === 'muzzle' ? 'muzzle_point' : part)
+    const node = this.held.object.getObjectByName(part === "muzzle" ? "muzzle_point" : part)
 
     if (!node) return null
 
@@ -304,16 +304,16 @@ export class PlayerWeaponView {
     }
 
     const grenade = this.#grenadePhase
-    this.animator.stance = (grenade ? grenade === 'aiming' : aiming) ? 'aim' : sprinting && player.moving && player.grounded ? 'sprint' : 'hold'
+    this.animator.stance = (grenade ? grenade === "aiming" : aiming) ? "aim" : sprinting && player.moving && player.grounded ? "sprint" : "hold"
     this.#aimShare = THREE.MathUtils.clamp(this.#aimShare + (aiming && !grenade ? dt : -dt) / AIM_SECONDS, 0, 1)
     const pose = this.animator.update(dt)
-    this.#sleeves(pose.action === 'equip' ? SLEEVE_END : SLEEVE_REACH)
+    this.#sleeves(pose.action === "equip" ? SLEEVE_END : SLEEVE_REACH)
     const held = this.held
-    const action = `${grenade ? 'grenade' : held?.arm.model}__${pose.action}`
+    const action = `${grenade ? "grenade" : held?.arm.model}__${pose.action}`
     this.layer!.show(
       grenade || held ? action : null,
       // The grenade's clips last as long as their steps.
-      grenade && !this.#grenadeClips.has(pose.action) ? { ...pose, action: 'hold' } : pose,
+      grenade && !this.#grenadeClips.has(pose.action) ? { ...pose, action: "hold" } : pose,
     )
     if (held) held.object.visible = !grenade
     if (!grenade) held?.layer.show(`fps_${pose.action}`, pose)
@@ -352,7 +352,7 @@ export class PlayerWeaponView {
 
   #assertNotDisposed() {
     if (this.disposed) {
-      throw new Error('Cannot use a disposed weapon view')
+      throw new Error("Cannot use a disposed weapon view")
     }
   }
 }

@@ -1,13 +1,13 @@
-import { expect, it } from 'vitest'
-import { EnemyView, type EnemyViewSource } from '@/game/render/enemy-view'
+import { expect, it } from "vitest"
+import { EnemyView, type EnemyViewSource } from "@/game/render/enemy-view"
 
-it('stands a box in until the model is there, out of the ground', () => {
+it("stands a box in until the model is there, out of the ground", () => {
   const view = new EnemyView({
     heightAt: () => 0,
   })
   const zombie: EnemyViewSource = {
     id: 1000,
-    kind: 'zombie-standard',
+    kind: "zombie-standard",
     alive: true,
     maxHp: 100,
     hp: 10,
@@ -32,13 +32,13 @@ it('stands a box in until the model is there, out of the ground', () => {
   view.dispose()
 })
 
-it('digs out again, with a new hole, when its spawn time rises', () => {
+it("digs out again, with a new hole, when its spawn time rises", () => {
   const view = new EnemyView({
     heightAt: () => 0,
   })
   const zombie: EnemyViewSource = {
     id: 1000,
-    kind: 'zombie-standard',
+    kind: "zombie-standard",
     alive: true,
     maxHp: 100,
     hp: 10,

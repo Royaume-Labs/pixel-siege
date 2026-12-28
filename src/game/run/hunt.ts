@@ -2,8 +2,8 @@
  * The last zombies of a wave, when the squad cannot find them: after a while
  * they are shown through the walls, more and more, until the wave is over.
  */
-import type { Game } from '@/game/core/game'
-import { WAVES } from '@/game/data/waves'
+import type { Game } from "@/game/core/game"
+import { WAVES } from "@/game/data/waves"
 
 /** Zombies left, at most, for the hunt to show them. */
 export const HUNT_MAX = 5
@@ -34,7 +34,7 @@ export class Hunt {
 
     // Everything came up, a handful is left, and it is not the king: the hunt begins.
     const left = enemySystem.enemies.filter((enemy) => enemy.alive).length
-    const hunting = progression.phase === 'fighting' && progression.wave < WAVES.total && progression.pending === 0 && left > 0 && left <= HUNT_MAX
+    const hunting = progression.phase === "fighting" && progression.wave < WAVES.total && progression.pending === 0 && left > 0 && left <= HUNT_MAX
 
     if (!hunting) {
       if (this.glow > 0 || this.#left > 0) this.reset()

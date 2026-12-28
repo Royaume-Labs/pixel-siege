@@ -4,9 +4,9 @@
  * `tools/weapons/import-arms.ts`. A weapon
  * with no entry here is never found in a run.
  */
-import { deepFreeze } from '@/shared/utils/deep-freeze'
+import { deepFreeze } from "@/shared/utils/deep-freeze"
 
-export type ScopeKind = 'sniper' | 'svd' | 'crossbow'
+export type ScopeKind = "sniper" | "svd" | "crossbow"
 
 export interface KingdomArm {
   /** Name of the model and of its clips. */
@@ -22,44 +22,44 @@ export interface KingdomArm {
   melee?: boolean
 }
 
-type Traits = Omit<KingdomArm, 'model' | 'name'>
+type Traits = Omit<KingdomArm, "model" | "name">
 
 const arm = (model: string, name: string, traits: Traits = {}): KingdomArm => ({ model, name, ...traits })
 
 /** By weapon id of `data/weapons.ts`. */
 export const KINGDOM_ARMS: Readonly<Record<string, KingdomArm>> = deepFreeze({
-  rifle: arm('m4a1', 'M4A1'),
-  'heavy-assault-rifle': arm('ak47', 'AK-47'),
-  'tactical-carbine': arm('scarh', 'SCAR-H'),
-  'burst-rifle': arm('famas', 'FAMAS'),
-  smg: arm('mp5', 'MP5'),
-  'suppressed-machine-gun': arm('ump45', 'UMP-45'),
-  'high-capacity-machine-gun': arm('p90', 'P90'),
-  vector: arm('vector', 'VECTOR'),
-  shotgun: arm('remington870', 'REMINGTON 870', { shells: true }),
-  'semi-automatic-shotgun': arm('spas12', 'SPAS-12', { shells: true }),
-  mossberg500: arm('mossberg500', 'MOSSBERG 500', { shells: true }),
-  'automatic-shotgun': arm('saiga12', 'SAIGA-12'),
-  sniper: arm('awp', 'AWP', { scope: 'sniper' }),
-  'anti-materiel-rifle': arm('m82', 'M82', { scope: 'sniper' }),
-  'semi-automatic-sniper-rifle': arm('svd', 'SVD', { scope: 'svd' }),
-  'heavy-sniper-rifle': arm('m95', 'M95', { scope: 'sniper' }),
-  m249: arm('m249', 'M249'),
-  'belt-fed-machine-gun': arm('pkm', 'PKM'),
-  'heavy-machine-gun': arm('rpk', 'RPK'),
-  'high-rate-machine-gun': arm('mg3', 'MG3'),
-  pistol: arm('glock17', 'GLOCK 17'),
-  'magnum-revolver': arm('deagle', 'DESERT EAGLE'),
-  'semi-automatic-pistol': arm('usps', 'USP-S'),
-  'compact-pistol': arm('p226', 'P226'),
-  rocket: arm('rpg7', 'RPG-7'),
-  'explosive-grenade-launcher': arm('m320', 'M320'),
-  railgun: arm('arbalete', 'ARBALÈTE', { type: 'ARBALÈTE', zoom: 2.2, scope: 'crossbow' }),
-  tesla: arm('impulsion', 'CANON À IMPULSION'),
-  axe: arm('couteau', 'COUTEAU', { melee: true }),
-  machette: arm('machette', 'MACHETTE', { melee: true }),
-  katana: arm('katana', 'KATANA', { melee: true }),
-  hache: arm('hache', 'HACHE', { melee: true }),
+  rifle: arm("m4a1", "M4A1"),
+  "heavy-assault-rifle": arm("ak47", "AK-47"),
+  "tactical-carbine": arm("scarh", "SCAR-H"),
+  "burst-rifle": arm("famas", "FAMAS"),
+  smg: arm("mp5", "MP5"),
+  "suppressed-machine-gun": arm("ump45", "UMP-45"),
+  "high-capacity-machine-gun": arm("p90", "P90"),
+  vector: arm("vector", "VECTOR"),
+  shotgun: arm("remington870", "REMINGTON 870", { shells: true }),
+  "semi-automatic-shotgun": arm("spas12", "SPAS-12", { shells: true }),
+  mossberg500: arm("mossberg500", "MOSSBERG 500", { shells: true }),
+  "automatic-shotgun": arm("saiga12", "SAIGA-12"),
+  sniper: arm("awp", "AWP", { scope: "sniper" }),
+  "anti-materiel-rifle": arm("m82", "M82", { scope: "sniper" }),
+  "semi-automatic-sniper-rifle": arm("svd", "SVD", { scope: "svd" }),
+  "heavy-sniper-rifle": arm("m95", "M95", { scope: "sniper" }),
+  m249: arm("m249", "M249"),
+  "belt-fed-machine-gun": arm("pkm", "PKM"),
+  "heavy-machine-gun": arm("rpk", "RPK"),
+  "high-rate-machine-gun": arm("mg3", "MG3"),
+  pistol: arm("glock17", "GLOCK 17"),
+  "magnum-revolver": arm("deagle", "DESERT EAGLE"),
+  "semi-automatic-pistol": arm("usps", "USP-S"),
+  "compact-pistol": arm("p226", "P226"),
+  rocket: arm("rpg7", "RPG-7"),
+  "explosive-grenade-launcher": arm("m320", "M320"),
+  railgun: arm("arbalete", "ARBALÈTE", { type: "ARBALÈTE", zoom: 2.2, scope: "crossbow" }),
+  tesla: arm("impulsion", "CANON À IMPULSION"),
+  axe: arm("couteau", "COUTEAU", { melee: true }),
+  machette: arm("machette", "MACHETTE", { melee: true }),
+  katana: arm("katana", "KATANA", { melee: true }),
+  hache: arm("hache", "HACHE", { melee: true }),
 })
 
 /** Asset of the model of a weapon, `undefined` for one that has none. */

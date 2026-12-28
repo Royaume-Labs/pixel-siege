@@ -1,11 +1,11 @@
-import { is, type SQL } from 'drizzle-orm'
-import { getTableConfig, PgDialect, PgTable } from 'drizzle-orm/pg-core'
-import { describe, expect, it } from 'vitest'
-import { CREATE_TABLES } from './postgres-schema.ts'
-import * as schema from './schema.ts'
-import { TEST_DATABASE_URL, testStore } from './test-store.ts'
+import { is, type SQL } from "drizzle-orm"
+import { getTableConfig, PgDialect, PgTable } from "drizzle-orm/pg-core"
+import { describe, expect, it } from "vitest"
+import { CREATE_TABLES } from "./postgres-schema.ts"
+import * as schema from "./schema.ts"
+import { TEST_DATABASE_URL, testStore } from "./test-store.ts"
 
-const testing = testStore('schema')
+const testing = testStore("schema")
 
 /** Every table Drizzle declares, in the order of `schema.ts`, by the name it has in PostgreSQL. */
 const declared = (Object.values(schema) as unknown[])
@@ -20,7 +20,7 @@ const keyOf = (table: PgTable) => {
 }
 
 /** A check of the schema as a statement writes it: no quote, no name of the table. */
-const plain = (table: string, check: SQL) => new PgDialect().sqlToQuery(check).sql.replaceAll('"', '').replace(`${table}.`, '')
+const plain = (table: string, check: SQL) => new PgDialect().sqlToQuery(check).sql.replaceAll('"', "").replace(`${table}.`, "")
 
 /** A comma that separates two definitions of a statement: inside parentheses, none does. */
 const DEFINITIONS = /,(?![^()]*\))/
@@ -56,7 +56,7 @@ const created = (statement: string) => {
       ])
 
       if (column[6]) checks.push(column[6])
-    } else if (constraint?.[1] === 'PRIMARY KEY') key.push(...constraint[2]!.split(', '))
+    } else if (constraint?.[1] === "PRIMARY KEY") key.push(...constraint[2]!.split(", "))
     else if (constraint) checks.push(constraint[2]!)
     else throw new Error(`A definition the test cannot read: ${text}`)
   }
@@ -69,9 +69,9 @@ const created = (statement: string) => {
   }
 }
 
-describe('the tables of the PostgreSQL store', () => {
-  it('creates, at the first start, what Drizzle declares', () => {
-    const statements = CREATE_TABLES.trim().split('\n').map(created)
+describe("the tables of the PostgreSQL store", () => {
+  it("creates, at the first start, what Drizzle declares", () => {
+    const statements = CREATE_TABLES.trim().split("\n").map(created)
 
     expect(statements.map(({ table }) => table)).toEqual(declared.map(([name]) => name))
 
@@ -94,8 +94,8 @@ describe('the tables of the PostgreSQL store', () => {
   })
 })
 
-describe.skipIf(!TEST_DATABASE_URL)('the tables in a real PostgreSQL', () => {
-  it('holds what Drizzle declares once the store has created its tables', async () => {
+describe.skipIf(!TEST_DATABASE_URL)("the tables in a real PostgreSQL", () => {
+  it("holds what Drizzle declares once the store has created its tables", async () => {
     const store = await testing.open()
 
     await store.close()
@@ -110,7 +110,7 @@ describe.skipIf(!TEST_DATABASE_URL)('the tables in a real PostgreSQL', () => {
       is_nullable: string
       column_default: string | null
     }>(
-      'SELECT table_name, column_name, data_type, is_nullable, column_default FROM information_schema.columns WHERE table_schema = $1 ORDER BY table_name, ordinal_position',
+      "SELECT table_name, column_name, data_type, is_nullable, column_default FROM information_schema.columns WHERE table_schema = $1 ORDER BY table_name, ordinal_position",
       [testing.schema],
     )
 
@@ -146,7 +146,7 @@ describe.skipIf(!TEST_DATABASE_URL)('the tables in a real PostgreSQL', () => {
         wanted.map((column) => [
           column.name,
           column.getSQLType(),
-          column.primary || column.notNull ? 'NO' : 'YES',
+          column.primary || column.notNull ? "NO" : "YES",
           column.hasDefault ? String(column.default) : null,
         ]),
       )
@@ -156,9 +156,9 @@ describe.skipIf(!TEST_DATABASE_URL)('the tables in a real PostgreSQL', () => {
       ).toEqual(keyOf(table))
       // What PostgreSQL keeps of a check is its expression: `CHECK ((id = 1))`.
       expect(
-        checked.filter(({ table }) => table.split('.').at(-1) === name).map(({ definition }) => definition.replace(/^CHECK|[()\s]/g, '')),
+        checked.filter(({ table }) => table.split(".").at(-1) === name).map(({ definition }) => definition.replace(/^CHECK|[()\s]/g, "")),
         name,
-      ).toEqual(checks.map(({ value }) => plain(name, value).replaceAll(/\s/g, '')))
+      ).toEqual(checks.map(({ value }) => plain(name, value).replaceAll(/\s/g, "")))
     }
   })
 })

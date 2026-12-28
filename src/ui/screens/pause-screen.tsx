@@ -1,29 +1,29 @@
-import type { Settings } from '@/shared/types/settings'
-import type { HudRun } from '@/ui/screens/hud-types'
-import { useState } from 'react'
-import { ConfirmDialog } from '@/ui/components/confirm-dialog'
-import { TopNav, type Profile } from '@/ui/components/top-nav'
+import type { Settings } from "@/shared/types/settings"
+import type { HudRun } from "@/ui/screens/hud-types"
+import { useState } from "react"
+import { ConfirmDialog } from "@/ui/components/confirm-dialog"
+import { TopNav, type Profile } from "@/ui/components/top-nav"
 
-import { useEscapeRelease } from '@/ui/hooks/use-escape'
-import { useIsTouch } from '@/ui/hooks/use-touch-screen'
-import { BestiaryScreen } from '@/ui/screens/bestiary-screen'
-import type { BestiaryEntry } from '@/ui/screens/bestiary-types'
-import { ChangelogScreen } from '@/ui/screens/changelog-screen'
-import { EntryMenu } from '@/ui/screens/entry-menu'
-import { formatNumber } from '@/ui/screens/hud-format'
-import { InventoryScreen, type InventoryScreenProps } from '@/ui/screens/inventory-screen'
-import { SettingsScreen } from '@/ui/screens/settings-screen'
-import { TrophiesScreen, type TrophiesScreenProps } from '@/ui/screens/trophies-screen'
+import { useEscapeRelease } from "@/ui/hooks/use-escape"
+import { useIsTouch } from "@/ui/hooks/use-touch-screen"
+import { BestiaryScreen } from "@/ui/screens/bestiary-screen"
+import type { BestiaryEntry } from "@/ui/screens/bestiary-types"
+import { ChangelogScreen } from "@/ui/screens/changelog-screen"
+import { EntryMenu } from "@/ui/screens/entry-menu"
+import { formatNumber } from "@/ui/screens/hud-format"
+import { InventoryScreen, type InventoryScreenProps } from "@/ui/screens/inventory-screen"
+import { SettingsScreen } from "@/ui/screens/settings-screen"
+import { TrophiesScreen, type TrophiesScreenProps } from "@/ui/screens/trophies-screen"
 
 export interface PauseScreenProps {
   /** Absent while the game has no waves. */
-  run?: Pick<HudRun, 'wave' | 'waveCount' | 'difficulty' | 'score' | 'kills' | 'ownKills'>
+  run?: Pick<HudRun, "wave" | "waveCount" | "difficulty" | "score" | "kills" | "ownKills">
   multiplayer?: boolean
   profile?: Profile
-  weapons: InventoryScreenProps['weapons']
-  mods: InventoryScreenProps['mods']
+  weapons: InventoryScreenProps["weapons"]
+  mods: InventoryScreenProps["mods"]
   /** Kills of each weapon, for the trophies. */
-  trophies?: TrophiesScreenProps['weapons']
+  trophies?: TrophiesScreenProps["weapons"]
   bestiary?: readonly BestiaryEntry[]
   /** Zombie whose sheet the pause opens on. */
   focusZombie?: string
@@ -61,26 +61,26 @@ export function PauseScreen({
 }: PauseScreenProps) {
   // `null`, or the page or dialog opened from the menu.
   const touch = useIsTouch()
-  const [open, setOpen] = useState<'inventory' | 'trophies' | 'bestiary' | 'updates' | 'settings' | 'quit' | 'abandon' | 'restart' | null>(
-    focusZombie ? 'bestiary' : null,
+  const [open, setOpen] = useState<"inventory" | "trophies" | "bestiary" | "updates" | "settings" | "quit" | "abandon" | "restart" | null>(
+    focusZombie ? "bestiary" : null,
   )
-  const veil = multiplayer ? 'dim' : 'blur'
+  const veil = multiplayer ? "dim" : "blur"
   const close = () => setOpen(null)
   const topNav = (onHome?: () => void) => (
-    <TopNav profile={profile} onHome={onHome} onSettings={() => setOpen('settings')} onUpdates={() => setOpen('updates')} />
+    <TopNav profile={profile} onHome={onHome} onSettings={() => setOpen("settings")} onUpdates={() => setOpen("updates")} />
   )
 
   useEscapeRelease(open ? undefined : onResume)
 
-  if (open === 'inventory') {
+  if (open === "inventory") {
     return (
       <>
         {topNav(close)}
-        <InventoryScreen weapons={weapons} mods={mods} veil={veil} onTrophies={() => setOpen('trophies')} onBack={close} />
+        <InventoryScreen weapons={weapons} mods={mods} veil={veil} onTrophies={() => setOpen("trophies")} onBack={close} />
       </>
     )
   }
-  if (open === 'trophies') {
+  if (open === "trophies") {
     return (
       <>
         {topNav(close)}
@@ -88,7 +88,7 @@ export function PauseScreen({
       </>
     )
   }
-  if (open === 'bestiary') {
+  if (open === "bestiary") {
     return (
       <>
         {topNav(close)}
@@ -96,7 +96,7 @@ export function PauseScreen({
       </>
     )
   }
-  if (open === 'updates') {
+  if (open === "updates") {
     return (
       <>
         {topNav(close)}
@@ -104,7 +104,7 @@ export function PauseScreen({
       </>
     )
   }
-  if (open === 'settings') {
+  if (open === "settings") {
     return (
       <>
         {topNav(close)}
@@ -115,55 +115,55 @@ export function PauseScreen({
 
   const progress = run
     ? `Vague ${run.wave} sur ${run.waveCount}, ${run.difficulty}. Score ${formatNumber(run.score)}, ${formatNumber(multiplayer ? run.ownKills : run.kills)} éliminations${
-        multiplayer ? ` (${formatNumber(run.kills)} pour l’escouade)` : ''
+        multiplayer ? ` (${formatNumber(run.kills)} pour l’escouade)` : ""
       }.`
-    : 'Revenir à la partie.'
+    : "Revenir à la partie."
 
   return (
     <>
       <EntryMenu
         label="Pause"
         title="PAUSE"
-        subtitle={multiplayer ? 'La partie continue' : 'Partie en pause'}
+        subtitle={multiplayer ? "La partie continue" : "Partie en pause"}
         veil={veil}
-        hints={[{ keys: 'Échap', label: 'Reprendre' }]}
+        hints={[{ keys: "Échap", label: "Reprendre" }]}
         entries={[
-          { label: 'REPRENDRE', brief: progress, onSelect: onResume },
+          { label: "REPRENDRE", brief: progress, onSelect: onResume },
           {
-            label: 'INVENTAIRE',
-            brief: 'Vos armes, vos mods et vos trophées.',
-            onSelect: () => setOpen('inventory'),
+            label: "INVENTAIRE",
+            brief: "Vos armes, vos mods et vos trophées.",
+            onSelect: () => setOpen("inventory"),
           },
           {
-            label: 'BESTIAIRE',
-            brief: 'Les zombies que vous avez rencontrés.',
-            onSelect: () => setOpen('bestiary'),
+            label: "BESTIAIRE",
+            brief: "Les zombies que vous avez rencontrés.",
+            onSelect: () => setOpen("bestiary"),
           },
           // Elsewhere the camera has its key.
-          ...(touch ? [{ label: 'CHANGER DE VUE', brief: 'Première ou troisième personne.', onSelect: onChangeView }] : []),
+          ...(touch ? [{ label: "CHANGER DE VUE", brief: "Première ou troisième personne.", onSelect: onChangeView }] : []),
           // The run of a session belongs to all its players: it can only be left.
           ...(multiplayer
             ? []
             : [
                 {
-                  label: 'RECOMMENCER',
-                  brief: 'Relancer la même carte depuis la première vague.',
-                  onSelect: () => setOpen('restart'),
+                  label: "RECOMMENCER",
+                  brief: "Relancer la même carte depuis la première vague.",
+                  onSelect: () => setOpen("restart"),
                 },
                 {
-                  label: 'ABANDONNER',
-                  brief: 'Effacer la partie et revenir au menu.',
-                  onSelect: () => setOpen('abandon'),
+                  label: "ABANDONNER",
+                  brief: "Effacer la partie et revenir au menu.",
+                  onSelect: () => setOpen("abandon"),
                 },
               ]),
           {
-            label: 'QUITTER',
-            brief: multiplayer ? 'Sortir de la session et revenir au menu.' : 'Revenir au menu, pour reprendre plus tard.',
-            onSelect: () => setOpen('quit'),
+            label: "QUITTER",
+            brief: multiplayer ? "Sortir de la session et revenir au menu." : "Revenir au menu, pour reprendre plus tard.",
+            onSelect: () => setOpen("quit"),
           },
         ]}
       >
-        {open === 'restart' && (
+        {open === "restart" && (
           <ConfirmDialog
             title="RECOMMENCER ?"
             message="La progression de la partie sera perdue."
@@ -172,7 +172,7 @@ export function PauseScreen({
             onCancel={close}
           />
         )}
-        {open === 'abandon' && (
+        {open === "abandon" && (
           <ConfirmDialog
             title="ABANDONNER ?"
             message="La partie sera effacée, impossible de la reprendre."
@@ -181,10 +181,10 @@ export function PauseScreen({
             onCancel={close}
           />
         )}
-        {open === 'quit' && (
+        {open === "quit" && (
           <ConfirmDialog
             title="QUITTER ?"
-            message={multiplayer ? 'Vous pourrez revenir avec le même code.' : 'La partie reste enregistrée là où vous la laissez, à reprendre plus tard.'}
+            message={multiplayer ? "Vous pourrez revenir avec le même code." : "La partie reste enregistrée là où vous la laissez, à reprendre plus tard."}
             confirmLabel="QUITTER"
             onConfirm={onQuit}
             onCancel={close}

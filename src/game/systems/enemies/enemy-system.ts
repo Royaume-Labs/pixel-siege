@@ -1,25 +1,25 @@
-import { clamp } from '@/shared/utils/math'
-import { DIFFICULTIES } from '@/game/data/difficulties'
-import { ENEMY_TUNING } from '@/game/data/enemy-tuning'
-import { ACTOR_EVENTS, type ActorKilledEvent } from '@/game/entities/actor'
-import { Enemy } from '@/game/entities/enemy/enemy'
-import { KingZombie, TigerZombie, Zombie } from '@/game/entities/enemy/zombies/index'
-import { BOSS } from '@/game/data/boss'
-import { WAVES } from '@/game/data/waves'
-import { DAMAGE_TYPES, applyDamage, createDamageSource, resolveDamageAttacker } from '@/game/weapons/damage'
-import { modLevel } from '@/game/weapons/weapon-modifiers'
-import { createEnemyBehaviourRegistry, type BehaviourContext, type EnemyBehaviourRegistry } from '@/game/systems/enemies/enemy-behaviours'
-import { createEnemyRegistry, type EnemyRegistry } from '@/game/systems/enemies/enemy-registry'
-import { EnemyRelocation } from '@/game/systems/enemies/enemy-relocation'
-import type { DifficultyDefinition } from '@/game/data/difficulties'
-import type { EventBus } from '@/game/core/event-bus'
-import type { Player } from '@/game/entities/player/player'
-import type { Vector3Like } from '@/game/entities/entity'
-import type { World } from '@/game/world/world'
+import { clamp } from "@/shared/utils/math"
+import { DIFFICULTIES } from "@/game/data/difficulties"
+import { ENEMY_TUNING } from "@/game/data/enemy-tuning"
+import { ACTOR_EVENTS, type ActorKilledEvent } from "@/game/entities/actor"
+import { Enemy } from "@/game/entities/enemy/enemy"
+import { KingZombie, TigerZombie, Zombie } from "@/game/entities/enemy/zombies/index"
+import { BOSS } from "@/game/data/boss"
+import { WAVES } from "@/game/data/waves"
+import { DAMAGE_TYPES, applyDamage, createDamageSource, resolveDamageAttacker } from "@/game/weapons/damage"
+import { modLevel } from "@/game/weapons/weapon-modifiers"
+import { createEnemyBehaviourRegistry, type BehaviourContext, type EnemyBehaviourRegistry } from "@/game/systems/enemies/enemy-behaviours"
+import { createEnemyRegistry, type EnemyRegistry } from "@/game/systems/enemies/enemy-registry"
+import { EnemyRelocation } from "@/game/systems/enemies/enemy-relocation"
+import type { DifficultyDefinition } from "@/game/data/difficulties"
+import type { EventBus } from "@/game/core/event-bus"
+import type { Player } from "@/game/entities/player/player"
+import type { Vector3Like } from "@/game/entities/entity"
+import type { World } from "@/game/world/world"
 
-export const ENEMY_EVENTS = Object.freeze({ SPAWNED: 'enemy-spawned', KILLED: 'enemy-killed', PLAYER_HURT: 'enemy-hurt-player' })
+export const ENEMY_EVENTS = Object.freeze({ SPAWNED: "enemy-spawned", KILLED: "enemy-killed", PLAYER_HURT: "enemy-hurt-player" })
 
-export type EnemyWorld = Pick<World, 'collideCircle' | 'rayWorld' | 'heightAt' | 'halfExtent' | 'spawnManager'>
+export type EnemyWorld = Pick<World, "collideCircle" | "rayWorld" | "heightAt" | "halfExtent" | "spawnManager">
 
 export interface EnemySystemOptions {
   events: EventBus
@@ -268,7 +268,7 @@ export class EnemySystem {
       context.visible = this.#sees(enemy, player)
       context.dt = dt
       this.#target = player
-      enemy.state = 'moving'
+      enemy.state = "moving"
 
       for (const id of enemy.behaviours) {
         this.#behaviours.require(id).update(context)
@@ -440,7 +440,7 @@ export class EnemySystem {
 
   /** Hardened mod, then a short invulnerability. */
   #hurt(player: Player, amount: number, enemy: Enemy, damageType: string) {
-    const damage = amount * ENEMY_TUNING.hardenedDamageFactor ** modLevel(player.mods, 'hardened')
+    const damage = amount * ENEMY_TUNING.hardenedDamageFactor ** modLevel(player.mods, "hardened")
     const applied = applyDamage(player, damage, createDamageSource({ attacker: enemy, damageType }))
 
     if (applied === 0) return false
@@ -458,7 +458,7 @@ export class EnemySystem {
     this.kills += 1
     // Vampire heals the one who killed, not whoever simulates the zombies.
     const player = this.#options.getPlayer()
-    const vampire = modLevel(player?.mods ?? [], 'vampire')
+    const vampire = modLevel(player?.mods ?? [], "vampire")
 
     if (player && vampire && resolveDamageAttacker(source as object | null) === player) player.heal(ENEMY_TUNING.vampireHeal * vampire)
     this.#options.events.emit(ENEMY_EVENTS.KILLED, { enemy: actor, score: actor.definition.score, corpseTime: ENEMY_TUNING.corpseTime })

@@ -1,4 +1,4 @@
-const NUMBER_FORMAT = new Intl.NumberFormat('fr-FR')
+const NUMBER_FORMAT = new Intl.NumberFormat("fr-FR")
 
 /**
  * Formats an integer for French display (thin grouping space, e.g. 12 460).
@@ -21,5 +21,5 @@ export function toPercent(current: number, max: number): number {
 /** Seconds as `m:ss`. */
 export function formatTime(seconds: number) {
   const whole = Math.floor(seconds)
-  return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`
+  return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, "0")}`
 }

@@ -1,8 +1,8 @@
-import { closeSync, openSync, readdirSync, readSync, statSync } from 'node:fs'
-import { join } from 'node:path'
-import { describe, expect, it } from 'vitest'
+import { closeSync, openSync, readdirSync, readSync, statSync } from "node:fs"
+import { join } from "node:path"
+import { describe, expect, it } from "vitest"
 
-const PNG = '89504e470d0a1a0a'
+const PNG = "89504e470d0a1a0a"
 
 function filesIn(folder: string): string[] {
   return readdirSync(folder, { withFileTypes: true }).flatMap((entry) => {
@@ -14,7 +14,7 @@ function filesIn(folder: string): string[] {
 /** Whether the header of a model or bitmap matches its file. */
 function readable(path: string) {
   const header = Buffer.alloc(12)
-  const file = openSync(path, 'r')
+  const file = openSync(path, "r")
 
   try {
     readSync(file, header, 0, header.length, 0)
@@ -22,14 +22,14 @@ function readable(path: string) {
     closeSync(file)
   }
 
-  if (path.endsWith('.png')) return header.toString('hex', 0, 8) === PNG
+  if (path.endsWith(".png")) return header.toString("hex", 0, 8) === PNG
 
-  return header.toString('ascii', 0, 4) === 'glTF' && header.readUInt32LE(8) === statSync(path).size
+  return header.toString("ascii", 0, 4) === "glTF" && header.readUInt32LE(8) === statSync(path).size
 }
 
-describe('supplied asset files', () => {
-  it('are all readable models and bitmaps', () => {
-    const files = filesIn('public/assets').filter((path) => /\.(glb|png)$/.test(path))
+describe("supplied asset files", () => {
+  it("are all readable models and bitmaps", () => {
+    const files = filesIn("public/assets").filter((path) => /\.(glb|png)$/.test(path))
     const invalid = files.filter((path) => !readable(path))
 
     expect(files.length).toBeGreaterThan(2000)

@@ -1,6 +1,6 @@
-import { useSyncExternalStore } from 'react'
+import { useSyncExternalStore } from "react"
 
-const KEY = 'pixel-siege:bestiary'
+const KEY = "pixel-siege:bestiary"
 const listeners = new Set<() => void>()
 
 export interface BestiaryRecord {
@@ -13,10 +13,10 @@ export interface BestiaryRecord {
 /** Stored as text so that the snapshot stays stable between renders. */
 function read() {
   try {
-    return window.localStorage.getItem(KEY) ?? '{}'
+    return window.localStorage.getItem(KEY) ?? "{}"
   } catch {
     // Storage can be refused by the browser: nothing is remembered then.
-    return '{}'
+    return "{}"
   }
 }
 

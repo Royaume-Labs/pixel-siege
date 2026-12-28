@@ -1,5 +1,5 @@
-import type { ReactNode } from 'react'
-import { Tabs } from '@base-ui/react/tabs'
+import type { ReactNode } from "react"
+import { Tabs } from "@base-ui/react/tabs"
 
 export interface BaseTabsProps {
   tabs: {

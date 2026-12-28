@@ -1,6 +1,6 @@
-import type * as THREE from 'three'
-import type { AssetManager } from '@/game/render/asset-manager'
-import type { GltfResource, ModelLoader } from '@/game/render/model-loader'
+import type * as THREE from "three"
+import type { AssetManager } from "@/game/render/asset-manager"
+import type { GltfResource, ModelLoader } from "@/game/render/model-loader"
 
 export interface ModelInstanceOptions {
   /** Registered asset identifier. */
@@ -12,8 +12,8 @@ export interface ModelInstanceOptions {
 }
 
 export interface ModelFactoryOptions {
-  assetManager: Pick<AssetManager, 'has' | 'load'>
-  modelLoader: Pick<ModelLoader, 'instantiate'>
+  assetManager: Pick<AssetManager, "has" | "load">
+  modelLoader: Pick<ModelLoader, "instantiate">
 }
 
 export interface ModelCreateOptions {
@@ -40,7 +40,7 @@ export interface ModelCreateOptions {
 }
 
 /** The part of `ModelFactory` the views depend on. */
-export type ModelSource = Pick<ModelFactory, 'create'>
+export type ModelSource = Pick<ModelFactory, "create">
 
 interface MeshFlags {
   isMesh: boolean
@@ -88,14 +88,14 @@ export class ModelInstance {
  */
 export class ModelFactory {
   declare disposed: boolean
-  declare modelLoader: ModelFactoryOptions['modelLoader']
-  declare assetManager: ModelFactoryOptions['assetManager']
+  declare modelLoader: ModelFactoryOptions["modelLoader"]
+  declare assetManager: ModelFactoryOptions["assetManager"]
   constructor({ assetManager, modelLoader }: ModelFactoryOptions = {} as ModelFactoryOptions) {
-    if (!assetManager || typeof assetManager.load !== 'function' || typeof assetManager.has !== 'function') {
-      throw new TypeError('ModelFactory requires an asset manager')
+    if (!assetManager || typeof assetManager.load !== "function" || typeof assetManager.has !== "function") {
+      throw new TypeError("ModelFactory requires an asset manager")
     }
-    if (!modelLoader || typeof modelLoader.instantiate !== 'function') {
-      throw new TypeError('ModelFactory requires a model loader')
+    if (!modelLoader || typeof modelLoader.instantiate !== "function") {
+      throw new TypeError("ModelFactory requires a model loader")
     }
 
     this.assetManager = assetManager
@@ -142,7 +142,7 @@ export class ModelFactory {
     if (rotation) object.rotation.set(rotation.x ?? 0, rotation.y ?? 0, rotation.z ?? 0)
 
     if (scale !== undefined) {
-      if (typeof scale === 'number') object.scale.setScalar(scale)
+      if (typeof scale === "number") object.scale.setScalar(scale)
       else object.scale.set(scale.x ?? 1, scale.y ?? 1, scale.z ?? 1)
     }
 
@@ -159,7 +159,7 @@ export class ModelFactory {
 
   #assertNotDisposed() {
     if (this.disposed) {
-      throw new Error('Cannot use a disposed model factory')
+      throw new Error("Cannot use a disposed model factory")
     }
   }
 }

@@ -1,15 +1,15 @@
 /* Builds the systems of a run, in the order they depend on each other. */
-import type { Game } from '@/game/core/game'
-import { hashSeed, SeededRandom } from '@/game/core/rng'
-import { INPUT_ACTIONS } from '@/game/systems/input/input-bindings'
-import { CombatSystem } from '@/game/systems/combat/combat-system'
-import { ExplosionSystem } from '@/game/systems/combat/explosion-system'
-import { ProjectileSystem } from '@/game/systems/combat/projectile-system'
-import { EnemySystem } from '@/game/systems/enemies/enemy-system'
-import type { Player } from '@/game/entities/player/player'
-import { PlayerMovementSystem } from '@/game/systems/player/player-movement-system'
-import { LootSystem } from '@/game/systems/progression/loot-system'
-import { ProgressionSystem } from '@/game/systems/progression/progression-system'
+import type { Game } from "@/game/core/game"
+import { hashSeed, SeededRandom } from "@/game/core/rng"
+import { INPUT_ACTIONS } from "@/game/systems/input/input-bindings"
+import { CombatSystem } from "@/game/systems/combat/combat-system"
+import { ExplosionSystem } from "@/game/systems/combat/explosion-system"
+import { ProjectileSystem } from "@/game/systems/combat/projectile-system"
+import { EnemySystem } from "@/game/systems/enemies/enemy-system"
+import type { Player } from "@/game/entities/player/player"
+import { PlayerMovementSystem } from "@/game/systems/player/player-movement-system"
+import { LootSystem } from "@/game/systems/progression/loot-system"
+import { ProgressionSystem } from "@/game/systems/progression/progression-system"
 
 /** The draws of a run outside combat, a stream each: the enemies, the waves and the loot never shift one another. */
 export interface RunStreams {
@@ -81,7 +81,7 @@ function createCombatSystems(game: Game) {
       // What it hits and how much it hurts stay on this machine.
       const { definitionId: _definition, weaponId, source: _source, payloads: _payloads, ...path } = round
       game.link?.act({
-        type: 'round',
+        type: "round",
         round: { ...path, weaponId: weaponId ?? undefined },
       })
     },
@@ -150,7 +150,7 @@ function createProgression(game: Game) {
 
 /** What keys open what: the stations have their own, apart from picking up. */
 function registerInteractions(game: Game) {
-  game.interaction.register?.('station', {
+  game.interaction.register?.("station", {
     action: INPUT_ACTIONS.USE_STATION,
     enabled: ({ player }) => Boolean(game.shop.stations.near(player.position, player.yaw)),
     interact: ({ player }) => {
@@ -163,7 +163,7 @@ function registerInteractions(game: Game) {
       return true
     },
   })
-  game.interaction.register?.('loot-chest', {
+  game.interaction.register?.("loot-chest", {
     enabled: ({ player }) => Boolean(game.loot?.chestNear(player.position, player.yaw)),
     interact: ({ player }) => {
       const chest = game.loot?.chestNear(player.position, player.yaw)
@@ -173,8 +173,8 @@ function registerInteractions(game: Game) {
 }
 
 export function disposeRunSystems(game: Game) {
-  game.interaction.unregister?.('station')
-  game.interaction.unregister?.('loot-chest')
+  game.interaction.unregister?.("station")
+  game.interaction.unregister?.("loot-chest")
   game.combatSystem?.dispose()
   game.combatSystem = null
   game.projectileSystem?.dispose()

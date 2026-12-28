@@ -1,6 +1,6 @@
-import { deepFreeze } from '@/shared/utils/deep-freeze'
+import { deepFreeze } from "@/shared/utils/deep-freeze"
 
-export type DifficultyId = 'easy' | 'normal' | 'hard' | 'nightmare'
+export type DifficultyId = "easy" | "normal" | "hard" | "nightmare"
 
 export interface DifficultyDefinition {
   /** Stable identifier, also used for the best-score key. */
@@ -28,58 +28,58 @@ export interface DifficultyDefinition {
 /** Difficulties by id, from the easiest to the hardest. */
 export const DIFFICULTIES: Readonly<Record<DifficultyId, DifficultyDefinition>> = deepFreeze({
   easy: {
-    id: 'easy',
-    label: 'FACILE',
+    id: "easy",
+    label: "FACILE",
     count: 0.7,
     hp: 0.7,
     dmg: 0.65,
     speed: 0.9,
     scoreMul: 0.7,
     loot: 1.5,
-    start: ['heavy-assault-rifle', 'magnum-revolver'],
+    start: ["heavy-assault-rifle", "magnum-revolver"],
     startAmmo: 1.2,
   },
   normal: {
-    id: 'normal',
-    label: 'NORMAL',
+    id: "normal",
+    label: "NORMAL",
     count: 1.0,
     hp: 1.0,
     dmg: 1.0,
     speed: 1.0,
     scoreMul: 1.0,
     loot: 1.0,
-    start: ['rifle', 'pistol'],
+    start: ["rifle", "pistol"],
     startAmmo: 1.0,
   },
   hard: {
-    id: 'hard',
-    label: 'DIFFICILE',
+    id: "hard",
+    label: "DIFFICILE",
     count: 1.25,
     hp: 1.2,
     dmg: 1.2,
     speed: 1.08,
     scoreMul: 1.5,
     loot: 0.75,
-    start: ['tactical-carbine', 'compact-pistol'],
+    start: ["tactical-carbine", "compact-pistol"],
     startAmmo: 0.85,
   },
   nightmare: {
-    id: 'nightmare',
-    label: 'CAUCHEMAR',
+    id: "nightmare",
+    label: "CAUCHEMAR",
     count: 1.5,
     hp: 1.45,
     dmg: 1.4,
     speed: 1.18,
     scoreMul: 2.2,
     loot: 0.55,
-    start: ['shotgun', 'machette'],
+    start: ["shotgun", "machette"],
     startAmmo: 0.7,
   },
 })
 
 /** Difficulty of a session, set by how many play it. */
 export function squadDifficulty(players: number): keyof typeof DIFFICULTIES {
-  if (players > 3) return 'nightmare'
+  if (players > 3) return "nightmare"
 
-  return players === 3 ? 'hard' : 'normal'
+  return players === 3 ? "hard" : "normal"
 }

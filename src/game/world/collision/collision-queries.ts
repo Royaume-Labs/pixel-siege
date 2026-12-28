@@ -1,6 +1,6 @@
-import { clamp } from '@/shared/utils/math'
-import { WORLD_HALF_EXTENT } from '@/game/world/world-constants'
-import type { ColliderBounds, ColliderData } from '@/game/world/collision/collider'
+import { clamp } from "@/shared/utils/math"
+import { WORLD_HALF_EXTENT } from "@/game/world/world-constants"
+import type { ColliderBounds, ColliderData } from "@/game/world/collision/collider"
 
 /**
  * Collision queries over boxes. They keep no state and change no collider; only
@@ -59,7 +59,7 @@ export interface EnemyHit<E = EnemyView> {
 }
 
 /** Fields the collision queries read from a collider. */
-export type QueryCollider = ColliderBounds & Pick<ColliderData, 'alive' | 'solid'>
+export type QueryCollider = ColliderBounds & Pick<ColliderData, "alive" | "solid">
 
 function fill<C>(out: RayHit<C> | null | undefined, t: number, col: C | null, ground: boolean): RayHit<C> {
   if (out === null || out === undefined) return { t, col, ground }

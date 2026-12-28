@@ -1,13 +1,13 @@
-import { Dialog as BaseDialog } from '@base-ui/react/dialog'
-import { useRef } from 'react'
-import { classNames } from '@/ui/components/class-names'
-import { Heading } from '@/ui/components/heading'
+import { Dialog as BaseDialog } from "@base-ui/react/dialog"
+import { useRef } from "react"
+import { classNames } from "@/ui/components/class-names"
+import { Heading } from "@/ui/components/heading"
 
 export interface DialogProps {
   title: React.ReactNode
   subtitle?: React.ReactNode
-  tone?: 'default' | 'victory' | 'defeat'
-  placement?: 'center' | 'right' | 'left' | 'bottom'
+  tone?: "default" | "victory" | "defeat"
+  placement?: "center" | "right" | "left" | "bottom"
   wide?: boolean
   onClose?: () => void
   children?: React.ReactNode
@@ -21,7 +21,7 @@ export interface DialogProps {
  *
  * Without `onClose` the dialog cannot be dismissed: Escape does nothing.
  */
-export function Dialog({ title, subtitle, tone, placement = 'center', wide = false, onClose, children }: DialogProps) {
+export function Dialog({ title, subtitle, tone, placement = "center", wide = false, onClose, children }: DialogProps) {
   const popupRef = useRef<HTMLDivElement>(null)
 
   return (
@@ -36,9 +36,9 @@ export function Dialog({ title, subtitle, tone, placement = 'center', wide = fal
         <BaseDialog.Backdrop className="ui-backdrop" />
         <BaseDialog.Popup
           ref={popupRef}
-          className={classNames('ui-dialog', 'ui-panel', `ui-dialog--${placement}`, wide && 'ui-dialog--wide')}
+          className={classNames("ui-dialog", "ui-panel", `ui-dialog--${placement}`, wide && "ui-dialog--wide")}
           aria-modal="true"
-          initialFocus={() => popupRef.current?.querySelector<HTMLElement>('[data-autofocus]') ?? true}
+          initialFocus={() => popupRef.current?.querySelector<HTMLElement>("[data-autofocus]") ?? true}
         >
           <BaseDialog.Title render={<div />}>
             <Heading title={title} tone={tone} />

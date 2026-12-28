@@ -1,7 +1,7 @@
-import { CHEST_RARITY_BOUNDS, ENEMY_DROPS, LOOT, PLACE_FAVOUR, PLACE_LOOT, PLACE_QUALITY, PLACE_WEAPONS, type ChestRewardType, type PickupKind } from '@/game/data/loot'
-import { WEAPONS } from '@/game/data/weapons'
-import { isInPlay } from '@/game/data/kingdom-arms'
-import type { ChestStyle } from '@/game/data/loot-models'
+import { CHEST_RARITY_BOUNDS, ENEMY_DROPS, LOOT, PLACE_FAVOUR, PLACE_LOOT, PLACE_QUALITY, PLACE_WEAPONS, type ChestRewardType, type PickupKind } from "@/game/data/loot"
+import { WEAPONS } from "@/game/data/weapons"
+import { isInPlay } from "@/game/data/kingdom-arms"
+import type { ChestStyle } from "@/game/data/loot-models"
 
 /** Pure reward resolution; every draw comes from the caller's stream. */
 export type Draw = () => number
@@ -29,7 +29,7 @@ export function pickWeaponId(draw: Draw, wave: number, style?: ChestStyle) {
   const cap = style ? tierCap(wave) : Infinity
   const pool = Object.values(WEAPONS)
     .filter(({ id }) => isInPlay(id))
-    .filter((row) => (row.tier ?? 0) <= cap && !(style && row.id === 'axe'))
+    .filter((row) => (row.tier ?? 0) <= cap && !(style && row.id === "axe"))
     .map(({ id, type, tier = 0 }) => {
       if (id === LOOT.starterWeapon.id) return LOOT.starterWeapon
 
@@ -48,7 +48,7 @@ export function pickWeaponId(draw: Draw, wave: number, style?: ChestStyle) {
     if (roll <= 0) return id
   }
 
-  return 'smg'
+  return "smg"
 }
 
 function rollPlace(roll: number, style: ChestStyle): ChestRewardType {
@@ -80,9 +80,9 @@ export function rollChestContent(
   },
 ): ChestContent {
   const roll = draw()
-  const type = weapon && PLACE_LOOT[style].weapon !== undefined ? 'weapon' : rollPlace(roll, style)
+  const type = weapon && PLACE_LOOT[style].weapon !== undefined ? "weapon" : rollPlace(roll, style)
 
-  if (type !== 'weapon') return { type }
+  if (type !== "weapon") return { type }
 
   return {
     type,

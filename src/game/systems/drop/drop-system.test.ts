@@ -1,12 +1,12 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it } from "vitest"
 
-import { DROP } from '@/game/data/drop'
-import { DropSystem, type DropOptions } from '@/game/systems/drop/drop-system'
+import { DROP } from "@/game/data/drop"
+import { DropSystem, type DropOptions } from "@/game/systems/drop/drop-system"
 
 const zone = { x: 10, y: 0, z: -20 }
 
 function drop(options: Partial<DropOptions> = {}) {
-  return new DropSystem({ mode: 'online', seed: 'kingdom', localId: 0, skippable: false, zone, ...options })
+  return new DropSystem({ mode: "online", seed: "kingdom", localId: 0, skippable: false, zone, ...options })
 }
 
 /** Advance to a time of the cabin, in small steps. */
@@ -14,12 +14,12 @@ function at(system: DropSystem, seconds: number) {
   while (system.cabinTime < seconds) system.update(0.05)
 }
 
-describe('DropSystem', () => {
-  it('offers to stand on orange and to jump on green, front first', () => {
+describe("DropSystem", () => {
+  it("offers to stand on orange and to jump on green, front first", () => {
     const system = drop()
     system.add(1)
     at(system, 5)
-    expect(system.light).toBe('red')
+    expect(system.light).toBe("red")
     expect(system.prompt(0)).toBeNull()
     at(system, DROP.online.orange + 0.1)
     expect(system.stand(1)).toBe(true)
@@ -33,7 +33,7 @@ describe('DropSystem', () => {
     expect(system.jump(0)).toBe(true)
   })
 
-  it('gives each of twelve players a seat of their own', () => {
+  it("gives each of twelve players a seat of their own", () => {
     const system = drop()
 
     for (let id = 1; id < 12; id++) system.add(id)
@@ -42,7 +42,7 @@ describe('DropSystem', () => {
     expect(new Set(seats).size).toBe(12)
   })
 
-  it('throws everyone out after the window, one at a time', () => {
+  it("throws everyone out after the window, one at a time", () => {
     const system = drop()
 
     for (let id = 1; id < 12; id++) system.add(id)
@@ -55,8 +55,8 @@ describe('DropSystem', () => {
     })
   })
 
-  it('lands by the flare however hard the player steers', () => {
-    const system = drop({ mode: 'solo' })
+  it("lands by the flare however hard the player steers", () => {
+    const system = drop({ mode: "solo" })
     at(system, DROP.solo.green + 0.1)
     expect(system.jump(0)).toBe(true)
 
@@ -71,7 +71,7 @@ describe('DropSystem', () => {
     expect(Math.hypot(landing.x - zone.x, landing.z - zone.z)).toBeLessThan(DROP.steerRadius + 5)
   })
 
-  it('lets a guest follow the host', () => {
+  it("lets a guest follow the host", () => {
     const host = drop()
     const guest = drop({ localId: 1, authoritative: false })
     host.add(1)
@@ -81,7 +81,7 @@ describe('DropSystem', () => {
     expect(guest.jumpers.get(0)).toEqual(host.jumpers.get(0))
   })
 
-  it('skips once everybody aboard has voted', () => {
+  it("skips once everybody aboard has voted", () => {
     const system = drop({ skippable: true })
 
     system.add(1)
@@ -94,7 +94,7 @@ describe('DropSystem', () => {
     expect(system.skipped).toBe(true)
   })
 
-  it('carries the votes to the guests over the mirror', () => {
+  it("carries the votes to the guests over the mirror", () => {
     const host = drop()
     const guest = drop({ localId: 1, authoritative: false })
 

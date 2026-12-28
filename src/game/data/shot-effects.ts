@@ -3,8 +3,8 @@
  * casing. Visual only. A weapon takes the look of its class, so that a new one
  * needs no entry; `OVERRIDES` holds what makes a weapon stand out.
  */
-import { WEAPONS } from '@/game/data/weapons'
-import { deepFreeze } from '@/shared/utils/deep-freeze'
+import { WEAPONS } from "@/game/data/weapons"
+import { deepFreeze } from "@/shared/utils/deep-freeze"
 
 export interface FlashLook {
   /** Length of the flame in front of the muzzle, in metres. */
@@ -73,12 +73,12 @@ const flash = (look: Partial<FlashLook>): FlashLook => ({
 
 const tracer = (look: Partial<TracerLook> = {}): TracerLook => ({ colour: 0xffc247, width: 0.05, length: 3.5, speed: 100, ...look })
 
-type Family = Pick<ShotEffects, 'flash' | 'tracer' | 'casing'>
+type Family = Pick<ShotEffects, "flash" | "tracer" | "casing">
 
 const BULLET: Family = { flash: flash({}), tracer: tracer(), casing: BRASS }
 
 /** The handguns whose aim clip brings the hands up to the eye. */
-const ARMS_OUT: ShotEffects['aim'] = [0, -0.02, -0.35]
+const ARMS_OUT: ShotEffects["aim"] = [0, -0.02, -0.35]
 
 const energy = (colour: number): Family => ({
   flash: flash({ core: 0xffffff, outer: colour, petals: 6, width: 0.14, smoke: 0, seconds: 0.08 }),
@@ -93,36 +93,36 @@ const BY_TYPE: Readonly<Record<string, Family>> = {
   PISTOLET: { ...BULLET, flash: flash({ length: 0.12, width: 0.05 }) },
   REVOLVER: { ...BULLET, flash: flash({ length: 0.22, width: 0.1, petals: 5, light: 4, smoke: 3 }), casing: null },
   MITRAILLETTE: { ...BULLET, flash: flash({ length: 0.14, width: 0.05, petals: 3 }), tracer: tracer({ width: 0.035, length: 2.6 }) },
-  'FUSIL D’ASSAUT': { ...BULLET, flash: flash({ length: 0.26, width: 0.075 }) },
-  'FUSIL À POMPE': {
+  "FUSIL D’ASSAUT": { ...BULLET, flash: flash({ length: 0.26, width: 0.075 }) },
+  "FUSIL À POMPE": {
     flash: flash({ length: 0.26, width: 0.15, petals: 7, light: 5, seconds: 0.07, sparks: 9, smoke: 4 }),
     tracer: tracer({ width: 0.025, length: 1.6, speed: 90 }),
     casing: SHELL,
   },
-  'FUSIL DE PRÉCISION': {
+  "FUSIL DE PRÉCISION": {
     ...BULLET,
     flash: flash({ length: 0.45, width: 0.11, petals: 3, light: 5, seconds: 0.07, sparks: 6, smoke: 5 }),
     tracer: tracer({ colour: 0xfff0b0, width: 0.07, length: 8, speed: 180 }),
   },
   MITRAILLEUSE: { ...BULLET, flash: flash({ length: 0.34, width: 0.13, petals: 5 }), tracer: tracer({ colour: 0xff9a3c, width: 0.035 }) },
-  'CANON À RAIL': energy(0x6fd8ff),
+  "CANON À RAIL": energy(0x6fd8ff),
   // A bolt: no flash, no casing, a short streak.
   ARBALÈTE: { flash: null, tracer: tracer({ colour: 0xd8c8a0, width: 0.04, length: 1.2, speed: 90 }), casing: null },
-  'CANON TESLA': { ...energy(0x8fb4ff), tracer: tracer({ colour: 0x8fb4ff, width: 0.045, speed: Infinity, arc: true }) },
-  'LANCE-ROQUETTES': LAUNCHED,
+  "CANON TESLA": { ...energy(0x8fb4ff), tracer: tracer({ colour: 0x8fb4ff, width: 0.045, speed: Infinity, arc: true }) },
+  "LANCE-ROQUETTES": LAUNCHED,
   LANCEUR: LAUNCHED,
   // A thrown object is its own effect.
   MÊLÉE: { flash: null, tracer: null, casing: null },
-  'CORPS À CORPS': { flash: null, tracer: null, casing: null },
-  'ARME DE JET': { flash: null, tracer: null, casing: null },
+  "CORPS À CORPS": { flash: null, tracer: null, casing: null },
+  "ARME DE JET": { flash: null, tracer: null, casing: null },
 }
 
 /** Weapons whose look is not the one of their category, by id. */
 const OVERRIDES: Readonly<Record<string, Partial<ShotEffects>>> = {
-  'suppressed-machine-gun': { flash: flash({ length: 0.07, width: 0.035, light: 0.6, sparks: 0 }) },
+  "suppressed-machine-gun": { flash: flash({ length: 0.07, width: 0.035, light: 0.6, sparks: 0 }) },
   pistol: { aim: ARMS_OUT },
-  'compact-pistol': { aim: ARMS_OUT },
-  'magnum-revolver': { aim: ARMS_OUT },
+  "compact-pistol": { aim: ARMS_OUT },
+  "magnum-revolver": { aim: ARMS_OUT },
 }
 
 /** The harder the recoil of the weapon, the further it kicks. */
@@ -136,7 +136,7 @@ function kickOf(recoil: number): KickLook {
 
 export const SHOT_EFFECTS: Readonly<Record<string, ShotEffects>> = deepFreeze(
   Object.fromEntries(
-    WEAPONS.map(({ id, type, recoil, melee }) => [id, { ...(melee ? BY_TYPE['MÊLÉE']! : (BY_TYPE[type] ?? BULLET)), kick: kickOf(recoil), ...OVERRIDES[id] }]),
+    WEAPONS.map(({ id, type, recoil, melee }) => [id, { ...(melee ? BY_TYPE["MÊLÉE"]! : (BY_TYPE[type] ?? BULLET)), kick: kickOf(recoil), ...OVERRIDES[id] }]),
   ),
 )
 

@@ -1,22 +1,22 @@
 /* The API and the sessions of the Vite dev and preview servers. `vite-game-api.ts` opens them for a server once it runs. */
-import { existsSync } from 'node:fs'
-import { fileURLToPath } from 'node:url'
-import type { Connect, HttpServer } from 'vite'
-import { createDiscordAuth, discordConfig } from './discord-auth.ts'
-import { createDiscordBot } from './discord-bot.ts'
-import { handleGameRequest, openConfiguredStore, serverSecret } from './games-api.ts'
-import type { GameStore } from './game-store.ts'
-import { createRoyApi, royConfig } from './roy.ts'
-import { createSkinsApi } from './skins-api.ts'
-import { createStatsApi } from './stats-api.ts'
-import { createTelemetryApi } from './telemetry-api.ts'
-import { attachSessionRelay, type RoomHooks } from './session-relay.ts'
-import { handleSessionList, type SessionRelay } from './session-list.ts'
-import { createUpdateNotice } from './update-notice.ts'
-import { createWardrobeApi } from './wardrobe-api.ts'
+import { existsSync } from "node:fs"
+import { fileURLToPath } from "node:url"
+import type { Connect, HttpServer } from "vite"
+import { createDiscordAuth, discordConfig } from "./discord-auth.ts"
+import { createDiscordBot } from "./discord-bot.ts"
+import { handleGameRequest, openConfiguredStore, serverSecret } from "./games-api.ts"
+import type { GameStore } from "./game-store.ts"
+import { createRoyApi, royConfig } from "./roy.ts"
+import { createSkinsApi } from "./skins-api.ts"
+import { createStatsApi } from "./stats-api.ts"
+import { createTelemetryApi } from "./telemetry-api.ts"
+import { attachSessionRelay, type RoomHooks } from "./session-relay.ts"
+import { handleSessionList, type SessionRelay } from "./session-list.ts"
+import { createUpdateNotice } from "./update-notice.ts"
+import { createWardrobeApi } from "./wardrobe-api.ts"
 
 // Local runs keep their secrets in `.env`, beside the repository.
-const ENV_FILE = fileURLToPath(new URL('../.env', import.meta.url))
+const ENV_FILE = fileURLToPath(new URL("../.env", import.meta.url))
 
 const loadLocalEnv = () => {
   if (existsSync(ENV_FILE)) process.loadEnvFile(ENV_FILE)

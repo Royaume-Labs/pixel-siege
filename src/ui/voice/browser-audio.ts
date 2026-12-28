@@ -1,11 +1,11 @@
 /* The microphone and the speakers of the browser. */
-import { iceServersFrom, STUN_SERVER } from '@/ui/voice/ice-servers'
-import type { Speaker } from '@/ui/voice/voice-chat'
+import { iceServersFrom, STUN_SERVER } from "@/ui/voice/ice-servers"
+import type { Speaker } from "@/ui/voice/voice-chat"
 
 /** Seconds over which a level moves, so that it never clicks. */
 const SMOOTHING = 0.05
 /** Where the server says which STUN and TURN servers to use. */
-export const WEBRTC_ENDPOINT = '/api/webrtc'
+export const WEBRTC_ENDPOINT = "/api/webrtc"
 
 /** Asked once: the list does not change while the page is open. */
 let asked: Promise<RTCIceServer[]> | null = null
@@ -46,7 +46,7 @@ export async function openMicrophone(name: string) {
 
   if (!name || stream.getAudioTracks()[0].label === name) return stream
   // Names are only listed once a microphone is allowed.
-  const device = (await mediaDevices.enumerateDevices()).find(({ kind, label }) => kind === 'audioinput' && label === name)
+  const device = (await mediaDevices.enumerateDevices()).find(({ kind, label }) => kind === "audioinput" && label === name)
 
   if (!device) return stream
 
@@ -87,12 +87,12 @@ export async function openBrowserAudio(name: string, servers: RTCIceServer[]): P
   // Sound only leaves a browser that has seen a click or a key: each one wakes the context and the voices.
   const elements = new Set<HTMLAudioElement>()
   const unlock = () => {
-    if (context.state === 'suspended') void context.resume().catch(() => {})
+    if (context.state === "suspended") void context.resume().catch(() => {})
 
     for (const element of elements) void element.play().catch(() => {})
   }
-  window.addEventListener('pointerdown', unlock)
-  window.addEventListener('keydown', unlock)
+  window.addEventListener("pointerdown", unlock)
+  window.addEventListener("keydown", unlock)
 
   return {
     stream: output.stream,
@@ -130,8 +130,8 @@ export async function openBrowserAudio(name: string, servers: RTCIceServer[]): P
     },
     level,
     close() {
-      window.removeEventListener('pointerdown', unlock)
-      window.removeEventListener('keydown', unlock)
+      window.removeEventListener("pointerdown", unlock)
+      window.removeEventListener("keydown", unlock)
 
       for (const track of microphone.getTracks()) track.stop()
 

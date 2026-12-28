@@ -1,8 +1,8 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it } from "vitest"
 
-import { EventBus } from '@/game/core/event-bus'
-import { Player } from '@/game/entities/player/player'
-import { RemotePose } from '@/game/render/remote-pose'
+import { EventBus } from "@/game/core/event-bus"
+import { Player } from "@/game/entities/player/player"
+import { RemotePose } from "@/game/render/remote-pose"
 
 const playerAt = (x: number, z: number, yaw = 0) => {
   const player = new Player({ id: 2, events: new EventBus() })
@@ -12,8 +12,8 @@ const playerAt = (x: number, z: number, yaw = 0) => {
   return player
 }
 
-describe('RemotePose', () => {
-  it('starts where its player stands', () => {
+describe("RemotePose", () => {
+  it("starts where its player stands", () => {
     const pose = new RemotePose()
     const out = { x: 0, y: 0, z: 0, yaw: 0 }
 
@@ -22,7 +22,7 @@ describe('RemotePose', () => {
     expect(out).toEqual({ x: 3, y: 0, z: 5, yaw: 1 })
   })
 
-  it('closes only part of the gap each frame', () => {
+  it("closes only part of the gap each frame", () => {
     const pose = new RemotePose()
     const out = { x: 0, y: 0, z: 0, yaw: 0 }
     pose.update(1 / 60, playerAt(0, 0), out)
@@ -33,7 +33,7 @@ describe('RemotePose', () => {
     expect(out.x).toBeLessThan(3)
   })
 
-  it('reaches its player after a moment of frames', () => {
+  it("reaches its player after a moment of frames", () => {
     const pose = new RemotePose()
     const out = { x: 0, y: 0, z: 0, yaw: 0 }
     pose.update(1 / 60, playerAt(0, 0), out)
@@ -43,7 +43,7 @@ describe('RemotePose', () => {
     expect(out.x).toBeCloseTo(3, 3)
   })
 
-  it('is placed at once where its player appears far away', () => {
+  it("is placed at once where its player appears far away", () => {
     const pose = new RemotePose()
     const out = { x: 0, y: 0, z: 0, yaw: 0 }
     pose.update(1 / 60, playerAt(0, 0), out)
@@ -53,7 +53,7 @@ describe('RemotePose', () => {
     expect(out.x).toBe(50)
   })
 
-  it('turns by the shortest way around', () => {
+  it("turns by the shortest way around", () => {
     const pose = new RemotePose()
     const out = { x: 0, y: 0, z: 0, yaw: 0 }
     pose.update(1 / 60, playerAt(0, 0, 3), out)
@@ -64,7 +64,7 @@ describe('RemotePose', () => {
     expect(out.yaw).toBeLessThan(Math.PI * 2)
   })
 
-  it('stands still when no time passes', () => {
+  it("stands still when no time passes", () => {
     const pose = new RemotePose()
     const out = { x: 0, y: 0, z: 0, yaw: 0 }
     pose.update(1 / 60, playerAt(0, 0), out)

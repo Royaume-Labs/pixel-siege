@@ -3,12 +3,12 @@
  * their own eyes: each machine judges of what its player sees, so a zombie
  * spotted by one is not spotted for the others.
  */
-import { CORE_EVENTS } from '@/game/core/constants'
-import type { Game } from '@/game/core/game'
-import { ENEMY_TUNING } from '@/game/data/enemy-tuning'
-import { ZOMBIES } from '@/game/data/zombies/index'
-import type { Enemy } from '@/game/entities/enemy/enemy'
-import type { Player } from '@/game/entities/player/player'
+import { CORE_EVENTS } from "@/game/core/constants"
+import type { Game } from "@/game/core/game"
+import { ENEMY_TUNING } from "@/game/data/enemy-tuning"
+import { ZOMBIES } from "@/game/data/zombies/index"
+import type { Enemy } from "@/game/entities/enemy/enemy"
+import type { Player } from "@/game/entities/player/player"
 
 /** Seconds between two looks. */
 const LOOK_EVERY = 0.2

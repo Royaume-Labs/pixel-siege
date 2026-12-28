@@ -1,12 +1,12 @@
-import { useEffect, useRef, useState } from 'react'
-import type { HudStation, StationOrder } from '@/shared/types/hud'
-import { Button } from '@/ui/components/button'
-import { CardButton } from '@/ui/components/card-button'
-import { Heading } from '@/ui/components/heading'
-import { RoyIcon } from '@/ui/components/roy-icon'
-import { Screen } from '@/ui/components/screen'
-import { useEscape } from '@/ui/hooks/use-escape'
-import { formatNumber } from '@/ui/screens/hud-format'
+import { useEffect, useRef, useState } from "react"
+import type { HudStation, StationOrder } from "@/shared/types/hud"
+import { Button } from "@/ui/components/button"
+import { CardButton } from "@/ui/components/card-button"
+import { Heading } from "@/ui/components/heading"
+import { RoyIcon } from "@/ui/components/roy-icon"
+import { Screen } from "@/ui/components/screen"
+import { useEscape } from "@/ui/hooks/use-escape"
+import { formatNumber } from "@/ui/screens/hud-format"
 
 export interface StationScreenProps {
   station: HudStation
@@ -19,7 +19,7 @@ export interface StationScreenProps {
   onClose: () => void
 }
 
-const TITLES = { supply: 'RAVITAILLEMENT', workbench: 'ÉTABLI', armory: 'ARMURERIE' }
+const TITLES = { supply: "RAVITAILLEMENT", workbench: "ÉTABLI", armory: "ARMURERIE" }
 
 const Price = ({ value }: { value: number }) => (
   <span className="ui-shop__price">
@@ -33,7 +33,7 @@ function Tiers({ level, levels }: { level: number; levels: number }) {
   return (
     <span className="ui-tiers" role="img" aria-label={`Niveau ${formatNumber(level)} sur ${formatNumber(levels)}`}>
       {Array.from({ length: levels }, (_, index) => (
-        <span key={index} className={index < level ? 'is-on' : ''} />
+        <span key={index} className={index < level ? "is-on" : ""} />
       ))}
     </span>
   )
@@ -48,17 +48,17 @@ export function StationScreen({ station, credits, seconds = null, multiplayer = 
   const [picked, setPicked] = useState<string | null>(null)
   const [slot, setSlot] = useState(0)
   useEscape(onClose)
-  useEffect(() => rootRef.current!.querySelector('button')!.focus(), [])
+  useEffect(() => rootRef.current!.querySelector("button")!.focus(), [])
 
   const short = (price: number) => credits !== null && credits < price
-  const balance = `${credits === null ? '?' : formatNumber(credits)} ROY`
+  const balance = `${credits === null ? "?" : formatNumber(credits)} ROY`
   const title = TITLES[station.kind]
 
-  const weapon = station.kind === 'workbench' ? (station.weapons.find((carried) => carried.slot === slot) ?? station.weapons[0]) : undefined
+  const weapon = station.kind === "workbench" ? (station.weapons.find((carried) => carried.slot === slot) ?? station.weapons[0]) : undefined
 
   /** The cards of the station, each with the order it stands for. */
   const cards =
-    station.kind === 'workbench'
+    station.kind === "workbench"
       ? weapon
         ? [
             ...(station.tunes[weapon.slot] ?? []).map((tune) => {
@@ -70,17 +70,17 @@ export function StationScreen({ station, credits, seconds = null, multiplayer = 
                 detail: full ? tune.locked : <Tiers level={tune.level} levels={tune.levels} />,
                 price: full ? null : tune.price,
                 change: `${tune.now} → ${tune.next}`,
-                order: { type: 'tune', slot: weapon.slot, stat: tune.stat } as StationOrder,
+                order: { type: "tune", slot: weapon.slot, stat: tune.stat } as StationOrder,
               }
             }),
             {
-              key: 'rarity',
-              name: 'RARETÉ',
+              key: "rarity",
+              name: "RARETÉ",
               image: null,
               detail: <span style={{ color: weapon.rarity.color }}>{weapon.rarity.name}</span>,
               price: weapon.upgrade?.price ?? null,
-              change: weapon.upgrade ? `${weapon.rarity.name} → ${weapon.upgrade.to.name}` : '',
-              order: { type: 'rarity', slot: weapon.slot } as StationOrder,
+              change: weapon.upgrade ? `${weapon.rarity.name} → ${weapon.upgrade.to.name}` : "",
+              order: { type: "rarity", slot: weapon.slot } as StationOrder,
             },
           ]
         : []
@@ -90,25 +90,25 @@ export function StationScreen({ station, credits, seconds = null, multiplayer = 
           image: offer.image,
           detail: offer.sold ?? offer.detail,
           // A weapon already held can still be bought for a teammate.
-          price: offer.sold && !(station.kind === 'armory' && station.canThrow) ? null : offer.price,
+          price: offer.sold && !(station.kind === "armory" && station.canThrow) ? null : offer.price,
           held: offer.sold !== null,
-          change: '',
-          order: (station.kind === 'armory' ? { type: 'weapon', index } : { type: offer.id }) as StationOrder,
+          change: "",
+          order: (station.kind === "armory" ? { type: "weapon", index } : { type: offer.id }) as StationOrder,
         }))
 
   const choice = cards.find(({ key }) => key === picked && key !== null)
   const price = choice?.price ?? null
-  const ready = price !== null && !short(price) && !(choice && 'held' in choice && choice.held)
+  const ready = price !== null && !short(price) && !(choice && "held" in choice && choice.held)
   const buy = (order: StationOrder) => {
     onBuy(order)
-    if (order.type === 'reroll') setPicked(null)
+    if (order.type === "reroll") setPicked(null)
   }
 
   return (
-    <Screen label={title} veil={multiplayer ? 'dim' : 'blur'} className="ui-screen--centered" hints={[{ keys: 'Échap', label: 'Fermer' }]}>
+    <Screen label={title} veil={multiplayer ? "dim" : "blur"} className="ui-screen--centered" hints={[{ keys: "Échap", label: "Fermer" }]}>
       <Heading level={1} title={title} subtitle={seconds === null ? balance : `${balance} · vague dans ${seconds} s`} />
       <div ref={rootRef} className="ui-station">
-        {station.kind === 'workbench' && (
+        {station.kind === "workbench" && (
           <div className="ui-station__row" role="group" aria-label="Arme">
             {station.weapons.map((carried) => (
               <Button key={carried.slot} aria-pressed={carried.slot === weapon?.slot} onClick={() => setSlot(carried.slot)}>
@@ -140,30 +140,30 @@ export function StationScreen({ station, credits, seconds = null, multiplayer = 
             />
           ))}
         </div>
-        {station.kind === 'workbench' && <p className="ui-station__change">{choice?.change || 'Choisis une amélioration'}</p>}
+        {station.kind === "workbench" && <p className="ui-station__change">{choice?.change || "Choisis une amélioration"}</p>}
         <div className="ui-station__row">
           <Button variant="primary" disabled={!ready} onClick={() => buy(choice!.order)}>
             ACHETER
           </Button>
-          {station.kind === 'armory' && station.canThrow && (
+          {station.kind === "armory" && station.canThrow && (
             <Button disabled={!choice || short(choice.price ?? Infinity)} onClick={() => buy({ ...choice!.order, drop: true } as StationOrder)}>
               LANCER
             </Button>
           )}
-          {station.kind === 'armory' && station.reroll !== undefined && (
-            <Button disabled={short(station.reroll)} onClick={() => buy({ type: 'reroll' })}>
+          {station.kind === "armory" && station.reroll !== undefined && (
+            <Button disabled={short(station.reroll)} onClick={() => buy({ type: "reroll" })}>
               AUTRES ARMES <Price value={station.reroll} />
             </Button>
           )}
           <Button onClick={onClose}>Fermer</Button>
         </div>
-        {station.kind === 'armory' && !!station.resale?.length && (
+        {station.kind === "armory" && !!station.resale?.length && (
           <>
             <h2 className="ui-section">Revendre</h2>
             <p className="ui-note">Jusqu’à la prochaine vague, l’armurerie reprend une arme achetée pendant cette pause.</p>
             <div className="ui-station__row" role="group" aria-label="Revendre">
               {station.resale.map((weapon) => (
-                <Button key={weapon.slot} onClick={() => buy({ type: 'sell', slot: weapon.slot })}>
+                <Button key={weapon.slot} onClick={() => buy({ type: "sell", slot: weapon.slot })}>
                   REVENDRE {weapon.name} <Price value={weapon.price} />
                 </Button>
               ))}

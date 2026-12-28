@@ -1,7 +1,7 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it } from "vitest"
 
-import { EventBus } from '@/game/core/event-bus'
-import { Actor, ACTOR_EVENTS, type ActorHitEvent, type ActorKilledEvent } from '@/game/entities/actor'
+import { EventBus } from "@/game/core/event-bus"
+import { Actor, ACTOR_EVENTS, type ActorHitEvent, type ActorKilledEvent } from "@/game/entities/actor"
 
 function createActor({ maxHp = 100, id = 1 } = {}) {
   const events = new EventBus()
@@ -9,12 +9,12 @@ function createActor({ maxHp = 100, id = 1 } = {}) {
   const kills: unknown[] = []
   events.on(ACTOR_EVENTS.HIT, (payload: ActorHitEvent) => hits.push(payload))
   events.on(ACTOR_EVENTS.KILLED, (payload) => kills.push(payload))
-  const actor = new Actor({ id, type: 'enemy', maxHp, events })
+  const actor = new Actor({ id, type: "enemy", maxHp, events })
   return { actor, events, hits, kills }
 }
 
-describe('Actor', () => {
-  it('starts with full health', () => {
+describe("Actor", () => {
+  it("starts with full health", () => {
     const { actor } = createActor({ maxHp: 60 })
 
     expect(actor.hp).toBe(60)
@@ -22,16 +22,16 @@ describe('Actor', () => {
     expect(actor.alive).toBe(true)
   })
 
-  it('validates its construction options', () => {
+  it("validates its construction options", () => {
     const events = new EventBus()
 
-    expect(() => new Actor({ id: 1, type: 'enemy', maxHp: 0, events })).toThrow(RangeError)
+    expect(() => new Actor({ id: 1, type: "enemy", maxHp: 0, events })).toThrow(RangeError)
     // @ts-expect-error -- deliberately missing event bus
-    expect(() => new Actor({ id: 1, type: 'enemy', maxHp: 10 })).toThrow(TypeError)
+    expect(() => new Actor({ id: 1, type: "enemy", maxHp: 10 })).toThrow(TypeError)
   })
 
-  describe('isAttacked', () => {
-    it('applies the damage and emits actor-hit after the change', () => {
+  describe("isAttacked", () => {
+    it("applies the damage and emits actor-hit after the change", () => {
       const { actor, events, hits } = createActor()
       const source = createActor({ id: 2 }).actor
       let hpSeenByListener: number | null = null
@@ -45,7 +45,7 @@ describe('Actor', () => {
       expect(hpSeenByListener).toBe(70)
     })
 
-    it('defaults the source to null for environmental damage', () => {
+    it("defaults the source to null for environmental damage", () => {
       const { actor, hits } = createActor()
 
       actor.isAttacked(5)
@@ -53,7 +53,7 @@ describe('Actor', () => {
       expect(hits[0].source).toBeNull()
     })
 
-    it('clamps health at zero and reports only the damage applied', () => {
+    it("clamps health at zero and reports only the damage applied", () => {
       const { actor, hits } = createActor({ maxHp: 20 })
 
       expect(actor.isAttacked(50)).toBe(20)
@@ -61,22 +61,22 @@ describe('Actor', () => {
       expect(hits[0].damage).toBe(20)
     })
 
-    it('emits actor-killed once, after actor-hit, then dies', () => {
+    it("emits actor-killed once, after actor-hit, then dies", () => {
       const { actor, events, kills } = createActor({ maxHp: 10 })
       const order: string[] = []
-      events.on(ACTOR_EVENTS.HIT, () => order.push('hit'))
-      events.on(ACTOR_EVENTS.KILLED, ({ actor: killed }: ActorKilledEvent) => order.push(killed.alive ? 'killed-before-die' : 'killed-after-die'))
+      events.on(ACTOR_EVENTS.HIT, () => order.push("hit"))
+      events.on(ACTOR_EVENTS.KILLED, ({ actor: killed }: ActorKilledEvent) => order.push(killed.alive ? "killed-before-die" : "killed-after-die"))
       const source = createActor({ id: 3 }).actor
 
       actor.isAttacked(10, source)
       actor.isAttacked(10, source)
 
-      expect(order).toEqual(['hit', 'killed-before-die'])
+      expect(order).toEqual(["hit", "killed-before-die"])
       expect(kills).toEqual([{ actor, source }])
       expect(actor.alive).toBe(false)
     })
 
-    it('ignores re-entrant damage in lethal hit and kill listeners', () => {
+    it("ignores re-entrant damage in lethal hit and kill listeners", () => {
       const { actor, events, hits, kills } = createActor({ maxHp: 10 })
       const source = createActor({ id: 3 }).actor
       let reentrantFromHit = null
@@ -97,7 +97,7 @@ describe('Actor', () => {
       expect(actor.alive).toBe(false)
     })
 
-    it('emits actor-killed once on re-entrant lethal hit', () => {
+    it("emits actor-killed once on re-entrant lethal hit", () => {
       const { actor, events, kills } = createActor({ maxHp: 50 })
       const firstSource = createActor({ id: 2 }).actor
       const secondSource = createActor({ id: 3 }).actor
@@ -111,7 +111,7 @@ describe('Actor', () => {
       expect(actor.alive).toBe(false)
     })
 
-    it('ignores damage on a dead actor', () => {
+    it("ignores damage on a dead actor", () => {
       const { actor, hits } = createActor()
       actor.die()
 
@@ -120,7 +120,7 @@ describe('Actor', () => {
       expect(hits).toHaveLength(0)
     })
 
-    it('ignores damage while immune', () => {
+    it("ignores damage while immune", () => {
       class ProtectedActor extends Actor {
         isImmune() {
           return true
@@ -129,21 +129,21 @@ describe('Actor', () => {
       const events = new EventBus()
       const hits: unknown[] = []
       events.on(ACTOR_EVENTS.HIT, (payload: ActorHitEvent) => hits.push(payload))
-      const actor = new ProtectedActor({ id: 1, type: 'enemy', maxHp: 40, events })
+      const actor = new ProtectedActor({ id: 1, type: "enemy", maxHp: 40, events })
 
       expect(actor.isAttacked(10)).toBe(0)
       expect(actor.hp).toBe(40)
       expect(hits).toHaveLength(0)
     })
 
-    it('treats zero damage as a no-op without events', () => {
+    it("treats zero damage as a no-op without events", () => {
       const { actor, hits } = createActor()
 
       expect(actor.isAttacked(0)).toBe(0)
       expect(hits).toHaveLength(0)
     })
 
-    it('rejects negative or non-finite damage', () => {
+    it("rejects negative or non-finite damage", () => {
       const { actor } = createActor()
 
       expect(() => actor.isAttacked(-1)).toThrow(RangeError)
@@ -153,8 +153,8 @@ describe('Actor', () => {
     })
   })
 
-  describe('heal', () => {
-    it('restores health up to maxHp and returns the amount restored', () => {
+  describe("heal", () => {
+    it("restores health up to maxHp and returns the amount restored", () => {
       const { actor } = createActor()
       actor.isAttacked(30)
 
@@ -163,7 +163,7 @@ describe('Actor', () => {
       expect(actor.hp).toBe(100)
     })
 
-    it('never revives a dead actor', () => {
+    it("never revives a dead actor", () => {
       const { actor } = createActor({ maxHp: 10 })
       actor.isAttacked(10)
 
@@ -172,7 +172,7 @@ describe('Actor', () => {
       expect(actor.alive).toBe(false)
     })
 
-    it('never revives an actor during lethal hit or kill listeners', () => {
+    it("never revives an actor during lethal hit or kill listeners", () => {
       const { actor, events, kills } = createActor({ maxHp: 10 })
       let healedOnHit = null
       let healedOnKill = null
@@ -193,7 +193,7 @@ describe('Actor', () => {
       expect(actor.alive).toBe(false)
     })
 
-    it('rejects negative or non-finite amounts', () => {
+    it("rejects negative or non-finite amounts", () => {
       const { actor } = createActor()
 
       expect(() => actor.heal(-5)).toThrow(RangeError)
@@ -201,7 +201,7 @@ describe('Actor', () => {
     })
   })
 
-  it('dies only once', () => {
+  it("dies only once", () => {
     const { actor } = createActor()
 
     actor.die()

@@ -1,13 +1,13 @@
 name: Feature
 description: New capability or content in the game
-title: '[Task NN.N] feat(scope): short description'
-labels: ['type:feature', 'order:free', 'priority:p2']
+title: "[Task NN.N] feat(scope): short description"
+labels: ["type:feature", "order:free", "priority:p2"]
 body:
   - type: input
     id: sequence
     attributes:
       label: Task and sub-step
-      description: 'Example: Task 08.1. No sub-number means any order.'
+      description: "Example: Task 08.1. No sub-number means any order."
     validations:
       required: true
   - type: dropdown

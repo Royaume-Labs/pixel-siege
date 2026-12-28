@@ -1,7 +1,7 @@
 name: Documentation
 description: Documentation or workflow rules only
-title: '[Docs] docs(scope): short description'
-labels: ['type:docs', 'order:free', 'priority:p2']
+title: "[Docs] docs(scope): short description"
+labels: ["type:docs", "order:free", "priority:p2"]
 body:
   - type: textarea
     id: goal

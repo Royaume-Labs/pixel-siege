@@ -1,14 +1,14 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it } from "vitest"
 
-import { StationSystem, type StationWorld } from '@/game/systems/progression/station-system'
+import { StationSystem, type StationWorld } from "@/game/systems/progression/station-system"
 
 const world = (free: (x: number, z: number) => boolean): StationWorld => ({
   heightAt: () => 0,
   spawnManager: { isFreeSpot: free },
 })
 
-describe('the stations', () => {
-  it('stands three apart in front of the player, then takes them away', () => {
+describe("the stations", () => {
+  it("stands three apart in front of the player, then takes them away", () => {
     const system = new StationSystem()
     system.deploy(
       world(() => true),
@@ -16,14 +16,14 @@ describe('the stations', () => {
       0,
     )
 
-    expect(system.stations.map(({ kind }) => kind)).toEqual(['supply', 'workbench', 'armory'])
+    expect(system.stations.map(({ kind }) => kind)).toEqual(["supply", "workbench", "armory"])
     expect(system.stations[0]).toMatchObject({ z: -8 })
-    expect(system.near({ x: 0, z: -6 }, 0)?.kind).toBe('supply')
+    expect(system.near({ x: 0, z: -6 }, 0)?.kind).toBe("supply")
     system.clear()
     expect(system.near({ x: 0, z: -6 }, 0)).toBeNull()
   })
 
-  it('keeps out of what is taken', () => {
+  it("keeps out of what is taken", () => {
     const system = new StationSystem()
     system.deploy(
       world((_, z) => z > 0),

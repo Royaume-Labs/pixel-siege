@@ -1,11 +1,11 @@
-import { useEffect, useRef, useState } from 'react'
-import { CORE_EVENTS, GAME_STATES, type GameState } from '@/game/core/constants'
-import type { Game } from '@/game/core/game'
-import type { Session } from '@/game/net/session'
-import type { Settings } from '@/shared/types/settings'
-import { useChat } from '@/ui/hooks/use-chat'
-import { useKey } from '@/ui/hooks/use-key'
-import { useVoice } from '@/ui/hooks/use-voice'
+import { useEffect, useRef, useState } from "react"
+import { CORE_EVENTS, GAME_STATES, type GameState } from "@/game/core/constants"
+import type { Game } from "@/game/core/game"
+import type { Session } from "@/game/net/session"
+import type { Settings } from "@/shared/types/settings"
+import { useChat } from "@/ui/hooks/use-chat"
+import { useKey } from "@/ui/hooks/use-key"
+import { useVoice } from "@/ui/hooks/use-voice"
 
 export interface TalkOptions {
   game: Game | null
@@ -26,8 +26,8 @@ export function useTalk({ game, online, state, settings, setSettings }: TalkOpti
   const canChat = !!online && settings.chat.enabled
 
   const { bindings } = settings.controls
-  const talkKey = bindings['push-to-talk']
-  const toggleKey = bindings['toggle-voice']
+  const talkKey = bindings["push-to-talk"]
+  const toggleKey = bindings["toggle-voice"]
 
   // The microphone is asked for once a run starts with the voice on, or when the
   // player asks for it: the voice is off until the player turns it on.
@@ -53,7 +53,7 @@ export function useTalk({ game, online, state, settings, setSettings }: TalkOpti
 
   /** Held to talk: it retries a microphone that failed, but never turns the voice on by itself. */
   function openVoice() {
-    if (voice.status === 'refused' || voice.status === 'failed') setAttempt(attempt + 1)
+    if (voice.status === "refused" || voice.status === "failed") setAttempt(attempt + 1)
     setOpened({ session: online, value: true })
   }
 
@@ -74,9 +74,9 @@ export function useTalk({ game, online, state, settings, setSettings }: TalkOpti
   }, [chatOpen, game])
 
   // In a run the keys go through the game; the lobby has no run to ask.
-  useKey(bindings['open-chat'], canChat && state === GAME_STATES.MENU ? openChat : undefined)
+  useKey(bindings["open-chat"], canChat && state === GAME_STATES.MENU ? openChat : undefined)
   useKey(toggleKey, online && state === GAME_STATES.MENU ? toggleVoice : undefined)
-  const retry = voice.status === 'refused' || voice.status === 'failed'
+  const retry = voice.status === "refused" || voice.status === "failed"
   useKey(talkKey, online && (!voiceOpened || retry) ? openVoice : undefined)
   // Subscribed on every render: the handlers read the current choices.
   useEffect(() => {

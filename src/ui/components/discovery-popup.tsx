@@ -1,8 +1,8 @@
-import { useEffect, useEffectEvent, type CSSProperties } from 'react'
-import type { DiscoveredZombie } from '@/ui/screens/bestiary-types'
-import { useKey } from '@/ui/hooks/use-key'
-import { Panel } from '@/ui/components/panel'
-import { ZombiePortrait } from '@/ui/components/zombie-portrait'
+import { useEffect, useEffectEvent, type CSSProperties } from "react"
+import type { DiscoveredZombie } from "@/ui/screens/bestiary-types"
+import { useKey } from "@/ui/hooks/use-key"
+import { Panel } from "@/ui/components/panel"
+import { ZombiePortrait } from "@/ui/components/zombie-portrait"
 
 export interface DiscoveryPopupProps {
   zombie: DiscoveredZombie
@@ -15,7 +15,7 @@ export interface DiscoveryPopupProps {
 /** Time the card stays up when nothing is done about it. */
 const SHOWN_MS = 5000
 
-const DISCOVERY_KEYS = ['KeyI']
+const DISCOVERY_KEYS = ["KeyI"]
 
 /**
  * A variant met for the first time. A small banner under the compass: it does not stop
@@ -31,7 +31,7 @@ export function DiscoveryPopup({ zombie, keyName, onOpen, onClose }: DiscoveryPo
   }, [])
 
   return (
-    <Panel className="discovery" role="status" style={{ '--rarity': zombie.color } as CSSProperties}>
+    <Panel className="discovery" role="status" style={{ "--rarity": zombie.color } as CSSProperties}>
       <button type="button" className="discovery__open" onClick={onOpen}>
         <ZombiePortrait image={zombie.image} name={zombie.name} turning />
         <span>
@@ -39,7 +39,7 @@ export function DiscoveryPopup({ zombie, keyName, onOpen, onClose }: DiscoveryPo
           <span className="bestiary__name">{zombie.name}</span>
           <span className="bestiary__rarity">
             {zombie.rarity}
-            {keyName ? ` · ${keyName} : bestiaire` : ''}
+            {keyName ? ` · ${keyName} : bestiaire` : ""}
           </span>
         </span>
       </button>

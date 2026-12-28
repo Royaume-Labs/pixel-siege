@@ -2,13 +2,13 @@
  * The stations of the kingdom, the owner's animated models: each loops on
  * `idle` and plays `interact` once when used.
  */
-import * as THREE from 'three'
-import { GLTFLoader, type GLTF } from 'three/addons/loaders/GLTFLoader.js'
+import * as THREE from "three"
+import { GLTFLoader, type GLTF } from "three/addons/loaders/GLTFLoader.js"
 
-import { STATION_SCALE, type StationKind } from '@/game/data/stations'
-import type { Station } from '@/game/systems/progression/station-system'
+import { STATION_SCALE, type StationKind } from "@/game/data/stations"
+import type { Station } from "@/game/systems/progression/station-system"
 
-const ROOT = '/assets/models/stations'
+const ROOT = "/assets/models/stations"
 const LIGHTS: Record<StationKind, number> = { supply: 0x7dff5a, workbench: 0x4aa8ff, armory: 0xff4a3a }
 
 interface Standing {
@@ -70,7 +70,7 @@ export class StationView {
 
     for (const lamp of this.#lamps) lamp.intensity = 0
 
-    if (typeof document === 'undefined') return
+    if (typeof document === "undefined") return
 
     for (const station of stations) {
       const { kind, x, y, z, yaw } = station
@@ -99,16 +99,16 @@ export class StationView {
           root.add(scene)
           standing.mixer = new THREE.AnimationMixer(scene)
           const clip = (name: string) => THREE.AnimationClip.findByName(animations, name)
-          const idle = clip('idle')
+          const idle = clip("idle")
           if (idle) standing.mixer.clipAction(idle).play()
-          const interact = clip('interact')
+          const interact = clip("interact")
 
           if (interact) {
             standing.use = standing.mixer.clipAction(interact)
             standing.use.setLoop(THREE.LoopOnce, 1)
           }
         },
-        (error: unknown) => console.error('Cannot load a station', error),
+        (error: unknown) => console.error("Cannot load a station", error),
       )
     }
   }

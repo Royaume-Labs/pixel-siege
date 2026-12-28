@@ -1,9 +1,9 @@
-import * as THREE from 'three'
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
+import * as THREE from "three"
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest"
 
 // No image loader in Node: every skin file loads as a texture that remembers its file.
-vi.mock('three', async (original) => {
-  const actual = await original<typeof import('three')>()
+vi.mock("three", async (original) => {
+  const actual = await original<typeof import("three")>()
   return {
     ...actual,
     TextureLoader: class {
@@ -14,11 +14,11 @@ vi.mock('three', async (original) => {
   }
 })
 
-import { COMMON_SKIN, skinFile, skinsOf } from '@/game/data/skins'
-import { WARDROBE_COLLECTIONS, WARDROBE_SLOTS, type SoldierLook } from '@/game/data/wardrobe'
-import { DropSystem } from '@/game/systems/drop/drop-system'
-import { createTestModelFactory } from '@/game/render/model-test-helper'
-import { DropView, type DropActor } from '@/game/render/drop-view'
+import { COMMON_SKIN, skinFile, skinsOf } from "@/game/data/skins"
+import { WARDROBE_COLLECTIONS, WARDROBE_SLOTS, type SoldierLook } from "@/game/data/wardrobe"
+import { DropSystem } from "@/game/systems/drop/drop-system"
+import { createTestModelFactory } from "@/game/render/model-test-helper"
+import { DropView, type DropActor } from "@/game/render/drop-view"
 
 let pipeline: Awaited<ReturnType<typeof createTestModelFactory>>
 
@@ -31,8 +31,8 @@ afterAll(() => {
 })
 
 const [KINGDOM, GENDARMERIE] = WARDROBE_COLLECTIONS
-const PISTOL_SKIN = skinsOf('pistol').find((skin) => skin.id !== COMMON_SKIN)!.id
-const WORN = skinFile('pistol', PISTOL_SKIN)
+const PISTOL_SKIN = skinsOf("pistol").find((skin) => skin.id !== COMMON_SKIN)!.id
+const WORN = skinFile("pistol", PISTOL_SKIN)
 const LOCAL = 0
 const GUEST = 1
 /** The models of the arrival take their time, the first time. */
@@ -46,7 +46,7 @@ const outfitOf = (collection: (typeof WARDROBE_COLLECTIONS)[number]): SoldierLoo
 const wornOn = (object: THREE.Object3D) => {
   const pieces = new Set<string>()
   object.traverse(({ name }) => {
-    if (name.includes('__')) pieces.add(name.split('__')[0]!)
+    if (name.includes("__")) pieces.add(name.split("__")[0]!)
   })
   return pieces
 }
@@ -61,7 +61,7 @@ const skinnedSidearms = (object: THREE.Object3D) => {
   return meshes
 }
 
-const actors = (local: SoldierLook, guest: SoldierLook, localSkins?: DropActor['skins']): DropActor[] => [
+const actors = (local: SoldierLook, guest: SoldierLook, localSkins?: DropActor["skins"]): DropActor[] => [
   {
     id: LOCAL,
     position: { x: 0, y: 0, z: 0 },
@@ -76,7 +76,7 @@ const actors = (local: SoldierLook, guest: SoldierLook, localSkins?: DropActor['
   },
 ]
 
-describe('the arrival', () => {
+describe("the arrival", () => {
   /** Plays the arrival frame by frame until `done` holds: a rig is dressed on the frame after it loaded. */
   async function playUntil(view: DropView, squad: DropActor[], camera: THREE.PerspectiveCamera, done: () => void) {
     await vi.waitFor(
@@ -90,8 +90,8 @@ describe('the arrival', () => {
 
   async function arrival() {
     const system = new DropSystem({
-      mode: 'online',
-      seed: 'kingdom',
+      mode: "online",
+      seed: "kingdom",
       localId: LOCAL,
       skippable: false,
       zone: { x: 0, y: 0, z: 0 },
@@ -110,7 +110,7 @@ describe('the arrival', () => {
   }
 
   it(
-    'dresses every jumper with the look of its player',
+    "dresses every jumper with the look of its player",
     async () => {
       const { view, camera } = await arrival()
 
@@ -122,7 +122,7 @@ describe('the arrival', () => {
       })
 
       // A player who changed in the wardrobe is seen with the new look.
-      const changed = { ...guestLook, casque: KINGDOM!.pieces.find(({ slot }) => slot === 'casque')!.id }
+      const changed = { ...guestLook, casque: KINGDOM!.pieces.find(({ slot }) => slot === "casque")!.id }
       await playUntil(view, actors(localLook, changed), camera, () => {
         expect(wornOn(view.group)).toEqual(new Set([...Object.values(localLook), ...Object.values(changed)]))
       })
@@ -133,7 +133,7 @@ describe('the arrival', () => {
   )
 
   it(
-    'puts the skin of the sidearm in the hand of those who wear it, and of them alone',
+    "puts the skin of the sidearm in the hand of those who wear it, and of them alone",
     async () => {
       const { view, camera } = await arrival()
 

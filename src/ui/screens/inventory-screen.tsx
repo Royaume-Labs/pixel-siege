@@ -1,11 +1,11 @@
-import { armIcon } from '@/game/data/kingdom-arms'
-import type { ScreenVeil } from '@/ui/components/screen'
-import type { HudWeapon } from '@/ui/screens/hud-types'
-import { useState } from 'react'
-import { Button } from '@/ui/components/button'
-import { PageScreen } from '@/ui/components/page-screen'
-import { Panel } from '@/ui/components/panel'
-import { StatBar } from '@/ui/components/stat-bar'
+import { armIcon } from "@/game/data/kingdom-arms"
+import type { ScreenVeil } from "@/ui/components/screen"
+import type { HudWeapon } from "@/ui/screens/hud-types"
+import { useState } from "react"
+import { Button } from "@/ui/components/button"
+import { PageScreen } from "@/ui/components/page-screen"
+import { Panel } from "@/ui/components/panel"
+import { StatBar } from "@/ui/components/stat-bar"
 
 export interface PickedMod {
   id: string
@@ -14,7 +14,7 @@ export interface PickedMod {
 }
 
 export interface InventoryScreenProps {
-  weapons: (Omit<HudWeapon, 'model'> & { model?: string })[]
+  weapons: (Omit<HudWeapon, "model"> & { model?: string })[]
   mods: readonly PickedMod[]
   veil?: ScreenVeil
   onTrophies?: () => void

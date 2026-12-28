@@ -3,8 +3,8 @@
  * length, what it is made of gives the colour, and its name sets it apart from
  * the others of the same build.
  */
-import { click, noise, saw, sine, sound, square, tri, type SoundDefinition, type SoundLayer } from '@/game/data/sound-recipes'
-import { ZOMBIES } from '@/game/data/zombies/index'
+import { click, noise, saw, sine, sound, square, tri, type SoundDefinition, type SoundLayer } from "@/game/data/sound-recipes"
+import { ZOMBIES } from "@/game/data/zombies/index"
 
 interface Throat {
   /** Hz at the start of a moan. */
@@ -29,7 +29,7 @@ const COLOURS: readonly (readonly [RegExp, Colour])[] = [
     /electric|storm|magnetic|radioactive|luminous/,
     ({ pitch, length }) => [
       square(pitch * 9, pitch * 3, length * 0.4, { gain: 0.05 }),
-      noise(6000, 2500, length * 0.3, { gain: 0.14, filter: 'bandpass', q: 4 }),
+      noise(6000, 2500, length * 0.3, { gain: 0.14, filter: "bandpass", q: 4 }),
     ],
   ],
   [
@@ -59,7 +59,7 @@ const COLOURS: readonly (readonly [RegExp, Colour])[] = [
   ],
   [
     /vegetal|root|thorny|blooming|fungal|mycelium|resin/,
-    ({ length }) => [noise(4200, 1800, length * 0.8, { gain: 0.07, attack: length * 0.3, filter: 'highpass' })],
+    ({ length }) => [noise(4200, 1800, length * 0.8, { gain: 0.07, attack: length * 0.3, filter: "highpass" })],
   ],
   [
     /scrap|industrial|armored|chained/,
@@ -72,7 +72,7 @@ const COLOURS: readonly (readonly [RegExp, Colour])[] = [
     /king|alpha|tiger|devourer|carnivorous|mutant/,
     ({ pitch, length }) => [
       sine(pitch * 0.5, pitch * 0.35, length, { gain: 0.45 }),
-      noise(pitch * 9, pitch * 4, length, { gain: 0.2, attack: length * 0.15, filter: 'bandpass' }),
+      noise(pitch * 9, pitch * 4, length, { gain: 0.2, attack: length * 0.15, filter: "bandpass" }),
     ],
   ],
 ]
@@ -105,7 +105,7 @@ function soundsOf(kind: string, { pitch, length }: Throat): [string, SoundDefini
   const throat = (from: number, to: number, time: number, gain: number) => [
     saw(from, to, time, { gain, attack: time * 0.2 }),
     tri(from * 1.04, to * 0.95, time, { gain, attack: 0.04 }),
-    noise(from * 8, to * 5, time * 0.9, { gain: gain * 0.5, attack: time * 0.3, filter: 'bandpass', q: 2 }),
+    noise(from * 8, to * 5, time * 0.9, { gain: gain * 0.5, attack: time * 0.3, filter: "bandpass", q: 2 }),
     ...colour({ pitch: from, length: time }),
   ]
   return [

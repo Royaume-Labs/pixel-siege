@@ -3,11 +3,11 @@
  * share one batched mesh; what stands far is hidden, and a far house is drawn
  * as its bare shape, in the colours of its walls and roof.
  */
-import * as THREE from 'three'
-import { MODELS, type ModelName } from '@/game/data/kingdom-map'
-import type { Prop } from '@/game/world/royaume/plan'
+import * as THREE from "three"
+import { MODELS, type ModelName } from "@/game/data/kingdom-map"
+import type { Prop } from "@/game/world/royaume/plan"
 
-const ROOT = '/assets/models/kingdom-town'
+const ROOT = "/assets/models/kingdom-town"
 /** Stored positions are in steps of 2 mm. */
 const FIXED = 500
 /** Side of a cell of placements, shown or hidden together. */
@@ -61,9 +61,9 @@ function decode(bin: ArrayBuffer, [offset, vertices, indices]: Slice) {
       Float32Array.from(from, (v) => v / unit),
       size,
     )
-  geometry.setAttribute('position', attribute(p, 3, FIXED))
-  geometry.setAttribute('normal', attribute(n, 3, 127))
-  geometry.setAttribute('uv', attribute(u, 2, 65535))
+  geometry.setAttribute("position", attribute(p, 3, FIXED))
+  geometry.setAttribute("normal", attribute(n, 3, 127))
+  geometry.setAttribute("uv", attribute(u, 2, 65535))
   geometry.setIndex(new THREE.BufferAttribute(Uint32Array.from(i), 1))
   return geometry
 }
@@ -99,8 +99,8 @@ function bareShape(name: ModelName, { roof, wall }: Entry) {
   face(roof, up(a), up(b), east, west)
   face(roof, up(c), up(d), west, east)
   const geometry = new THREE.BufferGeometry()
-  geometry.setAttribute('position', new THREE.Float32BufferAttribute(position, 3))
-  geometry.setAttribute('color', new THREE.Float32BufferAttribute(color, 3))
+  geometry.setAttribute("position", new THREE.Float32BufferAttribute(position, 3))
+  geometry.setAttribute("color", new THREE.Float32BufferAttribute(color, 3))
   geometry.computeVertexNormals()
   return geometry
 }
@@ -133,14 +133,14 @@ function flying(material: THREE.Material, liberated: { value: number }) {
   material.onBeforeCompile = (shader) => {
     shader.uniforms.liberated = liberated
     shader.fragmentShader = `uniform float liberated;\n${shader.fragmentShader}`.replace(
-      '#include <map_fragment>',
+      "#include <map_fragment>",
       `#include <map_fragment>
         if (diffuseColor.r > diffuseColor.g * 2.0 && diffuseColor.r > diffuseColor.b * 1.6) {
           diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.bgr, liberated);
         }`,
     )
   }
-  material.customProgramCacheKey = () => 'kingdom-colours'
+  material.customProgramCacheKey = () => "kingdom-colours"
 }
 
 export class KingdomTownView {
@@ -158,9 +158,9 @@ export class KingdomTownView {
 
   constructor(props: readonly Prop[]) {
     this.ready =
-      typeof document === 'undefined'
+      typeof document === "undefined"
         ? Promise.resolve()
-        : this.#load(props).catch((error: unknown) => console.error('Cannot load the town of the kingdom', error))
+        : this.#load(props).catch((error: unknown) => console.error("Cannot load the town of the kingdom", error))
   }
 
   liberate(share: number) {
@@ -208,8 +208,8 @@ export class KingdomTownView {
       return response
     }
     const [index, bin] = await Promise.all([
-      get('index.json').then((r) => r.json() as Promise<Index>),
-      get('models.pack').then((r) => new Response(r.body!.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()),
+      get("index.json").then((r) => r.json() as Promise<Index>),
+      get("models.pack").then((r) => new Response(r.body!.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer()),
     ])
 
     const textures = await Promise.all(Array.from({ length: index.pages }, (_, n) => new THREE.TextureLoader().loadAsync(`${ROOT}/atlas-${n}.png`)))
@@ -230,7 +230,7 @@ export class KingdomTownView {
 
       if (!list) {
         const entry = index.models[name]!
-        list = (['solid', 'glow'] as const).flatMap((kind) => {
+        list = (["solid", "glow"] as const).flatMap((kind) => {
           const slice = entry[kind]
           return slice ? [{ geometry: decode(bin, slice), batch: `${kind}:${entry.page}` }] : []
         })
@@ -244,7 +244,7 @@ export class KingdomTownView {
       let shape = bare.get(name)
 
       if (!shape) {
-        shape = { geometry: bareShape(name, index.models[name]!), batch: 'bare' }
+        shape = { geometry: bareShape(name, index.models[name]!), batch: "bare" }
         bare.set(name, shape)
       }
 
@@ -271,7 +271,7 @@ export class KingdomTownView {
     for (const prop of props) {
       const [x0, x1, height, z0, z1] = MODELS[prop.name]
       const size = Math.max(x1 - x0, height, z1 - z0) * prop.scale
-      const house = prop.name.includes('_house') || /_v\d\d$/.test(prop.name)
+      const house = prop.name.includes("_house") || /_v\d\d$/.test(prop.name)
       const range = house ? (prop.back ? BACK_RANGE : RANGES[3]![1]) : RANGES.find(([under]) => size < under)![1]
 
       for (const shape of shapesOf(prop.name)) {
@@ -295,16 +295,16 @@ export class KingdomTownView {
       let indices = 0
 
       for (const geometry of geometries) {
-        vertices += geometry.getAttribute('position').count
+        vertices += geometry.getAttribute("position").count
         indices += geometry.index?.count ?? 0
       }
 
-      const [kind, page, colours] = name.split(':')
+      const [kind, page, colours] = name.split(":")
       const map = textures[Number(page)]
       const material =
-        kind === 'bare'
+        kind === "bare"
           ? new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide })
-          : kind === 'glow'
+          : kind === "glow"
             ? new THREE.MeshBasicMaterial({ map: map!, alphaTest: 0.05 })
             : new THREE.MeshLambertMaterial({ map: map!, alphaTest: 0.05 })
       if (colours) flying(material, this.#liberated)
@@ -312,7 +312,7 @@ export class KingdomTownView {
       const mesh = new THREE.BatchedMesh(items.length, vertices, indices, material)
       mesh.sortObjects = false
       mesh.receiveShadow = true
-      mesh.castShadow = kind === 'solid'
+      mesh.castShadow = kind === "solid"
       // The instances are culled one by one.
       mesh.frustumCulled = false
       const ids = new Map<THREE.BufferGeometry, number>()

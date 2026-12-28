@@ -1,15 +1,15 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it } from "vitest"
 
-import { BOSS } from '@/game/data/boss'
-import { ZONES } from '@/game/data/kingdom-map'
-import { World } from '@/game/world/world'
-import { groundHeight, HILL, PLAY } from '@/game/world/royaume/ground'
-import { KingdomMap } from '@/game/world/royaume/kingdom-map'
-import { planKingdom } from '@/game/world/royaume/plan'
+import { BOSS } from "@/game/data/boss"
+import { ZONES } from "@/game/data/kingdom-map"
+import { World } from "@/game/world/world"
+import { groundHeight, HILL, PLAY } from "@/game/world/royaume/ground"
+import { KingdomMap } from "@/game/world/royaume/kingdom-map"
+import { planKingdom } from "@/game/world/royaume/plan"
 
 const world = new World({ generator: new KingdomMap() })
 
-world.regenerate('ROYAUME-001')
+world.regenerate("ROYAUME-001")
 
 const hit = (x: number, z: number, radius = 0.4) => world.collideCircle({ x, z }, radius, groundHeight(x, z), 1.78).hit
 
@@ -51,26 +51,26 @@ function walk() {
   return (x: number, z: number) => seen[cell(z) * SIDE + cell(x)] === 1
 }
 
-describe('kingdom map', () => {
+describe("kingdom map", () => {
   const reached = walk()
 
-  it('is 1.5 km across, with a free spawn', () => {
+  it("is 1.5 km across, with a free spawn", () => {
     expect(world.halfExtent).toBe(PLAY)
     const { x, z } = world.spawn
     expect(hit(x, z, 2)).toBe(false)
   })
 
-  it('is the same from one run to the next', () => {
+  it("is the same from one run to the next", () => {
     expect(planKingdom().props).toEqual(planKingdom().props)
   })
 
-  it('lays ground under the camps of the quarters', () => {
+  it("lays ground under the camps of the quarters", () => {
     const { patches } = planKingdom()
-    expect(patches.some((patch) => patch.ground === 'grass')).toBe(true)
-    expect(patches.some((patch) => patch.ground === 'dirt')).toBe(true)
+    expect(patches.some((patch) => patch.ground === "grass")).toBe(true)
+    expect(patches.some((patch) => patch.ground === "dirt")).toBe(true)
   })
 
-  it('lets a body walk from the spawn to every quarter', () => {
+  it("lets a body walk from the spawn to every quarter", () => {
     const cut = ZONES.filter(({ rect }) => {
       const [x0, z0, x1, z1] = rect as [number, number, number, number]
 
@@ -83,13 +83,13 @@ describe('kingdom map', () => {
     expect(cut.map((zone) => zone.name)).toEqual([])
   })
 
-  it('leads up the castle hill to the throne', () => {
+  it("leads up the castle hill to the throne", () => {
     const { x, z } = BOSS.throne
     expect(reached(x, z + 4)).toBe(true)
     expect(groundHeight(x, z)).toBeGreaterThan(HILL.h)
   })
 
-  it('closes the cliffs of the castle hill', () => {
+  it("closes the cliffs of the castle hill", () => {
     const at = { x: 60, z: HILL.maxz + 0.5 }
     expect(world.collideCircle(at, 0.4, 0, 1.78).hit).toBe(true)
   })

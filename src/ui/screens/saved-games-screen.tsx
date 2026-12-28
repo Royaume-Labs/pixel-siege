@@ -1,8 +1,8 @@
-import { Button } from '@/ui/components/button'
-import { PageScreen } from '@/ui/components/page-screen'
-import { Panel } from '@/ui/components/panel'
-import type { SaveEntry } from '@/ui/hooks/use-saved-games'
-import { formatNumber } from '@/ui/screens/hud-format'
+import { Button } from "@/ui/components/button"
+import { PageScreen } from "@/ui/components/page-screen"
+import { Panel } from "@/ui/components/panel"
+import type { SaveEntry } from "@/ui/hooks/use-saved-games"
+import { formatNumber } from "@/ui/screens/hud-format"
 
 export interface SavedGamesScreenProps {
   games: readonly SaveEntry[]
@@ -26,7 +26,7 @@ export function SavedGamesScreen({ games, difficulties, onResume, onDelete, onBa
             Vague {wave} · {difficulties.find((entry) => entry.id === difficulty)?.label ?? difficulty}
           </span>
           <span className="ui-card__description">
-            Score {formatNumber(score)}, le {new Date(savedAt).toLocaleDateString('fr-FR')}
+            Score {formatNumber(score)}, le {new Date(savedAt).toLocaleDateString("fr-FR")}
           </span>
           <span className="saved-game__actions">
             <Button variant="primary" onClick={() => onResume(id)}>

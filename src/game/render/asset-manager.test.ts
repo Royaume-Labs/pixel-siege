@@ -1,7 +1,7 @@
-import * as THREE from 'three'
-import { describe, expect, it, vi } from 'vitest'
-import { ASSET_TYPES, DEFAULT_ASSET_BASE_PATH } from '@/game/render/asset-registry'
-import { AssetManager, resolveAssetPath } from '@/game/render/asset-manager'
+import * as THREE from "three"
+import { describe, expect, it, vi } from "vitest"
+import { ASSET_TYPES, DEFAULT_ASSET_BASE_PATH } from "@/game/render/asset-registry"
+import { AssetManager, resolveAssetPath } from "@/game/render/asset-manager"
 
 function createLoader(overrides = {}) {
   return {
@@ -10,55 +10,55 @@ function createLoader(overrides = {}) {
   }
 }
 
-describe('resolveAssetPath', () => {
-  it('resolves relative paths against the base path', () => {
-    expect(resolveAssetPath('models/player.glb')).toBe(`${DEFAULT_ASSET_BASE_PATH}models/player.glb`)
-    expect(resolveAssetPath('models/player.glb', '/game-assets')).toBe('/game-assets/models/player.glb')
-    expect(resolveAssetPath('/assets/player.glb', '/ignored/')).toBe('/assets/player.glb')
-    expect(resolveAssetPath('https://cdn.test/a.glb', '/ignored/')).toBe('https://cdn.test/a.glb')
-    expect(() => resolveAssetPath('')).toThrow(TypeError)
+describe("resolveAssetPath", () => {
+  it("resolves relative paths against the base path", () => {
+    expect(resolveAssetPath("models/player.glb")).toBe(`${DEFAULT_ASSET_BASE_PATH}models/player.glb`)
+    expect(resolveAssetPath("models/player.glb", "/game-assets")).toBe("/game-assets/models/player.glb")
+    expect(resolveAssetPath("/assets/player.glb", "/ignored/")).toBe("/assets/player.glb")
+    expect(resolveAssetPath("https://cdn.test/a.glb", "/ignored/")).toBe("https://cdn.test/a.glb")
+    expect(() => resolveAssetPath("")).toThrow(TypeError)
   })
 })
 
-describe('AssetManager', () => {
-  it('registers identifiers and resolves their paths', () => {
-    const manager = new AssetManager({ basePath: '/assets/' })
+describe("AssetManager", () => {
+  it("registers identifiers and resolves their paths", () => {
+    const manager = new AssetManager({ basePath: "/assets/" })
 
     expect(manager.ids()).toEqual([])
-    manager.register('PLAYER_MODEL', 'models/player.glb')
-    manager.register('ENVIRONMENT_CRATE', 'textures/crate.png', { type: ASSET_TYPES.TEXTURE })
+    manager.register("PLAYER_MODEL", "models/player.glb")
+    manager.register("ENVIRONMENT_CRATE", "textures/crate.png", { type: ASSET_TYPES.TEXTURE })
 
-    expect(manager.has('PLAYER_MODEL')).toBe(true)
-    expect(manager.has('ENEMY_DRONE')).toBe(false)
-    expect(manager.ids()).toEqual(['PLAYER_MODEL', 'ENVIRONMENT_CRATE'])
-    expect(manager.getPath('PLAYER_MODEL')).toBe('/assets/models/player.glb')
-    expect(manager.resolvePath('models/crate.glb')).toBe('/assets/models/crate.glb')
-    expect(() => manager.register('PLAYER_MODEL', 'other.glb')).toThrow('already registered')
-    expect(() => manager.getPath('MISSING')).toThrow('Unknown asset id')
-    expect(() => manager.register('', 'a.glb')).toThrow(TypeError)
+    expect(manager.has("PLAYER_MODEL")).toBe(true)
+    expect(manager.has("ENEMY_DRONE")).toBe(false)
+    expect(manager.ids()).toEqual(["PLAYER_MODEL", "ENVIRONMENT_CRATE"])
+    expect(manager.getPath("PLAYER_MODEL")).toBe("/assets/models/player.glb")
+    expect(manager.resolvePath("models/crate.glb")).toBe("/assets/models/crate.glb")
+    expect(() => manager.register("PLAYER_MODEL", "other.glb")).toThrow("already registered")
+    expect(() => manager.getPath("MISSING")).toThrow("Unknown asset id")
+    expect(() => manager.register("", "a.glb")).toThrow(TypeError)
   })
 
-  it('loads cached assets once and exposes them', async () => {
+  it("loads cached assets once and exposes them", async () => {
     const loader = createLoader()
     const manager = new AssetManager({
       loaders: { model: loader },
     })
-    manager.register('WEAPON_PISTOL', 'models/pistol.glb')
+    manager.register("WEAPON_PISTOL", "models/pistol.glb")
 
-    expect(manager.get('WEAPON_PISTOL')).toBeUndefined()
+    expect(manager.get("WEAPON_PISTOL")).toBeUndefined()
 
-    const first = await manager.load('WEAPON_PISTOL')
+    const first = await manager.load("WEAPON_PISTOL")
 
-    const second = await manager.load('WEAPON_PISTOL')
+    const second = await manager.load("WEAPON_PISTOL")
 
-    expect(first).toEqual({ url: '/assets/models/pistol.glb' })
+    expect(first).toEqual({ url: "/assets/models/pistol.glb" })
     expect(second).toBe(first)
     expect(loader.load).toHaveBeenCalledTimes(1)
-    expect(manager.isLoaded('WEAPON_PISTOL')).toBe(true)
-    expect(manager.get('WEAPON_PISTOL')).toBe(first)
+    expect(manager.isLoaded("WEAPON_PISTOL")).toBe(true)
+    expect(manager.get("WEAPON_PISTOL")).toBe(first)
   })
 
-  it('prevents duplicate simultaneous loads', async () => {
+  it("prevents duplicate simultaneous loads", async () => {
     let resolveLoad
     const loader = {
       load: vi.fn(
@@ -71,13 +71,13 @@ describe('AssetManager', () => {
     const manager = new AssetManager({
       loaders: { model: loader },
     })
-    manager.register('PLAYER_MODEL', 'models/player.glb')
+    manager.register("PLAYER_MODEL", "models/player.glb")
 
-    const first = manager.load('PLAYER_MODEL')
-    const second = manager.load('PLAYER_MODEL')
+    const first = manager.load("PLAYER_MODEL")
+    const second = manager.load("PLAYER_MODEL")
 
     expect(second).toBe(first)
-    expect(manager.isLoading('PLAYER_MODEL')).toBe(true)
+    expect(manager.isLoading("PLAYER_MODEL")).toBe(true)
     expect(loader.load).toHaveBeenCalledTimes(1)
 
     resolveLoad!({
@@ -85,65 +85,65 @@ describe('AssetManager', () => {
     })
     await first
 
-    expect(manager.isLoading('PLAYER_MODEL')).toBe(false)
-    expect(manager.isLoaded('PLAYER_MODEL')).toBe(true)
-    expect(await manager.load('PLAYER_MODEL')).toEqual({
+    expect(manager.isLoading("PLAYER_MODEL")).toBe(false)
+    expect(manager.isLoaded("PLAYER_MODEL")).toBe(true)
+    expect(await manager.load("PLAYER_MODEL")).toEqual({
       scene: {},
     })
     expect(loader.load).toHaveBeenCalledTimes(1)
   })
 
-  it('keeps unknown identifiers and missing loaders explicit', async () => {
+  it("keeps unknown identifiers and missing loaders explicit", async () => {
     const manager = new AssetManager({
       loaders: {},
     })
-    manager.register('PLAYER_MODEL', 'models/player.glb', { type: 'texture' })
+    manager.register("PLAYER_MODEL", "models/player.glb", { type: "texture" })
 
-    await expect(manager.load('UNKNOWN')).rejects.toThrow('Unknown asset id: "UNKNOWN"')
-    await expect(manager.load('PLAYER_MODEL')).rejects.toThrow('No loader registered for asset type "texture"')
+    await expect(manager.load("UNKNOWN")).rejects.toThrow('Unknown asset id: "UNKNOWN"')
+    await expect(manager.load("PLAYER_MODEL")).rejects.toThrow('No loader registered for asset type "texture"')
   })
 
-  it('reports loading failures and allows a retry', async () => {
-    const loader = { load: vi.fn().mockRejectedValueOnce(new Error('404 not found')).mockResolvedValueOnce({ scene: 'loaded' }) }
+  it("reports loading failures and allows a retry", async () => {
+    const loader = { load: vi.fn().mockRejectedValueOnce(new Error("404 not found")).mockResolvedValueOnce({ scene: "loaded" }) }
     const manager = new AssetManager({
       loaders: { model: loader },
     })
-    manager.register('ENEMY_GRUNT', 'models/grunt.glb')
+    manager.register("ENEMY_GRUNT", "models/grunt.glb")
 
-    await expect(manager.load('ENEMY_GRUNT')).rejects.toThrow('Failed to load asset "ENEMY_GRUNT" from "/assets/models/grunt.glb": 404 not found')
-    expect(manager.isLoading('ENEMY_GRUNT')).toBe(false)
-    expect(manager.isLoaded('ENEMY_GRUNT')).toBe(false)
+    await expect(manager.load("ENEMY_GRUNT")).rejects.toThrow('Failed to load asset "ENEMY_GRUNT" from "/assets/models/grunt.glb": 404 not found')
+    expect(manager.isLoading("ENEMY_GRUNT")).toBe(false)
+    expect(manager.isLoaded("ENEMY_GRUNT")).toBe(false)
 
-    await expect(manager.load('ENEMY_GRUNT')).resolves.toEqual({ scene: 'loaded' })
+    await expect(manager.load("ENEMY_GRUNT")).resolves.toEqual({ scene: "loaded" })
     expect(loader.load).toHaveBeenCalledTimes(2)
   })
 
-  it('supports loaders exposing loadAsync and loadAll', async () => {
+  it("supports loaders exposing loadAsync and loadAll", async () => {
     const loader = { loadAsync: vi.fn(async (url) => `asset:${url}`) }
     const manager = new AssetManager({
       loaders: { texture: loader },
     })
-    manager.register('A', 'a.png', { type: ASSET_TYPES.TEXTURE })
-    manager.register('B', 'b.png', { type: ASSET_TYPES.TEXTURE })
+    manager.register("A", "a.png", { type: ASSET_TYPES.TEXTURE })
+    manager.register("B", "b.png", { type: ASSET_TYPES.TEXTURE })
 
-    await expect(manager.loadAll(['A', 'B'])).resolves.toEqual(['asset:/assets/a.png', 'asset:/assets/b.png'])
+    await expect(manager.loadAll(["A", "B"])).resolves.toEqual(["asset:/assets/a.png", "asset:/assets/b.png"])
     expect(loader.loadAsync).toHaveBeenCalledTimes(2)
   })
 
-  it('prefers loadAsync when a Three.js loader exposes both entry points', async () => {
+  it("prefers loadAsync when a Three.js loader exposes both entry points", async () => {
     const gltf = { scene: new THREE.Group() }
     const loader = { load: vi.fn((url: string, onLoad?: (asset: unknown) => void) => onLoad!(gltf)), loadAsync: vi.fn(async () => gltf) }
     const manager = new AssetManager({
       loaders: { model: loader },
     })
-    manager.register('PLAYER_MODEL', 'models/player.glb')
+    manager.register("PLAYER_MODEL", "models/player.glb")
 
-    await expect(manager.load('PLAYER_MODEL')).resolves.toBe(gltf)
-    expect(loader.loadAsync).toHaveBeenCalledWith('/assets/models/player.glb')
+    await expect(manager.load("PLAYER_MODEL")).resolves.toBe(gltf)
+    expect(loader.loadAsync).toHaveBeenCalledWith("/assets/models/player.glb")
     expect(loader.load).not.toHaveBeenCalled()
   })
 
-  it('releases the geometry, materials and textures of a glTF source', async () => {
+  it("releases the geometry, materials and textures of a glTF source", async () => {
     const texture = new THREE.DataTexture(new Uint8Array(4), 1, 1)
     const geometry = new THREE.BoxGeometry()
     const material = new THREE.MeshLambertMaterial({ map: texture })
@@ -158,80 +158,80 @@ describe('AssetManager', () => {
         model: { loadAsync: vi.fn(async () => gltf) },
       },
     })
-    manager.register('ENEMY_GRUNT', 'models/grunt.glb')
-    await manager.load('ENEMY_GRUNT')
+    manager.register("ENEMY_GRUNT", "models/grunt.glb")
+    await manager.load("ENEMY_GRUNT")
 
-    const geometryDispose = vi.spyOn(geometry, 'dispose')
-    const materialDispose = vi.spyOn(material, 'dispose')
-    const textureDispose = vi.spyOn(texture, 'dispose')
+    const geometryDispose = vi.spyOn(geometry, "dispose")
+    const materialDispose = vi.spyOn(material, "dispose")
+    const textureDispose = vi.spyOn(texture, "dispose")
 
-    expect(manager.unload('ENEMY_GRUNT')).toBe(true)
+    expect(manager.unload("ENEMY_GRUNT")).toBe(true)
     expect(geometryDispose).toHaveBeenCalledTimes(1)
     expect(materialDispose).toHaveBeenCalledTimes(1)
     expect(textureDispose).toHaveBeenCalledTimes(1)
   })
 
-  it('unloads cached resources and can unregister identifiers', async () => {
+  it("unloads cached resources and can unregister identifiers", async () => {
     const asset = { dispose: vi.fn() }
     const loader = { load: vi.fn(async () => asset) }
     const manager = new AssetManager({
       loaders: { model: loader },
     })
-    manager.register('ENVIRONMENT_BARREL', 'models/barrel.glb')
+    manager.register("ENVIRONMENT_BARREL", "models/barrel.glb")
 
-    await manager.load('ENVIRONMENT_BARREL')
-    expect(manager.unload('UNKNOWN')).toBe(false)
-    expect(manager.unload('ENVIRONMENT_BARREL')).toBe(true)
+    await manager.load("ENVIRONMENT_BARREL")
+    expect(manager.unload("UNKNOWN")).toBe(false)
+    expect(manager.unload("ENVIRONMENT_BARREL")).toBe(true)
 
     expect(asset.dispose).toHaveBeenCalledTimes(1)
-    expect(manager.isLoaded('ENVIRONMENT_BARREL')).toBe(false)
-    expect(manager.has('ENVIRONMENT_BARREL')).toBe(true)
+    expect(manager.isLoaded("ENVIRONMENT_BARREL")).toBe(false)
+    expect(manager.has("ENVIRONMENT_BARREL")).toBe(true)
 
-    await manager.load('ENVIRONMENT_BARREL')
-    expect(manager.unregister('ENVIRONMENT_BARREL')).toBe(true)
-    expect(manager.has('ENVIRONMENT_BARREL')).toBe(false)
+    await manager.load("ENVIRONMENT_BARREL")
+    expect(manager.unregister("ENVIRONMENT_BARREL")).toBe(true)
+    expect(manager.has("ENVIRONMENT_BARREL")).toBe(false)
     expect(asset.dispose).toHaveBeenCalledTimes(2)
   })
 
-  it('disposes every cached resource and becomes unusable', async () => {
+  it("disposes every cached resource and becomes unusable", async () => {
     const asset = { dispose: vi.fn() }
     const manager = new AssetManager({
       loaders: {
         model: { load: vi.fn(async () => asset) },
       },
     })
-    manager.register('WEAPON_ROCKET', 'models/rocket.glb')
-    await manager.load('WEAPON_ROCKET')
+    manager.register("WEAPON_ROCKET", "models/rocket.glb")
+    await manager.load("WEAPON_ROCKET")
 
     manager.dispose()
     manager.dispose()
 
     expect(asset.dispose).toHaveBeenCalledTimes(1)
-    expect(manager.get('WEAPON_ROCKET')).toBeUndefined()
+    expect(manager.get("WEAPON_ROCKET")).toBeUndefined()
     expect(manager.ids()).toEqual([])
     expect(manager.disposed).toBe(true)
-    await expect(manager.load('WEAPON_ROCKET')).rejects.toThrow('disposed')
-    expect(() => manager.register('X', 'x.glb')).toThrow('disposed')
+    await expect(manager.load("WEAPON_ROCKET")).rejects.toThrow("disposed")
+    expect(() => manager.register("X", "x.glb")).toThrow("disposed")
   })
 
-  it('rejects invalid loaders', () => {
+  it("rejects invalid loaders", () => {
     const manager = new AssetManager()
 
-    expect(() => manager.setLoader('model', {})).toThrow(TypeError)
+    expect(() => manager.setLoader("model", {})).toThrow(TypeError)
     // @ts-expect-error: deliberately invalid input
-    expect(() => manager.setLoader('model', null)).toThrow(TypeError)
+    expect(() => manager.setLoader("model", null)).toThrow(TypeError)
     const loader = createLoader()
-    manager.setLoader('model', loader)
-    expect(manager.loaders.get('model')).toBe(loader)
+    manager.setLoader("model", loader)
+    expect(manager.loaders.get("model")).toBe(loader)
   })
 })
 
-describe('asset path validation', () => {
-  it('rejects traversal and backslashes, naming the path', () => {
-    for (const path of ['../secret.glb', 'models/../../a.glb', 'models\\a.glb']) {
+describe("asset path validation", () => {
+  it("rejects traversal and backslashes, naming the path", () => {
+    for (const path of ["../secret.glb", "models/../../a.glb", "models\\a.glb"]) {
       expect(() => resolveAssetPath(path)).toThrow(`Invalid asset path: "${path}"`)
     }
 
-    expect(resolveAssetPath('models/a..b.glb')).toBe('/assets/models/a..b.glb')
+    expect(resolveAssetPath("models/a..b.glb")).toBe("/assets/models/a..b.glb")
   })
 })

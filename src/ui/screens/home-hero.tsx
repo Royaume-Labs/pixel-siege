@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
-import type { Look } from '@/ui/hooks/use-wardrobe'
+import { useEffect, useRef, useState } from "react"
+import type { Look } from "@/ui/hooks/use-wardrobe"
 
 /** The soldier of the home screen, drawn and animated by the game on a canvas. */
 export interface HeroPreview {
@@ -42,7 +42,7 @@ export function HomeHero({ createPreview, look }: HomeHeroProps) {
         return value.show(currentLook.current)
       })
       .catch((error: unknown) => {
-        console.warn('Cannot show the soldier', error)
+        console.warn("Cannot show the soldier", error)
         if (!left) setFailed(true)
       })
 
@@ -56,7 +56,7 @@ export function HomeHero({ createPreview, look }: HomeHeroProps) {
   const shown = JSON.stringify(look)
 
   useEffect(() => {
-    preview.current?.show(JSON.parse(shown) as Look).catch((error: unknown) => console.warn('Cannot dress the soldier', error))
+    preview.current?.show(JSON.parse(shown) as Look).catch((error: unknown) => console.warn("Cannot dress the soldier", error))
   }, [shown])
 
   return (

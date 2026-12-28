@@ -1,8 +1,8 @@
-import type { ZombieAttack, ZombieSpec } from '@/game/data/zombies/index'
-import { MAX_HIT_SHARE } from '@/game/data/zombies/spawn-rules'
-import type { ActorDamageSource } from '@/game/entities/actor'
-import { Enemy, type EnemyOptions } from '@/game/entities/enemy/enemy'
-import type { SavedEnemy } from '@/shared/types/saved-run'
+import type { ZombieAttack, ZombieSpec } from "@/game/data/zombies/index"
+import { MAX_HIT_SHARE } from "@/game/data/zombies/spawn-rules"
+import type { ActorDamageSource } from "@/game/entities/actor"
+import { Enemy, type EnemyOptions } from "@/game/entities/enemy/enemy"
+import type { SavedEnemy } from "@/shared/types/saved-run"
 
 /**
  * A zombie picks one of its blows and plays it through: the damage lands in
@@ -14,7 +14,7 @@ export abstract class Zombie extends Enemy {
   attack: ZombieAttack | null = null
   /** Counts the blows started, so that a view or a guest sees each one. */
   attackSeq = 0
-  attackName = ''
+  attackName = ""
   #elapsed = 0
 
   constructor(options: EnemyOptions) {
@@ -92,7 +92,7 @@ export abstract class Zombie extends Enemy {
     super.restore(saved)
     this.attackSeq = saved.seq
     this.attack = null
-    this.attackName = ''
+    this.attackName = ""
     this.#elapsed = 0
 
     const { blow } = saved

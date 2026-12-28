@@ -5,13 +5,13 @@
  * themselves, as `vitest.global-setup.ts` starts a container when Docker is
  * there.
  */
-import { Client } from 'pg'
-import { afterAll } from 'vitest'
-import type { GameStore, GameStoreOptions } from './game-store.ts'
-import { openPostgresStore } from './postgres-store.ts'
+import { Client } from "pg"
+import { afterAll } from "vitest"
+import type { GameStore, GameStoreOptions } from "./game-store.ts"
+import { openPostgresStore } from "./postgres-store.ts"
 
 /** A PostgreSQL the tests may use, such as the one of a throwaway container: empty when there is none. */
-export const TEST_DATABASE_URL = process.env.TEST_DATABASE_URL ?? ''
+export const TEST_DATABASE_URL = process.env.TEST_DATABASE_URL ?? ""
 
 export interface TestStore {
   /** The schema of the file, where every table of its stores lives. */
@@ -36,13 +36,13 @@ const clientOf = (options: {
 }) => {
   const client = new Client(options)
 
-  client.on('error', () => undefined)
+  client.on("error", () => undefined)
   return client
 }
 
 /** The store of one test file, under a schema that no other file touches: files run together. */
 export const testStore = (name: string): TestStore => {
-  const schema = `pixel_siege_${name.replaceAll('-', '_')}`
+  const schema = `pixel_siege_${name.replaceAll("-", "_")}`
   const searchPath = `-c search_path=${schema}`
   /** The stores opened and not closed: a file may forget some. */
   const alive = new Set<GameStore>()
@@ -50,7 +50,7 @@ export const testStore = (name: string): TestStore => {
 
   /** Runs `task` on a connection opened for it and closed after it: none is left idle between two tests. */
   const admin = async <T>(task: (client: Client) => Promise<T>): Promise<T> => {
-    if (!TEST_DATABASE_URL) throw new Error('TEST_DATABASE_URL is not set: these tests need a PostgreSQL')
+    if (!TEST_DATABASE_URL) throw new Error("TEST_DATABASE_URL is not set: these tests need a PostgreSQL")
 
     const client = clientOf({ connectionString: TEST_DATABASE_URL })
 
@@ -74,9 +74,9 @@ export const testStore = (name: string): TestStore => {
   const empty = async () => {
     await prepare()
     await admin(async (client) => {
-      const { rows } = await client.query<{ tablename: string }>('SELECT tablename FROM pg_tables WHERE schemaname = $1', [schema])
+      const { rows } = await client.query<{ tablename: string }>("SELECT tablename FROM pg_tables WHERE schemaname = $1", [schema])
 
-      if (rows.length > 0) await client.query(`TRUNCATE ${rows.map(({ tablename }) => `${schema}.${tablename}`).join(', ')}`)
+      if (rows.length > 0) await client.query(`TRUNCATE ${rows.map(({ tablename }) => `${schema}.${tablename}`).join(", ")}`)
     })
   }
 

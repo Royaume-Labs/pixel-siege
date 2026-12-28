@@ -1,7 +1,7 @@
-import type { HudRun } from '@/ui/screens/hud-types'
-import { formatNumber } from '@/ui/screens/hud-format'
+import type { HudRun } from "@/ui/screens/hud-types"
+import { formatNumber } from "@/ui/screens/hud-format"
 
-export type WaveStatusProps = Pick<HudRun, 'wave' | 'waveCount' | 'score' | 'remaining' | 'kills' | 'ownKills' | 'breakSeconds'>
+export type WaveStatusProps = Pick<HudRun, "wave" | "waveCount" | "score" | "remaining" | "kills" | "ownKills" | "breakSeconds">
 
 /**
  * The wave and what is left of it, at the top right: the number of the wave
@@ -35,7 +35,7 @@ export function WaveStatus({ wave, waveCount, score, remaining, kills, ownKills,
           <p className="wave-status__line wave-status__line--break">
             Prochaine vague
             <b className="hud-figure">
-              {breakMinutes}:{String((breakSeconds ?? 0) % 60).padStart(2, '0')}
+              {breakMinutes}:{String((breakSeconds ?? 0) % 60).padStart(2, "0")}
             </b>
           </p>
         )}

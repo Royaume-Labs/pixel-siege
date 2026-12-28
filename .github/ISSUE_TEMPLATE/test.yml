@@ -1,7 +1,7 @@
 name: Test
 description: Test coverage or verification work
-title: '[Test] test(scope): short description'
-labels: ['type:test', 'order:free', 'priority:p2']
+title: "[Test] test(scope): short description"
+labels: ["type:test", "order:free", "priority:p2"]
 body:
   - type: textarea
     id: goal

@@ -2,7 +2,7 @@
  * The hole a zombie digs its way out of, and the dirt it throws. Purely
  * visual: it uses its own randomness and never touches the gameplay.
  */
-import * as THREE from 'three'
+import * as THREE from "three"
 
 export interface SpawnSite {
   x: number
@@ -66,7 +66,7 @@ export class SpawnEffects {
   #tint = new THREE.Color()
 
   constructor() {
-    this.group.name = 'spawn-effects'
+    this.group.name = "spawn-effects"
     this.#cubes = new THREE.InstancedMesh(this.#box, new THREE.MeshBasicMaterial(), MAX_PARTICLES)
     this.#cubes.frustumCulled = false
     this.#dummy.scale.setScalar(0)

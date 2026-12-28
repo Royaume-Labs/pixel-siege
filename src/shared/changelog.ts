@@ -2,7 +2,7 @@
 const HEADING = /^## \[([^\]\n]+)\] - (\d{4}-\d{2}-\d{2})\s*$/
 const SECTION = /^### (.+?)\s*$/
 /** The section whose bullets the Discord card shows as the highlights of a release. */
-export const HIGHLIGHTS_TITLE = 'À retenir'
+export const HIGHLIGHTS_TITLE = "À retenir"
 
 export interface ReleaseSection {
   /** The `###` heading, or `null` for bullets before any heading. */
@@ -20,8 +20,8 @@ export interface Release {
 
 const plain = (text: string) =>
   text
-    .normalize('NFD')
-    .replace(/\p{Diacritic}/gu, '')
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
     .toLowerCase()
     .trim()
 
@@ -67,7 +67,7 @@ export function releasesOf(markdown: string): Release[] {
       continue
     }
 
-    if (line.startsWith('- ')) {
+    if (line.startsWith("- ")) {
       if (!section) {
         section = {
           title: null,

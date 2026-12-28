@@ -1,9 +1,9 @@
-import { describe, expect, it } from 'vitest'
-import { PlayerMovement } from '@/game/components/player/player-movement'
-import { PLAYER_MOVEMENT } from '@/game/entities/player/player-state'
+import { describe, expect, it } from "vitest"
+import { PlayerMovement } from "@/game/components/player/player-movement"
+import { PLAYER_MOVEMENT } from "@/game/entities/player/player-state"
 
-describe('PlayerMovement', () => {
-  it('starts grounded with the movement configuration', () => {
+describe("PlayerMovement", () => {
+  it("starts grounded with the movement configuration", () => {
     const movement = new PlayerMovement()
 
     expect(Object.isFrozen(movement.config)).toBe(true)
@@ -32,7 +32,7 @@ describe('PlayerMovement', () => {
     expect(movement.canDash).toBe(true)
   })
 
-  it('accepts per-run configuration overrides without mutating the defaults', () => {
+  it("accepts per-run configuration overrides without mutating the defaults", () => {
     const movement = new PlayerMovement({ dashCooldown: 1.4, baseSpeed: 9 })
 
     expect(movement.dashCooldown).toBe(1.4)
@@ -41,7 +41,7 @@ describe('PlayerMovement', () => {
     expect(PLAYER_MOVEMENT.baseSpeed).toBeCloseTo(7.168)
   })
 
-  it('ticks the dash timers down to zero', () => {
+  it("ticks the dash timers down to zero", () => {
     const movement = new PlayerMovement()
     movement.startDash(1, 0)
 
@@ -57,7 +57,7 @@ describe('PlayerMovement', () => {
     expect(movement.canDash).toBe(true)
   })
 
-  it('starts a dash with its direction, duration and cooldown', () => {
+  it("starts a dash with its direction, duration and cooldown", () => {
     const movement = new PlayerMovement()
     movement.startDash(0.6, -0.8)
 
@@ -68,7 +68,7 @@ describe('PlayerMovement', () => {
     expect(movement.canDash).toBe(false)
   })
 
-  it('tracks the jump, super-jump and landing transitions', () => {
+  it("tracks the jump, super-jump and landing transitions", () => {
     const movement = new PlayerMovement()
 
     movement.beginJump()
@@ -93,7 +93,7 @@ describe('PlayerMovement', () => {
     expect(movement.airTime).toBe(0)
   })
 
-  it('resets every per-run field', () => {
+  it("resets every per-run field", () => {
     const movement = new PlayerMovement()
     movement.beginSuperJump(0.5, 0.5)
     movement.startDash(1, 0)

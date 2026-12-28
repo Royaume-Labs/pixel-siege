@@ -1,8 +1,8 @@
-import { expect } from 'vitest'
+import { expect } from "vitest"
 
 /** Asserts that a value, and everything it contains, is frozen. */
 export function expectDeeplyFrozen(value: unknown, seen = new Set()) {
-  if (value === null || typeof value !== 'object' || seen.has(value)) {
+  if (value === null || typeof value !== "object" || seen.has(value)) {
     return
   }
 

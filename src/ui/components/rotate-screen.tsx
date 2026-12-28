@@ -1,4 +1,4 @@
-import { Button } from '@/ui/components/button'
+import { Button } from "@/ui/components/button"
 
 export interface RotateScreenProps {
   /** Takes the full screen, which locks landscape where the browser can. */

@@ -1,6 +1,6 @@
 /* The player's ROY, the community currency, as the server keeps it. */
 
-export type PaymentResult = 'paid' | 'insufficient' | 'unknown-player' | 'unavailable'
+export type PaymentResult = "paid" | "insufficient" | "unknown-player" | "unavailable"
 
 /** What the server answers to a purchase: the outcome, and the proof of it. */
 export interface Purchase {

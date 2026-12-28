@@ -1,19 +1,19 @@
 // @vitest-environment jsdom
-import { act, createElement } from 'react'
-import { createRoot } from 'react-dom/client'
-import { afterEach, expect, test, vi } from 'vitest'
+import { act, createElement } from "react"
+import { createRoot } from "react-dom/client"
+import { afterEach, expect, test, vi } from "vitest"
 
-import type { Game } from '@/game/core/game'
-import type { DropHud } from '@/shared/types/hud'
-import type { Settings } from '@/shared/types/settings'
-import { useDropMusic } from '@/ui/hooks/use-drop-music'
+import type { Game } from "@/game/core/game"
+import type { DropHud } from "@/shared/types/hud"
+import type { Settings } from "@/shared/types/settings"
+import { useDropMusic } from "@/ui/hooks/use-drop-music"
 
 class Track {
   static all: Track[] = []
   readyState = 4
   currentTime = 0
   volume = 1
-  preload = ''
+  preload = ""
   paused = true
   constructor() {
     Track.all.push(this)
@@ -31,8 +31,8 @@ class Track {
 
 afterEach(() => vi.unstubAllGlobals())
 
-test('plays the riff in the cabin and the drums the moment of the jump', () => {
-  vi.stubGlobal('Audio', Track)
+test("plays the riff in the cabin and the drums the moment of the jump", () => {
+  vi.stubGlobal("Audio", Track)
   let jump = () => {}
   const game = {
     ownMusic: false,
@@ -43,10 +43,10 @@ test('plays the riff in the cabin and the drums the moment of the jump', () => {
       },
     },
   } as unknown as Game
-  const audio = { muted: false, master: 100, music: 100 } as Settings['audio']
-  const drop = { light: 'green', stage: 'seated', opening: false } as DropHud
-  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
-  const root = createRoot(document.createElement('div'))
+  const audio = { muted: false, master: 100, music: 100 } as Settings["audio"]
+  const drop = { light: "green", stage: "seated", opening: false } as DropHud
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true)
+  const root = createRoot(document.createElement("div"))
   const Hud = ({ hud, held }: {
     hud: DropHud
     held: boolean
@@ -79,6 +79,6 @@ test('plays the riff in the cabin and the drums the moment of the jump', () => {
   expect(drums!.currentTime).toBe(29.7)
   vi.useRealTimers()
 
-  show({ ...drop, stage: 'landed' })
+  show({ ...drop, stage: "landed" })
   expect(drums!.paused).toBe(true)
 })

@@ -2,8 +2,8 @@
  * A release the player has not read: said on the home, with the way to its
  * notes or to later.
  */
-import { isHighlights, type Release } from '@/shared/changelog'
-import { Button } from '@/ui/components/button'
+import { isHighlights, type Release } from "@/shared/changelog"
+import { Button } from "@/ui/components/button"
 
 export interface UpdatePromptProps {
   release: Release

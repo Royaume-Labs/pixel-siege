@@ -3,17 +3,17 @@
  * the left, the purchase of the whole under it; what it holds on the right,
  * each piece a way to its own page.
  */
-import { useRef, type CSSProperties } from 'react'
-import { canWear, nameOfPiece, outfitDeal, piecePrice, WARDROBE_RARITIES, WARDROBE_SLOTS, type Outfit } from '@/game/data/wardrobe'
-import type { WardrobeAccount, WardrobePurchase } from '@/shared/types/wardrobe'
-import { OutfitOffer } from '@/ui/components/outfit-offer'
-import { PageScreen } from '@/ui/components/page-screen'
-import { WardrobeStage } from '@/ui/components/wardrobe-stage'
-import { RoyPrice } from '@/ui/components/wardrobe-offer'
-import { useSoldierPictures, useSoldierPreview, type PictureShot, type SoldierPreview } from '@/ui/hooks/use-soldier-preview'
-import type { Look } from '@/ui/hooks/use-wardrobe'
-import type { WardrobeCollection } from '@/ui/screens/wardrobe-screen'
-import { rarityOfCollection, shortName, SLOT_LABELS } from '@/ui/screens/wardrobe-wording'
+import { useRef, type CSSProperties } from "react"
+import { canWear, nameOfPiece, outfitDeal, piecePrice, WARDROBE_RARITIES, WARDROBE_SLOTS, type Outfit } from "@/game/data/wardrobe"
+import type { WardrobeAccount, WardrobePurchase } from "@/shared/types/wardrobe"
+import { OutfitOffer } from "@/ui/components/outfit-offer"
+import { PageScreen } from "@/ui/components/page-screen"
+import { WardrobeStage } from "@/ui/components/wardrobe-stage"
+import { RoyPrice } from "@/ui/components/wardrobe-offer"
+import { useSoldierPictures, useSoldierPreview, type PictureShot, type SoldierPreview } from "@/ui/hooks/use-soldier-preview"
+import type { Look } from "@/ui/hooks/use-wardrobe"
+import type { WardrobeCollection } from "@/ui/screens/wardrobe-screen"
+import { rarityOfCollection, shortName, SLOT_LABELS } from "@/ui/screens/wardrobe-wording"
 
 /** A piece of the skin, as its page is opened. */
 export interface PieceRef {
@@ -31,8 +31,8 @@ export interface OutfitPageProps {
   worn: boolean
   /** The skin was given to the player: its page hands it over. */
   gift: boolean
-  onBuy: () => Promise<WardrobePurchase | 'failed'>
-  onClaim: () => Promise<WardrobePurchase | 'failed'>
+  onBuy: () => Promise<WardrobePurchase | "failed">
+  onClaim: () => Promise<WardrobePurchase | "failed">
   onWear: () => void
   /** Opens the page of a piece, to try it on and buy it alone. */
   onPiece: (piece: PieceRef) => void
@@ -41,9 +41,9 @@ export interface OutfitPageProps {
   onBack: () => void
 }
 
-const tint = (color: string) => ({ '--rarity': color }) as CSSProperties
+const tint = (color: string) => ({ "--rarity": color }) as CSSProperties
 
-const BARE: Look = Object.fromEntries(WARDROBE_SLOTS.map((slot) => [slot, '']))
+const BARE: Look = Object.fromEntries(WARDROBE_SLOTS.map((slot) => [slot, ""]))
 
 export function OutfitPage({
   outfit,
@@ -114,7 +114,7 @@ export function OutfitPage({
                     {pictures[piece] ? (
                       <img className="outfit-page__thumb" src={pictures[piece]} alt="" />
                     ) : (
-                      <span className={`outfit-page__thumb${pending.has(piece) ? ' outfit-page__thumb--loading' : ''}`} />
+                      <span className={`outfit-page__thumb${pending.has(piece) ? " outfit-page__thumb--loading" : ""}`} />
                     )}
                     <span className="outfit-page__about">
                       <span className="outfit-page__piece-name">{nameOfPiece(piece)}</span>

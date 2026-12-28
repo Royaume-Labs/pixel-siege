@@ -1,5 +1,5 @@
-import { useRef, useState, type PointerEvent } from 'react'
-import type { BindableAction } from '@/shared/constants/controls'
+import { useRef, useState, type PointerEvent } from "react"
+import type { BindableAction } from "@/shared/constants/controls"
 
 /** Mouse pixels one pixel of finger drag is worth. */
 const LOOK_SPEED = 2.2
@@ -96,7 +96,7 @@ function Stick({ input }: { input: TouchInput }) {
     const x = by.x / reach / STICK_RADIUS
     const y = by.y / reach / STICK_RADIUS
     setKnob({ x: x * STICK_RADIUS, y: y * STICK_RADIUS })
-    hold({ 'move-forward': y < -DEAD_ZONE, 'move-backward': y > DEAD_ZONE, 'move-left': x < -DEAD_ZONE, 'move-right': x > DEAD_ZONE })
+    hold({ "move-forward": y < -DEAD_ZONE, "move-backward": y > DEAD_ZONE, "move-left": x < -DEAD_ZONE, "move-right": x > DEAD_ZONE })
   }
 
   function end(event: PointerEvent) {
@@ -104,7 +104,7 @@ function Stick({ input }: { input: TouchInput }) {
 
     origin.current = null
     setKnob({ x: 0, y: 0 })
-    hold({ 'move-forward': false, 'move-backward': false, 'move-left': false, 'move-right': false })
+    hold({ "move-forward": false, "move-backward": false, "move-left": false, "move-right": false })
   }
 
   return (
@@ -135,7 +135,7 @@ function Stick({ input }: { input: TouchInput }) {
 export function TouchControls({ input, arrival, interact, station, online }: TouchControlsProps) {
   const drag = useDrag(input)
   const [more, setMore] = useState(false)
-  const [aiming, setAiming] = useState(() => input.isDown('aim'))
+  const [aiming, setAiming] = useState(() => input.isDown("aim"))
 
   /** Held while the finger stays; `look` lets the same finger aim around. */
   function button(action: BindableAction, label: string, name: string = action, look = false) {
@@ -174,51 +174,51 @@ export function TouchControls({ input, arrival, interact, station, online }: Tou
         onPointerCancel={drag.stop}
       />
       {/* In the air, the stick steers the parachute. */}
-      {(!arrival || arrival === 'freefall' || arrival === 'canopy') && <Stick input={input} />}
+      {(!arrival || arrival === "freefall" || arrival === "canopy") && <Stick input={input} />}
       {!arrival && (
         <>
-          {button('fire', 'TIR', 'fire', true)}
+          {button("fire", "TIR", "fire", true)}
           <button
             type="button"
             className="touch-controls__button touch-controls__button--aim"
             aria-pressed={aiming}
             onPointerDown={(event) => {
               event.preventDefault()
-              input.toggleTouch('aim')
-              setAiming(input.isDown('aim'))
+              input.toggleTouch("aim")
+              setAiming(input.isDown("aim"))
             }}
           >
             VISER
           </button>
-          {button('jump', 'SAUT')}
-          {button('dash', 'BOOST')}
-          {button('slide', 'GLISSE')}
-          {button('reload', 'RECH.')}
-          {button('shield', 'BOUCL.')}
-          {button('throw-grenade', 'GREN.')}
-          {button('use-medkit', 'SOIN')}
-          {station ? button('use-station', 'STATION') : interact && button('interact', 'ACTION')}
+          {button("jump", "SAUT")}
+          {button("dash", "BOOST")}
+          {button("slide", "GLISSE")}
+          {button("reload", "RECH.")}
+          {button("shield", "BOUCL.")}
+          {button("throw-grenade", "GREN.")}
+          {button("use-medkit", "SOIN")}
+          {station ? button("use-station", "STATION") : interact && button("interact", "ACTION")}
         </>
       )}
       <div className="touch-controls__top">
-        {online && button('open-chat', 'TCHAT', 'small')}
-        {online && button('push-to-talk', 'PARLER', 'small')}
-        {arrival === 'canopy' && button('toggle-night-vision', 'VISION', 'small')}
+        {online && button("open-chat", "TCHAT", "small")}
+        {online && button("push-to-talk", "PARLER", "small")}
+        {arrival === "canopy" && button("toggle-night-vision", "VISION", "small")}
         {!arrival && (
           <button type="button" className="touch-controls__button touch-controls__button--small" aria-expanded={more} onPointerDown={() => setMore(!more)}>
             PLUS
           </button>
         )}
-        {button('toggle-pause', 'PAUSE', 'small')}
+        {button("toggle-pause", "PAUSE", "small")}
       </div>
       {more && !arrival && (
         <div className="touch-controls__more">
-          {button('toggle-view', 'VUE', 'small')}
-          {button('drop-weapon', 'LÂCHER', 'small')}
-          {button('gesture-fist-bump', 'CHECK', 'small')}
-          {button('gesture-taunt', 'NARGUER', 'small')}
-          {button('toggle-audio', 'SON', 'small')}
-          {online && button('toggle-voice', 'MICRO', 'small')}
+          {button("toggle-view", "VUE", "small")}
+          {button("drop-weapon", "LÂCHER", "small")}
+          {button("gesture-fist-bump", "CHECK", "small")}
+          {button("gesture-taunt", "NARGUER", "small")}
+          {button("toggle-audio", "SON", "small")}
+          {online && button("toggle-voice", "MICRO", "small")}
         </div>
       )}
     </div>

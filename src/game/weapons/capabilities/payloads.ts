@@ -8,8 +8,8 @@
  * routed through the systems that own it.
  */
 
-import { DAMAGE_TYPES } from '@/game/weapons/damage'
-import type { CapabilityConfig, CombatContext, HitDescriptor } from '@/game/weapons/types'
+import { DAMAGE_TYPES } from "@/game/weapons/damage"
+import type { CapabilityConfig, CombatContext, HitDescriptor } from "@/game/weapons/types"
 
 export interface DamagePayloadConfig extends CapabilityConfig {
   minDamage?: number
@@ -27,7 +27,7 @@ export interface KnockbackPayloadConfig extends CapabilityConfig {
 }
 
 /** What a hit crosses on a body: bullets alone tear bodies, and only those with parts. */
-function woundOf(hit: Pick<HitDescriptor, 'target' | 'point' | 'direction' | 'damageType'>) {
+function woundOf(hit: Pick<HitDescriptor, "target" | "point" | "direction" | "damageType">) {
   const { target, point, direction, damageType } = hit
 
   if (!target?.locateHit || !target.wound || !point || !direction) return null
@@ -39,12 +39,12 @@ function woundOf(hit: Pick<HitDescriptor, 'target' | 'point' | 'direction' | 'da
 /** Damage, through `Actor.isAttacked`: more in the head, less in a limb, and tearing what it reaches. */
 export const damagePayload = Object.freeze({
   apply(
-    context: Pick<CombatContext, 'applyDamage'>,
+    context: Pick<CombatContext, "applyDamage">,
     config: DamagePayloadConfig = {},
-    hit: Pick<HitDescriptor, 'target' | 'source' | 'damageType' | 'point' | 'direction'> & { amount: number },
+    hit: Pick<HitDescriptor, "target" | "source" | "damageType" | "point" | "direction"> & { amount: number },
   ) {
     if (!hit.target || !(hit.amount > 0)) return { applied: 0, killed: false }
-    if (typeof hit.target.isImmune === 'function' && hit.target.isImmune()) {
+    if (typeof hit.target.isImmune === "function" && hit.target.isImmune()) {
       return { applied: 0, killed: false }
     }
 
@@ -64,7 +64,7 @@ export const damagePayload = Object.freeze({
 
 /** Explosion at the impact point. */
 export const explodePayload = Object.freeze({
-  apply(context: Pick<CombatContext, 'explode'>, config: ExplodePayloadConfig = {}, hit: Pick<HitDescriptor, 'point' | 'source'> & { amount: number }) {
+  apply(context: Pick<CombatContext, "explode">, config: ExplodePayloadConfig = {}, hit: Pick<HitDescriptor, "point" | "source"> & { amount: number }) {
     const point = hit.point
 
     if (!point) return { exploded: false }
@@ -84,7 +84,7 @@ export const explodePayload = Object.freeze({
 
 /** Pushes the target away along the hit direction. */
 export const knockbackPayload = Object.freeze({
-  apply(context: Pick<CombatContext, 'knockback'>, config: KnockbackPayloadConfig = {}, hit: Pick<HitDescriptor, 'target' | 'knockback'>) {
+  apply(context: Pick<CombatContext, "knockback">, config: KnockbackPayloadConfig = {}, hit: Pick<HitDescriptor, "target" | "knockback">) {
     if (!hit.target || !hit.knockback) return { knocked: false }
 
     const strength = config.strength ?? 0

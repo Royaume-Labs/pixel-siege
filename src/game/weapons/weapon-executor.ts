@@ -1,10 +1,10 @@
-import { CAPABILITY_KINDS } from '@/game/weapons/capability-registry'
-import { DAMAGE_TYPES } from '@/game/weapons/damage'
-import type { WeaponRegistry } from '@/game/weapons/weapon-registry'
-import type { WeaponRuntime } from '@/game/weapons/weapon-runtime'
-import type { CapabilityDescriptor, CombatContext, DeliveryResult, HitDescriptor, PayloadSummary, Shot, ShotContext } from '@/game/weapons/types'
-import { pierceChance, tuneFactor } from '@/game/data/stations'
-import { spreadMultiplier, weaponDamage } from '@/game/weapons/weapon-modifiers'
+import { CAPABILITY_KINDS } from "@/game/weapons/capability-registry"
+import { DAMAGE_TYPES } from "@/game/weapons/damage"
+import type { WeaponRegistry } from "@/game/weapons/weapon-registry"
+import type { WeaponRuntime } from "@/game/weapons/weapon-runtime"
+import type { CapabilityDescriptor, CombatContext, DeliveryResult, HitDescriptor, PayloadSummary, Shot, ShotContext } from "@/game/weapons/types"
+import { pierceChance, tuneFactor } from "@/game/data/stations"
+import { spreadMultiplier, weaponDamage } from "@/game/weapons/weapon-modifiers"
 
 /**
  * Damage type attached to a hit for each built-in delivery. Custom deliveries
@@ -14,7 +14,7 @@ export const DELIVERY_DAMAGE_TYPES: Readonly<Record<string, string>> = Object.fr
   hitscan: DAMAGE_TYPES.HITSCAN,
   melee: DAMAGE_TYPES.MELEE,
   projectile: DAMAGE_TYPES.PROJECTILE,
-  'chain-lightning': DAMAGE_TYPES.CHAIN,
+  "chain-lightning": DAMAGE_TYPES.CHAIN,
 })
 
 /**
@@ -37,7 +37,7 @@ export class WeaponExecutor {
   declare registry: WeaponRegistry
   constructor({ registry }: { registry?: WeaponRegistry } = {}) {
     if (!registry) {
-      throw new TypeError('WeaponExecutor requires a weapon registry')
+      throw new TypeError("WeaponExecutor requires a weapon registry")
     }
 
     this.registry = registry
@@ -56,7 +56,7 @@ export class WeaponExecutor {
       definition,
       stats,
       damage: weaponDamage(runtime, mods) * (context.damageScale ?? 1),
-      spread: (stats.spread ?? 0) * spreadMultiplier(mods) * tuneFactor(runtime.tunes, 'accuracy'),
+      spread: (stats.spread ?? 0) * spreadMultiplier(mods) * tuneFactor(runtime.tunes, "accuracy"),
       pellets: Math.max(1, stats.pellets ?? 1),
       pierce: stats.pierce ?? 0,
       pierceTune: runtime.tunes.pierce ?? 0,

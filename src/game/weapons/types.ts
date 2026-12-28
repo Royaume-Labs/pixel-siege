@@ -1,5 +1,5 @@
-import type { WEAPONS } from '@/game/data/weapons'
-import type { DamageSource } from '@/game/weapons/damage'
+import type { WEAPONS } from "@/game/data/weapons"
+import type { DamageSource } from "@/game/weapons/damage"
 
 /**
  * Shared contracts of the weapons: definitions, capability handlers and the
@@ -311,7 +311,7 @@ export interface TriggerState {
   remaining?: number
   timer?: number
   /** Knife attack under way, and the rank of the hit within it. */
-  attack?: 'stab' | 'slash'
+  attack?: "stab" | "slash"
   step?: number
   /** Seconds before the second button answers again. */
   rest?: number

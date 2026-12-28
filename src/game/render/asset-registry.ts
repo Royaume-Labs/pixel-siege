@@ -1,28 +1,28 @@
-import { armAssetId, KINGDOM_ARMS } from '@/game/data/kingdom-arms'
-import { WARDROBE_COLLECTIONS } from '@/game/data/wardrobe'
+import { armAssetId, KINGDOM_ARMS } from "@/game/data/kingdom-arms"
+import { WARDROBE_COLLECTIONS } from "@/game/data/wardrobe"
 
 /** Asset of the pieces of one collection of the wardrobe. */
 export const wardrobeAssetId = (file: string) => `WARDROBE_${file}`
 
 /** Kinds of external assets the rendering layer can load. */
-export const ASSET_TYPES = Object.freeze({ MODEL: 'model', TEXTURE: 'texture' })
+export const ASSET_TYPES = Object.freeze({ MODEL: "model", TEXTURE: "texture" })
 
 /** Public directory the external assets are served from. */
-export const DEFAULT_ASSET_BASE_PATH = '/assets/'
+export const DEFAULT_ASSET_BASE_PATH = "/assets/"
 
 /** Models with a role of their own, by identifier. */
 const MODELS = {
-  PLAYER_SOLDIER: 'character/player-soldier',
-  ARMS_FPS: 'arms/fps-arms',
-  ARMS_SOLDIER_CLIPS: 'arms/soldier-clips',
-  DROP_HELICOPTER_INTERIOR: 'cinematic/helicopter-interior',
-  DROP_HELICOPTER_EXTERIOR: 'cinematic/helicopter-exterior',
-  DROP_CARGO_INTERIOR: 'cinematic/cargo-interior',
-  DROP_CARGO_EXTERIOR: 'cinematic/cargo-exterior',
-  DROP_PARACHUTE: 'cinematic/parachute',
-  DROP_PARACHUTE_PACK: 'cinematic/parachute-pack',
-  DROP_NIGHT_VISION_GOGGLES: 'cinematic/night-vision-goggles',
-  DROP_FLARE: 'cinematic/flare',
+  PLAYER_SOLDIER: "character/player-soldier",
+  ARMS_FPS: "arms/fps-arms",
+  ARMS_SOLDIER_CLIPS: "arms/soldier-clips",
+  DROP_HELICOPTER_INTERIOR: "cinematic/helicopter-interior",
+  DROP_HELICOPTER_EXTERIOR: "cinematic/helicopter-exterior",
+  DROP_CARGO_INTERIOR: "cinematic/cargo-interior",
+  DROP_CARGO_EXTERIOR: "cinematic/cargo-exterior",
+  DROP_PARACHUTE: "cinematic/parachute",
+  DROP_PARACHUTE_PACK: "cinematic/parachute-pack",
+  DROP_NIGHT_VISION_GOGGLES: "cinematic/night-vision-goggles",
+  DROP_FLARE: "cinematic/flare",
 } as const
 
 /**

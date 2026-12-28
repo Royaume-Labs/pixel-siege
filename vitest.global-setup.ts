@@ -4,14 +4,14 @@
  * which the test workers inherit. Runs go on together, each over its own
  * database. Without either, the tests that need a database skip themselves.
  */
-import { execFile } from 'node:child_process'
-import { setTimeout as sleep } from 'node:timers/promises'
-import { promisify } from 'node:util'
+import { execFile } from "node:child_process"
+import { setTimeout as sleep } from "node:timers/promises"
+import { promisify } from "node:util"
 
 /** The image of `compose.yaml`: the tests run on the PostgreSQL of the server. */
-const IMAGE = 'postgres:17-alpine'
+const IMAGE = "postgres:17-alpine"
 /** Marks the containers of the tests, so that a run interrupted leaves nothing behind. */
-const LABEL = 'pixel-siege.test=1'
+const LABEL = "pixel-siege.test=1"
 /** The image may have to be pulled before its server answers. */
 const READY_TIMEOUT_MS = 90_000
 const RETRY_MS = 500
@@ -20,7 +20,7 @@ const run = promisify(execFile)
 
 /** What `docker` answered, or why it could not. */
 const docker = async (args: string[]) => {
-  const { stdout } = await run('docker', args, { windowsHide: true }).catch((error: Error & { stderr?: string }) => {
+  const { stdout } = await run("docker", args, { windowsHide: true }).catch((error: Error & { stderr?: string }) => {
     throw new Error(error.stderr?.trim() || error.message)
   })
 
@@ -44,13 +44,13 @@ const running = (pid: number) => {
 
 /** The containers of the runs that never ended, stopped: a run whose process lives keeps its database. */
 const stopLeftovers = async () => {
-  const left = (await docker(['ps', '--all', '--filter', `label=${LABEL}`, '--format', '{{.ID}} {{.Names}}'])).split('\n').filter(Boolean)
+  const left = (await docker(["ps", "--all", "--filter", `label=${LABEL}`, "--format", "{{.ID}} {{.Names}}"])).split("\n").filter(Boolean)
 
   for (const container of left) {
-    const [id, name] = container.split(' ')
-    const owner = ownerOf(name ?? '')
+    const [id, name] = container.split(" ")
+    const owner = ownerOf(name ?? "")
 
-    if (!owner || !running(owner)) await docker(['stop', id!])
+    if (!owner || !running(owner)) await docker(["stop", id!])
   }
 }
 
@@ -60,49 +60,49 @@ const startDatabase = async () => {
   const deadline = Date.now() + READY_TIMEOUT_MS
 
   await docker([
-    'run',
-    '--rm',
-    '--detach',
-    '--name',
+    "run",
+    "--rm",
+    "--detach",
+    "--name",
     name,
-    '--label',
+    "--label",
     LABEL,
-    '--env',
-    'POSTGRES_PASSWORD=test',
+    "--env",
+    "POSTGRES_PASSWORD=test",
     // The loopback of the host alone, on a port nobody uses yet.
-    '--publish',
-    '127.0.0.1::5432',
+    "--publish",
+    "127.0.0.1::5432",
     IMAGE,
   ])
 
   while (Date.now() < deadline) {
     // Over TCP, not over the socket of the container: the image starts a first
     // server on that socket alone while it initialises the cluster.
-    const ready = await docker(['exec', name, 'pg_isready', '--host', '127.0.0.1', '--username', 'postgres']).then(
+    const ready = await docker(["exec", name, "pg_isready", "--host", "127.0.0.1", "--username", "postgres"]).then(
       () => true,
       () => false,
     )
 
     if (ready) {
-      const address = (await docker(['port', name, '5432/tcp'])).split('\n')[0]!
+      const address = (await docker(["port", name, "5432/tcp"])).split("\n")[0]!
 
       return {
         name,
-        url: `postgres://postgres:test@127.0.0.1:${address.slice(address.lastIndexOf(':') + 1)}/postgres`,
+        url: `postgres://postgres:test@127.0.0.1:${address.slice(address.lastIndexOf(":") + 1)}/postgres`,
       }
     }
 
     await sleep(RETRY_MS)
   }
 
-  await docker(['stop', name]).catch(() => undefined)
+  await docker(["stop", name]).catch(() => undefined)
   throw new Error(`${IMAGE} answered nothing in ${READY_TIMEOUT_MS / 1000} seconds`)
 }
 
 const setup = async () => {
   if (process.env.TEST_DATABASE_URL) return
 
-  const available = await docker(['version']).then(
+  const available = await docker(["version"]).then(
     () => true,
     (error: Error) => {
       console.warn(`No TEST_DATABASE_URL and no Docker to start a PostgreSQL (${error.message}): the tests that need one are skipped.`)
@@ -119,7 +119,7 @@ const setup = async () => {
   process.env.TEST_DATABASE_URL = database.url
   console.log(`The tests run on a throwaway PostgreSQL, ${database.name}.`)
 
-  return () => docker(['stop', database.name]).catch(() => undefined)
+  return () => docker(["stop", database.name]).catch(() => undefined)
 }
 
 export default setup

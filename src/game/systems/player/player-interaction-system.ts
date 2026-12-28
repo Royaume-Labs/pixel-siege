@@ -1,10 +1,10 @@
-import { INPUT_ACTIONS } from '@/game/systems/input/input-bindings'
-import type { InputAction } from '@/game/systems/input/input-bindings'
-import { PLAYER_EVENTS } from '@/game/entities/player/player-state'
-import type { EventEmitter } from '@/game/core/event-bus'
-import type { Player } from '@/game/entities/player/player'
-import type { World } from '@/game/world/world'
-import type { InputSystem } from '@/game/systems/input/input-system'
+import { INPUT_ACTIONS } from "@/game/systems/input/input-bindings"
+import type { InputAction } from "@/game/systems/input/input-bindings"
+import { PLAYER_EVENTS } from "@/game/entities/player/player-state"
+import type { EventEmitter } from "@/game/core/event-bus"
+import type { Player } from "@/game/entities/player/player"
+import type { World } from "@/game/world/world"
+import type { InputSystem } from "@/game/systems/input/input-system"
 
 export interface InteractionContext {
   player: Player
@@ -70,7 +70,7 @@ export class PlayerInteractionSystem {
     }: PlayerInteractionSystemOptions = {} as PlayerInteractionSystemOptions,
   ) {
     if (!input) {
-      throw new TypeError('PlayerInteractionSystem requires an input system')
+      throw new TypeError("PlayerInteractionSystem requires an input system")
     }
 
     this.input = input
@@ -89,15 +89,15 @@ export class PlayerInteractionSystem {
    */
   register(id: string, handler: InteractionHandler): () => boolean {
     if (this.disposed) {
-      throw new Error('Cannot register an interaction on a disposed system')
+      throw new Error("Cannot register an interaction on a disposed system")
     }
-    if (typeof id !== 'string' || id.length === 0) {
-      throw new TypeError('Interaction id must be a non-empty string')
+    if (typeof id !== "string" || id.length === 0) {
+      throw new TypeError("Interaction id must be a non-empty string")
     }
     if (this.handlers.has(id)) {
       throw new Error(`Interaction "${id}" is already registered`)
     }
-    if (!handler || typeof handler.interact !== 'function') {
+    if (!handler || typeof handler.interact !== "function") {
       throw new TypeError(`Interaction "${id}" must expose an interact(context) function`)
     }
 
@@ -150,7 +150,7 @@ export class PlayerInteractionSystem {
 
     for (const [id, handler] of this.handlers) {
       if (actionOf(handler) !== action) continue
-      if (typeof handler.enabled === 'function' && !handler.enabled(context)) {
+      if (typeof handler.enabled === "function" && !handler.enabled(context)) {
         continue
       }
 

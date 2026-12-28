@@ -1,7 +1,7 @@
-import { fileURLToPath, URL } from 'node:url'
-import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vitest/config'
-import { gameApi } from './server/vite-game-api.ts'
+import { fileURLToPath, URL } from "node:url"
+import react from "@vitejs/plugin-react"
+import { defineConfig } from "vitest/config"
+import { gameApi } from "./server/vite-game-api.ts"
 
 // https://vite.dev/config/
 export default defineConfig({
@@ -11,15 +11,15 @@ export default defineConfig({
   ],
   resolve: {
     // Every import of `src/` goes through `@/`: `@/game/core/game` is `src/game/core/game.ts`.
-    alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
+    alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
   },
   optimizeDeps: {
     // Without the entry, Vite scans every `*.html` under the workspace, `.claude/worktrees` included.
-    entries: ['index.html'],
+    entries: ["index.html"],
   },
   server: {
     watch: {
-      ignored: ['**/.claude/**', '**/.data/**', '**/dist/**'],
+      ignored: ["**/.claude/**", "**/.data/**", "**/dist/**"],
     },
   },
   build: {
@@ -30,19 +30,19 @@ export default defineConfig({
         // The libraries and the map change less often than the game: they stay in cache.
         codeSplitting: {
           groups: [
-            { name: 'kingdom-map', test: /game[\\/]data[\\/]kingdom-map/ },
-            { name: 'three', test: /node_modules[\\/]three/ },
-            { name: 'react', test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/ },
+            { name: "kingdom-map", test: /game[\\/]data[\\/]kingdom-map/ },
+            { name: "three", test: /node_modules[\\/]three/ },
+            { name: "react", test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/ },
           ],
         },
       },
     },
   },
   test: {
-    environment: 'node',
-    include: ['src/**/*.test.{ts,tsx}', 'server/**/*.test.ts', 'scripts/**/*.test.ts', 'tools/**/*.test.ts'],
+    environment: "node",
+    include: ["src/**/*.test.{ts,tsx}", "server/**/*.test.ts", "scripts/**/*.test.ts", "tools/**/*.test.ts"],
     passWithNoTests: true,
     // Starts a throwaway PostgreSQL for the tests of the server when none is named.
-    globalSetup: ['vitest.global-setup.ts'],
+    globalSetup: ["vitest.global-setup.ts"],
   },
 })

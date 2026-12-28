@@ -4,20 +4,20 @@
  * the upper body: its clip plays over the legs of the walk or the run.
  * Read-only over the player.
  */
-import * as THREE from 'three'
+import * as THREE from "three"
 
-import { PLAYER_POSTURES } from '@/game/core/constants'
-import { PLAYER_DIMENSIONS } from '@/game/entities/player/player-state'
-import { ASSET_IDS } from '@/game/render/asset-registry'
-import { ArmAnimator, ArmLayer, clipsByName, type ArmPose } from '@/game/render/arm-clips'
-import { heldWeapon, type HeldModel } from '@/game/render/arm-weapon'
-import { selectCharacterClip, slideTurn } from '@/game/render/soldier-clips'
-import { dressSoldier } from '@/game/render/soldier-look'
-import { RemotePose } from '@/game/render/remote-pose'
-import type { SkinLoadout } from '@/game/data/skins'
-import type { SoldierLook } from '@/game/data/wardrobe'
-import type { Player } from '@/game/entities/player/player'
-import type { ModelSource } from '@/game/render/model-factory'
+import { PLAYER_POSTURES } from "@/game/core/constants"
+import { PLAYER_DIMENSIONS } from "@/game/entities/player/player-state"
+import { ASSET_IDS } from "@/game/render/asset-registry"
+import { ArmAnimator, ArmLayer, clipsByName, type ArmPose } from "@/game/render/arm-clips"
+import { heldWeapon, type HeldModel } from "@/game/render/arm-weapon"
+import { selectCharacterClip, slideTurn } from "@/game/render/soldier-clips"
+import { dressSoldier } from "@/game/render/soldier-look"
+import { RemotePose } from "@/game/render/remote-pose"
+import type { SkinLoadout } from "@/game/data/skins"
+import type { SoldierLook } from "@/game/data/wardrobe"
+import type { Player } from "@/game/entities/player/player"
+import type { ModelSource } from "@/game/render/model-factory"
 
 /** Height of the model as exported, in metres. */
 const MODEL_HEIGHT = 2.05
@@ -28,35 +28,35 @@ const FADE = 0.15
 /** Bones the weapon clips take over. */
 const UPPER = /^(torso|head|arm_|forearm_|hand_|fingers|fingertips|thumb)/
 /** Ending of the clips that leave the upper body to the weapon. */
-const LEGS = '#legs'
+const LEGS = "#legs"
 
 /** Soldier clip standing for each state clip of the game. */
 export const SOLDIER_CLIPS: Readonly<Record<string, string>> = Object.freeze({
-  'anim-idle-breathing': 'idle',
-  'anim-idle-crouched': 'crouch_idle',
-  'anim-idle-prone': 'downed',
-  'anim-turn-in-place': 'walk',
-  'anim-run-forward': 'run',
-  'anim-sprint': 'sprint',
-  'anim-walk-backward': 'walk_backward',
-  'anim-run-strafe-left': 'strafe_left',
-  'anim-run-strafe-right': 'strafe_right',
-  'anim-crouch-walk': 'crouch_walk',
-  'anim-crouch-strafe-left': 'crouch_walk',
-  'anim-crouch-strafe-right': 'crouch_walk',
-  'anim-crawl-forward': 'crawl',
-  'anim-crawl-backward': 'crawl',
-  'anim-crawl-strafe': 'crawl',
-  'anim-jump-airborne': 'jump',
-  'anim-jump-descent': 'fall',
-  'anim-jump-landing': 'land',
-  'anim-roll-forward': 'roll',
-  'anim-roll-backward': 'roll',
-  'anim-slide-glide': 'slide',
-  'anim-impact-reaction': 'hit_front',
-  'anim-fall-backward': 'death_backward',
-  'anim-gesture-fist-bump': 'salute',
-  'anim-gesture-middle-finger': 'dance',
+  "anim-idle-breathing": "idle",
+  "anim-idle-crouched": "crouch_idle",
+  "anim-idle-prone": "downed",
+  "anim-turn-in-place": "walk",
+  "anim-run-forward": "run",
+  "anim-sprint": "sprint",
+  "anim-walk-backward": "walk_backward",
+  "anim-run-strafe-left": "strafe_left",
+  "anim-run-strafe-right": "strafe_right",
+  "anim-crouch-walk": "crouch_walk",
+  "anim-crouch-strafe-left": "crouch_walk",
+  "anim-crouch-strafe-right": "crouch_walk",
+  "anim-crawl-forward": "crawl",
+  "anim-crawl-backward": "crawl",
+  "anim-crawl-strafe": "crawl",
+  "anim-jump-airborne": "jump",
+  "anim-jump-descent": "fall",
+  "anim-jump-landing": "land",
+  "anim-roll-forward": "roll",
+  "anim-roll-backward": "roll",
+  "anim-slide-glide": "slide",
+  "anim-impact-reaction": "hit_front",
+  "anim-fall-backward": "death_backward",
+  "anim-gesture-fist-bump": "salute",
+  "anim-gesture-middle-finger": "dance",
 })
 
 interface Body {
@@ -121,7 +121,7 @@ export class SoldierView {
     this.#worn = look
     this.#modelFactory = modelFactory
     this.#remote = remote
-    this.group.name = 'player-character'
+    this.group.name = "player-character"
   }
 
   load() {
@@ -143,7 +143,7 @@ export class SoldierView {
 
     ;[this.firstPerson, this.thirdPerson] = bodies
     // Only the legs of the own body are framed.
-    const torso = this.firstPerson.root.getObjectByName('torso')
+    const torso = this.firstPerson.root.getObjectByName("torso")
     if (torso) torso.visible = false
     this.group.add(this.firstPerson.root, this.thirdPerson.root)
     this.loaded = true
@@ -193,7 +193,7 @@ export class SoldierView {
       this.#worn = player.look
 
       for (const body of [fps, tps]) {
-        dressSoldier(body.root, player.look, this.#modelFactory, { castShadow: true }).catch((error: unknown) => console.warn('Cannot dress', error))
+        dressSoldier(body.root, player.look, this.#modelFactory, { castShadow: true }).catch((error: unknown) => console.warn("Cannot dress", error))
       }
     }
 
@@ -215,13 +215,13 @@ export class SoldierView {
     this.#last = { x: where.x, z: where.z }
 
     const state = selectCharacterClip(player, velocity)
-    const name = SOLDIER_CLIPS[state.name] ?? 'idle'
+    const name = SOLDIER_CLIPS[state.name] ?? "idle"
     const evade = player.movement.evade
     // A roll puts the weapon away.
-    const rolling = evade?.kind.startsWith('roll') ?? false
+    const rolling = evade?.kind.startsWith("roll") ?? false
     this.#hold(player.weaponry.current?.id ?? null)
     const armed = !!this.held && !rolling && player.alive && player.posture !== PLAYER_POSTURES.PRONE
-    this.arms.stance = player.handling.aiming ? 'aim' : player.movement.sprinting ? 'sprint' : 'hold'
+    this.arms.stance = player.handling.aiming ? "aim" : player.movement.sprinting ? "sprint" : "hold"
     const pose = this.arms.update(dt)
     this.#showWeapon(tps, armed ? pose : null)
 
@@ -232,7 +232,7 @@ export class SoldierView {
         action.timeScale = action.getClip().duration / evade!.duration
       }
 
-      const torso = body.root.getObjectByName('torso')
+      const torso = body.root.getObjectByName("torso")
       torso?.rotateX(-body.bend)
       body.mixer.update(dt)
       if (body === tps && armed) this.held!.mixer.update(dt)
@@ -259,7 +259,7 @@ export class SoldierView {
   /** Put the weapon of this id in the right hand, loading it the first time. */
   #hold(id: string | null) {
     const skin = id === null ? undefined : this.skins[id]
-    const key = id === null ? null : `${id}:${skin ?? ''}`
+    const key = id === null ? null : `${id}:${skin ?? ""}`
 
     if (key === this.#weaponId) return
 
@@ -283,10 +283,10 @@ export class SoldierView {
 
         this.held = held
         const root = this.thirdPerson!.root
-        ;(root.getObjectByName('weapon_right') ?? root).add(held.object)
+        ;(root.getObjectByName("weapon_right") ?? root).add(held.object)
         this.arms.draw()
       })
-      .catch((error: unknown) => console.error('Cannot show a weapon', error))
+      .catch((error: unknown) => console.error("Cannot show a weapon", error))
   }
 
   #showWeapon(body: Body, pose: ArmPose | null) {
@@ -302,7 +302,7 @@ export class SoldierView {
 
     if (!held?.object.visible || !this.thirdPerson?.root.visible) return null
 
-    const node = held.object.getObjectByName(part === 'muzzle' ? 'muzzle_point' : part)
+    const node = held.object.getObjectByName(part === "muzzle" ? "muzzle_point" : part)
 
     if (!node) return null
 

@@ -1,4 +1,4 @@
-import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useRef, type CSSProperties, type ReactNode } from "react"
 
 /** `[x, y, width, height, ink]` block of a sprite, on the pixel grid of that sprite. */
 type Block = [number, number, number, number, number]
@@ -6,7 +6,7 @@ type Block = [number, number, number, number, number]
 /** Blocks drawn together. A walk or a rotor swaps a frame `a` with a frame `b`. */
 interface Frame {
   blocks: readonly Block[]
-  phase?: 'a' | 'b'
+  phase?: "a" | "b"
 }
 
 interface SpriteProps {
@@ -25,10 +25,10 @@ function Sprite({ className, width, height, inks, frames, children }: SpriteProp
       className={`brand-sprite ${className}`}
       viewBox={`0 0 ${width} ${height}`}
       shapeRendering="crispEdges"
-      style={{ '--grid-width': width, '--grid-height': height } as CSSProperties}
+      style={{ "--grid-width": width, "--grid-height": height } as CSSProperties}
     >
       {frames.map((frame) => (
-        <g key={frame.phase ?? 'body'} className={frame.phase ? `brand-frame brand-frame--${frame.phase}` : undefined}>
+        <g key={frame.phase ?? "body"} className={frame.phase ? `brand-frame brand-frame--${frame.phase}` : undefined}>
           {frame.blocks.map(([x, y, w, h, ink]) => (
             <rect key={`${x}-${y}`} x={x} y={y} width={w} height={h} fill={inks[ink]} />
           ))}
@@ -39,7 +39,7 @@ function Sprite({ className, width, height, inks, frames, children }: SpriteProp
   )
 }
 
-const ZOMBIE_INKS = ['#9dbd63', '#6d8a3f', '#5b5470', '#3f4654', '#1c2026', '#e5484d']
+const ZOMBIE_INKS = ["#9dbd63", "#6d8a3f", "#5b5470", "#3f4654", "#1c2026", "#e5484d"]
 
 /** A zombie facing right, arms forward; the legs are apart, then together. */
 const ZOMBIE_FRAMES: readonly Frame[] = [
@@ -59,7 +59,7 @@ const ZOMBIE_FRAMES: readonly Frame[] = [
     ],
   },
   {
-    phase: 'a',
+    phase: "a",
     blocks: [
       [1, 7, 1, 2, 3],
       [3, 7, 1, 2, 3],
@@ -68,7 +68,7 @@ const ZOMBIE_FRAMES: readonly Frame[] = [
     ],
   },
   {
-    phase: 'b',
+    phase: "b",
     blocks: [
       [2, 7, 1, 2, 3],
       [2, 9, 1, 1, 4],
@@ -76,7 +76,7 @@ const ZOMBIE_FRAMES: readonly Frame[] = [
   },
 ]
 
-const SOLDIER_INKS = ['#e3b98e', '#7cc4e8', '#3f7ea6', '#2c5f80', '#15191e', '#ffe08a']
+const SOLDIER_INKS = ["#e3b98e", "#7cc4e8", "#3f7ea6", "#2c5f80", "#15191e", "#ffe08a"]
 
 /** A soldier facing right, rifle up, standing. */
 const SOLDIER_FRAME: readonly Frame[] = [
@@ -97,7 +97,7 @@ const SOLDIER_FRAME: readonly Frame[] = [
   },
 ]
 
-const HELICOPTER_INKS = ['#5b6573', '#3a424d', '#7cc4e8', '#aab2bc', '#15191e', '#ffe08a']
+const HELICOPTER_INKS = ["#5b6573", "#3a424d", "#7cc4e8", "#aab2bc", "#15191e", "#ffe08a"]
 
 /** A helicopter facing left; the rotors turn between a long and a short bar. */
 const HELICOPTER_FRAMES: readonly Frame[] = [
@@ -115,14 +115,14 @@ const HELICOPTER_FRAMES: readonly Frame[] = [
     ],
   },
   {
-    phase: 'a',
+    phase: "a",
     blocks: [
       [3, 0, 7, 1, 3],
       [14, 2, 1, 4, 3],
     ],
   },
   {
-    phase: 'b',
+    phase: "b",
     blocks: [
       [1, 0, 11, 1, 3],
       [14, 3, 1, 2, 3],
@@ -140,7 +140,7 @@ const DROP = (
 )
 
 /** The patrols of the zombie around `target`, as running animations. */
-const patrolsAround = (target: EventTarget | null) => (target as Element | null)?.closest('.brand-zombie')?.getAnimations() ?? []
+const patrolsAround = (target: EventTarget | null) => (target as Element | null)?.closest(".brand-zombie")?.getAnimations() ?? []
 
 /**
  * The kingdom of the brand under siege: zombies walk around its name. Pointed
@@ -159,20 +159,20 @@ export function BrandScene() {
     const fall = (event: AnimationEvent) => {
       const patrols = patrolsAround(event.target)
 
-      if (event.animationName === 'brand-die') {
+      if (event.animationName === "brand-die") {
         for (const patrol of patrols) patrol.pause()
-      } else if (event.animationName === 'brand-rise') {
+      } else if (event.animationName === "brand-rise") {
         for (const patrol of patrols) patrol.play()
       }
     }
 
-    root.addEventListener('animationstart', fall)
-    return () => root.removeEventListener('animationstart', fall)
+    root.addEventListener("animationstart", fall)
+    return () => root.removeEventListener("animationstart", fall)
   }, [])
 
   return (
     <span ref={scene} className="brand-scene" aria-hidden="true">
-      {(['under-left', 'under-right', 'top-left', 'top-right'] as const).map((place) => (
+      {(["under-left", "under-right", "top-left", "top-right"] as const).map((place) => (
         <span key={place} className={`brand-zombie brand-zombie--${place}`}>
           <span className="brand-zombie__body">{ZOMBIE}</span>
         </span>

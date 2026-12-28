@@ -2,7 +2,7 @@
  * The name and health of a teammate, over their head. Drawn at the same size at
  * any distance and through walls, so the squad can always be found.
  */
-import * as THREE from 'three'
+import * as THREE from "three"
 
 const WIDTH = 256
 const HEIGHT = 72
@@ -14,7 +14,7 @@ export const TAG_HEIGHT = 2.15
 export class PlayerTag {
   readonly sprite: THREE.Sprite
   readonly #name: string
-  readonly #canvas = document.createElement('canvas')
+  readonly #canvas = document.createElement("canvas")
   readonly #map = new THREE.CanvasTexture(this.#canvas)
   #drawn = -1
 
@@ -36,22 +36,22 @@ export class PlayerTag {
     if (filled === this.#drawn) return
 
     this.#drawn = filled
-    const context = this.#canvas.getContext('2d')
+    const context = this.#canvas.getContext("2d")
 
     if (!context) return
 
     context.clearRect(0, 0, WIDTH, HEIGHT)
     context.font = 'bold 34px "Saira Semi Condensed", sans-serif'
-    context.textAlign = 'center'
-    context.textBaseline = 'middle'
+    context.textAlign = "center"
+    context.textBaseline = "middle"
     context.lineWidth = 6
-    context.strokeStyle = '#000'
-    context.fillStyle = '#fff'
+    context.strokeStyle = "#000"
+    context.fillStyle = "#fff"
     context.strokeText(this.#name, WIDTH / 2, 24)
     context.fillText(this.#name, WIDTH / 2, 24)
-    context.fillStyle = '#000'
+    context.fillStyle = "#000"
     context.fillRect(38, 48, 180, 18)
-    context.fillStyle = filled <= LOW * 100 ? '#e0483a' : '#5fc46a'
+    context.fillStyle = filled <= LOW * 100 ? "#e0483a" : "#5fc46a"
     context.fillRect(42, 52, (172 * filled) / 100, 10)
     this.#map.needsUpdate = true
   }

@@ -2,7 +2,7 @@
  * Health bar floating over one monster, drawn from its first wound on. A pale
  * trail shows what the last hits took before it drains.
  */
-import * as THREE from 'three'
+import * as THREE from "three"
 
 export const BAR_WIDTH = 0.9
 const BAR_HEIGHT = 0.1
@@ -70,7 +70,7 @@ export class HealthBarView {
       this.group.add(sprite)
     }
 
-    this.group.name = 'health-bar'
+    this.group.name = "health-bar"
     this.group.visible = false
   }
 

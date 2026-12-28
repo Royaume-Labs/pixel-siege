@@ -1,17 +1,17 @@
 /* What a link may touch of the run it is wired into. */
-import type { EventBus } from '@/game/core/event-bus'
-import type { Player } from '@/game/entities/player/player'
-import type { Session } from '@/game/net/session'
-import type { WeaponRegistry } from '@/game/weapons/weapon-registry'
-import type { World } from '@/game/world/world'
-import type { EnemySystem } from '@/game/systems/enemies/enemy-system'
-import type { GroundWeaponSystem } from '@/game/systems/ground-weapon-system'
-import type { Checkpoint, Parked, Rejoin } from '@/game/systems/multiplayer/checkpoint'
-import type { SceneAction } from '@/game/systems/multiplayer/messages'
-import type { DropSystem } from '@/game/systems/drop/drop-system'
-import type { ProjectileInput } from '@/game/systems/combat/projectile-system'
-import type { LootSystem } from '@/game/systems/progression/loot-system'
-import type { ProgressionSystem } from '@/game/systems/progression/progression-system'
+import type { EventBus } from "@/game/core/event-bus"
+import type { Player } from "@/game/entities/player/player"
+import type { Session } from "@/game/net/session"
+import type { WeaponRegistry } from "@/game/weapons/weapon-registry"
+import type { World } from "@/game/world/world"
+import type { EnemySystem } from "@/game/systems/enemies/enemy-system"
+import type { GroundWeaponSystem } from "@/game/systems/ground-weapon-system"
+import type { Checkpoint, Parked, Rejoin } from "@/game/systems/multiplayer/checkpoint"
+import type { SceneAction } from "@/game/systems/multiplayer/messages"
+import type { DropSystem } from "@/game/systems/drop/drop-system"
+import type { ProjectileInput } from "@/game/systems/combat/projectile-system"
+import type { LootSystem } from "@/game/systems/progression/loot-system"
+import type { ProgressionSystem } from "@/game/systems/progression/progression-system"
 
 export interface LinkContext {
   session: Session
@@ -24,7 +24,7 @@ export interface LinkContext {
   loot: () => LootSystem
   ground: () => GroundWeaponSystem | null
   /** Draw the shot another player fired. */
-  gunfire(shot: Extract<SceneAction, { type: 'gunfire' }>): void
+  gunfire(shot: Extract<SceneAction, { type: "gunfire" }>): void
   /** Show a round another player sent flying, without its damage. */
   ghostRound(round: ProjectileInput): void
   /** Another player's blast went off here. */
@@ -41,21 +41,21 @@ export interface LinkContext {
   /** The arrival under way or done; `null` in a run without one. */
   drop?(): DropSystem | null
   /** A player asks to stand, jump or skip. */
-  dropAction?(from: number, action: 'stand' | 'jump' | 'skip'): void
+  dropAction?(from: number, action: "stand" | "jump" | "skip"): void
   /** The run is over for everyone. */
   end(): void
 }
 
 /** The part a session plays in a run, on the host or on a guest. */
 export interface Link {
-  readonly role: 'host' | 'guest'
+  readonly role: "host" | "guest"
   /** The players on the other machines. */
   readonly others: readonly Player[]
   update(dt: number): void
   /** Send the server the state of the run; the host alone holds it. */
   checkpoint?(): void
   /** A guest asks the host for a part of the arrival. */
-  ask?(action: 'stand' | 'jump' | 'skip'): void
+  ask?(action: "stand" | "jump" | "skip"): void
   /** A scenery change made by the local player. */
   act(action: SceneAction): void
   /** The local player opens or leaves their pause menu. */

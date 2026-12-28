@@ -1,6 +1,6 @@
 const VISIBLE_RANGE_DEGREES = 120
 const TICK_STEP_DEGREES = 15
-const CARDINAL_LABELS: Readonly<Record<number, string>> = Object.freeze({ 0: 'N', 45: 'NE', 90: 'E', 135: 'SE', 180: 'S', 225: 'SO', 270: 'O', 315: 'NO' })
+const CARDINAL_LABELS: Readonly<Record<number, string>> = Object.freeze({ 0: "N", 45: "NE", 90: "E", 135: "SE", 180: "S", 225: "SO", 270: "O", 315: "NO" })
 
 interface CompassTick {
   key: number
@@ -46,7 +46,7 @@ export function CompassBar({ heading }: CompassBarProps) {
         {getCompassTicks(heading).map((tick) => (
           <span
             key={tick.key}
-            className={tick.cardinal ? 'compass-bar__tick compass-bar__tick--cardinal' : 'compass-bar__tick'}
+            className={tick.cardinal ? "compass-bar__tick compass-bar__tick--cardinal" : "compass-bar__tick"}
             style={{ left: `${tick.left}%` }}
           >
             <span className="compass-bar__mark" />

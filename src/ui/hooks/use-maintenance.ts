@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState } from "react"
 
 /** Seconds between two reads of the maintenance state. */
 const POLL_MS = 15_000
@@ -9,7 +9,7 @@ export function useMaintenance() {
 
   useEffect(() => {
     const read = () =>
-      void fetch('/api/maintenance', { signal: AbortSignal.timeout(5000) })
+      void fetch("/api/maintenance", { signal: AbortSignal.timeout(5000) })
         .then((answer) => (answer.ok ? answer.json() : { enabled: false }))
         .then(({ enabled }) => setEnabled(Boolean(enabled)))
         .catch(() => undefined)

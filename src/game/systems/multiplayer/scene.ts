@@ -2,8 +2,8 @@
  * Scenery kept alike on every machine: what one player breaks or moves is
  * done again by the others.
  */
-import type { LinkContext } from '@/game/systems/multiplayer/context'
-import type { SceneAction } from '@/game/systems/multiplayer/messages'
+import type { LinkContext } from "@/game/systems/multiplayer/context"
+import type { SceneAction } from "@/game/systems/multiplayer/messages"
 
 export function createScene(context: LinkContext, act: (action: SceneAction) => void) {
   /** Ground weapons every machine knows of. */
@@ -25,11 +25,11 @@ export function createScene(context: LinkContext, act: (action: SceneAction) => 
       const now = snapshot()
 
       for (const [key, item] of known) {
-        if (!now.has(key)) act({ type: 'weapon-removed', ...item })
+        if (!now.has(key)) act({ type: "weapon-removed", ...item })
       }
 
       for (const [key, item] of now) {
-        if (!known.has(key)) act({ type: 'weapon-added', ...item })
+        if (!known.has(key)) act({ type: "weapon-added", ...item })
       }
 
       known = now
@@ -37,14 +37,14 @@ export function createScene(context: LinkContext, act: (action: SceneAction) => 
     apply(action: SceneAction) {
       const ground = context.ground()
 
-      if (action.type === 'gunfire') {
+      if (action.type === "gunfire") {
         context.gunfire(action)
-      } else if (action.type === 'round') {
+      } else if (action.type === "round") {
         context.ghostRound(action.round)
-      } else if (action.type === 'blast') {
+      } else if (action.type === "blast") {
         const { x, y, z, radius } = action
         context.boom(x, y, z, radius)
-      } else if (action.type === 'weapon-added') {
+      } else if (action.type === "weapon-added") {
         const { weapon, rarity, tunes, tags, x, y, z } = action
         const runtime = context.weapons.createInstance(weapon, { rarityIdx: rarity })
         runtime.tunes = { ...tunes }

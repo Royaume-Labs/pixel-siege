@@ -1,5 +1,5 @@
 /* The wallet served by `server/roy.ts`: the API key never reaches here. */
-import type { PaymentResult, Purchase, Wallet } from '@/shared/types/wallet'
+import type { PaymentResult, Purchase, Wallet } from "@/shared/types/wallet"
 
 interface WalletState {
   enabled?: boolean
@@ -18,7 +18,7 @@ export class RoyWallet implements Wallet {
   /** Reads the balance again: the casino moves it too. */
   async refresh() {
     try {
-      const response = await this.#fetch('/api/roy/wallet')
+      const response = await this.#fetch("/api/roy/wallet")
 
       if (!response.ok) throw new Error(`Status ${response.status}`)
 
@@ -26,7 +26,7 @@ export class RoyWallet implements Wallet {
       this.enabled = state.enabled === true
       this.balance = state.balance ?? null
     } catch (error) {
-      console.error('Cannot read the ROY balance', error)
+      console.error("Cannot read the ROY balance", error)
     }
   }
 
@@ -50,9 +50,9 @@ export class RoyWallet implements Wallet {
     },
   ): Promise<Purchase> {
     try {
-      const response = await this.#fetch('/api/roy/purchases', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+      const response = await this.#fetch("/api/roy/purchases", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ item, wave, weapon }),
       })
 
@@ -66,19 +66,19 @@ export class RoyWallet implements Wallet {
       this.balance = balance ?? this.balance
       return {
         result,
-        receipt: typeof receipt === 'string' ? receipt : null,
+        receipt: typeof receipt === "string" ? receipt : null,
       }
     } catch (error) {
-      console.error('Cannot pay in ROY', error)
-      return { result: 'unavailable', receipt: null }
+      console.error("Cannot pay in ROY", error)
+      return { result: "unavailable", receipt: null }
     }
   }
 
   async refund(receipt: string): Promise<PaymentResult> {
     try {
-      const response = await this.#fetch('/api/roy/refunds', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+      const response = await this.#fetch("/api/roy/refunds", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ receipt }),
       })
 
@@ -91,16 +91,16 @@ export class RoyWallet implements Wallet {
       this.balance = balance ?? this.balance
       return result
     } catch (error) {
-      console.error('Cannot be paid back in ROY', error)
-      return 'unavailable'
+      console.error("Cannot be paid back in ROY", error)
+      return "unavailable"
     }
   }
 
   async reward(wave: number, kills: Record<string, number> = {}) {
     try {
-      const response = await this.#fetch('/api/roy/rewards', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+      const response = await this.#fetch("/api/roy/rewards", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ wave, kills }),
       })
 
@@ -113,7 +113,7 @@ export class RoyWallet implements Wallet {
       this.balance = balance ?? this.balance
       return amount
     } catch (error) {
-      console.error('Cannot collect ROY', error)
+      console.error("Cannot collect ROY", error)
       return 0
     }
   }

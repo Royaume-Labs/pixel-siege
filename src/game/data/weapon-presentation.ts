@@ -1,5 +1,5 @@
-import { ARSENAL } from '@/game/data/arsenal'
-import { deepFreeze } from '@/shared/utils/deep-freeze'
+import { ARSENAL } from "@/game/data/arsenal"
+import { deepFreeze } from "@/shared/utils/deep-freeze"
 
 const DEFAULT_BEAM = Object.freeze({ color: 0xffe9a8, life: 0.06, thickness: 0.035, pierceLife: 0.18, pierceThickness: 0.07 })
 
@@ -28,29 +28,29 @@ function weaponPresentation({ sfx, beam }: { sfx: string; beam?: Partial<BeamSty
 /** How each weapon sounds and what its shots look like. Gameplay never reads it. */
 export const WEAPON_PRESENTATION: Readonly<Record<string, WeaponPresentation>> = deepFreeze(
   withArsenal({
-    pistol: weaponPresentation({ sfx: 'pistol' }),
-    smg: weaponPresentation({ sfx: 'smg' }),
-    shotgun: weaponPresentation({ sfx: 'shotgun' }),
-    rifle: weaponPresentation({ sfx: 'pistol' }),
+    pistol: weaponPresentation({ sfx: "pistol" }),
+    smg: weaponPresentation({ sfx: "smg" }),
+    shotgun: weaponPresentation({ sfx: "shotgun" }),
+    rifle: weaponPresentation({ sfx: "pistol" }),
     sniper: weaponPresentation({
-      sfx: 'sniper',
+      sfx: "sniper",
       beam: { color: 0xb48cff },
     }),
     railgun: weaponPresentation({
-      sfx: 'rail',
+      sfx: "rail",
       beam: { color: 0x7df9ff },
     }),
-    minigun: weaponPresentation({ sfx: 'minigun' }),
-    rocket: weaponPresentation({ sfx: 'rocket' }),
+    minigun: weaponPresentation({ sfx: "minigun" }),
+    rocket: weaponPresentation({ sfx: "rocket" }),
     tesla: weaponPresentation({
-      sfx: 'tesla',
+      sfx: "tesla",
       beam: { color: 0x9df5ff, life: 0.16, thickness: 0.07, primaryThickness: 0.07, chainThickness: 0.05 },
     }),
     axe: weaponPresentation({
-      sfx: 'melee',
+      sfx: "melee",
       beam: { color: 0xfff2c0, life: 0.12, thickness: 0.05 },
     }),
-    grenade: weaponPresentation({ sfx: 'melee' }),
+    grenade: weaponPresentation({ sfx: "melee" }),
   }),
 )
 

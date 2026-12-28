@@ -1,20 +1,20 @@
-import { describe, expect, it } from 'vitest'
-import type { GameLoop } from '@/game/core/game-loop'
-import { Game } from '@/game/core/game'
-import { ACTOR_EVENTS } from '@/game/entities/actor'
-import { DIFFICULTIES } from '@/game/data/difficulties'
-import { Player } from '@/game/entities/player/player'
-import type { PlayerMessage, Session, SessionMessage } from '@/game/net/session'
-import { World } from '@/game/world/world'
-import { ENEMY_EVENTS } from '@/game/systems/enemies/enemy-system'
-import { enemyRow, playerRow } from '@/game/systems/multiplayer/rows'
-import { createWounds } from '@/game/entities/enemy/wounds'
-import { EventBus } from '@/game/core/event-bus'
-import { createEnemyRegistry } from '@/game/systems/enemies/enemy-registry'
+import { describe, expect, it } from "vitest"
+import type { GameLoop } from "@/game/core/game-loop"
+import { Game } from "@/game/core/game"
+import { ACTOR_EVENTS } from "@/game/entities/actor"
+import { DIFFICULTIES } from "@/game/data/difficulties"
+import { Player } from "@/game/entities/player/player"
+import type { PlayerMessage, Session, SessionMessage } from "@/game/net/session"
+import { World } from "@/game/world/world"
+import { ENEMY_EVENTS } from "@/game/systems/enemies/enemy-system"
+import { enemyRow, playerRow } from "@/game/systems/multiplayer/rows"
+import { createWounds } from "@/game/entities/enemy/wounds"
+import { EventBus } from "@/game/core/event-bus"
+import { createEnemyRegistry } from "@/game/systems/enemies/enemy-registry"
 
 /** A host whose one guest is driven by the test. */
 class FakeSession implements Session {
-  code: string | null = 'TEST'
+  code: string | null = "TEST"
   readonly id = 0
   readonly isHost = true
   readonly sent: PlayerMessage[] = []
@@ -49,19 +49,19 @@ class FakeSession implements Session {
   }
   /** What the guest tells the host. */
   say(data: unknown) {
-    for (const listener of this.#listeners) listener({ type: 'input', from: 1, data })
+    for (const listener of this.#listeners) listener({ type: "input", from: 1, data })
   }
 }
 
 function host(session: Session) {
   const game = new Game({ loop: { start() {}, stop() {} } as unknown as GameLoop, world: new World() })
-  game.startRun('HOST', { session })
+  game.startRun("HOST", { session })
   game.startWaves()
   return game
 }
 
-describe('the host of a session', () => {
-  it('shows its own hits and feels its own blows, not those of its guest', () => {
+describe("the host of a session", () => {
+  it("shows its own hits and feels its own blows, not those of its guest", () => {
     const session = new FakeSession()
     const game = host(session)
     const events = new EventBus()
@@ -70,7 +70,7 @@ describe('the host of a session', () => {
       events,
       position: { x: 30, y: 0, z: 0 },
     })
-    session.say({ type: 'pose', row: playerRow(guest) })
+    session.say({ type: "pose", row: playerRow(guest) })
     const remote = game.link!.others[0]!
 
     const numbers: number[] = []
@@ -80,14 +80,14 @@ describe('the host of a session', () => {
         actor: { type: string }
         damage: number
       }
-      if (actor !== game.player && actor.type === 'enemy') numbers.push(damage)
+      if (actor !== game.player && actor.type === "enemy") numbers.push(damage)
     })
     game.events.on(ENEMY_EVENTS.PLAYER_HURT, (payload: unknown) => {
       hurts.push((payload as { damage: number }).damage)
     })
 
     // A zombie strikes the guest: the host neither bleeds nor flinches.
-    const zombie = game.enemySystem!.spawn('zombie-standard', { x: 31, z: 0 })
+    const zombie = game.enemySystem!.spawn("zombie-standard", { x: 31, z: 0 })
     zombie.spawnT = 0
     remote.invuln = 0
 
@@ -96,7 +96,7 @@ describe('the host of a session', () => {
     expect(hurts).toEqual([])
     expect(game.hurtCount).toBe(0)
     const told = session.sent.flatMap((message) =>
-      message.type === 'snapshot'
+      message.type === "snapshot"
         ? (
             message.data as {
               events: {
@@ -108,7 +108,7 @@ describe('the host of a session', () => {
           ).events
         : [],
     )
-    expect(told).toContainEqual({ type: 'hurt', to: 1, damage: 10 })
+    expect(told).toContainEqual({ type: "hurt", to: 1, damage: 10 })
 
     // The host shoots: the number shows, wherever the zombie stands.
     const target = game.enemySystem!.enemies.find((enemy) => enemy.alive)!
@@ -120,9 +120,9 @@ describe('the host of a session', () => {
     game.dispose()
   })
 
-  it('carries whole wounds without writing them again', () => {
+  it("carries whole wounds without writing them again", () => {
     const registry = createEnemyRegistry()
-    const enemy = registry.create('zombie-standard', {
+    const enemy = registry.create("zombie-standard", {
       id: 7,
       position: { x: 0, y: 0, z: 0 },
       difficulty: DIFFICULTIES.normal,
@@ -133,7 +133,7 @@ describe('the host of a session', () => {
 
     expect(enemyRow(enemy).wounds).toBe(JSON.stringify({ ...createWounds(), burst: undefined }))
 
-    enemy.wound({ zone: 'legs', x: 0, y: 0, z: 0 }, 1e6, 'shot')
+    enemy.wound({ zone: "legs", x: 0, y: 0, z: 0 }, 1e6, "shot")
     expect(enemyRow(enemy).wounds).not.toBe(JSON.stringify({ ...createWounds(), burst: undefined }))
     expect(JSON.parse(enemyRow(enemy).wounds as string)).toMatchObject({ legs: true })
   })

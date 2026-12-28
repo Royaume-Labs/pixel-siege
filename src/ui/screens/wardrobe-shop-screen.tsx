@@ -3,38 +3,38 @@
  * share off, or its pieces one by one; and the skins given, to take. The
  * page of a skin shows it on the soldier with what it holds.
  */
-import { useEffect, useState } from 'react'
-import { OUTFIT_DISCOUNTS, outfitByKey, outfitKey, WARDROBE_SLOTS, type Outfit } from '@/game/data/wardrobe'
-import type { WardrobePurchase } from '@/shared/types/wardrobe'
-import { Button } from '@/ui/components/button'
-import { PageScreen } from '@/ui/components/page-screen'
-import { OutfitGrid } from '@/ui/screens/outfit-grid'
-import { OutfitPage, type PieceRef } from '@/ui/screens/outfit-page'
-import { PiecesShop } from '@/ui/screens/pieces-shop'
-import type { WardrobeScreenProps } from '@/ui/screens/wardrobe-screen'
-import { soldCollections } from '@/ui/screens/wardrobe-wording'
+import { useEffect, useState } from "react"
+import { OUTFIT_DISCOUNTS, outfitByKey, outfitKey, WARDROBE_SLOTS, type Outfit } from "@/game/data/wardrobe"
+import type { WardrobePurchase } from "@/shared/types/wardrobe"
+import { Button } from "@/ui/components/button"
+import { PageScreen } from "@/ui/components/page-screen"
+import { OutfitGrid } from "@/ui/screens/outfit-grid"
+import { OutfitPage, type PieceRef } from "@/ui/screens/outfit-page"
+import { PiecesShop } from "@/ui/screens/pieces-shop"
+import type { WardrobeScreenProps } from "@/ui/screens/wardrobe-screen"
+import { soldCollections } from "@/ui/screens/wardrobe-wording"
 
 /** The shop sells what the wardrobe dresses the soldier with, whole outfits, and hands the gifts over. */
 export type WardrobeShopScreenProps = WardrobeScreenProps & {
-  onBuyOutfit: (collection: string, number: number) => Promise<WardrobePurchase | 'failed'>
+  onBuyOutfit: (collection: string, number: number) => Promise<WardrobePurchase | "failed">
   /** Takes a skin the player was given, as `collection:number`. */
-  onClaimGift: (gift: string) => Promise<WardrobePurchase | 'failed'>
+  onClaimGift: (gift: string) => Promise<WardrobePurchase | "failed">
   /** The skin whose page opens first, as `collection:number`. */
   opened?: string
 }
 
-type Mode = 'outfits' | 'pieces'
+type Mode = "outfits" | "pieces"
 
 const SHARES = Object.values(OUTFIT_DISCOUNTS)
 const MOST = Math.round(Math.max(...SHARES) * 100)
 const LEAST = Math.round(Math.min(...SHARES) * 100)
 const NOTES: Readonly<Record<Mode, string>> = {
   outfits: `Skin complet : ${MOST}\u00a0% de moins sur les plus communs, ${LEAST}\u00a0% sur les plus rares.`,
-  pieces: 'Chaque pièce à son prix ; le skin complet en prend une part, plus grande quand il est commun.',
+  pieces: "Chaque pièce à son prix ; le skin complet en prend une part, plus grande quand il est commun.",
 }
 
 export function WardrobeShopScreen({ collections, onBuyOutfit, onClaimGift, opened: first, onRefresh, onBack, ...rest }: WardrobeShopScreenProps) {
-  const [mode, setMode] = useState<Mode>('outfits')
+  const [mode, setMode] = useState<Mode>("outfits")
   /** The collection to show first in the pieces, after leaving a skin's page. */
   const [focus, setFocus] = useState<string | undefined>()
   /** The piece to try on first in the pieces, asked from the contents of a skin. */
@@ -81,13 +81,13 @@ export function WardrobeShopScreen({ collections, onBuyOutfit, onClaimGift, open
         onPieces={() => {
           setPicked(null)
           setFocus(opened.collection)
-          setMode('pieces')
+          setMode("pieces")
           setOpened(null)
         }}
         onPiece={(piece) => {
           setPicked(piece)
           setFocus(undefined)
-          setMode('pieces')
+          setMode("pieces")
           setOpened(null)
         }}
         onBack={() => setOpened(null)}
@@ -100,27 +100,27 @@ export function WardrobeShopScreen({ collections, onBuyOutfit, onClaimGift, open
       {gifts.length > 0 && (
         <div className="shop__gift" role="status">
           <span className="shop__gift-text">
-            <b>Vous avez {gifts.length > 1 ? 'des cadeaux' : 'un cadeau'}</b> : {gifts.map(({ name }) => name).join(', ')} vous{' '}
-            {gifts.length > 1 ? 'sont offerts' : 'est offert'}.
+            <b>Vous avez {gifts.length > 1 ? "des cadeaux" : "un cadeau"}</b> : {gifts.map(({ name }) => name).join(", ")} vous{" "}
+            {gifts.length > 1 ? "sont offerts" : "est offert"}.
           </span>
           {gifts.map((outfit) => (
             <Button key={outfitKey(outfit)} variant="primary" onClick={() => setOpened(outfit)}>
-              {gifts.length > 1 ? outfit.name : 'RÉCUPÉRER'}
+              {gifts.length > 1 ? outfit.name : "RÉCUPÉRER"}
             </Button>
           ))}
         </div>
       )}
       <div className="shop-character__bar">
         <div className="rooms__privacy" role="group" aria-label="Affichage">
-          <Button aria-pressed={mode === 'outfits'} onClick={() => setMode('outfits')}>
+          <Button aria-pressed={mode === "outfits"} onClick={() => setMode("outfits")}>
             SKINS COMPLETS
           </Button>
           <Button
-            aria-pressed={mode === 'pieces'}
+            aria-pressed={mode === "pieces"}
             onClick={() => {
               setPicked(null)
               setFocus(undefined)
-              setMode('pieces')
+              setMode("pieces")
             }}
           >
             PIÈCES SÉPARÉES
@@ -128,7 +128,7 @@ export function WardrobeShopScreen({ collections, onBuyOutfit, onClaimGift, open
         </div>
         <p className="ui-note">{NOTES[mode]}</p>
       </div>
-      {mode === 'outfits' ? (
+      {mode === "outfits" ? (
         <OutfitGrid collections={sold} owned={owned} look={look} createPreview={rest.createPreview} gifts={given} onOpen={setOpened} />
       ) : (
         <PiecesShop

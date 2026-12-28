@@ -1,4 +1,4 @@
-import { GAME_STATES } from '@/game/core/constants'
+import { GAME_STATES } from "@/game/core/constants"
 
 /**
  * State machine transitions of the game. Each transition method only runs

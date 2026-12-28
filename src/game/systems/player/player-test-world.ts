@@ -1,8 +1,8 @@
-import { Collider } from '@/game/world/collision/collider'
-import type { ColliderConfig } from '@/game/world/collision/collider'
-import type { InputAction } from '@/game/systems/input/input-bindings'
-import type { InputSystem } from '@/game/systems/input/input-system'
-import { World } from '@/game/world/world'
+import { Collider } from "@/game/world/collision/collider"
+import type { ColliderConfig } from "@/game/world/collision/collider"
+import type { InputAction } from "@/game/systems/input/input-bindings"
+import type { InputSystem } from "@/game/systems/input/input-system"
+import { World } from "@/game/world/world"
 
 /**
  * Test helper building a real `World` around one collider box so the player
@@ -24,13 +24,13 @@ export function createBoxWorld({ box = null }: { box?: Collider | null } = {}): 
   const world = new World({
     generator: {
       generate: () => ({
-        seedStr: 'TEST',
+        seedStr: "TEST",
         colliders: box ? [box] : [],
         spawn: { x: 0, z: 0 },
       }),
     },
   })
-  return world.regenerate('TEST')
+  return world.regenerate("TEST")
 }
 
 export type StubInput = InputSystem & {

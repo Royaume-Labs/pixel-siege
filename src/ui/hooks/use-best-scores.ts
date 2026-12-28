@@ -1,16 +1,16 @@
-import { useSyncExternalStore } from 'react'
-import type { BestScore } from '@/ui/screens/statistics-screen'
+import { useSyncExternalStore } from "react"
+import type { BestScore } from "@/ui/screens/statistics-screen"
 
-const KEY = 'pixel-siege:best-scores'
+const KEY = "pixel-siege:best-scores"
 const listeners = new Set<() => void>()
 
 /** Stored as text so that the snapshot stays stable between renders. */
 function read() {
   try {
-    return window.localStorage.getItem(KEY) ?? '[]'
+    return window.localStorage.getItem(KEY) ?? "[]"
   } catch {
     // Storage can be refused by the browser: no records then.
-    return '[]'
+    return "[]"
   }
 }
 
@@ -20,7 +20,7 @@ export function parseBestScores(text: string): BestScore[] {
 
     if (!Array.isArray(list)) return []
 
-    return (list as BestScore[]).filter((entry) => typeof entry?.difficulty === 'string' && Number.isFinite(entry.score))
+    return (list as BestScore[]).filter((entry) => typeof entry?.difficulty === "string" && Number.isFinite(entry.score))
   } catch {
     return []
   }

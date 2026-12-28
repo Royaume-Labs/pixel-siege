@@ -1,30 +1,30 @@
-import type { StationOrder } from '@/shared/types/hud'
-import type { PaymentResult, Wallet } from '@/shared/types/wallet'
-import { GAME_STATES, CORE_EVENTS } from '@/game/core/constants'
-import type { Game } from '@/game/core/game'
-import { hashSeed, SeededRandom } from '@/game/core/rng'
-import { KINGDOM_ARMS } from '@/game/data/kingdom-arms'
-import { weaponPrice } from '@/game/data/pricing'
-import { RARITIES } from '@/game/data/rarities'
-import { STATION, STATIONS, SUPPLIES, tuneCap, tunesOf, type StationKind } from '@/game/data/stations'
-import { WAVES } from '@/game/data/waves'
-import { GOLD_ZOMBIE_KIND } from '@/game/data/zombies/gold'
-import { SPAWN_RULES } from '@/game/data/zombies/spawn-rules'
-import { ZOMBIES } from '@/game/data/zombies/index'
-import type { Player } from '@/game/entities/player/player'
-import { PROGRESSION_EVENTS } from '@/game/systems/progression/progression-system'
-import { StationSystem, type Station } from '@/game/systems/progression/station-system'
-import { Collider } from '@/game/world/collision/collider'
-import type { WeaponRuntime } from '@/game/weapons/weapon-runtime'
-import type { SavedRun, SavedStation } from '@/shared/types/saved-run'
-import { announceWeapon, KNIFE_ID } from '@/game/run/kit'
+import type { StationOrder } from "@/shared/types/hud"
+import type { PaymentResult, Wallet } from "@/shared/types/wallet"
+import { GAME_STATES, CORE_EVENTS } from "@/game/core/constants"
+import type { Game } from "@/game/core/game"
+import { hashSeed, SeededRandom } from "@/game/core/rng"
+import { KINGDOM_ARMS } from "@/game/data/kingdom-arms"
+import { weaponPrice } from "@/game/data/pricing"
+import { RARITIES } from "@/game/data/rarities"
+import { STATION, STATIONS, SUPPLIES, tuneCap, tunesOf, type StationKind } from "@/game/data/stations"
+import { WAVES } from "@/game/data/waves"
+import { GOLD_ZOMBIE_KIND } from "@/game/data/zombies/gold"
+import { SPAWN_RULES } from "@/game/data/zombies/spawn-rules"
+import { ZOMBIES } from "@/game/data/zombies/index"
+import type { Player } from "@/game/entities/player/player"
+import { PROGRESSION_EVENTS } from "@/game/systems/progression/progression-system"
+import { StationSystem, type Station } from "@/game/systems/progression/station-system"
+import { Collider } from "@/game/world/collision/collider"
+import type { WeaponRuntime } from "@/game/weapons/weapon-runtime"
+import type { SavedRun, SavedStation } from "@/shared/types/saved-run"
+import { announceWeapon, KNIFE_ID } from "@/game/run/kit"
 
-const NOTICE: Readonly<Record<PaymentResult | 'bought back', string>> = {
-  paid: 'ACHETÉ',
-  'bought back': 'REVENDU',
-  insufficient: 'FONDS INSUFFISANTS',
-  'unknown-player': 'COMPTE ROY INTROUVABLE : PASSEZ PAR LE CASINO',
-  unavailable: 'PAIEMENT INDISPONIBLE',
+const NOTICE: Readonly<Record<PaymentResult | "bought back", string>> = {
+  paid: "ACHETÉ",
+  "bought back": "REVENDU",
+  insufficient: "FONDS INSUFFISANTS",
+  "unknown-player": "COMPTE ROY INTROUVABLE : PASSEZ PAR LE CASINO",
+  unavailable: "PAIEMENT INDISPONIBLE",
 }
 
 /** What a purchase comes to: whether it was paid, and the proof of it. */
@@ -96,7 +96,7 @@ export class StationShop {
 
   /** Stand the stations up for the break, take them away for the wave. */
   update(player: Player) {
-    const open = Boolean(this.#game.world.kingdom) && this.#game.progression?.phase === 'break'
+    const open = Boolean(this.#game.world.kingdom) && this.#game.progression?.phase === "break"
     const standing = this.stations.stations.length > 0
 
     if (open && !standing && player.alive) {
@@ -118,23 +118,23 @@ export class StationShop {
   }
 
   /** The break as a save keeps it: what the wave is worth, whether it was paid, and the choices paid for again. */
-  save(): SavedRun['shop'] {
+  save(): SavedRun["shop"] {
     return {
       killed: Object.fromEntries(this.#killed),
-      unpaid: this.#lastPhase === 'fighting',
+      unpaid: this.#lastPhase === "fighting",
       rerolls: { ...this.#rerolls },
     }
   }
 
   /** Take the break up where a save left it, its stations standing where they stood. */
-  restore(saved: SavedRun['shop'], stations: readonly SavedStation[]) {
+  restore(saved: SavedRun["shop"], stations: readonly SavedStation[]) {
     this.#killed.clear()
 
     for (const [kind, count] of Object.entries(saved.killed)) this.#killed.set(kind, count)
 
     this.#rerolls = { ...saved.rerolls }
     // The wave was paid as the fighting ended, or waits for the phase after it.
-    this.#lastPhase = saved.unpaid ? 'fighting' : (this.#game.progression?.phase ?? null)
+    this.#lastPhase = saved.unpaid ? "fighting" : (this.#game.progression?.phase ?? null)
     if (stations.length) this.#raise(stations.map(({ kind, x, y, z, yaw }) => ({ kind: kind as StationKind, x, y, z, yaw })))
   }
 
@@ -150,7 +150,7 @@ export class StationShop {
   /** Pay the local player when the wave they fought is over, loot of the kills included. */
   rewardWave() {
     const phase = this.#game.progression?.phase ?? null
-    const cleared = this.#lastPhase === 'fighting' && (phase === 'break' || phase === 'choosing')
+    const cleared = this.#lastPhase === "fighting" && (phase === "break" || phase === "choosing")
     this.#lastPhase = phase
 
     if (!cleared || !this.#game.world.kingdom) return
@@ -186,7 +186,7 @@ export class StationShop {
   killed(kind: string) {
     this.#killed.set(kind, (this.#killed.get(kind) ?? 0) + 1)
 
-    if (kind === GOLD_ZOMBIE_KIND) this.#game.notify('CORPS DORÉ : BUTIN DE LA VAGUE À LA CLÉ')
+    if (kind === GOLD_ZOMBIE_KIND) this.#game.notify("CORPS DORÉ : BUTIN DE LA VAGUE À LA CLÉ")
   }
 
   /** Buy at the station the player stands at; the screen stays open. */
@@ -206,28 +206,28 @@ export class StationShop {
     // The run may have ended while the server answered.
     if (this.#game.player !== player) return
 
-    const paid = outcome.result === 'paid'
+    const paid = outcome.result === "paid"
 
     if (paid) {
       deal.give(outcome.receipt)
-      this.#game.audio?.play('purchase')
-      if (order.type !== 'reroll' && order.type !== 'sell') announceWeapon(this.#game)
+      this.#game.audio?.play("purchase")
+      if (order.type !== "reroll" && order.type !== "sell") announceWeapon(this.#game)
     }
 
-    this.#game.notify(NOTICE[paid && order.type === 'sell' ? 'bought back' : outcome.result])
+    this.#game.notify(NOTICE[paid && order.type === "sell" ? "bought back" : outcome.result])
     this.#game.publishHud()
   }
 
   /** Charges the ROY API, which alone decides the price; a sale is paid back. */
   async #pay(deal: Deal): Promise<Outcome> {
     const wallet = this.wallet
-    const failed: Outcome = { result: 'unavailable', receipt: null }
+    const failed: Outcome = { result: "unavailable", receipt: null }
 
     if (!wallet) return failed
 
-    if (deal.item === 'resell') {
+    if (deal.item === "resell") {
       return {
-        result: deal.receipt && wallet.refund ? await wallet.refund(deal.receipt) : 'unavailable',
+        result: deal.receipt && wallet.refund ? await wallet.refund(deal.receipt) : "unavailable",
         receipt: null,
       }
     }
@@ -255,7 +255,7 @@ export class StationShop {
   resalePrice(weapon: WeaponRuntime, wave: number) {
     const { boughtWave, boughtPrice, boughtRarity, boughtReceipt } = weapon.tags
 
-    if (boughtWave !== wave || typeof boughtPrice !== 'number' || typeof boughtReceipt !== 'string') return null
+    if (boughtWave !== wave || typeof boughtPrice !== "number" || typeof boughtReceipt !== "string") return null
     if (boughtRarity !== weapon.rarityIdx || Object.keys(weapon.tunes).length > 0) return null
 
     return boughtPrice
@@ -263,18 +263,18 @@ export class StationShop {
 
   /** What an order hands over, `null` when it cannot be had. */
   deal(player: Player, order: StationOrder): Deal | null {
-    if (order.type === 'sell') {
+    if (order.type === "sell") {
       const weapon = player.weaponry.weapons[order.slot]
 
       if (!weapon || this.resalePrice(weapon, this.#game.progression!.wave) === null) return null
 
       return {
-        item: 'resell',
+        item: "resell",
         receipt: String(weapon.tags.boughtReceipt),
         give: () => this.#takeBack(player, order.slot),
       }
     }
-    if (order.type === 'tune') {
+    if (order.type === "tune") {
       const weapon = player.weaponry.weapons[order.slot]
       const level = weapon?.tunes[order.stat] ?? 0
 
@@ -287,19 +287,19 @@ export class StationShop {
         give: () => void weapon.tune(order.stat, player.mods),
       }
     }
-    if (order.type === 'rarity') {
+    if (order.type === "rarity") {
       const weapon = player.weaponry.weapons[order.slot]
 
       if (!weapon || weapon.id === KNIFE_ID || weapon.rarityIdx >= RARITIES.length - 1) return null
 
       const priced = { id: weapon.id, rarity: weapon.rarityIdx }
       return {
-        item: 'forge',
+        item: "forge",
         weapon: priced,
         give: () => void weapon.upgradeRarity(priced.rarity + 1),
       }
     }
-    if (order.type === 'weapon') {
+    if (order.type === "weapon") {
       const offer = this.armoryOffers(player)[order.index]
       // Thrown on the ground, it is for whoever picks it up.
       if (!offer || (offer.owned && !order.drop)) return null
@@ -308,7 +308,7 @@ export class StationShop {
       const price = weaponPrice(offer, wave)
 
       return {
-        item: 'armory',
+        item: "armory",
         weapon: { id: offer.id, rarity: offer.rarity },
         give: (receipt) => {
           const options = { rarityIdx: offer.rarity, ammoFactor: this.#game.difficulty.startAmmo, mods: player.mods }
@@ -336,10 +336,10 @@ export class StationShop {
         },
       }
     }
-    if (order.type === 'reroll') {
+    if (order.type === "reroll") {
       const { wave } = this.#game.progression!
       return {
-        item: 'reroll',
+        item: "reroll",
         give: () => {
           this.#rerolls = { wave, count: this.#rerollCount(wave) + 1 }
         },
@@ -349,7 +349,7 @@ export class StationShop {
     const kind = order.type
     const { carried } = SUPPLIES[kind]
 
-    if (kind === 'ammo') {
+    if (kind === "ammo") {
       const weapon = player.weaponry.current
 
       if (!weapon || weapon.ammoMax === Infinity) return null

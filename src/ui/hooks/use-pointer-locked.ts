@@ -1,8 +1,8 @@
-import { useSyncExternalStore } from 'react'
+import { useSyncExternalStore } from "react"
 
 function subscribe(onChange: () => void) {
-  document.addEventListener('pointerlockchange', onChange)
-  return () => document.removeEventListener('pointerlockchange', onChange)
+  document.addEventListener("pointerlockchange", onChange)
+  return () => document.removeEventListener("pointerlockchange", onChange)
 }
 
 const locked = () => !!document.pointerLockElement

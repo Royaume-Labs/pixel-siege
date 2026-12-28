@@ -3,17 +3,17 @@
  * the player, it walks, runs, takes its rifle, aims, fires, reloads and
  * salutes, with the clips of the game and real shots.
  */
-import * as THREE from 'three'
+import * as THREE from "three"
 
-import { DEFAULT_SHOT_EFFECTS, SHOT_EFFECTS } from '@/game/data/shot-effects'
-import type { SkinLoadout } from '@/game/data/skins'
-import type { SoldierLook } from '@/game/data/wardrobe'
-import { ArmAnimator, ArmLayer, clipsByName } from '@/game/render/arm-clips'
-import { heldWeapon, type HeldModel } from '@/game/render/arm-weapon'
-import { ASSET_IDS } from '@/game/render/asset-registry'
-import type { ModelSource } from '@/game/render/model-factory'
-import { ShotEffectsView } from '@/game/render/shot-effects-view'
-import { dressSoldier } from '@/game/render/soldier-look'
+import { DEFAULT_SHOT_EFFECTS, SHOT_EFFECTS } from "@/game/data/shot-effects"
+import type { SkinLoadout } from "@/game/data/skins"
+import type { SoldierLook } from "@/game/data/wardrobe"
+import { ArmAnimator, ArmLayer, clipsByName } from "@/game/render/arm-clips"
+import { heldWeapon, type HeldModel } from "@/game/render/arm-weapon"
+import { ASSET_IDS } from "@/game/render/asset-registry"
+import type { ModelSource } from "@/game/render/model-factory"
+import { ShotEffectsView } from "@/game/render/shot-effects-view"
+import { dressSoldier } from "@/game/render/soldier-look"
 
 const FOV = 26
 const SPAN = 3.4
@@ -22,8 +22,8 @@ const TURN = 0.4
 const FADE = 0.32
 /** Bones the weapon clips take over. */
 const UPPER = /^(torso|head|arm_|forearm_|hand_|fingers|fingertips|thumb)/
-const LEGS = '#legs'
-const WEAPON = 'rifle'
+const LEGS = "#legs"
+const WEAPON = "rifle"
 
 interface Step {
   at: number
@@ -77,14 +77,14 @@ export async function createHeroPreview(canvas: HTMLCanvasElement, models: Model
   const held: HeldModel | null = await heldWeapon(WEAPON, models, skins[WEAPON])
 
   if (held) {
-    const bone = soldier.object.getObjectByName('weapon_right') ?? soldier.object
+    const bone = soldier.object.getObjectByName("weapon_right") ?? soldier.object
     bone.add(held.object)
     held.object.visible = false
   }
 
   let current: THREE.AnimationAction | null = null
   function playBody(name: string, loop = true) {
-    const next = actions.get(name) ?? actions.get('idle') ?? null
+    const next = actions.get(name) ?? actions.get("idle") ?? null
 
     if (!next || next === current) return
 
@@ -111,7 +111,7 @@ export async function createHeroPreview(canvas: HTMLCanvasElement, models: Model
     locate: (part: string, out: THREE.Vector3) => {
       if (!held?.object.visible) return null
 
-      const node = held.object.getObjectByName(part === 'muzzle' ? 'muzzle_point' : part)
+      const node = held.object.getObjectByName(part === "muzzle" ? "muzzle_point" : part)
 
       if (!node) return null
 
@@ -124,7 +124,7 @@ export async function createHeroPreview(canvas: HTMLCanvasElement, models: Model
     if (!held) return
 
     arms.shoot()
-    const located = shooter.locate('muzzle', muzzle)
+    const located = shooter.locate("muzzle", muzzle)
 
     if (!located) return
 
@@ -144,7 +144,7 @@ export async function createHeroPreview(canvas: HTMLCanvasElement, models: Model
 
     shown = true
     held.object.visible = true
-    arms.stance = 'hold'
+    arms.stance = "hold"
     arms.draw()
   }
 
@@ -152,22 +152,22 @@ export async function createHeroPreview(canvas: HTMLCanvasElement, models: Model
     shown = false
     if (held) held.object.visible = false
     arms.stop()
-    arms.stance = 'hold'
+    arms.stance = "hold"
     bodyUpper.show(null)
   }
 
   const saluteAt = 10.8
-  const saluteSeconds = actions.get('salute')?.getClip().duration ?? 2.4
+  const saluteSeconds = actions.get("salute")?.getClip().duration ?? 2.4
   const calmAt = saluteAt + Math.max(saluteSeconds, 2.4)
   const loopAt = calmAt + 1.6
   const steps: Step[] = [
     {
       at: 0,
-      run: () => playBody('walk'),
+      run: () => playBody("walk"),
     },
     {
       at: 2.4,
-      run: () => playBody('run'),
+      run: () => playBody("run"),
     },
     {
       at: 4.8,
@@ -178,7 +178,7 @@ export async function createHeroPreview(canvas: HTMLCanvasElement, models: Model
     },
     {
       at: 6.2,
-      run: () => (arms.stance = 'aim'),
+      run: () => (arms.stance = "aim"),
     },
     { at: 6.8, run: fire },
     { at: 7.02, run: fire },
@@ -186,22 +186,22 @@ export async function createHeroPreview(canvas: HTMLCanvasElement, models: Model
     { at: 7.46, run: fire },
     {
       at: 8,
-      run: () => (arms.stance = 'hold'),
+      run: () => (arms.stance = "hold"),
     },
     {
       at: 8.5,
-      run: () => arms.act([{ action: 'reload', seconds: 2.1 }]),
+      run: () => arms.act([{ action: "reload", seconds: 2.1 }]),
     },
     {
       at: saluteAt,
       run: () => {
         holster()
-        playBody('salute', false)
+        playBody("salute", false)
       },
     },
     {
       at: calmAt,
-      run: () => playBody('idle'),
+      run: () => playBody("idle"),
     },
   ]
 
@@ -209,7 +209,7 @@ export async function createHeroPreview(canvas: HTMLCanvasElement, models: Model
     elapsed = 0
     step = 0
     holster()
-    playBody('walk')
+    playBody("walk")
   }
 
   function resize() {
@@ -227,7 +227,7 @@ export async function createHeroPreview(canvas: HTMLCanvasElement, models: Model
   const observer = new ResizeObserver(resize)
   observer.observe(canvas)
   resize()
-  playBody('walk')
+  playBody("walk")
 
   function tick(now: number) {
     if (disposed) return

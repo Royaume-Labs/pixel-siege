@@ -1,9 +1,9 @@
-import type { HudMod, HudVote } from '@/shared/types/hud'
-import { useEffect, useRef, type CSSProperties } from 'react'
-import { CardButton } from '@/ui/components/card-button'
-import { Heading } from '@/ui/components/heading'
-import { Screen } from '@/ui/components/screen'
-import { formatNumber } from '@/ui/screens/hud-format'
+import type { HudMod, HudVote } from "@/shared/types/hud"
+import { useEffect, useRef, type CSSProperties } from "react"
+import { CardButton } from "@/ui/components/card-button"
+import { Heading } from "@/ui/components/heading"
+import { Screen } from "@/ui/components/screen"
+import { formatNumber } from "@/ui/screens/hud-format"
 
 export interface ModsScreenProps {
   mods: readonly HudMod[]
@@ -13,7 +13,7 @@ export interface ModsScreenProps {
   onPick: (id: string) => void
 }
 
-const tint = (color: string) => ({ '--rarity': color }) as CSSProperties
+const tint = (color: string) => ({ "--rarity": color }) as CSSProperties
 
 /** What a mod gives and will give: its level on offer against the last one. */
 function levelLine(mod: HudMod) {
@@ -37,25 +37,25 @@ function levelLine(mod: HudMod) {
 export function ModsScreen({ mods, vote, multiplayer = false, onPick }: ModsScreenProps) {
   const gridRef = useRef<HTMLDivElement>(null)
 
-  useEffect(() => (gridRef.current!.querySelector('button:not(:disabled)') as HTMLButtonElement | null)?.focus(), [vote?.voted])
+  useEffect(() => (gridRef.current!.querySelector("button:not(:disabled)") as HTMLButtonElement | null)?.focus(), [vote?.voted])
 
   const waiting = vote?.voted
     ? vote.voters < vote.players
-      ? `En attente de ${formatNumber(vote.players - vote.voters)} vote${vote.players - vote.voters > 1 ? 's' : ''} · ${Math.floor(vote.seconds / 60)}:${String(vote.seconds % 60).padStart(2, '0')}`
-      : 'La partie reprend…'
+      ? `En attente de ${formatNumber(vote.players - vote.voters)} vote${vote.players - vote.voters > 1 ? "s" : ""} · ${Math.floor(vote.seconds / 60)}:${String(vote.seconds % 60).padStart(2, "0")}`
+      : "La partie reprend…"
     : null
 
   return (
     <Screen
       label="Choix du mod"
-      veil={multiplayer ? 'dim' : 'blur'}
+      veil={multiplayer ? "dim" : "blur"}
       className="ui-screen--centered bonus"
       hints={[
-        { keys: 'Tab', label: 'Naviguer' },
-        { keys: 'Entrée', label: vote ? 'Voter' : 'Choisir' },
+        { keys: "Tab", label: "Naviguer" },
+        { keys: "Entrée", label: vote ? "Voter" : "Choisir" },
       ]}
     >
-      <Heading level={1} title="VAGUE TERMINÉE" subtitle={vote ? 'Votez pour le bonus de toute l’escouade' : 'Choisissez votre prochain bonus'} />
+      <Heading level={1} title="VAGUE TERMINÉE" subtitle={vote ? "Votez pour le bonus de toute l’escouade" : "Choisissez votre prochain bonus"} />
       <div className="ui-card-grid ui-card-grid--picks" ref={gridRef}>
         {mods.map((mod, index) => {
           const count = vote?.tally[index]
@@ -71,7 +71,7 @@ export function ModsScreen({ mods, vote, multiplayer = false, onPick }: ModsScre
                   {levelLine(mod)}
                   {count !== undefined && (
                     <span className="bonus__votes">
-                      {formatNumber(count)} vote{count > 1 ? 's' : ''}
+                      {formatNumber(count)} vote{count > 1 ? "s" : ""}
                     </span>
                   )}
                 </>

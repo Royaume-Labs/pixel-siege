@@ -1,12 +1,12 @@
-import type { TrophyTier } from '@/ui/screens/trophies'
+import type { TrophyTier } from "@/ui/screens/trophies"
 
 /** `[light, dark]` metal of each tier. */
 const METALS: Record<TrophyTier, [string, string]> = {
-  none: ['#4a505c', '#343943'],
-  bronze: ['#d08a4e', '#8c5428'],
-  silver: ['#e6ecf2', '#9aa6b4'],
-  gold: ['#ffd23f', '#c08a10'],
-  platinum: ['#8ff4ff', '#4aa0e0'],
+  none: ["#4a505c", "#343943"],
+  bronze: ["#d08a4e", "#8c5428"],
+  silver: ["#e6ecf2", "#9aa6b4"],
+  gold: ["#ffd23f", "#c08a10"],
+  platinum: ["#8ff4ff", "#4aa0e0"],
 }
 
 /** `[x, y, width, height, shade]` blocks of the cup, on a 16 pixel grid. */
@@ -38,7 +38,7 @@ const CROWN: Partial<Record<TrophyTier, number[][]>> = {
 }
 
 export function TrophyCup({ tier }: { tier: TrophyTier }) {
-  const shades = [...METALS[tier], '#ffffff']
+  const shades = [...METALS[tier], "#ffffff"]
   return (
     <svg className="trophy__cup" viewBox="0 0 16 16" shapeRendering="crispEdges" aria-hidden="true">
       {[...BLOCKS, ...(CROWN[tier] ?? [])].map(([x, y, width, height, shade]) => (

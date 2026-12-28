@@ -6,11 +6,11 @@
  * A shot is queued when the gameplay fires and drawn in the same frame, once
  * the weapon view knows where the muzzle is.
  */
-import * as THREE from 'three'
-import { ParticlePool, type ParticlePoolOptions } from '@/game/render/particle-pool'
-import type { FlashLook, ShotEffects } from '@/game/data/shot-effects'
-import type { Material } from '@/game/data/sounds'
-import type { BeamFx, ParticleFx, Vec3 } from '@/game/weapons/types'
+import * as THREE from "three"
+import { ParticlePool, type ParticlePoolOptions } from "@/game/render/particle-pool"
+import type { FlashLook, ShotEffects } from "@/game/data/shot-effects"
+import type { Material } from "@/game/data/sounds"
+import type { BeamFx, ParticleFx, Vec3 } from "@/game/weapons/types"
 
 const TRACERS = 256
 const CASINGS = 32
@@ -35,7 +35,7 @@ const HIT_COLOURS = new Set([0xffd9a0, 0xffe066])
 /** What leaves a struck surface: sparks, then debris. */
 const IMPACTS: Readonly<
   Record<
-    Material | 'flesh',
+    Material | "flesh",
     {
       sparks: number
       debris: number
@@ -66,7 +66,7 @@ interface Tracer {
   /** Seconds a line drawn at once stays. */
   left: number
   /** Struck surface, until the round gets there. */
-  surface: Material | 'flesh' | null
+  surface: Material | "flesh" | null
   alive: boolean
 }
 
@@ -137,7 +137,7 @@ function dotTexture() {
 /** A blade of flame: a diamond along +Y, one unit long. */
 function petalGeometry() {
   const geometry = new THREE.BufferGeometry()
-  geometry.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0, 0.18, 0.35, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, -0.18, 0.35, 0], 3))
+  geometry.setAttribute("position", new THREE.Float32BufferAttribute([0, 0, 0, 0.18, 0.35, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, -0.18, 0.35, 0], 3))
   return geometry
 }
 
@@ -177,7 +177,7 @@ export class ShotEffectsView {
   constructor(options: ShotEffectsViewOptions = {}) {
     this.#options = options
     this.#random = options.random ?? Math.random
-    this.group.name = 'shot-effects'
+    this.group.name = "shot-effects"
 
     const petal = petalGeometry()
     const heart = new THREE.IcosahedronGeometry(1, 0)
@@ -196,7 +196,7 @@ export class ShotEffectsView {
     // Two crossed blades along the barrel, seen from any side.
     for (let i = 0; i < 2; i++) {
       const mesh = new THREE.Mesh(petal, this.#core)
-      mesh.rotation.set(-Math.PI / 2, (i * Math.PI) / 2, 0, 'ZYX')
+      mesh.rotation.set(-Math.PI / 2, (i * Math.PI) / 2, 0, "ZYX")
       this.#tongues.push(mesh)
       this.#flash.add(mesh)
     }
@@ -265,8 +265,8 @@ export class ShotEffectsView {
 
   /** @param held The weapon in view: where its barrel ends and ejects. */
   update(dt: number, held: HeldWeapon | null, projectiles: readonly Flying[] = []) {
-    const muzzle = held?.locate('muzzle', this.#muzzle) ?? null
-    const ejector = held?.locate('bolt', this.#ejector) ?? null
+    const muzzle = held?.locate("muzzle", this.#muzzle) ?? null
+    const ejector = held?.locate("bolt", this.#ejector) ?? null
     this.#flashLeft -= dt
     // Without a held weapon the flash stays where the shot left from.
     this.#flash.visible = this.#flashLeft > 0 && (!!muzzle || !held)
@@ -514,15 +514,15 @@ export class ShotEffectsView {
     }
   }
 
-  #surface(from: Vec3, to: Vec3): Material | 'flesh' | null {
+  #surface(from: Vec3, to: Vec3): Material | "flesh" | null {
     const reach = Math.hypot(to.x - from.x, to.y - from.y, to.z - from.z)
 
     if (reach > OPEN_AIR) return null
     // A round that stopped short of any scenery stopped in a monster.
-    return this.#options.surfaceAt?.(from, to) ?? 'flesh'
+    return this.#options.surfaceAt?.(from, to) ?? "flesh"
   }
 
-  #impact(at: Vec3, surface: Material | 'flesh', from: Vec3) {
+  #impact(at: Vec3, surface: Material | "flesh", from: Vec3) {
     const { sparks, debris, colour } = IMPACTS[surface]
     // Thrown back towards the shooter.
     const back = this.#back.copy(from).sub(at).normalize()
@@ -535,7 +535,7 @@ export class ShotEffectsView {
       this.#spray(this.#debris, at, back, 3, 0.9, 0.5, colour, 9)
     }
 
-    if (debris && surface !== 'flesh') {
+    if (debris && surface !== "flesh") {
       for (let i = 0; i < 3; i++) {
         this.#spray(this.#smoke, at, back, 0.8, 0.8, 0.6, colour, -0.3)
       }

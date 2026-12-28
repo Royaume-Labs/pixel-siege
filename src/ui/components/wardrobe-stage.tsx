@@ -2,7 +2,7 @@
  * The plate of the soldier in the wardrobe: the game draws it on the canvas,
  * turned by dragging it across.
  */
-import { useRef, type PointerEvent, type ReactNode, type Ref } from 'react'
+import { useRef, type PointerEvent, type ReactNode, type Ref } from "react"
 
 /** Radians turned by each pixel dragged across the soldier. */
 const DRAG_TURN = 0.012

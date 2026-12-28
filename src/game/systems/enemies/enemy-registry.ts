@@ -1,11 +1,11 @@
-import { ZOMBIES, type ZombieKind } from '@/game/data/zombies/index'
-import { ENEMY_TUNING } from '@/game/data/enemy-tuning'
-import type { DifficultyDefinition } from '@/game/data/difficulties'
-import { Enemy } from '@/game/entities/enemy/enemy'
-import { ZOMBIE_CLASSES } from '@/game/entities/enemy/zombies/index'
-import type { EnemyDefinition } from '@/game/data/enemy-definition'
-import type { EventEmitter } from '@/game/core/event-bus'
-import type { Vector3Like } from '@/game/entities/entity'
+import { ZOMBIES, type ZombieKind } from "@/game/data/zombies/index"
+import { ENEMY_TUNING } from "@/game/data/enemy-tuning"
+import type { DifficultyDefinition } from "@/game/data/difficulties"
+import { Enemy } from "@/game/entities/enemy/enemy"
+import { ZOMBIE_CLASSES } from "@/game/entities/enemy/zombies/index"
+import type { EnemyDefinition } from "@/game/data/enemy-definition"
+import type { EventEmitter } from "@/game/core/event-bus"
+import type { Vector3Like } from "@/game/entities/entity"
 
 export interface EnemyArchetype extends EnemyDefinition {
   id: string
@@ -16,14 +16,14 @@ export interface EnemyArchetype extends EnemyDefinition {
 export interface EnemySpawn {
   id: number
   position: Vector3Like
-  difficulty: Pick<DifficultyDefinition, 'hp' | 'dmg' | 'speed'>
+  difficulty: Pick<DifficultyDefinition, "hp" | "dmg" | "speed">
   wave: number
   events: EventEmitter
   /** Gameplay RNG draw in `[0, 1)`. */
   random: () => number
 }
 
-const POSITIVE_FIELDS = ['hp', 'speed', 'dmg', 'radius', 'height'] as const
+const POSITIVE_FIELDS = ["hp", "speed", "dmg", "radius", "height"] as const
 
 /** Open set of enemy archetypes: a new one is data, never a new branch. */
 export class EnemyRegistry {
@@ -32,7 +32,7 @@ export class EnemyRegistry {
   register(definition: EnemyArchetype) {
     const { id } = definition
 
-    if (!id) throw new TypeError('Enemy definition requires an id')
+    if (!id) throw new TypeError("Enemy definition requires an id")
     if (this.#definitions.has(id)) {
       throw new RangeError(`Enemy "${id}" is already registered`)
     }
@@ -97,7 +97,7 @@ export function createEnemyRegistry() {
     registry.register({
       ...definition,
       id,
-      behaviours: ['chase', 'zombie-attack', 'separation', 'avoid-obstacles'],
+      behaviours: ["chase", "zombie-attack", "separation", "avoid-obstacles"],
     })
   }
 

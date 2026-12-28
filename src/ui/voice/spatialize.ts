@@ -1,5 +1,5 @@
 /* How a voice is heard from where the player stands. */
-import type { VoicePosition, VoiceScene } from '@/shared/types/voice'
+import type { VoicePosition, VoiceScene } from "@/shared/types/voice"
 
 /** Metres within which a voice keeps its full level. */
 export const FULL_VOICE_DISTANCE = 4
@@ -11,7 +11,7 @@ export interface Heard {
   pan: number
 }
 
-export function spatialize(listener: VoiceScene['listener'], speaker: VoicePosition | undefined, range: number): Heard {
+export function spatialize(listener: VoiceScene["listener"], speaker: VoicePosition | undefined, range: number): Heard {
   // Outside a run, or before the speaker is known to the game.
   if (!listener || !speaker)
     return {

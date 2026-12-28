@@ -1,6 +1,6 @@
-import { describe, expect, it, vi } from 'vitest'
-import { DEFAULT_DELTA_TIME, MAX_DELTA_TIME } from '@/game/core/constants'
-import { GameLoop } from '@/game/core/game-loop'
+import { describe, expect, it, vi } from "vitest"
+import { DEFAULT_DELTA_TIME, MAX_DELTA_TIME } from "@/game/core/constants"
+import { GameLoop } from "@/game/core/game-loop"
 
 function createLoopHarness() {
   let nextId = 1
@@ -45,8 +45,8 @@ function createLoopHarness() {
   }
 }
 
-describe('GameLoop', () => {
-  it('rejects a game without update() and render()', () => {
+describe("GameLoop", () => {
+  it("rejects a game without update() and render()", () => {
     // @ts-expect-error deliberately invalid
     expect(() => new GameLoop()).toThrow(TypeError)
     // @ts-expect-error deliberately invalid
@@ -55,7 +55,7 @@ describe('GameLoop', () => {
     expect(() => new GameLoop({ render: vi.fn() })).toThrow(TypeError)
   })
 
-  it('requests one frame on start and uses the current clock as reference', () => {
+  it("requests one frame on start and uses the current clock as reference", () => {
     const harness = createLoopHarness()
     harness.setTime(1000)
 
@@ -68,7 +68,7 @@ describe('GameLoop', () => {
     expect(harness.pendingFrames.size).toBe(1)
   })
 
-  it('computes dt in seconds and calls update(dt) then render()', () => {
+  it("computes dt in seconds and calls update(dt) then render()", () => {
     const harness = createLoopHarness()
     harness.loop.start()
 
@@ -80,7 +80,7 @@ describe('GameLoop', () => {
     expect(harness.game.update.mock.invocationCallOrder[0]).toBeLessThan(harness.game.render.mock.invocationCallOrder[0])
   })
 
-  it('chains frames with the elapsed time between animation frames', () => {
+  it("chains frames with the elapsed time between animation frames", () => {
     const harness = createLoopHarness()
     harness.loop.start()
 
@@ -97,7 +97,7 @@ describe('GameLoop', () => {
     expect(harness.pendingFrames.size).toBe(1)
   })
 
-  it('clamps delta time to MAX_DELTA_TIME', () => {
+  it("clamps delta time to MAX_DELTA_TIME", () => {
     const harness = createLoopHarness()
     harness.loop.start()
 
@@ -107,7 +107,7 @@ describe('GameLoop', () => {
     expect(harness.game.update).toHaveBeenCalledWith(MAX_DELTA_TIME)
   })
 
-  it('falls back to DEFAULT_DELTA_TIME when time does not advance', () => {
+  it("falls back to DEFAULT_DELTA_TIME when time does not advance", () => {
     const harness = createLoopHarness()
     harness.loop.start()
 
@@ -117,7 +117,7 @@ describe('GameLoop', () => {
     expect(harness.game.update).toHaveBeenCalledWith(DEFAULT_DELTA_TIME)
   })
 
-  it('falls back to DEFAULT_DELTA_TIME on a backwards timestamp', () => {
+  it("falls back to DEFAULT_DELTA_TIME on a backwards timestamp", () => {
     const harness = createLoopHarness()
     harness.loop.start()
 
@@ -130,7 +130,7 @@ describe('GameLoop', () => {
     ])
   })
 
-  it('does not start a second loop when start() is called twice', () => {
+  it("does not start a second loop when start() is called twice", () => {
     const harness = createLoopHarness()
 
     harness.loop.start()
@@ -144,7 +144,7 @@ describe('GameLoop', () => {
     expect(harness.game.render).toHaveBeenCalledTimes(1)
   })
 
-  it('stops the loop and cancels the pending frame', () => {
+  it("stops the loop and cancels the pending frame", () => {
     const harness = createLoopHarness()
     harness.loop.start()
     const pendingId = [...harness.pendingFrames.keys()][0]
@@ -159,7 +159,7 @@ describe('GameLoop', () => {
     expect(harness.loop.lastTime).toBeNull()
   })
 
-  it('ignores a stale frame callback after stop()', () => {
+  it("ignores a stale frame callback after stop()", () => {
     const harness = createLoopHarness()
     harness.loop.start()
     const staleCallback = harness.takePendingCallback()
@@ -171,7 +171,7 @@ describe('GameLoop', () => {
     expect(harness.game.render).not.toHaveBeenCalled()
   })
 
-  it('does nothing when stop() is called while not running', () => {
+  it("does nothing when stop() is called while not running", () => {
     const harness = createLoopHarness()
 
     harness.loop.stop()
@@ -181,7 +181,7 @@ describe('GameLoop', () => {
     expect(harness.loop.running).toBe(false)
   })
 
-  it('can restart after stop() with a fresh time reference', () => {
+  it("can restart after stop() with a fresh time reference", () => {
     const harness = createLoopHarness()
     harness.loop.start()
     harness.runFrame(16)
@@ -200,7 +200,7 @@ describe('GameLoop', () => {
     expect(harness.pendingFrames.size).toBe(1)
   })
 
-  it('skips render and next frame when stopped during update()', () => {
+  it("skips render and next frame when stopped during update()", () => {
     const harness = createLoopHarness()
     harness.game.update.mockImplementation(() => {
       harness.loop.stop()
@@ -215,7 +215,7 @@ describe('GameLoop', () => {
     expect(harness.loop.running).toBe(false)
   })
 
-  it('does not schedule another frame when stopped during render()', () => {
+  it("does not schedule another frame when stopped during render()", () => {
     const harness = createLoopHarness()
     harness.game.render.mockImplementation(() => {
       harness.loop.stop()
@@ -230,18 +230,18 @@ describe('GameLoop', () => {
     expect(harness.loop.running).toBe(false)
   })
 
-  it('does not leave a pending frame when update() throws', () => {
+  it("does not leave a pending frame when update() throws", () => {
     const harness = createLoopHarness()
     harness.game.update.mockImplementation(() => {
-      throw new Error('boom')
+      throw new Error("boom")
     })
 
     harness.loop.start()
-    expect(() => harness.runFrame(16)).toThrow('boom')
+    expect(() => harness.runFrame(16)).toThrow("boom")
     expect(harness.pendingFrames.size).toBe(0)
   })
 
-  it('ignores non-finite timestamps without poisoning lastTime', () => {
+  it("ignores non-finite timestamps without poisoning lastTime", () => {
     const harness = createLoopHarness()
     harness.loop.start()
 
@@ -261,7 +261,7 @@ describe('GameLoop', () => {
     [144, 60],
     [60, 60],
     [240, 144],
-  ])('on a %i Hz screen capped at %i, draws at the cap', (screen, cap) => {
+  ])("on a %i Hz screen capped at %i, draws at the cap", (screen, cap) => {
     const harness = createLoopHarness()
     harness.loop.maxFps = cap
     harness.loop.start()
@@ -272,7 +272,7 @@ describe('GameLoop', () => {
     expect(Math.abs(drawn - cap)).toBeLessThanOrEqual(1)
   })
 
-  it('does not inflate fps when frames are uneven', () => {
+  it("does not inflate fps when frames are uneven", () => {
     const harness = createLoopHarness()
     harness.loop.start()
 

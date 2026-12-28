@@ -2,31 +2,31 @@
  * Everything drawn of a run. Without a scene nothing is created and the updates
  * do nothing, so a headless game runs the same code.
  */
-import * as THREE from 'three'
-import type { Game } from '@/game/core/game'
-import type { ScopeKind } from '@/game/data/kingdom-arms'
-import { KingZombie } from '@/game/entities/enemy/zombies/index'
-import type { ArmAnimator } from '@/game/render/arm-clips'
-import { DamageNumbersView } from '@/game/render/damage-numbers-view'
-import { EnemyView } from '@/game/render/enemy-view'
-import { ExplosionView } from '@/game/render/explosion-view'
-import { GrenadeArcView } from '@/game/render/grenade-arc-view'
-import { GroundWeaponsView } from '@/game/render/ground-weapons-view'
-import { KingdomView } from '@/game/render/kingdom-view'
-import { Liberation } from '@/game/render/liberation'
-import { LootView } from '@/game/render/loot-view'
-import type { ModelFactory } from '@/game/render/model-factory'
-import type { GltfResource } from '@/game/render/model-loader'
-import { ProjectileView } from '@/game/render/projectile-view'
-import { ShotEffectsView } from '@/game/render/shot-effects-view'
-import { KINGDOM_SKY, SkyView } from '@/game/render/sky-view'
-import { SoldierView } from '@/game/render/soldier-view'
-import { StationView } from '@/game/render/station-view'
-import { KINGDOM_THEME } from '@/game/render/theme'
-import { PlayerWeaponView } from '@/game/render/weapon-view'
-import { ZombieShotsView } from '@/game/render/zombie-shots-view'
-import type { Vec3 } from '@/game/weapons/types'
-import { atmosphereAt } from '@/game/world/environment/atmosphere'
+import * as THREE from "three"
+import type { Game } from "@/game/core/game"
+import type { ScopeKind } from "@/game/data/kingdom-arms"
+import { KingZombie } from "@/game/entities/enemy/zombies/index"
+import type { ArmAnimator } from "@/game/render/arm-clips"
+import { DamageNumbersView } from "@/game/render/damage-numbers-view"
+import { EnemyView } from "@/game/render/enemy-view"
+import { ExplosionView } from "@/game/render/explosion-view"
+import { GrenadeArcView } from "@/game/render/grenade-arc-view"
+import { GroundWeaponsView } from "@/game/render/ground-weapons-view"
+import { KingdomView } from "@/game/render/kingdom-view"
+import { Liberation } from "@/game/render/liberation"
+import { LootView } from "@/game/render/loot-view"
+import type { ModelFactory } from "@/game/render/model-factory"
+import type { GltfResource } from "@/game/render/model-loader"
+import { ProjectileView } from "@/game/render/projectile-view"
+import { ShotEffectsView } from "@/game/render/shot-effects-view"
+import { KINGDOM_SKY, SkyView } from "@/game/render/sky-view"
+import { SoldierView } from "@/game/render/soldier-view"
+import { StationView } from "@/game/render/station-view"
+import { KINGDOM_THEME } from "@/game/render/theme"
+import { PlayerWeaponView } from "@/game/render/weapon-view"
+import { ZombieShotsView } from "@/game/render/zombie-shots-view"
+import type { Vec3 } from "@/game/weapons/types"
+import { atmosphereAt } from "@/game/world/environment/atmosphere"
 
 interface View {
   readonly group: THREE.Object3D
@@ -34,22 +34,22 @@ interface View {
 }
 
 const DISPOSED = [
-  'loot',
-  'chestWeapons',
-  'enemies',
-  'stations',
-  'grenadeArc',
-  'explosions',
-  'zombieShots',
-  'damageNumbers',
-  'shots',
-  'remoteShots',
-  'projectiles',
-  'sky',
-  'weapon',
-  'groundWeapons',
-  'world',
-  'character',
+  "loot",
+  "chestWeapons",
+  "enemies",
+  "stations",
+  "grenadeArc",
+  "explosions",
+  "zombieShots",
+  "damageNumbers",
+  "shots",
+  "remoteShots",
+  "projectiles",
+  "sky",
+  "weapon",
+  "groundWeapons",
+  "world",
+  "character",
 ] as const
 
 const createWeaponState = () => ({ action: null, aiming: false, sprinting: false })
@@ -102,14 +102,14 @@ export class RunViews {
 
     const heightAt = (x: number, z: number) => world.heightAt(x, z)
     this.#liberation = new Liberation()
-    this.loot = this.#show(new LootView({ load: this.modelsOf('loot'), heightAt }))
-    this.enemies = this.#show(new EnemyView({ load: this.modelsOf('enemies'), heightAt }))
+    this.loot = this.#show(new LootView({ load: this.modelsOf("loot"), heightAt }))
+    this.enemies = this.#show(new EnemyView({ load: this.modelsOf("enemies"), heightAt }))
     this.stations = this.#show(new StationView())
     this.grenadeArc = this.#show(new GrenadeArcView())
     this.explosions = this.#show(new ExplosionView())
     this.zombieShots = this.#show(new ZombieShotsView())
 
-    if (typeof document !== 'undefined') {
+    if (typeof document !== "undefined") {
       const surfaceAt = (from: Vec3, to: Vec3) => this.#game.sound.surfaceStruck(from, to)
       this.shots = this.#show(new ShotEffectsView({ surfaceAt, heightAt }))
       this.remoteShots = this.#show(new ShotEffectsView({ surfaceAt, heightAt }))
@@ -155,7 +155,7 @@ export class RunViews {
   }
 
   /** Loader of the models of a folder, none without a browser. */
-  modelsOf(folder: 'loot' | 'enemies') {
+  modelsOf(folder: "loot" | "enemies") {
     const { assetManager, drawn } = this.#game
 
     if (!drawn || !assetManager) return undefined
@@ -191,10 +191,10 @@ export class RunViews {
     this.groundWeapons?.update(dt, game.groundWeapons!.items, player.position)
     const liberating = this.#liberate(dt)
     const rounds = [...(game.projectileSystem?.projectiles ?? []), ...(game.ghostRounds?.projectiles ?? [])]
-    this.projectiles?.update(dt, rounds, this.shownWeapon.locate('muzzle', this.projectiles.muzzle))
+    this.projectiles?.update(dt, rounds, this.shownWeapon.locate("muzzle", this.projectiles.muzzle))
 
     if (this.character) {
-      this.character.relaxed = game.progression?.phase === 'break'
+      this.character.relaxed = game.progression?.phase === "break"
       this.character.update(dt, player)
     }
 

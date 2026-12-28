@@ -1,5 +1,5 @@
 /* Which way the camera looks, for the ray of a shot. */
-import type { Vector3Like } from '@/game/entities/entity'
+import type { Vector3Like } from "@/game/entities/entity"
 
 /** A pose of the camera controller. */
 export interface AimPose {
@@ -15,7 +15,7 @@ export interface AimPose {
 }
 
 export function directionOf({ mode, position, lookAt, rotation }: AimPose): Vector3Like {
-  if (mode === 'lookAt') {
+  if (mode === "lookAt") {
     const x = lookAt.x - position.x
     const y = lookAt.y - position.y
     const z = lookAt.z - position.z

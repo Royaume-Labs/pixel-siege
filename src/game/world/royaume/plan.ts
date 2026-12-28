@@ -1,7 +1,7 @@
 /* The whole kingdom, read once from the owner's map. */
-import { MODELS, PLACEMENTS, ROADS, type ModelName } from '@/game/data/kingdom-map'
-import { dressKingdom } from '@/game/world/royaume/dressing'
-import { plantForest, type Tree } from '@/game/world/royaume/trees'
+import { MODELS, PLACEMENTS, ROADS, type ModelName } from "@/game/data/kingdom-map"
+import { dressKingdom } from "@/game/world/royaume/dressing"
+import { plantForest, type Tree } from "@/game/world/royaume/trees"
 
 /** A model standing in the kingdom. */
 export interface Prop {
@@ -31,7 +31,7 @@ export interface Patch {
   maxx: number
   maxz: number
   y: number
-  ground: 'dirt' | 'grass'
+  ground: "dirt" | "grass"
 }
 
 /** Position and size of a halo, or of the pool of light under a lamp. */
@@ -46,9 +46,9 @@ export interface KingdomScene {
   trees: readonly Tree[]
 }
 
-const LAMPS = new Set<ModelName>(['iron_street_lamp', 'lantern_post'])
+const LAMPS = new Set<ModelName>(["iron_street_lamp", "lantern_post"])
 
-const rows = (list: string) => list.split(',').map((row) => row.split(' ').map(Number))
+const rows = (list: string) => list.split(",").map((row) => row.split(" ").map(Number))
 
 export function planKingdom(): KingdomScene {
   const names = Object.keys(MODELS) as ModelName[]

@@ -1,14 +1,14 @@
-import { WEAPONS } from '@/game/data/weapons'
-import { COMBAT_TUNING, WEAPON_PROFILES } from '@/game/data/weapon-profiles'
-import { WEAPON_PRESENTATION } from '@/game/data/weapon-presentation'
-import { CAPABILITY_KINDS, CapabilityRegistry } from '@/game/weapons/capability-registry'
-import { BUILTIN_DELIVERIES } from '@/game/weapons/capabilities/deliveries'
-import { BUILTIN_MODIFIERS } from '@/game/weapons/capabilities/modifiers'
-import { BUILTIN_PAYLOADS } from '@/game/weapons/capabilities/payloads'
-import { BUILTIN_TRIGGERS } from '@/game/weapons/capabilities/triggers'
-import type { CapabilityDescriptor, WeaponRow, WeaponDefinition } from '@/game/weapons/types'
-import { defineWeapon } from '@/game/weapons/weapon-definition'
-import { WeaponRegistry } from '@/game/weapons/weapon-registry'
+import { WEAPONS } from "@/game/data/weapons"
+import { COMBAT_TUNING, WEAPON_PROFILES } from "@/game/data/weapon-profiles"
+import { WEAPON_PRESENTATION } from "@/game/data/weapon-presentation"
+import { CAPABILITY_KINDS, CapabilityRegistry } from "@/game/weapons/capability-registry"
+import { BUILTIN_DELIVERIES } from "@/game/weapons/capabilities/deliveries"
+import { BUILTIN_MODIFIERS } from "@/game/weapons/capabilities/modifiers"
+import { BUILTIN_PAYLOADS } from "@/game/weapons/capabilities/payloads"
+import { BUILTIN_TRIGGERS } from "@/game/weapons/capabilities/triggers"
+import type { CapabilityDescriptor, WeaponRow, WeaponDefinition } from "@/game/weapons/types"
+import { defineWeapon } from "@/game/weapons/weapon-definition"
+import { WeaponRegistry } from "@/game/weapons/weapon-registry"
 
 /**
  * Build a capability registry preloaded with every built-in capability
@@ -39,17 +39,17 @@ export function createDefaultCapabilityRegistry(): CapabilityRegistry {
 type Profile = (typeof WEAPON_PROFILES)[string]
 
 function buildPayload(row: WeaponRow): CapabilityDescriptor[] {
-  const damage = { type: 'damage' }
+  const damage = { type: "damage" }
 
   if (row.melee) {
-    return [damage, { type: 'knockback', strength: row.melee.knock, duration: COMBAT_TUNING.meleeKnockDuration }]
+    return [damage, { type: "knockback", strength: row.melee.knock, duration: COMBAT_TUNING.meleeKnockDuration }]
   }
 
   const blast = row.rocket ?? row.thrown
 
   if (!blast) return [damage]
 
-  return [damage, { type: 'explode', radius: blast.radius, damagePlayer: 0 }]
+  return [damage, { type: "explode", radius: blast.radius, damagePlayer: 0 }]
 }
 
 function buildDelivery(row: WeaponRow, profile: Profile) {
@@ -74,7 +74,7 @@ function buildDelivery(row: WeaponRow, profile: Profile) {
 function buildModifiers(profile: Profile) {
   const modifiers = (profile.modifiers ?? []) as CapabilityDescriptor[]
   return modifiers.map((modifier) => {
-    if (modifier.type === 'pellet-falloff') {
+    if (modifier.type === "pellet-falloff") {
       return { ...modifier, maxDistance: COMBAT_TUNING.shotgunFalloffDistance, minFactor: COMBAT_TUNING.shotgunFalloffFloor }
     }
 

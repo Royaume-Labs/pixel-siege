@@ -1,9 +1,9 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import { CORE_EVENTS, GAME_STATES } from '@/game/core/constants'
-import { EventBus } from '@/game/core/event-bus'
-import { Game } from '@/game/core/game'
-import { GameLoop } from '@/game/core/game-loop'
-import { World } from '@/game/world/world'
+import { afterEach, describe, expect, it, vi } from "vitest"
+import { CORE_EVENTS, GAME_STATES } from "@/game/core/constants"
+import { EventBus } from "@/game/core/event-bus"
+import { Game } from "@/game/core/game"
+import { GameLoop } from "@/game/core/game-loop"
+import { World } from "@/game/world/world"
 
 function createGame() {
   const loop = { start: vi.fn(), stop: vi.fn() }
@@ -36,36 +36,36 @@ function reachState(game: Game, state: string) {
   }
 }
 
-type TransitionMethod = 'startRun' | 'pause' | 'resume' | 'openMods' | 'closeMods' | 'openShop' | 'closeShop' | 'endRun' | 'returnToMenu' | 'abandonRun'
+type TransitionMethod = "startRun" | "pause" | "resume" | "openMods" | "closeMods" | "openShop" | "closeShop" | "endRun" | "returnToMenu" | "abandonRun"
 
 const TRANSITION_METHODS: TransitionMethod[] = [
-  'startRun',
-  'pause',
-  'resume',
-  'openMods',
-  'closeMods',
-  'openShop',
-  'closeShop',
-  'endRun',
-  'returnToMenu',
-  'abandonRun',
+  "startRun",
+  "pause",
+  "resume",
+  "openMods",
+  "closeMods",
+  "openShop",
+  "closeShop",
+  "endRun",
+  "returnToMenu",
+  "abandonRun",
 ]
 
 const ALLOWED_TRANSITIONS: Record<string, [TransitionMethod, string][]> = {
-  [GAME_STATES.MENU]: [['startRun', GAME_STATES.PLAYING]],
+  [GAME_STATES.MENU]: [["startRun", GAME_STATES.PLAYING]],
   [GAME_STATES.PLAYING]: [
-    ['pause', GAME_STATES.PAUSED],
-    ['openMods', GAME_STATES.MODS],
-    ['openShop', GAME_STATES.SHOP],
-    ['endRun', GAME_STATES.END],
+    ["pause", GAME_STATES.PAUSED],
+    ["openMods", GAME_STATES.MODS],
+    ["openShop", GAME_STATES.SHOP],
+    ["endRun", GAME_STATES.END],
   ],
-  [GAME_STATES.SHOP]: [['closeShop', GAME_STATES.PLAYING]],
+  [GAME_STATES.SHOP]: [["closeShop", GAME_STATES.PLAYING]],
   [GAME_STATES.PAUSED]: [
-    ['resume', GAME_STATES.PLAYING],
-    ['abandonRun', GAME_STATES.MENU],
+    ["resume", GAME_STATES.PLAYING],
+    ["abandonRun", GAME_STATES.MENU],
   ],
-  [GAME_STATES.MODS]: [['closeMods', GAME_STATES.PLAYING]],
-  [GAME_STATES.END]: [['returnToMenu', GAME_STATES.MENU]],
+  [GAME_STATES.MODS]: [["closeMods", GAME_STATES.PLAYING]],
+  [GAME_STATES.END]: [["returnToMenu", GAME_STATES.MENU]],
 }
 
 afterEach(() => {
@@ -73,8 +73,8 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-describe('Game', () => {
-  it('starts in the menu state with empty clock and core dependencies', () => {
+describe("Game", () => {
+  it("starts in the menu state with empty clock and core dependencies", () => {
     const { game, loop } = createGame()
 
     expect(game.state).toBe(GAME_STATES.MENU)
@@ -84,7 +84,7 @@ describe('Game', () => {
     expect(game.loop).toBe(loop)
   })
 
-  it('creates its own EventBus and GameLoop by default', () => {
+  it("creates its own EventBus and GameLoop by default", () => {
     const game = new Game()
 
     expect(game.events).toBeInstanceOf(EventBus)
@@ -92,7 +92,7 @@ describe('Game', () => {
     expect((game.loop as GameLoop).game).toBe(game)
   })
 
-  it('delegates start() and stop() to the loop', () => {
+  it("delegates start() and stop() to the loop", () => {
     const { game, loop } = createGame()
 
     game.start()
@@ -102,7 +102,7 @@ describe('Game', () => {
     expect(loop.stop).toHaveBeenCalledTimes(1)
   })
 
-  it('dispose() stops the loop, clears listeners and is idempotent', () => {
+  it("dispose() stops the loop, clears listeners and is idempotent", () => {
     const { game, loop } = createGame()
     const listener = vi.fn()
     game.events.on(CORE_EVENTS.GAME_STATE_CHANGED, listener)
@@ -113,11 +113,11 @@ describe('Game', () => {
     expect(game.disposed).toBe(true)
     expect(loop.stop).toHaveBeenCalledTimes(1)
 
-    game.events.emit(CORE_EVENTS.GAME_STATE_CHANGED, { state: 'x' })
+    game.events.emit(CORE_EVENTS.GAME_STATE_CHANGED, { state: "x" })
     expect(listener).not.toHaveBeenCalled()
   })
 
-  it('refuses to start or transition once disposed', () => {
+  it("refuses to start or transition once disposed", () => {
     const { game, loop } = createGame()
     game.dispose()
 
@@ -128,7 +128,7 @@ describe('Game', () => {
     expect(game.state).toBe(GAME_STATES.MENU)
   })
 
-  it('accepts every allowed transition', () => {
+  it("accepts every allowed transition", () => {
     for (const [fromState, transitions] of Object.entries(ALLOWED_TRANSITIONS)) {
       for (const [method, targetState] of transitions) {
         const { game } = createGame()
@@ -142,7 +142,7 @@ describe('Game', () => {
     }
   })
 
-  it('rejects invalid transitions without changing state or emitting', () => {
+  it("rejects invalid transitions without changing state or emitting", () => {
     for (const state of Object.values(GAME_STATES)) {
       for (const method of TRANSITION_METHODS) {
         const isAllowed = ALLOWED_TRANSITIONS[state].some(([allowedMethod]) => allowedMethod === method)
@@ -161,7 +161,7 @@ describe('Game', () => {
     }
   })
 
-  it('emits game-state-changed with the previous and next state', () => {
+  it("emits game-state-changed with the previous and next state", () => {
     const { game } = createGame()
     const listener = vi.fn()
     game.events.on(CORE_EVENTS.GAME_STATE_CHANGED, listener)
@@ -175,17 +175,17 @@ describe('Game', () => {
     game.returnToMenu()
 
     expect(listener.mock.calls).toEqual([
-      [{ state: 'playing', previousState: 'menu' }],
-      [{ state: 'paused', previousState: 'playing' }],
-      [{ state: 'playing', previousState: 'paused' }],
-      [{ state: 'mods', previousState: 'playing' }],
-      [{ state: 'playing', previousState: 'mods' }],
-      [{ state: 'end', previousState: 'playing' }],
-      [{ state: 'menu', previousState: 'end' }],
+      [{ state: "playing", previousState: "menu" }],
+      [{ state: "paused", previousState: "playing" }],
+      [{ state: "playing", previousState: "paused" }],
+      [{ state: "mods", previousState: "playing" }],
+      [{ state: "playing", previousState: "mods" }],
+      [{ state: "end", previousState: "playing" }],
+      [{ state: "menu", previousState: "end" }],
     ])
   })
 
-  it('accumulates gameplay time only while playing', () => {
+  it("accumulates gameplay time only while playing", () => {
     const { game } = createGame()
 
     game.update(0.02)
@@ -221,7 +221,7 @@ describe('Game', () => {
     expect(game.time).toBe(0)
   })
 
-  it('does nothing on update() once disposed', () => {
+  it("does nothing on update() once disposed", () => {
     const { game } = createGame()
     game.startRun()
     game.dispose()
@@ -231,7 +231,7 @@ describe('Game', () => {
     expect(game.time).toBe(0)
   })
 
-  it('keeps render() callable in every state without emitting events', () => {
+  it("keeps render() callable in every state without emitting events", () => {
     for (const state of Object.values(GAME_STATES)) {
       const { game } = createGame()
       reachState(game, state)
@@ -245,12 +245,12 @@ describe('Game', () => {
     }
   })
 
-  it('runs through its real GameLoop and releases resources on dispose', () => {
+  it("runs through its real GameLoop and releases resources on dispose", () => {
     const pendingFrames = new Map()
     let nextFrameId = 1
 
     vi.stubGlobal(
-      'requestAnimationFrame',
+      "requestAnimationFrame",
       vi.fn((callback) => {
         const frameId = nextFrameId
         nextFrameId += 1
@@ -259,15 +259,15 @@ describe('Game', () => {
       }),
     )
     vi.stubGlobal(
-      'cancelAnimationFrame',
+      "cancelAnimationFrame",
       vi.fn((frameId) => {
         pendingFrames.delete(frameId)
       }),
     )
 
     const game = new Game({ world: new World() })
-    const updateSpy = vi.spyOn(game, 'update')
-    const renderSpy = vi.spyOn(game, 'render')
+    const updateSpy = vi.spyOn(game, "update")
+    const renderSpy = vi.spyOn(game, "render")
 
     game.start()
     game.start()

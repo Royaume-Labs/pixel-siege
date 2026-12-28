@@ -3,9 +3,9 @@
  * déranger » — and carries the commands when the server has no public
  * interactions endpoint. It reads no guild event.
  */
-import { WebSocket } from 'ws'
+import { WebSocket } from "ws"
 
-const GATEWAY_URL = 'wss://gateway.discord.gg/?v=10&encoding=json'
+const GATEWAY_URL = "wss://gateway.discord.gg/?v=10&encoding=json"
 const RETRY_MS = 5_000
 const MAX_RETRY_MS = 60_000
 /** The close code Discord uses when the token is refused. */
@@ -18,7 +18,7 @@ interface GatewayPayload {
   t?: string | null
 }
 
-export type DiscordStatus = 'online' | 'idle' | 'dnd' | 'invisible'
+export type DiscordStatus = "online" | "idle" | "dnd" | "invisible"
 
 export interface DiscordGateway {
   stop(): void
@@ -28,7 +28,7 @@ export function createDiscordGateway(
   token: string | undefined,
   {
     url = GATEWAY_URL,
-    status = 'dnd',
+    status = "dnd",
     retryMs = RETRY_MS,
     onInteraction,
   }: {
@@ -68,12 +68,12 @@ export function createDiscordGateway(
   const dispatch = (payload: GatewayPayload) => {
     if (payload.op !== 0) return
 
-    if (payload.t === 'READY') {
+    if (payload.t === "READY") {
       delay = retryMs
       send({ op: 3, d: presence() })
       console.log(`Discord presence set to ${status}`)
-    } else if (payload.t === 'INTERACTION_CREATE' && onInteraction) {
-      void Promise.resolve(onInteraction(payload.d)).catch((error: unknown) => console.error('The interaction cannot be answered', error))
+    } else if (payload.t === "INTERACTION_CREATE" && onInteraction) {
+      void Promise.resolve(onInteraction(payload.d)).catch((error: unknown) => console.error("The interaction cannot be answered", error))
     }
   }
 
@@ -86,7 +86,7 @@ export function createDiscordGateway(
       return
     }
 
-    if (typeof payload.s === 'number') sequence = payload.s
+    if (typeof payload.s === "number") sequence = payload.s
 
     if (payload.op === 10) {
       const { heartbeat_interval: interval } = payload.d as { heartbeat_interval: number }
@@ -98,7 +98,7 @@ export function createDiscordGateway(
           token,
           // No guild events are needed: only the bot's own presence and its commands.
           intents: 0,
-          properties: { os: 'browser', browser: 'pixel-siege', device: 'pixel-siege' },
+          properties: { os: "browser", browser: "pixel-siege", device: "pixel-siege" },
           presence: presence(),
         },
       })
@@ -117,10 +117,10 @@ export function createDiscordGateway(
     const current = new WebSocket(url)
 
     socket = current
-    current.on('message', onMessage)
+    current.on("message", onMessage)
     // A dropped connection always closes too: reconnecting happens there.
-    current.on('error', () => {})
-    current.on('close', (code) => {
+    current.on("error", () => {})
+    current.on("close", (code) => {
       if (socket !== current) return
 
       socket = null
@@ -131,7 +131,7 @@ export function createDiscordGateway(
 
       if (code === INVALID_SESSION_TOKEN) {
         stopped = true
-        console.error('The Discord gateway refused the token')
+        console.error("The Discord gateway refused the token")
         return
       }
 

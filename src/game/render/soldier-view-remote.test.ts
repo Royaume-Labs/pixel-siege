@@ -1,9 +1,9 @@
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it } from "vitest"
 
-import { EventBus } from '@/game/core/event-bus'
-import { Player } from '@/game/entities/player/player'
-import { createTestModelFactory } from '@/game/render/model-test-helper'
-import { SoldierView } from '@/game/render/soldier-view'
+import { EventBus } from "@/game/core/event-bus"
+import { Player } from "@/game/entities/player/player"
+import { createTestModelFactory } from "@/game/render/model-test-helper"
+import { SoldierView } from "@/game/render/soldier-view"
 
 let pipeline: Awaited<ReturnType<typeof createTestModelFactory>>
 
@@ -23,8 +23,8 @@ async function remoteView() {
   return view
 }
 
-describe('a soldier of another machine', () => {
-  it('glides toward where its player stands, instead of stepping there', async () => {
+describe("a soldier of another machine", () => {
+  it("glides toward where its player stands, instead of stepping there", async () => {
     const view = await remoteView()
 
     const player = standIn()
@@ -40,7 +40,7 @@ describe('a soldier of another machine', () => {
     view.dispose()
   })
 
-  it('is placed at once where its player appears far away', async () => {
+  it("is placed at once where its player appears far away", async () => {
     const view = await remoteView()
 
     const player = standIn()
@@ -54,7 +54,7 @@ describe('a soldier of another machine', () => {
     view.dispose()
   })
 
-  it('stays whole in third person when its player is down', async () => {
+  it("stays whole in third person when its player is down", async () => {
     const view = await remoteView()
 
     const player = standIn()

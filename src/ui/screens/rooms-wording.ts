@@ -1,12 +1,12 @@
-import type { ListedRoom } from '@/shared/types/room'
+import type { ListedRoom } from "@/shared/types/room"
 
-const formatNumber = new Intl.NumberFormat('fr-FR').format
+const formatNumber = new Intl.NumberFormat("fr-FR").format
 
 /** How long a game has been under way, said shortly. */
 export function sinceWording(since: number, now: number): string {
   const minutes = Math.max(0, Math.floor((now - since) / 60_000))
 
-  if (minutes < 1) return 'depuis un instant'
+  if (minutes < 1) return "depuis un instant"
   if (minutes < 60) return `depuis ${formatNumber(minutes)} min`
 
   const hours = Math.floor(minutes / 60)
@@ -17,8 +17,8 @@ export function sinceWording(since: number, now: number): string {
 }
 
 /** What a game is doing: waiting for its squad, fighting a wave, or paused. */
-export function stateWording({ underway, paused, wave }: Pick<ListedRoom, 'underway' | 'paused' | 'wave'>): string {
-  if (!underway) return 'en attente'
+export function stateWording({ underway, paused, wave }: Pick<ListedRoom, "underway" | "paused" | "wave">): string {
+  if (!underway) return "en attente"
 
   const fighting = `vague ${formatNumber(wave)}`
 

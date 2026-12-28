@@ -1,10 +1,10 @@
-import { describe, expect, it, vi } from 'vitest'
-import { PLAYER_POSTURES } from '@/game/core/constants'
-import { ACTOR_EVENTS } from '@/game/entities/actor'
-import { EventBus } from '@/game/core/event-bus'
-import { Player } from '@/game/entities/player/player'
-import { PlayerMovement } from '@/game/components/player/player-movement'
-import { PLAYER_DIMENSIONS, PLAYER_EVENTS, PLAYER_VIEWS } from '@/game/entities/player/player-state'
+import { describe, expect, it, vi } from "vitest"
+import { PLAYER_POSTURES } from "@/game/core/constants"
+import { ACTOR_EVENTS } from "@/game/entities/actor"
+import { EventBus } from "@/game/core/event-bus"
+import { Player } from "@/game/entities/player/player"
+import { PlayerMovement } from "@/game/components/player/player-movement"
+import { PLAYER_DIMENSIONS, PLAYER_EVENTS, PLAYER_VIEWS } from "@/game/entities/player/player-state"
 
 function createPlayer(options = {}) {
   const events = new EventBus()
@@ -14,14 +14,14 @@ function createPlayer(options = {}) {
   }
 }
 
-describe('Player', () => {
-  it('initializes as an Actor at the start of a run', () => {
+describe("Player", () => {
+  it("initializes as an Actor at the start of a run", () => {
     const { player } = createPlayer({
       position: { x: 2, y: 0, z: -3 },
     })
 
     expect(player.id).toBe(1)
-    expect(player.type).toBe('player')
+    expect(player.type).toBe("player")
     expect(player.alive).toBe(true)
     expect(player.position).toEqual({ x: 2, y: 0, z: -3 })
     expect(player.feetY).toBe(0)
@@ -43,31 +43,31 @@ describe('Player', () => {
     expect(player.isImmune()).toBe(false)
   })
 
-  it('defaults to the world origin with a run-unique default id', () => {
+  it("defaults to the world origin with a run-unique default id", () => {
     const { player } = createPlayer()
 
     expect(player.id).toBe(1)
     expect(player.position).toEqual({ x: 0, y: 0, z: 0 })
   })
 
-  it('rejects invalid actor options and views', () => {
+  it("rejects invalid actor options and views", () => {
     const events = new EventBus()
     expect(() => new Player({ id: 0, events })).toThrow(/id/)
     expect(() => new Player({ id: 1, events, maxHp: 0 })).toThrow(/maxHp/)
     // @ts-expect-error -- deliberately invalid options
-    expect(() => new Player({ id: 1, events, view: 'top-down' })).toThrow(/view/)
+    expect(() => new Player({ id: 1, events, view: "top-down" })).toThrow(/view/)
     // @ts-expect-error -- deliberately invalid options
-    expect(() => new Player({ id: 1, events, posture: 'backflip' })).toThrow(/posture/)
+    expect(() => new Player({ id: 1, events, posture: "backflip" })).toThrow(/posture/)
     const { player } = createPlayer()
     // @ts-expect-error -- deliberately invalid options
-    expect(() => player.setViewMode('top-down')).toThrow(/view/)
+    expect(() => player.setViewMode("top-down")).toThrow(/view/)
     // @ts-expect-error -- deliberately invalid options
-    expect(() => player.setPosture('backflip')).toThrow(/posture/)
+    expect(() => player.setPosture("backflip")).toThrow(/posture/)
     // @ts-expect-error -- deliberately invalid options
     expect(() => new Player({ id: 1 })).toThrow(/event bus/)
   })
 
-  it('keeps feetY as an alias of position.y', () => {
+  it("keeps feetY as an alias of position.y", () => {
     const { player } = createPlayer()
 
     player.feetY = 2.5
@@ -77,7 +77,7 @@ describe('Player', () => {
     expect(player.feetY).toBe(1.25)
   })
 
-  it('resets transform, health, timers and movement for a new run', () => {
+  it("resets transform, health, timers and movement for a new run", () => {
     const { events, player } = createPlayer()
     const hit = vi.fn()
     events.on(ACTOR_EVENTS.HIT, hit)
@@ -123,7 +123,7 @@ describe('Player', () => {
     expect(player.view).toBe(PLAYER_VIEWS.FIRST_PERSON)
   })
 
-  it('exposes the view aliases and the first-person rule for dead players', () => {
+  it("exposes the view aliases and the first-person rule for dead players", () => {
     const { player } = createPlayer()
 
     expect(player.isFirstPersonView()).toBe(false)
@@ -136,7 +136,7 @@ describe('Player', () => {
     expect(player.isFirstPersonView()).toBe(true)
   })
 
-  it('keeps grounded, moving, walkPhase and bobTime bound to the movement component', () => {
+  it("keeps grounded, moving, walkPhase and bobTime bound to the movement component", () => {
     const { player } = createPlayer()
 
     player.grounded = false
@@ -153,7 +153,7 @@ describe('Player', () => {
     expect(player.bobTime).toBe(0.4)
   })
 
-  it('accepts every posture exposed by PLAYER_POSTURES', () => {
+  it("accepts every posture exposed by PLAYER_POSTURES", () => {
     const { player } = createPlayer()
 
     for (const posture of Object.values(PLAYER_POSTURES)) {
@@ -162,7 +162,7 @@ describe('Player', () => {
     }
   })
 
-  it('toggles between first-person and third-person and emits the view fact', () => {
+  it("toggles between first-person and third-person and emits the view fact", () => {
     const { events, player } = createPlayer()
     const changed = vi.fn()
     events.on(PLAYER_EVENTS.VIEW_CHANGED, changed)
@@ -175,7 +175,7 @@ describe('Player', () => {
     expect(changed).toHaveBeenCalledTimes(2)
   })
 
-  it('takes damage through Actor, emits facts and dies once', () => {
+  it("takes damage through Actor, emits facts and dies once", () => {
     const { events, player } = createPlayer()
     const hit = vi.fn()
     const killed = vi.fn()
@@ -196,7 +196,7 @@ describe('Player', () => {
     expect(killed).toHaveBeenCalledTimes(1)
   })
 
-  it('heals through Actor without exceeding maxHp and never revives', () => {
+  it("heals through Actor without exceeding maxHp and never revives", () => {
     const { player } = createPlayer()
 
     player.isAttacked(30)
@@ -209,7 +209,7 @@ describe('Player', () => {
     expect(player.alive).toBe(false)
   })
 
-  it('ignores damage while invulnerable, shielded or dead', () => {
+  it("ignores damage while invulnerable, shielded or dead", () => {
     const { player } = createPlayer()
 
     player.invuln = 0.2
@@ -227,7 +227,7 @@ describe('Player', () => {
     expect(player.isAttacked(50)).toBe(50)
   })
 
-  it('die() stops vertical speed, dash and slam state', () => {
+  it("die() stops vertical speed, dash and slam state", () => {
     const { player } = createPlayer()
     player.vy = 7
     player.movement.slamming = true
@@ -244,7 +244,7 @@ describe('Player', () => {
     expect(player.movement.forwardBoost).toBe(0)
   })
 
-  it('dispose() releases references, is idempotent and keeps the player dead', () => {
+  it("dispose() releases references, is idempotent and keeps the player dead", () => {
     const { player } = createPlayer()
     player.movement.dashT = 0.1
 

@@ -2,13 +2,13 @@
  * Draws the kingdom: the ground, the roads, the castle hill, the town and the
  * forest. Far chunks are left out.
  */
-import * as THREE from 'three'
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { HALF, HILL, inCity, RAMP, sceneryHeight, valueNoise } from '@/game/world/royaume/ground'
-import type { KingdomScene } from '@/game/world/royaume/plan'
-import { KingdomTownView } from '@/game/render/kingdom-town-view'
-import { kingdomMaterial } from '@/game/render/kingdom-textures'
-import { farTreeGeometry, indexed, treeGeometry } from '@/game/render/kingdom-trees'
+import * as THREE from "three"
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js"
+import { HALF, HILL, inCity, RAMP, sceneryHeight, valueNoise } from "@/game/world/royaume/ground"
+import type { KingdomScene } from "@/game/world/royaume/plan"
+import { KingdomTownView } from "@/game/render/kingdom-town-view"
+import { kingdomMaterial } from "@/game/render/kingdom-textures"
+import { farTreeGeometry, indexed, treeGeometry } from "@/game/render/kingdom-trees"
 
 /** Side of a chunk of lights and of trees, in metres. */
 const CHUNK = 160
@@ -159,7 +159,7 @@ export class KingdomView {
         const cz = z0 + CELL / 2
         const h = at(i, j)
         const paved = inCity(cx, cz) && h === 0
-        const top = paved ? 'cobble' : 'grass'
+        const top = paved ? "cobble" : "grass"
         const tint = paved ? 0.55 : 0.6 + valueNoise(cx / 70, cz / 70) * 0.5
         quad(
           top,
@@ -173,7 +173,7 @@ export class KingdomView {
           paved ? 4 : 8,
           tint,
         )
-        const side = 'dirt'
+        const side = "dirt"
 
         for (const [di, dj] of [
           [0, 1],
@@ -227,7 +227,7 @@ export class KingdomView {
         const flat = kingdomMaterial(key) as THREE.MeshLambertMaterial
         // Its own coordinates, not those of the boxes.
         flat.onBeforeCompile = () => {}
-        flat.customProgramCacheKey = () => 'kingdom-ground'
+        flat.customProgramCacheKey = () => "kingdom-ground"
         return flat
       })
       const mesh = new THREE.Mesh(indexed(p, n, u, c, i), material)
@@ -237,7 +237,7 @@ export class KingdomView {
 
     const water = new THREE.Mesh(
       new THREE.PlaneGeometry(HALF * 2, HALF * 2).rotateX(-Math.PI / 2),
-      this.#material('water', () => new THREE.MeshLambertMaterial({ color: 0x241a30 })),
+      this.#material("water", () => new THREE.MeshLambertMaterial({ color: 0x241a30 })),
     )
     water.position.y = -1.4
     this.group.add(water)
@@ -270,7 +270,7 @@ export class KingdomView {
     const material = this.#material(`ground:${key}`, () => {
       const flat = kingdomMaterial(key) as THREE.MeshLambertMaterial
       flat.onBeforeCompile = () => {}
-      flat.customProgramCacheKey = () => 'kingdom-ground'
+      flat.customProgramCacheKey = () => "kingdom-ground"
       return flat
     })
     const mesh = new THREE.Mesh(indexed(p, n, u, c, index), material)
@@ -291,13 +291,13 @@ export class KingdomView {
   #roads({ roads }: KingdomScene) {
     for (const dirt of [false, true]) {
       const corners = roads.filter((road) => road.dirt === dirt).flatMap(({ minx, minz, maxx, maxz }) => this.#flat(minx, minz, maxx, maxz, dirt ? 0.02 : 0.03))
-      this.#surface(dirt ? 'dirt' : 'cobble', corners, dirt ? 0.8 : 1)
+      this.#surface(dirt ? "dirt" : "cobble", corners, dirt ? 0.8 : 1)
     }
   }
 
   /** Earth and grass under the set pieces, below the paved roads. */
   #patches({ patches }: KingdomScene) {
-    for (const ground of ['dirt', 'grass'] as const) {
+    for (const ground of ["dirt", "grass"] as const) {
       const corners = patches
         .filter((patch) => patch.ground === ground)
         .flatMap(({ minx, minz, maxx, maxz, y }) => this.#flat(minx, minz, maxx, maxz, y + 0.015))
@@ -309,9 +309,9 @@ export class KingdomView {
   #hill() {
     const { minx, maxx, minz, maxz, h } = HILL
     const { half, top, foot } = RAMP
-    this.#surface('cobble', this.#flat(minx, minz, maxx, maxz, h), 0.8)
+    this.#surface("cobble", this.#flat(minx, minz, maxx, maxz, h), 0.8)
     this.#surface(
-      'cobble',
+      "cobble",
       [
         [-half, 0.04, foot],
         [half, 0.04, foot],
@@ -333,7 +333,7 @@ export class KingdomView {
       [x, from === top ? h : 0, from],
     ]
     this.#surface(
-      'stone',
+      "stone",
       [
         ...wall(minx, maxz, maxx, maxz),
         ...wall(maxx, maxz, maxx, minz),
@@ -348,13 +348,13 @@ export class KingdomView {
 
   #forest({ trees }: KingdomScene) {
     const near = new Map<string, THREE.BufferGeometry>()
-    const leaves = this.#material('leaves', () => {
-      const material = kingdomMaterial('leaf') as THREE.MeshLambertMaterial
+    const leaves = this.#material("leaves", () => {
+      const material = kingdomMaterial("leaf") as THREE.MeshLambertMaterial
       material.onBeforeCompile = () => {}
-      material.customProgramCacheKey = () => 'kingdom-leaves'
+      material.customProgramCacheKey = () => "kingdom-leaves"
       return material
     })
-    const far = this.#material('far-trees', () => new THREE.MeshLambertMaterial({ vertexColors: true }))
+    const far = this.#material("far-trees", () => new THREE.MeshLambertMaterial({ vertexColors: true }))
     const dummy = new THREE.Object3D()
     const place = ({ x, y, z, scale, turn }: (typeof trees)[number]) => {
       dummy.position.set(x, y, z)
@@ -412,18 +412,18 @@ export class KingdomView {
 
   /** Faked light: a halo around each lamp and a warm patch under it. */
   #lights({ glows, pools }: KingdomScene) {
-    const canvas = document.createElement('canvas')
+    const canvas = document.createElement("canvas")
     canvas.width = canvas.height = 64
-    const g = canvas.getContext('2d')!
+    const g = canvas.getContext("2d")!
     const radial = g.createRadialGradient(32, 32, 0, 32, 32, 32)
-    radial.addColorStop(0, 'rgba(255,255,255,1)')
-    radial.addColorStop(0.35, 'rgba(255,255,255,.35)')
-    radial.addColorStop(1, 'rgba(255,255,255,0)')
+    radial.addColorStop(0, "rgba(255,255,255,1)")
+    radial.addColorStop(0.35, "rgba(255,255,255,.35)")
+    radial.addColorStop(1, "rgba(255,255,255,0)")
     g.fillStyle = radial
     g.fillRect(0, 0, 64, 64)
     const map = new THREE.CanvasTexture(canvas)
     const additive = { map, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }
-    const halo = this.#material('halo', () => new THREE.SpriteMaterial({ ...additive, color: 0xffa640, opacity: 0.55 })) as THREE.SpriteMaterial
+    const halo = this.#material("halo", () => new THREE.SpriteMaterial({ ...additive, color: 0xffa640, opacity: 0.55 })) as THREE.SpriteMaterial
 
     for (const [x, y, z, size] of glows) {
       const sprite = new THREE.Sprite(halo)
@@ -434,7 +434,7 @@ export class KingdomView {
     }
 
     const patch = this.#material(
-      'patch',
+      "patch",
       () => new THREE.MeshBasicMaterial({ ...additive, color: 0xff9a38, opacity: 0.4, polygonOffset: true, polygonOffsetFactor: -4 }),
     )
     const plane = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2)

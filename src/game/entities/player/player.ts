@@ -1,11 +1,11 @@
-import type { SoldierLook } from '@/game/data/wardrobe'
-import { PLAYER_POSTURES } from '@/game/core/constants'
-import type { EventEmitter } from '@/game/core/event-bus'
-import { ACTOR_EVENTS, Actor, type ActorDamageSource } from '@/game/entities/actor'
-import { PlayerMovement } from '@/game/components/player/player-movement'
-import { Weaponry } from '@/game/components/player/weaponry'
-import type { SavedPlayer } from '@/shared/types/saved-run'
-import { PLAYER_DIMENSIONS, PLAYER_EVENTS, PLAYER_LANDING_ANIMATION_TIME, PLAYER_MOVEMENT, PLAYER_VIEWS } from '@/game/entities/player/player-state'
+import type { SoldierLook } from "@/game/data/wardrobe"
+import { PLAYER_POSTURES } from "@/game/core/constants"
+import type { EventEmitter } from "@/game/core/event-bus"
+import { ACTOR_EVENTS, Actor, type ActorDamageSource } from "@/game/entities/actor"
+import { PlayerMovement } from "@/game/components/player/player-movement"
+import { Weaponry } from "@/game/components/player/weaponry"
+import type { SavedPlayer } from "@/shared/types/saved-run"
+import { PLAYER_DIMENSIONS, PLAYER_EVENTS, PLAYER_LANDING_ANIMATION_TIME, PLAYER_MOVEMENT, PLAYER_VIEWS } from "@/game/entities/player/player-state"
 
 export type PlayerView = (typeof PLAYER_VIEWS)[keyof typeof PLAYER_VIEWS]
 export type PlayerPosture = (typeof PLAYER_POSTURES)[keyof typeof PLAYER_POSTURES]
@@ -123,7 +123,7 @@ export class Player extends Actor {
   ) {
     super({
       id,
-      type: 'player',
+      type: "player",
       position: { x: position.x ?? 0, y: position.y ?? 0, z: position.z ?? 0 },
       maxHp,
       events,

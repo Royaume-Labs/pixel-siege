@@ -1,5 +1,5 @@
-import * as THREE from 'three'
-import { SeededRandom } from '@/game/core/rng'
+import * as THREE from "three"
+import { SeededRandom } from "@/game/core/rng"
 
 /** Most particles alive at once. */
 export const PARTICLE_POOL_CAPACITY = 1400
@@ -65,10 +65,10 @@ export class ParticlePool {
     random = new SeededRandom(VISUAL_RANDOM_SEED).next,
   }: ParticlePoolOptions = {}) {
     if (!Number.isInteger(capacity) || capacity <= 0) {
-      throw new RangeError('Particle pool capacity must be a positive integer')
+      throw new RangeError("Particle pool capacity must be a positive integer")
     }
-    if (typeof random !== 'function') {
-      throw new TypeError('Particle pool random source must be a function')
+    if (typeof random !== "function") {
+      throw new TypeError("Particle pool random source must be a function")
     }
 
     this.capacity = capacity
@@ -88,8 +88,8 @@ export class ParticlePool {
     this.colorAttribute = new THREE.BufferAttribute(this.colors, 3)
     this.positionAttribute.setUsage(THREE.DynamicDrawUsage)
     this.colorAttribute.setUsage(THREE.DynamicDrawUsage)
-    this.geometry.setAttribute('position', this.positionAttribute)
-    this.geometry.setAttribute('color', this.colorAttribute)
+    this.geometry.setAttribute("position", this.positionAttribute)
+    this.geometry.setAttribute("color", this.colorAttribute)
 
     this.material = new THREE.PointsMaterial({ size, vertexColors: true, sizeAttenuation: true, transparent: true, opacity, depthWrite: false })
     this.points = new THREE.Points(this.geometry, this.material)
@@ -148,7 +148,7 @@ export class ParticlePool {
     this.#assertNotDisposed()
 
     if (!(life > 0)) {
-      throw new RangeError('Particle life must be positive')
+      throw new RangeError("Particle life must be positive")
     }
 
     const particle = this.particles[this.cursor]
@@ -298,7 +298,7 @@ export class ParticlePool {
 
   #assertNotDisposed() {
     if (this.disposed) {
-      throw new Error('Cannot use a disposed particle pool')
+      throw new Error("Cannot use a disposed particle pool")
     }
   }
 }

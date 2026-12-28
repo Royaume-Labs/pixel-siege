@@ -1,5 +1,5 @@
-import { Heading } from '@/ui/components/heading'
-import { Screen } from '@/ui/components/screen'
+import { Heading } from "@/ui/components/heading"
+import { Screen } from "@/ui/components/screen"
 
 /** The game has been closed by an administrator. */
 export function MaintenanceScreen() {

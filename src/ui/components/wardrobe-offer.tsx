@@ -3,16 +3,16 @@
  * buy it. Never in one click, as the skin shop; never offered when the
  * balance cannot pay it.
  */
-import type { CSSProperties } from 'react'
-import { WARDROBE_RARITIES, type WardrobeRarity } from '@/game/data/wardrobe'
-import type { WardrobePurchase } from '@/shared/types/wardrobe'
-import { formatNumber } from '@/ui/screens/hud-format'
-import { Button } from '@/ui/components/button'
-import { ConfirmDialog } from '@/ui/components/confirm-dialog'
-import { BuyFor } from '@/ui/components/outfit-price'
-import { PurchaseAnnouncement } from '@/ui/components/purchase-announcement'
-import { RoyIcon } from '@/ui/components/roy-icon'
-import { usePurchase } from '@/ui/hooks/use-purchase'
+import type { CSSProperties } from "react"
+import { WARDROBE_RARITIES, type WardrobeRarity } from "@/game/data/wardrobe"
+import type { WardrobePurchase } from "@/shared/types/wardrobe"
+import { formatNumber } from "@/ui/screens/hud-format"
+import { Button } from "@/ui/components/button"
+import { ConfirmDialog } from "@/ui/components/confirm-dialog"
+import { BuyFor } from "@/ui/components/outfit-price"
+import { PurchaseAnnouncement } from "@/ui/components/purchase-announcement"
+import { RoyIcon } from "@/ui/components/roy-icon"
+import { usePurchase } from "@/ui/hooks/use-purchase"
 
 export interface WardrobeOfferProps {
   name: string
@@ -25,11 +25,11 @@ export interface WardrobeOfferProps {
   ready: boolean
   /** The line over the announcement of the purchase: where it comes from. */
   kicker?: string
-  onBuy: () => Promise<WardrobePurchase | 'failed'>
+  onBuy: () => Promise<WardrobePurchase | "failed">
   onWear: () => void
 }
 
-const tint = (color: string) => ({ '--rarity': color }) as CSSProperties
+const tint = (color: string) => ({ "--rarity": color }) as CSSProperties
 
 /** The coin and the amount: how the shop writes a price. */
 export function RoyPrice({ amount, unit }: { amount: number; unit?: string }) {
@@ -42,7 +42,7 @@ export function RoyPrice({ amount, unit }: { amount: number; unit?: string }) {
   )
 }
 
-export function WardrobeOffer({ name, rarity, price, balance, owned, ready, kicker = 'Vestiaire', onBuy, onWear }: WardrobeOfferProps) {
+export function WardrobeOffer({ name, rarity, price, balance, owned, ready, kicker = "Vestiaire", onBuy, onWear }: WardrobeOfferProps) {
   const { asking, buying, note, bought, ask, cancel, confirm, dismiss } = usePurchase(onBuy)
   const { name: label, color } = WARDROBE_RARITIES[rarity]
   const short = balance !== null && balance < price
@@ -54,11 +54,11 @@ export function WardrobeOffer({ name, rarity, price, balance, owned, ready, kick
         <b className="wardrobe__rarity">{label}</b>
       </p>
       <Button variant="primary" disabled={!ready || buying || short} onClick={() => (owned ? onWear() : ask())}>
-        {owned ? 'ÉQUIPER' : <BuyFor amount={price} />}
+        {owned ? "ÉQUIPER" : <BuyFor amount={price} />}
       </Button>
       <p className="wardrobe__note" role="status">
         {note}
-        {short && !owned && 'Pas assez de ROY.'}
+        {short && !owned && "Pas assez de ROY."}
       </p>
       {asking && (
         <ConfirmDialog

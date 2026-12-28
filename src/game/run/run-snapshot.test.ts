@@ -1,16 +1,16 @@
-import { describe, expect, it, vi } from 'vitest'
-import { createDamageSource } from '@/game/weapons/damage'
-import { Zombie } from '@/game/entities/enemy/zombies/zombie'
-import { GAME_STATES } from '@/game/core/constants'
-import { Game } from '@/game/core/game'
-import { INPUT_ACTIONS } from '@/game/systems/input/input-bindings'
-import { createStubInput } from '@/game/systems/player/player-test-world'
-import type { CameraController } from '@/game/systems/camera/camera-controller'
-import type { KingdomScene } from '@/game/world/royaume/plan'
-import { World } from '@/game/world/world'
-import { WAVES } from '@/game/data/waves'
-import { round } from '@/shared/utils/math'
-import { parseSavedGame, type SavedGame } from '@/shared/types/saved-game'
+import { describe, expect, it, vi } from "vitest"
+import { createDamageSource } from "@/game/weapons/damage"
+import { Zombie } from "@/game/entities/enemy/zombies/zombie"
+import { GAME_STATES } from "@/game/core/constants"
+import { Game } from "@/game/core/game"
+import { INPUT_ACTIONS } from "@/game/systems/input/input-bindings"
+import { createStubInput } from "@/game/systems/player/player-test-world"
+import type { CameraController } from "@/game/systems/camera/camera-controller"
+import type { KingdomScene } from "@/game/world/royaume/plan"
+import { World } from "@/game/world/world"
+import { WAVES } from "@/game/data/waves"
+import { round } from "@/shared/utils/math"
+import { parseSavedGame, type SavedGame } from "@/shared/types/saved-game"
 
 /** The kingdom with nothing built in it: the run has its stations and its chests, and builds in no time. */
 const EMPTY_KINGDOM: KingdomScene = {
@@ -22,7 +22,7 @@ const EMPTY_KINGDOM: KingdomScene = {
   trees: [],
 }
 
-function createGame(seed = 'SNAPSHOT') {
+function createGame(seed = "SNAPSHOT") {
   const input = createStubInput()
   input.consumeWeaponSlot = () => null
   input.consumeWheelSteps = () => 0
@@ -31,19 +31,19 @@ function createGame(seed = 'SNAPSHOT') {
   const world = new World({
     generator: {
       generate: () => ({
-        seedStr: 'TEST',
+        seedStr: "TEST",
         colliders: [],
         spawn: { x: 0, z: 0 },
         kingdom: EMPTY_KINGDOM,
       }),
     },
-  }).regenerate('TEST')
+  }).regenerate("TEST")
   const game = new Game({
     loop: { start: vi.fn(), stop: vi.fn() },
     input,
     cameraController: cameraController as unknown as CameraController,
     world,
-    loadout: ['rifle', 'pistol'],
+    loadout: ["rifle", "pistol"],
     seed,
   })
   return { game, input }
@@ -93,9 +93,9 @@ const takenUp = (game: Game) => ({
 /** Bring the whole wave at once, and kill it with the rifle of the player. */
 const clearWave = (game: Game) => {
   const spots = Array.from({ length: WAVES.liveCap }, (_, index) => ({ x: 8 + (index % 8) * 0.5, z: 8 + Math.floor(index / 8) * 0.5, yaw: 0 }))
-  const source = createDamageSource({ attacker: game.player!, weaponId: 'rifle' })
+  const source = createDamageSource({ attacker: game.player!, weaponId: "rifle" })
 
-  for (let round = 0; round < 10 && game.progression!.phase === 'fighting'; round++) {
+  for (let round = 0; round < 10 && game.progression!.phase === "fighting"; round++) {
     game.progression!.surge(spots)
 
     for (const enemy of [...game.enemySystem!.enemies]) {
@@ -106,10 +106,10 @@ const clearWave = (game: Game) => {
   }
 }
 
-describe('a run saved whole', () => {
-  it('is put back as it was left in the middle of a wave, and goes on with the same draws', () => {
+describe("a run saved whole", () => {
+  it("is put back as it was left in the middle of a wave, and goes on with the same draws", () => {
     const first = createGame()
-    first.game.startRun('SAVED-1', { difficulty: 'hard' })
+    first.game.startRun("SAVED-1", { difficulty: "hard" })
     first.game.startWaves()
     first.input.down.add(INPUT_ACTIONS.FORWARD)
     first.input.look.x = 120
@@ -123,7 +123,7 @@ describe('a run saved whole', () => {
 
     const saved = travelled(first.game)
     const second = createGame()
-    second.game.startRun(saved.seed, { difficulty: saved.difficulty as 'hard' })
+    second.game.startRun(saved.seed, { difficulty: saved.difficulty as "hard" })
     second.game.startWaves(saved)
 
     expect(second.game.state).toBe(GAME_STATES.PLAYING)
@@ -143,7 +143,7 @@ describe('a run saved whole', () => {
     expect(takenUp(second.game)).toEqual(takenUp(first.game))
   })
 
-  it('finds the mods on offer again, the screen of the vote open, and the wave still to be paid', () => {
+  it("finds the mods on offer again, the screen of the vote open, and the wave still to be paid", () => {
     const first = createGame()
     first.game.startRun()
     first.game.startWaves()
@@ -153,13 +153,13 @@ describe('a run saved whole', () => {
     expect(first.game.progression!.offer).toHaveLength(WAVES.modChoices)
     expect(first.game.shop.save()).toMatchObject({
       unpaid: true,
-      killed: { 'zombie-standard': expect.any(Number) },
+      killed: { "zombie-standard": expect.any(Number) },
     })
     expect(first.game.ownKills).toBeGreaterThan(0)
 
     const saved = travelled(first.game)
     const second = createGame()
-    second.game.startRun(saved.seed, { difficulty: saved.difficulty as 'normal' })
+    second.game.startRun(saved.seed, { difficulty: saved.difficulty as "normal" })
     second.game.startWaves(saved)
 
     expect(second.game.state).toBe(GAME_STATES.MODS)
@@ -171,12 +171,12 @@ describe('a run saved whole', () => {
     first.game.chooseMod(first.game.progression!.offer[0]!.id)
     advance(first.game, 1)
 
-    expect(second.game.progression!.phase).toBe('break')
+    expect(second.game.progression!.phase).toBe("break")
     expect(second.game.shop.stations.stations.length).toBeGreaterThan(0)
     expect(takenUp(second.game)).toEqual(takenUp(first.game))
   })
 
-  it('keeps the stations of a break standing where they stood, and the rest of the break to live', () => {
+  it("keeps the stations of a break standing where they stood, and the rest of the break to live", () => {
     const first = createGame()
     first.game.startRun()
     first.game.startWaves()
@@ -198,17 +198,17 @@ describe('a run saved whole', () => {
     expect(second.game.player!.guard).toBe(40)
   })
 
-  it('gives back the weapon in hand and the weapons lying on the ground, their sizes as their mods made them', () => {
+  it("gives back the weapon in hand and the weapons lying on the ground, their sizes as their mods made them", () => {
     const first = createGame()
     first.game.startRun()
     first.game.startWaves()
 
-    for (let level = 0; level < 3; level++) first.game.progression!.applyMod('bigmag')
+    for (let level = 0; level < 3; level++) first.game.progression!.applyMod("bigmag")
 
     first.game.player!.weaponry.select(1)
     first.game.player!.supplies = { grenade: 2, medkit: 1 }
-    const lying = first.game.weaponRegistry.createInstance('shotgun', { rarityIdx: 2, mods: first.game.player!.mods })
-    lying.tune('damage', first.game.player!.mods)
+    const lying = first.game.weaponRegistry.createInstance("shotgun", { rarityIdx: 2, mods: first.game.player!.mods })
+    lying.tune("damage", first.game.player!.mods)
     first.game.groundWeapons!.add(lying, 3, 0, -4)
 
     const saved = travelled(first.game)
@@ -220,24 +220,24 @@ describe('a run saved whole', () => {
     const sizes = (game: Game) => game.player!.weaponry.weapons.map((weapon) => [weapon!.id, weapon!.ammoMax, weapon!.magSize])
 
     expect(weaponry.curW).toBe(1)
-    expect(weaponry.current!.id).toBe('pistol')
+    expect(weaponry.current!.id).toBe("pistol")
     expect(sizes(second.game)).toEqual(sizes(first.game))
     expect(weaponry.current!.ammoMax).toBeGreaterThan(96)
     expect(second.game.player!.supplies).toEqual({ grenade: 2, medkit: 1 })
     const [ground] = second.game.groundWeapons!.items
-    expect([ground!.runtime.id, ground!.runtime.rarityIdx, ground!.runtime.tunes, ground!.x, ground!.z]).toEqual(['shotgun', 2, { damage: 1 }, 3, -4])
+    expect([ground!.runtime.id, ground!.runtime.rarityIdx, ground!.runtime.tunes, ground!.x, ground!.z]).toEqual(["shotgun", 2, { damage: 1 }, 3, -4])
     // A mod improved is one entry, at its level.
-    expect(second.game.player!.mods).toEqual(['bigmag:3'])
+    expect(second.game.player!.mods).toEqual(["bigmag:3"])
   })
 
-  it('goes on opening a chest caught opening', () => {
+  it("goes on opening a chest caught opening", () => {
     const first = createGame()
     first.game.startRun()
     first.game.startWaves()
-    const chest = first.game.loot!.chests.find(({ content }) => content.type === 'points')!
+    const chest = first.game.loot!.chests.find(({ content }) => content.type === "points")!
 
     expect(first.game.loot!.open(chest)).toBe(true)
-    expect(chest.container.state).toBe('opening')
+    expect(chest.container.state).toBe("opening")
 
     const saved = travelled(first.game)
     const second = createGame()
@@ -245,17 +245,17 @@ describe('a run saved whole', () => {
     second.game.startWaves(saved)
 
     const [back] = second.game.loot!.chests.filter(({ id }) => id === chest.id)
-    expect(back!.container.state).toBe('opening')
+    expect(back!.container.state).toBe("opening")
     expect(back!.container.save().left).toBeGreaterThan(0)
 
     advance(first.game, 5)
     advance(second.game, 5)
 
     expect(takenUp(second.game).chests).toEqual(takenUp(first.game).chests)
-    expect(back!.container.state).toBe('emptied')
+    expect(back!.container.state).toBe("emptied")
   })
 
-  it('keeps a player down with the second chance they were offered', () => {
+  it("keeps a player down with the second chance they were offered", () => {
     const first = createGame()
     first.game.startRun()
     first.game.startWaves()
@@ -275,7 +275,7 @@ describe('a run saved whole', () => {
     expect(second.game.player!.pending).toBe(true)
   })
 
-  it('gives up nothing of a zombie torn and mid-blow', () => {
+  it("gives up nothing of a zombie torn and mid-blow", () => {
     const first = createGame()
     first.game.startRun()
     first.game.startWaves()
@@ -288,7 +288,7 @@ describe('a run saved whole', () => {
     const zombie = biting()!
     expect(zombie).toBeDefined()
     // Torn by hand: the blow is the zombie's own.
-    zombie.wound({ zone: 'armLeft', x: 0.2, y: 0.8, z: -0.3 }, zombie.maxHp, {})
+    zombie.wound({ zone: "armLeft", x: 0.2, y: 0.8, z: -0.3 }, zombie.maxHp, {})
     expect(zombie.wounds.armLeft).toBe(true)
 
     const saved = travelled(first.game)
@@ -305,8 +305,8 @@ describe('a run saved whole', () => {
   })
 })
 
-describe('a game saved before runs were kept whole', () => {
-  it('goes on from the start of its wave, with what its player carried', () => {
+describe("a game saved before runs were kept whole", () => {
+  it("goes on from the start of its wave, with what its player carried", () => {
     const first = createGame()
     first.game.startRun()
     first.game.startWaves()
@@ -321,13 +321,13 @@ describe('a game saved before runs were kept whole', () => {
     second.game.startWaves(legacy)
 
     expect(second.game.state).toBe(GAME_STATES.PLAYING)
-    expect(second.game.progression!.phase).toBe('fighting')
+    expect(second.game.progression!.phase).toBe("fighting")
     expect(second.game.enemySystem!.enemies).toHaveLength(0)
     expect(second.game.player!.weaponry.length).toBe(2)
     expect(second.game.loot!.chests).toHaveLength(first.game.loot!.chests.length)
   })
 
-  it('leaves out what the game no longer has, and goes on', () => {
+  it("leaves out what the game no longer has, and goes on", () => {
     const first = createGame()
     first.game.startRun()
     first.game.startWaves()
@@ -335,12 +335,12 @@ describe('a game saved before runs were kept whole', () => {
     advance(first.game, 3)
     const saved = travelled(first.game)
 
-    saved.weapons.push({ id: 'blaster-of-yore', rarity: 0, mag: 1, ammo: 1 })
-    saved.mods.push('fire-of-yore')
-    saved.state!.ground.push({ id: 'blaster-of-yore', rarity: 0, mag: 1, ammo: 1, x: 0, y: 0, z: 0 })
-    saved.state!.enemies.push({ ...saved.state!.enemies[0]!, id: 9999, kind: 'zombie-of-yore' })
+    saved.weapons.push({ id: "blaster-of-yore", rarity: 0, mag: 1, ammo: 1 })
+    saved.mods.push("fire-of-yore")
+    saved.state!.ground.push({ id: "blaster-of-yore", rarity: 0, mag: 1, ammo: 1, x: 0, y: 0, z: 0 })
+    saved.state!.enemies.push({ ...saved.state!.enemies[0]!, id: 9999, kind: "zombie-of-yore" })
     const chest = saved.state!.chests[0]!
-    chest.content = { type: 'weapon', weaponId: 'blaster-of-yore' }
+    chest.content = { type: "weapon", weaponId: "blaster-of-yore" }
     expect(parseSavedGame(saved)).toBe(saved)
 
     const second = createGame()
@@ -348,10 +348,10 @@ describe('a game saved before runs were kept whole', () => {
     second.game.startWaves(saved)
 
     expect(second.game.state).toBe(GAME_STATES.PLAYING)
-    expect(second.game.player!.weaponry.weapons.map((weapon) => weapon?.id)).toEqual(['rifle', 'pistol'])
+    expect(second.game.player!.weaponry.weapons.map((weapon) => weapon?.id)).toEqual(["rifle", "pistol"])
     expect(second.game.player!.mods).toEqual([])
     expect(second.game.groundWeapons!.items).toHaveLength(0)
     expect(second.game.enemySystem!.enemies.map((enemy) => enemy.id)).not.toContain(9999)
-    expect(second.game.loot!.chests.find(({ id }) => id === chest.id)!.content).toEqual({ type: 'ammo' })
+    expect(second.game.loot!.chests.find(({ id }) => id === chest.id)!.content).toEqual({ type: "ammo" })
   })
 })

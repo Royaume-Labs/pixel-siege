@@ -1,28 +1,28 @@
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from "vitest"
 
-import type { Game } from '@/game/core/game'
-import { EventBus } from '@/game/core/event-bus'
-import type { SkinLoadout } from '@/game/data/skins'
-import { Player } from '@/game/entities/player/player'
-import { createTestModelFactory } from '@/game/render/model-test-helper'
-import { SceneManager } from '@/game/render/scene-manager'
-import { SoldierView } from '@/game/render/soldier-view'
-import { playerRow, remotePlayer } from '@/game/systems/multiplayer/rows'
-import { Teammates } from '@/game/run/teammates'
+import type { Game } from "@/game/core/game"
+import { EventBus } from "@/game/core/event-bus"
+import type { SkinLoadout } from "@/game/data/skins"
+import { Player } from "@/game/entities/player/player"
+import { createTestModelFactory } from "@/game/render/model-test-helper"
+import { SceneManager } from "@/game/render/scene-manager"
+import { SoldierView } from "@/game/render/soldier-view"
+import { playerRow, remotePlayer } from "@/game/systems/multiplayer/rows"
+import { Teammates } from "@/game/run/teammates"
 
 /** A seat is a player number minus one. */
 const SEAT_SKINS: Record<number, SkinLoadout> = {
-  1: { rifle: 'desert-royal', pistol: 'classique' },
+  1: { rifle: "desert-royal", pistol: "classique" },
 }
 
 function standIn(id: number) {
   const player = new Player({ id, events: new EventBus() })
-  player.look = { casque: 'gn_casque_01' }
+  player.look = { casque: "gn_casque_01" }
   return remotePlayer(id - 1, playerRow(player))
 }
 
-describe('Teammates', () => {
-  it('gives each stand-in the skins of its seat and its look, and forgets them when they leave', async () => {
+describe("Teammates", () => {
+  it("gives each stand-in the skins of its seat and its look, and forgets them when they leave", async () => {
     const pipeline = await createTestModelFactory()
 
     const host = standIn(1)
@@ -38,7 +38,7 @@ describe('Teammates', () => {
       modelFactory: pipeline.modelFactory,
       views: {},
       session: {
-        code: 'ABCDE',
+        code: "ABCDE",
         skinsOf: (seat: number) => SEAT_SKINS[seat] ?? {},
       },
     } as unknown as Game
@@ -48,10 +48,10 @@ describe('Teammates', () => {
     const given: {
       player: Player
       skins: SkinLoadout
-      look: Player['look']
+      look: Player["look"]
     }[] = []
     const update = SoldierView.prototype.update
-    vi.spyOn(SoldierView.prototype, 'update').mockImplementation(function (this: SoldierView, dt: number, player: Player) {
+    vi.spyOn(SoldierView.prototype, "update").mockImplementation(function (this: SoldierView, dt: number, player: Player) {
       given.push({ player, skins: this.skins, look: player.look })
       return update.call(this, dt, player)
     })
@@ -74,7 +74,7 @@ describe('Teammates', () => {
     // A seat the server said nothing of wears the base look.
     game.link = {
       others: [newcomer],
-    } as unknown as Game['link']
+    } as unknown as Game["link"]
     given.length = 0
     teammates.update(0.016)
     expect(given).toHaveLength(1)
@@ -83,7 +83,7 @@ describe('Teammates', () => {
     // Gone from the session: no character left in the scene.
     game.link = {
       others: [],
-    } as unknown as Game['link']
+    } as unknown as Game["link"]
     teammates.update(0.016)
     expect(sceneManager.children).toHaveLength(0)
 

@@ -1,11 +1,11 @@
-import { readFileSync } from 'node:fs'
-import { fileURLToPath } from 'node:url'
-import * as THREE from 'three'
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
-import { AssetManager } from '@/game/render/asset-manager'
-import { ASSET_TYPES, registerKnownAssets } from '@/game/render/asset-registry'
-import { ModelFactory } from '@/game/render/model-factory'
-import { ModelLoader } from '@/game/render/model-loader'
+import { readFileSync } from "node:fs"
+import { fileURLToPath } from "node:url"
+import * as THREE from "three"
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js"
+import { AssetManager } from "@/game/render/asset-manager"
+import { ASSET_TYPES, registerKnownAssets } from "@/game/render/asset-registry"
+import { ModelFactory } from "@/game/render/model-factory"
+import { ModelLoader } from "@/game/render/model-loader"
 
 /**
  * Test helper that loads the real models of `public/`
@@ -23,11 +23,11 @@ let environmentInstalled = false
 export function ensureGlbNodeEnvironment() {
   if (environmentInstalled) return
 
-  if (typeof globalThis.self === 'undefined') {
+  if (typeof globalThis.self === "undefined") {
     globalThis.self = globalThis as Window & typeof globalThis
   }
 
-  if (typeof globalThis.createImageBitmap === 'undefined') {
+  if (typeof globalThis.createImageBitmap === "undefined") {
     globalThis.createImageBitmap = async () => ({ width: 1, height: 1, close() {} })
   }
 
@@ -35,7 +35,7 @@ export function ensureGlbNodeEnvironment() {
 }
 
 function readAssetBytes(assetPath: string) {
-  const relative = assetPath.replace(/^\/+/, '')
+  const relative = assetPath.replace(/^\/+/, "")
   const filePath = fileURLToPath(new URL(`../../../public/${relative}`, import.meta.url))
   const buffer = readFileSync(filePath)
   return buffer.buffer.slice(buffer.byteOffset, buffer.byteOffset + buffer.byteLength)
@@ -49,7 +49,7 @@ function readAssetBytes(assetPath: string) {
 export async function parseAssetGlb(assetPath: string) {
   ensureGlbNodeEnvironment()
   const loader = new GLTFLoader()
-  return loader.parseAsync(readAssetBytes(assetPath), '')
+  return loader.parseAsync(readAssetBytes(assetPath), "")
 }
 
 /**

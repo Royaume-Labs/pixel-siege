@@ -2,22 +2,22 @@
  * The state of an online run, kept by the server: the run freezes on it once
  * everybody left, and a player who takes over as host goes on from it.
  */
-import type { SavedKit } from '@/shared/types/saved-game'
-import type { Player } from '@/game/entities/player/player'
-import type { Row } from '@/game/net/world-delta'
-import type { WeaponRegistry } from '@/game/weapons/weapon-registry'
-import { LOOT_CONTAINERS } from '@/game/data/loot-containers'
-import { chestStyle } from '@/game/data/loot-models'
-import { KingZombie } from '@/game/entities/enemy/zombies/index'
-import type { EnemySystem } from '@/game/systems/enemies/enemy-system'
-import type { GroundWeaponSystem } from '@/game/systems/ground-weapon-system'
-import { LootContainer } from '@/game/systems/progression/loot-container'
-import type { Chest, LootSystem, Pickup } from '@/game/systems/progression/loot-system'
-import type { ProgressionSystem } from '@/game/systems/progression/progression-system'
-import type { SavedProgression } from '@/shared/types/saved-run'
-import { kitOf, sentKit } from '@/game/systems/multiplayer/kit'
-import { applyEnemyRow, enemyRow, round } from '@/game/systems/multiplayer/rows'
-import { count } from '@/shared/utils/math'
+import type { SavedKit } from "@/shared/types/saved-game"
+import type { Player } from "@/game/entities/player/player"
+import type { Row } from "@/game/net/world-delta"
+import type { WeaponRegistry } from "@/game/weapons/weapon-registry"
+import { LOOT_CONTAINERS } from "@/game/data/loot-containers"
+import { chestStyle } from "@/game/data/loot-models"
+import { KingZombie } from "@/game/entities/enemy/zombies/index"
+import type { EnemySystem } from "@/game/systems/enemies/enemy-system"
+import type { GroundWeaponSystem } from "@/game/systems/ground-weapon-system"
+import { LootContainer } from "@/game/systems/progression/loot-container"
+import type { Chest, LootSystem, Pickup } from "@/game/systems/progression/loot-system"
+import type { ProgressionSystem } from "@/game/systems/progression/progression-system"
+import type { SavedProgression } from "@/shared/types/saved-run"
+import { kitOf, sentKit } from "@/game/systems/multiplayer/kit"
+import { applyEnemyRow, enemyRow, round } from "@/game/systems/multiplayer/rows"
+import { count } from "@/shared/utils/math"
 
 /** What a player had and where they stood. */
 export interface Parked {
@@ -44,7 +44,7 @@ export interface Checkpoint {
   /** Whether the whole squad sat in its pause menu: the list of the games says so. */
   paused?: boolean
   enemies: Row[]
-  chests: (Omit<Chest, 'container' | 'claim'> & { state: string })[]
+  chests: (Omit<Chest, "container" | "claim"> & { state: string })[]
   pickups: Pickup[]
   ground: {
     weapon: string
@@ -152,7 +152,7 @@ export function restoreRun(run: CheckpointRun, saved: Checkpoint) {
     saved.chests.map(({ state, ...chest }) => {
       const container = new LootContainer(LOOT_CONTAINERS.chest)
       // One caught while opening has already paid out.
-      container.state = state === 'closed' ? 'closed' : 'emptied'
+      container.state = state === "closed" ? "closed" : "emptied"
       // A checkpoint of before the chests of the owner names a style of then.
       return {
         ...chest,

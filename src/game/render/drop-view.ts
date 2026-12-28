@@ -3,21 +3,21 @@
  * parachutes and the flare, and the camera that films it. Read-only over the
  * drop system.
  */
-import * as THREE from 'three'
+import * as THREE from "three"
 
-import { DROP } from '@/game/data/drop'
-import type { SkinLoadout } from '@/game/data/skins'
-import type { SoldierLook } from '@/game/data/wardrobe'
-import type { DropStage, DropSystem, Point } from '@/game/systems/drop/drop-system'
-import { ASSET_IDS } from '@/game/render/asset-registry'
-import { doorYaw, film, follow, see, type DropLook } from '@/game/render/drop-camera'
-import { DropFlare } from '@/game/render/drop-flare'
-import { bakeZombie, DropHorde } from '@/game/render/drop-horde'
-import { DropModels, LEAVE, pose, smooth, SOLDIER_SCALE, type Anchor, type Model, type Rig } from '@/game/render/drop-rigs'
-import { mergeStatic } from '@/game/render/merge-static'
-import type { ModelSource } from '@/game/render/model-factory'
-import type { GltfResource } from '@/game/render/model-loader'
-import { dressSoldier } from '@/game/render/soldier-look'
+import { DROP } from "@/game/data/drop"
+import type { SkinLoadout } from "@/game/data/skins"
+import type { SoldierLook } from "@/game/data/wardrobe"
+import type { DropStage, DropSystem, Point } from "@/game/systems/drop/drop-system"
+import { ASSET_IDS } from "@/game/render/asset-registry"
+import { doorYaw, film, follow, see, type DropLook } from "@/game/render/drop-camera"
+import { DropFlare } from "@/game/render/drop-flare"
+import { bakeZombie, DropHorde } from "@/game/render/drop-horde"
+import { DropModels, LEAVE, pose, smooth, SOLDIER_SCALE, type Anchor, type Model, type Rig } from "@/game/render/drop-rigs"
+import { mergeStatic } from "@/game/render/merge-static"
+import type { ModelSource } from "@/game/render/model-factory"
+import type { GltfResource } from "@/game/render/model-loader"
+import { dressSoldier } from "@/game/render/soldier-look"
 
 const UNIT = 1 / 16
 /** How far `sit_stand_up` carries the soldier forward. */
@@ -86,14 +86,14 @@ export class DropView {
     this.#system = system
     this.#ground = heightAt
     this.#free = freeAt
-    this.group.name = 'arrival'
+    this.group.name = "arrival"
     this.#craft.scale.setScalar(SOLDIER_SCALE)
     this.group.add(this.#craft, this.#sky)
     this.group.visible = false
   }
 
   async load(): Promise<this> {
-    const solo = this.#system.mode === 'solo'
+    const solo = this.#system.mode === "solo"
     const [interior, exterior] = await Promise.all([
       this.#models.model(solo ? ASSET_IDS.DROP_HELICOPTER_INTERIOR! : ASSET_IDS.DROP_CARGO_INTERIOR!),
       this.#models.model(solo ? ASSET_IDS.DROP_HELICOPTER_EXTERIOR! : ASSET_IDS.DROP_CARGO_EXTERIOR!),
@@ -208,11 +208,11 @@ export class DropView {
 
       if (rig && actor.look && rig.worn !== actor.look) {
         rig.worn = actor.look
-        dressSoldier(rig.root, actor.look, this.#models.factory).catch((error: unknown) => console.warn('Cannot dress', error))
+        dressSoldier(rig.root, actor.look, this.#models.factory).catch((error: unknown) => console.warn("Cannot dress", error))
       }
 
       if (rig && actor.skins) {
-        this.#models.wearSidearm(rig, actor.skins.pistol).catch((error: unknown) => console.warn('Cannot arm', error))
+        this.#models.wearSidearm(rig, actor.skins.pistol).catch((error: unknown) => console.warn("Cannot arm", error))
       }
 
       this.#place(actor, dt)
@@ -227,7 +227,7 @@ export class DropView {
 
     if (system.grounded) return
 
-    const shot = { system, craft: this.#craft, rig: this.#rigs.get(system.localId)!, exit: this.#anchors.get('jump_point')! }
+    const shot = { system, craft: this.#craft, rig: this.#rigs.get(system.localId)!, exit: this.#anchors.get("jump_point")! }
     if (opening) film(shot, camera)
     else if (this.#filmed(system.localId)) follow(shot, look, camera)
     else see(shot, look, camera)
@@ -239,7 +239,7 @@ export class DropView {
     const interior = this.#interior!
     const exterior = this.#exterior!
     const system = this.#system
-    const solo = system.mode === 'solo'
+    const solo = system.mode === "solo"
     const t = system.cabinTime
     interior.root.visible = !opening
 
@@ -270,23 +270,23 @@ export class DropView {
     }
 
     if (opening) {
-      for (const name of ['flight', 'rotor_spin', 'propellers_spin']) {
+      for (const name of ["flight", "rotor_spin", "propellers_spin"]) {
         loop(exterior, name)
       }
     } else if (solo) {
-      loop(interior, 'straps_sway')
-      loop(interior, 'pilot_controls')
-      hold(interior, 'jump_light_red', system.light === 'green' ? -1 : 1)
-      hold(interior, 'jump_light_green', system.light === 'green' ? 1 : -1)
-      hold(interior, 'door_open', t - DROP.solo.door - 0.45, 1.5)
+      loop(interior, "straps_sway")
+      loop(interior, "pilot_controls")
+      hold(interior, "jump_light_red", system.light === "green" ? -1 : 1)
+      hold(interior, "jump_light_green", system.light === "green" ? 1 : -1)
+      hold(interior, "door_open", t - DROP.solo.door - 0.45, 1.5)
     } else {
-      loop(interior, 'cabin_shake')
+      loop(interior, "cabin_shake")
 
-      for (const light of ['red', 'orange', 'green']) {
+      for (const light of ["red", "orange", "green"]) {
         hold(interior, `light_${light}_on`, system.light === light ? 1 : -1)
       }
 
-      hold(interior, 'ramp_open', t - DROP.online.orange)
+      hold(interior, "ramp_open", t - DROP.online.orange)
     }
 
     this.#lamp.color.setHex({ red: 0xff2a1a, orange: 0xff9a1a, green: 0x2cff55 }[system.light])
@@ -306,8 +306,8 @@ export class DropView {
         part.visible = !around
       }
     })
-    const door = exterior.getObjectByName('jump_point')
-    const exit = this.#anchors.get('jump_point')
+    const door = exterior.getObjectByName("jump_point")
+    const exit = this.#anchors.get("jump_point")
 
     if (around && door && exit) {
       exterior.position.copy(exit.position).sub(door.position)
@@ -318,28 +318,28 @@ export class DropView {
     const system = this.#system
     const t = system.cabinTime
 
-    if (system.mode === 'solo') {
+    if (system.mode === "solo") {
       const [pilot, copilot, master] = this.#crew
 
       for (const [rig, seat] of [
-        [pilot!, 'seat_pilot'],
-        [copilot!, 'seat_copilot'],
+        [pilot!, "seat_pilot"],
+        [copilot!, "seat_copilot"],
       ] as const) {
         this.#atAnchor(rig, seat)
-        pose(rig, 'pilot_fly', t + (seat === 'seat_pilot' ? 0 : 1.7), true)
+        pose(rig, "pilot_fly", t + (seat === "seat_pilot" ? 0 : 1.7), true)
         this.#models.showSidearm(rig, false)
         rig.pack!.visible = false
       }
 
-      this.#atAnchor(master!, 'seat_jumpmaster')
+      this.#atAnchor(master!, "seat_jumpmaster")
       const sinceDoor = t - DROP.solo.door
       const sinceGo = t - DROP.solo.green
-      if (sinceGo >= 0 && sinceGo < 1.6) pose(master!, 'give_go', sinceGo, false)
+      if (sinceGo >= 0 && sinceGo < 1.6) pose(master!, "give_go", sinceGo, false)
       else if (sinceDoor >= 0 && sinceDoor < 1.8) {
-        pose(master!, 'door_open', sinceDoor, false)
+        pose(master!, "door_open", sinceDoor, false)
       } else if (t >= DROP.solo.flare && t < DROP.solo.flare + 3.2) {
-        pose(master!, 'talk', t, true)
-      } else pose(master!, 'idle', t, true)
+        pose(master!, "talk", t, true)
+      } else pose(master!, "idle", t, true)
       this.#models.showSidearm(master!, false)
       return
     }
@@ -348,10 +348,10 @@ export class DropView {
     master!.root.position.set(-1.6, 0, 5.4)
     master!.root.rotation.set(0, -Math.PI / 2 - 0.6, 0)
     const sinceGo = t - DROP.online.green
-    if (sinceGo >= 0 && sinceGo < 1.6) pose(master!, 'give_go', sinceGo, false)
+    if (sinceGo >= 0 && sinceGo < 1.6) pose(master!, "give_go", sinceGo, false)
     else if (t >= DROP.online.flare && t < DROP.online.flare + 3.2) {
-      pose(master!, 'talk', t, true)
-    } else pose(master!, 'idle', t, true)
+      pose(master!, "talk", t, true)
+    } else pose(master!, "idle", t, true)
     this.#models.showSidearm(master!, false)
   }
 
@@ -372,19 +372,19 @@ export class DropView {
     if (!rig || !jumper) return
 
     const system = this.#system
-    const solo = system.mode === 'solo'
+    const solo = system.mode === "solo"
     const { stage, t } = system.stage(id)
     const local = id === system.localId
-    const airborne = stage === 'freefall' || stage === 'canopy' || stage === 'landing'
-    const parent = airborne || stage === 'landed' ? this.#sky : this.#craft
+    const airborne = stage === "freefall" || stage === "canopy" || stage === "landing"
+    const parent = airborne || stage === "landed" ? this.#sky : this.#craft
     if (rig.root.parent !== parent) parent.add(rig.root)
     // The others walk the land as their usual views once down.
-    rig.root.visible = system.cabinTime >= 0 && stage !== 'landed' && (local || !system.grounded || airborne)
+    rig.root.visible = system.cabinTime >= 0 && stage !== "landed" && (local || !system.grounded || airborne)
     rig.root.scale.setScalar(airborne ? SOLDIER_SCALE : 1)
 
-    const seatName = solo ? 'seat_player' : `seat_${String(jumper.seat + 1).padStart(2, '0')}`
+    const seatName = solo ? "seat_player" : `seat_${String(jumper.seat + 1).padStart(2, "0")}`
     const seat = this.#anchors.get(seatName)
-    const exit = this.#anchors.get('jump_point')
+    const exit = this.#anchors.get("jump_point")
 
     if (!seat || !exit) return
 
@@ -399,53 +399,53 @@ export class DropView {
       rig.root.rotation.set(0, yaw, 0)
     }
 
-    if (stage === 'seated') {
+    if (stage === "seated") {
       set(seat.position, seat.yaw)
       const restless = Math.floor(clock / 7) % 2 === 1
-      pose(rig, restless ? 'sit_look_around' : 'sit_idle', clock, true)
-    } else if (stage === 'standing') {
+      pose(rig, restless ? "sit_look_around" : "sit_idle", clock, true)
+    } else if (stage === "standing") {
       set(seat.position, seat.yaw)
-      pose(rig, 'sit_stand_up', t, false)
-    } else if (stage === 'queued') {
+      pose(rig, "sit_stand_up", t, false)
+    } else if (stage === "queued") {
       const along = smooth(t / (solo ? TO_DOOR : TO_LINE))
       const to = spot.clone().sub(stood)
       const moving = along < 1 && to.length() > 0.2
       set(stood.clone().lerp(spot, along), solo ? doorYaw(spot, exit.position) : moving ? Math.atan2(-to.x, -to.z) : Math.PI)
-      pose(rig, moving ? 'walk' : 'queue_idle', t, true)
-    } else if (stage === 'running') {
+      pose(rig, moving ? "walk" : "queue_idle", t, true)
+    } else if (stage === "running") {
       const along = t / system.runSeconds(id)
       const from = spot
       const to = exit.position.clone().sub(from)
       set(from.clone().lerp(exit.position, along), Math.atan2(-to.x, -to.z))
-      pose(rig, 'run', t, true)
-    } else if (stage === 'exiting') {
+      pose(rig, "run", t, true)
+    } else if (stage === "exiting") {
       set(this.#leap(exit, t / DROP.jumpExit), exit.yaw)
-      pose(rig, 'jump_exit', t, false)
+      pose(rig, "jump_exit", t, false)
     } else if (airborne) {
       const out = local ? system.airPosition(this.#groundBelow())! : position
       const at = new THREE.Vector3(out.x, out.y, out.z)
       // The fall starts where the leap ended, not inside the aircraft.
-      if (local && stage === 'freefall' && t < LEAVE) {
+      if (local && stage === "freefall" && t < LEAVE) {
         at.addScaledVector(this.#leap(exit, 1), SOLDIER_SCALE * (1 - smooth(t / LEAVE)))
       }
 
       set(at, 0)
-      if (stage === 'freefall') pose(rig, 'freefall_star', t, true)
-      else if (stage === 'canopy') {
-        if (t < 1.4) pose(rig, 'parachute_open', t, false)
+      if (stage === "freefall") pose(rig, "freefall_star", t, true)
+      else if (stage === "canopy") {
+        if (t < 1.4) pose(rig, "parachute_open", t, false)
         else this.#glide(rig, out.x, t, dt)
-      } else pose(rig, 'parachute_land', t, false)
+      } else pose(rig, "parachute_land", t, false)
     }
 
     this.#openChute(rig, stage, t)
-    const onBoard = stage === 'seated' || stage === 'standing' || stage === 'queued'
+    const onBoard = stage === "seated" || stage === "standing" || stage === "queued"
     this.#models.showSidearm(rig, onBoard)
-    rig.pack!.visible = !(stage === 'canopy' || stage === 'landing')
+    rig.pack!.visible = !(stage === "canopy" || stage === "landing")
     const eyes = local && !this.#filmed(id)
-    rig.goggles!.visible = !eyes && !(stage === 'seated' && system.light === 'red')
+    rig.goggles!.visible = !eyes && !(stage === "seated" && system.light === "red")
     if (rig.head) rig.head.visible = !eyes
     // Hanging, the eyes sit among the shoulders and arms: only the canopy shows.
-    const hanging = eyes && (stage === 'canopy' || stage === 'landing')
+    const hanging = eyes && (stage === "canopy" || stage === "landing")
 
     for (const part of rig.root.children) {
       if (part !== rig.chute!.root) part.visible = !hanging
@@ -469,21 +469,21 @@ export class DropView {
   #filmed(id: number) {
     const { stage } = this.#system.stage(id)
 
-    if (stage === 'freefall') return true
+    if (stage === "freefall") return true
 
     const jumped = this.#system.jumpers.get(id)?.jumpedAt ?? null
-    return jumped !== null && (stage === 'standing' || stage === 'running' || stage === 'exiting')
+    return jumped !== null && (stage === "standing" || stage === "running" || stage === "exiting")
   }
 
   /** Hanging under the canopy, leaning into the turns. */
   #glide(rig: Rig, x: number, t: number, dt: number) {
     const before = rig.glide
     const side = before && dt > 0 ? (x - before.x) / dt : 0
-    const turn = Math.abs(side) < TURN_SPEED ? null : side > 0 ? 'parachute_turn_right' : 'parachute_turn_left'
+    const turn = Math.abs(side) < TURN_SPEED ? null : side > 0 ? "parachute_turn_right" : "parachute_turn_left"
     const turning = turn ? (before?.turning ?? 0) + dt : 0
     rig.glide = { x, turning }
     if (turn) pose(rig, turn, turning, true)
-    else pose(rig, 'parachute_idle', t, true)
+    else pose(rig, "parachute_idle", t, true)
   }
 
   #groundBelow() {
@@ -493,14 +493,14 @@ export class DropView {
 
   #openChute(rig: Rig, stage: DropStage, t: number) {
     const chute = rig.chute!
-    chute.root.visible = stage === 'canopy' || stage === 'landing'
+    chute.root.visible = stage === "canopy" || stage === "landing"
 
     if (!chute.root.visible) return
 
     const holder = chute as Model & { current?: THREE.AnimationAction | null }
-    if (stage === 'landing') pose(holder, 'collapse', t - 0.45, false)
-    else if (t < 1.4) pose(holder, 'deploy', t, false)
-    else pose(holder, 'sway', t, true)
+    if (stage === "landing") pose(holder, "collapse", t - 0.45, false)
+    else if (t < 1.4) pose(holder, "deploy", t, false)
+    else pose(holder, "sway", t, true)
     chute.mixer.update(0)
   }
 
@@ -532,7 +532,7 @@ export class DropView {
     const system = this.#system
     const ground = this.#groundBelow()
     const at = system.airPosition(ground)
-    const landed = system.stage(system.localId).stage === 'landed'
+    const landed = system.stage(system.localId).stage === "landed"
     this.#horde!.mesh.visible = true
     this.#horde!.update(this.#clock, landed || !at ? 0 : at.y - ground)
   }

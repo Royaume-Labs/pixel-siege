@@ -2,14 +2,14 @@
  * CASIER: pick a weapon, or all of them, then one of the skins owned. It is
  * put on at once and shown on the right as its owner will see it in game.
  */
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
-import { armIcon, KINGDOM_ARMS } from '@/game/data/kingdom-arms'
-import { ALL_WEAPONS, COMMON_SKIN, SKIN_RARITIES, skinFile, skinKey, skinsOf } from '@/game/data/skins'
-import type { SkinAccount } from '@/shared/types/skins'
-import { Button } from '@/ui/components/button'
-import { CardButton } from '@/ui/components/card-button'
-import { PageScreen } from '@/ui/components/page-screen'
-import type { SkinPreview } from '@/ui/screens/skin-shop-screen'
+import { useEffect, useRef, useState, type CSSProperties } from "react"
+import { armIcon, KINGDOM_ARMS } from "@/game/data/kingdom-arms"
+import { ALL_WEAPONS, COMMON_SKIN, SKIN_RARITIES, skinFile, skinKey, skinsOf } from "@/game/data/skins"
+import type { SkinAccount } from "@/shared/types/skins"
+import { Button } from "@/ui/components/button"
+import { CardButton } from "@/ui/components/card-button"
+import { PageScreen } from "@/ui/components/page-screen"
+import type { SkinPreview } from "@/ui/screens/skin-shop-screen"
 
 export interface LockerScreenProps {
   account: SkinAccount | null
@@ -23,7 +23,7 @@ export interface LockerScreenProps {
 export const SHOWN_MS = 2000
 const WEAPONS = Object.keys(KINGDOM_ARMS)
 
-const tint = (color: string) => ({ '--rarity': color }) as CSSProperties
+const tint = (color: string) => ({ "--rarity": color }) as CSSProperties
 
 export function LockerScreen({ account, createPreview, onWear, onBack }: LockerScreenProps) {
   const [target, setTarget] = useState<string | null>(null)
@@ -49,7 +49,7 @@ export function LockerScreen({ account, createPreview, onWear, onBack }: LockerS
   useEffect(() => {
     if (shown === null) return
 
-    preview.current?.show(shown, picked).catch((error: unknown) => console.error('Cannot show a skin', error))
+    preview.current?.show(shown, picked).catch((error: unknown) => console.error("Cannot show a skin", error))
   }, [shown, picked])
 
   useEffect(() => {
@@ -111,8 +111,8 @@ export function LockerScreen({ account, createPreview, onWear, onBack }: LockerS
 
   return (
     <PageScreen
-      title={every ? 'TOUTES LES ARMES' : KINGDOM_ARMS[target]!.name}
-      subtitle={every ? KINGDOM_ARMS[shown!]!.name : 'Skins possédés'}
+      title={every ? "TOUTES LES ARMES" : KINGDOM_ARMS[target]!.name}
+      subtitle={every ? KINGDOM_ARMS[shown!]!.name : "Skins possédés"}
       full
       onBack={() => setTarget(null)}
     >
@@ -129,9 +129,9 @@ export function LockerScreen({ account, createPreview, onWear, onBack }: LockerS
                 title={skin.name}
                 description={
                   <>
-                    {skin.id !== COMMON_SKIN && <img className="skin-shop__icon" src={skinFile(shown!, skin.id, '-icon')} alt="" loading="lazy" />}
+                    {skin.id !== COMMON_SKIN && <img className="skin-shop__icon" src={skinFile(shown!, skin.id, "-icon")} alt="" loading="lazy" />}
                     <b className="skin-shop__rarity">{name}</b>
-                    {worn(skin.id) && ' · Équipé'}
+                    {worn(skin.id) && " · Équipé"}
                   </>
                 }
                 onClick={() => {

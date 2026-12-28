@@ -1,8 +1,8 @@
-import { SIDEARMS } from '@/game/data/sidearms'
-import type { Tunes, TuneStat } from '@/game/data/stations'
-import { COMBAT_TUNING } from '@/game/data/weapon-profiles'
-import type { WeaponRegistry } from '@/game/weapons/weapon-registry'
-import type { WeaponRuntime } from '@/game/weapons/weapon-runtime'
+import { SIDEARMS } from "@/game/data/sidearms"
+import type { Tunes, TuneStat } from "@/game/data/stations"
+import { COMBAT_TUNING } from "@/game/data/weapon-profiles"
+import type { WeaponRegistry } from "@/game/weapons/weapon-registry"
+import type { WeaponRuntime } from "@/game/weapons/weapon-runtime"
 
 /** Slot of the big weapon. */
 export const MAIN_SLOT = 0

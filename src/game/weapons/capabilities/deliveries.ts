@@ -16,9 +16,9 @@
  * - `fx` accumulator (`{ beams: [], particles: [] }`).
  */
 
-import { clamp } from '@/shared/utils/math'
-import { COMBAT_TUNING } from '@/game/data/weapon-profiles'
-import type { BeamConfig, CapabilityConfig, CombatContext, EnemyView, Shot, Vec3 } from '@/game/weapons/types'
+import { clamp } from "@/shared/utils/math"
+import { COMBAT_TUNING } from "@/game/data/weapon-profiles"
+import type { BeamConfig, CapabilityConfig, CombatContext, EnemyView, Shot, Vec3 } from "@/game/weapons/types"
 
 export interface MeleeConfig extends CapabilityConfig {
   range?: number
@@ -79,7 +79,7 @@ export function aimDirection(yaw: number, pitch: number, spread: number, random:
   return out
 }
 
-function beamFor(shot: Pick<Shot, 'beam' | 'pierce'>) {
+function beamFor(shot: Pick<Shot, "beam" | "pierce">) {
   const beam: BeamConfig = shot.beam ?? {}
   const color = beam.color ?? DEFAULT_BEAM.color
 
@@ -293,7 +293,7 @@ export const meleeDelivery = Object.freeze({
         knockback: { x: ex / (distance || 1), z: ez / (distance || 1) },
         source: shot.source,
         weaponId: shot.weaponId,
-        damageType: 'melee',
+        damageType: "melee",
       })
       if (result.killed) killed = true
       if (target.alive === false) view.dead = true
@@ -403,7 +403,7 @@ export const chainLightningDelivery = Object.freeze({
       knockback: { x: direction.x, z: direction.z },
       source: shot.source,
       weaponId: shot.weaponId,
-      damageType: 'chain',
+      damageType: "chain",
     })
     if (primaryResult.killed) killed = true
     if (primaryTarget.alive === false) primary.dead = true
@@ -450,7 +450,7 @@ export const chainLightningDelivery = Object.freeze({
         knockback: { x: direction.x, z: direction.z },
         source: shot.source,
         weaponId: shot.weaponId,
-        damageType: 'chain',
+        damageType: "chain",
       })
       if (result.killed) killed = true
       if (nextTarget.alive === false) next.dead = true
@@ -469,5 +469,5 @@ export const BUILTIN_DELIVERIES = Object.freeze({
   hitscan: hitscanDelivery,
   melee: meleeDelivery,
   projectile: projectileDelivery,
-  'chain-lightning': chainLightningDelivery,
+  "chain-lightning": chainLightningDelivery,
 })

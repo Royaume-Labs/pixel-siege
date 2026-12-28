@@ -1,7 +1,7 @@
 /*
  * The points of health a hit takes, floating up from the monster struck.
  */
-import * as THREE from 'three'
+import * as THREE from "three"
 
 /** Numbers on screen at once; the oldest makes room. */
 const POOL = 40
@@ -15,16 +15,16 @@ export const HEAVY_HIT = 50
 export type NumberPainter = (text: string, heavy: boolean) => THREE.Texture
 
 const paint: NumberPainter = (text, heavy) => {
-  const canvas = document.createElement('canvas')
+  const canvas = document.createElement("canvas")
   canvas.width = 128
   canvas.height = 64
-  const context = canvas.getContext('2d')!
+  const context = canvas.getContext("2d")!
   context.font = `bold ${heavy ? 52 : 42}px monospace`
-  context.textAlign = 'center'
-  context.textBaseline = 'middle'
+  context.textAlign = "center"
+  context.textBaseline = "middle"
   context.lineWidth = 8
-  context.strokeStyle = '#1a0d0a'
-  context.fillStyle = heavy ? '#ffd23f' : '#ffffff'
+  context.strokeStyle = "#1a0d0a"
+  context.fillStyle = heavy ? "#ffd23f" : "#ffffff"
   context.strokeText(text, 64, 32)
   context.fillText(text, 64, 32)
   const texture = new THREE.CanvasTexture(canvas)
@@ -46,7 +46,7 @@ export class DamageNumbersView {
 
   constructor(painter: NumberPainter = paint) {
     this.painter = painter
-    this.group.name = 'damage-numbers'
+    this.group.name = "damage-numbers"
   }
 
   show(x: number, y: number, z: number, damage: number): void {

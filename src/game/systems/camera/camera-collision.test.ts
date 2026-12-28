@@ -1,9 +1,9 @@
-import { describe, expect, it, vi } from 'vitest'
-import { THIRD_PERSON_CAMERA } from '@/game/core/constants'
-import { CAMERA_COLLISION, resolveCameraCollision } from '@/game/systems/camera/camera-collision'
+import { describe, expect, it, vi } from "vitest"
+import { THIRD_PERSON_CAMERA } from "@/game/core/constants"
+import { CAMERA_COLLISION, resolveCameraCollision } from "@/game/systems/camera/camera-collision"
 
-describe('CAMERA_COLLISION', () => {
-  it('follows the third-person camera constants', () => {
+describe("CAMERA_COLLISION", () => {
+  it("follows the third-person camera constants", () => {
     expect(CAMERA_COLLISION.shoulderOffset).toBe(THIRD_PERSON_CAMERA.SHOULDER_OFFSET)
     expect(CAMERA_COLLISION.maxDistance).toBe(THIRD_PERSON_CAMERA.DISTANCE)
     expect(CAMERA_COLLISION.minDistance).toBe(THIRD_PERSON_CAMERA.MIN_DISTANCE)
@@ -16,13 +16,13 @@ describe('CAMERA_COLLISION', () => {
   })
 })
 
-describe('resolveCameraCollision', () => {
-  it('uses the maximum distance when no world or ray query is available', () => {
+describe("resolveCameraCollision", () => {
+  it("uses the maximum distance when no world or ray query is available", () => {
     for (const world of [
       null,
       undefined,
       {},
-      { rayWorld: 'nope' },
+      { rayWorld: "nope" },
     ]) {
       const result = resolveCameraCollision(
         // @ts-expect-error invalid worlds on purpose
@@ -43,7 +43,7 @@ describe('resolveCameraCollision', () => {
     }
   })
 
-  it('queries the world ray once with the max distance and pulls the camera back', () => {
+  it("queries the world ray once with the max distance and pulls the camera back", () => {
     const rayWorld = vi.fn((..._args: unknown[]): { t: number } | null => ({ t: 2 }))
 
     const result = resolveCameraCollision({ rayWorld }, 0.75, 1.55, 0, 0, 0, 1)
@@ -58,7 +58,7 @@ describe('resolveCameraCollision', () => {
     expect(result.z).toBeCloseTo(1.65)
   })
 
-  it('never places the camera closer than the minimum distance', () => {
+  it("never places the camera closer than the minimum distance", () => {
     const rayWorld = vi.fn((..._args: unknown[]): { t: number } | null => ({ t: 0.2 }))
 
     const result = resolveCameraCollision({ rayWorld }, 0.75, 1.55, 0, 0, 0, 1)
@@ -69,7 +69,7 @@ describe('resolveCameraCollision', () => {
     expect(result.t).toBe(0.2)
   })
 
-  it('treats a ground-plane hit like any other occlusion', () => {
+  it("treats a ground-plane hit like any other occlusion", () => {
     const rayWorld = vi.fn(() => ({ t: 1, col: null, ground: true }))
 
     const result = resolveCameraCollision({ rayWorld }, 0, 1, 0, 0, 0, 1)
@@ -79,7 +79,7 @@ describe('resolveCameraCollision', () => {
     expect(result.t).toBe(1)
   })
 
-  it('clamps the camera height to the floor', () => {
+  it("clamps the camera height to the floor", () => {
     const result = resolveCameraCollision(
       {
         rayWorld: () => null,
@@ -99,7 +99,7 @@ describe('resolveCameraCollision', () => {
     expect(result.z).toBe(0)
   })
 
-  it('follows an angled ray along its direction', () => {
+  it("follows an angled ray along its direction", () => {
     const rayWorld = vi.fn((..._args: unknown[]): { t: number } | null => ({ t: 3 }))
 
     const result = resolveCameraCollision({ rayWorld }, 1, 2, 3, 0.6, 0, 0.8)
@@ -110,7 +110,7 @@ describe('resolveCameraCollision', () => {
     expect(result.z).toBeCloseTo(3 + 0.8 * distance)
   })
 
-  it('reuses the provided output object and resets it on a miss', () => {
+  it("reuses the provided output object and resets it on a miss", () => {
     const out = { distance: 0, x: 0, y: 0, z: 0, hit: false, t: null }
     const world = { rayWorld: vi.fn((..._args: unknown[]): { t: number } | null => ({ t: 2 })) }
 
@@ -128,7 +128,7 @@ describe('resolveCameraCollision', () => {
     expect(out.z).toBeCloseTo(CAMERA_COLLISION.maxDistance)
   })
 
-  it('accepts custom collision options', () => {
+  it("accepts custom collision options", () => {
     const options = { ...CAMERA_COLLISION, maxDistance: 10, minDistance: 1, margin: 0.5, floorY: 0.2 }
     const rayWorld = vi.fn((..._args: unknown[]): { t: number } | null => ({ t: 3 }))
 

@@ -1,25 +1,25 @@
 /* A combat system over a box world and enemies of the test. */
-import { PLAYER_VIEWS } from '@/game/core/constants'
-import { EventBus } from '@/game/core/event-bus'
-import { Actor } from '@/game/entities/actor'
-import type { PlayerView } from '@/game/entities/player/player'
-import type { DamageSource } from '@/game/weapons/damage'
-import type { BeamFx, ParticleFx, Vec3 } from '@/game/weapons/types'
-import type { ExplosionTarget } from '@/game/systems/combat/explosion-system'
-import { Player } from '@/game/entities/player/player'
-import { WEAPON_EVENTS } from '@/game/weapons/weapon-events'
-import { createWeaponRegistry } from '@/game/weapons/weapon-arsenal'
-import { INPUT_ACTIONS } from '@/game/systems/input/input-bindings'
-import { createBoxWorld, createStubInput } from '@/game/systems/player/player-test-world'
-import { CombatSystem } from '@/game/systems/combat/combat-system'
-import { ExplosionSystem } from '@/game/systems/combat/explosion-system'
-import { ProjectileSystem } from '@/game/systems/combat/projectile-system'
-import type { WeaponRegistry } from '@/game/weapons/weapon-registry'
-import type { World } from '@/game/world/world'
+import { PLAYER_VIEWS } from "@/game/core/constants"
+import { EventBus } from "@/game/core/event-bus"
+import { Actor } from "@/game/entities/actor"
+import type { PlayerView } from "@/game/entities/player/player"
+import type { DamageSource } from "@/game/weapons/damage"
+import type { BeamFx, ParticleFx, Vec3 } from "@/game/weapons/types"
+import type { ExplosionTarget } from "@/game/systems/combat/explosion-system"
+import { Player } from "@/game/entities/player/player"
+import { WEAPON_EVENTS } from "@/game/weapons/weapon-events"
+import { createWeaponRegistry } from "@/game/weapons/weapon-arsenal"
+import { INPUT_ACTIONS } from "@/game/systems/input/input-bindings"
+import { createBoxWorld, createStubInput } from "@/game/systems/player/player-test-world"
+import { CombatSystem } from "@/game/systems/combat/combat-system"
+import { ExplosionSystem } from "@/game/systems/combat/explosion-system"
+import { ProjectileSystem } from "@/game/systems/combat/projectile-system"
+import type { WeaponRegistry } from "@/game/weapons/weapon-registry"
+import type { World } from "@/game/world/world"
 
 export function createEnemy({ id = 2, position = { x: 0, y: 0, z: 5 }, maxHp = 100, radius = 0.4, height = 1.8 } = {}) {
   const events = new EventBus()
-  const actor = new Actor({ id, type: 'enemy', position, maxHp, events })
+  const actor = new Actor({ id, type: "enemy", position, maxHp, events })
   actor.radius = radius
   actor.height = height
   return actor
@@ -41,7 +41,7 @@ export interface ExplosionEvent {
   playerHit: boolean
 }
 
-export type StartingWeapon = string | [string, Parameters<WeaponRegistry['createInstance']>[1]?]
+export type StartingWeapon = string | [string, Parameters<WeaponRegistry["createInstance"]>[1]?]
 
 export interface SetupOptions {
   enemies?: (Actor | { position: Vec3 } | null)[]
@@ -56,7 +56,7 @@ export interface SetupOptions {
 
 export function setup({
   enemies = [],
-  weapons = ['pistol'],
+  weapons = ["pistol"],
   view = PLAYER_VIEWS.FIRST_PERSON,
   mods = [],
   world = null,

@@ -1,15 +1,15 @@
-import { describe, expect, it } from 'vitest'
-import { EventBus } from '@/game/core/event-bus'
-import { hashSeed, SeededRandom } from '@/game/core/rng'
-import { BOSS } from '@/game/data/boss'
-import { ENEMY_TUNING } from '@/game/data/enemy-tuning'
-import { PLAYER_DIMENSIONS } from '@/game/entities/player/player-state'
-import { Player } from '@/game/entities/player/player'
-import { createBox, createBoxWorld } from '@/game/systems/player/player-test-world'
-import { applyEnemyRow, enemyRow } from '@/game/systems/multiplayer/rows'
-import { ENEMY_EVENTS, EnemySystem } from '@/game/systems/enemies/enemy-system'
-import type { Enemy } from '@/game/entities/enemy/enemy'
-import type { World } from '@/game/world/world'
+import { describe, expect, it } from "vitest"
+import { EventBus } from "@/game/core/event-bus"
+import { hashSeed, SeededRandom } from "@/game/core/rng"
+import { BOSS } from "@/game/data/boss"
+import { ENEMY_TUNING } from "@/game/data/enemy-tuning"
+import { PLAYER_DIMENSIONS } from "@/game/entities/player/player-state"
+import { Player } from "@/game/entities/player/player"
+import { createBox, createBoxWorld } from "@/game/systems/player/player-test-world"
+import { applyEnemyRow, enemyRow } from "@/game/systems/multiplayer/rows"
+import { ENEMY_EVENTS, EnemySystem } from "@/game/systems/enemies/enemy-system"
+import type { Enemy } from "@/game/entities/enemy/enemy"
+import type { World } from "@/game/world/world"
 
 const DT = 0.05
 /** A wall 3 m high across the north, 20 m from the player. */
@@ -30,7 +30,7 @@ function setup({
     events,
     position: { x: 0, y: 0, z: 0 },
   })
-  const rng = new SeededRandom(hashSeed('relocation:test'))
+  const rng = new SeededRandom(hashSeed("relocation:test"))
   const world = createBoxWorld({ box })
   const system = new EnemySystem({
     events,
@@ -65,10 +65,10 @@ function expectBroughtBack(enemy: Enemy, player: Player, world: World) {
   const length = Math.hypot(x, y, z)
   expect(world.rayWorld(player.position.x, PLAYER_DIMENSIONS.eyeHeight, player.position.z, x / length, y / length, z / length, length)).toBeNull()
 
-  // Out of the ground again, as at its spawn: it neither attacks nor can be shot meanwhile.
-  expect(enemy.state).toBe('spawning')
+  // Out of the ground again, as at its spawn: it does not attack meanwhile, but can be shot.
+  expect(enemy.state).toBe("spawning")
   expect(enemy.spawnT).toBe(enemy.spawnDuration)
-  expect(enemy.isImmune()).toBe(true)
+  expect(enemy.isImmune()).toBe(false)
 }
 
 /** Steps until `enemy` goes under the ground again, and says how long that took. */
@@ -86,18 +86,18 @@ function untilBroughtBack(enemy: Enemy, step: () => void, limit: number) {
 
 /** A zombie standing out of reach, its walk frozen: only the rules can move it. */
 function parked(system: EnemySystem, x: number, z: number) {
-  const zombie = system.spawn('zombie-standard', { x, z })
+  const zombie = system.spawn("zombie-standard", { x, z })
   zombie.spawnT = 0
   zombie.speed = 0
   return zombie
 }
 
-describe('EnemyRelocation', () => {
-  it('brings back a zombie caught behind a wall, within sight of the player', () => {
+describe("EnemyRelocation", () => {
+  it("brings back a zombie caught behind a wall, within sight of the player", () => {
     const { events, player, world, system, step, run } = setup({ box: WALL })
     const spawned: unknown[] = []
     events.on(ENEMY_EVENTS.SPAWNED, (event) => spawned.push(event))
-    const zombie = system.spawn('zombie-standard', { x: 0, z: 40 })
+    const zombie = system.spawn("zombie-standard", { x: 0, z: 40 })
 
     run(ENEMY_TUNING.spawnTime + DT)
     expect(zombie.spawnT).toBeLessThanOrEqual(0)
@@ -115,11 +115,11 @@ describe('EnemyRelocation', () => {
     expect(spawned).toHaveLength(1)
 
     run(ENEMY_TUNING.spawnTime + 2)
-    expect(zombie.state).toBe('moving')
+    expect(zombie.state).toBe("moving")
     expect(away(zombie, player)).toBeLessThan(RING.min)
   })
 
-  it('brings back a zombie left far behind', () => {
+  it("brings back a zombie left far behind", () => {
     const { player, world, system, step, run } = setup()
     const zombie = parked(system, 0, 70)
 
@@ -131,9 +131,9 @@ describe('EnemyRelocation', () => {
     expectBroughtBack(zombie, player, world)
   })
 
-  it('leaves a zombie that keeps coming alone', () => {
+  it("leaves a zombie that keeps coming alone", () => {
     const { player, system, step } = setup()
-    const zombie = system.spawn('zombie-standard', { x: 0, z: 50 })
+    const zombie = system.spawn("zombie-standard", { x: 0, z: 50 })
     zombie.spawnT = 0
     let stride = 50
 
@@ -146,12 +146,12 @@ describe('EnemyRelocation', () => {
     }
 
     expect(zombie.spawnT).toBeLessThanOrEqual(0)
-    expect(zombie.state).not.toBe('spawning')
+    expect(zombie.state).not.toBe("spawning")
     expect(away(zombie, player)).toBeLessThan(RING.min)
     expect(player.hp).toBeLessThan(player.maxHp)
   })
 
-  it('never brings back the king, his tiger, a summoned zombie nor one still emerging', () => {
+  it("never brings back the king, his tiger, a summoned zombie nor one still emerging", () => {
     const { system, run } = setup()
     const king = system.spawn(BOSS.king, { x: 0, z: 70 })
     const tiger = system.spawn(BOSS.tiger, { x: 6, z: 70 })
@@ -174,7 +174,7 @@ describe('EnemyRelocation', () => {
     expect(emerging.spawnT).toBeCloseTo(100 - ENEMY_TUNING.farRelocate * 2)
   })
 
-  it('lets a zombie under a blow land it first', () => {
+  it("lets a zombie under a blow land it first", () => {
     const { system, step, run } = setup()
     const zombie = parked(system, 0, 70)
 
@@ -189,7 +189,7 @@ describe('EnemyRelocation', () => {
     expect(zombie.attack).toBeNull()
   })
 
-  it('brings back three zombies a second at most, however many wait', () => {
+  it("brings back three zombies a second at most, however many wait", () => {
     const { system, step } = setup()
     const horde = Array.from({ length: 20 }, (_, index) => {
       const angle = (index / 20) * Math.PI * 2
@@ -220,11 +220,11 @@ describe('EnemyRelocation', () => {
     }
   })
 
-  it('keeps what the zombie had: health, wounds, pace', () => {
+  it("keeps what the zombie had: health, wounds, pace", () => {
     const { player, world, system, step, run } = setup()
     const zombie = parked(system, 0, 70)
     zombie.isAttacked(50)
-    zombie.wound({ zone: 'legs', x: 0, y: 0, z: 0 }, 1e6, 'shot')
+    zombie.wound({ zone: "legs", x: 0, y: 0, z: 0 }, 1e6, "shot")
     const before = {
       hp: zombie.hp,
       maxHp: zombie.maxHp,
@@ -247,14 +247,15 @@ describe('EnemyRelocation', () => {
     expect(zombie.height).toBe(before.height)
     expect(zombie.kind).toBe(before.kind)
     expect(zombie.wounds).toEqual(before.wounds)
-    expect(zombie.isAttacked(50)).toBe(0)
-    expect(zombie.hp).toBe(before.hp)
+    // Coming out of the ground again, it is shot like any other.
+    expect(zombie.isAttacked(50)).toBe(50)
+    expect(zombie.hp).toBe(before.hp - 50)
   })
 
-  it('does the same for the same draws', () => {
+  it("does the same for the same draws", () => {
     const bringBack = () => {
       const { system, step, run } = setup({ box: WALL })
-      const zombie = system.spawn('zombie-runner', { x: 5, z: 40 })
+      const zombie = system.spawn("zombie-runner", { x: 5, z: 40 })
 
       run(ENEMY_TUNING.spawnTime + DT)
       untilBroughtBack(zombie, step, 40)
@@ -264,7 +265,7 @@ describe('EnemyRelocation', () => {
     expect(bringBack()).toEqual(bringBack())
   })
 
-  it('keeps the spot clear of every player and of what stands on the map', () => {
+  it("keeps the spot clear of every player and of what stands on the map", () => {
     // Three draws at the spawn, then a spot by the other player, one on a kerb, one in the clear.
     const draws = [0.5, 0.5, 0.5, 0, 0.5, 0.5, 0.5, 0.25, 0.5]
     let next = 0
@@ -288,7 +289,7 @@ describe('EnemyRelocation', () => {
     expect(zombie.position.z).toBeCloseTo(RING.min + (RING.max - RING.min) * Math.sqrt(0.5))
   })
 
-  it('tells a guest from its row to dig out again', () => {
+  it("tells a guest from its row to dig out again", () => {
     const { events, system, step, run } = setup()
     const zombie = parked(system, 0, 70)
 
@@ -311,6 +312,6 @@ describe('EnemyRelocation', () => {
     expect(mirrored.position.z).toBe(row.z)
     expect(mirrored.spawnT).toBe(ENEMY_TUNING.spawnTime)
     expect(mirrored.spawnDuration).toBe(zombie.spawnDuration)
-    expect(mirrored.state).toBe('spawning')
+    expect(mirrored.state).toBe("spawning")
   })
 })

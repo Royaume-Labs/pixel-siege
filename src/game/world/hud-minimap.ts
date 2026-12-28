@@ -1,6 +1,6 @@
 /* What the minimap of the HUD draws: the walls around a position. */
-import type { HudMapPoint, HudSurroundings, HudWholeMap, MapRect } from '@/shared/types/hud'
-import type { World } from '@/game/world/world'
+import type { HudMapPoint, HudSurroundings, HudWholeMap, MapRect } from "@/shared/types/hud"
+import type { World } from "@/game/world/world"
 
 const MAP_SIZE_PX = 128
 /** Metres from the player to an edge of the minimap. */
@@ -31,7 +31,7 @@ export function minimapPoints<
 }
 
 export function minimapAround(
-  world: Pick<World, 'colliders'>,
+  world: Pick<World, "colliders">,
   {
     x,
     z,
@@ -70,7 +70,7 @@ const wholeWalls = new WeakMap<object, MapRect[]>()
 
 /** Everything the big map shows: the walls once, and where the run stands. */
 export function wholeMap(
-  world: Pick<World, 'colliders' | 'halfExtent'>,
+  world: Pick<World, "colliders" | "halfExtent">,
   player: {
     x: number
     z: number
@@ -124,6 +124,6 @@ export function wholeMap(
     player: { ...dot(player), heading },
     players: others.map(dot),
     enemies: enemies.map((enemy) => ({ ...dot(enemy), type: enemy.kind })),
-    chests: chests.map((chest) => ({ ...dot(chest), content: chest.content === 'weapon' ? 'weapon' : 'supply' })),
+    chests: chests.map((chest) => ({ ...dot(chest), content: chest.content === "weapon" ? "weapon" : "supply" })),
   }
 }

@@ -1,16 +1,16 @@
-import { useState } from 'react'
-import type { Settings } from '@/shared/types/settings'
-import { Button } from '@/ui/components/button'
-import { Heading } from '@/ui/components/heading'
-import { Panel } from '@/ui/components/panel'
-import { Squad } from '@/ui/components/squad'
-import { TopNav, type Profile } from '@/ui/components/top-nav'
-import { Screen, type KeyHint } from '@/ui/components/screen'
-import { difficultyImage } from '@/ui/difficulty-image'
-import { useEscape } from '@/ui/hooks/use-escape'
-import type { Lobby } from '@/ui/hooks/use-lobby'
-import { ChangelogScreen } from '@/ui/screens/changelog-screen'
-import { SettingsScreen } from '@/ui/screens/settings-screen'
+import { useState } from "react"
+import type { Settings } from "@/shared/types/settings"
+import { Button } from "@/ui/components/button"
+import { Heading } from "@/ui/components/heading"
+import { Panel } from "@/ui/components/panel"
+import { Squad } from "@/ui/components/squad"
+import { TopNav, type Profile } from "@/ui/components/top-nav"
+import { Screen, type KeyHint } from "@/ui/components/screen"
+import { difficultyImage } from "@/ui/difficulty-image"
+import { useEscape } from "@/ui/hooks/use-escape"
+import type { Lobby } from "@/ui/hooks/use-lobby"
+import { ChangelogScreen } from "@/ui/screens/changelog-screen"
+import { SettingsScreen } from "@/ui/screens/settings-screen"
 
 export interface LobbyScreenProps {
   lobby: Lobby
@@ -46,21 +46,21 @@ export function LobbyScreen({
   menuMuted,
   onMenuMusic,
 }: LobbyScreenProps) {
-  const [page, setPage] = useState<'settings' | 'updates' | null>(null)
+  const [page, setPage] = useState<"settings" | "updates" | null>(null)
   useEscape(page ? undefined : onLeave)
   const back = () => setPage(null)
   const topNav = (onHome?: () => void) => (
     <TopNav
       profile={profile}
       onHome={onHome}
-      onSettings={() => setPage('settings')}
-      onUpdates={() => setPage('updates')}
+      onSettings={() => setPage("settings")}
+      onUpdates={() => setPage("updates")}
       menuMuted={menuMuted}
       onMenuMusic={onMenuMusic}
     />
   )
 
-  if (page === 'settings') {
+  if (page === "settings") {
     return (
       <>
         {topNav(back)}
@@ -68,7 +68,7 @@ export function LobbyScreen({
       </>
     )
   }
-  if (page === 'updates') {
+  if (page === "updates") {
     return (
       <>
         {topNav(back)}
@@ -84,13 +84,13 @@ export function LobbyScreen({
         label="Salon"
         className="lobby"
         hints={[
-          { keys: chatKey, label: 'Tchat' },
+          { keys: chatKey, label: "Tchat" },
           ...(voiceHint ? [voiceHint] : []),
-          { keys: 'Échap', label: 'Quitter' },
+          { keys: "Échap", label: "Quitter" },
         ]}
       >
         <div className="lobby__column">
-          <Heading level={1} title="SALON" subtitle={`${lobby.players} joueur${lobby.players > 1 ? 's' : ''}`} />
+          <Heading level={1} title="SALON" subtitle={`${lobby.players} joueur${lobby.players > 1 ? "s" : ""}`} />
           <Panel className="lobby__difficulty">
             <img src={difficultyImage(difficulty.id)} alt="" />
             <p>
@@ -103,7 +103,7 @@ export function LobbyScreen({
           </Panel>
           {lobby.host && (
             <Button autoFocus variant="primary" disabled={lobby.players < 2} onClick={onStart}>
-              {lobby.players < 2 ? 'IL FAUT 2 JOUEURS' : 'LANCER LA PARTIE'}
+              {lobby.players < 2 ? "IL FAUT 2 JOUEURS" : "LANCER LA PARTIE"}
             </Button>
           )}
           <Button className="ui-back" onClick={onLeave} autoFocus={!lobby.host}>

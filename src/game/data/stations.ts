@@ -2,13 +2,13 @@
  * The three stations of the kingdom. They only stand during the break after a
  * wave, near each player, and sell for ROY.
  */
-import { deepFreeze } from '@/shared/utils/deep-freeze'
+import { deepFreeze } from "@/shared/utils/deep-freeze"
 
-export type StationKind = 'supply' | 'workbench' | 'armory'
+export type StationKind = "supply" | "workbench" | "armory"
 
-export type SupplyKind = 'ammo' | 'medkit' | 'grenade'
+export type SupplyKind = "ammo" | "medkit" | "grenade"
 
-export type TuneStat = 'damage' | 'accuracy' | 'magazine' | 'rate' | 'reload' | 'crit' | 'pierce'
+export type TuneStat = "damage" | "accuracy" | "magazine" | "rate" | "reload" | "crit" | "pierce"
 
 /** Footprint in metres of each model, front towards -Z. */
 export const STATIONS: Readonly<
@@ -49,9 +49,9 @@ export const SUPPLIES: Readonly<
   >
 > = deepFreeze({
   // Cheap next to a wave's pay (100 ROY and the loot at the first wave): supplies are for the run, not for later.
-  ammo: { name: 'MUNITIONS', price: 40 },
-  medkit: { name: 'SOINS', price: 80, carried: 2 },
-  grenade: { name: 'GRENADES', price: 30, carried: 4 },
+  ammo: { name: "MUNITIONS", price: 40 },
+  medkit: { name: "SOINS", price: 80, carried: 2 },
+  grenade: { name: "GRENADES", price: 30, carried: 4 },
 })
 
 /** Share of the maximum health a medkit gives back. */
@@ -77,15 +77,15 @@ export const TUNES: Readonly<
     }
   >
 > = deepFreeze({
-  damage: { name: 'DÉGÂTS', step: 0.12, price: 2500 },
-  accuracy: { name: 'PRÉCISION', step: 0.08, price: 2000 },
-  magazine: { name: 'CHARGEUR', step: 0.17, price: 3000 },
-  rate: { name: 'CADENCE DE TIR', step: 0.07, price: 2500 },
-  reload: { name: 'RECHARGEMENT', step: 0.08, price: 2000 },
+  damage: { name: "DÉGÂTS", step: 0.12, price: 2500 },
+  accuracy: { name: "PRÉCISION", step: 0.08, price: 2000 },
+  magazine: { name: "CHARGEUR", step: 0.17, price: 3000 },
+  rate: { name: "CADENCE DE TIR", step: 0.07, price: 2500 },
+  reload: { name: "RECHARGEMENT", step: 0.08, price: 2000 },
   // Blades alone: without a level, a blow is never critical.
-  crit: { name: 'COUPS CRITIQUES', step: 0.1, price: 2500 },
+  crit: { name: "COUPS CRITIQUES", step: 0.1, price: 2500 },
   // Firearms alone: the step is the chance a level adds that a bullet goes on through a zombie.
-  pierce: { name: 'PERÇANT', step: 0.25, price: 2500 },
+  pierce: { name: "PERÇANT", step: 0.25, price: 2500 },
 })
 
 export type Tunes = Partial<Record<TuneStat, number>>
@@ -119,15 +119,15 @@ export type Tuneable = {
 export function tunesOf(weapon: { definition: Tuneable }): TuneStat[] {
   const { stats, delivery } = weapon.definition
 
-  if (stats.melee) return ['damage', 'crit', 'rate']
-  if (stats.thrown) return ['damage']
+  if (stats.melee) return ["damage", "crit", "rate"]
+  if (stats.thrown) return ["damage"]
 
-  const tunes: TuneStat[] = ['damage', 'rate']
+  const tunes: TuneStat[] = ["damage", "rate"]
   const fed = stats.mag !== undefined && Number.isFinite(stats.mag)
 
-  if (fed) tunes.push('magazine', 'reload')
-  if (delivery.type === 'hitscan' && (stats.spread ?? 0) > 0) tunes.push('accuracy')
-  if (delivery.type === 'hitscan') tunes.push('pierce')
+  if (fed) tunes.push("magazine", "reload")
+  if (delivery.type === "hitscan" && (stats.spread ?? 0) > 0) tunes.push("accuracy")
+  if (delivery.type === "hitscan") tunes.push("pierce")
 
   return tunes
 }
@@ -135,5 +135,5 @@ export function tunesOf(weapon: { definition: Tuneable }): TuneStat[] {
 /** Factor of a characteristic: above 1 when more is better, else under it. */
 export function tuneFactor(tunes: Tunes | undefined, stat: TuneStat) {
   const gain = (tunes?.[stat] ?? 0) * TUNES[stat].step
-  return stat === 'damage' || stat === 'magazine' ? 1 + gain : 1 - gain
+  return stat === "damage" || stat === "magazine" ? 1 + gain : 1 - gain
 }

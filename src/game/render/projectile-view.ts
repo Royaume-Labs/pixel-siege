@@ -1,6 +1,6 @@
-import * as THREE from 'three'
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
-import type { ProjectileRecord } from '@/game/systems/combat/projectile-system'
+import * as THREE from "three"
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js"
+import type { ProjectileRecord } from "@/game/systems/combat/projectile-system"
 
 /** Edge of the cube standing for a round in flight, in metres. */
 const SIZE = 0.22
@@ -10,7 +10,7 @@ const JOIN_SECONDS = 0.15
 /** A round born farther than this did not come out of the held weapon. */
 const JOIN_REACH = 2
 /** The owner's grenade, a little larger than in the hand to be followed. */
-const GRENADE_MODEL = '/assets/models/items/grenade.gltf'
+const GRENADE_MODEL = "/assets/models/items/grenade.gltf"
 const GRENADE_SCALE = 0.22
 const GRENADE_SPIN = 9
 
@@ -28,13 +28,13 @@ export class ProjectileView {
   readonly #offsets = new WeakMap<ProjectileRecord, THREE.Vector3 | null>()
 
   constructor() {
-    if (typeof document === 'undefined') return
+    if (typeof document === "undefined") return
 
     new GLTFLoader().loadAsync(GRENADE_MODEL).then(
       ({ scene }) => {
         this.#grenade = scene
       },
-      (error: unknown) => console.error('Cannot load the grenade', error),
+      (error: unknown) => console.error("Cannot load the grenade", error),
     )
   }
 
@@ -65,7 +65,7 @@ export class ProjectileView {
   update(dt: number, all: readonly ProjectileRecord[], muzzle: THREE.Vector3 | null = null) {
     this.#time += dt
     // The grenade keeps its cube until its model has arrived.
-    const modelled = (round: ProjectileRecord) => round.weaponId === 'grenade' && this.#grenade !== null
+    const modelled = (round: ProjectileRecord) => round.weaponId === "grenade" && this.#grenade !== null
     this.#updateGrenades(all.filter(modelled), muzzle)
     const projectiles = all.filter((round) => !modelled(round))
 

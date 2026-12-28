@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react'
-import { MAX_CHAT_LENGTH } from '@/game/net/protocol'
-import type { Session } from '@/game/net/session'
+import { useEffect, useState } from "react"
+import { MAX_CHAT_LENGTH } from "@/game/net/protocol"
+import type { Session } from "@/game/net/session"
 
 /** Lines kept in the history. */
 const HISTORY = 100
@@ -49,10 +49,10 @@ export function useChat(session: Session | null) {
       })
     }
     return session.receive((message) => {
-      if (message.type === 'chat') add(playerName(message.from), message.text)
-      else if (message.type === 'peer-joined') {
+      if (message.type === "chat") add(playerName(message.from), message.text)
+      else if (message.type === "peer-joined") {
         add(null, `${playerName(message.id)} est dans la partie`)
-      } else if (message.type === 'peer-left') {
+      } else if (message.type === "peer-left") {
         add(null, `${playerName(message.id)} a quitté la partie`)
       }
     })
@@ -62,7 +62,7 @@ export function useChat(session: Session | null) {
     lines: chat.lines,
     maxLength: MAX_CHAT_LENGTH,
     send(text: string) {
-      if (text.trim()) session?.send({ type: 'chat', text })
+      if (text.trim()) session?.send({ type: "chat", text })
     },
   }
 }

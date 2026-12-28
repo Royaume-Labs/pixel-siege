@@ -1,5 +1,5 @@
-import { deepFreeze } from '@/shared/utils/deep-freeze'
-import type { CapabilityDescriptor, WeaponConfig, WeaponDefinition, WeaponStats } from '@/game/weapons/types'
+import { deepFreeze } from "@/shared/utils/deep-freeze"
+import type { CapabilityDescriptor, WeaponConfig, WeaponDefinition, WeaponStats } from "@/game/weapons/types"
 
 /**
  * What a weapon is, apart from its state in a hand (`WeaponRuntime`):
@@ -15,29 +15,29 @@ import type { CapabilityDescriptor, WeaponConfig, WeaponDefinition, WeaponStats 
  * registry.
  */
 
-const NUMBER_FIELDS: readonly Exclude<keyof WeaponStats, 'auto' | 'sfx' | 'color' | 'rocket' | 'tesla' | 'melee'>[] = Object.freeze([
-  'damage',
-  'cooldown',
-  'spread',
-  'pellets',
-  'pierce',
-  'recoil',
-  'tier',
-  'moveMul',
-  'zoom',
-  'mag',
-  'ammoMax',
-  'reload',
+const NUMBER_FIELDS: readonly Exclude<keyof WeaponStats, "auto" | "sfx" | "color" | "rocket" | "tesla" | "melee">[] = Object.freeze([
+  "damage",
+  "cooldown",
+  "spread",
+  "pellets",
+  "pierce",
+  "recoil",
+  "tier",
+  "moveMul",
+  "zoom",
+  "mag",
+  "ammoMax",
+  "reload",
 ])
 
 function assertNonEmptyString(value: unknown, label: string) {
-  if (typeof value !== 'string' || value.length === 0) {
+  if (typeof value !== "string" || value.length === 0) {
     throw new TypeError(`${label} must be a non-empty string`)
   }
 }
 
 function assertCapabilityDescriptor(descriptor: CapabilityDescriptor, label: string) {
-  if (!descriptor || typeof descriptor !== 'object') {
+  if (!descriptor || typeof descriptor !== "object") {
     throw new TypeError(`${label} must be a capability descriptor object`)
   }
 
@@ -49,13 +49,13 @@ function assertCapabilityDescriptor(descriptor: CapabilityDescriptor, label: str
  */
 export function normalizePayloads(payload?: CapabilityDescriptor | readonly CapabilityDescriptor[] | null): readonly CapabilityDescriptor[] {
   if (payload === undefined || payload === null) {
-    return [{ type: 'damage' }]
+    return [{ type: "damage" }]
   }
   // Array.isArray does not narrow readonly arrays.
   const list = (Array.isArray(payload) ? payload : [payload]) as readonly CapabilityDescriptor[]
 
   if (list.length === 0) {
-    throw new RangeError('A weapon payload list must not be empty')
+    throw new RangeError("A weapon payload list must not be empty")
   }
 
   for (let i = 0; i < list.length; i++) {
@@ -71,13 +71,13 @@ export function normalizePayloads(payload?: CapabilityDescriptor | readonly Capa
  * @returns Frozen weapon definition.
  */
 export function defineWeapon(config: WeaponConfig): WeaponDefinition {
-  if (!config || typeof config !== 'object') {
-    throw new TypeError('Weapon definition must be an object')
+  if (!config || typeof config !== "object") {
+    throw new TypeError("Weapon definition must be an object")
   }
 
-  assertNonEmptyString(config.id, 'Weapon id')
+  assertNonEmptyString(config.id, "Weapon id")
 
-  if (!config.stats || typeof config.stats !== 'object') {
+  if (!config.stats || typeof config.stats !== "object") {
     throw new TypeError(`Weapon "${config.id}" requires a stats object`)
   }
 
@@ -85,7 +85,7 @@ export function defineWeapon(config: WeaponConfig): WeaponDefinition {
 
   for (const field of NUMBER_FIELDS) {
     if (stats[field] === undefined) continue
-    if (typeof stats[field] !== 'number' || Number.isNaN(stats[field])) {
+    if (typeof stats[field] !== "number" || Number.isNaN(stats[field])) {
       throw new TypeError(`Weapon "${config.id}" stats.${field} must be a number`)
     }
   }

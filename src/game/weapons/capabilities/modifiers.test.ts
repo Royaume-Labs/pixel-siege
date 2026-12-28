@@ -1,16 +1,16 @@
-import { describe, expect, it } from 'vitest'
-import { BUILTIN_MODIFIERS, explosiveRoundModifier, pelletFalloffModifier, pierceModifier } from '@/game/weapons/capabilities/modifiers'
+import { describe, expect, it } from "vitest"
+import { BUILTIN_MODIFIERS, explosiveRoundModifier, pelletFalloffModifier, pierceModifier } from "@/game/weapons/capabilities/modifiers"
 
 function shot(overrides = {}) {
   return { pierce: 0, falloff: null, explosiveRound: null, ...overrides }
 }
 
-describe('modifier capabilities', () => {
-  it('registers the built-in modifiers by id', () => {
-    expect(BUILTIN_MODIFIERS).toEqual({ 'pellet-falloff': pelletFalloffModifier, pierce: pierceModifier, 'explosive-round': explosiveRoundModifier })
+describe("modifier capabilities", () => {
+  it("registers the built-in modifiers by id", () => {
+    expect(BUILTIN_MODIFIERS).toEqual({ "pellet-falloff": pelletFalloffModifier, pierce: pierceModifier, "explosive-round": explosiveRoundModifier })
   })
 
-  it('configures the pellet falloff on the shot descriptor', () => {
+  it("configures the pellet falloff on the shot descriptor", () => {
     const target = shot()
 
     pelletFalloffModifier.apply(target, { maxDistance: 26, minFactor: 0.35 })
@@ -21,7 +21,7 @@ describe('modifier capabilities', () => {
     expect(defaults.falloff).toEqual({ maxDistance: 26, minFactor: 0.35 })
   })
 
-  it('adds pierced targets to the shot', () => {
+  it("adds pierced targets to the shot", () => {
     const target = shot({ pierce: 1 })
 
     pierceModifier.apply(target, { count: 2 })
@@ -31,7 +31,7 @@ describe('modifier capabilities', () => {
     expect(target.pierce).toBe(4)
   })
 
-  it('enables explosive rounds for non-melee shots only', () => {
+  it("enables explosive rounds for non-melee shots only", () => {
     const ranged = shot()
     explosiveRoundModifier.apply(ranged, { radius: 2.4, damageFactor: 0.45 })
     expect(ranged.explosiveRound).toEqual({ radius: 2.4, damageFactor: 0.45 })
@@ -41,7 +41,7 @@ describe('modifier capabilities', () => {
     expect(melee.explosiveRound).toBeNull()
   })
 
-  it('uses the defaults for explosive rounds', () => {
+  it("uses the defaults for explosive rounds", () => {
     const target = shot()
     explosiveRoundModifier.apply(target)
     expect(target.explosiveRound).toEqual({ radius: 2.4, damageFactor: 0.45 })

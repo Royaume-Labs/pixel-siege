@@ -2,17 +2,17 @@
  * Models of the zombies: a box until the model has loaded, then the clips of
  * the model. Read-only over the objects it is given.
  */
-import * as THREE from 'three'
-import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js'
+import * as THREE from "three"
+import { clone as cloneSkinned } from "three/examples/jsm/utils/SkeletonUtils.js"
 
-import type { ZombieSpec } from '@/game/data/zombies/index'
-import { GoreEffects } from '@/game/render/gore-effects'
-import { HealthBarPaints, HealthBarView } from '@/game/render/health-bar-view'
-import { FlashPaints, HitReaction } from '@/game/render/hit-reaction'
-import { mergeStatic } from '@/game/render/merge-static'
-import type { GltfResource } from '@/game/render/model-loader'
-import { ramp, SpawnEffects } from '@/game/render/spawn-effects'
-import { ZombieAnimator, type WoundSource } from '@/game/render/zombie-animator'
+import type { ZombieSpec } from "@/game/data/zombies/index"
+import { GoreEffects } from "@/game/render/gore-effects"
+import { HealthBarPaints, HealthBarView } from "@/game/render/health-bar-view"
+import { FlashPaints, HitReaction } from "@/game/render/hit-reaction"
+import { mergeStatic } from "@/game/render/merge-static"
+import type { GltfResource } from "@/game/render/model-loader"
+import { ramp, SpawnEffects } from "@/game/render/spawn-effects"
+import { ZombieAnimator, type WoundSource } from "@/game/render/zombie-animator"
 
 /** Seconds a dead zombie stays, when its death clip does not tell. */
 const CORPSE_TIME = 1.8
@@ -46,7 +46,7 @@ export interface EnemyViewSource {
   definition: {
     col: number
     eye: number
-    clips?: ZombieSpec['clips']
+    clips?: ZombieSpec["clips"]
   }
 }
 
@@ -106,7 +106,7 @@ export class EnemyView {
 
   constructor(options: EnemyViewOptions) {
     this.#options = options
-    this.group.name = 'enemies'
+    this.group.name = "enemies"
     this.group.add(this.effects.group, this.gore.group)
   }
 
@@ -312,7 +312,7 @@ export class EnemyView {
     }
 
     // The texture needs a canvas: without a browser the mark stays off.
-    if (!view.mark && typeof document !== 'undefined') {
+    if (!view.mark && typeof document !== "undefined") {
       const mark = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.#markTexture(), depthTest: false, depthWrite: false, transparent: true, fog: false }))
       mark.renderOrder = 30
       view.group.add(mark)
@@ -331,12 +331,12 @@ export class EnemyView {
   #markTexture() {
     if (this.#markPaint) return this.#markPaint
 
-    const canvas = document.createElement('canvas')
+    const canvas = document.createElement("canvas")
     canvas.width = 64
     canvas.height = 96
-    const context = canvas.getContext('2d')!
-    context.fillStyle = '#ff5a2a'
-    context.strokeStyle = '#1a0d0a'
+    const context = canvas.getContext("2d")!
+    context.fillStyle = "#ff5a2a"
+    context.strokeStyle = "#1a0d0a"
     context.lineWidth = 6
     context.beginPath()
     context.moveTo(32, 88)

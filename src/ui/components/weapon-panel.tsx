@@ -1,6 +1,6 @@
-import { armIcon } from '@/game/data/kingdom-arms'
-import type { HudWeapon, HudWeapons } from '@/ui/screens/hud-types'
-import { formatNumber } from '@/ui/screens/hud-format'
+import { armIcon } from "@/game/data/kingdom-arms"
+import type { HudWeapon, HudWeapons } from "@/ui/screens/hud-types"
+import { formatNumber } from "@/ui/screens/hud-format"
 
 export interface WeaponPanelProps extends HudWeapons {
   /** Taps on a weapon, on a touch screen. */
@@ -23,9 +23,9 @@ export function WeaponPanel({ items, activeSlot, onSelect }: WeaponPanelProps) {
         return (
           <div
             key={slot}
-            className={['weapon', 'hud-frame', index === 0 ? 'weapon--main' : 'weapon--side', slot === activeSlot ? 'weapon--active' : ''].join(' ')}
-            aria-current={slot === activeSlot ? 'true' : undefined}
-            aria-label={weapon?.name ?? 'vide'}
+            className={["weapon", "hud-frame", index === 0 ? "weapon--main" : "weapon--side", slot === activeSlot ? "weapon--active" : ""].join(" ")}
+            aria-current={slot === activeSlot ? "true" : undefined}
+            aria-label={weapon?.name ?? "vide"}
             onPointerDown={onSelect && (() => onSelect(slot + 1))}
           >
             {weapon && <WeaponContent {...weapon} />}

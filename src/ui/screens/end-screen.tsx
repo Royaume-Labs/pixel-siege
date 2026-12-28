@@ -1,7 +1,7 @@
-import { Button } from '@/ui/components/button'
-import { Heading } from '@/ui/components/heading'
-import { Screen } from '@/ui/components/screen'
-import { formatNumber, formatTime } from '@/ui/screens/hud-format'
+import { Button } from "@/ui/components/button"
+import { Heading } from "@/ui/components/heading"
+import { Screen } from "@/ui/components/screen"
+import { formatNumber, formatTime } from "@/ui/screens/hud-format"
 
 export interface RunResult {
   victory: boolean
@@ -31,17 +31,17 @@ export interface EndScreenProps {
 export function EndScreen({ result, standing, onReplay, onMenu }: EndScreenProps) {
   const { victory, ownKills } = result
   const stats = [
-    ['Vague', `${result.wave} / ${result.waveCount}`],
-    ['Vos éliminations', formatNumber(ownKills ?? result.kills)],
-    ...(ownKills === undefined ? [] : ([['Éliminations de l’escouade', formatNumber(result.kills)]] as [string, string][])),
-    ['Score', formatNumber(result.score)],
-    ['Temps', formatTime(result.time)],
+    ["Vague", `${result.wave} / ${result.waveCount}`],
+    ["Vos éliminations", formatNumber(ownKills ?? result.kills)],
+    ...(ownKills === undefined ? [] : ([["Éliminations de l’escouade", formatNumber(result.kills)]] as [string, string][])),
+    ["Score", formatNumber(result.score)],
+    ["Temps", formatTime(result.time)],
   ]
 
   return (
-    <Screen label={victory ? 'Victoire' : 'Défaite'} veil="blur" className="ui-screen--centered">
-      <div className={`end-banner end-banner--${victory ? 'victory' : 'defeat'}`}>
-        <Heading level={1} title={victory ? 'VICTOIRE' : 'DÉFAITE'} subtitle={victory ? 'Le royaume est libre' : 'La position est tombée'} />
+    <Screen label={victory ? "Victoire" : "Défaite"} veil="blur" className="ui-screen--centered">
+      <div className={`end-banner end-banner--${victory ? "victory" : "defeat"}`}>
+        <Heading level={1} title={victory ? "VICTOIRE" : "DÉFAITE"} subtitle={victory ? "Le royaume est libre" : "La position est tombée"} />
       </div>
       <dl className="end-stats">
         {stats.map(([label, value]) => (

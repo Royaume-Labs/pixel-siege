@@ -1,13 +1,13 @@
 /* What the player carries: at the start, from a save, and when it changes. */
-import type { SavedKit } from '@/shared/types/saved-game'
-import { MAIN_SLOT } from '@/game/components/player/weaponry'
-import type { Game } from '@/game/core/game'
-import { modOf } from '@/game/data/mods'
-import { WEAPON_EVENTS } from '@/game/weapons/weapon-events'
-import { weaponBack } from '@/game/weapons/weapon-save'
+import type { SavedKit } from "@/shared/types/saved-game"
+import { MAIN_SLOT } from "@/game/components/player/weaponry"
+import type { Game } from "@/game/core/game"
+import { modOf } from "@/game/data/mods"
+import { WEAPON_EVENTS } from "@/game/weapons/weapon-events"
+import { weaponBack } from "@/game/weapons/weapon-save"
 
 /** The knife of the arrival, carried where the big weapon will go. */
-export const KNIFE_ID = 'axe'
+export const KNIFE_ID = "axe"
 
 /** Give the starting weapons of the run, or the ones of a saved game. */
 export function giveStartingWeapons(game: Game) {
@@ -38,7 +38,7 @@ export function restoreKit(game: Game, { weapons, mods, guard, supplies }: Saved
   player.mods.length = 0
 
   for (const entry of mods) {
-    const [id, level] = entry.split(':')
+    const [id, level] = entry.split(":")
     // A mod the game no longer has is not given back.
     if (modOf(id!)) game.progression!.applyMod(id!, level ? Number(level) || 1 : 1)
   }

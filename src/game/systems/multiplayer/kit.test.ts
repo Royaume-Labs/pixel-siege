@@ -1,29 +1,29 @@
-import { describe, expect, it } from 'vitest'
-import { parseSavedGame, parseSavedKit } from '@/shared/types/saved-game'
-import { EventBus } from '@/game/core/event-bus'
-import { Player } from '@/game/entities/player/player'
-import { createWeaponRegistry } from '@/game/weapons/weapon-arsenal'
-import { kitOf, sentKit } from '@/game/systems/multiplayer/kit'
-import { playerRow, remotePlayer } from '@/game/systems/multiplayer/rows'
+import { describe, expect, it } from "vitest"
+import { parseSavedGame, parseSavedKit } from "@/shared/types/saved-game"
+import { EventBus } from "@/game/core/event-bus"
+import { Player } from "@/game/entities/player/player"
+import { createWeaponRegistry } from "@/game/weapons/weapon-arsenal"
+import { kitOf, sentKit } from "@/game/systems/multiplayer/kit"
+import { playerRow, remotePlayer } from "@/game/systems/multiplayer/rows"
 
-describe('the kit of another player', () => {
-  it('travels with their pose', () => {
+describe("the kit of another player", () => {
+  it("travels with their pose", () => {
     const registry = createWeaponRegistry()
     const player = new Player({ id: 1, events: new EventBus() })
-    player.weaponry.giveWeapon(registry, 'rifle')
+    player.weaponry.giveWeapon(registry, "rifle")
     player.addGuard(30)
 
     const kit = sentKit(remotePlayer(1, playerRow(player)))
 
     expect(kit).toEqual(kitOf(player))
-    expect(kit!.weapons.map(({ id }) => id)).toContain('rifle')
+    expect(kit!.weapons.map(({ id }) => id)).toContain("rifle")
     registry.dispose()
   })
 
-  it('is kept by a save with its guests', () => {
+  it("is kept by a save with its guests", () => {
     const game = {
-      seed: 'A',
-      difficulty: 'normal',
+      seed: "A",
+      difficulty: "normal",
       wave: 2,
       score: 10,
       weapons: [],
@@ -41,10 +41,10 @@ describe('the kit of another player', () => {
     expect(parseSavedGame(game)).toEqual(game)
   })
 
-  it('refuses a bad code and accepts a good one', () => {
+  it("refuses a bad code and accepts a good one", () => {
     const game = {
-      seed: 'A',
-      difficulty: 'normal',
+      seed: "A",
+      difficulty: "normal",
       wave: 2,
       score: 10,
       weapons: [],
@@ -52,15 +52,15 @@ describe('the kit of another player', () => {
       guard: 0,
     }
 
-    expect(parseSavedGame({ ...game, code: 'BCDFG' })).toEqual({ ...game, code: 'BCDFG' })
-    expect(parseSavedGame({ ...game, code: 'bcd' })).toBeNull()
-    expect(parseSavedGame({ ...game, code: 'ABC1F' })).toBeNull()
-    expect(parseSavedGame({ ...game, code: 'ABC0F' })).toBeNull()
-    expect(parseSavedGame({ ...game, code: 'ABC-F' })).toBeNull()
+    expect(parseSavedGame({ ...game, code: "BCDFG" })).toEqual({ ...game, code: "BCDFG" })
+    expect(parseSavedGame({ ...game, code: "bcd" })).toBeNull()
+    expect(parseSavedGame({ ...game, code: "ABC1F" })).toBeNull()
+    expect(parseSavedGame({ ...game, code: "ABC0F" })).toBeNull()
+    expect(parseSavedGame({ ...game, code: "ABC-F" })).toBeNull()
     expect(parseSavedGame({ ...game, code: 12345 })).toBeNull()
   })
 
-  it('keeps the tags and the tunes of a weapon, and refuses what is neither', () => {
+  it("keeps the tags and the tunes of a weapon, and refuses what is neither", () => {
     const kit = (weapons: unknown[]) =>
       parseSavedKit({
         weapons,
@@ -69,12 +69,12 @@ describe('the kit of another player', () => {
       })
 
     const weapon = {
-      id: 'rifle',
+      id: "rifle",
       rarity: 1,
       mag: 30,
       ammo: 120,
       tunes: { damage: 2 },
-      tags: { forged: 3, note: 'king' },
+      tags: { forged: 3, note: "king" },
     }
     expect(kit([weapon])).toEqual({
       weapons: [weapon],

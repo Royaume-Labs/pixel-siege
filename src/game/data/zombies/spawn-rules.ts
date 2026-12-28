@@ -1,6 +1,6 @@
-import { deepFreeze } from '@/shared/utils/deep-freeze'
+import { deepFreeze } from "@/shared/utils/deep-freeze"
 
-export const BASE_ZOMBIE = 'zombie-standard'
+export const BASE_ZOMBIE = "zombie-standard"
 
 /** Most of its health one weapon hit may take from a zombie. */
 export const MAX_HIT_SHARE = 0.6

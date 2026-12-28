@@ -2,7 +2,7 @@
  * WebAudio synthesis of the recipes of `data/sounds.ts`. The only file that
  * talks to the audio device; the game runs without it in Node.
  */
-import { LOOPS, SOUNDS, type LoopDefinition, type LoopId, type SoundBus, type SoundDefinition } from '@/game/data/sounds'
+import { LOOPS, SOUNDS, type LoopDefinition, type LoopId, type SoundBus, type SoundDefinition } from "@/game/data/sounds"
 
 /** Volumes of the player, 0 to 100. */
 export interface AudioMix {
@@ -83,7 +83,7 @@ export class Synth implements SoundOutput {
   private held: { until: number } | null = null
   private readonly create: () => BaseAudioContext | null
 
-  constructor(create: () => BaseAudioContext | null = () => (typeof AudioContext === 'function' ? new AudioContext() : null)) {
+  constructor(create: () => BaseAudioContext | null = () => (typeof AudioContext === "function" ? new AudioContext() : null)) {
     this.create = create
   }
 
@@ -91,7 +91,7 @@ export class Synth implements SoundOutput {
     const context = this.ready()
 
     if (!context) return
-    if (this.paused && sound.bus !== 'interface') return
+    if (this.paused && sound.bus !== "interface") return
 
     let out: AudioNode = this.buses.get(sound.bus)!
 
@@ -152,7 +152,7 @@ export class Synth implements SoundOutput {
     const level = context.createGain()
     level.gain.setValueAtTime(0, now)
     level.gain.linearRampToValueAtTime(1, now + CROSSFADE)
-    level.connect(this.buses.get('music')!)
+    level.connect(this.buses.get("music")!)
     const source = loopOf(context, recording)
     source.connect(level)
     source.start(0, LOOP_EDGE)
@@ -207,7 +207,7 @@ export class Synth implements SoundOutput {
     this.recordings.set(url, null)
     const context = this.context
 
-    if (!context || typeof fetch !== 'function' || !context.decodeAudioData) {
+    if (!context || typeof fetch !== "function" || !context.decodeAudioData) {
       return null
     }
 
@@ -234,14 +234,14 @@ export class Synth implements SoundOutput {
     if (this.nextBar > now + MUSIC_AHEAD) return false
 
     const start = Math.max(this.nextBar, now + 0.05)
-    this.schedule(context, bar, start, 1, 1, this.buses.get('music')!)
+    this.schedule(context, bar, start, 1, 1, this.buses.get("music")!)
     this.nextBar = start + seconds
     return true
   }
 
   private schedule(context: BaseAudioContext, sound: SoundDefinition, now: number, gain: number, rate: number, out: AudioNode) {
     // A bar is written ahead of time: it does not take from the effects.
-    const counted = sound.bus !== 'music'
+    const counted = sound.bus !== "music"
 
     for (const layer of sound.layers) {
       if (counted && this.voices >= MAX_VOICES) return
@@ -259,7 +259,7 @@ export class Synth implements SoundOutput {
       filter.connect(envelope)
       let source: AudioScheduledSourceNode
 
-      if (layer.wave === 'noise') {
+      if (layer.wave === "noise") {
         const buffer = context.createBufferSource()
         buffer.buffer = this.noise
         buffer.loop = true
@@ -270,7 +270,7 @@ export class Synth implements SoundOutput {
         const oscillator = context.createOscillator()
         oscillator.type = layer.wave
         sweep(oscillator.frequency, layer.from * rate, layer.to * rate, start, end)
-        filter.frequency.value = layer.filter === 'highpass' ? layer.to / 2 : 12000
+        filter.frequency.value = layer.filter === "highpass" ? layer.to / 2 : 12000
         source = oscillator
       }
 
@@ -324,7 +324,7 @@ export class Synth implements SoundOutput {
   /** The device opens at the first sound; browsers resume it after a click. */
   private ready(): BaseAudioContext | null {
     if (this.context) {
-      if (this.context.state === 'suspended') {
+      if (this.context.state === "suspended") {
         void (this.context as AudioContext).resume?.()
       }
 
@@ -341,14 +341,14 @@ export class Synth implements SoundOutput {
     this.master = context.createGain()
     this.master.connect(limiter)
 
-    for (const bus of ['effects', 'ambience', 'interface', 'music'] as const) {
+    for (const bus of ["effects", "ambience", "interface", "music"] as const) {
       const node = context.createGain()
       this.buses.set(bus, node)
-      if (bus !== 'music') node.connect(this.master)
+      if (bus !== "music") node.connect(this.master)
     }
 
     this.hold = context.createGain()
-    this.buses.get('music')!.connect(this.hold)
+    this.buses.get("music")!.connect(this.hold)
     this.hold.connect(this.master)
 
     for (const url of PRELOADED) this.recording(url)
@@ -374,7 +374,7 @@ export class Synth implements SoundOutput {
     this.master.gain.value = muted ? 0 : master / 100
 
     for (const [bus, node] of this.buses) {
-      const silent = this.paused && (bus === 'effects' || bus === 'ambience')
+      const silent = this.paused && (bus === "effects" || bus === "ambience")
       node.gain.value = silent ? 0 : this.mix[bus] / 100
     }
   }
@@ -413,7 +413,7 @@ export class Synth implements SoundOutput {
     node.Q.value = q
     node.connect(swell)
 
-    if (wave === 'noise') {
+    if (wave === "noise") {
       const source = context.createBufferSource()
       source.buffer = this.noise
       source.loop = true

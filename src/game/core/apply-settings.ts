@@ -1,7 +1,7 @@
 /* What the settings of the player change in the game. */
-import type { Settings } from '@/shared/types/settings'
-import { PLAYER_VIEWS } from '@/game/entities/player/player-state'
-import type { Game } from '@/game/core/game'
+import type { Settings } from "@/shared/types/settings"
+import { PLAYER_VIEWS } from "@/game/entities/player/player-state"
+import type { Game } from "@/game/core/game"
 
 /** Highest pixel ratio of each quality. */
 const QUALITY_PIXEL_RATIO = { high: 1.5, medium: 1, low: 0.6 }
@@ -14,7 +14,7 @@ export function applySettings(game: Game, { controls, display, audio }: Readonly
   game.menuMusicOff = audio.menuMuted
   game.input.setControls?.(controls)
   game.loop.maxFps = display.maxFps
-  game.renderer?.setQuality(Math.min(devicePixelRatio, QUALITY_PIXEL_RATIO[display.quality]), display.quality !== 'low')
+  game.renderer?.setQuality(Math.min(devicePixelRatio, QUALITY_PIXEL_RATIO[display.quality]), display.quality !== "low")
   applyDisplay(game)
   if (viewChanged) applyView(game)
 }
@@ -37,7 +37,7 @@ function applyDisplay({ cameraController, views, display }: Game) {
 function applyView({ player, display }: Game) {
   if (!player) return
 
-  if ((player.view === PLAYER_VIEWS.FIRST_PERSON) !== (display.view === 'first')) {
+  if ((player.view === PLAYER_VIEWS.FIRST_PERSON) !== (display.view === "first")) {
     player.toggleView()
   }
 }

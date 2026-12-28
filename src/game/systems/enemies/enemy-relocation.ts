@@ -4,16 +4,16 @@
  * health, its wounds and its pace, and digs its way out of the ground again as
  * at its spawn, so that the player sees it come rather than see it pop.
  */
-import { ENEMY_TUNING } from '@/game/data/enemy-tuning'
-import { WAVES } from '@/game/data/waves'
-import { KingZombie, TigerZombie, Zombie } from '@/game/entities/enemy/zombies/index'
-import { PLAYER_DIMENSIONS } from '@/game/entities/player/player-state'
-import { randomSpotInSight } from '@/game/world/spot-in-sight'
-import type { CircleHit } from '@/game/world/collision/collision-queries'
-import type { Point } from '@/game/world/world-constants'
-import type { Enemy } from '@/game/entities/enemy/enemy'
-import type { Player } from '@/game/entities/player/player'
-import type { EnemyWorld } from '@/game/systems/enemies/enemy-system'
+import { ENEMY_TUNING } from "@/game/data/enemy-tuning"
+import { WAVES } from "@/game/data/waves"
+import { KingZombie, TigerZombie, Zombie } from "@/game/entities/enemy/zombies/index"
+import { PLAYER_DIMENSIONS } from "@/game/entities/player/player-state"
+import { randomSpotInSight } from "@/game/world/spot-in-sight"
+import type { CircleHit } from "@/game/world/collision/collision-queries"
+import type { Point } from "@/game/world/world-constants"
+import type { Enemy } from "@/game/entities/enemy/enemy"
+import type { Player } from "@/game/entities/player/player"
+import type { EnemyWorld } from "@/game/systems/enemies/enemy-system"
 
 /** What one zombie endured since it last got somewhere. */
 interface Patience {
@@ -142,7 +142,7 @@ export class EnemyRelocation {
     position.y = this.#world.heightAt(spot.x, spot.z)
     // It comes up facing the player, as a spawn does.
     enemy.yaw = Math.atan2(spot.x - target.position.x, spot.z - target.position.z)
-    enemy.state = 'spawning'
+    enemy.state = "spawning"
     enemy.spawnT = enemy.spawnDuration
     enemy.stuckT = 0
     enemy.avoidT = 0

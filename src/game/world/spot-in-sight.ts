@@ -2,11 +2,11 @@
  * Where a zombie comes up around a player: a free spot, and one the player
  * can see, so that nothing appears out of nowhere.
  */
-import type { Point } from '@/game/world/world-constants'
-import type { World } from '@/game/world/world'
+import type { Point } from "@/game/world/world-constants"
+import type { World } from "@/game/world/world"
 
 /** What the search asks of a world. */
-export type SpotWorld = Pick<World, 'spawnManager' | 'heightAt' | 'rayWorld'>
+export type SpotWorld = Pick<World, "spawnManager" | "heightAt" | "rayWorld">
 
 /** The point of a spot the eye of the player must reach, above its ground. */
 const SPOT_HEIGHT = 1.2

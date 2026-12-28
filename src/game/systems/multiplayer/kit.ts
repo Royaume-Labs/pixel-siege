@@ -1,6 +1,6 @@
-import type { Player } from '@/game/entities/player/player'
-import { parseSavedKit, type SavedKit } from '@/shared/types/saved-game'
-import { savedWeapon } from '@/game/weapons/weapon-save'
+import type { Player } from "@/game/entities/player/player"
+import { parseSavedKit, type SavedKit } from "@/shared/types/saved-game"
+import { savedWeapon } from "@/game/weapons/weapon-save"
 
 /** What a player carries, to find it again when the game is resumed. */
 export function kitOf(player: Player): SavedKit {
@@ -15,7 +15,7 @@ export function kitOf(player: Player): SavedKit {
 /** The kit of a stand-in, when its machine sent a sound one. */
 export function sentKit(player: Player): SavedKit | null {
   try {
-    return parseSavedKit(JSON.parse(player.kit ?? 'null'))
+    return parseSavedKit(JSON.parse(player.kit ?? "null"))
   } catch {
     return null
   }

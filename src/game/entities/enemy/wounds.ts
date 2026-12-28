@@ -2,10 +2,10 @@
  * Where a shot lands on a body and what it tears off. Pure rules: the view
  * only reads the resulting `Wounds`.
  */
-import { WOUND_TUNING, type Anatomy } from '@/game/data/wounds'
-import type { Vector3Like } from '@/game/entities/entity'
+import { WOUND_TUNING, type Anatomy } from "@/game/data/wounds"
+import type { Vector3Like } from "@/game/entities/entity"
 
-export type BodyZone = 'head' | 'torso' | 'armLeft' | 'armRight' | 'legs'
+export type BodyZone = "head" | "torso" | "armLeft" | "armRight" | "legs"
 
 export interface WoundHit {
   zone: BodyZone
@@ -85,11 +85,11 @@ export function locateHit(body: Body, crawling: boolean, origin: Vector3Like, di
 
 /** A shot at a part the body does not have lands on the torso. */
 function existing(zone: BodyZone, { head, arms, legs }: Anatomy): BodyZone {
-  if (zone === 'head') return head ? zone : 'torso'
-  if (zone === 'legs') return legs ? zone : 'torso'
-  if (zone === 'torso') return zone
+  if (zone === "head") return head ? zone : "torso"
+  if (zone === "legs") return legs ? zone : "torso"
+  if (zone === "torso") return zone
 
-  return arms ? zone : 'torso'
+  return arms ? zone : "torso"
 }
 
 function zoneAt(x: number, level: number, direction: Vector3Like, yaw: number, crawling: boolean): BodyZone {
@@ -100,26 +100,26 @@ function zoneAt(x: number, level: number, direction: Vector3Like, yaw: number, c
     const across = direction.x * Math.cos(yaw) - direction.z * Math.sin(yaw)
     const high = level >= 0.5 && side < WOUND_TUNING.headHalfWidth
 
-    if (high) return 'head'
+    if (high) return "head"
     if (side > WOUND_TUNING.armFrom && Math.abs(across) < 0.7) {
-      return x > 0 ? 'armRight' : 'armLeft'
+      return x > 0 ? "armRight" : "armLeft"
     }
 
-    return 'torso'
+    return "torso"
   }
   if (level >= WOUND_TUNING.headFrom && side < WOUND_TUNING.headHalfWidth) {
-    return 'head'
+    return "head"
   }
-  if (level < WOUND_TUNING.legsBelow) return 'legs'
-  if (side > WOUND_TUNING.armFrom) return x > 0 ? 'armRight' : 'armLeft'
+  if (level < WOUND_TUNING.legsBelow) return "legs"
+  if (side > WOUND_TUNING.armFrom) return x > 0 ? "armRight" : "armLeft"
 
-  return 'torso'
+  return "torso"
 }
 
 export function damageFactor(zone: BodyZone) {
   const factors = WOUND_TUNING.damageFactor
 
-  if (zone === 'armLeft' || zone === 'armRight') return factors.arm
+  if (zone === "armLeft" || zone === "armRight") return factors.arm
 
   return factors[zone]
 }
@@ -133,11 +133,11 @@ export function damageFactor(zone: BodyZone) {
 export function inflict(wounds: Wounds, body: Body, hit: WoundHit, damage: number, killed: boolean, shot: unknown) {
   const { zone } = hit
 
-  if (zone === 'head') {
+  if (zone === "head") {
     if (killed) wounds.head = true
     return false
   }
-  if (zone === 'torso') {
+  if (zone === "torso") {
     const { burst } = wounds
     const before = burst.shot === shot ? burst.damage : 0
     burst.shot = shot
@@ -152,10 +152,10 @@ export function inflict(wounds: Wounds, body: Body, hit: WoundHit, damage: numbe
   }
 
   wounds.taken[zone] += damage
-  const share = zone === 'legs' ? WOUND_TUNING.legsBreak : WOUND_TUNING.armBreak
+  const share = zone === "legs" ? WOUND_TUNING.legsBreak : WOUND_TUNING.armBreak
 
   if (wounds[zone] || wounds.taken[zone] < body.maxHp * share) return false
 
   wounds[zone] = true
-  return zone === 'legs'
+  return zone === "legs"
 }

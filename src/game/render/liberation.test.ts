@@ -1,10 +1,10 @@
-import { PerspectiveCamera } from 'three'
-import { describe, expect, it } from 'vitest'
+import { PerspectiveCamera } from "three"
+import { describe, expect, it } from "vitest"
 
-import { Liberation } from '@/game/render/liberation'
+import { Liberation } from "@/game/render/liberation"
 
-describe('the liberation of the kingdom', () => {
-  it('waits for the king to have been met and to fall', () => {
+describe("the liberation of the kingdom", () => {
+  it("waits for the king to have been met and to fall", () => {
     const liberation = new Liberation()
     const shares: number[] = []
     const view = {

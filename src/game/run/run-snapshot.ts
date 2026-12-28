@@ -2,21 +2,21 @@
  * A run kept whole: the player, the wave, the world and the draws to come, as
  * a resumed game puts them all back.
  */
-import type { Game } from '@/game/core/game'
-import { LOOT_CONTAINERS } from '@/game/data/loot-containers'
-import { chestStyle } from '@/game/data/loot-models'
-import type { EnemySystem } from '@/game/systems/enemies/enemy-system'
-import { LootContainer } from '@/game/systems/progression/loot-container'
-import type { Chest } from '@/game/systems/progression/loot-system'
-import type { WeaponRegistry } from '@/game/weapons/weapon-registry'
-import { savedWeapon, weaponBack } from '@/game/weapons/weapon-save'
-import { round } from '@/shared/utils/math'
-import type { SavedChest, SavedRun } from '@/shared/types/saved-run'
+import type { Game } from "@/game/core/game"
+import { LOOT_CONTAINERS } from "@/game/data/loot-containers"
+import { chestStyle } from "@/game/data/loot-models"
+import type { EnemySystem } from "@/game/systems/enemies/enemy-system"
+import { LootContainer } from "@/game/systems/progression/loot-container"
+import type { Chest } from "@/game/systems/progression/loot-system"
+import type { WeaponRegistry } from "@/game/weapons/weapon-registry"
+import { savedWeapon, weaponBack } from "@/game/weapons/weapon-save"
+import { round } from "@/shared/utils/math"
+import type { SavedChest, SavedRun } from "@/shared/types/saved-run"
 
 /** The run as it stands, whole, to be resumed from it later. */
 export function snapshotOf(game: Game): SavedRun {
   const { player, progression, enemySystem, loot, groundWeapons, rng, streams, shop, chances } = game
-  const voting = progression!.phase === 'choosing'
+  const voting = progression!.phase === "choosing"
 
   return {
     time: game.time,
@@ -103,7 +103,7 @@ function chestBack(registry: WeaponRegistry, { style, content, ...kept }: SavedC
   container.restore(kept)
   return {
     ...kept,
-    content: { ...(content.weaponId && !registry.has(content.weaponId) ? { type: 'ammo' } : content) },
+    content: { ...(content.weaponId && !registry.has(content.weaponId) ? { type: "ammo" } : content) },
     style: chestStyle(style),
     container,
   }

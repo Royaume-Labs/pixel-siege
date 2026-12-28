@@ -9,7 +9,7 @@ export const DEFAULT_DELTA_TIME = 0.016
 /**
  * Game state identifiers handled by the orchestrator.
  */
-export const GAME_STATES = Object.freeze({ MENU: 'menu', PLAYING: 'playing', PAUSED: 'paused', MODS: 'mods', END: 'end', SHOP: 'shop' })
+export const GAME_STATES = Object.freeze({ MENU: "menu", PLAYING: "playing", PAUSED: "paused", MODS: "mods", END: "end", SHOP: "shop" })
 
 export type GameState = (typeof GAME_STATES)[keyof typeof GAME_STATES]
 
@@ -17,21 +17,21 @@ export type GameState = (typeof GAME_STATES)[keyof typeof GAME_STATES]
  * Event names emitted by the core infrastructure.
  */
 export const CORE_EVENTS = Object.freeze({
-  GAME_STATE_CHANGED: 'game-state-changed',
+  GAME_STATE_CHANGED: "game-state-changed",
   /** Read-only HUD snapshot of the run, about ten times a second. */
-  HUD_UPDATED: 'hud-updated',
+  HUD_UPDATED: "hud-updated",
   /** `{ weaponId }`: the local player killed with that weapon. */
-  WEAPON_KILL: 'weapon-kill',
+  WEAPON_KILL: "weapon-kill",
   /** `{ kind }`: the zombie the local player killed, of that kind. */
-  PLAYER_KILL: 'player-kill',
+  PLAYER_KILL: "player-kill",
   /** A zombie has come into the run: `{ kind, wave }`. */
-  ZOMBIE_SEEN: 'zombie-seen',
-  ZOMBIE_KILLED: 'zombie-killed',
+  ZOMBIE_SEEN: "zombie-seen",
+  ZOMBIE_KILLED: "zombie-killed",
   /** The player asked to type a chat line. */
-  CHAT_REQUESTED: 'chat-requested',
-  VOICE_TOGGLE_REQUESTED: 'voice-toggle-requested',
+  CHAT_REQUESTED: "chat-requested",
+  VOICE_TOGGLE_REQUESTED: "voice-toggle-requested",
   /** The mute key was pressed; the interface owns the setting. */
-  MUTE_TOGGLED: 'mute-toggled',
+  MUTE_TOGGLED: "mute-toggled",
 })
 
 /** Seconds between two HUD snapshots. */
@@ -56,10 +56,10 @@ export const PLAYER_CONSTANTS = Object.freeze({
 })
 
 /** Camera views of the player. */
-export const PLAYER_VIEWS = Object.freeze({ FIRST_PERSON: 'first-person', THIRD_PERSON: 'third-person' })
+export const PLAYER_VIEWS = Object.freeze({ FIRST_PERSON: "first-person", THIRD_PERSON: "third-person" })
 
 /** Postures of the player, drawn by the character layer. */
-export const PLAYER_POSTURES = Object.freeze({ STANDING: 'standing', CROUCHED: 'crouched', PRONE: 'prone', SLIDING: 'sliding', ROLLING: 'rolling' })
+export const PLAYER_POSTURES = Object.freeze({ STANDING: "standing", CROUCHED: "crouched", PRONE: "prone", SLIDING: "sliding", ROLLING: "rolling" })
 
 /** Third-person shoulder camera. */
 export const THIRD_PERSON_CAMERA = Object.freeze({

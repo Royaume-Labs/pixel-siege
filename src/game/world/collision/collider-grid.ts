@@ -1,4 +1,4 @@
-import type { Collider } from '@/game/world/collision/collider'
+import type { Collider } from "@/game/world/collision/collider"
 
 /** Side of a bucket in metres. */
 const BUCKET = 16

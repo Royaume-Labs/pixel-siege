@@ -4,16 +4,16 @@
  * brings them back with a session cookie and `/api/auth/me` tells the client
  * who they are. The Discord id is the player's ROY account.
  */
-import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto'
-import type { IncomingMessage, ServerResponse } from 'node:http'
-import { log } from './log.ts'
+import { createHmac, randomBytes, timingSafeEqual } from "node:crypto"
+import type { IncomingMessage, ServerResponse } from "node:http"
+import { log } from "./log.ts"
 
-const AUTHORIZE_URL = 'https://discord.com/oauth2/authorize'
-const API_URL = 'https://discord.com/api/v10'
-const CDN_URL = 'https://cdn.discordapp.com'
-const CALLBACK_PATH = '/api/auth/callback'
-const SESSION_COOKIE = 'pixel_siege_session'
-const STATE_COOKIE = 'pixel_siege_state'
+const AUTHORIZE_URL = "https://discord.com/oauth2/authorize"
+const API_URL = "https://discord.com/api/v10"
+const CDN_URL = "https://cdn.discordapp.com"
+const CALLBACK_PATH = "/api/auth/callback"
+const SESSION_COOKIE = "pixel_siege_session"
+const STATE_COOKIE = "pixel_siege_state"
 const SESSION_SECONDS = 7 * 24 * 60 * 60
 const STATE_SECONDS = 10 * 60
 
@@ -47,36 +47,36 @@ function avatarUrl(id: string, hash: string | null | undefined) {
 export function discordConfig(env: Record<string, string | undefined>): DiscordConfig | null {
   const clientId = env.DISCORD_CLIENT_ID
   const clientSecret = env.DISCORD_CLIENT_SECRET
-  const publicUrl = env.PUBLIC_URL?.replace(/\/+$/, '')
+  const publicUrl = env.PUBLIC_URL?.replace(/\/+$/, "")
 
   if (!clientId && !clientSecret) return null
   // Half a configuration must not leave the game open by mistake.
   if (!clientId || !clientSecret || !publicUrl) {
-    throw new Error('Discord sign-in needs DISCORD_CLIENT_ID, DISCORD_CLIENT_SECRET and PUBLIC_URL')
+    throw new Error("Discord sign-in needs DISCORD_CLIENT_ID, DISCORD_CLIENT_SECRET and PUBLIC_URL")
   }
 
   return { clientId, clientSecret, publicUrl }
 }
 
 function cookie(request: IncomingMessage, name: string) {
-  for (const part of request.headers.cookie?.split(';') ?? []) {
-    const [key, ...value] = part.trim().split('=')
+  for (const part of request.headers.cookie?.split(";") ?? []) {
+    const [key, ...value] = part.trim().split("=")
 
-    if (key === name) return value.join('=')
+    if (key === name) return value.join("=")
   }
 
   return undefined
 }
 
 export function createDiscordAuth(config: DiscordConfig | null, secret: string, { fetch: send = fetch, now = Date.now } = {}) {
-  const sign = (payload: string) => createHmac('sha256', secret).update(`discord-session:${payload}`).digest('base64url')
+  const sign = (payload: string) => createHmac("sha256", secret).update(`discord-session:${payload}`).digest("base64url")
 
   const setCookie = (name: string, value: string, maxAge: number) =>
-    `${name}=${value}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAge}` + (config?.publicUrl.startsWith('https:') ? '; Secure' : '')
+    `${name}=${value}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAge}` + (config?.publicUrl.startsWith("https:") ? "; Secure" : "")
 
   /** @returns The member signed in with this request, if any. */
   const userOf = (request: IncomingMessage): DiscordUser | null => {
-    const [payload, signature] = (cookie(request, SESSION_COOKIE) ?? '').split('.')
+    const [payload, signature] = (cookie(request, SESSION_COOKIE) ?? "").split(".")
 
     if (!payload || !signature) return null
 
@@ -86,7 +86,7 @@ export function createDiscordAuth(config: DiscordConfig | null, secret: string, 
     if (given.length !== expected.length) return null
     if (!timingSafeEqual(given, expected)) return null
     // Signed by this server: the content can be trusted.
-    const { expires, ...user } = JSON.parse(Buffer.from(payload, 'base64url').toString()) as DiscordUser & { expires: number }
+    const { expires, ...user } = JSON.parse(Buffer.from(payload, "base64url").toString()) as DiscordUser & { expires: number }
     return expires > now() ? user : null
   }
 
@@ -94,11 +94,11 @@ export function createDiscordAuth(config: DiscordConfig | null, secret: string, 
 
   async function member({ clientId, clientSecret, publicUrl }: DiscordConfig, code: string): Promise<DiscordUser> {
     const token = await send(`${API_URL}/oauth2/token`, {
-      method: 'POST',
+      method: "POST",
       body: new URLSearchParams({
         client_id: clientId,
         client_secret: clientSecret,
-        grant_type: 'authorization_code',
+        grant_type: "authorization_code",
         code,
         redirect_uri: publicUrl + CALLBACK_PATH,
       }),
@@ -127,17 +127,17 @@ export function createDiscordAuth(config: DiscordConfig | null, secret: string, 
   }
 
   const redirect = (response: ServerResponse, location: string, cookies: string[]) => {
-    response.writeHead(302, { Location: location, 'Set-Cookie': cookies, 'Cache-Control': 'no-store' }).end()
+    response.writeHead(302, { Location: location, "Set-Cookie": cookies, "Cache-Control": "no-store" }).end()
   }
 
   async function finishSignIn(settings: DiscordConfig, request: IncomingMessage, response: ServerResponse, query: URLSearchParams) {
     const state = cookie(request, STATE_COOKIE)
-    const code = query.get('code')
-    const forgetState = setCookie(STATE_COOKIE, '', 0)
+    const code = query.get("code")
+    const forgetState = setCookie(STATE_COOKIE, "", 0)
     const fail = () => redirect(response, `${settings.publicUrl}/?login=failed`, [forgetState])
     // The state ties the answer to the browser that asked.
-    if (!code || !state || query.get('state') !== state) {
-      log('sign-in refused', { reason: 'state' })
+    if (!code || !state || query.get("state") !== state) {
+      log("sign-in refused", { reason: "state" })
       return fail()
     }
 
@@ -145,12 +145,12 @@ export function createDiscordAuth(config: DiscordConfig | null, secret: string, 
       const user = await member(settings, code)
 
       const expires = now() + SESSION_SECONDS * 1000
-      const payload = Buffer.from(JSON.stringify({ ...user, expires })).toString('base64url')
+      const payload = Buffer.from(JSON.stringify({ ...user, expires })).toString("base64url")
       redirect(response, `${settings.publicUrl}/`, [forgetState, setCookie(SESSION_COOKIE, `${payload}.${sign(payload)}`, SESSION_SECONDS)])
-      log('sign-in', { discord: user.id })
+      log("sign-in", { discord: user.id })
     } catch (error) {
-      console.error('Discord sign-in failed', error)
-      log('sign-in refused', { reason: 'discord' })
+      console.error("Discord sign-in failed", error)
+      log("sign-in refused", { reason: "discord" })
       fail()
     }
   }
@@ -160,21 +160,21 @@ export function createDiscordAuth(config: DiscordConfig | null, secret: string, 
    * session. @returns True when the request has been answered.
    */
   const handle = (request: IncomingMessage, response: ServerResponse) => {
-    const url = new URL(request.url ?? '/', 'http://localhost')
+    const url = new URL(request.url ?? "/", "http://localhost")
     const { pathname } = url
 
-    if (pathname === '/api/auth/me') {
+    if (pathname === "/api/auth/me") {
       response
-        .writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' })
+        .writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" })
         .end(JSON.stringify({ required: config !== null, user: userOf(request) }))
       return true
     }
-    if (config && pathname === '/api/auth/login') {
-      const state = randomBytes(16).toString('hex')
+    if (config && pathname === "/api/auth/login") {
+      const state = randomBytes(16).toString("hex")
       const query = new URLSearchParams({
         client_id: config.clientId,
-        response_type: 'code',
-        scope: 'identify',
+        response_type: "code",
+        scope: "identify",
         redirect_uri: config.publicUrl + CALLBACK_PATH,
         state,
       })
@@ -185,7 +185,7 @@ export function createDiscordAuth(config: DiscordConfig | null, secret: string, 
       void finishSignIn(config, request, response, url.searchParams)
       return true
     }
-    if (pathname.startsWith('/api/') && !allows(request)) {
+    if (pathname.startsWith("/api/") && !allows(request)) {
       response.writeHead(401).end()
       return true
     }

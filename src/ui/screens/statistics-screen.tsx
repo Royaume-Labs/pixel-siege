@@ -1,15 +1,15 @@
-import { playersAtWave, type ChapterStats } from '@/shared/types/stats'
-import { BaseTabs } from '@/ui/base/tabs'
-import { Gauge } from '@/ui/components/gauge'
-import { PageScreen } from '@/ui/components/page-screen'
-import { useChapterStats } from '@/ui/hooks/use-chapter-stats'
-import { formatNumber } from '@/ui/screens/hud-format'
-import { formatShare } from '@/ui/screens/stats-wording'
-import { TrophyGrid, type WeaponTrophy } from '@/ui/screens/trophies-screen'
+import { playersAtWave, type ChapterStats } from "@/shared/types/stats"
+import { BaseTabs } from "@/ui/base/tabs"
+import { Gauge } from "@/ui/components/gauge"
+import { PageScreen } from "@/ui/components/page-screen"
+import { useChapterStats } from "@/ui/hooks/use-chapter-stats"
+import { formatNumber } from "@/ui/screens/hud-format"
+import { formatShare } from "@/ui/screens/stats-wording"
+import { TrophyGrid, type WeaponTrophy } from "@/ui/screens/trophies-screen"
 
 const MILESTONES = [5, 10, 25, 50, 100, 200, 300, 400, 500]
 
-const players = (count: number) => `${formatNumber(count)} joueur${count > 1 ? 's' : ''}`
+const players = (count: number) => `${formatNumber(count)} joueur${count > 1 ? "s" : ""}`
 
 /** What a difficulty is called on the page. */
 export interface StatsDifficulty {
@@ -56,7 +56,7 @@ export function StatisticsScreen({ difficulties, bestScores, weapons, onBack }: 
       <BaseTabs
         tabs={[
           {
-            label: 'PERSONNEL',
+            label: "PERSONNEL",
             content: (
               <dl className="ui-list">
                 {difficulties.map((difficulty) => {
@@ -64,16 +64,16 @@ export function StatisticsScreen({ difficulties, bestScores, weapons, onBack }: 
                   return (
                     <div key={difficulty.id}>
                       <dt>{difficulty.label}</dt>
-                      <dd>{best ? formatNumber(best.score) : 'Aucun record'}</dd>
+                      <dd>{best ? formatNumber(best.score) : "Aucun record"}</dd>
                     </div>
                   )
                 })}
               </dl>
             ),
           },
-          { label: 'TROPHÉES', content: <TrophyGrid weapons={weapons} /> },
+          { label: "TROPHÉES", content: <TrophyGrid weapons={weapons} /> },
           {
-            label: 'GLOBAL',
+            label: "GLOBAL",
             content: (
               <>
                 {stats ? (
@@ -88,7 +88,7 @@ export function StatisticsScreen({ difficulties, bestScores, weapons, onBack }: 
                   </>
                 ) : (
                   <p className="ui-note" role="status">
-                    {stats === null ? 'Statistiques indisponibles.' : 'Chargement…'}
+                    {stats === null ? "Statistiques indisponibles." : "Chargement…"}
                   </p>
                 )}
               </>

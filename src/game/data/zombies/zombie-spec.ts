@@ -1,4 +1,4 @@
-import type { EnemyDefinition } from '@/game/data/enemy-definition'
+import type { EnemyDefinition } from "@/game/data/enemy-definition"
 
 /** One blow of a zombie, played by the clip of the same name. */
 export interface ZombieAttack {

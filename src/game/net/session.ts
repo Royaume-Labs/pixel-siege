@@ -3,42 +3,42 @@
  * sends messages to the session and applies only what the session hands back.
  */
 
-import type { SkinLoadout } from '@/game/data/skins'
+import type { SkinLoadout } from "@/game/data/skins"
 
 /** Sent by the host to every player, itself included. */
 export type StartRunMessage = {
-  type: 'start-run'
+  type: "start-run"
   seed: string
   difficulty: string
 }
 
 /** Sent by the host to the other players. */
 export type SnapshotMessage = {
-  type: 'snapshot'
+  type: "snapshot"
   data: unknown
 }
 
 /** Sent by a player to the host. */
 export type InputMessage = {
-  type: 'input'
+  type: "input"
   data: unknown
 }
 
 /** Sent by a player to everyone, itself included. */
 export type ChatMessage = {
-  type: 'chat'
+  type: "chat"
   text: string
 }
 
 /** Sent by the host to the server alone; `null` once the run is over. */
 export type CheckpointMessage = {
-  type: 'checkpoint'
+  type: "checkpoint"
   data: unknown
 }
 
 /** Voice connection setup, to one other player or to all of them. */
 export type SignalMessage = {
-  type: 'signal'
+  type: "signal"
   to?: number
   data: unknown
 }
@@ -51,25 +51,25 @@ export type SessionMessage =
   | (InputMessage & { from: number })
   | (ChatMessage & { from: number })
   | {
-      type: 'signal'
+      type: "signal"
       from: number
       data: unknown
     }
   | {
-      type: 'peer-joined'
+      type: "peer-joined"
       id: number
     }
   | {
-      type: 'peer-left'
+      type: "peer-left"
       id: number
     }
   /** The host left and this player takes over; `present` are still there. */
   | {
-      type: 'promoted'
+      type: "promoted"
       present: number[]
     }
   /** The connection is gone; the session is over. */
-  | { type: 'closed' }
+  | { type: "closed" }
 
 export interface Session {
   /** Skins the server says the player of this seat wears. */

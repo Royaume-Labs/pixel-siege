@@ -1,13 +1,13 @@
-import { PLAYER_DIMENSIONS, PLAYER_MOVEMENT, PLAYER_VIEWS } from '@/game/entities/player/player-state'
-import { THIRD_PERSON_CAMERA } from '@/game/core/constants'
-import { CAMERA_DEFAULTS } from '@/game/render/camera-manager'
-import { CAMERA_COLLISION, resolveCameraCollision } from '@/game/systems/camera/camera-collision'
-import { shoulderPivot } from '@/game/systems/camera/third-person-framing'
-import { HeadBob } from '@/game/systems/camera/head-bob'
-import type { ShoulderPivot } from '@/game/systems/camera/third-person-framing'
-import type { CameraCollisionResult, CameraWorld } from '@/game/systems/camera/camera-collision'
-import type { CameraManager } from '@/game/render/camera-manager'
-import type { Player, PlayerView } from '@/game/entities/player/player'
+import { PLAYER_DIMENSIONS, PLAYER_MOVEMENT, PLAYER_VIEWS } from "@/game/entities/player/player-state"
+import { THIRD_PERSON_CAMERA } from "@/game/core/constants"
+import { CAMERA_DEFAULTS } from "@/game/render/camera-manager"
+import { CAMERA_COLLISION, resolveCameraCollision } from "@/game/systems/camera/camera-collision"
+import { shoulderPivot } from "@/game/systems/camera/third-person-framing"
+import { HeadBob } from "@/game/systems/camera/head-bob"
+import type { ShoulderPivot } from "@/game/systems/camera/third-person-framing"
+import type { CameraCollisionResult, CameraWorld } from "@/game/systems/camera/camera-collision"
+import type { CameraManager } from "@/game/render/camera-manager"
+import type { Player, PlayerView } from "@/game/entities/player/player"
 
 /**
  * First-person view, zoom and shake. The distances behind the shoulder are in
@@ -60,7 +60,7 @@ export interface ControllableCamera {
   position: { set(x: number, y: number, z: number): unknown }
   rotation: {
     z: number
-    set(x: number, y: number, z: number, order?: 'YXZ'): unknown
+    set(x: number, y: number, z: number, order?: "YXZ"): unknown
   }
   lookAt(x: number, y: number, z: number): unknown
   fov: number
@@ -69,7 +69,7 @@ export interface ControllableCamera {
 
 export interface CameraPose {
   view: PlayerView
-  mode: 'lookAt' | 'rotation'
+  mode: "lookAt" | "rotation"
   position: {
     x: number
     y: number
@@ -79,7 +79,7 @@ export interface CameraPose {
     x: number
     y: number
     z: number
-    order: 'YXZ'
+    order: "YXZ"
   }
   lookAt: {
     x: number
@@ -174,9 +174,9 @@ export class CameraController {
 
     this.pose = {
       view: PLAYER_VIEWS.THIRD_PERSON,
-      mode: 'lookAt',
+      mode: "lookAt",
       position: { x: 0, y: 0, z: 0 },
-      rotation: { x: 0, y: 0, z: 0, order: 'YXZ' },
+      rotation: { x: 0, y: 0, z: 0, order: "YXZ" },
       lookAt: { x: 0, y: 0, z: 0 },
       roll: 0,
       fov: CAMERA.fov,
@@ -227,7 +227,7 @@ export class CameraController {
     this.#assertNotDisposed()
 
     if (!Number.isFinite(zoom) || zoom <= 0) {
-      throw new RangeError('Camera zoom must be a positive finite number')
+      throw new RangeError("Camera zoom must be a positive finite number")
     }
 
     this.zoom = zoom
@@ -242,7 +242,7 @@ export class CameraController {
     this.#assertNotDisposed()
 
     if (!Number.isFinite(amount) || amount < 0) {
-      throw new RangeError('Camera shake must be a non-negative finite number')
+      throw new RangeError("Camera shake must be a non-negative finite number")
     }
 
     this.shake = Math.max(this.shake, amount * this.shakeScale)
@@ -302,7 +302,7 @@ export class CameraController {
     const feetY = this.#followFeet(dt, player)
     const evade = player.alive ? player.movement.evade : null
     const arc = evade ? Math.sin((evade.time / evade.duration) * Math.PI) : 0
-    const rolling = evade?.kind.startsWith('roll') ?? false
+    const rolling = evade?.kind.startsWith("roll") ?? false
     // A slide goes down fast, stays low and rises at the end.
     const low = evade ? Math.min(1, (evade.time / evade.duration) * 7, (1 - evade.time / evade.duration) * 4) : 0
     const stance = player.alive ? (CAMERA.stanceDrop[player.posture] ?? 0) : 0
@@ -312,7 +312,7 @@ export class CameraController {
     const nod = rolling ? arc * CAMERA.rollNod : 0
     const velocity = player.movement.velocity
     const side = velocity ? velocity.x * Math.cos(player.yaw) - velocity.z * Math.sin(player.yaw) : 0
-    const lean = evade?.kind === 'slide-left' ? 1 : -1
+    const lean = evade?.kind === "slide-left" ? 1 : -1
     const tilt = (evade && !rolling ? low * CAMERA.slideTilt * lean : 0) - side * CAMERA.strafeTilt
 
     if (this.shake > CAMERA.shakeThreshold) {
@@ -347,19 +347,19 @@ export class CameraController {
       const ry = player.yaw + jolt * (player.recoilSide ?? 0) + this.shakeX * 0.3
       const rz = this.shakeX * 0.4 + tilt + bobRoll
 
-      pose.mode = 'rotation'
+      pose.mode = "rotation"
       pose.position.x = px
       pose.position.y = py
       pose.position.z = pz
       pose.rotation.x = rx
       pose.rotation.y = ry
       pose.rotation.z = rz
-      pose.rotation.order = 'YXZ'
+      pose.rotation.order = "YXZ"
       this.#applyFov(fov)
 
       if (camera) {
         camera.position.set(px, py, pz)
-        camera.rotation.set(rx, ry, rz, 'YXZ')
+        camera.rotation.set(rx, ry, rz, "YXZ")
       }
 
       return pose
@@ -401,7 +401,7 @@ export class CameraController {
     const tz = pz - bz * ahead
     const roll = this.shakeX * 0.4 + bobRoll
 
-    pose.mode = 'lookAt'
+    pose.mode = "lookAt"
     pose.position.x = px
     pose.position.y = py
     pose.position.z = pz
@@ -411,7 +411,7 @@ export class CameraController {
     pose.rotation.x = 0
     pose.rotation.y = 0
     pose.rotation.z = roll
-    pose.rotation.order = 'YXZ'
+    pose.rotation.order = "YXZ"
     pose.roll = roll
     this.#applyFov(fov)
 
@@ -453,7 +453,7 @@ export class CameraController {
   #syncManagerView(view: PlayerView) {
     const manager = this.cameraManager
 
-    if (!manager || typeof manager.setViewMode !== 'function') return
+    if (!manager || typeof manager.setViewMode !== "function") return
 
     if (manager.viewMode !== view) manager.setViewMode(view)
   }
@@ -461,7 +461,7 @@ export class CameraController {
   #applyFov(fov: number) {
     const manager = this.cameraManager
 
-    if (manager && typeof manager.setFov === 'function') {
+    if (manager && typeof manager.setFov === "function") {
       if (this.appliedFov === fov && manager.camera?.fov === fov) return
 
       manager.setFov(fov)
@@ -481,7 +481,7 @@ export class CameraController {
 
   #assertNotDisposed() {
     if (this.disposed) {
-      throw new Error('Cannot use a disposed camera controller')
+      throw new Error("Cannot use a disposed camera controller")
     }
   }
 }

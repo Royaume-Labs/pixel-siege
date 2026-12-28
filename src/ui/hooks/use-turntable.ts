@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useRef } from 'react'
+import { useEffect, useEffectEvent, useRef } from "react"
 
 /** Radians a twentieth of a second: a full turn in about a minute. */
 const STEP = 0.006

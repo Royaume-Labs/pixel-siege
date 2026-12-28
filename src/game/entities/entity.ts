@@ -25,10 +25,10 @@ export class Entity {
   declare id: number
   constructor({ id, type, position = { x: 0, y: 0, z: 0 } }: EntityOptions) {
     if (!Number.isInteger(id) || id === 0) {
-      throw new TypeError('Entity id must be a non-zero integer')
+      throw new TypeError("Entity id must be a non-zero integer")
     }
-    if (typeof type !== 'string' || type.length === 0) {
-      throw new TypeError('Entity type must be a non-empty string')
+    if (typeof type !== "string" || type.length === 0) {
+      throw new TypeError("Entity type must be a non-empty string")
     }
 
     this.id = id

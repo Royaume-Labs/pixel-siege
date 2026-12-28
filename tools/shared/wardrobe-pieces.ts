@@ -3,11 +3,11 @@
  * mesh per bone and per piece, so that a dressed soldier costs a few draw
  * calls. Shared by the import of a delivery and by the one of a collection.
  */
-import { append, decode, emptyShape, Glb, KINDS, kindOf, type Gltf, type Node } from './glb-merge.ts'
+import { append, decode, emptyShape, Glb, KINDS, kindOf, type Gltf, type Node } from "./glb-merge.ts"
 
 /** Names of the piece groups, and the cubes under each. */
 export function piecesOf(gltf: Gltf) {
-  return gltf.nodes.filter(({ name }) => name.includes('__'))
+  return gltf.nodes.filter(({ name }) => name.includes("__"))
 }
 
 export function writePieces(

@@ -1,9 +1,9 @@
-import { BOSS } from '@/game/data/boss'
-import { blow, type ZombieAttack } from '@/game/data/zombies/zombie-spec'
-import type { ActorDamageSource } from '@/game/entities/actor'
-import { BOSS_STAGE_CHANGED, type BossStageEvent, type StagedBoss } from '@/game/entities/enemy/staged-boss'
-import { Zombie } from '@/game/entities/enemy/zombies/zombie'
-import type { SavedEnemy } from '@/shared/types/saved-run'
+import { BOSS } from "@/game/data/boss"
+import { blow, type ZombieAttack } from "@/game/data/zombies/zombie-spec"
+import type { ActorDamageSource } from "@/game/entities/actor"
+import { BOSS_STAGE_CHANGED, type BossStageEvent, type StagedBoss } from "@/game/entities/enemy/staged-boss"
+import { Zombie } from "@/game/entities/enemy/zombies/zombie"
+import type { SavedEnemy } from "@/shared/types/saved-run"
 
 /** A moment of the fight which is not a blow: no damage, no interruption. */
 const scene = (clip: string, duration: number) =>
@@ -12,12 +12,12 @@ const scene = (clip: string, duration: number) =>
     hits: [],
   })
 
-const RISE = scene('intro_rise', 9)
-const ENRAGE = scene('phase_enrage', 4.4)
-const KNEEL = scene('stunned_kneel', 4.8)
-const SUMMON = blow('summon_horde', 4, 3.1, {
+const RISE = scene("intro_rise", 9)
+const ENRAGE = scene("phase_enrage", 4.4)
+const KNEEL = scene("stunned_kneel", 4.8)
+const SUMMON = blow("summon_horde", 4, 3.1, {
   damage: 0,
-  summons: { kind: 'zombie-standard', count: 8 },
+  summons: { kind: "zombie-standard", count: 8 },
 })
 
 /**
@@ -91,7 +91,7 @@ export class KingZombie extends Zombie implements StagedBoss {
   override save(): SavedEnemy {
     return {
       ...super.save(),
-      king: { stage: this.stage, guardT: Math.max(0, this.guardT), since: this.#since, next: this.#next?.clip ?? '' },
+      king: { stage: this.stage, guardT: Math.max(0, this.guardT), since: this.#since, next: this.#next?.clip ?? "" },
     }
   }
 

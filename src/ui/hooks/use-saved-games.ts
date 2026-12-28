@@ -1,7 +1,7 @@
-import { useSyncExternalStore } from 'react'
-import { parseSavedGame, type SavedGame } from '@/shared/types/saved-game'
+import { useSyncExternalStore } from "react"
+import { parseSavedGame, type SavedGame } from "@/shared/types/saved-game"
 
-const KEY = 'pixel-siege:saved-games'
+const KEY = "pixel-siege:saved-games"
 const MAX_LISTED = 8
 const listeners = new Set<() => void>()
 
@@ -17,10 +17,10 @@ export interface SaveEntry {
 /** Stored as text so that the snapshot stays stable between renders. */
 function read() {
   try {
-    return window.localStorage.getItem(KEY) ?? '[]'
+    return window.localStorage.getItem(KEY) ?? "[]"
   } catch {
     // Storage can be refused by the browser: nothing to resume then.
-    return '[]'
+    return "[]"
   }
 }
 
@@ -30,7 +30,7 @@ export function parseSaveEntries(text: string): SaveEntry[] {
 
     if (!Array.isArray(list)) return []
 
-    return (list as SaveEntry[]).filter((entry) => typeof entry?.id === 'string' && Number.isFinite(entry.savedAt))
+    return (list as SaveEntry[]).filter((entry) => typeof entry?.id === "string" && Number.isFinite(entry.savedAt))
   } catch {
     return []
   }
@@ -54,14 +54,14 @@ async function send(id: string | null, game: SavedGame) {
   let saved = id
 
   if (id) {
-    const response = await fetch(`/api/games/${id}`, { method: 'PUT', body })
+    const response = await fetch(`/api/games/${id}`, { method: "PUT", body })
     // Expired on the server: start a new one.
     if (response.status === 404) saved = null
     else if (!response.ok) throw new Error(`Save failed: ${response.status}`)
   }
 
   if (!saved) {
-    const response = await fetch('/api/games', { method: 'POST', body })
+    const response = await fetch("/api/games", { method: "POST", body })
 
     if (!response.ok) throw new Error(`Save failed: ${response.status}`)
 
@@ -81,7 +81,7 @@ export async function saveGame(id: string | null, game: SavedGame) {
 
 /** The last state of a run as its page goes: the request outlives the page, and nothing more is written here. */
 export async function leaveGame(id: string, game: SavedGame) {
-  await fetch(`/api/games/${id}`, { method: 'PUT', body: JSON.stringify(game), keepalive: true }).catch(() => undefined)
+  await fetch(`/api/games/${id}`, { method: "PUT", body: JSON.stringify(game), keepalive: true }).catch(() => undefined)
 }
 
 /** @returns `null`, and forgets the entry, when the server has it no more. */
@@ -99,7 +99,7 @@ export async function loadGame(id: string) {
 
 export async function deleteGame(id: string) {
   write(others(id))
-  await fetch(`/api/games/${id}`, { method: 'DELETE' })
+  await fetch(`/api/games/${id}`, { method: "DELETE" })
 }
 
 function subscribe(listener: () => void) {

@@ -3,25 +3,25 @@
  * seen in first person, the chosen weapon and its skin in hand. It strolls,
  * fires, aims and reloads by itself, with the views the game draws with.
  */
-import * as THREE from 'three'
+import * as THREE from "three"
 
-import { PLAYER_CONSTANTS } from '@/game/core/constants'
-import { KINGDOM_ARMS } from '@/game/data/kingdom-arms'
-import { DEFAULT_SHOT_EFFECTS, SHOT_EFFECTS } from '@/game/data/shot-effects'
-import type { SoldierLook } from '@/game/data/wardrobe'
-import type { Player } from '@/game/entities/player/player'
-import { atmosphereAt } from '@/game/world/environment/atmosphere'
-import { sceneryHeight } from '@/game/world/royaume/ground'
-import { KingdomMap } from '@/game/world/royaume/kingdom-map'
-import { reloadSteps } from '@/game/render/arm-clips'
-import { CAMERA_DEFAULTS } from '@/game/render/camera-manager'
-import { KingdomView } from '@/game/render/kingdom-view'
-import type { ModelSource } from '@/game/render/model-factory'
-import { KINGDOM_THEME } from '@/game/render/theme'
-import { Renderer } from '@/game/render/renderer'
-import { ShotEffectsView } from '@/game/render/shot-effects-view'
-import { KINGDOM_SKY, SkyView } from '@/game/render/sky-view'
-import { PlayerWeaponView } from '@/game/render/weapon-view'
+import { PLAYER_CONSTANTS } from "@/game/core/constants"
+import { KINGDOM_ARMS } from "@/game/data/kingdom-arms"
+import { DEFAULT_SHOT_EFFECTS, SHOT_EFFECTS } from "@/game/data/shot-effects"
+import type { SoldierLook } from "@/game/data/wardrobe"
+import type { Player } from "@/game/entities/player/player"
+import { atmosphereAt } from "@/game/world/environment/atmosphere"
+import { sceneryHeight } from "@/game/world/royaume/ground"
+import { KingdomMap } from "@/game/world/royaume/kingdom-map"
+import { reloadSteps } from "@/game/render/arm-clips"
+import { CAMERA_DEFAULTS } from "@/game/render/camera-manager"
+import { KingdomView } from "@/game/render/kingdom-view"
+import type { ModelSource } from "@/game/render/model-factory"
+import { KINGDOM_THEME } from "@/game/render/theme"
+import { Renderer } from "@/game/render/renderer"
+import { ShotEffectsView } from "@/game/render/shot-effects-view"
+import { KINGDOM_SKY, SkyView } from "@/game/render/sky-view"
+import { PlayerWeaponView } from "@/game/render/weapon-view"
 
 /** Metres and radians a second of the stroll around the start of a run. */
 const STROLL = 1.2
@@ -29,21 +29,21 @@ const PACE = 0.7
 /** How long one round of shots, aim and reload lasts, in seconds. */
 const LOOP = 8
 /** What happens in it, and when: after the draw of a new weapon. */
-const SCRIPT: readonly (readonly [number, 'shot' | 'aim' | 'hip' | 'reload'])[] = [
-  [0.7, 'shot'],
-  [0.85, 'shot'],
-  [1, 'shot'],
-  [2.4, 'aim'],
-  [3, 'shot'],
-  [3.6, 'shot'],
-  [4.3, 'hip'],
-  [5, 'reload'],
+const SCRIPT: readonly (readonly [number, "shot" | "aim" | "hip" | "reload"])[] = [
+  [0.7, "shot"],
+  [0.85, "shot"],
+  [1, "shot"],
+  [2.4, "aim"],
+  [3, "shot"],
+  [3.6, "shot"],
+  [4.3, "hip"],
+  [5, "reload"],
 ]
 
 export function createHandsPreview(canvas: HTMLCanvasElement, models: ModelSource, look: SoldierLook = {}) {
   const renderer = new Renderer({ canvas })
   const map = new KingdomMap()
-  const { kingdom, spawn } = map.generate('ROYAUME')
+  const { kingdom, spawn } = map.generate("ROYAUME")
   renderer.applyTheme(KINGDOM_THEME)
   const town = new KingdomView(kingdom!)
   const sky = new SkyView(KINGDOM_SKY)
@@ -52,7 +52,7 @@ export function createHandsPreview(canvas: HTMLCanvasElement, models: ModelSourc
   renderer.sceneManager.add(sky.group)
   renderer.sceneManager.add(shots.group)
   const camera = new THREE.PerspectiveCamera(CAMERA_DEFAULTS.fov, 1, 0.05, 600)
-  camera.rotation.order = 'YXZ'
+  camera.rotation.order = "YXZ"
   // The player the arms follow: walking, looking ahead, dressed as the owner.
   const walker = {
     yaw: 0,
@@ -69,24 +69,24 @@ export function createHandsPreview(canvas: HTMLCanvasElement, models: ModelSourc
   }
   let view: PlayerWeaponView | null = null
   const skins: Record<string, string> = {}
-  let weapon = ''
+  let weapon = ""
   let aiming = false
   let time = 0
   /** Time spent with the weapon in hand, and the next step of its script. */
   let held = 0
   let step = 0
   let last = 0
-  let size = ''
+  let size = ""
   let frame = 0
 
   function act(action: (typeof SCRIPT)[number][1]) {
     const arm = KINGDOM_ARMS[weapon]!
-    if (action === 'hip') aiming = false
+    if (action === "hip") aiming = false
     // A scope would hide the weapon it is all about.
-    else if (action === 'aim') aiming = !arm.scope && !arm.melee
+    else if (action === "aim") aiming = !arm.scope && !arm.melee
     else if (arm.melee) {
-      if (action === 'shot') view!.animator.swing('stab')
-    } else if (action === 'reload') {
+      if (action === "shot") view!.animator.swing("stab")
+    } else if (action === "reload") {
       view!.animator.act(reloadSteps(2.2, arm.shells ? 3 : null))
     } else {
       const effects = SHOT_EFFECTS[weapon] ?? DEFAULT_SHOT_EFFECTS

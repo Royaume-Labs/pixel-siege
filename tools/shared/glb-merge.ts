@@ -2,7 +2,7 @@
  * Reads the glTF exports of the owner and writes glb files, with the cubes of a
  * part merged into one mesh so that a model costs a few draw calls.
  */
-import { readFileSync, writeFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from "node:fs"
 
 export interface Node {
   name: string
@@ -50,18 +50,18 @@ export interface Gltf {
   }[]
 }
 
-export const decode = (uri: string) => Buffer.from(uri.split(',')[1]!, 'base64')
+export const decode = (uri: string) => Buffer.from(uri.split(",")[1]!, "base64")
 
 const FLOAT = 5126
 const UNSIGNED_SHORT = 5123
 const WIDTHS: Readonly<Record<string, number>> = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 }
 /** Materials of the pieces: the cube names say which one. */
-export const KINDS = ['solid', 'glow', 'ghost'] as const
+export const KINDS = ["solid", "glow", "ghost"] as const
 
 export function kindOf(name: string) {
-  if (name.includes('glow')) return 1
+  if (name.includes("glow")) return 1
 
-  return name.includes('ghost') ? 2 : 0
+  return name.includes("ghost") ? 2 : 0
 }
 
 export function read(gltf: Gltf, data: Buffer, index: number): number[] {
@@ -166,11 +166,11 @@ export class Glb {
         ? [
             {
               attributes: {
-                POSITION: this.accessor(shape.position, 'VEC3', false, true),
-                NORMAL: this.accessor(shape.normal, 'VEC3'),
-                TEXCOORD_0: this.accessor(shape.uv, 'VEC2'),
+                POSITION: this.accessor(shape.position, "VEC3", false, true),
+                NORMAL: this.accessor(shape.normal, "VEC3"),
+                TEXCOORD_0: this.accessor(shape.uv, "VEC2"),
               },
-              indices: this.accessor(shape.index, 'SCALAR', true),
+              indices: this.accessor(shape.index, "SCALAR", true),
               material,
             },
           ]
@@ -191,7 +191,7 @@ export class Glb {
         roughnessFactor: 1,
         baseColorTexture: { index: 0 },
       },
-      alphaMode: 'MASK',
+      alphaMode: "MASK",
       alphaCutoff: 0.05,
       doubleSided: true,
     }
@@ -206,7 +206,7 @@ export class Glb {
       {
         ...base,
         name: KINDS[2],
-        alphaMode: 'BLEND',
+        alphaMode: "BLEND",
         pbrMetallicRoughness: {
           ...base.pbrMetallicRoughness,
           baseColorFactor: [1, 1, 1, 0.5],
@@ -215,7 +215,7 @@ export class Glb {
     ]
     const json = Buffer.from(
       JSON.stringify({
-        asset: { version: '2.0', generator: 'import-wardrobe' },
+        asset: { version: "2.0", generator: "import-wardrobe" },
         scene: 0,
         scenes: [{ nodes: roots }],
         nodes,
@@ -223,29 +223,29 @@ export class Glb {
         materials,
         textures: [{ sampler: 0, source: 0 }],
         samplers: [sampler],
-        images: [{ bufferView: texture, mimeType: 'image/png' }],
+        images: [{ bufferView: texture, mimeType: "image/png" }],
         ...(animations ? { animations } : {}),
         accessors: this.accessors,
         bufferViews: this.views,
         buffers: [{ byteLength: this.length }],
       }),
     )
-    const text = Buffer.concat([json, Buffer.alloc((4 - (json.length % 4)) % 4, ' ')])
+    const text = Buffer.concat([json, Buffer.alloc((4 - (json.length % 4)) % 4, " ")])
     const header = Buffer.alloc(20)
-    header.write('glTF', 0)
+    header.write("glTF", 0)
     header.writeUInt32LE(2, 4)
     header.writeUInt32LE(28 + text.length + this.length, 8)
     header.writeUInt32LE(text.length, 12)
-    header.write('JSON', 16)
+    header.write("JSON", 16)
     const binary = Buffer.alloc(8)
     binary.writeUInt32LE(this.length, 0)
-    binary.write('BIN\0', 4)
+    binary.write("BIN\0", 4)
     writeFileSync(path, Buffer.concat([header, text, binary, ...this.chunks]))
   }
 }
 
 export function load(path: string) {
-  const gltf = JSON.parse(readFileSync(path, 'utf8')) as Gltf
+  const gltf = JSON.parse(readFileSync(path, "utf8")) as Gltf
   return {
     gltf,
     data: decode(gltf.buffers[0]!.uri),

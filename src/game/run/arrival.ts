@@ -2,18 +2,18 @@
  * The arrival by air of a run: aboard, in the air, then on foot until everyone
  * is down and the first wave starts.
  */
-import type { HudUpdate } from '@/shared/types/hud'
-import type { SavedGame } from '@/shared/types/saved-game'
-import { clamp } from '@/shared/utils/math'
-import type { RunOptions } from '@/game/core/game-options'
-import type { Game } from '@/game/core/game'
-import { BRIEFING, DROP } from '@/game/data/drop'
-import { BASE_ZOMBIE } from '@/game/data/zombies/spawn-rules'
-import { PLAYER_LOOK } from '@/game/entities/player/player-state'
-import { DropView } from '@/game/render/drop-view'
-import { DropSystem } from '@/game/systems/drop/drop-system'
-import { ASK_GRACE } from '@/game/systems/drop/drop-system'
-import { INPUT_ACTIONS } from '@/game/systems/input/input-bindings'
+import type { HudUpdate } from "@/shared/types/hud"
+import type { SavedGame } from "@/shared/types/saved-game"
+import { clamp } from "@/shared/utils/math"
+import type { RunOptions } from "@/game/core/game-options"
+import type { Game } from "@/game/core/game"
+import { BRIEFING, DROP } from "@/game/data/drop"
+import { BASE_ZOMBIE } from "@/game/data/zombies/spawn-rules"
+import { PLAYER_LOOK } from "@/game/entities/player/player-state"
+import { DropView } from "@/game/render/drop-view"
+import { DropSystem } from "@/game/systems/drop/drop-system"
+import { ASK_GRACE } from "@/game/systems/drop/drop-system"
+import { INPUT_ACTIONS } from "@/game/systems/input/input-bindings"
 
 export class Arrival {
   /** Under way, then kept until the run ends. */
@@ -26,12 +26,12 @@ export class Arrival {
   readonly #game: Game
   #look = { yaw: 0, pitch: 0 }
   readonly #lookDelta = { x: 0, y: 0 }
-  #seen = { light: '', stage: '', flare: false, low: false, out: false }
+  #seen = { light: "", stage: "", flare: false, low: false, out: false }
   /** Stands and jumps asked before the light allowed them, by seat. */
   readonly #asks = new Map<
     number,
     {
-      action: 'stand' | 'jump'
+      action: "stand" | "jump"
       left: number
     }
   >()
@@ -55,7 +55,7 @@ export class Arrival {
 
     if (!asked) return
 
-    if (this.#game.link?.role === 'guest') {
+    if (this.#game.link?.role === "guest") {
       this.#game.link.ask?.(asked)
     } else {
       this.ask(drop.localId, asked)
@@ -68,34 +68,34 @@ export class Arrival {
 
     if (!drop?.skippable || this.done) return
 
-    if (this.#game.link?.role === 'guest') this.#game.link.ask?.('skip')
-    else this.ask(drop.localId, 'skip')
+    if (this.#game.link?.role === "guest") this.#game.link.ask?.("skip")
+    else this.ask(drop.localId, "skip")
   }
 
-  arm(seed: string, drop: RunOptions['drop']) {
+  arm(seed: string, drop: RunOptions["drop"]) {
     if (!drop || !this.#game.world?.kingdom || !this.#game.player) return
 
     const session = this.#game.session
     // Who joins a run already under way starts on the ground.
     if (session?.takeUnderway()) return
 
-    const online = Boolean(session?.code && session.code !== 'LOCAL')
+    const online = Boolean(session?.code && session.code !== "LOCAL")
     const { x, z } = this.#game.player.position
     this.drop = new DropSystem({
-      mode: online ? 'online' : 'solo',
+      mode: online ? "online" : "solo",
       seed,
       localId: online ? session!.id : 0,
       skippable: drop.skippable,
       zone: { x, y: this.#game.world.heightAt(x, z), z },
-      authoritative: this.#game.link?.role !== 'guest',
+      authoritative: this.#game.link?.role !== "guest",
     })
     this.#look = { yaw: 0, pitch: 0 }
-    this.#seen = { light: 'red', stage: '', flare: false, low: false, out: false }
+    this.#seen = { light: "red", stage: "", flare: false, low: false, out: false }
 
     if (!this.#game.modelFactory || !this.#game.sceneManager) return
 
     const world = this.#game.world
-    const zombies = this.#game.views.modelsOf('enemies')
+    const zombies = this.#game.views.modelsOf("enemies")
     const view = new DropView({
       modelFactory: this.#game.modelFactory,
       zombie: zombies && (() => zombies(BASE_ZOMBIE)),
@@ -110,21 +110,21 @@ export class Arrival {
     })
   }
 
-  ask(from: number, action: 'stand' | 'jump' | 'skip') {
+  ask(from: number, action: "stand" | "jump" | "skip") {
     const drop = this.drop
 
     if (!drop) return
 
     drop.add(from)
-    if (action === 'skip') drop.vote(from)
+    if (action === "skip") drop.vote(from)
     // Their clock runs a little ahead of ours: kept until the light allows it.
     else if (!this.#do(from, action)) this.#asks.set(from, { action, left: ASK_GRACE })
   }
 
-  #do(from: number, action: 'stand' | 'jump') {
+  #do(from: number, action: "stand" | "jump") {
     const drop = this.drop!
 
-    return action === 'stand' ? drop.stand(from) : drop.jump(from)
+    return action === "stand" ? drop.stand(from) : drop.jump(from)
   }
 
   /** What was asked a little early is done as soon as it can be. */
@@ -182,7 +182,7 @@ export class Arrival {
 
     const { stage } = drop.stage(drop.localId)
 
-    if (stage === 'canopy' && input) {
+    if (stage === "canopy" && input) {
       const held = (action: string) => (input.isDown?.(action) ? 1 : 0)
       const side = held(INPUT_ACTIONS.RIGHT) - held(INPUT_ACTIONS.LEFT)
       const ahead = held(INPUT_ACTIONS.FORWARD) - held(INPUT_ACTIONS.BACKWARD)
@@ -237,7 +237,7 @@ export class Arrival {
 
     const { stage } = drop.stage(drop.localId)
 
-    if (stage !== 'canopy' && stage !== 'landing' && stage !== 'landed') return
+    if (stage !== "canopy" && stage !== "landing" && stage !== "landed") return
 
     const { x, y, z } = player.position
 
@@ -266,8 +266,8 @@ export class Arrival {
   #walk(dt: number) {
     const player = this.#game.player!
 
-    if (!this.#seen.stage.startsWith('walk')) {
-      this.#seen.stage = 'walk'
+    if (!this.#seen.stage.startsWith("walk")) {
+      this.#seen.stage = "walk"
       this.#putDown()
     }
 
@@ -306,7 +306,7 @@ export class Arrival {
   #end() {
     const drop = this.drop!
     // Skipped: nobody walked down, everyone is put there.
-    if (!this.#seen.stage.startsWith('walk')) this.#putDown()
+    if (!this.#seen.stage.startsWith("walk")) this.#putDown()
     this.done = true
     // Skipped before the ground: the goggles stay off.
     if (!this.#seen.low) this.#game.nightVision = false
@@ -340,41 +340,41 @@ export class Arrival {
 
     const seen = this.#seen
     const { stage } = drop.stage(drop.localId)
-    const aboard = ['seated', 'standing', 'queued', 'running'].includes(stage)
-    const solo = drop.mode === 'solo'
-    audio.bed('rotor', solo && aboard ? 0.8 : 0)
-    audio.bed('airplane', !solo && aboard ? 0.8 : 0)
-    audio.bed('freefall', stage === 'freefall' ? 1 : stage === 'canopy' ? 0.3 : 0)
+    const aboard = ["seated", "standing", "queued", "running"].includes(stage)
+    const solo = drop.mode === "solo"
+    audio.bed("rotor", solo && aboard ? 0.8 : 0)
+    audio.bed("airplane", !solo && aboard ? 0.8 : 0)
+    audio.bed("freefall", stage === "freefall" ? 1 : stage === "canopy" ? 0.3 : 0)
 
     if (drop.cabinTime < 0) return
     // The frame the player leaves the door, asked or pushed: the music lands on it.
-    if (!seen.out && stage === 'exiting') {
+    if (!seen.out && stage === "exiting") {
       seen.out = true
-      this.#game.events.emit('drop-jumped')
+      this.#game.events.emit("drop-jumped")
     }
 
     if (drop.light !== seen.light) {
       seen.light = drop.light
-      audio.play('drop-light')
-      if (drop.light === 'orange') audio.play('drop-door')
+      audio.play("drop-light")
+      if (drop.light === "orange") audio.play("drop-door")
       // Eyes are needed from here on.
-      if (drop.light !== 'red') this.#game.nightVision = true
+      if (drop.light !== "red") this.#game.nightVision = true
     }
 
     if (!seen.flare && drop.cabinTime >= DROP[drop.mode].flare) {
       seen.flare = true
-      audio.play('drop-radio')
+      audio.play("drop-radio")
     }
 
-    if (!seen.stage.startsWith('walk') && stage !== seen.stage) {
+    if (!seen.stage.startsWith("walk") && stage !== seen.stage) {
       seen.stage = stage
-      if (stage === 'exiting') audio.play('drop-jump')
-      if (stage === 'canopy') audio.play('drop-chute')
-      if (stage === 'landing') audio.play('drop-land')
+      if (stage === "exiting") audio.play("drop-jump")
+      if (stage === "canopy") audio.play("drop-chute")
+      if (stage === "landing") audio.play("drop-land")
     }
   }
 
-  hud(): HudUpdate['drop'] {
+  hud(): HudUpdate["drop"] {
     const drop = this.drop
 
     if (!drop || this.done) return null
@@ -390,7 +390,7 @@ export class Arrival {
       prompt: drop.prompt(drop.localId),
       line: opening ? (BRIEFING[Math.floor((drop.time / drop.opening) * BRIEFING.length)] ?? null) : null,
       flare: drop.cabinTime >= DROP[drop.mode].flare && drop.cabinTime < DROP[drop.mode].flare + 4,
-      jumpOrder: drop.mode === 'solo' && drop.light === 'green' && stage === 'seated',
+      jumpOrder: drop.mode === "solo" && drop.light === "green" && stage === "seated",
       fade: this.view?.fade ?? 0,
       skip: drop.skippable ? { votes: drop.votes.size, players: drop.jumpers.size } : null,
     }

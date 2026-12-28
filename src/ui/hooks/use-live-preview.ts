@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useState, type RefObject } from 'react'
+import { useEffect, useEffectEvent, useState, type RefObject } from "react"
 
 /**
  * A picture the game draws live on a canvas of the page, for as long as the
@@ -28,7 +28,7 @@ export function useLivePreview<T extends { dispose(): void }>(
         if (!left) setPreview(value)
       })
       .catch((error: unknown) => {
-        console.warn('Cannot show the picture', error)
+        console.warn("Cannot show the picture", error)
         if (!left) setFailed(true)
       })
     return () => {

@@ -1,10 +1,10 @@
-import type { Game } from '@/game/core/game'
-import { SHOT_EFFECTS } from '@/game/data/shot-effects'
-import { AIM_ZOOM } from '@/game/data/weapon-models'
-import type { Player } from '@/game/entities/player/player'
-import { INPUT_ACTIONS } from '@/game/systems/input/input-bindings'
-import { announceWeapon } from '@/game/run/kit'
-import { updateRespawn, watchedPlayer } from '@/game/run/revival'
+import type { Game } from "@/game/core/game"
+import { SHOT_EFFECTS } from "@/game/data/shot-effects"
+import { AIM_ZOOM } from "@/game/data/weapon-models"
+import type { Player } from "@/game/entities/player/player"
+import { INPUT_ACTIONS } from "@/game/systems/input/input-bindings"
+import { announceWeapon } from "@/game/run/kit"
+import { updateRespawn, watchedPlayer } from "@/game/run/revival"
 
 /**
  * One frame of a run: the player, what they do, the world, the camera, then
@@ -16,7 +16,7 @@ export function updateRun(game: Game, dt: number) {
   game.sound.shotReach = null
 
   if (pressed(INPUT_ACTIONS.DROP) && player.alive && game.groundWeapons?.drop(player)) {
-    game.events.emit('weapon-dropped', {})
+    game.events.emit("weapon-dropped", {})
     announceWeapon(game)
   }
 
@@ -29,7 +29,7 @@ export function updateRun(game: Game, dt: number) {
   game.projectileSystem?.update(dt)
   game.ghostRounds?.update(dt)
   // A guest mirrors the enemies of the host instead of running them.
-  if (game.link?.role !== 'guest') game.enemySystem?.update(dt)
+  if (game.link?.role !== "guest") game.enemySystem?.update(dt)
   game.loot?.update(dt)
   game.link?.update(dt)
   // The session may have ended the run.
@@ -53,7 +53,7 @@ export function updateRun(game: Game, dt: number) {
   game.views.updatePlayer(dt)
   game.sound.update(dt)
   game.updateHud(dt)
-  if (game.link?.role !== 'guest') game.progression?.update(dt)
+  if (game.link?.role !== "guest") game.progression?.update(dt)
   else game.progression!.tickShield(player, dt)
   if (game.notice && (game.notice.left -= dt) <= 0) game.notice = null
   if (game.announcement && (game.announcement.left -= dt) <= 0) game.announcement = null

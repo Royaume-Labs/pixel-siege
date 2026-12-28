@@ -2,19 +2,19 @@
  * Every sound of the game, as synthesis recipes: there is no audio file to
  * load or to license. The audio system picks an id, the synth plays it.
  */
-import { ARSENAL } from '@/game/data/arsenal'
-import { deepFreeze } from '@/shared/utils/deep-freeze'
+import { ARSENAL } from "@/game/data/arsenal"
+import { deepFreeze } from "@/shared/utils/deep-freeze"
 
-import { click, noise, notes, saw, sine, sound, square, tri, ui, type SoundBus, type SoundDefinition, type SoundLayer, type Wave } from '@/game/data/sound-recipes'
-import { ZOMBIE_SOUNDS } from '@/game/data/zombie-sounds'
+import { click, noise, notes, saw, sine, sound, square, tri, ui, type SoundBus, type SoundDefinition, type SoundLayer, type Wave } from "@/game/data/sound-recipes"
+import { ZOMBIE_SOUNDS } from "@/game/data/zombie-sounds"
 
-export type { SoundBus, SoundDefinition, SoundLayer, Wave } from '@/game/data/sound-recipes'
+export type { SoundBus, SoundDefinition, SoundLayer, Wave } from "@/game/data/sound-recipes"
 
 export interface LoopDefinition {
   bus: SoundBus
   wave: Wave
   frequency: number
-  filter: SoundLayer['filter']
+  filter: SoundLayer["filter"]
   q: number
   gain: number
   /** Swell per second and its depth, in `[0, 1]`. */
@@ -25,7 +25,7 @@ export interface LoopDefinition {
 }
 
 /** Ground and wall materials: each has a step and an impact. */
-export const MATERIALS = deepFreeze(['grass', 'dirt', 'sand', 'snow', 'stone', 'wood', 'metal', 'water', 'glass'] as const)
+export const MATERIALS = deepFreeze(["grass", "dirt", "sand", "snow", "stone", "wood", "metal", "water", "glass"] as const)
 
 export type Material = (typeof MATERIALS)[number]
 
@@ -41,7 +41,7 @@ const STEPS: Record<Material, SoundDefinition> = {
   sand: sound([noise(1600, 700, 0.13, { gain: 0.2, attack: 0.02 })], { jitter: 0.15 }),
   snow: sound(
     [
-      noise(3200, 1500, 0.06, { gain: 0.18, filter: 'bandpass', q: 1.5 }),
+      noise(3200, 1500, 0.06, { gain: 0.18, filter: "bandpass", q: 1.5 }),
       noise(2600, 1200, 0.08, { delay: 0.045, gain: 0.16 }),
     ],
     { jitter: 0.15 },
@@ -111,7 +111,7 @@ const IMPACTS: Record<Material, SoundDefinition> = {
     sine(600, 200, 0.12, { gain: 0.15 }),
   ]),
   glass: sound([
-    noise(7000, 2500, 0.18, { gain: 0.3, filter: 'highpass' }),
+    noise(7000, 2500, 0.18, { gain: 0.3, filter: "highpass" }),
     sine(3300, 3200, 0.12, { delay: 0.02, gain: 0.12 }),
     sine(4700, 4600, 0.1, { delay: 0.07, gain: 0.1 }),
   ]),
@@ -144,14 +144,14 @@ const reload = (pitch: number, length: number) =>
   )
 
 const SHOTS = {
-  pistol: shot('pistol', 5000, 1800, 170, 0.16),
-  smg: shot('smg', 6000, 2400, 190, 0.1),
-  rifle: shot('rifle', 4500, 1500, 140, 0.18),
-  shotgun: shot('shotgun', 3500, 900, 110, 0.38),
-  sniper: shot('sniper', 7000, 1200, 120, 0.55),
-  minigun: shot('minigun', 4000, 1600, 130, 0.09),
+  pistol: shot("pistol", 5000, 1800, 170, 0.16),
+  smg: shot("smg", 6000, 2400, 190, 0.1),
+  rifle: shot("rifle", 4500, 1500, 140, 0.18),
+  shotgun: shot("shotgun", 3500, 900, 110, 0.38),
+  sniper: shot("sniper", 7000, 1200, 120, 0.55),
+  minigun: shot("minigun", 4000, 1600, 130, 0.09),
   railgun: sound([
-    saw(2400, 90, 0.45, { gain: 0.35, filter: 'lowpass' }),
+    saw(2400, 90, 0.45, { gain: 0.35, filter: "lowpass" }),
     sine(1200, 40, 0.5, { gain: 0.4 }),
     noise(8000, 800, 0.2, { gain: 0.35 }),
   ]),
@@ -161,19 +161,19 @@ const SHOTS = {
   ]),
   tesla: sound(
     [
-      saw(160, 90, 0.16, { gain: 0.3, filter: 'highpass' }),
+      saw(160, 90, 0.16, { gain: 0.3, filter: "highpass" }),
       square(1900, 700, 0.08, { gain: 0.12 }),
-      noise(6000, 3000, 0.12, { gain: 0.3, filter: 'bandpass', q: 3 }),
+      noise(6000, 3000, 0.12, { gain: 0.3, filter: "bandpass", q: 3 }),
     ],
     { jitter: 0.3 },
   ),
-  axe: sound([noise(500, 2200, 0.18, { gain: 0.35, attack: 0.05, filter: 'bandpass' })]),
-  'shield-broken': sound([
+  axe: sound([noise(500, 2200, 0.18, { gain: 0.35, attack: 0.05, filter: "bandpass" })]),
+  "shield-broken": sound([
     click(5200, 0, 0.5),
-    noise(6000, 900, 0.28, { gain: 0.4, filter: 'highpass' }),
+    noise(6000, 900, 0.28, { gain: 0.4, filter: "highpass" }),
     tri(900, 120, 0.35, { gain: 0.35 }),
   ]),
-  grenade: sound([noise(700, 2000, 0.22, { gain: 0.3, attack: 0.06, filter: 'bandpass' })]),
+  grenade: sound([noise(700, 2000, 0.22, { gain: 0.3, attack: 0.06, filter: "bandpass" })]),
 }
 
 const RELOADS = {
@@ -211,13 +211,13 @@ const voice = (from: number, to: number, length: number, gain = 0.25) =>
     [
       saw(from, to, length, { gain, attack: length * 0.2 }),
       saw(from * 1.03, to * 0.96, length, { gain: gain * 0.7, attack: 0.05 }),
-      noise(from * 8, to * 5, length * 0.9, { gain: gain * 0.5, attack: length * 0.3, filter: 'bandpass', q: 2 }),
+      noise(from * 8, to * 5, length * 0.9, { gain: gain * 0.5, attack: length * 0.3, filter: "bandpass", q: 2 }),
     ],
     { jitter: 0.18 },
   )
 
 /** How each kind of enemy sounds. */
-export const VOICES = deepFreeze(['walker', 'quick', 'heavy'] as const)
+export const VOICES = deepFreeze(["walker", "quick", "heavy"] as const)
 
 export type Voice = (typeof VOICES)[number]
 
@@ -225,27 +225,27 @@ const PREFIXED = <K extends string>(prefix: string, table: Record<K, SoundDefini
   Object.fromEntries(Object.entries(table).map(([id, value]) => [`${prefix}-${id}`, value]))
 
 export const SOUNDS: Readonly<Record<string, SoundDefinition>> = deepFreeze({
-  ...PREFIXED('step', STEPS),
-  ...PREFIXED('impact', IMPACTS),
+  ...PREFIXED("step", STEPS),
+  ...PREFIXED("impact", IMPACTS),
   ...ZOMBIE_SOUNDS,
-  ...PREFIXED('shot', asBase(SHOTS)),
-  ...PREFIXED('reload', asBase(RELOADS)),
-  'reload-done': sound([
+  ...PREFIXED("shot", asBase(SHOTS)),
+  ...PREFIXED("reload", asBase(RELOADS)),
+  "reload-done": sound([
     click(2000, 0, 0.45),
     click(2800, 0.07, 0.4),
   ]),
-  'weapon-empty': sound([click(3000, 0, 0.5)]),
-  'weapon-switch': sound([
+  "weapon-empty": sound([click(3000, 0, 0.5)]),
+  "weapon-switch": sound([
     click(1200, 0, 0.3),
     click(2100, 0.09, 0.35),
   ]),
-  'weapon-drop': sound([
+  "weapon-drop": sound([
     tri(200, 90, 0.14),
     click(1100, 0.08, 0.3),
   ]),
 
   jump: sound([noise(500, 1500, 0.14, { gain: 0.2, attack: 0.03 })]),
-  'super-jump': sound([
+  "super-jump": sound([
     sine(180, 720, 0.28, { gain: 0.25 }),
     noise(600, 3000, 0.3, { gain: 0.2, attack: 0.05 }),
   ]),
@@ -253,7 +253,7 @@ export const SOUNDS: Readonly<Record<string, SoundDefinition>> = deepFreeze({
     noise(700, 150, 0.14),
     sine(100, 50, 0.12),
   ]),
-  'land-hard': sound([
+  "land-hard": sound([
     noise(1000, 100, 0.3, { gain: 0.6 }),
     sine(80, 35, 0.28, { gain: 0.7 }),
   ]),
@@ -262,7 +262,7 @@ export const SOUNDS: Readonly<Record<string, SoundDefinition>> = deepFreeze({
     sine(70, 25, 0.7, { gain: 0.8 }),
   ]),
   dash: sound([noise(400, 3500, 0.25, { gain: 0.35, attack: 0.06 })]),
-  breath: sound([noise(900, 1400, 0.35, { gain: 0.09, attack: 0.15, filter: 'bandpass', q: 1.5 })], { jitter: 0.1 }),
+  breath: sound([noise(900, 1400, 0.35, { gain: 0.09, attack: 0.15, filter: "bandpass", q: 1.5 })], { jitter: 0.1 }),
   hurt: sound([
     saw(210, 110, 0.22, { gain: 0.3 }),
     noise(900, 200, 0.12, { gain: 0.35 }),
@@ -275,7 +275,7 @@ export const SOUNDS: Readonly<Record<string, SoundDefinition>> = deepFreeze({
     saw(220, 50, 1.2, { gain: 0.3 }),
     noise(700, 100, 1, { gain: 0.3, delay: 0.1 }),
   ]),
-  respawn: sound(notes([330, 440, 660], 0.09, 'triangle')),
+  respawn: sound(notes([330, 440, 660], 0.09, "triangle")),
   view: ui([click(2500, 0, 0.2)]),
   interact: sound([
     click(1400, 0, 0.3),
@@ -289,21 +289,21 @@ export const SOUNDS: Readonly<Record<string, SoundDefinition>> = deepFreeze({
     noise(800, 100, 1.4, { delay: 0.12, gain: 0.3, attack: 0.1 }),
   ]),
 
-  'chest-open': sound([
+  "chest-open": sound([
     saw(140, 260, 0.4, { gain: 0.12, attack: 0.08 }),
     click(900, 0, 0.4),
-    ...notes([523, 659, 784, 1047], 0.08, 'triangle'),
+    ...notes([523, 659, 784, 1047], 0.08, "triangle"),
   ]),
-  'pickup-spawn': sound([sine(500, 900, 0.14, { gain: 0.15 })]),
-  'pickup-take': sound(notes([660, 990], 0.06)),
-  'pickup-fade': sound([sine(500, 200, 0.2, { gain: 0.08 })]),
+  "pickup-spawn": sound([sine(500, 900, 0.14, { gain: 0.15 })]),
+  "pickup-take": sound(notes([660, 990], 0.06)),
+  "pickup-fade": sound([sine(500, 200, 0.2, { gain: 0.08 })]),
 
-  'voice-walker': voice(110, 75, 0.7),
-  'voice-quick': voice(260, 180, 0.35, 0.2),
-  'voice-heavy': voice(65, 40, 1.1, 0.4),
-  'death-walker': voice(160, 45, 0.6, 0.3),
-  'death-quick': voice(380, 80, 0.4, 0.25),
-  'death-heavy': voice(95, 28, 1.4, 0.45),
+  "voice-walker": voice(110, 75, 0.7),
+  "voice-quick": voice(260, 180, 0.35, 0.2),
+  "voice-heavy": voice(65, 40, 1.1, 0.4),
+  "death-walker": voice(160, 45, 0.6, 0.3),
+  "death-quick": voice(380, 80, 0.4, 0.25),
+  "death-heavy": voice(95, 28, 1.4, 0.45),
   flesh: sound(
     [
       noise(900, 250, 0.09, { gain: 0.45 }),
@@ -319,32 +319,32 @@ export const SOUNDS: Readonly<Record<string, SoundDefinition>> = deepFreeze({
     ],
     { jitter: 0.15 },
   ),
-  'enemy-attack': voice(190, 90, 0.25, 0.3),
-  'enemy-spawn': sound([
+  "enemy-attack": voice(190, 90, 0.25, 0.3),
+  "enemy-spawn": sound([
     noise(200, 1200, 0.8, { gain: 0.3, attack: 0.4 }),
     saw(45, 110, 0.8, { gain: 0.2, attack: 0.3 }),
   ]),
-  'boss-spawn': sound([
+  "boss-spawn": sound([
     noise(3000, 60, 1.6, { gain: 0.7 }),
     saw(40, 55, 2.4, { gain: 0.4, attack: 0.3 }),
     saw(60, 82, 2.4, { gain: 0.3, attack: 0.6 }),
   ]),
-  'boss-stage': sound([...voice(130, 45, 1.5, 0.45).layers, sine(50, 30, 1.2, { gain: 0.7 })]),
+  "boss-stage": sound([...voice(130, 45, 1.5, 0.45).layers, sine(50, 30, 1.2, { gain: 0.7 })]),
 
-  'wave-start': ui([
+  "wave-start": ui([
     saw(196, 196, 0.5, { gain: 0.2, attack: 0.04 }),
     saw(294, 294, 0.8, { delay: 0.28, gain: 0.22, attack: 0.04 }),
     sine(98, 98, 1.1, { delay: 0.28, gain: 0.3 }),
   ]),
-  'wave-clear': ui(notes([392, 494, 587, 784], 0.11)),
-  'mod-pick': ui(notes([523, 784, 1047], 0.07, 'triangle')),
+  "wave-clear": ui(notes([392, 494, 587, 784], 0.11)),
+  "mod-pick": ui(notes([523, 784, 1047], 0.07, "triangle")),
   victory: ui(notes([523, 659, 784, 1047, 784, 1047, 1319], 0.14)),
   defeat: ui([
     saw(220, 210, 0.5, { gain: 0.2 }),
     saw(165, 155, 0.6, { delay: 0.4, gain: 0.22 }),
     saw(110, 70, 1.4, { delay: 0.9, gain: 0.25 }),
   ]),
-  'run-start': ui([
+  "run-start": ui([
     noise(300, 2500, 0.6, { gain: 0.25, attack: 0.3 }),
     sine(110, 220, 0.7, { gain: 0.25, attack: 0.2 }),
   ]),
@@ -356,15 +356,15 @@ export const SOUNDS: Readonly<Record<string, SoundDefinition>> = deepFreeze({
     sine(1976, 1976, 0.35, { delay: 0.08, gain: 0.22 }),
     sine(2637, 2637, 0.3, { delay: 0.08, gain: 0.08 }),
   ]),
-  'ui-click': ui([
+  "ui-click": ui([
     click(2200, 0, 0.3),
     sine(700, 700, 0.05, { gain: 0.12 }),
   ]),
-  'ui-hover': ui([sine(1100, 1100, 0.03, { gain: 0.06 })]),
-  'ui-back': ui([sine(500, 350, 0.08, { gain: 0.16 })]),
-  'ui-change': ui([click(3200, 0, 0.18)]),
+  "ui-hover": ui([sine(1100, 1100, 0.03, { gain: 0.06 })]),
+  "ui-back": ui([sine(500, 350, 0.08, { gain: 0.16 })]),
+  "ui-change": ui([click(3200, 0, 0.18)]),
   countdown: ui([square(660, 660, 0.09, { gain: 0.14 })]),
-  discovery: ui(notes([392, 523, 659, 784], 0.11, 'triangle')),
+  discovery: ui(notes([392, 523, 659, 784], 0.11, "triangle")),
   aim: sound([click(1600, 0, 0.3)]),
 
   bird: sound(
@@ -373,25 +373,25 @@ export const SOUNDS: Readonly<Record<string, SoundDefinition>> = deepFreeze({
       sine(3000, 2500, 0.08, { delay: 0.14, gain: 0.06 }),
       sine(2800, 3600, 0.1, { delay: 0.27, gain: 0.06 }),
     ],
-    { bus: 'ambience', jitter: 0.3 },
+    { bus: "ambience", jitter: 0.3 },
   ),
   cricket: sound(
     [0, 0.05, 0.1, 0.15].map((delay) => sine(4300, 4300, 0.03, { delay, gain: 0.04 })),
-    { bus: 'ambience', jitter: 0.08 },
+    { bus: "ambience", jitter: 0.08 },
   ),
   crow: sound(
     [
       saw(720, 520, 0.16, { gain: 0.05, attack: 0.02 }),
       saw(690, 480, 0.2, { delay: 0.22, gain: 0.05, attack: 0.02 }),
     ],
-    { bus: 'ambience', jitter: 0.12 },
+    { bus: "ambience", jitter: 0.12 },
   ),
   owl: sound(
     [
       sine(390, 360, 0.3, { gain: 0.1, attack: 0.08 }),
       sine(370, 330, 0.6, { delay: 0.42, gain: 0.1, attack: 0.1 }),
     ],
-    { bus: 'ambience', jitter: 0.08 },
+    { bus: "ambience", jitter: 0.08 },
   ),
   /** The war heard beyond the walls: guns, then their echo. */
   artillery: sound(
@@ -400,11 +400,11 @@ export const SOUNDS: Readonly<Record<string, SoundDefinition>> = deepFreeze({
       sine(52, 24, 1.2, { gain: 0.28 }),
       noise(300, 80, 1.8, { delay: 0.35, gain: 0.1, attack: 0.3 }),
     ],
-    { bus: 'ambience', jitter: 0.3 },
+    { bus: "ambience", jitter: 0.3 },
   ),
-  'distant-fire': sound(
+  "distant-fire": sound(
     [0, 0.09, 0.18, 0.27, 0.62, 0.71].map((delay) => noise(1100, 300, 0.09, { delay, gain: 0.09 })),
-    { bus: 'ambience', jitter: 0.3 },
+    { bus: "ambience", jitter: 0.3 },
   ),
   /** The bell of a kingdom nobody rings on purpose. */
   bell: sound(
@@ -413,33 +413,33 @@ export const SOUNDS: Readonly<Record<string, SoundDefinition>> = deepFreeze({
       sine(470, 466, 1.6, { delay, gain: 0.05 }),
       sine(587, 583, 1.1, { delay, gain: 0.03 }),
     ]),
-    { bus: 'ambience', jitter: 0.03 },
+    { bus: "ambience", jitter: 0.03 },
   ),
   /** The horde heard from across the town. */
-  'distant-moan': sound(
+  "distant-moan": sound(
     [
       saw(92, 70, 2.2, { gain: 0.07, attack: 0.9 }),
       saw(118, 84, 1.8, { delay: 0.5, gain: 0.05, attack: 0.7 }),
-      noise(500, 300, 2.2, { gain: 0.05, attack: 1, filter: 'bandpass' }),
+      noise(500, 300, 2.2, { gain: 0.05, attack: 1, filter: "bandpass" }),
     ],
-    { bus: 'ambience', jitter: 0.25 },
+    { bus: "ambience", jitter: 0.25 },
   ),
 
-  'drop-light': sound([square(880, 880, 0.18, { gain: 0.16 })]),
-  'drop-radio': sound([
-    noise(2400, 2400, 0.12, { gain: 0.3, filter: 'bandpass', q: 3 }),
+  "drop-light": sound([square(880, 880, 0.18, { gain: 0.16 })]),
+  "drop-radio": sound([
+    noise(2400, 2400, 0.12, { gain: 0.3, filter: "bandpass", q: 3 }),
     square(1200, 1200, 0.07, { delay: 0.14, gain: 0.08 }),
   ]),
-  'drop-door': sound([
+  "drop-door": sound([
     noise(900, 200, 1.1, { gain: 0.45, attack: 0.1 }),
     sine(70, 45, 0.4, { delay: 1, gain: 0.6 }),
   ]),
-  'drop-jump': sound([noise(400, 3000, 0.9, { gain: 0.6, attack: 0.2 })]),
-  'drop-chute': sound([
+  "drop-jump": sound([noise(400, 3000, 0.9, { gain: 0.6, attack: 0.2 })]),
+  "drop-chute": sound([
     noise(1800, 150, 0.6, { gain: 0.8 }),
     sine(90, 40, 0.3, { gain: 0.5 }),
   ]),
-  'drop-land': sound([
+  "drop-land": sound([
     sine(100, 35, 0.3, { gain: 0.7 }),
     noise(800, 100, 0.25, { gain: 0.4 }),
   ]),
@@ -448,17 +448,17 @@ export const SOUNDS: Readonly<Record<string, SoundDefinition>> = deepFreeze({
 const loop = (
   wave: Wave,
   frequency: number,
-  filter: SoundLayer['filter'],
+  filter: SoundLayer["filter"],
   gain: number,
-  { q = 0.8, rate = 0, depth = 0, bus = 'ambience' as SoundBus } = {},
+  { q = 0.8, rate = 0, depth = 0, bus = "ambience" as SoundBus } = {},
 ): LoopDefinition => ({ bus, wave, frequency, filter, q, gain, rate, depth })
 
 /** Continuous beds: their volume follows the world around the player. */
 export const LOOPS = deepFreeze({
-  rotor: { ...loop('noise', 260, 'lowpass', 0.55, { rate: 11, depth: 0.2 }), sample: '/assets/audio/loops/rotor.mp3' },
-  airplane: loop('noise', 190, 'lowpass', 0.6, { rate: 0.6, depth: 0.2 }),
-  freefall: loop('noise', 900, 'bandpass', 0.45, { q: 0.5, rate: 2.3, depth: 0.3 }),
-  wind: loop('noise', 420, 'bandpass', 0.3, { q: 0.7, rate: 0.13, depth: 0.7 }),
+  rotor: { ...loop("noise", 260, "lowpass", 0.55, { rate: 11, depth: 0.2 }), sample: "/assets/audio/loops/rotor.mp3" },
+  airplane: loop("noise", 190, "lowpass", 0.6, { rate: 0.6, depth: 0.2 }),
+  freefall: loop("noise", 900, "bandpass", 0.45, { q: 0.5, rate: 2.3, depth: 0.3 }),
+  wind: loop("noise", 420, "bandpass", 0.3, { q: 0.7, rate: 0.13, depth: 0.7 }),
 } satisfies Record<string, LoopDefinition>)
 
 export type LoopId = keyof typeof LOOPS

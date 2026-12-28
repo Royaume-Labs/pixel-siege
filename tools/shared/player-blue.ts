@@ -2,8 +2,8 @@
  * One blue for every patch of the player, who comes from the new kingdom. The
  * deliveries draw them on red, which the game keeps for the taken kingdom.
  */
-import { read, decode, type Gltf } from './glb-merge.ts'
-import { decodePng, encodePng } from './png.ts'
+import { read, decode, type Gltf } from "./glb-merge.ts"
+import { decodePng, encodePng } from "./png.ts"
 
 /** The blue of the soldier's crown patch. */
 const BLUE = [43, 64, 206] as const
@@ -86,6 +86,6 @@ export function playerBlue(source: Loaded, wanted: (name: string) => boolean = (
 
   if (!done.size) return
 
-  const png = encodePng(width, height, rgba).toString('base64')
+  const png = encodePng(width, height, rgba).toString("base64")
   gltf.images[0]!.uri = `data:image/png;base64,${png}`
 }

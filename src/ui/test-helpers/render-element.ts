@@ -1,5 +1,5 @@
-import { act, type ReactElement } from 'react'
-import { createRoot } from 'react-dom/client'
+import { act, type ReactElement } from "react"
+import { createRoot } from "react-dom/client"
 
 declare global {
   var IS_REACT_ACT_ENVIRONMENT: boolean
@@ -14,7 +14,7 @@ export function renderElement(element: ReactElement): {
   unmount: () => void
 } {
   globalThis.IS_REACT_ACT_ENVIRONMENT = true
-  const container = document.createElement('div')
+  const container = document.createElement("div")
   document.body.appendChild(container)
   const root = createRoot(container)
 

@@ -1,6 +1,6 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it } from "vitest"
 
-import { grenadeArc } from '@/game/systems/combat/grenade-arc'
+import { grenadeArc } from "@/game/systems/combat/grenade-arc"
 
 const open = {
   rayWorld: () => null,
@@ -13,14 +13,14 @@ const thrown = {
   minY: 0.05,
 }
 
-describe('the arc of a grenade', () => {
-  it('ends on the ground ahead', () => {
+describe("the arc of a grenade", () => {
+  it("ends on the ground ahead", () => {
     const end = grenadeArc(thrown, open).at(-1)!
     expect(end.y).toBe(0.05)
     expect(end.z).toBeLessThan(-10)
   })
 
-  it('stops at what it hits', () => {
+  it("stops at what it hits", () => {
     const wall = {
       rayWorld: (_x: number, _y: number, z: number) => (z < -4 ? { t: 0 } : null),
     }

@@ -1,12 +1,12 @@
-import { ARSENAL } from '@/game/data/arsenal'
-import { deepFreeze } from '@/shared/utils/deep-freeze'
+import { ARSENAL } from "@/game/data/arsenal"
+import { deepFreeze } from "@/shared/utils/deep-freeze"
 
 /** A catalogue weapon fires as its base does. */
 function withArsenal(profiles: Record<string, WeaponProfile>) {
   for (const { id, base } of ARSENAL) {
     const profile = profiles[base]!
     // The knife has attacks of its own: another blade just swings.
-    profiles[id] = base === 'axe' ? { ...profile, trigger: { type: 'automatic' } } : profile
+    profiles[id] = base === "axe" ? { ...profile, trigger: { type: "automatic" } } : profile
   }
 
   return profiles
@@ -28,49 +28,49 @@ export interface WeaponProfile {
 export const WEAPON_PROFILES: Readonly<Record<string, WeaponProfile>> = deepFreeze(
   withArsenal({
     pistol: {
-      trigger: { type: 'tap' },
-      delivery: { type: 'hitscan' },
+      trigger: { type: "tap" },
+      delivery: { type: "hitscan" },
     },
     smg: {
-      trigger: { type: 'automatic' },
-      delivery: { type: 'hitscan' },
+      trigger: { type: "automatic" },
+      delivery: { type: "hitscan" },
     },
     shotgun: {
-      trigger: { type: 'tap' },
-      delivery: { type: 'hitscan' },
-      modifiers: [{ type: 'pellet-falloff' }],
+      trigger: { type: "tap" },
+      delivery: { type: "hitscan" },
+      modifiers: [{ type: "pellet-falloff" }],
     },
     rifle: {
-      trigger: { type: 'automatic' },
-      delivery: { type: 'hitscan' },
+      trigger: { type: "automatic" },
+      delivery: { type: "hitscan" },
     },
     sniper: {
-      trigger: { type: 'tap' },
-      delivery: { type: 'hitscan' },
+      trigger: { type: "tap" },
+      delivery: { type: "hitscan" },
     },
     railgun: {
-      trigger: { type: 'tap' },
-      delivery: { type: 'hitscan' },
+      trigger: { type: "tap" },
+      delivery: { type: "hitscan" },
     },
     minigun: {
-      trigger: { type: 'automatic' },
-      delivery: { type: 'hitscan' },
+      trigger: { type: "automatic" },
+      delivery: { type: "hitscan" },
     },
     rocket: {
-      trigger: { type: 'tap' },
-      delivery: { type: 'projectile' },
+      trigger: { type: "tap" },
+      delivery: { type: "projectile" },
     },
     tesla: {
-      trigger: { type: 'automatic' },
-      delivery: { type: 'chain-lightning' },
+      trigger: { type: "automatic" },
+      delivery: { type: "chain-lightning" },
     },
     axe: {
-      trigger: { type: 'knife' },
-      delivery: { type: 'melee' },
+      trigger: { type: "knife" },
+      delivery: { type: "melee" },
     },
     grenade: {
-      trigger: { type: 'tap' },
-      delivery: { type: 'projectile', speed: 24, lift: 4, gravity: 14, life: 2.5, minY: 0.05 },
+      trigger: { type: "tap" },
+      delivery: { type: "projectile", speed: 24, lift: 4, gravity: 14, life: 2.5, minY: 0.05 },
     },
   }),
 )

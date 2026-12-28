@@ -3,9 +3,9 @@
  * the soldier and the weapon each hold their own clips: they follow one
  * `ArmAnimator`, so they play the same action at the same time.
  */
-import * as THREE from 'three'
+import * as THREE from "three"
 
-export type ArmStance = 'hold' | 'sprint' | 'aim'
+export type ArmStance = "hold" | "sprint" | "aim"
 
 /** One clip of an action, spread over the time the game gives it. */
 export interface ArmStep {
@@ -35,23 +35,23 @@ const PUMP_FIRE_SECONDS = 0.6
 
 /** The steps of a reload lasting `seconds`, `rounds` shells at a time or not. */
 export function reloadSteps(seconds: number, rounds: number | null): ArmStep[] {
-  if (rounds === null) return [{ action: 'reload', seconds }]
+  if (rounds === null) return [{ action: "reload", seconds }]
 
   const shells = Math.max(1, rounds)
   const scale = seconds / (SHELL.start + SHELL.each * shells + SHELL.end)
   return [
-    { action: 'reload_start', seconds: SHELL.start * scale },
-    { action: 'reload_shell', seconds: SHELL.each * shells * scale, cycle: SHELL.each * scale },
-    { action: 'reload_end', seconds: SHELL.end * scale },
+    { action: "reload_start", seconds: SHELL.start * scale },
+    { action: "reload_shell", seconds: SHELL.each * shells * scale, cycle: SHELL.each * scale },
+    { action: "reload_end", seconds: SHELL.end * scale },
   ]
 }
 
 export class ArmAnimator {
-  stance: ArmStance = 'hold'
+  stance: ArmStance = "hold"
   #steps: ArmStep[] = []
   #left = 0
   #serial = 0
-  #shownStance: ArmStance = 'hold'
+  #shownStance: ArmStance = "hold"
 
   /** Play `steps` in turn, then go back to the stance. */
   act(steps: readonly ArmStep[]) {
@@ -69,17 +69,17 @@ export class ArmAnimator {
   }
 
   draw() {
-    this.#once('equip')
+    this.#once("equip")
   }
 
   shoot(pump = false) {
-    const action = this.stance === 'aim' ? 'aim_fire' : 'fire'
+    const action = this.stance === "aim" ? "aim_fire" : "fire"
     this.#once(action, pump ? PUMP_FIRE_SECONDS : undefined)
   }
 
   /** One hit of a melee attack. */
-  swing(attack: 'stab' | 'slash') {
-    this.#once(attack === 'slash' ? 'attack_heavy' : 'attack')
+  swing(attack: "stab" | "slash") {
+    this.#once(attack === "slash" ? "attack_heavy" : "attack")
   }
 
   get action(): string {
@@ -115,7 +115,7 @@ export class ArmAnimator {
 /** Plays on one mixer the clip of each pose, faded from the last one. */
 export class ArmLayer {
   #current: THREE.AnimationAction | null = null
-  #shown = ''
+  #shown = ""
 
   readonly mixer: THREE.AnimationMixer
   readonly clips: ReadonlyMap<string, THREE.AnimationClip>
@@ -131,7 +131,7 @@ export class ArmLayer {
   }
 
   show(name: string | null, pose?: ArmPose) {
-    const key = name === null ? '' : `${name}#${pose!.serial}`
+    const key = name === null ? "" : `${name}#${pose!.serial}`
 
     if (key === this.#shown) return
 

@@ -3,12 +3,12 @@
  * A piece is every node named `<piece>__<bone>` of its collection, hung as it
  * is under that bone. The bare head gets the mouth the export leaves out.
  */
-import * as THREE from 'three'
+import * as THREE from "three"
 
-import { brighten } from '@/game/render/arm-weapon'
-import { fileOfPiece, fullLook, type SoldierLook } from '@/game/data/wardrobe'
-import { wardrobeAssetId } from '@/game/render/asset-registry'
-import type { ModelSource } from '@/game/render/model-factory'
+import { brighten } from "@/game/render/arm-weapon"
+import { fileOfPiece, fullLook, type SoldierLook } from "@/game/data/wardrobe"
+import { wardrobeAssetId } from "@/game/render/asset-registry"
+import type { ModelSource } from "@/game/render/model-factory"
 
 /**
  * The mouth the export leaves out: a dark voxel under the eyes, on the chin,
@@ -16,7 +16,7 @@ import type { ModelSource } from '@/game/render/model-factory'
  * (`d17a55`) and the eyes (`1a1516`).
  */
 export const MOUTH = Object.freeze({ x: 0, y: 0.125, z: -0.3, width: 0.075, height: 0.03, depth: 0.0125 })
-export const MOUTH_NAME = 'mouth'
+export const MOUTH_NAME = "mouth"
 
 const mouthGeometry = new THREE.BoxGeometry(MOUTH.width, MOUTH.height, MOUTH.depth)
 const mouthMaterial = new THREE.MeshStandardMaterial({ color: 0xa8553a, roughness: 1, metalness: 0 })
@@ -72,7 +72,7 @@ interface ArmDressed {
 }
 
 /** The arms as exported: one mesh named `<bone>_cubes` per bone. */
-const ARM_BONES = ['arm', 'forearm', 'hand', 'fingers', 'fingertips', 'thumb'].flatMap((bone) => [`${bone}_left`, `${bone}_right`])
+const ARM_BONES = ["arm", "forearm", "hand", "fingers", "fingertips", "thumb"].flatMap((bone) => [`${bone}_left`, `${bone}_right`])
 
 const armState = (root: THREE.Object3D) =>
   (root.userData.arms ??= {
@@ -110,11 +110,11 @@ export async function dressSoldier(root: THREE.Object3D, look: SoldierLook, mode
 
   state.worn = []
 
-  const head = root.getObjectByName('head')
+  const head = root.getObjectByName("head")
 
   for (const piece of pieces) {
     for (const node of collections.get(fileOfPiece(piece)!)!) {
-      const [name, bone] = node.name.split('__')
+      const [name, bone] = node.name.split("__")
 
       if (name !== piece) continue
 
@@ -162,7 +162,7 @@ export async function dressArms(root: THREE.Object3D, look: SoldierLook, models:
 
   for (const piece of Object.values(fullLook(look))) {
     for (const node of collections.get(fileOfPiece(piece)!) ?? []) {
-      const [name, bone] = node.name.split('__')
+      const [name, bone] = node.name.split("__")
 
       if (name !== piece) continue
 

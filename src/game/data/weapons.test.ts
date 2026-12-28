@@ -1,30 +1,30 @@
-import { describe, expect, it } from 'vitest'
-import { ARSENAL } from '@/game/data/arsenal'
-import { WEAPONS } from '@/game/data/weapons'
-import { expectDeeplyFrozen } from '@/game/data/frozen.test-helper'
+import { describe, expect, it } from "vitest"
+import { ARSENAL } from "@/game/data/arsenal"
+import { WEAPONS } from "@/game/data/weapons"
+import { expectDeeplyFrozen } from "@/game/data/frozen.test-helper"
 
-describe('WEAPONS', () => {
-  it('lists the base weapons, the grenade, then the catalogue', () => {
+describe("WEAPONS", () => {
+  it("lists the base weapons, the grenade, then the catalogue", () => {
     expect(WEAPONS.map((weapon) => weapon.id)).toEqual([
-      'pistol',
-      'smg',
-      'shotgun',
-      'rifle',
-      'sniper',
-      'railgun',
-      'rocket',
-      'tesla',
-      'axe',
-      'grenade',
+      "pistol",
+      "smg",
+      "shotgun",
+      "rifle",
+      "sniper",
+      "railgun",
+      "rocket",
+      "tesla",
+      "axe",
+      "grenade",
       ...ARSENAL.map(({ id }) => id),
     ])
   })
 
-  it('keeps the definitions unchanged', () => {
+  it("keeps the definitions unchanged", () => {
     expect(WEAPONS).toMatchSnapshot()
   })
 
-  it('keeps the weapon-specific nested configurations', () => {
+  it("keeps the weapon-specific nested configurations", () => {
     const byId = Object.fromEntries(WEAPONS.map((weapon) => [weapon.id, weapon]))
 
     expect(byId.rocket.rocket).toEqual({ speed: 34, radius: 5.5, dmg: 150 })
@@ -32,7 +32,7 @@ describe('WEAPONS', () => {
     expect(byId.axe.melee).toEqual({ range: 2.6, arc: 1.3, knock: 5 })
   })
 
-  it('keeps the rebalanced blades', () => {
+  it("keeps the rebalanced blades", () => {
     const byId = Object.fromEntries(WEAPONS.map((weapon) => [weapon.id, weapon]))
 
     expect(byId.axe).toMatchObject({
@@ -45,14 +45,14 @@ describe('WEAPONS', () => {
     expect(byId.hache).toMatchObject({ dmg: 70, cd: 1.1 })
   })
 
-  it('keeps the infinite melee ammunition as Infinity', () => {
-    const axe = WEAPONS.find((weapon) => weapon.id === 'axe')
+  it("keeps the infinite melee ammunition as Infinity", () => {
+    const axe = WEAPONS.find((weapon) => weapon.id === "axe")
 
     expect(axe!.mag).toBe(Number.POSITIVE_INFINITY)
     expect(axe!.ammoMax).toBe(Number.POSITIVE_INFINITY)
   })
 
-  it('is deeply immutable', () => {
+  it("is deeply immutable", () => {
     expectDeeplyFrozen(WEAPONS)
 
     expect(() => {
@@ -63,7 +63,7 @@ describe('WEAPONS', () => {
       WEAPONS[0].dmg = 999
     }).toThrow(TypeError)
 
-    const rocket = WEAPONS.find((weapon) => weapon.id === 'rocket')
+    const rocket = WEAPONS.find((weapon) => weapon.id === "rocket")
     expect(() => {
       rocket!.rocket!.radius = 1
     }).toThrow(TypeError)

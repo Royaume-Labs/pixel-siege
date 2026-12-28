@@ -2,7 +2,7 @@
 // Decodes 8-bit non-interlaced PNG files (grey, RGB, palette, grey+alpha,
 // RGBA) to RGBA8 and encodes RGBA8 PNG files.
 
-import { deflateSync, inflateSync } from 'node:zlib'
+import { deflateSync, inflateSync } from "node:zlib"
 
 const CRC_TABLE = (() => {
   const table = new Uint32Array(256)
@@ -61,23 +61,23 @@ export function decodePng(buffer: Buffer): Image {
 
   while (offset < buffer.length) {
     const length = buffer.readUInt32BE(offset)
-    const type = buffer.toString('ascii', offset + 4, offset + 8)
+    const type = buffer.toString("ascii", offset + 4, offset + 8)
     const data = buffer.subarray(offset + 8, offset + 8 + length)
 
-    if (type === 'IHDR') {
+    if (type === "IHDR") {
       width = data.readUInt32BE(0)
       height = data.readUInt32BE(4)
       bitDepth = data[8]
       colorType = data[9]
 
-      if (data[12] !== 0) throw new Error('interlaced PNG is not supported')
-    } else if (type === 'PLTE') {
+      if (data[12] !== 0) throw new Error("interlaced PNG is not supported")
+    } else if (type === "PLTE") {
       palette = data
-    } else if (type === 'tRNS') {
+    } else if (type === "tRNS") {
       transparency = data
-    } else if (type === 'IDAT') {
+    } else if (type === "IDAT") {
       idat.push(data)
-    } else if (type === 'IEND') {
+    } else if (type === "IEND") {
       break
     }
 
@@ -149,7 +149,7 @@ export function encodePng(width: number, height: number, rgba: Uint8Array) {
   const chunk = (type: string, data: Buffer) => {
     const length = Buffer.alloc(4)
     length.writeUInt32BE(data.length)
-    const body = Buffer.concat([Buffer.from(type, 'ascii'), data])
+    const body = Buffer.concat([Buffer.from(type, "ascii"), data])
     const crc = Buffer.alloc(4)
     crc.writeUInt32BE(crc32(body))
     return Buffer.concat([length, body, crc])
@@ -161,8 +161,8 @@ export function encodePng(width: number, height: number, rgba: Uint8Array) {
   header[9] = 6
   return Buffer.concat([
     Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
-    chunk('IHDR', header),
-    chunk('IDAT', deflateSync(raw, { level: 9 })),
-    chunk('IEND', Buffer.alloc(0)),
+    chunk("IHDR", header),
+    chunk("IDAT", deflateSync(raw, { level: 9 })),
+    chunk("IEND", Buffer.alloc(0)),
   ])
 }

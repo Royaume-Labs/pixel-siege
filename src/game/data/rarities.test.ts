@@ -1,23 +1,23 @@
-import { describe, expect, it } from 'vitest'
-import { RARITIES } from '@/game/data/rarities'
-import { expectDeeplyFrozen } from '@/game/data/frozen.test-helper'
+import { describe, expect, it } from "vitest"
+import { RARITIES } from "@/game/data/rarities"
+import { expectDeeplyFrozen } from "@/game/data/frozen.test-helper"
 
-describe('RARITIES', () => {
-  it('contains the five rarities in order', () => {
-    expect(RARITIES.map((rarity) => rarity.id)).toEqual(['common', 'uncommon', 'rare', 'epic', 'legendary'])
+describe("RARITIES", () => {
+  it("contains the five rarities in order", () => {
+    expect(RARITIES.map((rarity) => rarity.id)).toEqual(["common", "uncommon", "rare", "epic", "legendary"])
   })
 
-  it('keeps the definitions unchanged', () => {
+  it("keeps the definitions unchanged", () => {
     expect(RARITIES).toMatchSnapshot()
   })
 
-  it('does not carry the mutable idx property', () => {
+  it("does not carry the mutable idx property", () => {
     for (const rarity of RARITIES) {
-      expect(Object.hasOwn(rarity, 'idx')).toBe(false)
+      expect(Object.hasOwn(rarity, "idx")).toBe(false)
     }
   })
 
-  it('is deeply immutable', () => {
+  it("is deeply immutable", () => {
     expectDeeplyFrozen(RARITIES)
 
     expect(() => {

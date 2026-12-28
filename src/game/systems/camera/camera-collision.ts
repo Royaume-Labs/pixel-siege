@@ -1,4 +1,4 @@
-import { THIRD_PERSON_CAMERA } from '@/game/core/constants'
+import { THIRD_PERSON_CAMERA } from "@/game/core/constants"
 
 /**
  * Keeps the third-person camera out of the walls: one ray from the shoulder
@@ -58,7 +58,7 @@ export function resolveCameraCollision(
   const result = out ?? (out = { distance: 0, x: 0, y: 0, z: 0, hit: false, t: null })
   const { maxDistance, minDistance, margin, floorY } = options
 
-  const hit = world && typeof world.rayWorld === 'function' ? world.rayWorld(ox, oy, oz, bx, by, bz, maxDistance, null) : null
+  const hit = world && typeof world.rayWorld === "function" ? world.rayWorld(ox, oy, oz, bx, by, bz, maxDistance, null) : null
 
   let distance = maxDistance
   if (hit) distance = Math.max(minDistance, hit.t - margin)

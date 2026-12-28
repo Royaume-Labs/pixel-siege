@@ -1,6 +1,6 @@
 /** Effects of the mods on the weapons. */
 
-import { tuneFactor, type Tunes } from '@/game/data/stations'
+import { tuneFactor, type Tunes } from "@/game/data/stations"
 
 export const MOD_EFFECTS = Object.freeze({
   /** `reloadMul()`: fast reload takes this share off the reload duration. */
@@ -50,29 +50,29 @@ const grown = (level: number, base: number) => (level > 0 ? base * (1 + 0.5 * (l
 
 /** Factor on the reload time. */
 export function reloadMultiplier(mods: readonly string[]): number {
-  return 1 - Math.min(0.85, grown(modLevel(mods, 'fastreload'), MOD_EFFECTS.FAST_RELOAD_MULTIPLIER))
+  return 1 - Math.min(0.85, grown(modLevel(mods, "fastreload"), MOD_EFFECTS.FAST_RELOAD_MULTIPLIER))
 }
 
 /** Factor on the time between two shots. */
 export function fireRateMultiplier(mods: readonly string[]): number {
-  return 1 / (Math.pow(MOD_EFFECTS.RAPID_FIRE_FACTOR, modLevel(mods, 'rapidfire')) * Math.pow(MOD_EFFECTS.OVERDRIVE_FACTOR, modLevel(mods, 'overdrive')))
+  return 1 / (Math.pow(MOD_EFFECTS.RAPID_FIRE_FACTOR, modLevel(mods, "rapidfire")) * Math.pow(MOD_EFFECTS.OVERDRIVE_FACTOR, modLevel(mods, "overdrive")))
 }
 
 /** Factor on the damage. */
 export function damageMultiplier(mods: readonly string[]): number {
-  return Math.pow(MOD_EFFECTS.HAWK_DAMAGE_MULTIPLIER, modLevel(mods, 'hawk')) * Math.pow(MOD_EFFECTS.OVERDRIVE_FACTOR, modLevel(mods, 'overdrive'))
+  return Math.pow(MOD_EFFECTS.HAWK_DAMAGE_MULTIPLIER, modLevel(mods, "hawk")) * Math.pow(MOD_EFFECTS.OVERDRIVE_FACTOR, modLevel(mods, "overdrive"))
 }
 
 /** Factor on the spread. */
 export function spreadMultiplier(mods: readonly string[]): number {
-  return Math.pow(MOD_EFFECTS.HAWK_SPREAD_MULTIPLIER, modLevel(mods, 'hawk'))
+  return Math.pow(MOD_EFFECTS.HAWK_SPREAD_MULTIPLIER, modLevel(mods, "hawk"))
 }
 
 /** Factor on the kick of a weapon. */
-export const recoilMultiplier = (mods: readonly string[]): number => 1 - Math.min(0.8, grown(modLevel(mods, 'steady'), MOD_EFFECTS.STEADY_RECOIL))
+export const recoilMultiplier = (mods: readonly string[]): number => 1 - Math.min(0.8, grown(modLevel(mods, "steady"), MOD_EFFECTS.STEADY_RECOIL))
 
 /** Magazine and reserve of a weapon, as a multiple of their size. */
-export const bigMagMultiplier = (mods: readonly string[]) => 1 + MOD_EFFECTS.BIG_MAG_MULTIPLIER * modLevel(mods, 'bigmag')
+export const bigMagMultiplier = (mods: readonly string[]) => 1 + MOD_EFFECTS.BIG_MAG_MULTIPLIER * modLevel(mods, "bigmag")
 
 /** Reserve capacity of a weapon, with the bigmag mod. `Infinity` for melee. */
 export const reserveSize = (baseAmmoMax: number, mods: readonly string[]) =>
@@ -80,7 +80,7 @@ export const reserveSize = (baseAmmoMax: number, mods: readonly string[]) =>
 
 /** Blast of an explosive round at its level. */
 export function explosiveRound(mods: readonly string[]) {
-  const level = modLevel(mods, 'explosive')
+  const level = modLevel(mods, "explosive")
 
   return {
     radius: grown(level, MOD_EFFECTS.EXPLOSIVE_ROUND_RADIUS),
@@ -120,7 +120,7 @@ export function weaponDamage(
   },
   mods: readonly string[],
 ): number {
-  return runtime.definition.stats.damage * runtime.damageMul * damageMultiplier(mods) * tuneFactor(runtime.tunes, 'damage')
+  return runtime.definition.stats.damage * runtime.damageMul * damageMultiplier(mods) * tuneFactor(runtime.tunes, "damage")
 }
 
 /** Ammunition a duplicate of a carried weapon gives. */

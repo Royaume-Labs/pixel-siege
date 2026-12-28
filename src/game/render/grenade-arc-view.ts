@@ -2,9 +2,9 @@
  * The aim of a grenade: a dotted flight and a ring on the ground where it
  * will burst, as wide as the blast.
  */
-import * as THREE from 'three'
+import * as THREE from "three"
 
-import type { ArcPoint } from '@/game/systems/combat/grenade-arc'
+import type { ArcPoint } from "@/game/systems/combat/grenade-arc"
 
 const DOTS = 40
 const COLOUR = 0xffd23f

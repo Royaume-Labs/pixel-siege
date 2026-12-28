@@ -1,5 +1,5 @@
-import { playersAtWave, shareOfPlayers, type ChapterStats } from '@/shared/types/stats'
-import { formatNumber } from '@/ui/screens/hud-format'
+import { playersAtWave, shareOfPlayers, type ChapterStats } from "@/shared/types/stats"
+import { formatNumber } from "@/ui/screens/hud-format"
 
 /** `12 %`, with the space French asks for. */
 export const formatShare = (stats: ChapterStats, count: number) => `${formatNumber(shareOfPlayers(stats, count))}\u00a0%`
@@ -7,7 +7,7 @@ export const formatShare = (stats: ChapterStats, count: number) => `${formatNumb
 /** Where the player stands, once they reached `wave` or finished the chapter. */
 export function standingLine(stats: ChapterStats, wave: number, completed = false) {
   const count = completed ? stats.completed : playersAtWave(stats, wave)
-  const done = completed ? 'terminé ce chapitre' : 'atteint cette vague'
+  const done = completed ? "terminé ce chapitre" : "atteint cette vague"
 
   if (count <= 1 && stats.players > 1) {
     return `Vous êtes le seul joueur à avoir ${done}`

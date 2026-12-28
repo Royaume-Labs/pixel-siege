@@ -1,7 +1,7 @@
 name: Bug
 description: Defect in existing behaviour
-title: '[Bug] fix(scope): short description'
-labels: ['type:fix', 'order:free', 'priority:p1']
+title: "[Bug] fix(scope): short description"
+labels: ["type:fix", "order:free", "priority:p1"]
 body:
   - type: dropdown
     id: area

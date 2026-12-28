@@ -1,9 +1,9 @@
-import { useCallback, useEffect, useState } from 'react'
-import type { SkinAccount, SkinPurchase } from '@/shared/types/skins'
+import { useCallback, useEffect, useState } from "react"
+import type { SkinAccount, SkinPurchase } from "@/shared/types/skins"
 
 const json = (method: string, body: object) => ({
   method,
-  headers: { 'Content-Type': 'application/json' },
+  headers: { "Content-Type": "application/json" },
   body: JSON.stringify(body),
 })
 
@@ -17,19 +17,19 @@ export function useSkins() {
 
   const refresh = useCallback(async () => {
     try {
-      const response = await fetch('/api/skins')
+      const response = await fetch("/api/skins")
 
       if (!response.ok) throw new Error(`Status ${response.status}`)
 
       setAccount((await response.json()) as SkinAccount)
     } catch (error) {
-      console.error('Cannot read the skins', error)
+      console.error("Cannot read the skins", error)
     }
   }, [])
 
-  const buy = useCallback(async (weapon: string, skin: string): Promise<SkinPurchase | 'failed'> => {
+  const buy = useCallback(async (weapon: string, skin: string): Promise<SkinPurchase | "failed"> => {
     try {
-      const response = await fetch('/api/skins/purchases', json('POST', { weapon, skin }))
+      const response = await fetch("/api/skins/purchases", json("POST", { weapon, skin }))
 
       if (!response.ok) throw new Error(`Status ${response.status}`)
 
@@ -37,18 +37,18 @@ export function useSkins() {
       await refresh()
       return result
     } catch (error) {
-      console.error('Cannot buy a skin', error)
-      return 'failed'
+      console.error("Cannot buy a skin", error)
+      return "failed"
     }
   }, [refresh])
 
   const wear = useCallback(async (weapon: string, skin: string) => {
     try {
-      const response = await fetch('/api/skins/worn', json('PUT', { weapon, skin }))
+      const response = await fetch("/api/skins/worn", json("PUT", { weapon, skin }))
 
       if (!response.ok) throw new Error(`Status ${response.status}`)
     } catch (error) {
-      console.error('Cannot wear a skin', error)
+      console.error("Cannot wear a skin", error)
     }
 
     await refresh()

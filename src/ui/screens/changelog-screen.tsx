@@ -1,8 +1,8 @@
-import changelogMarkdown from '@/../CHANGELOG.md?raw'
-import { isHighlights, releasesOf, type Release } from '@/shared/changelog'
-import { BaseTabs } from '@/ui/base/tabs'
-import { PageScreen } from '@/ui/components/page-screen'
-import type { ScreenVeil } from '@/ui/components/screen'
+import changelogMarkdown from "@/../CHANGELOG.md?raw"
+import { isHighlights, releasesOf, type Release } from "@/shared/changelog"
+import { BaseTabs } from "@/ui/base/tabs"
+import { PageScreen } from "@/ui/components/page-screen"
+import type { ScreenVeil } from "@/ui/components/screen"
 
 export interface ChangelogScreenProps {
   /** `CHANGELOG.md` itself; a test hands its own copy. */
@@ -12,7 +12,7 @@ export interface ChangelogScreenProps {
 }
 
 /** `2026-12-27` as a player reads it: « 27 décembre 2026 ». */
-const dayFormat = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long', timeZone: 'UTC' })
+const dayFormat = new Intl.DateTimeFormat("fr-FR", { dateStyle: "long", timeZone: "UTC" })
 
 const dayOf = (date: string) => dayFormat.format(new Date(`${date}T00:00:00Z`))
 
@@ -26,8 +26,8 @@ function ReleaseNotes({ release }: { release: Release }) {
       <div className="changelog__sections">
         {release.sections.map((section, at) => (
           <section
-            key={`${section.title ?? 'release'}:${at}`}
-            className={`changelog__section${isHighlights(section) ? ' changelog__section--highlights' : ''}`}
+            key={`${section.title ?? "release"}:${at}`}
+            className={`changelog__section${isHighlights(section) ? " changelog__section--highlights" : ""}`}
           >
             {section.title && <h3 className="changelog__section-title">{section.title}</h3>}
             <ul className="changelog__list">

@@ -4,7 +4,7 @@
  */
 
 /** Reachable from anywhere, and only tells a browser its own address. */
-export const STUN_SERVER: RTCIceServer = { urls: 'stun:stun.l.google.com:19302' }
+export const STUN_SERVER: RTCIceServer = { urls: "stun:stun.l.google.com:19302" }
 
 export type Environment = Readonly<Record<string, string | undefined>>
 
@@ -13,8 +13,8 @@ export type Environment = Readonly<Record<string, string | undefined>>
  * `TURN_USERNAME` and `TURN_CREDENTIALS`. Only STUN when the TURN is not set.
  */
 export function webrtcConfig(env: Environment): { iceServers: RTCIceServer[] } {
-  const urls = (env.TURN_URLS ?? '')
-    .split(',')
+  const urls = (env.TURN_URLS ?? "")
+    .split(",")
     .map((url) => url.trim())
     .filter(Boolean)
 

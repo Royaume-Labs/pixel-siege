@@ -1,4 +1,4 @@
-import { Slider } from '@base-ui/react/slider'
+import { Slider } from "@base-ui/react/slider"
 
 export type BaseSliderProps = Slider.Root.Props<number> & { label: string }
 

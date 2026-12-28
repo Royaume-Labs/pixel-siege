@@ -2,12 +2,12 @@
  * Chests, what lies in them and the pickups, drawn from their models. A box
  * stands in for a model that is still loading. Read-only over what it is given.
  */
-import * as THREE from 'three'
-import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js'
+import * as THREE from "three"
+import { clone } from "three/examples/jsm/utils/SkeletonUtils.js"
 
-import { CHEST_SHAPE, chestModel, chestStyle, ITEM_MODELS, type ChestShape, type ChestStyle } from '@/game/data/loot-models'
-import type { GltfResource } from '@/game/render/model-loader'
-import { chestFloor } from '@/game/world/loot-ground'
+import { CHEST_SHAPE, chestModel, chestStyle, ITEM_MODELS, type ChestShape, type ChestStyle } from "@/game/data/loot-models"
+import type { GltfResource } from "@/game/render/model-loader"
+import { chestFloor } from "@/game/world/loot-ground"
 
 /** Past this distance loot is not worth a draw call. */
 const VIEW_DISTANCE = 60
@@ -92,7 +92,7 @@ export class LootView {
 
   constructor(options: LootViewOptions) {
     this.#options = options
-    this.group.name = 'loot'
+    this.group.name = "loot"
   }
 
   update(
@@ -141,13 +141,13 @@ export class LootView {
       this.#pose(shown, state, definition.openSeconds)
       shown.mixer?.update(dt)
 
-      if (state !== 'open') continue
+      if (state !== "open") continue
 
       const [slot] = definition.slots
       const at = { x: chest.x + slot.x, y: floor + slot.y, z: chest.z + slot.z }
       const { type, weaponId } = chest.content
 
-      if (type === 'weapon' && weaponId) {
+      if (type === "weapon" && weaponId) {
         this.weapons.push({
           id: chest.id,
           runtime: { id: weaponId },
@@ -201,7 +201,7 @@ export class LootView {
 
     if (shown) return shown
 
-    shown = { group: new THREE.Group(), state: '' }
+    shown = { group: new THREE.Group(), state: "" }
     this.#shown.set(key, shown)
     this.group.add(shown.group)
     const { load } = this.#options
@@ -234,7 +234,7 @@ export class LootView {
         target.mixer = mixer
         target.clips = new Map(gltf.animations.map((clip) => [clip.name, mixer.clipAction(clip)]))
         // Posed again at the next frame.
-        target.state = ''
+        target.state = ""
       })
       .catch((error: unknown) => console.warn(error))
     return shown
@@ -246,7 +246,7 @@ export class LootView {
 
     if (!clips) return
 
-    const name = state === 'emptied' ? 'open' : state === 'closed' && clips.has('idle') ? 'idle' : state
+    const name = state === "emptied" ? "open" : state === "closed" && clips.has("idle") ? "idle" : state
     const action = clips.get(name)
 
     if (!action || shown.state === name) return
@@ -254,11 +254,11 @@ export class LootView {
     shown.state = name
     shown.mixer!.stopAllAction()
     action.reset()
-    if (name === 'idle') action.setLoop(THREE.LoopRepeat, Infinity)
+    if (name === "idle") action.setLoop(THREE.LoopRepeat, Infinity)
     else {
       action.setLoop(THREE.LoopOnce, 1)
       action.clampWhenFinished = true
-      if (name === 'opening') action.setDuration(openSeconds)
+      if (name === "opening") action.setDuration(openSeconds)
     }
     action.play()
   }

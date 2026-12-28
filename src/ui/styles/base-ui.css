@@ -45,7 +45,7 @@
 }
 
 .bui-disclosure::after {
-  content: '';
+  content: "";
   width: calc(7 * var(--ui-unit));
   height: calc(7 * var(--ui-unit));
   margin-left: calc(8 * var(--ui-unit));

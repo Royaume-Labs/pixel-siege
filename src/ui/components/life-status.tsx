@@ -1,6 +1,6 @@
-import type { HudUpdate } from '@/shared/types/hud'
+import type { HudUpdate } from "@/shared/types/hud"
 
-export type LifeStatusProps = Omit<HudUpdate['life'], 'winds'>
+export type LifeStatusProps = Omit<HudUpdate["life"], "winds">
 
 /**
  * What happens to a player who fell: getting back up, or out until the next

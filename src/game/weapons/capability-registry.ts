@@ -13,19 +13,19 @@
  * (the handler must expose the methods its kind requires).
  */
 
-import type { CapabilityKind, CapabilityMap } from '@/game/weapons/types'
+import type { CapabilityKind, CapabilityMap } from "@/game/weapons/types"
 
-export const CAPABILITY_KINDS = Object.freeze({ TRIGGER: 'trigger', DELIVERY: 'delivery', MODIFIER: 'modifier', PAYLOAD: 'payload' })
+export const CAPABILITY_KINDS = Object.freeze({ TRIGGER: "trigger", DELIVERY: "delivery", MODIFIER: "modifier", PAYLOAD: "payload" })
 
 const CONTRACTS = Object.freeze({
-  [CAPABILITY_KINDS.TRIGGER]: ['fire'],
-  [CAPABILITY_KINDS.DELIVERY]: ['execute'],
-  [CAPABILITY_KINDS.MODIFIER]: ['apply'],
-  [CAPABILITY_KINDS.PAYLOAD]: ['apply'],
+  [CAPABILITY_KINDS.TRIGGER]: ["fire"],
+  [CAPABILITY_KINDS.DELIVERY]: ["execute"],
+  [CAPABILITY_KINDS.MODIFIER]: ["apply"],
+  [CAPABILITY_KINDS.PAYLOAD]: ["apply"],
 })
 
 function assertNonEmptyString(value: unknown, label: string) {
-  if (typeof value !== 'string' || value.length === 0) {
+  if (typeof value !== "string" || value.length === 0) {
     throw new TypeError(`${label} must be a non-empty string`)
   }
 }
@@ -56,21 +56,21 @@ export class CapabilityRegistry {
    */
   register(kind: string, id: string, capability: object): () => boolean {
     this.#assertNotDisposed()
-    assertNonEmptyString(kind, 'Capability kind')
-    assertNonEmptyString(id, 'Capability id')
+    assertNonEmptyString(kind, "Capability kind")
+    assertNonEmptyString(id, "Capability id")
     const bucket = this.kinds.get(kind)
 
     if (!bucket) {
       throw new RangeError(`Unknown capability kind: "${kind}"`)
     }
-    if (!capability || typeof capability !== 'object') {
+    if (!capability || typeof capability !== "object") {
       throw new TypeError(`Capability "${kind}:${id}" must be an object exposing its contract`)
     }
 
     const required = CONTRACTS[kind as CapabilityKind]
 
     for (const method of required) {
-      if (typeof (capability as Record<string, unknown>)[method] !== 'function') {
+      if (typeof (capability as Record<string, unknown>)[method] !== "function") {
         throw new TypeError(`Capability "${kind}:${id}" must expose a ${method}() function`)
       }
     }
@@ -144,7 +144,7 @@ export class CapabilityRegistry {
 
   #assertNotDisposed() {
     if (this.disposed) {
-      throw new Error('Cannot use a disposed capability registry')
+      throw new Error("Cannot use a disposed capability registry")
     }
   }
 }

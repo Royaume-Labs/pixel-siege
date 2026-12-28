@@ -111,7 +111,7 @@
 }
 
 .outfit::after {
-  content: '';
+  content: "";
   position: absolute;
   inset: auto 0 0;
   height: 50%;

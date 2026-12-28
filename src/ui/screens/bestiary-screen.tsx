@@ -1,12 +1,12 @@
-import { useState, type CSSProperties } from 'react'
-import { PageScreen } from '@/ui/components/page-screen'
-import { Panel } from '@/ui/components/panel'
-import { RoyIcon } from '@/ui/components/roy-icon'
-import type { ScreenVeil } from '@/ui/components/screen'
-import { TextField } from '@/ui/components/text-field'
-import { ZombiePortrait } from '@/ui/components/zombie-portrait'
-import type { BestiaryEntry, DiscoveredZombie } from '@/ui/screens/bestiary-types'
-import { formatNumber } from '@/ui/screens/hud-format'
+import { useState, type CSSProperties } from "react"
+import { PageScreen } from "@/ui/components/page-screen"
+import { Panel } from "@/ui/components/panel"
+import { RoyIcon } from "@/ui/components/roy-icon"
+import type { ScreenVeil } from "@/ui/components/screen"
+import { TextField } from "@/ui/components/text-field"
+import { ZombiePortrait } from "@/ui/components/zombie-portrait"
+import type { BestiaryEntry, DiscoveredZombie } from "@/ui/screens/bestiary-types"
+import { formatNumber } from "@/ui/screens/hud-format"
 
 export interface BestiaryScreenProps {
   zombies: readonly BestiaryEntry[]
@@ -16,16 +16,16 @@ export interface BestiaryScreenProps {
   onBack: () => void
 }
 
-const rarityStyle = (color: string) => ({ '--rarity': color }) as CSSProperties
+const rarityStyle = (color: string) => ({ "--rarity": color }) as CSSProperties
 
 const unique = (values: string[]) => [...new Set(values)]
 
 /** Zombies met so far, and the sheet of each one. */
 export function BestiaryScreen({ zombies, initialId, veil, onBack }: BestiaryScreenProps) {
   const [openId, setOpenId] = useState(initialId)
-  const [search, setSearch] = useState('')
-  const [category, setCategory] = useState('')
-  const [rarity, setRarity] = useState('')
+  const [search, setSearch] = useState("")
+  const [category, setCategory] = useState("")
+  const [rarity, setRarity] = useState("")
 
   const known = zombies.filter((zombie) => zombie.discovered)
 
@@ -36,11 +36,11 @@ export function BestiaryScreen({ zombies, initialId, veil, onBack }: BestiaryScr
   }
 
   const filtered = Boolean(search || category || rarity)
-  const wanted = search.trim().toLocaleLowerCase('fr')
+  const wanted = search.trim().toLocaleLowerCase("fr")
   const shown = filtered
     ? known.filter(
         (zombie) =>
-          zombie.name.toLocaleLowerCase('fr').includes(wanted) && (!category || zombie.category === category) && (!rarity || zombie.rarity === rarity),
+          zombie.name.toLocaleLowerCase("fr").includes(wanted) && (!category || zombie.category === category) && (!rarity || zombie.rarity === rarity),
       )
     : zombies
 
@@ -59,7 +59,7 @@ export function BestiaryScreen({ zombies, initialId, veil, onBack }: BestiaryScr
               <span className="bestiary__name">{zombie.name}</span>
               <span className="bestiary__rarity">{zombie.rarity}</span>
               <span className="bestiary__kills">
-                {formatNumber(zombie.kills)} tué{zombie.kills > 1 ? 's' : ''}
+                {formatNumber(zombie.kills)} tué{zombie.kills > 1 ? "s" : ""}
               </span>
             </Panel>
           ) : (
@@ -102,7 +102,7 @@ function Lines({ title, lines }: { title: string; lines: readonly string[] }) {
 
 function ZombieSheet({ zombie, veil, onBack }: { zombie: DiscoveredZombie; veil?: ScreenVeil; onBack: () => void }) {
   return (
-    <PageScreen title={zombie.name.toLocaleUpperCase('fr')} subtitle={`${zombie.rarity} · ${zombie.category}`} veil={veil} full onBack={onBack}>
+    <PageScreen title={zombie.name.toLocaleUpperCase("fr")} subtitle={`${zombie.rarity} · ${zombie.category}`} veil={veil} full onBack={onBack}>
       <div className="sheet" style={rarityStyle(zombie.color)}>
         <Panel className="sheet__identity">
           <ZombiePortrait image={zombie.image} name={zombie.name} turning />

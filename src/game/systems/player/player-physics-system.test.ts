@@ -1,12 +1,12 @@
-import { describe, expect, it, vi } from 'vitest'
-import { EventBus } from '@/game/core/event-bus'
-import { Player } from '@/game/entities/player/player'
-import { PLAYER_EVENTS, PLAYER_LANDING_ANIMATION_TIME, PLAYER_MOVEMENT } from '@/game/entities/player/player-state'
-import { WORLD_HALF_EXTENT } from '@/game/world/world-constants'
-import { PlayerPhysicsSystem } from '@/game/systems/player/player-physics-system'
-import { createBox, createBoxWorld } from '@/game/systems/player/player-test-world'
-import type { PlayerOptions } from '@/game/entities/player/player'
-import type { Collider } from '@/game/world/collision/collider'
+import { describe, expect, it, vi } from "vitest"
+import { EventBus } from "@/game/core/event-bus"
+import { Player } from "@/game/entities/player/player"
+import { PLAYER_EVENTS, PLAYER_LANDING_ANIMATION_TIME, PLAYER_MOVEMENT } from "@/game/entities/player/player-state"
+import { WORLD_HALF_EXTENT } from "@/game/world/world-constants"
+import { PlayerPhysicsSystem } from "@/game/systems/player/player-physics-system"
+import { createBox, createBoxWorld } from "@/game/systems/player/player-test-world"
+import type { PlayerOptions } from "@/game/entities/player/player"
+import type { Collider } from "@/game/world/collision/collider"
 
 interface SetupOptions {
   box?: Collider | null
@@ -25,8 +25,8 @@ function createFlatWorld() {
   return createBoxWorld()
 }
 
-describe('PlayerPhysicsSystem', () => {
-  it('validates its world and event bus', () => {
+describe("PlayerPhysicsSystem", () => {
+  it("validates its world and event bus", () => {
     const events = new EventBus()
     expect(() => new PlayerPhysicsSystem()).toThrow(TypeError)
     // @ts-expect-error invalid dependencies on purpose
@@ -36,7 +36,7 @@ describe('PlayerPhysicsSystem', () => {
     expect(() => new PlayerPhysicsSystem({ world })).toThrow(/event bus/)
   })
 
-  it('exposes the playable bounds and reusable collision result', () => {
+  it("exposes the playable bounds and reusable collision result", () => {
     const { physics } = setup()
 
     expect(physics.bounds).toBe(WORLD_HALF_EXTENT - PLAYER_MOVEMENT.worldBoundMargin)
@@ -44,7 +44,7 @@ describe('PlayerPhysicsSystem', () => {
     expect(physics.collision).toEqual({ hit: false, support: null })
   })
 
-  it('applies gravity to an airborne player and tracks air time', () => {
+  it("applies gravity to an airborne player and tracks air time", () => {
     const { player, physics } = setup()
     player.position.y = 5
     player.grounded = false
@@ -57,7 +57,7 @@ describe('PlayerPhysicsSystem', () => {
     expect(player.grounded).toBe(false)
   })
 
-  it('keeps a grounded player resting on the ground plane without gravity', () => {
+  it("keeps a grounded player resting on the ground plane without gravity", () => {
     const { player, physics } = setup()
 
     const landing = physics.updateVertical(player, 0.1, null)
@@ -69,14 +69,14 @@ describe('PlayerPhysicsSystem', () => {
     expect(player.movement.airTime).toBe(0)
   })
 
-  it('jumps and emits player-jumped', () => {
+  it("jumps and emits player-jumped", () => {
     const { events, player, physics } = setup()
     const jumped = vi.fn()
     events.on(PLAYER_EVENTS.JUMPED, jumped)
 
     const kind = physics.jump(player)
 
-    expect(kind).toBe('jump')
+    expect(kind).toBe("jump")
     expect(player.vy).toBe(PLAYER_MOVEMENT.jumpImpulse)
     expect(player.vy).toBe(8.6)
     expect(player.grounded).toBe(false)
@@ -86,7 +86,7 @@ describe('PlayerPhysicsSystem', () => {
     expect(jumped.mock.calls[0][0].player).toBe(player)
   })
 
-  it('falls back to the ground, lands once and reports the landing', () => {
+  it("falls back to the ground, lands once and reports the landing", () => {
     const { events, player, physics } = setup()
     const landed = vi.fn()
     events.on(PLAYER_EVENTS.LANDED, landed)
@@ -120,7 +120,7 @@ describe('PlayerPhysicsSystem', () => {
     expect(player.landingTimer).toBe(PLAYER_LANDING_ANIMATION_TIME)
   })
 
-  it('flags a hard landing when hitting the ground faster than -9', () => {
+  it("flags a hard landing when hitting the ground faster than -9", () => {
     const { events, player, physics } = setup()
     const landed = vi.fn()
     events.on(PLAYER_EVENTS.LANDED, landed)
@@ -136,7 +136,7 @@ describe('PlayerPhysicsSystem', () => {
     expect(player.grounded).toBe(true)
   })
 
-  it('performs the super-jump once, arms the slam and applies the forward boost', () => {
+  it("performs the super-jump once, arms the slam and applies the forward boost", () => {
     const { events, player, physics } = setup()
     const superJumped = vi.fn()
     events.on(PLAYER_EVENTS.SUPER_JUMPED, superJumped)
@@ -148,7 +148,7 @@ describe('PlayerPhysicsSystem', () => {
 
     const kind = physics.jump(player)
 
-    expect(kind).toBe('super-jump')
+    expect(kind).toBe("super-jump")
     expect(player.vy).toBe(PLAYER_MOVEMENT.superJumpImpulse)
     expect(player.vy).toBe(9.8)
     expect(player.movement.jumps).toBe(2)
@@ -165,7 +165,7 @@ describe('PlayerPhysicsSystem', () => {
     expect(superJumped).toHaveBeenCalledTimes(1)
   })
 
-  it('ignores jump input for a dead player', () => {
+  it("ignores jump input for a dead player", () => {
     const { events, player, physics } = setup()
     const jumped = vi.fn()
     events.on(PLAYER_EVENTS.JUMPED, jumped)
@@ -176,7 +176,7 @@ describe('PlayerPhysicsSystem', () => {
     expect(player.vy).toBe(0)
   })
 
-  it('clears the slam on landing and emits the slam impact facts', () => {
+  it("clears the slam on landing and emits the slam impact facts", () => {
     const { events, player, physics } = setup()
     const landed = vi.fn()
     const slamImpact = vi.fn()
@@ -207,7 +207,7 @@ describe('PlayerPhysicsSystem', () => {
     expect(landed.mock.calls[0][0].slamming).toBe(true)
   })
 
-  it('lands on a raised support detected through the world collision query', () => {
+  it("lands on a raised support detected through the world collision query", () => {
     const platform = createBox({ minx: -2, maxx: 2, miny: 0, maxy: 2, minz: -2, maxz: 2 })
     const { events, player, physics } = setup({ box: platform })
     const landed = vi.fn()
@@ -232,7 +232,7 @@ describe('PlayerPhysicsSystem', () => {
     expect(landed).toHaveBeenCalledTimes(1)
   })
 
-  it('reports the support height without moving the player', () => {
+  it("reports the support height without moving the player", () => {
     const platform = createBox({ minx: -2, maxx: 2, miny: 0, maxy: 2, minz: -2, maxz: 2 })
     const { player, physics } = setup({ box: platform })
     player.position.y = 2
@@ -244,7 +244,7 @@ describe('PlayerPhysicsSystem', () => {
     expect(physics.supportAt(player)).toBe(0)
   })
 
-  it('walks off a raised support and falls under gravity', () => {
+  it("walks off a raised support and falls under gravity", () => {
     const platform = createBox({ minx: -2, maxx: 2, miny: 0, maxy: 2, minz: -2, maxz: 2 })
     const { player, physics } = setup({ box: platform })
     player.position.y = 2
@@ -266,7 +266,7 @@ describe('PlayerPhysicsSystem', () => {
     expect(player.vy).toBeLessThan(0)
   })
 
-  it('keeps a grounded player within the support tolerance and drops it beyond', () => {
+  it("keeps a grounded player within the support tolerance and drops it beyond", () => {
     const platform = createBox({ minx: -2, maxx: 2, miny: 0, maxy: 2, minz: -2, maxz: 2 })
     const { player, physics } = setup({ box: platform })
     player.position.y = 2.04
@@ -285,7 +285,7 @@ describe('PlayerPhysicsSystem', () => {
     expect(player.feetY).toBeLessThan(2.1)
   })
 
-  it('pushes the player out of a wall collider horizontally', () => {
+  it("pushes the player out of a wall collider horizontally", () => {
     const wall = createBox({ minx: 1, maxx: 3, miny: 0, maxy: 3, minz: -3, maxz: 3 })
     const { player, physics } = setup({ box: wall })
     player.position.x = 0.8
@@ -298,7 +298,7 @@ describe('PlayerPhysicsSystem', () => {
     expect(physics.collision.hit).toBe(true)
   })
 
-  it('resolves collisions against a prop collider', () => {
+  it("resolves collisions against a prop collider", () => {
     const barrel = createBox({ minx: -0.5, maxx: 0.5, miny: 0, maxy: 1.2, minz: -0.5, maxz: 0.5 })
     const { player, physics } = setup({ box: barrel })
     player.position.x = 0.3
@@ -310,7 +310,7 @@ describe('PlayerPhysicsSystem', () => {
     expect(player.position.z).toBeCloseTo(barrel.maxz + player.radius, 6)
   })
 
-  it('clamps the player to the world bounds ±(HALF - 2)', () => {
+  it("clamps the player to the world bounds ±(HALF - 2)", () => {
     const { player, physics } = setup()
     const limit = WORLD_HALF_EXTENT - PLAYER_MOVEMENT.worldBoundMargin
 
@@ -322,7 +322,7 @@ describe('PlayerPhysicsSystem', () => {
     expect(player.position.z).toBe(-limit)
   })
 
-  it('disposes its references idempotently', () => {
+  it("disposes its references idempotently", () => {
     const { player, physics } = setup()
     physics.dispose()
     physics.dispose()
@@ -333,8 +333,8 @@ describe('PlayerPhysicsSystem', () => {
   })
 })
 
-describe('PlayerPhysicsSystem with an inert world', () => {
-  it('treats an empty world as flat ground', () => {
+describe("PlayerPhysicsSystem with an inert world", () => {
+  it("treats an empty world as flat ground", () => {
     const events = new EventBus()
     const player = new Player({ id: 1, events })
     const physics = new PlayerPhysicsSystem({ world: createFlatWorld(), events })

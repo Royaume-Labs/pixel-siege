@@ -1,12 +1,12 @@
-import type { SkyTarget } from '@/game/render/sky-view'
-import * as THREE from 'three'
-import type { RendererTheme } from '@/game/render/theme'
-import { SceneManager } from '@/game/render/scene-manager'
+import type { SkyTarget } from "@/game/render/sky-view"
+import * as THREE from "three"
+import type { RendererTheme } from "@/game/render/theme"
+import { SceneManager } from "@/game/render/scene-manager"
 
 /** Highest device pixel ratio drawn. */
 export const MAX_PIXEL_RATIO = 1.5
 
-const WEBGL_OPTIONS = Object.freeze({ antialias: false, powerPreference: 'high-performance' as const })
+const WEBGL_OPTIONS = Object.freeze({ antialias: false, powerPreference: "high-performance" as const })
 
 /**
  * Shortest time between two redraws of the sun shadows, in milliseconds. Every
@@ -33,7 +33,7 @@ export function clampPixelRatio(pixelRatio: number): number {
 }
 
 function defaultPixelRatio() {
-  return typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1
+  return typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1
 }
 
 function defaultCreateWebGLRenderer(options: THREE.WebGLRendererParameters) {
@@ -41,7 +41,7 @@ function defaultCreateWebGLRenderer(options: THREE.WebGLRendererParameters) {
 }
 
 /** The part of `THREE.WebGLRenderer` this class drives. */
-export interface WebGLRendererLike extends NonNullable<SkyTarget['webgl']> {
+export interface WebGLRendererLike extends NonNullable<SkyTarget["webgl"]> {
   outputColorSpace?: string
   setPixelRatio(pixelRatio: number): void
   setSize(width: number, height: number, updateStyle?: boolean): void
@@ -126,7 +126,7 @@ export class Renderer {
     const target = (camera as { camera?: THREE.Camera })?.camera ?? (camera as THREE.Camera)
 
     if (!target) {
-      throw new TypeError('Renderer.render requires a camera')
+      throw new TypeError("Renderer.render requires a camera")
     }
     // The sky turns shadows on once; the low quality turns them back off.
     if (!this.shadows) this.sunLight.castShadow = false
@@ -153,7 +153,7 @@ export class Renderer {
     this.#assertNotDisposed()
 
     if (!(width > 0) || !(height > 0)) {
-      throw new RangeError('Renderer viewport dimensions must be positive')
+      throw new RangeError("Renderer viewport dimensions must be positive")
     }
 
     if (pixelRatio !== undefined) {
@@ -168,7 +168,7 @@ export class Renderer {
     this.#assertNotDisposed()
 
     if (!theme) {
-      throw new TypeError('Renderer.applyTheme requires a theme definition')
+      throw new TypeError("Renderer.applyTheme requires a theme definition")
     }
 
     this.scene.background = new THREE.Color(theme.sky)
@@ -228,7 +228,7 @@ export class Renderer {
 
   #assertNotDisposed() {
     if (this.disposed) {
-      throw new Error('Cannot use a disposed renderer')
+      throw new Error("Cannot use a disposed renderer")
     }
   }
 }

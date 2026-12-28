@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent } from 'react'
+import { useEffect, useEffectEvent } from "react"
 
 /** Time the card stays up before the caller removes it. CSS runs for as long. */
 export const PURCHASE_ANNOUNCEMENT_MS = 1800

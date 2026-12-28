@@ -1,15 +1,15 @@
-import type { GameEventName } from '@/shared/types/events'
-import { GLOBAL_EDGE_ACTIONS, HELD_ACTIONS, INPUT_ACTIONS, PREVENT_DEFAULT_CODES, WHEEL_ACTION, parseWeaponSlot } from '@/game/systems/input/input-bindings'
-import type { InputAction } from '@/game/systems/input/input-bindings'
-import { DEFAULT_SETTINGS } from '@/shared/constants/settings'
-import type { BindableAction } from '@/shared/constants/controls'
-import type { ControlSettings } from '@/shared/types/settings'
-import type { EventEmitter } from '@/game/core/event-bus'
+import type { GameEventName } from "@/shared/types/events"
+import { GLOBAL_EDGE_ACTIONS, HELD_ACTIONS, INPUT_ACTIONS, PREVENT_DEFAULT_CODES, WHEEL_ACTION, parseWeaponSlot } from "@/game/systems/input/input-bindings"
+import type { InputAction } from "@/game/systems/input/input-bindings"
+import { DEFAULT_SETTINGS } from "@/shared/constants/settings"
+import type { BindableAction } from "@/shared/constants/controls"
+import type { ControlSettings } from "@/shared/types/settings"
+import type { EventEmitter } from "@/game/core/event-bus"
 
 /**
  * Facts emitted by the input layer on the EventBus.
  */
-export const INPUT_EVENTS = Object.freeze({ POINTER_LOCK_CHANGED: 'pointer-lock-changed', POINTER_LOCK_LOST: 'pointer-lock-lost' })
+export const INPUT_EVENTS = Object.freeze({ POINTER_LOCK_CHANGED: "pointer-lock-changed", POINTER_LOCK_LOST: "pointer-lock-lost" })
 
 /** The part of a document, window or canvas the input system uses. */
 export interface InputTarget {
@@ -85,8 +85,8 @@ export class InputSystem {
    *   lock (optional).
    */
   constructor({
-    documentTarget = typeof globalThis.document !== 'undefined' ? globalThis.document : null,
-    windowTarget = typeof globalThis.window !== 'undefined' ? globalThis.window : null,
+    documentTarget = typeof globalThis.document !== "undefined" ? globalThis.document : null,
+    windowTarget = typeof globalThis.window !== "undefined" ? globalThis.window : null,
     canvas = null,
     eventBus = null,
   }: InputSystemOptions = {}) {
@@ -147,7 +147,7 @@ export class InputSystem {
    */
   attach(): boolean {
     if (this.disposed) {
-      throw new Error('Cannot attach a disposed input system')
+      throw new Error("Cannot attach a disposed input system")
     }
     if (this.attached) return true
 
@@ -158,21 +158,21 @@ export class InputSystem {
     if (!doc && !mouseTarget && !win) return false
 
     const add = (target: InputTarget | null, type: string, handler: (event: Event) => void) => {
-      if (!target || typeof target.addEventListener !== 'function') return
+      if (!target || typeof target.addEventListener !== "function") return
 
       target.addEventListener(type, handler)
       this.listeners.push({ target, type, handler })
     }
 
-    add(doc, 'keydown', this.keyDownHandler)
-    add(doc, 'keyup', this.keyUpHandler)
-    add(doc, 'mousemove', this.mouseMoveHandler)
-    add(doc, 'pointerlockchange', this.pointerLockHandler)
-    add(mouseTarget, 'mousedown', this.mouseDownHandler)
-    add(mouseTarget, 'contextmenu', this.contextMenuHandler)
-    add(win ?? doc, 'mouseup', this.mouseUpHandler)
-    add(win ?? doc, 'wheel', this.wheelHandler)
-    add(win ?? doc, 'blur', this.blurHandler)
+    add(doc, "keydown", this.keyDownHandler)
+    add(doc, "keyup", this.keyUpHandler)
+    add(doc, "mousemove", this.mouseMoveHandler)
+    add(doc, "pointerlockchange", this.pointerLockHandler)
+    add(mouseTarget, "mousedown", this.mouseDownHandler)
+    add(mouseTarget, "contextmenu", this.contextMenuHandler)
+    add(win ?? doc, "mouseup", this.mouseUpHandler)
+    add(win ?? doc, "wheel", this.wheelHandler)
+    add(win ?? doc, "blur", this.blurHandler)
 
     this.attached = this.listeners.length > 0
     return this.attached
@@ -364,7 +364,7 @@ export class InputSystem {
   #onKeyDown(event: KeyboardEvent) {
     if (this.disposed || !event) return
     // A key the interface already used (Escape on a dialog) is not ours.
-    if (event.defaultPrevented || (event.target as { tagName?: string } | null)?.tagName === 'INPUT') return
+    if (event.defaultPrevented || (event.target as { tagName?: string } | null)?.tagName === "INPUT") return
 
     const code = event.code
     const action = this.actions.get(code) ?? null

@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react'
-import type { ChapterStats } from '@/shared/types/stats'
+import { useEffect, useState } from "react"
+import type { ChapterStats } from "@/shared/types/stats"
 
-const URL = '/api/stats/royaume'
+const URL = "/api/stats/royaume"
 
 /** @returns `null` when the server does not answer: nothing is shown then. */
 async function request(init?: RequestInit) {
@@ -38,8 +38,8 @@ export function useProgressReport(wave = 0, completed = false) {
     if (!wave) return
 
     void request({
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ wave, completed }),
     }).then((stats) => setAnswer(stats && { wave, completed, stats }))
   }, [wave, completed])

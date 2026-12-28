@@ -1,4 +1,4 @@
-import * as THREE from 'three'
+import * as THREE from "three"
 
 export interface SceneManagerOptions {
   /** Optional scene override used by tests. */
@@ -30,8 +30,8 @@ export class SceneManager {
   add(object: THREE.Object3D): THREE.Object3D {
     this.#assertNotDisposed()
 
-    if (!object || typeof object !== 'object') {
-      throw new TypeError('SceneManager.add requires a Three.js object')
+    if (!object || typeof object !== "object") {
+      throw new TypeError("SceneManager.add requires a Three.js object")
     }
 
     this.scene.add(object)
@@ -47,8 +47,8 @@ export class SceneManager {
   remove(object: THREE.Object3D): THREE.Object3D {
     this.#assertNotDisposed()
 
-    if (!object || typeof object !== 'object') {
-      throw new TypeError('SceneManager.remove requires a Three.js object')
+    if (!object || typeof object !== "object") {
+      throw new TypeError("SceneManager.remove requires a Three.js object")
     }
 
     this.scene.remove(object)
@@ -99,7 +99,7 @@ export class SceneManager {
 
   #assertNotDisposed() {
     if (this.disposed) {
-      throw new Error('Cannot use a disposed scene manager')
+      throw new Error("Cannot use a disposed scene manager")
     }
   }
 }

@@ -1,4 +1,4 @@
-import type { GameEventName } from '@/shared/types/events'
+import type { GameEventName } from "@/shared/types/events"
 
 /**
  * Minimal synchronous event emitter used to decouple the game layers.
@@ -89,11 +89,11 @@ export class EventBus<Name extends string = GameEventName> implements EventEmitt
   }
 
   #subscribe(eventName: Name, listener: Listener, once: boolean) {
-    if (typeof eventName !== 'string' || eventName.length === 0) {
-      throw new TypeError('Event name must be a non-empty string')
+    if (typeof eventName !== "string" || eventName.length === 0) {
+      throw new TypeError("Event name must be a non-empty string")
     }
-    if (typeof listener !== 'function') {
-      throw new TypeError('Event listener must be a function')
+    if (typeof listener !== "function") {
+      throw new TypeError("Event listener must be a function")
     }
 
     const records = this.#listeners.get(eventName)

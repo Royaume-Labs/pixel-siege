@@ -1,7 +1,7 @@
 /* Online play through the relay of `server/session-relay.ts`. */
-import type { SkinLoadout } from '@/game/data/skins'
-import type { Hello, Welcome } from '@/game/net/protocol'
-import type { PlayerMessage, Session, SessionMessage } from '@/game/net/session'
+import type { SkinLoadout } from "@/game/data/skins"
+import type { Hello, Welcome } from "@/game/net/protocol"
+import type { PlayerMessage, Session, SessionMessage } from "@/game/net/session"
 
 export class SocketSession implements Session {
   code: string | null = null
@@ -38,15 +38,15 @@ export class SocketSession implements Session {
   }
 
   host(open = false) {
-    return this.#connect({ type: 'host', player: this.#player, public: open })
+    return this.#connect({ type: "host", player: this.#player, public: open })
   }
 
   async join(code: string) {
-    await this.#connect({ type: 'join', code, player: this.#player })
+    await this.#connect({ type: "join", code, player: this.#player })
   }
 
   send(message: PlayerMessage) {
-    if (this.code === null) throw new Error('Not in a session')
+    if (this.code === null) throw new Error("Not in a session")
 
     this.#socket!.send(JSON.stringify(message))
   }
@@ -71,33 +71,33 @@ export class SocketSession implements Session {
     const socket = new WebSocket(this.url)
     this.#socket = socket
     return new Promise((resolve, reject) => {
-      socket.addEventListener('open', () => socket.send(JSON.stringify(hello)))
-      socket.addEventListener('message', (event) => {
+      socket.addEventListener("open", () => socket.send(JSON.stringify(hello)))
+      socket.addEventListener("message", (event) => {
         if (socket !== this.#socket) return
         // The relay only forwards messages it has validated.
         const message = JSON.parse(String(event.data)) as
           | SessionMessage
           | Welcome
           | {
-              type: 'peer-skins'
+              type: "peer-skins"
               id: number
               skins: SkinLoadout
             }
 
-        if (message.type === 'peer-skins') {
+        if (message.type === "peer-skins") {
           this.#skins.set(message.id, message.skins)
-        } else if (message.type === 'welcome') {
+        } else if (message.type === "welcome") {
           this.code = message.code
           this.id = message.id
           this.isHost = message.host
           this.#underway = message.underway
           this.#checkpoint = message.checkpoint ?? undefined
           resolve(message.code)
-        } else if (message.type === 'error') {
+        } else if (message.type === "error") {
           reject(new Error(message.reason))
           this.leave()
         } else {
-          if (message.type === 'promoted') {
+          if (message.type === "promoted") {
             this.isHost = true
             const { checkpoint, ...promoted } = message as typeof message & { checkpoint?: unknown }
             this.#checkpoint = checkpoint ?? undefined
@@ -110,15 +110,15 @@ export class SocketSession implements Session {
           for (const listener of this.#listeners) listener(message)
         }
       })
-      socket.addEventListener('close', () => {
-        reject(new Error('Connection lost'))
+      socket.addEventListener("close", () => {
+        reject(new Error("Connection lost"))
 
         if (socket !== this.#socket) return
 
         this.#socket = null
         this.code = null
 
-        for (const listener of this.#listeners) listener({ type: 'closed' })
+        for (const listener of this.#listeners) listener({ type: "closed" })
       })
     })
   }

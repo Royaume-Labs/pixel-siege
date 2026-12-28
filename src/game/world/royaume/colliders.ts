@@ -1,7 +1,7 @@
 /* What stops a body, read off the plan. */
-import { MODELS, type ModelName } from '@/game/data/kingdom-map'
-import { DAIS, HILL, RAMP } from '@/game/world/royaume/ground'
-import type { Prop } from '@/game/world/royaume/plan'
+import { MODELS, type ModelName } from "@/game/data/kingdom-map"
+import { DAIS, HILL, RAMP } from "@/game/world/royaume/ground"
+import type { Prop } from "@/game/world/royaume/plan"
 
 export interface Solid {
   minx: number
@@ -14,27 +14,27 @@ export interface Solid {
 
 /** Models one walks through or under, whatever their size. */
 const OPEN = new Set<ModelName>([
-  'bunting_garland',
-  'catwalk_bridge',
-  'checkpoint_gate_a3',
-  'clothes_line',
-  'festival_arch',
-  'iron_gate',
-  'litter_papers',
-  'market_hall',
-  'platform_canopy',
-  'rail_track',
-  'razor_wire',
-  'stone_steps',
+  "bunting_garland",
+  "catwalk_bridge",
+  "checkpoint_gate_a3",
+  "clothes_line",
+  "festival_arch",
+  "iron_gate",
+  "litter_papers",
+  "market_hall",
+  "platform_canopy",
+  "rail_track",
+  "razor_wire",
+  "stone_steps",
   // Its steps are ground; only the chair below stops a body.
-  'throne_dais',
+  "throne_dais",
 ] as ModelName[])
 /** Half width of the way through a building. */
 const PASSAGES: Partial<Record<string, number>> = { arch_house: 2.2, castle_gatehouse: 5 }
 /** Trees only stop a body at their trunk. */
-const TRUNKS = new Set(['dead_tree', 'red_tree'])
+const TRUNKS = new Set(["dead_tree", "red_tree"])
 /** Walls are thin but still stop a body. */
-const WALLS = new Set(['chainlink_fence', 'iron_fence', 'palisade'])
+const WALLS = new Set(["chainlink_fence", "iron_fence", "palisade"])
 /** Lower or narrower than this, a model is stepped over or brushed past. */
 const MIN_HEIGHT = 0.9
 const MIN_SIDE = 0.45

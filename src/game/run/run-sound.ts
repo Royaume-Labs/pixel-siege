@@ -1,16 +1,16 @@
-import { GAME_STATES } from '@/game/core/constants'
-import type { Game } from '@/game/core/game'
-import { BOSS } from '@/game/data/boss'
-import type { MusicId } from '@/game/data/music'
-import type { Material } from '@/game/data/sounds'
-import { PLAYER_DIMENSIONS } from '@/game/entities/player/player-state'
-import type { Player } from '@/game/entities/player/player'
-import type { Scene } from '@/game/systems/audio/audio-system'
-import { directionOf } from '@/game/systems/camera/aim-direction'
-import type { Vec3 } from '@/game/weapons/types'
+import { GAME_STATES } from "@/game/core/constants"
+import type { Game } from "@/game/core/game"
+import { BOSS } from "@/game/data/boss"
+import type { MusicId } from "@/game/data/music"
+import type { Material } from "@/game/data/sounds"
+import { PLAYER_DIMENSIONS } from "@/game/entities/player/player-state"
+import type { Player } from "@/game/entities/player/player"
+import type { Scene } from "@/game/systems/audio/audio-system"
+import { directionOf } from "@/game/systems/camera/aim-direction"
+import type { Vec3 } from "@/game/weapons/types"
 
 /** What the ground and the walls sound like, all of stone. */
-const MATERIAL: Material = 'stone'
+const MATERIAL: Material = "stone"
 
 /** What the player hears of the run: the music, the scene, the impacts. */
 export class RunSound {
@@ -28,28 +28,28 @@ export class RunSound {
     const { state, arrival, ownMusic } = this.#game
     const { drop } = arrival
 
-    if (state === GAME_STATES.MENU) return 'menu'
+    if (state === GAME_STATES.MENU) return "menu"
     if (state === GAME_STATES.END) return null
     if (drop && arrival.underway) {
       // The briefing stays quiet; a track of the owner replaces the theme.
       const { stage } = drop.stage(drop.localId)
-      const loud = drop.cabinTime >= 0 && drop.light !== 'red'
+      const loud = drop.cabinTime >= 0 && drop.light !== "red"
 
-      if (!loud || stage === 'landed') return 'calm'
+      if (!loud || stage === "landed") return "calm"
 
-      return ownMusic ? null : 'drop'
+      return ownMusic ? null : "drop"
     }
 
     let fighting = false
 
     for (const enemy of this.#game.enemySystem?.enemies ?? []) {
       if (!enemy.alive) continue
-      if (enemy.kind === BOSS.king) return 'boss'
+      if (enemy.kind === BOSS.king) return "boss"
 
       fighting = true
     }
 
-    return fighting ? 'combat' : 'calm'
+    return fighting ? "combat" : "calm"
   }
 
   update(dt: number) {
@@ -66,7 +66,7 @@ export class RunSound {
 
     scene.enemies = this.#game.enemySystem?.enemies ?? []
     scene.aiming = this.#game.views.weaponState.aiming
-    scene.countdown = this.#game.progression?.phase === 'break' ? Math.ceil(this.#game.progression.breakLeft) : null
+    scene.countdown = this.#game.progression?.phase === "break" ? Math.ceil(this.#game.progression.breakLeft) : null
     audio.update(dt, scene)
   }
 
@@ -106,7 +106,7 @@ export class RunSound {
     if (!hit) return
 
     const point = { x: from.x + x * hit.t, y: from.y + y * hit.t, z: from.z + z * hit.t }
-    this.#game.events.emit('surface-hit', { ...point, material: MATERIAL })
+    this.#game.events.emit("surface-hit", { ...point, material: MATERIAL })
   }
 
   /** Where the shot of this frame lands, from the eye of the camera. */

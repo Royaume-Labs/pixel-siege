@@ -38,7 +38,7 @@
 }
 
 .deployment .ui-option::after {
-  content: '';
+  content: "";
   position: absolute;
   inset: auto 0 0;
   height: 45%;
@@ -297,7 +297,7 @@
 }
 
 /* The card voted for: brackets of the accent. */
-.bonus .ui-card[aria-pressed='true'] {
+.bonus .ui-card[aria-pressed="true"] {
   background: var(--color-accent-soft);
   box-shadow: 0 0 0 1px var(--color-accent) inset;
 }
@@ -306,7 +306,7 @@
   cursor: default;
 }
 
-.bonus .ui-card:disabled:not([aria-pressed='true']) {
+.bonus .ui-card:disabled:not([aria-pressed="true"]) {
   opacity: 0.5;
 }
 
@@ -337,7 +337,7 @@
   gap: calc(6 * var(--ui-unit));
 }
 
-.arsenal__list [aria-pressed='true'],
+.arsenal__list [aria-pressed="true"],
 .arsenal__detail {
   padding: calc(14 * var(--ui-unit)) calc(16 * var(--ui-unit));
 }

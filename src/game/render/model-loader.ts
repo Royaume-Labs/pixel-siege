@@ -1,7 +1,7 @@
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
-import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js'
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js"
+import { clone as cloneSkinned } from "three/examples/jsm/utils/SkeletonUtils.js"
 
-import type * as THREE from 'three'
+import type * as THREE from "three"
 
 /** A loaded glTF resource, as cached by the `AssetManager`. */
 export interface GltfResource {
@@ -40,12 +40,12 @@ export class ModelLoader {
    * @param url
    */
   async load(url: string): Promise<GltfResource> {
-    if (typeof url !== 'string' || url.length === 0) {
-      throw new TypeError('ModelLoader.load requires a non-empty url')
+    if (typeof url !== "string" || url.length === 0) {
+      throw new TypeError("ModelLoader.load requires a non-empty url")
     }
 
     try {
-      if (typeof this.loader.loadAsync === 'function') {
+      if (typeof this.loader.loadAsync === "function") {
         return await this.loader.loadAsync(url)
       }
 
@@ -71,7 +71,7 @@ export class ModelLoader {
     animations: THREE.AnimationClip[]
   } {
     if (!gltf || !gltf.scene) {
-      throw new TypeError('Cannot instantiate a model without a scene')
+      throw new TypeError("Cannot instantiate a model without a scene")
     }
 
     return {

@@ -3,8 +3,8 @@
  * kingdom, with what each measures, and the items. `chest-models.json` is
  * written by `tools/loot/import-chests.ts`.
  */
-import { deepFreeze } from '@/shared/utils/deep-freeze'
-import measures from '@/game/data/chest-models.json' with { type: 'json' }
+import { deepFreeze } from "@/shared/utils/deep-freeze"
+import measures from "@/game/data/chest-models.json" with { type: "json" }
 
 export type ChestStyle = keyof typeof measures
 
@@ -26,27 +26,27 @@ export const CHEST_SHAPE: Readonly<Record<ChestStyle, ChestShape>> = deepFreeze(
 
 /** What a chest was called before the chests of the owner, by the place it stood in. */
 const FORMER_STYLES: Readonly<Record<string, ChestStyle>> = deepFreeze({
-  home: 'ordinary',
-  farm: 'ordinary',
-  military: 'military',
-  medical: 'supply',
-  shop: 'kingdom',
-  bank: 'noble',
-  industrial: 'zombie',
+  home: "ordinary",
+  farm: "ordinary",
+  military: "military",
+  medical: "supply",
+  shop: "kingdom",
+  bank: "noble",
+  industrial: "zombie",
 })
 
 /** The style of a chest, whatever a checkpoint or a session row named it: the common one otherwise. */
 export function chestStyle(style: string | undefined): ChestStyle {
-  const former: ChestStyle | undefined = FORMER_STYLES[style ?? '']
-  return CHEST_STYLES.find((candidate) => candidate === style) ?? former ?? 'ordinary'
+  const former: ChestStyle | undefined = FORMER_STYLES[style ?? ""]
+  return CHEST_STYLES.find((candidate) => candidate === style) ?? former ?? "ordinary"
 }
 
 /** Model of each thing picked up or found; a weapon shows its own. */
 export const ITEM_MODELS: Readonly<Record<string, string>> = deepFreeze({
-  health: 'item-health',
-  apple: 'item-apple',
-  ammo: 'item-ammo',
-  shield: 'item-shield',
-  points: 'item-points',
-  maxhp: 'item-maxhp',
+  health: "item-health",
+  apple: "item-apple",
+  ammo: "item-ammo",
+  shield: "item-shield",
+  points: "item-points",
+  maxhp: "item-maxhp",
 })

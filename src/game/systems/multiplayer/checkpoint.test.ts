@@ -1,17 +1,17 @@
-import { describe, expect, it, vi } from 'vitest'
-import { EventBus } from '@/game/core/event-bus'
-import { DIFFICULTIES } from '@/game/data/difficulties'
-import { SpawnManager } from '@/game/world/spawn-manager'
-import type { EnemySystem } from '@/game/systems/enemies/enemy-system'
-import { LootSystem } from '@/game/systems/progression/loot-system'
-import type { ProgressionSystem } from '@/game/systems/progression/progression-system'
-import { restoreRun, type Checkpoint } from '@/game/systems/multiplayer/checkpoint'
-import { GroundWeaponSystem } from '@/game/systems/ground-weapon-system'
-import { Player } from '@/game/entities/player/player'
-import { createWeaponRegistry } from '@/game/weapons/weapon-arsenal'
+import { describe, expect, it, vi } from "vitest"
+import { EventBus } from "@/game/core/event-bus"
+import { DIFFICULTIES } from "@/game/data/difficulties"
+import { SpawnManager } from "@/game/world/spawn-manager"
+import type { EnemySystem } from "@/game/systems/enemies/enemy-system"
+import { LootSystem } from "@/game/systems/progression/loot-system"
+import type { ProgressionSystem } from "@/game/systems/progression/progression-system"
+import { restoreRun, type Checkpoint } from "@/game/systems/multiplayer/checkpoint"
+import { GroundWeaponSystem } from "@/game/systems/ground-weapon-system"
+import { Player } from "@/game/entities/player/player"
+import { createWeaponRegistry } from "@/game/weapons/weapon-arsenal"
 
-describe('restoreRun', () => {
-  it('gives the chests of an old checkpoint a style the game still draws, and keeps them as they were', () => {
+describe("restoreRun", () => {
+  it("gives the chests of an old checkpoint a style the game still draws, and keeps them as they were", () => {
     const loot = new LootSystem({
       events: new EventBus(),
       world: {
@@ -39,8 +39,8 @@ describe('restoreRun', () => {
     }
     // A checkpoint of before the chests of the owner names their styles of then.
     const saved = {
-      difficulty: 'normal',
-      progression: {} as Checkpoint['progression'],
+      difficulty: "normal",
+      progression: {} as Checkpoint["progression"],
       kills: 0,
       enemies: [],
       pickups: [],
@@ -51,44 +51,44 @@ describe('restoreRun', () => {
           id: 1,
           x: 0,
           z: 0,
-          content: { type: 'points' },
-          style: 'bank',
-          state: 'closed',
+          content: { type: "points" },
+          style: "bank",
+          state: "closed",
         },
         {
           id: 2,
           x: 5,
           z: 5,
-          content: { type: 'ammo' },
-          style: 'home',
-          state: 'open',
+          content: { type: "ammo" },
+          style: "home",
+          state: "open",
         },
         {
           id: 3,
           x: 9,
           z: 9,
-          content: { type: 'ammo' },
-          style: 'royal',
-          state: 'emptied',
+          content: { type: "ammo" },
+          style: "royal",
+          state: "emptied",
         },
       ],
     } as unknown as Checkpoint
 
     restoreRun(run, saved)
 
-    expect(loot.chests.map(({ style }) => style)).toEqual(['noble', 'ordinary', 'royal'])
+    expect(loot.chests.map(({ style }) => style)).toEqual(["noble", "ordinary", "royal"])
     // One caught open had already paid out.
-    expect(loot.chests.map(({ container }) => container.state)).toEqual(['closed', 'emptied', 'emptied'])
+    expect(loot.chests.map(({ container }) => container.state)).toEqual(["closed", "emptied", "emptied"])
   })
 
-  it('keeps the tunes and tags of a weapon left on the ground, and fits it to its new carrier', () => {
+  it("keeps the tunes and tags of a weapon left on the ground, and fits it to its new carrier", () => {
     const weapons = createWeaponRegistry()
     const ground = new GroundWeaponSystem({
       heightAt: () => 0,
       collideCircle: () => ({ hit: false }),
     })
     const saved = {
-      difficulty: 'normal',
+      difficulty: "normal",
       progression: { restore: vi.fn() },
       kills: 0,
       enemies: [],
@@ -97,7 +97,7 @@ describe('restoreRun', () => {
       players: [],
       ground: [
         {
-          weapon: 'pistol',
+          weapon: "pistol",
           rarity: 2,
           tunes: { damage: 2, magazine: 2 },
           tags: { forged: 1 },
@@ -145,7 +145,7 @@ describe('restoreRun', () => {
       events: new EventBus(),
       position: { x: 0, y: 0, z: 0 },
     })
-    player.mods.push('bigmag')
+    player.mods.push("bigmag")
     expect(ground.pickUp(player)).toBe(true)
 
     const held = player.weaponry.current!

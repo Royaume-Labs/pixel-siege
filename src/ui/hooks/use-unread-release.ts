@@ -1,10 +1,10 @@
-import { useCallback, useMemo, useState } from 'react'
-import changelogMarkdown from '@/../CHANGELOG.md?raw'
-import { latestRelease, type Release } from '@/shared/changelog'
-import { keep, kept } from '@/ui/hooks/browser-store'
+import { useCallback, useMemo, useState } from "react"
+import changelogMarkdown from "@/../CHANGELOG.md?raw"
+import { latestRelease, type Release } from "@/shared/changelog"
+import { keep, kept } from "@/ui/hooks/browser-store"
 
-export const RELEASE_READ = 'pixel-siege:release-read'
-export const RELEASE_LATER = 'pixel-siege:release-later'
+export const RELEASE_READ = "pixel-siege:release-read"
+export const RELEASE_LATER = "pixel-siege:release-later"
 
 /**
  * The latest release of the game while the player has not read it, and

@@ -7,53 +7,53 @@
  * The exports draw one mesh per cube. They are merged here into one mesh per
  * bone and per piece, so that a soldier costs a few draw calls.
  */
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { join } from 'node:path'
-import { append, decode, emptyShape, Glb, load, read, type Gltf, type Node } from '../shared/glb-merge.ts'
-import { playerBlue } from '../shared/player-blue.ts'
-import { piecesOf, writePieces } from '../shared/wardrobe-pieces.ts'
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs"
+import { join } from "node:path"
+import { append, decode, emptyShape, Glb, load, read, type Gltf, type Node } from "../shared/glb-merge.ts"
+import { playerBlue } from "../shared/player-blue.ts"
+import { piecesOf, writePieces } from "../shared/wardrobe-pieces.ts"
 
 /** File of each collection of the delivery: file names are in English. */
 const FILES: Readonly<Record<string, string>> = {
-  royaume: 'kingdom',
-  gendarmerie: 'gendarmerie',
-  bots: 'bots',
-  chevaliers: 'knights',
-  romains: 'romans',
-  samourais: 'samurai',
-  pirates: 'pirates',
-  alchimistes: 'alchemists',
-  mecaniciens: 'mechanics',
-  explorateurs: 'explorers',
-  survivants: 'survivors',
-  cultes: 'cults',
-  gardiens: 'guardians',
-  elementaires: 'elementals',
-  esprits: 'spirits',
-  steampunk: 'steampunk',
-  cyberpunk: 'cyberpunk',
-  biomecaniques: 'biomechanics',
-  saisonniers: 'seasonal',
-  rainette: 'rainette',
-  giletsjaunes: 'yellow-vests',
+  royaume: "kingdom",
+  gendarmerie: "gendarmerie",
+  bots: "bots",
+  chevaliers: "knights",
+  romains: "romans",
+  samourais: "samurai",
+  pirates: "pirates",
+  alchimistes: "alchemists",
+  mecaniciens: "mechanics",
+  explorateurs: "explorers",
+  survivants: "survivors",
+  cultes: "cults",
+  gardiens: "guardians",
+  elementaires: "elementals",
+  esprits: "spirits",
+  steampunk: "steampunk",
+  cyberpunk: "cyberpunk",
+  biomecaniques: "biomechanics",
+  saisonniers: "seasonal",
+  rainette: "rainette",
+  giletsjaunes: "yellow-vests",
 }
 
-const MODELS = 'public/assets/models/character'
-const PIECES = 'public/assets/models/wardrobe'
-const CATALOGUE = 'src/game/data/wardrobe-catalogue.json'
+const MODELS = "public/assets/models/character"
+const PIECES = "public/assets/models/wardrobe"
+const CATALOGUE = "src/game/data/wardrobe-catalogue.json"
 /** Capes, tabards and banners that carry a crest on red. */
-const CRESTS = ['dos_10', 'ch_haut_01', 'ch_dos_01', 'ch_dos_02', 'sa_dos_03']
+const CRESTS = ["dos_10", "ch_haut_01", "ch_dos_01", "ch_dos_02", "sa_dos_03"]
 /** Red that says something else: the medical cross, the flags, a blood group. */
-const KEEP_RED = ['ecusson_05', 'gn_ecusson_01', 'gn_ecusson_04', 'gn_ecusson_10']
+const KEEP_RED = ["ecusson_05", "gn_ecusson_01", "gn_ecusson_04", "gn_ecusson_10"]
 /** Names that said the colour the patch no longer has. */
-const RENAMED: Readonly<Record<string, string>> = { ecusson_01: 'Couronne bleue', sa_ecusson_01: 'Mon bleu' }
+const RENAMED: Readonly<Record<string, string>> = { ecusson_01: "Couronne bleue", sa_ecusson_01: "Mon bleu" }
 
 function isPlayerPatch(name: string) {
-  const [piece = '', bone] = name.split('__')
+  const [piece = "", bone] = name.split("__")
 
   if (!bone || KEEP_RED.includes(piece)) return false
 
-  return piece.includes('ecusson') || CRESTS.includes(piece)
+  return piece.includes("ecusson") || CRESTS.includes(piece)
 }
 
 /** The skeleton with the cubes of the body alone, and every clip. */
@@ -75,7 +75,7 @@ function writeSoldier(path: string, source: ReturnType<typeof load>) {
     for (const child of node.children ?? []) {
       const next = gltf.nodes[child]!
 
-      if (next.name.includes('__')) continue
+      if (next.name.includes("__")) continue
 
       if (next.mesh === undefined) copy.children!.push(keep(child))
       else append(body, gltf, data, next)
@@ -96,7 +96,7 @@ function writeSoldier(path: string, source: ReturnType<typeof load>) {
         let time = times.get(input)
 
         if (time === undefined) {
-          time = glb.accessor(read(gltf, data, input), 'SCALAR', false, true)
+          time = glb.accessor(read(gltf, data, input), "SCALAR", false, true)
           times.set(input, time)
         }
 
@@ -133,12 +133,12 @@ interface Delivery {
 
 const root = process.argv[2]
 
-if (!root) throw new Error('Missing the unzipped wardrobe folder')
+if (!root) throw new Error("Missing the unzipped wardrobe folder")
 
-const delivery = JSON.parse(readFileSync(join(root, 'collections.json'), 'utf8')) as Delivery
+const delivery = JSON.parse(readFileSync(join(root, "collections.json"), "utf8")) as Delivery
 // The accented names are only in the readable list.
 const names = new Map(
-  [...readFileSync(join(root, 'COLLECTIONS.txt'), 'utf8').matchAll(/(\w+_\d\d) \(((?:[^()]|\([^()]*\))*)\)/g)].map((match) => [match[1]!, match[2]!]),
+  [...readFileSync(join(root, "COLLECTIONS.txt"), "utf8").matchAll(/(\w+_\d\d) \(((?:[^()]|\([^()]*\))*)\)/g)].map((match) => [match[1]!, match[2]!]),
 )
 
 mkdirSync(PIECES, { recursive: true })
@@ -151,8 +151,8 @@ const collections = delivery.collections.map((collection, at) => {
   const source = load(join(root, collection.vestiaire))
   playerBlue(source, isPlayerPatch)
   writePieces(join(PIECES, `${file}.glb`), source)
-  if (at === 0) writeSoldier(join(MODELS, 'player-soldier.glb'), source)
-  const { pieces } = JSON.parse(readFileSync(join(root, collection.catalogue), 'utf8')) as {
+  if (at === 0) writeSoldier(join(MODELS, "player-soldier.glb"), source)
+  const { pieces } = JSON.parse(readFileSync(join(root, collection.catalogue), "utf8")) as {
     pieces: {
       id: string
       emplacement: string

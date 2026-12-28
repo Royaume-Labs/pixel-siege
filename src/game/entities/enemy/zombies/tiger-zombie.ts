@@ -1,9 +1,9 @@
-import { BOSS } from '@/game/data/boss'
-import { blow } from '@/game/data/zombies/zombie-spec'
-import { Zombie } from '@/game/entities/enemy/zombies/zombie'
-import type { SavedEnemy } from '@/shared/types/saved-run'
+import { BOSS } from "@/game/data/boss"
+import { blow } from "@/game/data/zombies/zombie-spec"
+import { Zombie } from "@/game/entities/enemy/zombies/zombie"
+import type { SavedEnemy } from "@/shared/types/saved-run"
 
-const RISE = blow('intro_rise', 5, 5, {
+const RISE = blow("intro_rise", 5, 5, {
   damage: 0,
   hits: [],
 })

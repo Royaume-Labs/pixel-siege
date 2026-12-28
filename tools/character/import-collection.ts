@@ -9,14 +9,14 @@
  * where its export is, which of its pieces carry the colour of the player,
  * its pieces with their French names, and its outfits.
  */
-import { readFileSync, writeFileSync } from 'node:fs'
-import { join } from 'node:path'
-import { load } from '../shared/glb-merge.ts'
-import { playerBlue } from '../shared/player-blue.ts'
-import { piecesOf, writePieces } from '../shared/wardrobe-pieces.ts'
+import { readFileSync, writeFileSync } from "node:fs"
+import { join } from "node:path"
+import { load } from "../shared/glb-merge.ts"
+import { playerBlue } from "../shared/player-blue.ts"
+import { piecesOf, writePieces } from "../shared/wardrobe-pieces.ts"
 
-const PIECES = 'public/assets/models/wardrobe'
-const CATALOGUE = 'src/game/data/wardrobe-catalogue.json'
+const PIECES = "public/assets/models/wardrobe"
+const CATALOGUE = "src/game/data/wardrobe-catalogue.json"
 
 interface Piece {
   id: string
@@ -47,16 +47,16 @@ interface Collection {
 
 const file = process.argv[2]
 
-if (!file) throw new Error('Missing the collection JSON')
+if (!file) throw new Error("Missing the collection JSON")
 
-const collection = JSON.parse(readFileSync(file, 'utf8')) as Collection
+const collection = JSON.parse(readFileSync(file, "utf8")) as Collection
 const source = load(collection.export)
 const patches = new Set(collection.patches)
 
-playerBlue(source, (name) => patches.has(name.split('__')[0]!))
+playerBlue(source, (name) => patches.has(name.split("__")[0]!))
 
 // Every piece of the JSON is drawn, every piece drawn is in the JSON.
-const drawn = new Set(piecesOf(source.gltf).map(({ name }) => name.split('__')[0]))
+const drawn = new Set(piecesOf(source.gltf).map(({ name }) => name.split("__")[0]))
 const told = new Set(collection.pieces.map(({ id }) => id))
 
 for (const id of told) {
@@ -68,7 +68,7 @@ for (const id of drawn) {
 
 writePieces(join(PIECES, `${collection.file}.glb`), source)
 
-const catalogue = JSON.parse(readFileSync(CATALOGUE, 'utf8')) as {
+const catalogue = JSON.parse(readFileSync(CATALOGUE, "utf8")) as {
   slots: string[]
   collections: unknown[]
 }

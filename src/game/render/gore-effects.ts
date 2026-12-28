@@ -1,5 +1,5 @@
 /* Blood spray and its stains on the ground. */
-import * as THREE from 'three'
+import * as THREE from "three"
 
 const DROPS = 900
 const STAINS = 80
@@ -36,7 +36,7 @@ export class GoreEffects {
   #bloody = true
 
   constructor() {
-    this.group.name = 'gore'
+    this.group.name = "gore"
     this.#cubes = this.#instances(DROPS, new THREE.MeshBasicMaterial())
     this.#patches = this.#instances(STAINS, new THREE.MeshBasicMaterial({ color: 0x4a0605 }))
 

@@ -7,13 +7,13 @@
  * A clip is named `<weapon>__<action>` on the arms and on the soldier, and
  * `<action>` (`fps_<action>` in first person) on the weapon.
  */
-import { copyFileSync, mkdirSync, readFileSync } from 'node:fs'
-import { join } from 'node:path'
-import { append, decode, emptyShape, Glb, KINDS, kindOf, load, read, type Gltf, type Node } from '../shared/glb-merge.ts'
-import { playerBlue } from '../shared/player-blue.ts'
+import { copyFileSync, mkdirSync, readFileSync } from "node:fs"
+import { join } from "node:path"
+import { append, decode, emptyShape, Glb, KINDS, kindOf, load, read, type Gltf, type Node } from "../shared/glb-merge.ts"
+import { playerBlue } from "../shared/player-blue.ts"
 
-const MODELS = 'public/assets/models/arms'
-const SCOPES = 'public/assets/ui'
+const MODELS = "public/assets/models/arms"
+const SCOPES = "public/assets/ui"
 
 /** Copy the clips `wanted` keeps, their channels pointed at the new nodes. */
 function clips(glb: Glb, gltf: Gltf, data: Buffer, kept: Map<number, number>, wanted: (name: string) => boolean = () => true) {
@@ -117,15 +117,15 @@ function soldierClips(from: string, to: string) {
     roots,
     image: decode(gltf.images[0]!.uri),
     sampler: gltf.samplers[0],
-    animations: clips(glb, gltf, data, kept, (name) => name.includes('__')),
+    animations: clips(glb, gltf, data, kept, (name) => name.includes("__")),
   })
 }
 
 const root = process.argv[2]
 
-if (!root) throw new Error('Missing the unzipped arms folder')
+if (!root) throw new Error("Missing the unzipped arms folder")
 
-const { armes } = JSON.parse(readFileSync(join(root, 'weapons.json'), 'utf8')) as {
+const { armes } = JSON.parse(readFileSync(join(root, "weapons.json"), "utf8")) as {
   armes: {
     id: string
     dossier: string
@@ -134,14 +134,14 @@ const { armes } = JSON.parse(readFileSync(join(root, 'weapons.json'), 'utf8')) a
 
 mkdirSync(MODELS, { recursive: true })
 mkdirSync(SCOPES, { recursive: true })
-convert(join(root, 'fps/fps_arms.gltf'), join(MODELS, 'fps-arms.glb'), true)
-soldierClips(join(root, 'player/player_soldier_arms.gltf'), join(MODELS, 'soldier-clips.glb'))
+convert(join(root, "fps/fps_arms.gltf"), join(MODELS, "fps-arms.glb"), true)
+soldierClips(join(root, "player/player_soldier_arms.gltf"), join(MODELS, "soldier-clips.glb"))
 
 for (const { id, dossier } of armes) {
   convert(join(root, dossier, `${id}.gltf`), join(MODELS, `${id}.glb`))
 }
-for (const scope of ['sniper', 'svd', 'arbalete']) {
-  const name = scope === 'arbalete' ? 'crossbow' : scope
+for (const scope of ["sniper", "svd", "arbalete"]) {
+  const name = scope === "arbalete" ? "crossbow" : scope
   copyFileSync(join(root, `ui/scope_${scope}.png`), join(SCOPES, `scope-${name}.png`))
 }
 

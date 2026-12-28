@@ -1,15 +1,15 @@
 // @vitest-environment jsdom
-import { act, createElement } from 'react'
-import { createRoot } from 'react-dom/client'
-import { afterEach, expect, test, vi } from 'vitest'
-import { useWardrobeAccount, type WardrobeOwnership } from '@/ui/hooks/use-wardrobe-account'
+import { act, createElement } from "react"
+import { createRoot } from "react-dom/client"
+import { afterEach, expect, test, vi } from "vitest"
+import { useWardrobeAccount, type WardrobeOwnership } from "@/ui/hooks/use-wardrobe-account"
 
 afterEach(() => vi.unstubAllGlobals())
 
 function mount() {
   let latest: WardrobeOwnership | null = null
-  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
-  const root = createRoot(document.createElement('div'))
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true)
+  const root = createRoot(document.createElement("div"))
   const Probe = () => {
     latest = useWardrobeAccount()
     return null
@@ -41,25 +41,25 @@ function serve(
 
     const route = Object.entries(routes).find(([path]) => url === path)
 
-    return route ? Response.json(route[1].body, { status: route[1].status }) : new Response('', { status: 404 })
+    return route ? Response.json(route[1].body, { status: route[1].status }) : new Response("", { status: 404 })
   })
-  vi.stubGlobal('fetch', send)
+  vi.stubGlobal("fetch", send)
   return calls
 }
 
-test('reads what the server owns, and buys through it', async () => {
+test("reads what the server owns, and buys through it", async () => {
   const calls = serve({
-    '/api/wardrobe': {
+    "/api/wardrobe": {
       status: 200,
       body: {
-        currency: 'roy',
+        currency: "roy",
         balance: 4000,
-        owned: ['casque_02'],
+        owned: ["casque_02"],
       },
     },
-    '/api/wardrobe/purchases': {
+    "/api/wardrobe/purchases": {
       status: 200,
-      body: { result: 'paid' },
+      body: { result: "paid" },
     },
   })
   const hook = mount()
@@ -68,58 +68,58 @@ test('reads what the server owns, and buys through it', async () => {
   expect(hook.get().selling).toBe(true)
   // A server from before the gifts says nothing of them.
   expect(hook.get().account).toEqual({
-    currency: 'roy',
+    currency: "roy",
     balance: 4000,
-    owned: ['casque_02'],
+    owned: ["casque_02"],
     gifts: [],
   })
-  expect(hook.get().owned.has('casque_02')).toBe(true)
+  expect(hook.get().owned.has("casque_02")).toBe(true)
 
-  const result = await act(async () => hook.get().buy('haut_02'))
+  const result = await act(async () => hook.get().buy("haut_02"))
 
-  expect(result).toBe('paid')
+  expect(result).toBe("paid")
   expect(calls.at(-2)).toMatchObject({
-    url: '/api/wardrobe/purchases',
-    init: { method: 'POST', body: JSON.stringify({ piece: 'haut_02' }) },
+    url: "/api/wardrobe/purchases",
+    init: { method: "POST", body: JSON.stringify({ piece: "haut_02" }) },
   })
   // The account is read again once bought.
-  expect(calls.at(-1)!.url).toBe('/api/wardrobe')
+  expect(calls.at(-1)!.url).toBe("/api/wardrobe")
   hook.unmount()
 })
 
-test('takes a skin the server says the player was given', async () => {
+test("takes a skin the server says the player was given", async () => {
   const calls = serve({
-    '/api/wardrobe': {
+    "/api/wardrobe": {
       status: 200,
       body: {
-        currency: 'roy',
+        currency: "roy",
         balance: 4000,
         owned: [],
-        gifts: ['bots:4'],
+        gifts: ["bots:4"],
       },
     },
-    '/api/wardrobe/gifts': {
+    "/api/wardrobe/gifts": {
       status: 200,
-      body: { result: 'claimed' },
+      body: { result: "claimed" },
     },
   })
   const hook = mount()
   await hook.show()
 
-  expect(hook.get().account?.gifts).toEqual(['bots:4'])
-  expect(await act(async () => hook.get().claimGift('bots:4'))).toBe('claimed')
+  expect(hook.get().account?.gifts).toEqual(["bots:4"])
+  expect(await act(async () => hook.get().claimGift("bots:4"))).toBe("claimed")
   expect(calls.at(-2)).toMatchObject({
-    url: '/api/wardrobe/gifts',
-    init: { method: 'POST', body: JSON.stringify({ gift: 'bots:4' }) },
+    url: "/api/wardrobe/gifts",
+    init: { method: "POST", body: JSON.stringify({ gift: "bots:4" }) },
   })
   hook.unmount()
 })
 
-test('gives everything where no server sells, and says a failed purchase', async () => {
-  const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {})
+test("gives everything where no server sells, and says a failed purchase", async () => {
+  const consoleError = vi.spyOn(console, "error").mockImplementation(() => {})
   const hook = mount()
   serve({
-    '/api/wardrobe/purchases': {
+    "/api/wardrobe/purchases": {
       status: 500,
       body: {},
     },
@@ -130,8 +130,8 @@ test('gives everything where no server sells, and says a failed purchase', async
   expect(hook.get().selling).toBe(false)
   expect(hook.get().account).toBeNull()
   // Everything is the player's where nothing is sold.
-  expect(hook.get().owned.has('casque_02')).toBe(true)
-  expect(await act(async () => hook.get().buy('casque_02'))).toBe('failed')
+  expect(hook.get().owned.has("casque_02")).toBe(true)
+  expect(await act(async () => hook.get().buy("casque_02"))).toBe("failed")
   hook.unmount()
   consoleError.mockRestore()
 })

@@ -1,4 +1,4 @@
-import { ASSET_TYPES, DEFAULT_ASSET_BASE_PATH } from '@/game/render/asset-registry'
+import { ASSET_TYPES, DEFAULT_ASSET_BASE_PATH } from "@/game/render/asset-registry"
 
 /** A Three.js loader, or anything loading one URL. */
 export interface AssetLoader {
@@ -44,16 +44,16 @@ const ABSOLUTE_PATH = /^[a-z][a-z0-9+.-]*:/i
  * @param path Relative or absolute asset path.
  */
 export function resolveAssetPath(path: string, basePath: string = DEFAULT_ASSET_BASE_PATH): string {
-  if (typeof path !== 'string' || path.length === 0) {
-    throw new TypeError('Asset path must be a non-empty string')
+  if (typeof path !== "string" || path.length === 0) {
+    throw new TypeError("Asset path must be a non-empty string")
   }
-  if (path.includes('\\') || path.split('/').includes('..')) {
+  if (path.includes("\\") || path.split("/").includes("..")) {
     throw new TypeError(`Invalid asset path: "${path}"`)
   }
-  if (ABSOLUTE_PATH.test(path) || path.startsWith('/')) return path
+  if (ABSOLUTE_PATH.test(path) || path.startsWith("/")) return path
 
-  const prefix = basePath.endsWith('/') ? basePath : `${basePath}/`
-  return `${prefix}${path.replace(/^\/+/, '')}`
+  const prefix = basePath.endsWith("/") ? basePath : `${basePath}/`
+  return `${prefix}${path.replace(/^\/+/, "")}`
 }
 
 /**
@@ -95,8 +95,8 @@ export class AssetManager {
   register(id: string, path: string, { type = ASSET_TYPES.MODEL }: { type?: string } = {}): string {
     this.#assertNotDisposed()
 
-    if (typeof id !== 'string' || id.length === 0) {
-      throw new TypeError('Asset identifier must be a non-empty string')
+    if (typeof id !== "string" || id.length === 0) {
+      throw new TypeError("Asset identifier must be a non-empty string")
     }
     if (this.registry.has(id)) {
       throw new Error(`Asset "${id}" is already registered`)
@@ -131,7 +131,7 @@ export class AssetManager {
   setLoader(type: string, loader: AssetLoader) {
     this.#assertNotDisposed()
 
-    if (!loader || (typeof loader.load !== 'function' && typeof loader.loadAsync !== 'function')) {
+    if (!loader || (typeof loader.load !== "function" && typeof loader.loadAsync !== "function")) {
       throw new TypeError(`Loader for asset type "${type}" must expose load(url) or loadAsync(url)`)
     }
 
@@ -202,7 +202,7 @@ export class AssetManager {
    */
   load(id: string): Promise<unknown> {
     if (this.disposed) {
-      return Promise.reject(new Error('Cannot use a disposed asset manager'))
+      return Promise.reject(new Error("Cannot use a disposed asset manager"))
     }
 
     const entry = this.registry.get(id)
@@ -288,10 +288,10 @@ export class AssetManager {
       // `loadAsync` first: Three.js loaders expose a callback-based `load`
       // that returns synchronously, so calling it without `onLoad` would
       // resolve with an unfinished resource.
-      if (typeof loader.loadAsync === 'function') {
+      if (typeof loader.loadAsync === "function") {
         return await loader.loadAsync(entry.path)
       }
-      if (typeof loader.load === 'function') {
+      if (typeof loader.load === "function") {
         return await loader.load(entry.path)
       }
 
@@ -304,7 +304,7 @@ export class AssetManager {
 
   #assertNotDisposed() {
     if (this.disposed) {
-      throw new Error('Cannot use a disposed asset manager')
+      throw new Error("Cannot use a disposed asset manager")
     }
   }
 }
@@ -312,15 +312,15 @@ export class AssetManager {
 function disposeResource(resource: unknown) {
   const asset = resource as ReleasableAsset | null | undefined
 
-  if (!asset || typeof asset !== 'object') return
-  if (typeof asset.dispose === 'function') {
+  if (!asset || typeof asset !== "object") return
+  if (typeof asset.dispose === "function") {
     asset.dispose()
     return
   }
   // A loaded glTF resource is a plain `{ scene, animations }` object: release
   // the geometries, materials and textures it owns, once every instance that
   // shares them is gone.
-  if (typeof asset.scene?.traverse !== 'function') return
+  if (typeof asset.scene?.traverse !== "function") return
 
   const materials = new Set<ResourceMaterial>()
   asset.scene.traverse((node) => {

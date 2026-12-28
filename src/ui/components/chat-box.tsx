@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
-import type { ChatSettings } from '@/shared/types/settings'
-import type { ChatLine } from '@/ui/hooks/use-chat'
+import { useEffect, useRef, useState, type KeyboardEvent } from "react"
+import type { ChatSettings } from "@/shared/types/settings"
+import type { ChatLine } from "@/ui/hooks/use-chat"
 
 /** Milliseconds a new line stays on screen while the chat is closed. */
 const FADE_AFTER = 10_000
@@ -22,7 +22,7 @@ export interface ChatBoxProps {
  * was sent.
  */
 export function ChatBox({ lines, open, maxLength, settings, onSend, onClose }: ChatBoxProps) {
-  const [draft, setDraft] = useState('')
+  const [draft, setDraft] = useState("")
   const [sent, setSent] = useState<string[]>([])
   /** Place in `sent` while recalling, `sent.length` on the draft. */
   const [recall, setRecall] = useState(0)
@@ -49,15 +49,15 @@ export function ChatBox({ lines, open, maxLength, settings, onSend, onClose }: C
   const shown = open ? lines : lines.filter((line) => now - line.at < FADE_AFTER).slice(-CLOSED_LINES)
 
   function close() {
-    setDraft('')
+    setDraft("")
     onClose()
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
     // The screen behind must not read what is typed here.
     event.stopPropagation()
-    if (event.key === 'Escape') close()
-    else if (event.key === 'Enter') {
+    if (event.key === "Escape") close()
+    else if (event.key === "Enter") {
       const text = draft.trim()
 
       if (text) {
@@ -68,23 +68,23 @@ export function ChatBox({ lines, open, maxLength, settings, onSend, onClose }: C
       }
 
       close()
-    } else if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
+    } else if (event.key === "ArrowUp" || event.key === "ArrowDown") {
       event.preventDefault()
-      const place = Math.min(sent.length, Math.max(0, recall + (event.key === 'ArrowUp' ? -1 : 1)))
+      const place = Math.min(sent.length, Math.max(0, recall + (event.key === "ArrowUp" ? -1 : 1)))
       setRecall(place)
-      setDraft(sent[place] ?? '')
+      setDraft(sent[place] ?? "")
     }
   }
 
   return (
     <section
-      className={open ? 'chat-box chat-box--open' : 'chat-box'}
+      className={open ? "chat-box chat-box--open" : "chat-box"}
       aria-label="Tchat"
-      style={{ '--chat-opacity': settings.opacity / 100, '--chat-scale': settings.fontScale / 100 } as React.CSSProperties}
+      style={{ "--chat-opacity": settings.opacity / 100, "--chat-scale": settings.fontScale / 100 } as React.CSSProperties}
     >
       <ol ref={history} className="chat-box__lines" role="log">
         {shown.map((line) => (
-          <li key={line.id} className={line.author ? 'chat-box__line' : 'chat-box__line chat-box__line--game'}>
+          <li key={line.id} className={line.author ? "chat-box__line" : "chat-box__line chat-box__line--game"}>
             {line.author && <span>&lt;{line.author}&gt; </span>}
             {line.text}
           </li>

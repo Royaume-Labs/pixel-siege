@@ -1,16 +1,16 @@
-import * as THREE from 'three'
-import { describe, expect, it, vi } from 'vitest'
-import { PARTICLE_POOL_CAPACITY, ParticlePool } from '@/game/render/particle-pool'
+import * as THREE from "three"
+import { describe, expect, it, vi } from "vitest"
+import { PARTICLE_POOL_CAPACITY, ParticlePool } from "@/game/render/particle-pool"
 
-describe('ParticlePool', () => {
-  it('preallocates the pool capacity and buffers', () => {
+describe("ParticlePool", () => {
+  it("preallocates the pool capacity and buffers", () => {
     const pool = new ParticlePool()
 
     expect(PARTICLE_POOL_CAPACITY).toBe(1400)
     expect(pool.capacity).toBe(1400)
     expect(pool.particles).toHaveLength(1400)
-    expect(pool.geometry.getAttribute('position').count).toBe(1400)
-    expect(pool.geometry.getAttribute('color').count).toBe(1400)
+    expect(pool.geometry.getAttribute("position").count).toBe(1400)
+    expect(pool.geometry.getAttribute("color").count).toBe(1400)
     expect(pool.points).toBeInstanceOf(THREE.Points)
     expect(pool.points.frustumCulled).toBe(false)
     expect(pool.material).toBeInstanceOf(THREE.PointsMaterial)
@@ -22,14 +22,14 @@ describe('ParticlePool', () => {
     expect(pool.aliveCount).toBe(0)
   })
 
-  it('validates its configuration', () => {
+  it("validates its configuration", () => {
     expect(() => new ParticlePool({ capacity: 0 })).toThrow(RangeError)
     expect(() => new ParticlePool({ capacity: 1.5 })).toThrow(RangeError)
     // @ts-expect-error: deliberately invalid input
     expect(() => new ParticlePool({ random: null })).toThrow(TypeError)
   })
 
-  it('spawns particles, writes buffers and reuses slots in a ring', () => {
+  it("spawns particles, writes buffers and reuses slots in a ring", () => {
     const pool = new ParticlePool({
       capacity: 2,
       random: () => 0.5,
@@ -54,7 +54,7 @@ describe('ParticlePool', () => {
     expect(() => pool.spawn(0, 0, 0, 0, 0, 0, 0, 0xffffff)).toThrow(RangeError)
   })
 
-  it('updates lifetime, gravity, drag, bounce and fades the colour', () => {
+  it("updates lifetime, gravity, drag, bounce and fades the colour", () => {
     const pool = new ParticlePool({
       capacity: 1,
       random: () => 0,
@@ -83,7 +83,7 @@ describe('ParticlePool', () => {
     expect(bounced.vy).toBeCloseTo(3.85)
   })
 
-  it('hides expired particles at y = -999', () => {
+  it("hides expired particles at y = -999", () => {
     const pool = new ParticlePool({
       capacity: 1,
       random: () => 0,
@@ -98,7 +98,7 @@ describe('ParticlePool', () => {
     expect(pool.aliveCount).toBe(0)
   })
 
-  it('bursts particles using the injected visual random source', () => {
+  it("bursts particles using the injected visual random source", () => {
     const pool = new ParticlePool({
       capacity: 10,
       random: () => 0.5,
@@ -115,7 +115,7 @@ describe('ParticlePool', () => {
     expect(pool.particles[0].max).toBeCloseTo(1.0 * (0.6 + 0.5 * 0.7))
   })
 
-  it('resets all particles and the ring cursor', () => {
+  it("resets all particles and the ring cursor", () => {
     const pool = new ParticlePool({
       capacity: 2,
       random: () => 0.5,
@@ -131,13 +131,13 @@ describe('ParticlePool', () => {
     expect(pool.positions[4]).toBe(-999)
   })
 
-  it('disposes geometry and material and refuses later updates', () => {
+  it("disposes geometry and material and refuses later updates", () => {
     const pool = new ParticlePool({
       capacity: 2,
       random: () => 0.5,
     })
-    const geometryDispose = vi.spyOn(pool.geometry, 'dispose')
-    const materialDispose = vi.spyOn(pool.material, 'dispose')
+    const geometryDispose = vi.spyOn(pool.geometry, "dispose")
+    const materialDispose = vi.spyOn(pool.material, "dispose")
     const parent = new THREE.Group()
     parent.add(pool.points)
 
@@ -148,7 +148,7 @@ describe('ParticlePool', () => {
     expect(materialDispose).toHaveBeenCalledTimes(1)
     expect(pool.points.parent).toBeNull()
     expect(pool.disposed).toBe(true)
-    expect(() => pool.update(0.016)).toThrow('disposed')
-    expect(() => pool.spawn(0, 0, 0, 0, 0, 0, 1, 0xffffff)).toThrow('disposed')
+    expect(() => pool.update(0.016)).toThrow("disposed")
+    expect(() => pool.spawn(0, 0, 0, 0, 0, 0, 1, 0xffffff)).toThrow("disposed")
   })
 })

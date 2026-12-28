@@ -1,6 +1,6 @@
-import { BrandScene } from '@/ui/components/brand-scene'
-import { classNames } from '@/ui/components/class-names'
-import { RoyIcon } from '@/ui/components/roy-icon'
+import { BrandScene } from "@/ui/components/brand-scene"
+import { classNames } from "@/ui/components/class-names"
+import { RoyIcon } from "@/ui/components/roy-icon"
 
 export interface Profile {
   name: string
@@ -35,14 +35,14 @@ export interface TopNavProps {
 }
 
 /** A line drawing of a speaker; `waves` are heard, `cross` says it is cut. */
-const SPEAKER = 'M11 5 6 9H2v6h4l5 4z'
-const WAVES = 'M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14'
-const CROSS = 'M17 9l6 6M23 9l-6 6'
+const SPEAKER = "M11 5 6 9H2v6h4l5 4z"
+const WAVES = "M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"
+const CROSS = "M17 9l6 6M23 9l-6 6"
 /** A sheet of news, its lines written. */
-const UPDATES = 'M5 4h14v16H5zM8 8h8M8 12h8M8 16h5'
+const UPDATES = "M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"
 /** A gear of eight teeth. */
 const GEAR =
-  'M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z'
+  "M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"
 
 /** The name of the game, its kingdom under siege; a way home when `onHome` is given. */
 const Brand = ({ onHome }: {
@@ -77,8 +77,8 @@ export function TopNav({ profile, items = [], unreadUpdates = 0, onHome, onSetti
             <button
               key={item.label}
               type="button"
-              className={classNames('top-nav__link', item.shine && 'top-nav__link--shine')}
-              aria-current={item.active ? 'page' : undefined}
+              className={classNames("top-nav__link", item.shine && "top-nav__link--shine")}
+              aria-current={item.active ? "page" : undefined}
               onClick={item.onSelect}
             >
               {item.label}
@@ -90,8 +90,8 @@ export function TopNav({ profile, items = [], unreadUpdates = 0, onHome, onSetti
         {onUpdates && (
           <button
             type="button"
-            className={classNames('top-nav__action top-nav__action--updates', unreadUpdates > 0 && 'top-nav__action--blinking')}
-            aria-label={unreadUpdates > 0 ? `Mises à jour, ${unreadUpdates} non lue${unreadUpdates > 1 ? 's' : ''}` : 'Mises à jour'}
+            className={classNames("top-nav__action top-nav__action--updates", unreadUpdates > 0 && "top-nav__action--blinking")}
+            aria-label={unreadUpdates > 0 ? `Mises à jour, ${unreadUpdates} non lue${unreadUpdates > 1 ? "s" : ""}` : "Mises à jour"}
             onClick={onUpdates}
           >
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -105,7 +105,7 @@ export function TopNav({ profile, items = [], unreadUpdates = 0, onHome, onSetti
           <button
             type="button"
             className="top-nav__action"
-            aria-label={menuMuted ? 'Remettre la musique des menus' : 'Couper la musique des menus'}
+            aria-label={menuMuted ? "Remettre la musique des menus" : "Couper la musique des menus"}
             aria-pressed={menuMuted}
             onClick={onMenuMusic}
           >
@@ -128,7 +128,7 @@ export function TopNav({ profile, items = [], unreadUpdates = 0, onHome, onSetti
               {profile.roy !== null && (
                 <p className="top-nav__roy">
                   <RoyIcon />
-                  {new Intl.NumberFormat('fr-FR').format(profile.roy)} ROY
+                  {new Intl.NumberFormat("fr-FR").format(profile.roy)} ROY
                 </p>
               )}
             </div>

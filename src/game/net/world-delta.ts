@@ -3,7 +3,7 @@
  * them. Pure data: the host fills it, the other players apply it.
  */
 
-export const TABLES = ['players', 'enemies', 'chests', 'pickups', 'run'] as const
+export const TABLES = ["players", "enemies", "chests", "pickups", "run"] as const
 
 export type TableName = (typeof TABLES)[number]
 export type Row = Readonly<Record<string, string | number | boolean>>

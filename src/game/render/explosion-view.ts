@@ -1,10 +1,10 @@
 /*
  * The owner's voxel explosion, played once wherever something blows up.
  */
-import * as THREE from 'three'
-import { GLTFLoader, type GLTF } from 'three/addons/loaders/GLTFLoader.js'
+import * as THREE from "three"
+import { GLTFLoader, type GLTF } from "three/addons/loaders/GLTFLoader.js"
 
-const MODEL = '/assets/models/effects/grenade_explosion.gltf'
+const MODEL = "/assets/models/effects/grenade_explosion.gltf"
 /** Metres from the middle of the model to its shock ring, unscaled. */
 const MODEL_RADIUS = 2
 /** Smaller blasts, such as explosive rounds, keep their sparks only. */
@@ -22,13 +22,13 @@ export class ExplosionView {
   #model: GLTF | null = null
 
   constructor() {
-    if (typeof document === 'undefined') return
+    if (typeof document === "undefined") return
 
     new GLTFLoader().loadAsync(MODEL).then(
       (model) => {
         this.#model = model
       },
-      (error: unknown) => console.error('Cannot load the explosion', error),
+      (error: unknown) => console.error("Cannot load the explosion", error),
     )
   }
 

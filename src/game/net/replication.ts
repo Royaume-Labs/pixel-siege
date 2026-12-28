@@ -2,8 +2,8 @@
  * Host-authoritative replication over a `Session`. The host publishes the
  * world; a player sends what it wants and mirrors what comes back.
  */
-import type { Session } from '@/game/net/session'
-import { applyDelta, diffState, emptyState, type WorldDelta, type WorldState } from '@/game/net/world-delta'
+import type { Session } from "@/game/net/session"
+import { applyDelta, diffState, emptyState, type WorldDelta, type WorldState } from "@/game/net/world-delta"
 
 interface Snapshot {
   /** A full snapshot replaces the state, the others change it. */
@@ -18,9 +18,9 @@ export function replicationHost(session: Session, onInput: (from: number, data: 
   let full = true
   const stop = session.receive((message) => {
     // A newcomer knows nothing yet.
-    if (message.type === 'peer-joined') full = true
-    else if (message.type === 'peer-left') onLeft(message.id)
-    else if (message.type === 'input') onInput(message.from, message.data)
+    if (message.type === "peer-joined") full = true
+    else if (message.type === "peer-left") onLeft(message.id)
+    else if (message.type === "input") onInput(message.from, message.data)
   })
   return {
     /** The next snapshot is a full one, for a player who is now listening. */
@@ -33,7 +33,7 @@ export function replicationHost(session: Session, onInput: (from: number, data: 
       if (!full && !events.length && !Object.keys(delta).length) return
 
       const data: Snapshot = { full, delta, events }
-      session.send({ type: 'snapshot', data })
+      session.send({ type: "snapshot", data })
       sent = state
       full = false
     },
@@ -45,7 +45,7 @@ export function replicationClient(session: Session, onEvent: (event: unknown) =>
   let state = emptyState()
   let synced = false
   const stop = session.receive((message) => {
-    if (message.type !== 'snapshot') return
+    if (message.type !== "snapshot") return
     // The relay forwards it from the host, which alone may send one.
     const { full, delta, events } = message.data as Snapshot
 
@@ -60,7 +60,7 @@ export function replicationClient(session: Session, onEvent: (event: unknown) =>
       return state
     },
     sendInput(data: unknown) {
-      session.send({ type: 'input', data })
+      session.send({ type: "input", data })
     },
     dispose: stop,
   }

@@ -1,4 +1,4 @@
-import type { HudAnnouncement } from '@/ui/screens/hud-types'
+import type { HudAnnouncement } from "@/ui/screens/hud-types"
 
 /**
  * Title card of a new wave, in the middle of the screen. The animation runs

@@ -1,8 +1,8 @@
-import type { Game } from '@/game/core/game'
-import { MEDKIT_HEAL } from '@/game/data/stations'
-import type { Player } from '@/game/entities/player/player'
-import { GrenadeHand } from '@/game/systems/combat/grenade-hand'
-import { INPUT_ACTIONS } from '@/game/systems/input/input-bindings'
+import type { Game } from "@/game/core/game"
+import { MEDKIT_HEAL } from "@/game/data/stations"
+import type { Player } from "@/game/entities/player/player"
+import { GrenadeHand } from "@/game/systems/combat/grenade-hand"
+import { INPUT_ACTIONS } from "@/game/systems/input/input-bindings"
 
 /** The grenades and medkits the player carries, and their keys. */
 export class Supplies {
@@ -51,7 +51,7 @@ export class Supplies {
       held: Boolean(this.#game.input?.isDown?.(INPUT_ACTIONS.FIRE)),
     })
 
-    if (thrown && this.#game.combatSystem?.throwOnce('grenade')) {
+    if (thrown && this.#game.combatSystem?.throwOnce("grenade")) {
       player.supplies.grenade -= 1
     }
 
@@ -62,7 +62,7 @@ export class Supplies {
     const { phase } = this.hand
     if (this.#game.combatSystem) this.#game.combatSystem.handsBusy = phase !== null
     this.#game.views.weapon?.grenade(phase)
-    const arc = phase === 'aiming' ? this.#game.combatSystem?.throwArc('grenade') : null
+    const arc = phase === "aiming" ? this.#game.combatSystem?.throwArc("grenade") : null
     if (arc) this.#game.views.grenadeArc?.show(arc.points, arc.radius)
     else this.#game.views.grenadeArc?.hide()
   }

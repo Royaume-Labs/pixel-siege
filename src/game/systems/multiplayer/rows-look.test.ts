@@ -1,11 +1,11 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it } from "vitest"
 
-import { EventBus } from '@/game/core/event-bus'
-import { DEFAULT_LOOK, encodeLook, fullLook, WARDROBE_COLLECTIONS, WARDROBE_SLOTS, type SoldierLook } from '@/game/data/wardrobe'
-import { Player } from '@/game/entities/player/player'
-import { createWeaponRegistry } from '@/game/weapons/weapon-arsenal'
-import { sentKit } from '@/game/systems/multiplayer/kit'
-import { applyRow, playerRow, remotePlayer } from '@/game/systems/multiplayer/rows'
+import { EventBus } from "@/game/core/event-bus"
+import { DEFAULT_LOOK, encodeLook, fullLook, WARDROBE_COLLECTIONS, WARDROBE_SLOTS, type SoldierLook } from "@/game/data/wardrobe"
+import { Player } from "@/game/entities/player/player"
+import { createWeaponRegistry } from "@/game/weapons/weapon-arsenal"
+import { sentKit } from "@/game/systems/multiplayer/kit"
+import { applyRow, playerRow, remotePlayer } from "@/game/systems/multiplayer/rows"
 
 const [KINGDOM, GENDARMERIE, BOTS] = WARDROBE_COLLECTIONS
 
@@ -19,22 +19,22 @@ const MIXED: SoldierLook = { ...outfitOf(GENDARMERIE!), haut: outfitOf(BOTS)!.ha
 function local() {
   const registry = createWeaponRegistry()
   const player = new Player({ id: 1, events: new EventBus() })
-  player.weaponry.giveWeapon(registry, 'rifle')
+  player.weaponry.giveWeapon(registry, "rifle")
   return { player, registry }
 }
 
-describe('the look of a player, sent to the others', () => {
-  it('is written in their row with every piece of it', () => {
+describe("the look of a player, sent to the others", () => {
+  it("is written in their row with every piece of it", () => {
     const { player, registry } = local()
     player.look = MIXED
 
     expect(playerRow(player).look).toBe(encodeLook(MIXED))
-    expect(String(playerRow(player).look).split(',')).toEqual(WARDROBE_SLOTS.map((slot) => MIXED[slot]))
+    expect(String(playerRow(player).look).split(",")).toEqual(WARDROBE_SLOTS.map((slot) => MIXED[slot]))
 
     registry.dispose()
   })
 
-  it('dresses a stand-in with it as soon as it arrives', () => {
+  it("dresses a stand-in with it as soon as it arrives", () => {
     const { player, registry } = local()
     player.look = MIXED
 
@@ -42,12 +42,12 @@ describe('the look of a player, sent to the others', () => {
 
     expect(standIn.id).toBe(2)
     expect(standIn.look).toEqual(fullLook(MIXED))
-    expect(sentKit(standIn)?.weapons.map(({ id }) => id)).toContain('rifle')
+    expect(sentKit(standIn)?.weapons.map(({ id }) => id)).toContain("rifle")
 
     registry.dispose()
   })
 
-  it('changes the stand-in when the player changed, and only then', () => {
+  it("changes the stand-in when the player changed, and only then", () => {
     const { player, registry } = local()
     const standIn = remotePlayer(1, playerRow(player))
     const before = standIn.look
@@ -56,7 +56,7 @@ describe('the look of a player, sent to the others', () => {
     applyRow(standIn, playerRow(player))
     expect(standIn.look).toBe(before)
 
-    player.look = { ...MIXED, casque: outfitOf(KINGDOM!).casque, gants: '' }
+    player.look = { ...MIXED, casque: outfitOf(KINGDOM!).casque, gants: "" }
     applyRow(standIn, playerRow(player))
     expect(standIn.look).not.toBe(before)
     expect(standIn.look).toEqual(fullLook(player.look))
@@ -69,12 +69,12 @@ describe('the look of a player, sent to the others', () => {
     registry.dispose()
   })
 
-  it('falls back on the first soldier when the row says nothing of it', () => {
+  it("falls back on the first soldier when the row says nothing of it", () => {
     const { player, registry } = local()
     player.look = MIXED
     const standIn = remotePlayer(1, playerRow(player))
 
-    applyRow(standIn, { ...playerRow(player), look: '' })
+    applyRow(standIn, { ...playerRow(player), look: "" })
     // An empty look: the first soldier of the kingdom.
     expect(standIn.look).toEqual({})
     expect(fullLook(standIn.look)).toEqual(DEFAULT_LOOK)

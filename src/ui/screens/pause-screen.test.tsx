@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
-import { act } from 'react'
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import { renderElement } from '@/ui/test-helpers/render-element'
-import { PauseScreen } from '@/ui/screens/pause-screen'
-import { DEFAULT_SETTINGS } from '@/shared/constants/settings'
+import { act } from "react"
+import { afterEach, describe, expect, it, vi } from "vitest"
+import { renderElement } from "@/ui/test-helpers/render-element"
+import { PauseScreen } from "@/ui/screens/pause-screen"
+import { DEFAULT_SETTINGS } from "@/shared/constants/settings"
 
-describe('PauseScreen', () => {
+describe("PauseScreen", () => {
   let rendered: ReturnType<typeof renderElement> | null = null
 
   afterEach(() => {
@@ -17,7 +17,7 @@ describe('PauseScreen', () => {
     const handlers = { onResume: vi.fn(), onQuit: vi.fn(), onAbandon: vi.fn(), onChangeView: vi.fn(), onRestart: vi.fn() }
     rendered = renderElement(
       <PauseScreen
-        run={{ wave: 2, waveCount: 10, difficulty: 'NORMAL', score: 0, kills: 0, ownKills: 0 }}
+        run={{ wave: 2, waveCount: 10, difficulty: "NORMAL", score: 0, kills: 0, ownKills: 0 }}
         weapons={[]}
         mods={[]}
         settings={DEFAULT_SETTINGS}
@@ -28,17 +28,17 @@ describe('PauseScreen', () => {
     return handlers
   }
 
-  const click = (text: string) => act(() => [...document.querySelectorAll('button')].find((element) => element.textContent === text)!.click())
+  const click = (text: string) => act(() => [...document.querySelectorAll("button")].find((element) => element.textContent === text)!.click())
   const escape = () =>
     act(() => {
-      document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+      document.activeElement!.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }))
     })
   const release = () =>
     act(() => {
-      document.activeElement!.dispatchEvent(new KeyboardEvent('keyup', { key: 'Escape', bubbles: true }))
+      document.activeElement!.dispatchEvent(new KeyboardEvent("keyup", { key: "Escape", bubbles: true }))
     })
 
-  it('resumes once Escape is released', () => {
+  it("resumes once Escape is released", () => {
     const { onResume } = render()
 
     escape()
@@ -48,7 +48,7 @@ describe('PauseScreen', () => {
     expect(onResume).toHaveBeenCalledOnce()
   })
 
-  it('ignores the release of the press that opened it', () => {
+  it("ignores the release of the press that opened it", () => {
     const { onResume } = render()
 
     release()
@@ -56,21 +56,21 @@ describe('PauseScreen', () => {
     expect(onResume).not.toHaveBeenCalled()
   })
 
-  it('leaves a page on Escape without resuming', () => {
+  it("leaves a page on Escape without resuming", () => {
     const { onResume } = render()
 
     act(() => (document.querySelector('[aria-label="Paramètres"]') as HTMLElement).click())
     escape()
     release()
 
-    expect(document.body.textContent).toContain('ABANDONNER')
+    expect(document.body.textContent).toContain("ABANDONNER")
     expect(onResume).not.toHaveBeenCalled()
   })
 
-  it('closes the confirmation on Escape without resuming or quitting', () => {
+  it("closes the confirmation on Escape without resuming or quitting", () => {
     const { onResume, onQuit } = render()
 
-    click('ABANDONNER')
+    click("ABANDONNER")
     escape()
     release()
 
@@ -79,31 +79,31 @@ describe('PauseScreen', () => {
     expect(onQuit).not.toHaveBeenCalled()
   })
 
-  it('restarts only once confirmed', () => {
+  it("restarts only once confirmed", () => {
     const { onRestart } = render()
 
-    click('RECOMMENCER')
+    click("RECOMMENCER")
     expect(onRestart).not.toHaveBeenCalled()
-    act(() => document.querySelector('[role="dialog"] .ui-button--primary')!.dispatchEvent(new MouseEvent('click', { bubbles: true })))
+    act(() => document.querySelector('[role="dialog"] .ui-button--primary')!.dispatchEvent(new MouseEvent("click", { bubbles: true })))
 
     expect(onRestart).toHaveBeenCalledOnce()
   })
 
-  it('abandons once confirmed, without quitting', () => {
+  it("abandons once confirmed, without quitting", () => {
     const { onAbandon, onQuit } = render()
 
-    click('ABANDONNER')
-    act(() => document.querySelector('[role="dialog"] .ui-button--primary')!.dispatchEvent(new MouseEvent('click', { bubbles: true })))
+    click("ABANDONNER")
+    act(() => document.querySelector('[role="dialog"] .ui-button--primary')!.dispatchEvent(new MouseEvent("click", { bubbles: true })))
 
     expect(onAbandon).toHaveBeenCalledOnce()
     expect(onQuit).not.toHaveBeenCalled()
   })
 
-  it('quits once confirmed', () => {
+  it("quits once confirmed", () => {
     const { onQuit } = render()
 
-    click('QUITTER')
-    act(() => document.querySelector('[role="dialog"] .ui-button--primary')!.dispatchEvent(new MouseEvent('click', { bubbles: true })))
+    click("QUITTER")
+    act(() => document.querySelector('[role="dialog"] .ui-button--primary')!.dispatchEvent(new MouseEvent("click", { bubbles: true })))
 
     expect(onQuit).toHaveBeenCalledOnce()
   })

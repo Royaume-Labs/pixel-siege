@@ -1,9 +1,9 @@
-import * as THREE from 'three'
-import { describe, expect, it, vi } from 'vitest'
-import { SHOT_EFFECTS } from '@/game/data/shot-effects'
-import { WEAPONS } from '@/game/data/weapons'
-import { ShotEffectsView } from '@/game/render/shot-effects-view'
-import { WeaponRecoil } from '@/game/render/weapon-recoil'
+import * as THREE from "three"
+import { describe, expect, it, vi } from "vitest"
+import { SHOT_EFFECTS } from "@/game/data/shot-effects"
+import { WEAPONS } from "@/game/data/weapons"
+import { ShotEffectsView } from "@/game/render/shot-effects-view"
+import { WeaponRecoil } from "@/game/render/weapon-recoil"
 
 const AIM = { x: 0, y: 0, z: -1 }
 const MUZZLE = new THREE.Vector3(0, 1.5, -1)
@@ -23,16 +23,16 @@ const lights = (view: ShotEffectsView) => view.group.children.filter((child) => 
 
 const drawn = (view: ShotEffectsView) => view.group.children.filter((child) => child instanceof THREE.Mesh && child.visible)
 
-describe('shot effects', () => {
-  it('gives every weapon a look, without any entry to write', () => {
+describe("shot effects", () => {
+  it("gives every weapon a look, without any entry to write", () => {
     for (const { id } of WEAPONS) expect(SHOT_EFFECTS[id]).toBeDefined()
 
     expect(SHOT_EFFECTS.axe!.flash).toBeNull()
     expect(SHOT_EFFECTS.rifle!.tracer).not.toBeNull()
   })
 
-  it('flashes briefly and sends a round from the muzzle to the wall', () => {
-    const surfaceAt = vi.fn(() => 'stone' as const)
+  it("flashes briefly and sends a round from the muzzle to the wall", () => {
+    const surfaceAt = vi.fn(() => "stone" as const)
     const view = new ShotEffectsView({ surfaceAt })
     const count = view.group.children.length
     view.fire({
@@ -55,7 +55,7 @@ describe('shot effects', () => {
     view.dispose()
   })
 
-  it('kicks back, stacks within a limit and comes home', () => {
+  it("kicks back, stacks within a limit and comes home", () => {
     const recoil = new WeaponRecoil()
     const look = SHOT_EFFECTS.rifle!.kick
 
@@ -73,8 +73,8 @@ describe('shot effects', () => {
     expect(recoil.bolt).toBe(0)
   })
 
-  it('draws the Tesla shot as a ragged bolt, even with nobody in reach', () => {
-    const surfaceAt = vi.fn(() => 'stone' as const)
+  it("draws the Tesla shot as a ragged bolt, even with nobody in reach", () => {
+    const surfaceAt = vi.fn(() => "stone" as const)
     const view = new ShotEffectsView({ surfaceAt })
     const fire = (beams: ReturnType<typeof beam>[]) => {
       view.fire({

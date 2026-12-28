@@ -1,8 +1,8 @@
-import { PLAYER_DIMENSIONS } from '@/game/entities/player/player-state'
-import type { Player } from '@/game/entities/player/player'
-import { aimDirection } from '@/game/weapons/capabilities/deliveries'
-import type { EnemyView, Vec3, WorldQueries } from '@/game/weapons/types'
-import { shoulderPivot } from '@/game/systems/camera/third-person-framing'
+import { PLAYER_DIMENSIONS } from "@/game/entities/player/player-state"
+import type { Player } from "@/game/entities/player/player"
+import { aimDirection } from "@/game/weapons/capabilities/deliveries"
+import type { EnemyView, Vec3, WorldQueries } from "@/game/weapons/types"
+import { shoulderPivot } from "@/game/systems/camera/third-person-framing"
 
 /** Horizontal offsets of the default muzzle relative to the eye (first person). */
 const FIRST_PERSON_MUZZLE = Object.freeze({ right: 0.34, up: -0.3, forward: 0.62 })

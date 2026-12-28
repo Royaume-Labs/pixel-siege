@@ -3,13 +3,13 @@
  * with the server, which alone decides what a player pays, owns and wears.
  * The base look of every weapon is a common skin owned by everyone.
  */
-import { deepFreeze } from '@/shared/utils/deep-freeze'
-import { KINGDOM_ARMS } from '@/game/data/kingdom-arms'
-import catalogue from '@/game/data/skin-catalogue.json' with { type: 'json' }
-import { TYPE_FACTORS } from '@/game/data/pricing'
-import { WEAPONS } from '@/game/data/weapons'
+import { deepFreeze } from "@/shared/utils/deep-freeze"
+import { KINGDOM_ARMS } from "@/game/data/kingdom-arms"
+import catalogue from "@/game/data/skin-catalogue.json" with { type: "json" }
+import { TYPE_FACTORS } from "@/game/data/pricing"
+import { WEAPONS } from "@/game/data/weapons"
 
-export type SkinRarity = 'common' | 'rare' | 'epic' | 'legendary'
+export type SkinRarity = "common" | "rare" | "epic" | "legendary"
 
 export const SKIN_RARITIES: Readonly<
   Record<
@@ -21,10 +21,10 @@ export const SKIN_RARITIES: Readonly<
     }
   >
 > = deepFreeze({
-  common: { name: 'Commune', color: '#9a9aa5', price: 250 },
-  rare: { name: 'Rare', color: '#2d7fe0', price: 750 },
-  epic: { name: 'Épique', color: '#9b3fd0', price: 2000 },
-  legendary: { name: 'Légendaire', color: '#e8a317', price: 5000 },
+  common: { name: "Commune", color: "#9a9aa5", price: 250 },
+  rare: { name: "Rare", color: "#2d7fe0", price: 750 },
+  epic: { name: "Épique", color: "#9b3fd0", price: 2000 },
+  legendary: { name: "Légendaire", color: "#e8a317", price: 5000 },
 })
 
 export interface SkinDefinition {
@@ -43,9 +43,9 @@ export interface SkinDefinition {
 /** Skin worn on each weapon, by weapon id; the common one is left out. */
 export type SkinLoadout = Readonly<Record<string, string>>
 
-export const COMMON_SKIN = 'base'
+export const COMMON_SKIN = "base"
 /** Stands for every weapon, in what is owned and where a skin is put on. */
-export const ALL_WEAPONS = '*'
+export const ALL_WEAPONS = "*"
 /** A skin for every weapon costs this many times the price for one. */
 const UNIVERSAL_FACTOR = 3
 
@@ -55,7 +55,7 @@ const BY_WEAPON: ReadonlyMap<string, readonly SkinDefinition[]> = new Map(
   Object.entries(KINGDOM_ARMS).map(([weapon, { model }]) => {
     const made = (catalogue as Record<string, unknown>)[model]
     const skins = [...((made ?? []) as SkinDefinition[])].sort((a, b) => RANK.indexOf(a.rarity) - RANK.indexOf(b.rarity))
-    return [weapon, [{ id: COMMON_SKIN, name: 'Standard', rarity: 'common' }, ...skins]]
+    return [weapon, [{ id: COMMON_SKIN, name: "Standard", rarity: "common" }, ...skins]]
   }),
 )
 
@@ -65,7 +65,7 @@ export const skinsOf = (weapon: string): readonly SkinDefinition[] => BY_WEAPON.
 export const skinOf = (weapon: string, id: string) => skinsOf(weapon).find((skin) => skin.id === id)
 
 /** The files of a skin under `public/`, by `tools/weapons/import-skins.ts`. */
-export function skinFile(weapon: string, id: string, kind: '' | '-glow' | '-icon' = '') {
+export function skinFile(weapon: string, id: string, kind: "" | "-glow" | "-icon" = "") {
   const { model } = KINGDOM_ARMS[weapon]!
   return `/assets/textures/skins/${model}/${id}${kind}.png`
 }

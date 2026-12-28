@@ -1,4 +1,4 @@
-import type { Enemy } from '@/game/entities/enemy/enemy'
+import type { Enemy } from "@/game/entities/enemy/enemy"
 
 /** A boss whose health bar is cut in stages. */
 export interface StagedBoss extends Enemy {
@@ -13,4 +13,4 @@ export interface BossStageEvent {
   stage: number
 }
 
-export const BOSS_STAGE_CHANGED = 'boss-stage-changed'
+export const BOSS_STAGE_CHANGED = "boss-stage-changed"

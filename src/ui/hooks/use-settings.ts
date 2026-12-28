@@ -1,10 +1,10 @@
-import { useSyncExternalStore } from 'react'
-import { DEFAULT_BINDINGS } from '@/shared/constants/controls'
-import type { BindableAction, Bindings } from '@/shared/constants/controls'
-import { DEFAULT_SETTINGS, SETTING_RANGES } from '@/shared/constants/settings'
-import type { Settings } from '@/shared/types/settings'
+import { useSyncExternalStore } from "react"
+import { DEFAULT_BINDINGS } from "@/shared/constants/controls"
+import type { BindableAction, Bindings } from "@/shared/constants/controls"
+import { DEFAULT_SETTINGS, SETTING_RANGES } from "@/shared/constants/settings"
+import type { Settings } from "@/shared/types/settings"
 
-const KEY = 'pixel-siege:settings'
+const KEY = "pixel-siege:settings"
 const listeners = new Set<() => void>()
 
 /** Kept when the browser refuses to store. */
@@ -16,9 +16,9 @@ let cache: {
 
 function read() {
   try {
-    return window.localStorage.getItem(KEY) ?? text ?? ''
+    return window.localStorage.getItem(KEY) ?? text ?? ""
   } catch {
-    return text ?? ''
+    return text ?? ""
   }
 }
 
@@ -43,26 +43,26 @@ const RANGES: Readonly<Record<string, Range>> = {
 }
 
 const CHOICES: Readonly<Record<string, readonly string[]>> = {
-  view: ['first', 'third'],
-  quality: ['high', 'medium', 'low'],
-  crosshair: ['white', 'green', 'yellow', 'cyan', 'red', 'none'],
-  mode: ['push-to-talk', 'voice-activity'],
+  view: ["first", "third"],
+  quality: ["high", "medium", "low"],
+  crosshair: ["white", "green", "yellow", "cyan", "red", "none"],
+  mode: ["push-to-talk", "voice-activity"],
 }
 
 /** Settings holding any text. */
-const FREE_TEXT: ReadonlySet<string> = new Set(['microphone'])
+const FREE_TEXT: ReadonlySet<string> = new Set(["microphone"])
 
 /** The stored value when it is usable, the default otherwise. */
 function pick(name: string, stored: unknown, fallback: unknown) {
   if (typeof stored !== typeof fallback) return fallback
-  if (typeof stored === 'number') {
+  if (typeof stored === "number") {
     const range = RANGES[name]
 
     if (!Number.isFinite(stored)) return fallback
 
     return range ? Math.min(range.max, Math.max(range.min, stored)) : stored
   }
-  if (typeof stored === 'string' && !FREE_TEXT.has(name) && !CHOICES[name]?.includes(stored)) {
+  if (typeof stored === "string" && !FREE_TEXT.has(name) && !CHOICES[name]?.includes(stored)) {
     return fallback
   }
 
@@ -76,8 +76,8 @@ function parseBindings(stored: unknown): Bindings {
     Object.entries(DEFAULT_BINDINGS).map(([action, codes]) => {
       const list = saved[action]
 
-      if (action !== 'pause' && Array.isArray(list)) {
-        return [action, list.filter((code) => typeof code === 'string')]
+      if (action !== "pause" && Array.isArray(list)) {
+        return [action, list.filter((code) => typeof code === "string")]
       }
       // An action added since the save does not steal a key already given.
       return [action, codes.filter((code) => !taken.has(code))]
@@ -100,7 +100,7 @@ export function parseSettings(source: string): Settings {
       Object.fromEntries(
         Object.entries(defaults).map(([name, fallback]) => [
           name,
-          name === 'bindings'
+          name === "bindings"
             ? parseBindings(stored[section]?.[name])
             : pick(name, stored[section]?.[name], fallback),
         ]),

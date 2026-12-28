@@ -1,4 +1,4 @@
-import { Switch } from '@base-ui/react/switch'
+import { Switch } from "@base-ui/react/switch"
 
 export type BaseSwitchProps = Switch.Root.Props & { label: string }
 

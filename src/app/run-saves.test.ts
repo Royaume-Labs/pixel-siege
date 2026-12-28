@@ -1,12 +1,12 @@
 // @vitest-environment jsdom
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { RunSaves } from '@/app/run-saves'
-import type { SavedGame } from '@/shared/types/saved-game'
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { RunSaves } from "@/app/run-saves"
+import type { SavedGame } from "@/shared/types/saved-game"
 
-const LIST = 'pixel-siege:saved-games'
+const LIST = "pixel-siege:saved-games"
 const game: SavedGame = {
-  seed: 'ROYAUME',
-  difficulty: 'normal',
+  seed: "ROYAUME",
+  difficulty: "normal",
   wave: 2,
   score: 900,
   kills: 40,
@@ -33,9 +33,9 @@ type Asked = {
 function server(reply: (url: string, init: RequestInit) => Promise<Response> | Response = () => answer(204)) {
   const asked: Asked[] = []
   vi.stubGlobal(
-    'fetch',
+    "fetch",
     vi.fn((url: string, init: RequestInit) => {
-      asked.push({ url, method: init.method ?? 'GET', keepalive: init.keepalive === true, body: String(init.body ?? '') })
+      asked.push({ url, method: init.method ?? "GET", keepalive: init.keepalive === true, body: String(init.body ?? "") })
       return Promise.resolve(reply(url, init))
     }),
   )
@@ -46,10 +46,10 @@ const settles = (length: number) => vi.waitFor(() => expect(fetch).toHaveBeenCal
 /** The writes asked so far have started: a turn of the event loop. */
 const started = () => new Promise<void>((resolve) => setTimeout(resolve, 0))
 
-describe('the save of a run on the server', () => {
+describe("the save of a run on the server", () => {
   beforeEach(() => {
-    window.localStorage.setItem(LIST, '[]')
-    vi.spyOn(console, 'error').mockImplementation(() => {})
+    window.localStorage.setItem(LIST, "[]")
+    vi.spyOn(console, "error").mockImplementation(() => {})
   })
 
   afterEach(() => {
@@ -57,8 +57,8 @@ describe('the save of a run on the server', () => {
     vi.restoreAllMocks()
   })
 
-  it('is kept over one game, listed in the browser, and sent whole', async () => {
-    const asked = server((url) => (url === '/api/games' ? answer(201, { id: 'game-1' }) : answer(204)))
+  it("is kept over one game, listed in the browser, and sent whole", async () => {
+    const asked = server((url) => (url === "/api/games" ? answer(201, { id: "game-1" }) : answer(204)))
     const saves = new RunSaves()
 
     saves.keep(game)
@@ -67,36 +67,36 @@ describe('the save of a run on the server', () => {
     await settles(2)
 
     expect(asked.map(({ url, method, keepalive }) => [method, url, keepalive])).toEqual([
-      ['POST', '/api/games', false],
-      ['PUT', '/api/games/game-1', false],
+      ["POST", "/api/games", false],
+      ["PUT", "/api/games/game-1", false],
     ])
-    expect(JSON.parse(asked[0]!.body)).toMatchObject({ seed: 'ROYAUME', wave: 2 })
+    expect(JSON.parse(asked[0]!.body)).toMatchObject({ seed: "ROYAUME", wave: 2 })
     const listed = JSON.parse(window.localStorage.getItem(LIST)!) as {
       id: string
       wave: number
       score: number
     }[]
     expect(listed).toHaveLength(1)
-    expect(listed[0]).toMatchObject({ id: 'game-1', difficulty: 'normal', wave: 3, score: 900 })
+    expect(listed[0]).toMatchObject({ id: "game-1", difficulty: "normal", wave: 3, score: 900 })
   })
 
-  it('goes on over the game a run was resumed from', async () => {
+  it("goes on over the game a run was resumed from", async () => {
     const asked = server()
     const saves = new RunSaves()
 
-    saves.start('game-1')
+    saves.start("game-1")
     await started()
     saves.keep(game)
     await settles(1)
 
-    expect(asked).toEqual([expect.objectContaining({ method: 'PUT', url: '/api/games/game-1' })])
+    expect(asked).toEqual([expect.objectContaining({ method: "PUT", url: "/api/games/game-1" })])
   })
 
-  it('starts a new game once the server has lost the old one', async () => {
-    const asked = server((url) => (url === '/api/games' ? answer(201, { id: 'game-2' }) : answer(url.endsWith('game-1') ? 404 : 204)))
+  it("starts a new game once the server has lost the old one", async () => {
+    const asked = server((url) => (url === "/api/games" ? answer(201, { id: "game-2" }) : answer(url.endsWith("game-1") ? 404 : 204)))
     const saves = new RunSaves()
 
-    saves.start('game-1')
+    saves.start("game-1")
     await started()
     saves.keep(game)
     await settles(2)
@@ -104,32 +104,32 @@ describe('the save of a run on the server', () => {
     await settles(3)
 
     expect(asked.map(({ method, url }) => [method, url])).toEqual([
-      ['PUT', '/api/games/game-1'],
-      ['POST', '/api/games'],
-      ['PUT', '/api/games/game-2'],
+      ["PUT", "/api/games/game-1"],
+      ["POST", "/api/games"],
+      ["PUT", "/api/games/game-2"],
     ])
   })
 
-  it('is sent as the page is left, to outlive it, and nothing more is written to the browser', async () => {
+  it("is sent as the page is left, to outlive it, and nothing more is written to the browser", async () => {
     const asked = server()
     const saves = new RunSaves()
 
-    saves.start('game-1')
+    saves.start("game-1")
     await started()
     saves.leave(game)
     await settles(1)
 
-    expect(asked).toEqual([expect.objectContaining({ method: 'PUT', url: '/api/games/game-1', keepalive: true })])
+    expect(asked).toEqual([expect.objectContaining({ method: "PUT", url: "/api/games/game-1", keepalive: true })])
     expect(JSON.parse(asked[0]!.body)).toEqual(game)
-    expect(window.localStorage.getItem(LIST)).toBe('[]')
+    expect(window.localStorage.getItem(LIST)).toBe("[]")
   })
 
-  it('waits for no server answer as the page is left, and never sends nothing', async () => {
+  it("waits for no server answer as the page is left, and never sends nothing", async () => {
     let released: () => void = () => undefined
     const asked = server(() => new Promise<Response>((resolve) => (released = () => resolve(answer(204)))))
     const saves = new RunSaves()
 
-    saves.start('game-1')
+    saves.start("game-1")
     await started()
     saves.leave(null)
     await started()
@@ -145,14 +145,14 @@ describe('the save of a run on the server', () => {
     await started()
     saves.leave(game)
     await settles(2)
-    expect(asked[1]).toMatchObject({ method: 'PUT', keepalive: true })
+    expect(asked[1]).toMatchObject({ method: "PUT", keepalive: true })
   })
 
-  it('is forgotten with a run that is over, and goes on as a new game after it', async () => {
+  it("is forgotten with a run that is over, and goes on as a new game after it", async () => {
     const asked = server()
     const saves = new RunSaves()
 
-    saves.start('game-1')
+    saves.start("game-1")
     await started()
     saves.forget()
     await settles(1)
@@ -160,17 +160,17 @@ describe('the save of a run on the server', () => {
     await settles(2)
 
     expect(asked.map(({ method, url }) => [method, url])).toEqual([
-      ['DELETE', '/api/games/game-1'],
-      ['POST', '/api/games'],
+      ["DELETE", "/api/games/game-1"],
+      ["POST", "/api/games"],
     ])
   })
 
-  it('goes on after a server that failed, over the same game', async () => {
+  it("goes on after a server that failed, over the same game", async () => {
     let failed = false
     const asked = server(() => (failed ? answer(204) : ((failed = true), answer(500))))
     const saves = new RunSaves()
 
-    saves.start('game-1')
+    saves.start("game-1")
     await started()
     saves.keep(game)
     await settles(1)
@@ -179,8 +179,8 @@ describe('the save of a run on the server', () => {
 
     expect(console.error).toHaveBeenCalledTimes(1)
     expect(asked.map(({ method, url }) => [method, url])).toEqual([
-      ['PUT', '/api/games/game-1'],
-      ['PUT', '/api/games/game-1'],
+      ["PUT", "/api/games/game-1"],
+      ["PUT", "/api/games/game-1"],
     ])
   })
 })

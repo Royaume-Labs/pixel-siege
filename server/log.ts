@@ -20,7 +20,7 @@ export interface LogOptions {
 const stamp = (at: number) => `${new Date(at).toISOString().slice(0, 19)}Z`
 
 /** A value that could pass for two fields, or for the end of the line, is quoted. */
-const shown = (value: string) => (/^[^\s"=]+$/.test(value) ? value : `"${value.replaceAll('\\', '\\\\').replaceAll('"', '\\"')}"`)
+const shown = (value: string) => (/^[^\s"=]+$/.test(value) ? value : `"${value.replaceAll("\\", "\\\\").replaceAll('"', '\\"')}"`)
 
 /** Names that never go on a line, whatever their value. */
 const SECRET = /secret|token|password|receipt|api_?key|authorization|cookie/i
@@ -31,7 +31,7 @@ export function createLog({ now = Date.now, write = (line) => process.stdout.wri
       .filter(([name, value]) => value !== undefined && value !== null && !SECRET.test(name))
       .map(([name, value]) => `${name}=${shown(String(value))}`)
 
-    write(`[${stamp(now())}] ${[event, ...said].join(' ')}`)
+    write(`[${stamp(now())}] ${[event, ...said].join(" ")}`)
   }
 }
 

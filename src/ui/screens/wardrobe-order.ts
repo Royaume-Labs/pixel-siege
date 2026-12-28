@@ -1,5 +1,5 @@
-import { canWear, rarityOfPiece, WARDROBE_RARITIES } from '@/game/data/wardrobe'
-import type { Look } from '@/ui/hooks/use-wardrobe'
+import { canWear, rarityOfPiece, WARDROBE_RARITIES } from "@/game/data/wardrobe"
+import type { Look } from "@/ui/hooks/use-wardrobe"
 
 const RANK = Object.keys(WARDROBE_RARITIES)
 const AT = Object.fromEntries(RANK.map((rarity, at) => [rarity, at]))
@@ -26,7 +26,7 @@ export function sortPieces<
   },
 ): T[] {
   const group = ({ id }: T) => (id === defaults[slot] ? 0 : canWear(id, owned) ? 1 : 2)
-  const rarity = ({ id }: T) => AT[rarityOfPiece(id) ?? 'common']!
+  const rarity = ({ id }: T) => AT[rarityOfPiece(id) ?? "common"]!
 
-  return [...pieces].sort((a, b) => group(a) - group(b) || rarity(a) - rarity(b) || a.name.localeCompare(b.name, 'fr'))
+  return [...pieces].sort((a, b) => group(a) - group(b) || rarity(a) - rarity(b) || a.name.localeCompare(b.name, "fr"))
 }

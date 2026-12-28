@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState } from "react"
 
 /** Seconds between two reads of the deployment notice. */
 const POLL_MS = 5_000
@@ -13,7 +13,7 @@ export function useUpdateNotice() {
   useEffect(() => {
     let left = false
     const read = () =>
-      void fetch('/api/update-notice', { signal: AbortSignal.timeout(5000) })
+      void fetch("/api/update-notice", { signal: AbortSignal.timeout(5000) })
         .then((answer) => (answer.ok ? (answer.json() as Promise<{ active?: boolean }>) : null))
         .then((body) => {
           if (!left && body?.active) setNoticed(true)

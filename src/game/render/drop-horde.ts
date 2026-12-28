@@ -3,8 +3,8 @@
  * overrun. They are neither enemies nor obstacles. They stay until the squad is
  * down, when those nearby turn into the first zombies of wave 1.
  */
-import * as THREE from 'three'
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
+import * as THREE from "three"
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js"
 
 const COUNT = 1000
 /** Metres around the landing zone: the nearest, and the farthest. */
@@ -40,11 +40,11 @@ function figure(): THREE.BufferGeometry {
   const boxes = PARTS.map(([[w, h, d, x, y, z], color]) => {
     const box = new THREE.BoxGeometry(w, h, d).translate(x, y, z)
     const tint = new THREE.Color(color)
-    const colors = new Float32Array(box.attributes['position']!.count * 3)
+    const colors = new Float32Array(box.attributes["position"]!.count * 3)
 
     for (let i = 0; i < colors.length; i += 3) tint.toArray(colors, i)
 
-    box.setAttribute('color', new THREE.BufferAttribute(colors, 3))
+    box.setAttribute("color", new THREE.BufferAttribute(colors, 3))
     return box
   })
 
@@ -66,7 +66,7 @@ export interface HordeModel {
  */
 export function bakeZombie(scene: THREE.Object3D, clips: readonly THREE.AnimationClip[]): HordeModel | null {
   const model = scene.clone(true)
-  const walk = clips.find(({ name }) => name.startsWith('walk'))
+  const walk = clips.find(({ name }) => name.startsWith("walk"))
 
   if (walk) {
     const mixer = new THREE.AnimationMixer(model)
@@ -135,7 +135,7 @@ export class DropHorde {
       model?.material ?? new THREE.MeshBasicMaterial({ vertexColors: true }),
       this.#walkers.length,
     )
-    this.mesh.name = 'arrival-horde'
+    this.mesh.name = "arrival-horde"
     this.mesh.frustumCulled = false
     this.update(0)
   }

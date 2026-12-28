@@ -1,12 +1,12 @@
 /* What the players of a session tell each other, above the replicated tables. */
-import type { Tunes } from '@/game/data/stations'
-import type { Rejoin } from '@/game/systems/multiplayer/checkpoint'
-import type { BodyZone, WoundHit } from '@/game/entities/enemy/wounds'
-import type { ChestContent } from '@/game/systems/progression/loot-rolls'
-import type { ProjectileInput } from '@/game/systems/combat/projectile-system'
-import type { BeamFx, ParticleFx } from '@/game/weapons/types'
-import type { Row } from '@/game/net/world-delta'
-import type { DropMirror } from '@/game/systems/drop/drop-system'
+import type { Tunes } from "@/game/data/stations"
+import type { Rejoin } from "@/game/systems/multiplayer/checkpoint"
+import type { BodyZone, WoundHit } from "@/game/entities/enemy/wounds"
+import type { ChestContent } from "@/game/systems/progression/loot-rolls"
+import type { ProjectileInput } from "@/game/systems/combat/projectile-system"
+import type { BeamFx, ParticleFx } from "@/game/weapons/types"
+import type { Row } from "@/game/net/world-delta"
+import type { DropMirror } from "@/game/systems/drop/drop-system"
 
 export type Point = {
   x: number
@@ -17,113 +17,113 @@ export type Point = {
 /** Changes of the scenery, played by every player. */
 export type SceneAction =
   | {
-      type: 'gunfire'
+      type: "gunfire"
       weapon: string
       aim: Point
       beams: readonly BeamFx[]
       particles: readonly ParticleFx[]
     }
   | {
-      type: 'round'
+      type: "round"
       round: ProjectileInput
     }
   | {
-      type: 'blast'
+      type: "blast"
       x: number
       y: number
       z: number
       radius: number
     }
   | ({
-      type: 'weapon-added'
+      type: "weapon-added"
       weapon: string
       rarity: number
       tunes: Tunes
       tags: Record<string, number | string>
     } & Point)
   | ({
-      type: 'weapon-removed'
+      type: "weapon-removed"
       weapon: string
     } & Point)
 
 /** A player opens or leaves their pause menu. */
 export type PauseAction = {
-  type: 'pause'
+  type: "pause"
   paused: boolean
 }
 
 /** The vote of a player for the mod of the wave to come. */
 export type VoteAction = {
-  type: 'vote'
+  type: "vote"
   mod: string
 }
 
 /** Player to host. */
 export type GuestMessage =
-  | { type: 'ready' }
+  | { type: "ready" }
   | PauseAction
   | VoteAction
   | {
-      type: 'pose'
+      type: "pose"
       row: Row
     }
   | {
-      type: 'hit'
+      type: "hit"
       enemy: number
       damage: number
     }
   | {
-      type: 'wound'
+      type: "wound"
       enemy: number
       hit: WoundHit & { zone: BodyZone }
       damage: number
       shot: number
     }
   | {
-      type: 'open'
+      type: "open"
       chest: number
     }
   | {
-      type: 'take'
+      type: "take"
       pickup: number
     }
   /** What the player asks of the arrival: only the host decides. */
   | {
-      type: 'drop'
-      action: 'stand' | 'jump' | 'skip'
+      type: "drop"
+      action: "stand" | "jump" | "skip"
     }
   | SceneAction
 
 /** Host to players, sent with the snapshots. */
 export type HostEvent =
   | {
-      type: 'hurt'
+      type: "hurt"
       to: number
       damage: number
     }
   | {
-      type: 'shove'
+      type: "shove"
       to: number
       x: number
       z: number
       launch: number
     }
   | {
-      type: 'reward'
+      type: "reward"
       to: number
-      source: 'pickup' | 'chest'
+      source: "pickup" | "chest"
       content: ChestContent
     }
   | ({
-      type: 'restore'
+      type: "restore"
       to: number
     } & Rejoin)
   | {
-      type: 'end'
+      type: "end"
       victory: boolean
     }
   | {
-      type: 'drop'
+      type: "drop"
       state: DropMirror
       skipped: boolean
     }

@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect } from "react"
 
 /**
  * Calls `onPress` when a key of `codes` is pressed outside a text field, while
@@ -11,14 +11,14 @@ export function useKey(codes: readonly string[], onPress: (() => void) | undefin
     // Narrowed for the closure below.
     const press: () => void = onPress
     function handleKeyDown(event: KeyboardEvent) {
-      const typing = (event.target as Element | null)?.tagName === 'INPUT'
+      const typing = (event.target as Element | null)?.tagName === "INPUT"
 
       if (!codes.includes(event.code) || event.repeat || typing) return
       // The key must not be typed into the field it opens.
       event.preventDefault()
       press()
     }
-    window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
+    window.addEventListener("keydown", handleKeyDown)
+    return () => window.removeEventListener("keydown", handleKeyDown)
   }, [codes, onPress])
 }

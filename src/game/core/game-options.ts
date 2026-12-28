@@ -1,21 +1,21 @@
-import type { Wallet } from '@/shared/types/wallet'
-import type { DifficultyId } from '@/game/data/difficulties'
-import type { Session } from '@/game/net/session'
-import type { SoundOutput } from '@/game/systems/audio/synth'
-import type { CameraController, ControllableCamera } from '@/game/systems/camera/camera-controller'
-import type { InputSystem } from '@/game/systems/input/input-system'
-import type { PlayerInteractionSystem } from '@/game/systems/player/player-interaction-system'
-import type { PlayerPhysicsSystem } from '@/game/systems/player/player-physics-system'
-import type { WeaponRegistry } from '@/game/weapons/weapon-registry'
-import type { World } from '@/game/world/world'
-import type { EventBus } from '@/game/core/event-bus'
-import type { GameLoop } from '@/game/core/game-loop'
-import type { RenderingDependencies } from '@/game/core/rendering-stack'
+import type { Wallet } from "@/shared/types/wallet"
+import type { DifficultyId } from "@/game/data/difficulties"
+import type { Session } from "@/game/net/session"
+import type { SoundOutput } from "@/game/systems/audio/synth"
+import type { CameraController, ControllableCamera } from "@/game/systems/camera/camera-controller"
+import type { InputSystem } from "@/game/systems/input/input-system"
+import type { PlayerInteractionSystem } from "@/game/systems/player/player-interaction-system"
+import type { PlayerPhysicsSystem } from "@/game/systems/player/player-physics-system"
+import type { WeaponRegistry } from "@/game/weapons/weapon-registry"
+import type { World } from "@/game/world/world"
+import type { EventBus } from "@/game/core/event-bus"
+import type { GameLoop } from "@/game/core/game-loop"
+import type { RenderingDependencies } from "@/game/core/rendering-stack"
 
 /** Optional overrides of the game collaborators, used by tests. */
 export interface GameOptions extends Partial<RenderingDependencies> {
   eventBus?: EventBus
-  loop?: Pick<GameLoop, 'start' | 'stop'> & Partial<Pick<GameLoop, 'maxFps' | 'fps'>>
+  loop?: Pick<GameLoop, "start" | "stop"> & Partial<Pick<GameLoop, "maxFps" | "fps">>
   canvas?: HTMLCanvasElement | null
   width?: number
   height?: number
@@ -39,7 +39,7 @@ export interface GameOptions extends Partial<RenderingDependencies> {
 }
 
 /** Which collaborators the game built itself, and therefore disposes. */
-export type Owned = Record<keyof RenderingDependencies | 'world' | 'weaponRegistry', boolean>
+export type Owned = Record<keyof RenderingDependencies | "world" | "weaponRegistry", boolean>
 
 /** What the player starts a run with. */
 export interface RunOptions {

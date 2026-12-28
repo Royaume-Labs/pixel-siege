@@ -1,4 +1,4 @@
-import { Gauge } from '@/ui/components/gauge'
+import { Gauge } from "@/ui/components/gauge"
 
 export interface StatBarProps {
   label: string

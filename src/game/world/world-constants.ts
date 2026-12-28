@@ -8,6 +8,6 @@ export interface Point {
 export const WORLD_HALF_EXTENT = 80
 
 /** Seed used when none is given. */
-export const DEFAULT_SEED = 'ROYAUME'
+export const DEFAULT_SEED = "ROYAUME"
 
 export const DEFAULT_SPAWN: Readonly<Point> = Object.freeze({ x: 0, z: 0 })

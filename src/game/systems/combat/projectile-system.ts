@@ -1,14 +1,14 @@
-import { WORLD_HALF_EXTENT } from '@/game/world/world-constants'
-import { WEAPON_EVENTS } from '@/game/weapons/weapon-events'
-import type { EnemyView, HitTarget, ProjectileSpec, Vec3, WorldQueries } from '@/game/weapons/types'
-import type { EventEmitter } from '@/game/core/event-bus'
+import { WORLD_HALF_EXTENT } from "@/game/world/world-constants"
+import { WEAPON_EVENTS } from "@/game/weapons/weapon-events"
+import type { EnemyView, HitTarget, ProjectileSpec, Vec3, WorldQueries } from "@/game/weapons/types"
+import type { EventEmitter } from "@/game/core/event-bus"
 
 const EMPTY_LIST = Object.freeze([])
 /** What `spawn` accepts: a position, the rest has a default. */
 export type ProjectileInput = Vec3 & Partial<ProjectileSpec> & { radius?: number }
 
 /** Runtime record of a projectile in flight. */
-export interface ProjectileRecord extends Omit<ProjectileSpec, 'definitionId' | 'weaponId'> {
+export interface ProjectileRecord extends Omit<ProjectileSpec, "definitionId" | "weaponId"> {
   definitionId: string | null
   weaponId: string | null
   maxLife: number
@@ -43,11 +43,11 @@ export interface ProjectileSystemOptions {
  */
 export class ProjectileSystem {
   declare projectiles: ProjectileRecord[]
-  declare onImpact: ProjectileSystemOptions['onImpact']
+  declare onImpact: ProjectileSystemOptions["onImpact"]
   declare world: WorldQueries | null
   declare events: EventEmitter | null
   declare disposed: boolean
-  declare onSpawn: ProjectileSystemOptions['onSpawn']
+  declare onSpawn: ProjectileSystemOptions["onSpawn"]
   declare worldHalfExtent: number
   declare getEnemyViews: () => readonly EnemyView[]
   /**
@@ -62,8 +62,8 @@ export class ProjectileSystem {
     worldHalfExtent = WORLD_HALF_EXTENT,
     onSpawn = null,
   }: ProjectileSystemOptions = {}) {
-    if (onImpact !== null && typeof onImpact !== 'function') {
-      throw new TypeError('ProjectileSystem onImpact must be a function')
+    if (onImpact !== null && typeof onImpact !== "function") {
+      throw new TypeError("ProjectileSystem onImpact must be a function")
     }
 
     this.events = events
@@ -84,10 +84,10 @@ export class ProjectileSystem {
    */
   spawn(spec: ProjectileInput): ProjectileRecord {
     if (this.disposed) {
-      throw new Error('Cannot spawn a projectile on a disposed system')
+      throw new Error("Cannot spawn a projectile on a disposed system")
     }
-    if (!spec || typeof spec !== 'object') {
-      throw new TypeError('Projectile spec must be an object')
+    if (!spec || typeof spec !== "object") {
+      throw new TypeError("Projectile spec must be an object")
     }
 
     const record = {
@@ -112,7 +112,7 @@ export class ProjectileSystem {
       radius: spec.radius ?? 0,
     } as ProjectileRecord
 
-    for (const field of ['x', 'y', 'z', 'vx', 'vy', 'vz'] as const) {
+    for (const field of ["x", "y", "z", "vx", "vy", "vz"] as const) {
       if (!Number.isFinite(record[field])) {
         throw new RangeError(`Projectile ${field} must be a finite number`)
       }

@@ -2,8 +2,8 @@
  * A private game kept on the server between two sittings: the run as it was
  * left. Sent by the browser, so checked on arrival.
  */
-import { isWeapon, parseSavedRun, type SavedRun, type SavedWeapon } from '@/shared/types/saved-run'
-import { isCount, isList, isShape, isText } from '@/shared/utils/shape'
+import { isWeapon, parseSavedRun, type SavedRun, type SavedWeapon } from "@/shared/types/saved-run"
+import { isCount, isList, isShape, isText } from "@/shared/utils/shape"
 
 /** What one player carries. */
 export interface SavedKit {
@@ -27,7 +27,7 @@ export interface SavedGame {
   weapons: SavedWeapon[]
   mods: string[]
   guard: number
-  supplies?: SavedKit['supplies']
+  supplies?: SavedKit["supplies"]
   /** The other players of the session, in the order they joined: from the games saved before the server held those of a session alone. */
   guests?: SavedKit[]
   /**
@@ -46,7 +46,7 @@ const mod = isText(64, false)
 export function parseSavedKit(value: unknown): SavedKit | null {
   const kit = value as SavedKit
 
-  if (!isShape({ weapons: isList(32, isWeapon), mods: isList(32, mod), guard: isCount }, ['supplies'])(value)) {
+  if (!isShape({ weapons: isList(32, isWeapon), mods: isList(32, mod), guard: isCount }, ["supplies"])(value)) {
     return null
   }
 
@@ -59,17 +59,17 @@ export function parseSavedGame(value: unknown): SavedGame | null {
 
   if (
     !isShape({ seed: mod, difficulty: mod, wave: isCount, score: isCount, weapons: isList(32, isWeapon), mods: isList(32, mod), guard: isCount }, [
-      'kills',
-      'supplies',
-      'guests',
-      'code',
-      'state',
+      "kills",
+      "supplies",
+      "guests",
+      "code",
+      "state",
     ])(value) ||
     game.wave < 1 ||
     (game.kills !== undefined && !isCount(game.kills)) ||
     (game.supplies !== undefined && !isSupplies(game.supplies)) ||
     (game.guests !== undefined && !isList(32, (kit) => !!parseSavedKit(kit))(game.guests)) ||
-    (game.code !== undefined && !(typeof game.code === 'string' && /^[A-Z2-9]{5}$/.test(game.code))) ||
+    (game.code !== undefined && !(typeof game.code === "string" && /^[A-Z2-9]{5}$/.test(game.code))) ||
     (game.state !== undefined && !parseSavedRun(game.state))
   ) {
     return null

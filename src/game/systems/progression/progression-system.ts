@@ -1,28 +1,28 @@
-import { composeWave } from '@/game/systems/progression/zombie-spawner'
-import { WAVES } from '@/game/data/waves'
-import { BOSS } from '@/game/data/boss'
-import { MOD_TIMERS } from '@/game/data/loot'
-import { MOD_UPGRADE_WEIGHT, MODS, modOf, modRarityWeight, type ModDefinition } from '@/game/data/mods'
-import { PLAYER_MOVEMENT } from '@/game/entities/player/player-state'
-import { MOD_EFFECTS, bigMagMultiplier, hasMod, modEntry, modLevel } from '@/game/weapons/weapon-modifiers'
-import { ENEMY_EVENTS, type EnemySystem } from '@/game/systems/enemies/enemy-system'
-import { randomSpotInSight } from '@/game/world/spot-in-sight'
-import type { DifficultyDefinition } from '@/game/data/difficulties'
-import type { EventBus } from '@/game/core/event-bus'
-import type { Player } from '@/game/entities/player/player'
-import type { World } from '@/game/world/world'
-import type { Draw } from '@/game/systems/progression/loot-rolls'
-import type { SavedProgression } from '@/shared/types/saved-run'
+import { composeWave } from "@/game/systems/progression/zombie-spawner"
+import { WAVES } from "@/game/data/waves"
+import { BOSS } from "@/game/data/boss"
+import { MOD_TIMERS } from "@/game/data/loot"
+import { MOD_UPGRADE_WEIGHT, MODS, modOf, modRarityWeight, type ModDefinition } from "@/game/data/mods"
+import { PLAYER_MOVEMENT } from "@/game/entities/player/player-state"
+import { MOD_EFFECTS, bigMagMultiplier, hasMod, modEntry, modLevel } from "@/game/weapons/weapon-modifiers"
+import { ENEMY_EVENTS, type EnemySystem } from "@/game/systems/enemies/enemy-system"
+import { randomSpotInSight } from "@/game/world/spot-in-sight"
+import type { DifficultyDefinition } from "@/game/data/difficulties"
+import type { EventBus } from "@/game/core/event-bus"
+import type { Player } from "@/game/entities/player/player"
+import type { World } from "@/game/world/world"
+import type { Draw } from "@/game/systems/progression/loot-rolls"
+import type { SavedProgression } from "@/shared/types/saved-run"
 
 export const PROGRESSION_EVENTS = Object.freeze({
-  WAVE_STARTED: 'wave-started',
-  WAVE_CLEARED: 'wave-cleared',
-  RUN_COMPLETED: 'run-completed',
-  MOD_APPLIED: 'mod-applied',
-  SCORE_CHANGED: 'score-changed',
+  WAVE_STARTED: "wave-started",
+  WAVE_CLEARED: "wave-cleared",
+  RUN_COMPLETED: "run-completed",
+  MOD_APPLIED: "mod-applied",
+  SCORE_CHANGED: "score-changed",
 })
 
-export type WavePhase = 'idle' | 'fighting' | 'choosing' | 'break' | 'completed'
+export type WavePhase = "idle" | "fighting" | "choosing" | "break" | "completed"
 
 /** What the host tells the others of the vote, in the row of the run. */
 export interface VoteRow {
@@ -36,9 +36,9 @@ export interface VoteRow {
   chosen?: string
 }
 
-export type MirroredRun = Pick<ProgressionSystem, 'wave' | 'score' | 'phase' | 'breakLeft' | 'pending'> & VoteRow
+export type MirroredRun = Pick<ProgressionSystem, "wave" | "score" | "phase" | "breakLeft" | "pending"> & VoteRow
 
-export type ProgressionWorld = Pick<World, 'rayWorld' | 'heightAt' | 'spawnManager'>
+export type ProgressionWorld = Pick<World, "rayWorld" | "heightAt" | "spawnManager">
 
 export interface ProgressionSystemOptions {
   events: EventBus
@@ -73,9 +73,9 @@ export function waveQueue(wave: number, countFactor: number, random: Draw, playe
   return composeWave(wave, size, random, previous)
 }
 
-const join = (values: readonly number[]) => values.join('|')
+const join = (values: readonly number[]) => values.join("|")
 
-const split = (text: string | undefined) => (text ? text.split('|').map(Number) : [])
+const split = (text: string | undefined) => (text ? text.split("|").map(Number) : [])
 
 /** Waves, score, mods and shield timers of a run. */
 export class ProgressionSystem {
@@ -83,7 +83,7 @@ export class ProgressionSystem {
   /** Kinds of the last wave, drawn less often in the next one. */
   #previous: ReadonlySet<string> = new Set()
   score = 0
-  phase: WavePhase = 'idle'
+  phase: WavePhase = "idle"
   /** Seconds left before the next wave while `phase` is `break`. */
   breakLeft = 0
   /** Mods on offer while `phase` is `choosing`: the same for the whole squad. */
@@ -127,7 +127,7 @@ export class ProgressionSystem {
   /** What the host publishes of the vote. */
   voteRow(): VoteRow {
     return {
-      offer: this.offer.map(({ id }) => id).join('|'),
+      offer: this.offer.map(({ id }) => id).join("|"),
       tally: join(this.tally),
       voters: this.voters,
       choiceLeft: Math.ceil(this.choiceLeft),
@@ -140,8 +140,8 @@ export class ProgressionSystem {
     const { events } = this.#options
     const started = run.wave !== this.wave
     // Also one who joins while the squad votes: the offer comes with the row.
-    const cleared = run.phase === 'choosing' && !this.offer.length
-    const decided = this.phase === 'choosing' && run.phase !== 'choosing'
+    const cleared = run.phase === "choosing" && !this.offer.length
+    const decided = this.phase === "choosing" && run.phase !== "choosing"
     this.wave = run.wave
     this.score = run.score
     this.phase = run.phase
@@ -168,8 +168,8 @@ export class ProgressionSystem {
     }
 
     if (cleared) {
-      this.offer = (run.offer ?? '')
-        .split('|')
+      this.offer = (run.offer ?? "")
+        .split("|")
         .map((id) => modOf(id))
         .filter((mod): mod is ModDefinition => !!mod)
       this.voted = null
@@ -216,12 +216,12 @@ export class ProgressionSystem {
 
   /** Between two waves, put the mods to the vote again. */
   reoffer() {
-    if (this.phase === 'choosing' && !this.offer.length) this.#openVote()
+    if (this.phase === "choosing" && !this.offer.length) this.#openVote()
   }
 
   /** The waves go on without waiting for a mod to be chosen. */
   skipChoice() {
-    if (this.phase === 'choosing' && !this.offer.length) this.#startBreak()
+    if (this.phase === "choosing" && !this.offer.length) this.#startBreak()
   }
 
   /**
@@ -235,7 +235,7 @@ export class ProgressionSystem {
       yaw: number
     }[],
   ) {
-    if (this.phase !== 'fighting' || this.wave >= WAVES.total) return
+    if (this.phase !== "fighting" || this.wave >= WAVES.total) return
 
     for (const { x, z, yaw } of spots.slice(0, WAVES.liveCap)) {
       const kind = this.#queue.shift()
@@ -250,7 +250,7 @@ export class ProgressionSystem {
 
   /** Start the waves, from the first one unless told otherwise. */
   start(wave = 1) {
-    if (this.phase === 'idle') this.#startWave(wave)
+    if (this.phase === "idle") this.#startWave(wave)
   }
 
   addScore(points: number) {
@@ -259,7 +259,7 @@ export class ProgressionSystem {
   }
 
   update(dt: number) {
-    if (this.phase === 'choosing') {
+    if (this.phase === "choosing") {
       this.choiceLeft -= dt
       // Left alone to choose, the squad takes what most of it asked for.
       if (this.choiceLeft <= 0) this.#closeVote()
@@ -273,12 +273,12 @@ export class ProgressionSystem {
     const target = player.alive ? player : this.#options.getTarget?.()
 
     if (!target?.alive) return
-    if (this.phase === 'break') {
+    if (this.phase === "break") {
       this.breakLeft -= dt
       if (this.breakLeft <= 0) this.#startWave(this.wave + 1)
       return
     }
-    if (this.phase !== 'fighting') return
+    if (this.phase !== "fighting") return
 
     if (this.wave >= WAVES.total) this.#fightTheKing(dt)
     else if (this.#queue.length > 0) this.#spawnNext(target, dt)
@@ -349,9 +349,9 @@ export class ProgressionSystem {
     if (index < 0) player.mods.push(modEntry(id, level))
     else player.mods[index] = modEntry(id, level)
 
-    if (id === 'bigmag') this.#growMagazines(player, before)
+    if (id === "bigmag") this.#growMagazines(player, before)
 
-    if (id === 'dashplus') {
+    if (id === "dashplus") {
       player.movement.dashCooldown = Math.max(MOD_TIMERS.dashCooldown, PLAYER_MOVEMENT.dashCooldown / 2 ** level)
     }
 
@@ -395,13 +395,13 @@ export class ProgressionSystem {
       if (player.shieldT > 0) return
 
       const cooldown = Math.max(MOD_TIMERS.shieldCooldownMin, MOD_TIMERS.shieldCooldownBase - MOD_TIMERS.shieldCooldownPerWave * this.wave)
-      player.shieldCd = cooldown * MOD_TIMERS.shieldCooldownFactor ** modLevel(player.mods, 'shieldplus')
+      player.shieldCd = cooldown * MOD_TIMERS.shieldCooldownFactor ** modLevel(player.mods, "shieldplus")
     } else if (player.shieldCd > 0) {
       player.shieldCd = Math.max(0, player.shieldCd - dt)
     }
 
     // A point of health a second, by level, for whoever stands.
-    const regen = modLevel(player.mods, 'regen')
+    const regen = modLevel(player.mods, "regen")
 
     if (!regen || !player.alive || player.hp >= player.maxHp) return
 
@@ -445,7 +445,7 @@ export class ProgressionSystem {
     this.voted = null
     this.chosen = null
     this.choiceLeft = WAVES.choiceSeconds
-    this.phase = 'choosing'
+    this.phase = "choosing"
 
     if (this.offer.length) {
       this.#options.events.emit(PROGRESSION_EVENTS.WAVE_CLEARED, { wave: this.wave, offer: this.offer })
@@ -470,14 +470,14 @@ export class ProgressionSystem {
   }
 
   #startBreak() {
-    this.phase = 'break'
+    this.phase = "break"
     this.breakLeft = WAVES.breakTime
   }
 
   #startWave(wave: number) {
     const { difficulty, random, events } = this.#options
     this.wave = wave
-    this.phase = 'fighting'
+    this.phase = "fighting"
     this.#queue = waveQueue(wave, difficulty.count, random, this.#options.playerCount?.(), this.#previous)
     this.#previous = new Set(this.#queue)
     if (wave >= WAVES.total) this.#enthrone()
@@ -553,7 +553,7 @@ export class ProgressionSystem {
     const { events } = this.#options
 
     if (this.wave >= WAVES.total) {
-      this.phase = 'completed'
+      this.phase = "completed"
       events.emit(PROGRESSION_EVENTS.RUN_COMPLETED, { score: this.score, kills: this.#options.enemies.kills })
       return
     }

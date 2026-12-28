@@ -17,20 +17,20 @@
  * once. `idle` is kept for the closed chest. An export without the lid or
  * without the clip is refused.
  */
-import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { join, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
-import { append, decode, emptyShape, Glb, KINDS, kindOf, load, read, rotate, type Gltf, type Node } from '../shared/glb-merge.ts'
+import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
+import { join, resolve } from "node:path"
+import { fileURLToPath } from "node:url"
+import { append, decode, emptyShape, Glb, KINDS, kindOf, load, read, rotate, type Gltf, type Node } from "../shared/glb-merge.ts"
 
 /** The chests of the delivery, named as the owner does, by their style in the game. */
 export const CHESTS = {
-  coffre_ordinaire: 'ordinary',
-  coffre_militaire: 'military',
-  coffre_royaume: 'kingdom',
-  coffre_noble: 'noble',
-  coffre_royal: 'royal',
-  coffre_zombie: 'zombie',
-  coffre_ravitaillement: 'supply',
+  coffre_ordinaire: "ordinary",
+  coffre_militaire: "military",
+  coffre_royaume: "kingdom",
+  coffre_noble: "noble",
+  coffre_royal: "royal",
+  coffre_zombie: "zombie",
+  coffre_ravitaillement: "supply",
 } as const
 
 export type ChestStyle = (typeof CHESTS)[keyof typeof CHESTS]
@@ -38,15 +38,15 @@ export type ChestStyle = (typeof CHESTS)[keyof typeof CHESTS]
 /** Everything of a chest in the game is named after its model. */
 const modelOf = (style: ChestStyle) => `chest-${style}`
 /** The previews of the delivery, closed and open, kept beside the sources. */
-const PREVIEWS: Readonly<Record<string, string>> = { apercu: 'preview', apercu_ouvert: 'preview-open' }
+const PREVIEWS: Readonly<Record<string, string>> = { apercu: "preview", apercu_ouvert: "preview-open" }
 
-const MODELS = 'public/assets/models/loot'
-const ART = 'art/loot/chests'
-const MEASURES = 'src/game/data/chest-models.json'
+const MODELS = "public/assets/models/loot"
+const ART = "art/loot/chests"
+const MEASURES = "src/game/data/chest-models.json"
 /** The node the opening clip turns, the clip that opens, and the one a closed chest loops on. */
-const LID = 'lid'
-const OPENS = 'open'
-const IDLE = 'idle'
+const LID = "lid"
+const OPENS = "open"
+const IDLE = "idle"
 /** Seconds a held pose lasts: a clip needs two keys. */
 const HELD = 0.1
 const PNG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
@@ -61,7 +61,7 @@ export interface Measures {
   height: number
 }
 
-type Clip = Gltf['animations'][number]
+type Clip = Gltf["animations"][number]
 
 export interface ImportPaths {
   models?: string
@@ -104,7 +104,7 @@ function checked(gltf: Gltf, folder: string): Clip {
 
   if (lid === -1 || !holdsCube(lid)) throw new Error(`${folder}: no "${LID}" node with cubes under it`)
   if (!opening) throw new Error(`${folder}: no "${OPENS}" clip`)
-  if (!opening.channels.some(({ target }) => target.node === lid && target.path === 'rotation')) {
+  if (!opening.channels.some(({ target }) => target.node === lid && target.path === "rotation")) {
     throw new Error(`${folder}: the "${OPENS}" clip does not turn "${LID}"`)
   }
 
@@ -191,7 +191,7 @@ function clips(gltf: Gltf, data: Buffer, kept: Map<number, number>, glb: Glb, op
       const last = values.slice((values.length / gltf.accessors[output]!.count) * -1)
 
       return {
-        input: glb.accessor([0, HELD], 'SCALAR', false, true),
+        input: glb.accessor([0, HELD], "SCALAR", false, true),
         output: glb.accessor([...last, ...last], gltf.accessors[output]!.type),
         interpolation,
       }
@@ -200,7 +200,7 @@ function clips(gltf: Gltf, data: Buffer, kept: Map<number, number>, glb: Glb, op
   }
   const idle = gltf.animations.find(({ name }) => english(name, folder) === IDLE)
 
-  return [copy(opening, 'opening'), held, ...(idle ? [copy(idle, IDLE)] : [])]
+  return [copy(opening, "opening"), held, ...(idle ? [copy(idle, IDLE)] : [])]
 }
 
 /** Where the model stands in its own space, whatever the tree that holds its cubes. */
@@ -254,7 +254,7 @@ export function importChests(root: string, { models = MODELS, art = ART, measure
     if (!png.subarray(0, 8).equals(PNG)) throw new Error(`${folder}.png is not a PNG`)
 
     mkdirSync(join(art, model), { recursive: true })
-    writeFileSync(join(art, model, `${model}.bbmodel`), sourceOf(readFileSync(join(source, `${folder}.bbmodel`), 'utf8'), folder))
+    writeFileSync(join(art, model, `${model}.bbmodel`), sourceOf(readFileSync(join(source, `${folder}.bbmodel`), "utf8"), folder))
     writeFileSync(join(art, model, `${model}.png`), png)
 
     const { gltf, data } = load(join(source, `${folder}.gltf`))
@@ -280,12 +280,12 @@ export function importChests(root: string, { models = MODELS, art = ART, measure
   const lines = Object.entries(done).map(
     ([style, { base, halfX, halfZ, height }]) => `  "${style}": { "base": ${base}, "halfX": ${halfX}, "halfZ": ${halfZ}, "height": ${height} }`,
   )
-  writeFileSync(written, `{\n${lines.join(',\n')}\n}\n`)
+  writeFileSync(written, `{\n${lines.join(",\n")}\n}\n`)
   return done
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  if (!process.argv[2]) throw new Error('Missing the chests folder')
+  if (!process.argv[2]) throw new Error("Missing the chests folder")
 
   const imported = importChests(process.argv[2])
   console.log(`${Object.keys(imported).length} chests imported`)

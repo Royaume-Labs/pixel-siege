@@ -1,23 +1,23 @@
-import { useEffect, useMemo, useSyncExternalStore } from 'react'
+import { useEffect, useMemo, useSyncExternalStore } from "react"
 
-const TOUCH = '(pointer: coarse)'
-const PORTRAIT = '(orientation: portrait)'
+const TOUCH = "(pointer: coarse)"
+const PORTRAIT = "(orientation: portrait)"
 /** Under this height the screens take their compact layout. */
 const PHONE_HEIGHT = 500
 
 function subscribe(onChange: () => void) {
   const queries = [TOUCH, PORTRAIT].map((query) => window.matchMedia?.(query))
-  queries.forEach((query) => query?.addEventListener('change', onChange))
-  window.addEventListener('resize', onChange)
+  queries.forEach((query) => query?.addEventListener("change", onChange))
+  window.addEventListener("resize", onChange)
   return () => {
-    queries.forEach((query) => query?.removeEventListener('change', onChange))
-    window.removeEventListener('resize', onChange)
+    queries.forEach((query) => query?.removeEventListener("change", onChange))
+    window.removeEventListener("resize", onChange)
   }
 }
 
 /** `?touch` shows the touch controls on a computer, to try them. */
 function isTouch() {
-  return new URLSearchParams(window.location.search).has('touch') || Boolean(window.matchMedia?.(TOUCH).matches)
+  return new URLSearchParams(window.location.search).has("touch") || Boolean(window.matchMedia?.(TOUCH).matches)
 }
 
 const isPortrait = () => Boolean(window.matchMedia?.(PORTRAIT).matches)
@@ -31,7 +31,7 @@ export function useIsTouch() {
 }
 
 /** Parts of a run whose taps all go through pointer events. */
-const PLAY_AREA = '.touch-controls, .hud'
+const PLAY_AREA = ".touch-controls, .hud"
 
 /**
  * Keeps the page at its size. iOS Safari ignores `user-scalable=no` and can
@@ -50,9 +50,9 @@ export function blockZoom(page: Document) {
     event.preventDefault()
   }
   const listeners = [
-    ['touchstart', onTouchStart],
-    ['touchmove', onTouchMove],
-    ['gesturestart', onGesture],
+    ["touchstart", onTouchStart],
+    ["touchmove", onTouchMove],
+    ["gesturestart", onGesture],
   ] as const
 
   for (const [type, listener] of listeners) {
@@ -78,8 +78,8 @@ export function useTouchScreen() {
 
   useEffect(() => {
     const { classList } = document.documentElement
-    classList.toggle('touch', touch)
-    classList.toggle('phone', phone)
+    classList.toggle("touch", touch)
+    classList.toggle("phone", phone)
   }, [touch, phone])
 
   useEffect(() => (touch ? blockZoom(document) : undefined), [touch])
@@ -92,9 +92,9 @@ export function useTouchScreen() {
  * player turns the phone). Must follow a tap.
  */
 export function enterLandscape() {
-  const orientation = window.screen.orientation as ScreenOrientation & { lock?: (orientation: 'landscape') => Promise<void> }
+  const orientation = window.screen.orientation as ScreenOrientation & { lock?: (orientation: "landscape") => Promise<void> }
   document.documentElement
     .requestFullscreen?.()
-    .then(() => orientation?.lock?.('landscape'))
+    .then(() => orientation?.lock?.("landscape"))
     .catch(() => {})
 }

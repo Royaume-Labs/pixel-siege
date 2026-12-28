@@ -1,8 +1,8 @@
 /* The weapons lying near the player, drawn from their rigged models. */
-import * as THREE from 'three'
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
-import { armAssetId } from '@/game/data/kingdom-arms'
-import type { ModelSource } from '@/game/render/model-factory'
+import * as THREE from "three"
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js"
+import { armAssetId } from "@/game/data/kingdom-arms"
+import type { ModelSource } from "@/game/render/model-factory"
 
 /** Past this distance a weapon on the ground is not worth a draw call. */
 const VIEW_DISTANCE = 50
@@ -39,7 +39,7 @@ export class GroundWeaponsView {
 
   constructor(modelFactory: ModelSource) {
     this.modelFactory = modelFactory
-    this.group.name = 'ground-weapons'
+    this.group.name = "ground-weapons"
   }
 
   update(
@@ -95,7 +95,7 @@ export class GroundWeaponsView {
 
         shown.group.add(object.clone())
       })
-      .catch((error: unknown) => console.error('Cannot show a weapon on the ground', error))
+      .catch((error: unknown) => console.error("Cannot show a weapon on the ground", error))
     return shown
   }
 
@@ -136,7 +136,7 @@ export class GroundWeaponsView {
 
       for (const part of group) part.dispose()
 
-      if (!geometry) throw new Error('Unsupported weapon model')
+      if (!geometry) throw new Error("Unsupported weapon model")
 
       if (this.disposed) geometry.dispose()
       else this.geometries.push(geometry)

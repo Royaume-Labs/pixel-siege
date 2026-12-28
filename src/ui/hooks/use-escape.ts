@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef } from "react"
 
 /** Calls `onEscape` when Escape is pressed, while `onEscape` is set. */
 export function useEscape(onEscape: (() => void) | undefined) {
@@ -8,10 +8,10 @@ export function useEscape(onEscape: (() => void) | undefined) {
     // Narrowed for the closure below.
     const escape: () => void = onEscape
     function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === 'Escape' && !event.repeat) escape()
+      if (event.key === "Escape" && !event.repeat) escape()
     }
-    window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
+    window.addEventListener("keydown", handleKeyDown)
+    return () => window.removeEventListener("keydown", handleKeyDown)
   }, [onEscape])
 }
 
@@ -34,19 +34,19 @@ export function useEscapeRelease(onEscape: (() => void) | undefined) {
     // The release of the press that opened the screen does not count.
     let pressed = false
     function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === 'Escape' && !event.repeat) pressed = true
+      if (event.key === "Escape" && !event.repeat) pressed = true
     }
     function handleKeyUp(event: KeyboardEvent) {
-      if (event.key !== 'Escape' || !pressed) return
+      if (event.key !== "Escape" || !pressed) return
 
       pressed = false
       latest.current?.()
     }
-    window.addEventListener('keydown', handleKeyDown)
-    window.addEventListener('keyup', handleKeyUp)
+    window.addEventListener("keydown", handleKeyDown)
+    window.addEventListener("keyup", handleKeyUp)
     return () => {
-      window.removeEventListener('keydown', handleKeyDown)
-      window.removeEventListener('keyup', handleKeyUp)
+      window.removeEventListener("keydown", handleKeyDown)
+      window.removeEventListener("keyup", handleKeyUp)
     }
   }, [active])
 }

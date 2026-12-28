@@ -1,5 +1,5 @@
-import * as THREE from 'three'
-import type { Atmosphere } from '@/game/world/environment/atmosphere'
+import * as THREE from "three"
+import type { Atmosphere } from "@/game/world/environment/atmosphere"
 
 /*
  * Draws an `Atmosphere`: the sky with its sun, stars and clouds, the two lights

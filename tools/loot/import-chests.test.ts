@@ -1,13 +1,13 @@
-﻿import { execFileSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
-import { fileURLToPath } from 'node:url'
-import { afterEach, describe, expect, it } from 'vitest'
-import { CHESTS, importChests, type ImportPaths, type Measures } from './import-chests.ts'
+﻿import { execFileSync } from "node:child_process"
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
+import { fileURLToPath } from "node:url"
+import { afterEach, describe, expect, it } from "vitest"
+import { CHESTS, importChests, type ImportPaths, type Measures } from "./import-chests.ts"
 
-const ROOT = fileURLToPath(new URL('../..', import.meta.url))
-const TOOL = 'tools/loot/import-chests.ts'
+const ROOT = fileURLToPath(new URL("../..", import.meta.url))
+const TOOL = "tools/loot/import-chests.ts"
 const PNG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0])
 const WIDTHS = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 } as const
 const FACES = [
@@ -71,7 +71,7 @@ const FACES = [
 const sourceOf = (folder: string) =>
   JSON.stringify({
     name: folder,
-    textures: [{ name: folder, source: `data:image/png;base64,${PNG.toString('base64')}` }],
+    textures: [{ name: folder, source: `data:image/png;base64,${PNG.toString("base64")}` }],
     elements: [],
   })
 
@@ -81,7 +81,7 @@ const sourceOf = (folder: string) =>
  * rune under `fx_rune` on the lid, and the clips asked for. The root carries
  * the French name of the model.
  */
-function gltf(name: string, clips: readonly string[], lid = true, turns = true, body = 'body_core') {
+function gltf(name: string, clips: readonly string[], lid = true, turns = true, body = "body_core") {
   const bytes: Buffer[] = []
   const views: object[] = []
   const accessors: object[] = []
@@ -133,18 +133,18 @@ function gltf(name: string, clips: readonly string[], lid = true, turns = true, 
     const indices = Buffer.alloc(index.length * 2)
     index.forEach((value, at) => indices.writeUInt16LE(value, at * 2))
     return {
-      attributes: { POSITION: floats(position, 'VEC3', true), NORMAL: floats(normal, 'VEC3'), TEXCOORD_0: floats(uv, 'VEC2') },
-      indices: add(indices, 5123, 'SCALAR'),
+      attributes: { POSITION: floats(position, "VEC3", true), NORMAL: floats(normal, "VEC3"), TEXCOORD_0: floats(uv, "VEC2") },
+      indices: add(indices, 5123, "SCALAR"),
     }
   }
   const nodes = [
     {
-      name: 'lid_core',
+      name: "lid_core",
       mesh: 0,
       translation: [-0.5, 0, -1],
     },
     {
-      name: lid ? 'lid' : 'cover',
+      name: lid ? "lid" : "cover",
       translation: [0, 0, 0.5],
       children: [0, 4],
     },
@@ -155,16 +155,16 @@ function gltf(name: string, clips: readonly string[], lid = true, turns = true, 
       scale: [1, 0.6, 1],
     },
     {
-      name: 'body',
+      name: "body",
       children: [2],
     },
     {
-      name: 'fx_rune',
+      name: "fx_rune",
       translation: [0.4, 0.8, -0.9],
       children: [5],
     },
     {
-      name: 'rune',
+      name: "rune",
       mesh: 2,
       scale: [0.1, 0.1, 0.1],
     },
@@ -173,38 +173,38 @@ function gltf(name: string, clips: readonly string[], lid = true, turns = true, 
       children: [1, 3],
     },
   ]
-  const sampler = (times: number[], values: number[], type: string) => ({ input: floats(times, 'SCALAR', true), output: floats(values, type) })
+  const sampler = (times: number[], values: number[], type: string) => ({ input: floats(times, "SCALAR", true), output: floats(values, type) })
   const turned = {
     sampler: 0,
-    target: { node: turns ? 1 : 3, path: 'rotation' },
+    target: { node: turns ? 1 : 3, path: "rotation" },
   }
   const rune = {
     sampler: 1,
-    target: { node: 4, path: 'scale' },
+    target: { node: 4, path: "scale" },
   }
   const animations = {
     open: {
-      name: 'open',
+      name: "open",
       samplers: [
-        sampler([0, 0.5], [0, 0, 0, 1, 0.42, 0, 0, 0.91], 'VEC4'),
-        sampler([0, 0.5], [1, 1, 1, 1.2, 1.2, 1.2], 'VEC3'),
+        sampler([0, 0.5], [0, 0, 0, 1, 0.42, 0, 0, 0.91], "VEC4"),
+        sampler([0, 0.5], [1, 1, 1, 1.2, 1.2, 1.2], "VEC3"),
       ],
       channels: [turned, rune],
     },
     close: {
-      name: 'close',
-      samplers: [sampler([0, 0.5], [0.42, 0, 0, 0.91, 0, 0, 0, 1], 'VEC4')],
+      name: "close",
+      samplers: [sampler([0, 0.5], [0.42, 0, 0, 0.91, 0, 0, 0, 1], "VEC4")],
       channels: [turned],
     },
     idle: {
-      name: 'idle',
-      samplers: [sampler([0, 1, 2], [1, 1, 1, 1.1, 1.1, 1.1, 1, 1, 1], 'VEC3')],
+      name: "idle",
+      samplers: [sampler([0, 1, 2], [1, 1, 1, 1.1, 1.1, 1.1, 1, 1, 1], "VEC3")],
       channels: [{ sampler: 0, target: rune.target }],
     },
   }
 
   return JSON.stringify({
-    asset: { version: '2.0' },
+    asset: { version: "2.0" },
     scene: 0,
     scenes: [
       {
@@ -228,11 +228,11 @@ function gltf(name: string, clips: readonly string[], lid = true, turns = true, 
     ],
     textures: [{ sampler: 0, source: 0, name }],
     samplers: [{ magFilter: 9728, minFilter: 9728 }],
-    images: [{ uri: `data:image/png;base64,${PNG.toString('base64')}` }],
+    images: [{ uri: `data:image/png;base64,${PNG.toString("base64")}` }],
     animations: clips.map((clip) => animations[clip as keyof typeof animations]),
     accessors,
     bufferViews: views,
-    buffers: [{ uri: `data:application/octet-stream;base64,${Buffer.concat(bytes).toString('base64')}`, byteLength: length }],
+    buffers: [{ uri: `data:application/octet-stream;base64,${Buffer.concat(bytes).toString("base64")}`, byteLength: length }],
   })
 }
 
@@ -240,8 +240,8 @@ function gltf(name: string, clips: readonly string[], lid = true, turns = true, 
  * A delivery of a chest per style, each the export described, in the folders
  * the owner names in French, with the previews of the set.
  */
-function delivery(clips: readonly string[], lid = true, turns = true, body = 'body_core') {
-  const root = mkdtempSync(join(tmpdir(), 'chests-'))
+function delivery(clips: readonly string[], lid = true, turns = true, body = "body_core") {
+  const root = mkdtempSync(join(tmpdir(), "chests-"))
   roots.push(root)
 
   for (const folder of Object.keys(CHESTS)) {
@@ -251,20 +251,20 @@ function delivery(clips: readonly string[], lid = true, turns = true, body = 'bo
     writeFileSync(join(root, folder, `${folder}.png`), PNG)
   }
 
-  writeFileSync(join(root, 'apercu.png'), PNG)
-  writeFileSync(join(root, 'apercu_ouvert.png'), PNG)
+  writeFileSync(join(root, "apercu.png"), PNG)
+  writeFileSync(join(root, "apercu_ouvert.png"), PNG)
 
   return root
 }
 
 /** An empty folder the tool writes into. */
 function output(): ImportPaths {
-  const out = mkdtempSync(join(tmpdir(), 'chests-out-'))
+  const out = mkdtempSync(join(tmpdir(), "chests-out-"))
   roots.push(out)
   return {
-    models: join(out, 'models'),
-    art: join(out, 'art'),
-    measures: join(out, 'measures.json'),
+    models: join(out, "models"),
+    art: join(out, "art"),
+    measures: join(out, "measures.json"),
   }
 }
 
@@ -281,7 +281,7 @@ function glb(path: string) {
     min?: number[]
     max?: number[]
   }
-  const json = JSON.parse(file.toString('utf8', 20, 20 + size)) as {
+  const json = JSON.parse(file.toString("utf8", 20, 20 + size)) as {
     nodes: {
       name: string
       children?: number[]
@@ -326,7 +326,7 @@ function glb(path: string) {
   return {
     json,
     values,
-    head: file.toString('utf8', 20, 20 + size),
+    head: file.toString("utf8", 20, 20 + size),
   }
 }
 
@@ -336,25 +336,25 @@ afterEach(() => {
   for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true })
 })
 
-describe('importChests', () => {
-  it('renames everything in English, keeps the sources, writes a merged model per style and their measures', () => {
+describe("importChests", () => {
+  it("renames everything in English, keeps the sources, writes a merged model per style and their measures", () => {
     const paths = output()
-    const measures = importChests(delivery(['open', 'close', 'idle']), paths)
+    const measures = importChests(delivery(["open", "close", "idle"]), paths)
 
     expect(Object.keys(measures)).toEqual(Object.values(CHESTS))
     // The lowest cube starts 0.6 under the pivot; the chest spans a metre either way and 1.6 up.
     const expected: Measures = { base: 0.6, halfX: 0.5, halfZ: 0.5, height: 1.6 }
     expect(measures.military).toEqual(expected)
-    expect(JSON.parse(readFileSync(paths.measures!, 'utf8'))).toEqual(measures)
+    expect(JSON.parse(readFileSync(paths.measures!, "utf8"))).toEqual(measures)
 
     const models = Object.values(CHESTS).map((style) => `chest-${style}`)
     expect(readdirSync(paths.models!).sort()).toEqual(models.map((model) => `${model}.glb`).sort())
-    expect(readdirSync(paths.art!).sort()).toEqual([...models, 'preview-open.png', 'preview.png'].sort())
+    expect(readdirSync(paths.art!).sort()).toEqual([...models, "preview-open.png", "preview.png"].sort())
 
     for (const [folder, style] of Object.entries(CHESTS)) {
       const model = `chest-${style}`
       // The source kept names its model and its texture as the game does; the folder of the owner is not kept.
-      expect(JSON.parse(readFileSync(join(paths.art!, model, `${model}.bbmodel`), 'utf8'))).toEqual({
+      expect(JSON.parse(readFileSync(join(paths.art!, model, `${model}.bbmodel`), "utf8"))).toEqual({
         name: model,
         textures: [{ name: model, source: expect.any(String) }],
         elements: [],
@@ -363,24 +363,24 @@ describe('importChests', () => {
       expect(folder).not.toBe(model)
     }
 
-    expect(readFileSync(join(paths.art!, 'preview-open.png')).equals(PNG)).toBe(true)
+    expect(readFileSync(join(paths.art!, "preview-open.png")).equals(PNG)).toBe(true)
 
-    const { json, values, head } = glb(join(paths.models!, 'chest-royal.glb'))
+    const { json, values, head } = glb(join(paths.models!, "chest-royal.glb"))
     // Nothing of the delivery's French is left in the model.
     expect(head).toMatch(/^[ -~]*$/)
-    expect(head).not.toContain('coffre')
+    expect(head).not.toContain("coffre")
     // A node a clip moves comes before the mesh of its parent, merged after its children.
-    expect(json.nodes.map(({ name }) => name)).toEqual(['chest-royal', 'lid', 'fx_rune', 'fx_rune_cubes', 'lid_cubes', 'body', 'body_cubes'])
-    expect(json.meshes.map(({ name }) => name)).toEqual(['fx_rune_cubes', 'lid_cubes', 'body_cubes'])
+    expect(json.nodes.map(({ name }) => name)).toEqual(["chest-royal", "lid", "fx_rune", "fx_rune_cubes", "lid_cubes", "body", "body_cubes"])
+    expect(json.meshes.map(({ name }) => name)).toEqual(["fx_rune_cubes", "lid_cubes", "body_cubes"])
     expect(json.nodes[1]!.translation).toEqual([0, 0, 0.5])
     expect(json.nodes[1]!.children).toEqual([2, 4])
     expect(json.nodes[2]).toMatchObject({
       translation: [0.4, 0.8, -0.9],
       children: [3],
     })
-    expect(json.materials.map(({ name }) => name)).toEqual(['solid', 'glow', 'ghost'])
-    expect(json.images).toEqual([{ bufferView: expect.any(Number), mimeType: 'image/png' }])
-    expect(json.animations.map(({ name }) => name)).toEqual(['opening', 'open', 'idle'])
+    expect(json.materials.map(({ name }) => name)).toEqual(["solid", "glow", "ghost"])
+    expect(json.images).toEqual([{ bufferView: expect.any(Number), mimeType: "image/png" }])
+    expect(json.animations.map(({ name }) => name)).toEqual(["opening", "open", "idle"])
 
     // One mesh per node kept: the rune, a cube of its own under `fx_rune`, scaled by its node.
     const bounds = (node: number) => {
@@ -395,8 +395,8 @@ describe('importChests', () => {
 
     const [opening, open, idle] = json.animations
     expect(opening!.channels.map(({ target }) => [json.nodes[target.node]!.name, target.path])).toEqual([
-      ['lid', 'rotation'],
-      ['fx_rune', 'scale'],
+      ["lid", "rotation"],
+      ["fx_rune", "scale"],
     ])
     expect(values(opening!.samplers[0]!.input)).toEqual([0, 0.5])
     expect(values(opening!.samplers[0]!.output)).toEqual([0, 0, 0, 1, 0.42, 0, 0, 0.91])
@@ -404,31 +404,31 @@ describe('importChests', () => {
     expect(values(open!.samplers[0]!.input)).toEqual([0, 0.1])
     expect(values(open!.samplers[0]!.output)).toEqual([0.42, 0, 0, 0.91, 0.42, 0, 0, 0.91])
     expect(values(open!.samplers[1]!.output)).toEqual([1.2, 1.2, 1.2, 1.2, 1.2, 1.2])
-    expect(idle!.channels.map(({ target }) => [json.nodes[target.node]!.name, target.path])).toEqual([['fx_rune', 'scale']])
+    expect(idle!.channels.map(({ target }) => [json.nodes[target.node]!.name, target.path])).toEqual([["fx_rune", "scale"]])
     expect(values(idle!.samplers[0]!.input)).toEqual([0, 1, 2])
   })
 
-  it('goes without an idle clip', () => {
+  it("goes without an idle clip", () => {
     const paths = output()
-    importChests(delivery(['open', 'close']), paths)
+    importChests(delivery(["open", "close"]), paths)
 
-    expect(glb(join(paths.models!, 'chest-ordinary.glb')).json.animations.map(({ name }) => name)).toEqual(['opening', 'open'])
+    expect(glb(join(paths.models!, "chest-ordinary.glb")).json.animations.map(({ name }) => name)).toEqual(["opening", "open"])
   })
 
-  it('refuses an export without the opening clip, the lid, or the one turning the other', () => {
+  it("refuses an export without the opening clip, the lid, or the one turning the other", () => {
     const paths = output()
 
-    expect(() => importChests(delivery(['idle', 'close']), paths)).toThrow(/no "open" clip/)
-    expect(() => importChests(delivery(['open'], false), paths)).toThrow(/no "lid" node/)
-    expect(() => importChests(delivery(['open'], true, false), paths)).toThrow(/does not turn "lid"/)
-    expect(() => importChests(mkdtempSync(join(tmpdir(), 'chests-')), paths)).toThrow(/ENOENT/)
+    expect(() => importChests(delivery(["idle", "close"]), paths)).toThrow(/no "open" clip/)
+    expect(() => importChests(delivery(["open"], false), paths)).toThrow(/no "lid" node/)
+    expect(() => importChests(delivery(["open"], true, false), paths)).toThrow(/does not turn "lid"/)
+    expect(() => importChests(mkdtempSync(join(tmpdir(), "chests-")), paths)).toThrow(/ENOENT/)
   })
 
-  it('refuses a name the delivery still gives in French', () => {
-    expect(() => importChests(delivery(['open'], true, true, 'corps_piÃ¨ce'), output())).toThrow(/is not English/)
+  it("refuses a name the delivery still gives in French", () => {
+    expect(() => importChests(delivery(["open"], true, true, "corps_piÃ¨ce"), output())).toThrow(/is not English/)
   })
 
-  it('wants the folder of the delivery on the command line', () => {
+  it("wants the folder of the delivery on the command line", () => {
     expect(() => execFileSync(process.execPath, [TOOL], { cwd: ROOT })).toThrow(/Missing the chests folder/)
   })
 })

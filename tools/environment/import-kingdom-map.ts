@@ -5,16 +5,16 @@
  *
  * Usage: node tools/environment/import-kingdom-map.ts <map folder> <decor folder>
  */
-import { existsSync, mkdirSync, readFileSync, readdirSync } from 'node:fs'
-import { writeFileSync } from 'node:fs'
-import { gzipSync } from 'node:zlib'
-import { join } from 'node:path'
-import * as THREE from 'three'
+import { existsSync, mkdirSync, readFileSync, readdirSync } from "node:fs"
+import { writeFileSync } from "node:fs"
+import { gzipSync } from "node:zlib"
+import { join } from "node:path"
+import * as THREE from "three"
 
-import { decodePng, encodePng, type Image } from '../shared/png.ts'
+import { decodePng, encodePng, type Image } from "../shared/png.ts"
 
-const OUT = 'public/assets/models/kingdom-town'
-const PLAN = 'src/game/data/kingdom-map.ts'
+const OUT = "public/assets/models/kingdom-town"
+const PLAN = "src/game/data/kingdom-map.ts"
 /** glTF units of the exports to metres: 18 Blockbench units are one. */
 const METRES = 16 / 18
 /** Stored positions are in steps of 2 mm. */
@@ -86,9 +86,9 @@ function read(gltf: Gltf, bin: Buffer, index: number): number[] {
 }
 
 function parse(file: string) {
-  const gltf = JSON.parse(readFileSync(file, 'utf8')) as Gltf
-  const bin = Buffer.from(gltf.buffers[0]!.uri.split(',')[1]!, 'base64')
-  const parts: Record<'solid' | 'glow', Part> = {
+  const gltf = JSON.parse(readFileSync(file, "utf8")) as Gltf
+  const bin = Buffer.from(gltf.buffers[0]!.uri.split(",")[1]!, "base64")
+  const parts: Record<"solid" | "glow", Part> = {
     solid: {
       p: [],
       n: [],
@@ -114,8 +114,8 @@ function parse(file: string) {
     const v = new THREE.Vector3()
 
     for (const primitive of node.mesh === undefined ? [] : gltf.meshes[node.mesh]!.primitives) {
-      const glow = gltf.materials[primitive.material]!.name === 'glow'
-      const part = parts[glow ? 'glow' : 'solid']
+      const glow = gltf.materials[primitive.material]!.name === "glow"
+      const part = parts[glow ? "glow" : "solid"]
       const base = part.p.length / 3
       const p = read(gltf, bin, primitive.attributes.POSITION)
       const n = read(gltf, bin, primitive.attributes.NORMAL)
@@ -144,7 +144,7 @@ function parse(file: string) {
 const [mapFolder, decorFolder] = process.argv.slice(2)
 
 if (!mapFolder || !decorFolder) {
-  console.error('Usage: import-kingdom-map.ts <map folder> <decor folder>')
+  console.error("Usage: import-kingdom-map.ts <map folder> <decor folder>")
   process.exit(1)
 }
 
@@ -158,7 +158,7 @@ interface Placement {
   back?: boolean
 }
 
-const map = JSON.parse(readFileSync(join(mapFolder, 'map.json'), 'utf8')) as {
+const map = JSON.parse(readFileSync(join(mapFolder, "map.json"), "utf8")) as {
   spawn: {
     x: number
     z: number
@@ -177,7 +177,7 @@ const map = JSON.parse(readFileSync(join(mapFolder, 'map.json'), 'utf8')) as {
 /** Where each model is exported, by its name. */
 const folders = new Map<string, string>()
 
-for (const root of [decorFolder, join(mapFolder, 'kit')]) {
+for (const root of [decorFolder, join(mapFolder, "kit")]) {
   for (const group of readdirSync(root, { withFileTypes: true })) {
     if (!group.isDirectory()) continue
 
@@ -360,7 +360,7 @@ const bounds = models.map(({ name, parts }) => {
   }
 
   const list = [box.min.x, box.max.x, box.max.y, box.min.z, box.max.z]
-  return `  ${/^[a-z_][a-z0-9_]*$/i.test(name) ? name : `'${name}'`}: [${list.map(round).join(', ')}],`
+  return `  ${/^[a-z_][a-z0-9_]*$/i.test(name) ? name : `'${name}'`}: [${list.map(round).join(", ")}],`
 })
 
 /* One placement: model, x and z in decimetres, quarter turns, scale, y, back. */
@@ -374,17 +374,17 @@ const placements = map.placements
       Math.round((p.scale ?? 1) * 100),
       Math.round((p.y ?? 0) * 10),
       p.back ? 1 : 0,
-    ].join(' '),
+    ].join(" "),
   )
-  .join(',')
-const roads = map.roads.map((r) => [...r.rect, r.surface === 'dirt' ? 1 : 0].join(' ')).join(',')
+  .join(",")
+const roads = map.roads.map((r) => [...r.rect, r.surface === "dirt" ? 1 : 0].join(" ")).join(",")
 
 mkdirSync(OUT, { recursive: true })
 pages.forEach((image, n) => {
   writeFileSync(join(OUT, `atlas-${n}.png`), encodePng(image.width, image.height, image.data))
 })
-writeFileSync(join(OUT, 'models.pack'), gzipSync(Buffer.concat(chunks)))
-writeFileSync(join(OUT, 'index.json'), `${JSON.stringify({ pages: pages.length, models: Object.fromEntries(index) })}\n`)
+writeFileSync(join(OUT, "models.pack"), gzipSync(Buffer.concat(chunks)))
+writeFileSync(join(OUT, "index.json"), `${JSON.stringify({ pages: pages.length, models: Object.fromEntries(index) })}\n`)
 writeFileSync(
   PLAN,
   `/*
@@ -393,7 +393,7 @@ writeFileSync(
 
 /** Bounds of each model in metres, [minx, maxx, height, minz, maxz]; it faces -z. */
 export const MODELS = {
-${bounds.join('\n')}
+${bounds.join("\n")}
 } as const satisfies Record<string, ModelBounds>
 
 export type ModelBounds = readonly [number, number, number, number, number]
@@ -411,4 +411,4 @@ export const PLACEMENTS: string = '${placements}'
 export const ROADS: string = '${roads}'
 `,
 )
-console.log(names.length, 'models,', pages.length, 'pages,', offset, 'bytes')
+console.log(names.length, "models,", pages.length, "pages,", offset, "bytes")

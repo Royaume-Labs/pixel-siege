@@ -1,11 +1,11 @@
-import * as THREE from 'three'
-import { AssetManager } from '@/game/render/asset-manager'
-import { ASSET_TYPES, registerKnownAssets } from '@/game/render/asset-registry'
-import { CameraManager } from '@/game/render/camera-manager'
-import { ModelFactory } from '@/game/render/model-factory'
-import { ModelLoader } from '@/game/render/model-loader'
-import { Renderer } from '@/game/render/renderer'
-import { SceneManager } from '@/game/render/scene-manager'
+import * as THREE from "three"
+import { AssetManager } from "@/game/render/asset-manager"
+import { ASSET_TYPES, registerKnownAssets } from "@/game/render/asset-registry"
+import { CameraManager } from "@/game/render/camera-manager"
+import { ModelFactory } from "@/game/render/model-factory"
+import { ModelLoader } from "@/game/render/model-loader"
+import { Renderer } from "@/game/render/renderer"
+import { SceneManager } from "@/game/render/scene-manager"
 
 /** Rendering collaborators; `null` in a headless game. */
 export interface RenderingDependencies {

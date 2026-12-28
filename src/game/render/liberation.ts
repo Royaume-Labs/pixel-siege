@@ -2,10 +2,10 @@
  * The end of the war: once the king has fallen the camera leaves the player and
  * climbs over the castle while the flags turn blue and the sky turns to dawn.
  */
-import type { PerspectiveCamera } from 'three'
+import type { PerspectiveCamera } from "three"
 
-import { BOSS } from '@/game/data/boss'
-import { HILL } from '@/game/world/royaume/ground'
+import { BOSS } from "@/game/data/boss"
+import { HILL } from "@/game/world/royaume/ground"
 
 /** Seconds into the sequence when the flags start to turn, and how long. */
 const TURN_AT = 2

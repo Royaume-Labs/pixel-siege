@@ -2,21 +2,21 @@
  * Voices travel directly between players over WebRTC; the session only carries
  * the messages that set the connections up.
  */
-import type { Session } from '@/game/net/session'
+import type { Session } from "@/game/net/session"
 
 type Signal =
   /** "My voice chat is on": `reply` answers another's hello. */
   | {
-      kind: 'hello'
+      kind: "hello"
       reply: boolean
     }
-  | { kind: 'bye' }
+  | { kind: "bye" }
   | {
-      kind: 'description'
+      kind: "description"
       description: RTCSessionDescriptionInit
     }
   | {
-      kind: 'candidate'
+      kind: "candidate"
       candidate: RTCIceCandidateInit
     }
 
@@ -29,7 +29,7 @@ export interface Speaker {
 }
 
 export interface VoiceChatOptions {
-  session: Pick<Session, 'id' | 'send' | 'receive'>
+  session: Pick<Session, "id" | "send" | "receive">
   /** The microphone as sent to the others. */
   stream: MediaStream
   createPeer: () => RTCPeerConnection
@@ -57,13 +57,13 @@ export class VoiceChat {
   constructor(options: VoiceChatOptions) {
     this.options = options
     this.#stop = options.session.receive((message) => {
-      if (message.type === 'peer-left') this.#drop(message.id)
-      else if (message.type === 'signal') {
+      if (message.type === "peer-left") this.#drop(message.id)
+      else if (message.type === "signal") {
         this.#receive(message.from, message.data as Signal)
       }
     })
     // Lost by whoever has no voice chat yet: the one who turns it on later says it again.
-    this.#send({ kind: 'hello', reply: false })
+    this.#send({ kind: "hello", reply: false })
   }
 
   /** Sets how loud each voice is, from the ids of the players. */
@@ -94,32 +94,32 @@ export class VoiceChat {
   }
 
   dispose() {
-    this.#send({ kind: 'bye' })
+    this.#send({ kind: "bye" })
     this.#stop()
 
     for (const id of [...this.#peers.keys()]) this.#drop(id)
   }
 
   #send(signal: Signal, to?: number) {
-    this.options.session.send({ type: 'signal', to, data: signal })
+    this.options.session.send({ type: "signal", to, data: signal })
   }
 
   #receive(from: number, signal: Signal) {
-    if (signal.kind === 'bye') return this.#drop(from)
+    if (signal.kind === "bye") return this.#drop(from)
 
-    if (signal.kind === 'hello') {
+    if (signal.kind === "hello") {
       // Of two players, the one with the lower id makes the offer; a peer already
       // under way or connected is kept, whoever says hello again.
       if (this.options.session.id < from) {
         if (!this.#peers.has(from)) this.#offer(from)
-      } else if (!signal.reply) this.#send({ kind: 'hello', reply: true }, from)
+      } else if (!signal.reply) this.#send({ kind: "hello", reply: true }, from)
 
       return
     }
 
     // Only an offer opens a connection: anything else for a peer gone is late.
     const known = this.#peers.has(from)
-    const opening = signal.kind === 'description' && signal.description.type === 'offer'
+    const opening = signal.kind === "description" && signal.description.type === "offer"
 
     if (!known && !opening) return
 
@@ -127,13 +127,13 @@ export class VoiceChat {
     this.#chain(peer, async () => {
       const { connection } = peer
 
-      if (signal.kind === 'candidate') {
+      if (signal.kind === "candidate") {
         await connection.addIceCandidate(signal.candidate)
         return
       }
 
       await connection.setRemoteDescription(signal.description)
-      if (signal.description.type === 'offer') await this.#describe(from, peer)
+      if (signal.description.type === "offer") await this.#describe(from, peer)
     })
   }
 
@@ -149,7 +149,7 @@ export class VoiceChat {
     const { type, sdp } = connection.localDescription!
     this.#send(
       {
-        kind: 'description',
+        kind: "description",
         description: { type, sdp },
       },
       id,
@@ -158,7 +158,7 @@ export class VoiceChat {
 
   #chain(peer: Peer, step: () => Promise<void>) {
     peer.queue = peer.queue.then(step).catch((error: unknown) => {
-      console.error('Voice connection', error)
+      console.error("Voice connection", error)
       this.#retry(peer)
     })
   }
@@ -170,11 +170,11 @@ export class VoiceChat {
     if (id === undefined || peer.attempts >= MAX_ATTEMPTS) return
 
     // The other side lets go too, and waits for the new start.
-    this.#send({ kind: 'bye' }, id)
+    this.#send({ kind: "bye" }, id)
     this.#drop(id)
     setTimeout(() => {
       if (this.options.session.id < id) this.#offer(id)
-      else this.#send({ kind: 'hello', reply: false }, id)
+      else this.#send({ kind: "hello", reply: false }, id)
     }, RETRY_MS)
   }
 
@@ -187,7 +187,7 @@ export class VoiceChat {
 
     connection.onicecandidate = ({ candidate }) => {
       if (candidate && this.#peers.get(id) === peer) {
-        this.#send({ kind: 'candidate', candidate: candidate.toJSON() }, id)
+        this.#send({ kind: "candidate", candidate: candidate.toJSON() }, id)
       }
     }
     connection.ontrack = ({ streams }) => {
@@ -197,8 +197,8 @@ export class VoiceChat {
     connection.onconnectionstatechange = () => {
       const { connectionState } = connection
 
-      if (connectionState === 'connected') peer.attempts = 0
-      else if (connectionState === 'failed') this.#retry(peer)
+      if (connectionState === "connected") peer.attempts = 0
+      else if (connectionState === "failed") this.#retry(peer)
     }
     this.#peers.set(id, peer)
     return peer

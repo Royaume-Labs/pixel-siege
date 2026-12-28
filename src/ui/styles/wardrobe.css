@@ -33,7 +33,7 @@
 
 .wardrobe__stage::before,
 .wardrobe__stage::after {
-  content: '';
+  content: "";
   position: absolute;
   width: calc(16 * var(--ui-unit));
   height: calc(16 * var(--ui-unit));
@@ -216,7 +216,7 @@
 }
 
 /* Picked: the amber over the opaque plate, never instead of it. */
-.wardrobe__card[aria-pressed='true'] {
+.wardrobe__card[aria-pressed="true"] {
   border-color: var(--color-accent);
   background: linear-gradient(var(--color-accent-soft), var(--color-accent-soft)), linear-gradient(180deg, var(--color-bg-overlay), var(--color-bg-raised));
 }

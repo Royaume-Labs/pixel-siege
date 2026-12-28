@@ -1,4 +1,4 @@
-import type { Bindings } from '@/shared/constants/controls'
+import type { Bindings } from "@/shared/constants/controls"
 
 export interface ControlSettings {
   bindings: Bindings
@@ -13,8 +13,8 @@ export interface ControlSettings {
 }
 
 export interface DisplaySettings {
-  view: 'first' | 'third'
-  quality: 'high' | 'medium' | 'low'
+  view: "first" | "third"
+  quality: "high" | "medium" | "low"
   fullscreen: boolean
   /** Vertical field of view in degrees. */
   fov: number
@@ -33,7 +33,7 @@ export interface HudSettings {
   scale: number
   compass: boolean
   minimap: boolean
-  crosshair: 'white' | 'green' | 'yellow' | 'cyan' | 'red' | 'none'
+  crosshair: "white" | "green" | "yellow" | "cyan" | "red" | "none"
 }
 
 export interface AudioSettings {
@@ -57,7 +57,7 @@ export interface ChatSettings {
 
 export interface VoiceSettings {
   enabled: boolean
-  mode: 'push-to-talk' | 'voice-activity'
+  mode: "push-to-talk" | "voice-activity"
   /** Microphone level from which voice detection transmits, 0 to 100. */
   threshold: number
   volume: number
