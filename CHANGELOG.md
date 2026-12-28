@@ -18,8 +18,8 @@ annoncée qu'une fois.
 - L'accueil s'allège : plus de logo, et les boutons Reprendre et Démarrer une partie alignés dans une même colonne.
 - En multijoueur, les autres joueurs se déplacent en douceur, sans saccades ni animations qui se figent.
 - Un coéquipier à terre reste visible en entier, avec son animation de chute.
-- Le nom et la barre de vie d'un coéquipier suivent son personnage sans sauter.
-- Ouvrir plusieurs fois la boutique, le casier ou la garde-robe en pleine partie ne casse plus les textures.
+- La boutique se range en trois cartes : skins d'armes, skins personnage et caisses (bientôt). Les skins personnage s'achètent entiers, avec une réduction plus grande sur les plus communs.
+- Un skin offert s'annonce dès l'accueil : « Vous avez reçu un cadeau », à récupérer ou à laisser pour plus tard.
 
 ### Accueil et navigation
 
@@ -27,6 +27,8 @@ annoncée qu'une fois.
 - Dans la barre du haut, « Siege » s'écrit en rouge, la couleur d'un royaume pris d'assaut : des zombies marchent sur le sommet des lettres et juste dessous.
 - Survolez « Pixel Siege » : le nom passe au bleu, un hélicoptère arrive, deux soldats descendent en rappel et les zombies tombent. Ils restent au sol, et les soldats en faction, tant que la souris est sur le nom.
 - Ces animations n'apparaissent que sur ordinateur ; rien ne change sur téléphone et tablette.
+- Le mot « Boutique » scintille en couleurs dans la barre du haut, pour signaler ce qu'il y a à voir.
+- Après une mise à jour, l'accueil propose de lire les notes (« Lire » ou « Plus tard ») ; le bouton Mises à jour affiche [1] et clignote tant qu'elles ne sont pas lues.
 
 ### Multijoueur
 
@@ -35,9 +37,28 @@ annoncée qu'une fois.
 - Un coéquipier réapparu loin de là rejoint sa place d'un coup, sans traverser la carte à pied.
 - Le nom et la barre de vie au-dessus d'un coéquipier suivent son corps en douceur.
 
+### Boutique
+
+- La boutique s'ouvre sur trois grandes cartes, bord à bord depuis la gauche : Skins d'armes, Skins personnage et Caisses (bientôt). Chacune montre un modèle du jeu qui tourne quand on la survole, puis revient à sa place en tournant.
+- Skins d'armes est la boutique des skins telle qu'elle était.
+- Skins personnage s'ouvre sur tous les skins complets, collection par collection : le prix des pièces barré, le prix du skin entier et la part prise, de 30 % sur un skin commun à 5 % sur un exclusif. Un bouton bascule sur les pièces séparées.
+- La page d'un skin montre le soldat et le contenu de la tenue ; chaque pièce mène à sa propre page. Le prix est écrit dans le bouton (« Acheter pour »), désactivé tant que les ROY ne suffisent pas.
+- Un skin entier s'achète en une fois ou pas du tout : sans assez de ROY, rien n'est débité.
+- Les skins des bots du Royaume (Archive-9, Bloop, Cûm Slayer, Glitch) sont en vente au rang Exclusif, au-dessus du légendaire.
+- Nouvelle collection Gilets jaunes avec le skin « Gilet jaune » : un manifestant en gilet fluo, pancarte dans le dos.
+- Les aperçus des skins se chargent collection par collection, en disant où ils en sont ; ceux déjà vus reviennent aussitôt.
+- Une pièce essayée dans la boutique n'en sort jamais : le soldat de l'accueil et du vestiaire ne porte que ce qui est possédé.
+
+### Cadeaux
+
+- Un skin offert s'annonce dès l'accueil par une grande carte, « Vous avez reçu un cadeau », avec « Récupérer » (ouvre sa page dans la boutique) ou « Plus tard ».
+- La boutique le rappelle au-dessus des skins, et le skin offert y est marqué « Cadeau ». « Accepter le cadeau » le rend possédé, sans rien payer.
+
 ### Affichage
 
 - Les textures ne se cassent plus en cours de partie après avoir ouvert et refermé plusieurs fois la boutique, le casier ou la garde-robe.
+- Les prix des pièces s'écrivent sur une ligne, et une carte sélectionnée garde son fond.
+- Les tirets cadratins disparaissent des textes du jeu.
 
 ## [0.3.0] - 2026-12-27
 
