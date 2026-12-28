@@ -21,6 +21,8 @@ WORKDIR /app
 # Only the files of the build are copied: changing the docs or the art does not
 # invalidate the client build.
 COPY index.html tsconfig.json vite.config.ts ./
+# The updates page embeds the journal at build time.
+COPY CHANGELOG.md ./
 COPY public ./public
 COPY server ./server
 COPY src ./src
