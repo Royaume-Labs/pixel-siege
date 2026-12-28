@@ -195,7 +195,8 @@ export class Squad {
     takeUpRun(game, save.state!)
     // Left at the mods: the same ones are offered again, or the break starts once none is left to offer.
     if (progression!.phase === "choosing" && !progression!.offer.length) progression!.skipChoice()
-    game.announcement = waveAnnouncement(progression!.wave)
+    // Back in the middle of a wave, said as its start was; left at the mods or in the break, the next wave says itself.
+    if (progression!.phase === "fighting") game.announcement = waveAnnouncement(progression!.wave)
     game.publishHud()
     if (progression!.phase === "choosing") game.openMods()
   }

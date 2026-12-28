@@ -164,6 +164,8 @@ describe("a run saved whole", () => {
 
     expect(second.game.state).toBe(GAME_STATES.MODS)
     expect(takenUp(second.game)).toEqual(takenUp(first.game))
+    // The wave that was finished is not said to start again.
+    expect(second.game.announcement).toBeNull()
 
     // The choice closes on the break, where the stations stand until the next wave.
     second.game.chooseMod(second.game.progression!.offer[0]!.id)
