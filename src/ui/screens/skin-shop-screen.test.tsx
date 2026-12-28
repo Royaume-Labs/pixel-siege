@@ -12,7 +12,7 @@ describe('SkinShopScreen', () => {
     rendered = null
   })
 
-  it('tries a universal skin on another weapon, and buys on a second click', () => {
+  it('tries a universal skin on another weapon, and buys on a second click', async () => {
     const show = vi.fn(async () => {})
     const buy = vi.fn(async () => 'paid' as const)
     rendered = renderElement(
@@ -42,11 +42,13 @@ describe('SkinShopScreen', () => {
     expect(show).toHaveBeenLastCalledWith('heavy-assault-rifle', 'sakura')
     click('ACHETER')
     expect(buy).not.toHaveBeenCalled()
-    act(() =>
-      [...document.querySelectorAll('[role="dialog"] button')]
+    await act(async () => {
+      ;[...document.querySelectorAll('[role="dialog"] button')]
         .find((button) => button.textContent === 'ACHETER')!
-        .dispatchEvent(new MouseEvent('click', { bubbles: true })),
-    )
+        .dispatchEvent(new MouseEvent('click', { bubbles: true }))
+    })
     expect(buy).toHaveBeenCalledWith('rifle', 'sakura')
+    expect(document.querySelector('.purchase-announcement')!.textContent).toContain('Achat réussi')
+    expect(document.querySelector('.purchase-announcement')!.textContent).toContain('Sakura')
   })
 })

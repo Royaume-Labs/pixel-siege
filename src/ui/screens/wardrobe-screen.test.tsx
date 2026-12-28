@@ -107,7 +107,8 @@ describe('WardrobeScreen', () => {
     })
 
     expect(onBuy).toHaveBeenCalledWith('ch_casque_01')
-    expect(document.body.textContent).toContain('Pièce achetée.')
+    expect(document.querySelector('.purchase-announcement')!.textContent).toContain('Achat réussi')
+    expect(document.querySelector('.purchase-announcement')!.textContent).toContain('Heaume')
     // Nothing is worn before the server lists the piece as owned.
     expect(button('ACHETER')).toBeTruthy()
 

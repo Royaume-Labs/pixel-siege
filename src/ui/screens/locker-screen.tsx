@@ -6,6 +6,7 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { armIcon, KINGDOM_ARMS } from '@/game/data/kingdom-arms'
 import { ALL_WEAPONS, COMMON_SKIN, SKIN_RARITIES, skinFile, skinKey, skinsOf } from '@/game/data/skins'
 import type { SkinAccount } from '@/shared/types/skins'
+import { Button } from '@/ui/components/button'
 import { CardButton } from '@/ui/components/card-button'
 import { PageScreen } from '@/ui/components/page-screen'
 import type { SkinPreview } from '@/ui/screens/skin-shop-screen'
@@ -59,6 +60,15 @@ export function LockerScreen({ account, createPreview, onWear, onBack }: LockerS
   }, [every])
 
   const wornOn = (weapon: string) => account?.equipped[weapon] ?? COMMON_SKIN
+  /** From one weapon to the next without going back to the list; `ALL_WEAPONS` lands on a weapon. */
+  const step = (way: number) => {
+    const at = WEAPONS.indexOf(target!)
+    const next = at < 0 ? (way > 0 ? 0 : WEAPONS.length - 1) : (at + way + WEAPONS.length) % WEAPONS.length
+    const id = WEAPONS[next]!
+    setTarget(id)
+    setPicked(wornOn(id))
+    setTurn(0)
+  }
 
   if (target === null) {
     const pick = (weapon: string) => {
@@ -131,6 +141,14 @@ export function LockerScreen({ account, createPreview, onWear, onBack }: LockerS
               />
             )
           })}
+          <div className="skin-shop__nav locker__nav" role="group" aria-label="Parcourir les armes">
+            <Button size="small" onClick={() => step(-1)}>
+              PRÉCÉDENT
+            </Button>
+            <Button size="small" onClick={() => step(1)}>
+              SUIVANT
+            </Button>
+          </div>
         </div>
         <canvas ref={canvas} className="live-preview" role="img" aria-label={`Vue à la première personne, ${KINGDOM_ARMS[shown!]!.name}`} />
       </div>

@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { act } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { KINGDOM_ARMS } from '@/game/data/kingdom-arms'
 import { renderElement } from '@/ui/test-helpers/render-element'
 import { LockerScreen, SHOWN_MS } from '@/ui/screens/locker-screen'
 
@@ -44,5 +45,35 @@ describe('LockerScreen', () => {
     expect(show).toHaveBeenLastCalledWith('rifle', 'sakura')
     act(() => vi.advanceTimersByTime(SHOWN_MS))
     expect(show).toHaveBeenLastCalledWith('heavy-assault-rifle', 'sakura')
+  })
+
+  it('goes from one weapon to the next without going back to the list', () => {
+    const show = vi.fn(async () => {})
+    rendered = renderElement(
+      <LockerScreen
+        account={{
+          currency: 'test',
+          balance: 0,
+          owned: [],
+          equipped: {},
+        }}
+        createPreview={() => ({
+          show,
+          dispose: () => {},
+        })}
+        onWear={() => {}}
+        onBack={() => {}}
+      />,
+    )
+    const click = (element: Element) => act(() => (element as HTMLElement).click())
+    const weapons = Object.keys(KINGDOM_ARMS)
+    const cards = [...rendered.container.querySelectorAll('.skin-shop__weapons .ui-card')]
+
+    click(cards[1]!)
+    expect(show).toHaveBeenLastCalledWith(weapons[0], 'base')
+    click([...rendered.container.querySelectorAll('button')].find((button) => button.textContent === 'SUIVANT')!)
+    expect(show).toHaveBeenLastCalledWith(weapons[1], 'base')
+    click([...rendered.container.querySelectorAll('button')].find((button) => button.textContent === 'PRÉCÉDENT')!)
+    expect(show).toHaveBeenLastCalledWith(weapons[0], 'base')
   })
 })

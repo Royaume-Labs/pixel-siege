@@ -5,21 +5,22 @@ one amber accent, display type. Styles: `../styles/ui.css`,
 `../styles/choices.css`, `../styles/pages.css`, `../styles/base-ui.css`. The
 tokens (colours, fonts, motion) are in `../styles/global.css`.
 
-| Component       | Use it for                                                 |
-| --------------- | ---------------------------------------------------------- |
-| `Panel`         | a plate of the interface; `as` picks the element           |
-| `Heading`       | a title with a kicker and a subtitle, `victory` / `defeat` |
-| `Button`        | `primary` (one per screen), `secondary`, `nav`, `small`    |
-| `MenuList`      | a vertical stack of actions, numbered, arrow keys          |
-| `Screen`        | full-screen view with a key hint bar                       |
-| `PageScreen`    | a titled page reached from a menu, with RETOUR             |
-| `Dialog`        | modal, or sheet with `placement="right"`, `left`, `bottom` |
-| `ConfirmDialog` | a question before an action that loses something           |
-| `OptionGroup`   | one choice among a few (difficulty, crosshair)             |
-| `CardButton`    | one-shot picks in a `ui-card-grid` (mods, stations)        |
-| `TextField`     | labelled input (seed, code)                                |
-| `Gauge`         | a bar filled to a share, coloured by the parent's `color`  |
-| `StatBar`       | a labelled value on a gauge                                |
+| Component              | Use it for                                                 |
+| ---------------------- | ---------------------------------------------------------- |
+| `Panel`                | a plate of the interface; `as` picks the element           |
+| `Heading`              | a title with a kicker and a subtitle, `victory` / `defeat` |
+| `Button`               | `primary` (one per screen), `secondary`, `nav`, `small`    |
+| `MenuList`             | a vertical stack of actions, numbered, arrow keys          |
+| `Screen`               | full-screen view with a key hint bar                       |
+| `PageScreen`           | a titled page reached from a menu, with RETOUR             |
+| `Dialog`               | modal, or sheet with `placement="right"`, `left`, `bottom` |
+| `ConfirmDialog`        | a question before an action that loses something           |
+| `PurchaseAnnouncement` | the title card of a successful purchase, gone after 1.8 s  |
+| `OptionGroup`          | one choice among a few (difficulty, crosshair)             |
+| `CardButton`           | one-shot picks in a `ui-card-grid` (mods, stations)        |
+| `TextField`            | labelled input (seed, code)                                |
+| `Gauge`                | a bar filled to a share, coloured by the parent's `color`  |
+| `StatBar`              | a labelled value on a gauge                                |
 
 ```tsx
 <Dialog title="PAUSE" subtitle="Partie en cours" onClose={resume}>

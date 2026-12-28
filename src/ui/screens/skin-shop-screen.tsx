@@ -10,6 +10,7 @@ import { Button } from '@/ui/components/button'
 import { CardButton } from '@/ui/components/card-button'
 import { ConfirmDialog } from '@/ui/components/confirm-dialog'
 import { PageScreen } from '@/ui/components/page-screen'
+import { PurchaseAnnouncement } from '@/ui/components/purchase-announcement'
 import { RoyIcon } from '@/ui/components/roy-icon'
 import { formatNumber } from '@/ui/screens/hud-format'
 
@@ -97,6 +98,10 @@ export function SkinShopScreen({ account, createPreview, onBuy, onWear, onRefres
   const [asking, setAsking] = useState(false)
   const [buying, setBuying] = useState(false)
   const [note, setNote] = useState('')
+  const [bought, setBought] = useState<{
+    key: number
+    name: string
+  } | null>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   const preview = useRef<SkinPreview | null>(null)
 
@@ -131,13 +136,6 @@ export function SkinShopScreen({ account, createPreview, onBuy, onWear, onRefres
   const owns = ({ weapon, skin }: Offer) => !!account?.owned.includes(skinKey(weapon, skin.id))
   const worn = ({ weapon, skin }: Offer) => (skin.universal ? WEAPONS : [weapon]).every((id) => account?.equipped[id] === skin.id)
 
-  const balance = (
-    <p className="skin-shop__balance">
-      <RoyIcon />
-      {account?.balance == null ? '—' : formatNumber(account.balance)}
-    </p>
-  )
-
   const price = ({ weapon, skin }: Offer) => (
     <>
       <RoyIcon />
@@ -148,7 +146,6 @@ export function SkinShopScreen({ account, createPreview, onBuy, onWear, onRefres
   if (offer === null) {
     return (
       <PageScreen title="BOUTIQUE" subtitle="Skins d’armes" full onBack={onBack}>
-        {balance}
         <label className="skin-shop__filter">
           Skins pour
           <select value={filter} onChange={(event) => setFilter(event.target.value)}>
@@ -209,11 +206,11 @@ export function SkinShopScreen({ account, createPreview, onBuy, onWear, onRefres
     const result = await onBuy(weapon, skin.id)
     setBuying(false)
     setNote(REFUSALS[result] ?? '')
+    if (result === 'paid') setBought((last) => ({ key: (last?.key ?? 0) + 1, name: skin.name }))
   }
 
   return (
     <PageScreen title={skin.name} subtitle={rarity.name} full onBack={() => setOfferAt(-1)}>
-      {balance}
       <div className="locker" style={tint(rarity.color)}>
         <div className="locker__skins skin-shop__info">
           <dl>
@@ -232,10 +229,6 @@ export function SkinShopScreen({ account, createPreview, onBuy, onWear, onRefres
             <dt>Prix</dt>
             <dd>{price(offer)}</dd>
           </dl>
-          <div className="skin-shop__nav" role="group" aria-label="Parcourir les skins">
-            <Button onClick={() => step(-1)}>PRÉCÉDENT</Button>
-            <Button onClick={() => step(1)}>SUIVANT</Button>
-          </div>
           {skin.universal && <Button onClick={() => setExample((at) => (at + 1) % WEAPONS.length)}>CHANGER L’ARME D’EXEMPLE</Button>}
           <Button variant="primary" disabled={!account || buying || worn(offer)} onClick={() => (owns(offer) ? onWear(target, skin.id) : setAsking(true))}>
             {worn(offer) ? 'ÉQUIPÉ' : owns(offer) ? 'ÉQUIPER' : 'ACHETER'}
@@ -243,6 +236,14 @@ export function SkinShopScreen({ account, createPreview, onBuy, onWear, onRefres
           <p className="skin-shop__note" role="status">
             {note}
           </p>
+          <div className="skin-shop__nav" role="group" aria-label="Parcourir les skins">
+            <Button size="small" onClick={() => step(-1)}>
+              PRÉCÉDENT
+            </Button>
+            <Button size="small" onClick={() => step(1)}>
+              SUIVANT
+            </Button>
+          </div>
         </div>
         <figure className="skin-shop__view">
           <canvas ref={canvas} className="live-preview" role="img" aria-label={`${skin.name} sur ${KINGDOM_ARMS[shown!]!.name}`} />
@@ -258,6 +259,7 @@ export function SkinShopScreen({ account, createPreview, onBuy, onWear, onRefres
           onCancel={() => setAsking(false)}
         />
       )}
+      {bought && <PurchaseAnnouncement key={bought.key} kicker="Boutique" title="Achat réussi" detail={bought.name} onDone={() => setBought(null)} />}
     </PageScreen>
   )
 }

@@ -8,6 +8,7 @@ import type { WardrobePurchase } from '@/shared/types/wardrobe'
 import { formatNumber } from '@/ui/screens/hud-format'
 import { Button } from '@/ui/components/button'
 import { ConfirmDialog } from '@/ui/components/confirm-dialog'
+import { PurchaseAnnouncement } from '@/ui/components/purchase-announcement'
 import { RoyIcon } from '@/ui/components/roy-icon'
 
 export interface WardrobeOfferProps {
@@ -46,13 +47,15 @@ export function WardrobeOffer({ name, rarity, price, balance, owned, ready, onBu
   const [asking, setAsking] = useState(false)
   const [buying, setBuying] = useState(false)
   const [note, setNote] = useState<ReactNode>('')
+  const [bought, setBought] = useState(0)
 
   const buy = async () => {
     setAsking(false)
     setBuying(true)
     const result = await onBuy()
     setBuying(false)
-    setNote(result === 'paid' ? 'Pièce achetée.' : (REFUSALS[result] ?? ''))
+    setNote(REFUSALS[result] ?? '')
+    if (result === 'paid') setBought((count) => count + 1)
   }
 
   const { name: label, color } = WARDROBE_RARITIES[rarity]
@@ -82,6 +85,7 @@ export function WardrobeOffer({ name, rarity, price, balance, owned, ready, onBu
           onCancel={() => setAsking(false)}
         />
       )}
+      {bought > 0 && <PurchaseAnnouncement key={bought} kicker="Vestiaire" title="Achat réussi" detail={name} onDone={() => setBought(0)} />}
     </div>
   )
 }
