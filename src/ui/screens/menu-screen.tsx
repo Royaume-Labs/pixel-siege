@@ -1,9 +1,14 @@
 import type { Settings } from '@/shared/types/settings'
 import { useEffect, useState, type ReactNode } from 'react'
+import { outfitByKey, outfitKey } from '@/game/data/wardrobe'
 import { Button } from '@/ui/components/button'
+import { GiftAnnouncement } from '@/ui/components/gift-announcement'
 import { InstallPrompt } from '@/ui/components/install-prompt'
 import { Screen } from '@/ui/components/screen'
 import { TopNav, type NavItem, type Profile } from '@/ui/components/top-nav'
+import { UpdatePrompt } from '@/ui/components/update-prompt'
+import { useGiftNotice } from '@/ui/hooks/use-gift-notice'
+import { useUnreadRelease } from '@/ui/hooks/use-unread-release'
 import { BestiaryScreen } from '@/ui/screens/bestiary-screen'
 import type { BestiaryEntry } from '@/ui/screens/bestiary-types'
 import { ChangelogScreen } from '@/ui/screens/changelog-screen'
@@ -13,8 +18,9 @@ import { LockerScreen, type LockerScreenProps } from '@/ui/screens/locker-screen
 import { MultiplayerScreen, type MultiplayerScreenProps } from '@/ui/screens/multiplayer-screen'
 import { SavedGamesScreen, type SavedGamesScreenProps } from '@/ui/screens/saved-games-screen'
 import { SettingsScreen } from '@/ui/screens/settings-screen'
-import { SkinShopScreen, type SkinShopScreenProps } from '@/ui/screens/skin-shop-screen'
+import { ShopScreen, type ShopScreenProps } from '@/ui/screens/shop-screen'
 import { BestScore, StatisticsScreen } from '@/ui/screens/statistics-screen'
+import type { WeaponTrophy } from '@/ui/screens/trophies-screen'
 import { WardrobeScreen, type WardrobeScreenProps } from '@/ui/screens/wardrobe-screen'
 
 export interface MenuScreenProps {
@@ -30,9 +36,10 @@ export interface MenuScreenProps {
   onMenuMusic?: () => void
   bestiary?: readonly BestiaryEntry[]
   bestScores?: BestScore[]
+  trophies?: readonly WeaponTrophy[]
   settings: Readonly<Settings>
   onSettingsChange: (settings: Settings) => void
-  shop: Omit<SkinShopScreenProps, 'onBack'>
+  shop: Omit<ShopScreenProps, 'onBack'>
   locker: Omit<LockerScreenProps, 'onBack'>
   wardrobe: Omit<WardrobeScreenProps, 'saved' | 'onChange' | 'onBack'>
   /** The soldier walking on the home screen, dressed with `savedWardrobe`. */
@@ -46,12 +53,18 @@ function HomeScreen({
   hero,
   look,
   canResume,
+  update,
+  gift,
   onStart,
   onResume,
 }: {
   hero?: MenuScreenProps['hero']
   look: WardrobeScreenProps['saved']['look']
   canResume: boolean
+  /** A release the player has not read, said under the ways into a game. */
+  update?: ReactNode
+  /** A skin given, said over the home as a wave is. */
+  gift?: ReactNode
   onStart: () => void
   onResume: () => void
 }) {
@@ -73,9 +86,11 @@ function HomeScreen({
             </Button>
           )}
         </div>
+        {update}
       </div>
       <HomeHero createPreview={hero?.createPreview} look={look} />
       <InstallPrompt />
+      {gift}
     </Screen>
   )
 }
@@ -97,6 +112,7 @@ export function MenuScreen({
   menuMuted,
   onMenuMusic,
   bestScores = [],
+  trophies = [],
   bestiary = [],
   settings,
   onSettingsChange,
@@ -114,7 +130,19 @@ export function MenuScreen({
   useEffect(() => {
     if (window.location.search) window.history.replaceState(null, '', window.location.pathname)
   }, [])
-  const canShop = shop.account?.currency === 'roy'
+  const canShop = shop.weapons.account?.currency === 'roy'
+  const { release, prompt, markRead, markLater } = useUnreadRelease()
+  /** The skins given and not taken: said on the home as a wave is, until taken or put off. */
+  const gifts = (shop.character.account?.gifts ?? []).flatMap((key) => outfitByKey(key) ?? [])
+
+  const notice = useGiftNotice(gifts.map(outfitKey))
+  /** The gift whose page the shop opens on, when it is taken from the home. */
+  const [atGift, setAtGift] = useState<string | undefined>()
+
+  // The notes opened by any way are notes read.
+  useEffect(() => {
+    if (view === 'updates') markRead()
+  }, [view, markRead])
 
   const items: NavItem[] = [
     {
@@ -138,6 +166,7 @@ export function MenuScreen({
           {
             label: 'BOUTIQUE',
             active: view === 'shop',
+            shine: true,
             onSelect: () => setView('shop'),
           },
         ]
@@ -162,6 +191,7 @@ export function MenuScreen({
         onHome={home}
         onSettings={() => setView('settings')}
         onUpdates={() => setView('updates')}
+        unreadUpdates={release ? 1 : 0}
         menuMuted={menuMuted}
         onMenuMusic={onMenuMusic}
       />
@@ -182,7 +212,16 @@ export function MenuScreen({
   }
 
   if (view === 'shop') {
-    return framed(<SkinShopScreen {...shop} onBack={home} />)
+    return framed(
+      <ShopScreen
+        {...shop}
+        at={atGift}
+        onBack={() => {
+          setAtGift(undefined)
+          home()
+        }}
+      />,
+    )
   }
 
   if (view === 'locker') {
@@ -193,7 +232,7 @@ export function MenuScreen({
     return framed(<BestiaryScreen zombies={bestiary} onBack={home} />)
   }
 
-  if (view === 'statistics') return framed(<StatisticsScreen difficulties={difficulties} bestScores={bestScores} onBack={home} />)
+  if (view === 'statistics') return framed(<StatisticsScreen difficulties={difficulties} bestScores={bestScores} weapons={trophies} onBack={home} />)
 
   if (view === 'saved' && onResumeGame && onDeleteGame) {
     return framed(<SavedGamesScreen games={savedGames} difficulties={difficulties} onResume={onResumeGame} onDelete={onDeleteGame} onBack={home} />)
@@ -221,8 +260,21 @@ export function MenuScreen({
       hero={hero}
       look={savedWardrobe.look}
       canResume={savedGames.length > 0 && !!onResumeGame && !!onDeleteGame}
+      update={release && prompt ? <UpdatePrompt release={release} onRead={() => setView('updates')} onLater={markLater} /> : undefined}
       onStart={() => setView('solo')}
       onResume={() => setView('saved')}
+      gift={
+        notice.show && gifts.length > 0 ? (
+          <GiftAnnouncement
+            names={gifts.map(({ name }) => name)}
+            onTake={() => {
+              setAtGift(outfitKey(gifts[0]!))
+              setView('shop')
+            }}
+            onLater={notice.later}
+          />
+        ) : undefined
+      }
     />,
   )
 }

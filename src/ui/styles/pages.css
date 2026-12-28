@@ -50,6 +50,25 @@
   text-align: center;
 }
 
+/* Three cups on a line, so that a card stays at the size of a tile. */
+.ui-card-grid.trophies {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: min(calc(840 * var(--ui-unit)), 100%);
+  margin-inline: auto;
+}
+
+@media (max-width: 700px) {
+  .ui-card-grid.trophies {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 460px) {
+  .ui-card-grid.trophies {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 .trophy__cup {
   width: calc(56 * var(--ui-unit));
   height: calc(56 * var(--ui-unit));
@@ -155,6 +174,40 @@ html:not(.phone) .install-prompt {
   translate: -50% 0;
   width: max-content;
   max-width: 92vw;
+}
+
+/* A release not read yet: a plate under the ways into a game. */
+.update-prompt {
+  width: min(calc(520 * var(--ui-unit)), 100%);
+  margin-top: calc(22 * var(--ui-unit));
+  padding: calc(16 * var(--ui-unit)) calc(22 * var(--ui-unit)) calc(18 * var(--ui-unit));
+  background: linear-gradient(180deg, rgb(24 27 31 / 0.96), rgb(14 16 19 / 0.96));
+  border-left: 3px solid var(--color-accent);
+}
+
+.update-prompt__title {
+  margin: calc(2 * var(--ui-unit)) 0 calc(8 * var(--ui-unit));
+  font-family: var(--font-display);
+  font-size: calc(36 * var(--ui-unit));
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-text);
+}
+
+.update-prompt__list {
+  margin: 0;
+  padding-left: calc(18 * var(--ui-unit));
+  font-size: calc(15 * var(--ui-unit));
+  line-height: 1.45;
+  color: var(--color-text-dim);
+}
+
+.update-prompt__actions {
+  display: flex;
+  gap: calc(10 * var(--ui-unit));
+  margin-top: calc(14 * var(--ui-unit));
 }
 
 /* The ROY coin, sized by the text around it. */

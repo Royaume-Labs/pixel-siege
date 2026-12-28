@@ -1,4 +1,5 @@
 import { BrandScene } from '@/ui/components/brand-scene'
+import { classNames } from '@/ui/components/class-names'
 import { RoyIcon } from '@/ui/components/roy-icon'
 
 export interface Profile {
@@ -12,6 +13,8 @@ export interface NavItem {
   label: string
   onSelect: () => void
   active?: boolean
+  /** A light sweeps the entry now and then: there is something to see there. */
+  shine?: boolean
 }
 
 export interface TopNavProps {
@@ -19,6 +22,8 @@ export interface TopNavProps {
   profile?: Profile
   /** The sections of the main menu; none in a run or in a lobby. */
   items?: readonly NavItem[]
+  /** Releases the player has not read: said on the way to the updates. */
+  unreadUpdates?: number
   /** Makes the brand a way back to the home screen. */
   onHome?: () => void
   onSettings: () => void
@@ -62,14 +67,20 @@ const Brand = ({ onHome }: {
  * Bar of the top of every menu: the sections of the game, the updates, the
  * music, the settings, and who is playing.
  */
-export function TopNav({ profile, items = [], onHome, onSettings, onUpdates, menuMuted, onMenuMusic }: TopNavProps) {
+export function TopNav({ profile, items = [], unreadUpdates = 0, onHome, onSettings, onUpdates, menuMuted, onMenuMusic }: TopNavProps) {
   return (
     <header className="top-nav">
       <Brand onHome={onHome} />
       {items.length > 0 && (
         <nav className="top-nav__links" aria-label="Navigation principale">
           {items.map((item) => (
-            <button key={item.label} type="button" className="top-nav__link" aria-current={item.active ? 'page' : undefined} onClick={item.onSelect}>
+            <button
+              key={item.label}
+              type="button"
+              className={classNames('top-nav__link', item.shine && 'top-nav__link--shine')}
+              aria-current={item.active ? 'page' : undefined}
+              onClick={item.onSelect}
+            >
               {item.label}
             </button>
           ))}
@@ -77,11 +88,17 @@ export function TopNav({ profile, items = [], onHome, onSettings, onUpdates, men
       )}
       <div className="top-nav__actions">
         {onUpdates && (
-          <button type="button" className="top-nav__action top-nav__action--updates" aria-label="Mises à jour" onClick={onUpdates}>
+          <button
+            type="button"
+            className={classNames('top-nav__action top-nav__action--updates', unreadUpdates > 0 && 'top-nav__action--blinking')}
+            aria-label={unreadUpdates > 0 ? `Mises à jour, ${unreadUpdates} non lue${unreadUpdates > 1 ? 's' : ''}` : 'Mises à jour'}
+            onClick={onUpdates}
+          >
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d={UPDATES} />
             </svg>
             <span>Mises à jour</span>
+            {unreadUpdates > 0 && <b className="top-nav__count">[{unreadUpdates}]</b>}
           </button>
         )}
         {onMenuMusic && (

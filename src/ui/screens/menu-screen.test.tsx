@@ -4,6 +4,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { renderElement } from '@/ui/test-helpers/render-element'
 import { MenuScreen } from '@/ui/screens/menu-screen'
 import { DEFAULT_SETTINGS } from '@/shared/constants/settings'
+import { RELEASE_READ } from '@/ui/hooks/use-unread-release'
+import { GIFT_LATER } from '@/ui/hooks/use-gift-notice'
+import { DEFAULT_LOOK, WARDROBE_COLLECTIONS, WARDROBE_SLOTS } from '@/game/data/wardrobe'
 
 const stats = { count: 1, health: 1, damage: 1, loot: 1, score: 1 }
 const DIFFICULTIES = [
@@ -21,6 +24,20 @@ const DIFFICULTIES = [
   },
 ]
 
+/** A wardrobe with nothing in it: never opened by these tests. */
+const CLOTHES = {
+  slots: [],
+  collections: [],
+  defaults: {},
+  createPreview: () => new Promise<never>(() => {}),
+  account: null,
+  owned: new Set<string>(),
+  onBuy: async () => 'failed' as const,
+  onBuyOutfit: async () => 'failed' as const,
+  onClaimGift: async () => 'failed' as const,
+  onRefresh: () => {},
+}
+
 describe('MenuScreen', () => {
   let rendered: ReturnType<typeof renderElement> | null = null
 
@@ -28,6 +45,8 @@ describe('MenuScreen', () => {
     rendered?.unmount()
     rendered = null
     window.history.replaceState(null, '', '/')
+    window.localStorage.clear()
+    window.sessionStorage.clear()
     vi.unstubAllGlobals()
   })
 
@@ -56,25 +75,25 @@ describe('MenuScreen', () => {
         onSettingsChange={() => {}}
         onPlay={() => {}}
         // The wardrobe is never opened by these tests.
-        wardrobe={{
-          slots: [],
-          collections: [],
-          defaults: {},
-          createPreview: () => new Promise(() => {}),
-          account: null,
-          owned: new Set(),
-          onBuy: async () => 'failed',
-          onRefresh: () => {},
-        }}
+        wardrobe={CLOTHES}
         shop={{
-          account: null,
-          createPreview: () => ({
-            show: () => new Promise(() => {}),
-            dispose: () => {},
-          }),
-          onBuy: async () => 'failed',
-          onWear: () => {},
-          onRefresh: () => {},
+          weapons: {
+            account: null,
+            createPreview: () => ({
+              show: () => new Promise(() => {}),
+              dispose: () => {},
+            }),
+            onBuy: async () => 'failed',
+            onWear: () => {},
+            onRefresh: () => {},
+          },
+          character: {
+            ...CLOTHES,
+            saved: {
+              look: {},
+            },
+            onChange: () => {},
+          },
         }}
         locker={{
           account: null,
@@ -94,15 +113,8 @@ describe('MenuScreen', () => {
     return rendered.container
   }
 
-  const click = (element: Element) => act(() => (element as HTMLElement).click())
-  const button = (container: HTMLElement, text: string) => [...container.querySelectorAll('button')].find((element) => element.textContent === text)
-  const press = (key: string) =>
-    act(() => {
-      document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }))
-    })
-
-  it('offers the shop for real ROY only', () => {
-    const shop = (currency: 'roy' | 'test') => ({
+  const shopOf = (currency: 'roy' | 'test') => ({
+    weapons: {
       account: {
         currency,
         balance: null,
@@ -116,10 +128,27 @@ describe('MenuScreen', () => {
       onBuy: async () => 'failed' as const,
       onWear: () => {},
       onRefresh: () => {},
+    },
+    character: {
+      ...CLOTHES,
+      saved: {
+        look: {},
+      },
+      onChange: () => {},
+    },
+  })
+
+  const click = (element: Element) => act(() => (element as HTMLElement).click())
+  const button = (container: HTMLElement, text: string) => [...container.querySelectorAll('button')].find((element) => element.textContent === text)
+  const press = (key: string) =>
+    act(() => {
+      document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }))
     })
-    expect(render({ shop: shop('test') }).textContent).not.toContain('BOUTIQUE')
+
+  it('offers the shop for real ROY only', () => {
+    expect(render({ shop: shopOf('test') }).textContent).not.toContain('BOUTIQUE')
     rendered!.unmount()
-    expect(render({ shop: shop('roy') }).textContent).toContain('BOUTIQUE')
+    expect(render({ shop: shopOf('roy') }).textContent).toContain('BOUTIQUE')
   })
 
   it('opens the sections from the top navigation bar, multiplayer in place of play', () => {
@@ -135,6 +164,18 @@ describe('MenuScreen', () => {
     expect(container.querySelector('.top-nav__link[aria-current="page"]')!.textContent).toBe('STATISTIQUES')
     click(container.querySelector('[aria-label="Accueil"]')!)
     expect(container.querySelector('.home-screen')).not.toBeNull()
+  })
+
+  it('lists the trophies of the browser under statistics', () => {
+    const container = render({
+      trophies: [{ id: 'pistol', name: 'PISTOLET', kills: 7500 }],
+    })
+
+    click([...container.querySelectorAll('.top-nav__link')].find((element) => element.textContent === 'STATISTIQUES')!)
+    click([...container.querySelectorAll('[role="tab"]')].find((element) => element.textContent === 'TROPHÉES')!)
+
+    expect(container.querySelectorAll('.trophy')).toHaveLength(1)
+    expect(container.querySelector('.trophy')!.textContent).toContain('Or')
   })
 
   it('offers to start or resume a solo game on the home, without the old texts', () => {
@@ -300,5 +341,84 @@ describe('MenuScreen', () => {
 
     expect(container.textContent).toContain('MISES À JOUR')
     expect(window.location.search).toBe('')
+  })
+
+  it('says a release not read yet, and keeps its way lit until it is read', () => {
+    window.localStorage.setItem(RELEASE_READ, '0.0.0')
+    const container = render()
+    const updates = () => container.querySelector('[aria-label^="Mises à jour"]')!
+
+    expect(container.querySelector('.update-prompt')!.textContent).toContain('Nouvelle mise à jour')
+    expect(updates().textContent).toContain('[1]')
+    expect(updates().className).toContain('top-nav__action--blinking')
+
+    // Put off: quiet until the next visit, but not read.
+    click(button(container, 'PLUS TARD')!)
+    expect(container.querySelector('.update-prompt')).toBeNull()
+    expect(updates().className).toContain('top-nav__action--blinking')
+
+    click(updates())
+    expect(container.textContent).toContain('MISES À JOUR')
+    expect(updates().className).not.toContain('top-nav__action--blinking')
+    expect(updates().textContent).not.toContain('[1]')
+    expect(window.localStorage.getItem(RELEASE_READ)).not.toBe('0.0.0')
+
+    click(container.querySelector('[aria-label="Accueil"]')!)
+    expect(container.querySelector('.update-prompt')).toBeNull()
+  })
+
+  it('sweeps the shop to the eye, and says nothing of a release already read', () => {
+    const container = render({ shop: shopOf('roy') })
+    const shop = [...container.querySelectorAll('.top-nav__link')].find((element) => element.textContent === 'BOUTIQUE')!
+
+    expect(shop.className).toContain('top-nav__link--shine')
+    expect(container.querySelector('.update-prompt')).toBeNull()
+    expect(container.querySelector('.top-nav__action--blinking')).toBeNull()
+  })
+
+  it('says a skin given as a wave is, until it is taken or put off', () => {
+    const shop = {
+      ...shopOf('roy'),
+      // The real catalogue: the skin given is one of it.
+      character: {
+        ...CLOTHES,
+        slots: WARDROBE_SLOTS,
+        collections: WARDROBE_COLLECTIONS,
+        defaults: DEFAULT_LOOK,
+        account: {
+          currency: 'roy' as const,
+          balance: 9000,
+          owned: [],
+          gifts: ['chevaliers:2'],
+        },
+        saved: {
+          look: {},
+        },
+        onChange: () => {},
+      },
+    }
+    const container = render({ shop })
+    const card = () => container.querySelector('.gift-announcement')
+
+    expect(card()!.textContent).toContain('Vous avez reçu un cadeau')
+    expect(card()!.textContent).toContain('Chevalier Noir')
+
+    // Put off: quiet for this visit.
+    click(button(container, 'PLUS TARD')!)
+    expect(card()).toBeNull()
+    rendered!.unmount()
+    rendered = null
+    expect(render({ shop }).querySelector('.gift-announcement')).toBeNull()
+    expect(window.sessionStorage.getItem(GIFT_LATER)).toBe('chevaliers:2')
+
+    // Another visit: said again, and taking it opens its page in the shop.
+    window.sessionStorage.clear()
+    rendered!.unmount()
+    rendered = null
+    const again = render({ shop })
+    click(button(again, 'RÉCUPÉRER')!)
+    expect(again.querySelector('.outfit-page')).not.toBeNull()
+    expect(again.textContent).toContain('Chevalier Noir')
+    expect(button(again, 'ACCEPTER LE CADEAU')).toBeDefined()
   })
 })

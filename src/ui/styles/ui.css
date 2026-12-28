@@ -1037,6 +1037,40 @@ button.top-nav__brand:focus-visible b {
   border-bottom-color: var(--color-accent);
 }
 
+/* Something to see there: while it is not the page shown, the letters of the entry shimmer, a band of colours sweeping them without end. */
+.top-nav__link--shine {
+  color: transparent;
+  background-image: linear-gradient(100deg, #f0b43c 0%, #fff3c4 16%, #7cc4e8 34%, #ef6bd6 52%, #f0b43c 70%, #fff3c4 86%, #f0b43c 100%);
+  background-size: 300% 100%;
+  background-position: 0 0;
+  background-clip: text;
+  -webkit-background-clip: text;
+  filter: drop-shadow(0 0 calc(5 * var(--ui-unit)) rgb(240 180 60 / 0.45));
+  animation:
+    top-nav-shine 2.6s linear infinite,
+    top-nav-glow 1.3s ease-in-out infinite;
+}
+
+/* The page it opens is the one shown: its name in the accent, still. */
+.top-nav__link--shine[aria-current='page'] {
+  color: var(--color-accent);
+  background: none;
+  filter: none;
+  animation: none;
+}
+
+@keyframes top-nav-shine {
+  to {
+    background-position: 100% 0;
+  }
+}
+
+@keyframes top-nav-glow {
+  50% {
+    filter: drop-shadow(0 0 calc(9 * var(--ui-unit)) rgb(240 180 60 / 0.8));
+  }
+}
+
 .top-nav__actions {
   display: flex;
   align-items: center;
@@ -1074,6 +1108,27 @@ button.top-nav__brand:focus-visible b {
 .top-nav__action:focus-visible {
   color: var(--color-accent);
   border-color: var(--color-accent);
+}
+
+/* Releases not read: the count beside the name, and the button blinks until they are. */
+.top-nav__count {
+  margin-left: calc(2 * var(--ui-unit));
+  font-family: var(--font-mono);
+  font-weight: 400;
+  color: var(--color-accent);
+}
+
+.top-nav__action--blinking,
+.top-nav__action--blinking:hover {
+  color: var(--color-accent);
+  border-color: var(--color-accent);
+  animation: top-nav-blink 1.2s ease-in-out infinite;
+}
+
+@keyframes top-nav-blink {
+  50% {
+    opacity: 0.45;
+  }
 }
 
 .top-nav__profile {
