@@ -444,8 +444,10 @@ export function createDiscordBot(
     announced.set(code, ((await answer.json()) as { id: string }).id)
   }
 
-  /** Announces without blocking the relay, one change after the other. */
+  /** Announces without blocking the relay, one change after the other; without a token, the bot is off and nothing is said. */
   function announce(code: string, change: () => Promise<void>) {
+    if (!token) return
+
     const chained = underWay.get(code) ?? Promise.resolve()
     const run = chained
       .then(change)
