@@ -4,7 +4,7 @@
   "name": "Gilets jaunes",
   "category": "Événements",
   "export": "art/character/gilet-jaune.gltf",
-  "patches": ["gj_ecusson_01"],
+  "patches": [],
   "pieces": [
     { "id": "gj_casque_01", "slot": "casque", "name": "Cheveux courts" },
     { "id": "gj_visage_01", "slot": "visage", "name": "Barbe de trois jours" },
