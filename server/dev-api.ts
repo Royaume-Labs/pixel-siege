@@ -12,6 +12,7 @@ import { createStatsApi } from './stats-api.ts'
 import { createTelemetryApi } from './telemetry-api.ts'
 import { attachSessionRelay, type RoomHooks } from './session-relay.ts'
 import { createUpdateNotice } from './update-notice.ts'
+import { createWardrobeApi } from './wardrobe-api.ts'
 
 // Local runs keep their secrets in `.env`, beside the repository.
 const ENV_FILE = fileURLToPath(new URL('../.env', import.meta.url))
@@ -30,6 +31,7 @@ function api(auth: Auth, games: GameStore) {
   const roy = royConfig(process.env, signIn)
   const handleRoyRequest = createRoyApi(roy, auth.userOf, games)
   const skins = createSkinsApi(games, auth.userOf, signIn, roy)
+  const wardrobe = createWardrobeApi(games, auth.userOf, signIn, roy)
   const handleStatsRequest = createStatsApi(games, auth.userOf, signIn)
   const handleTelemetryRequest = createTelemetryApi(games, auth.userOf, signIn)
   const bot = createDiscordBot(process.env.BOT_TOKEN, process.env.PUBLIC_URL, games)
@@ -47,6 +49,7 @@ function api(auth: Auth, games: GameStore) {
     if (handleStatsRequest(request, response)) return
     if (handleTelemetryRequest(request, response)) return
     if (skins.handle(request, response)) return
+    if (wardrobe.handle(request, response)) return
 
     if (!handleGameRequest(games, request, response)) next()
   }

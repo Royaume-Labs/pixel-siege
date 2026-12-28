@@ -124,14 +124,6 @@ export function createWardrobeApi(
     return result === 'insufficient' ? 'insufficient' : 'unknown-player'
   }
 
-  async function answer(request: IncomingMessage, response: ServerResponse, pathname: string) {
-    const headers: Record<string, string> = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }
-    const reply = (status: number, body?: object) => {
-      response.writeHead(status, headers).end(body && JSON.stringify(body))
-    }
-    let player = playerOf(request)
-
-    if (pathname === '/api/wardrobe' && request.method === 'GET') {
   /**
    * The pieces still missing, each with its share off. The whole skin or
    * nothing: the balance is read first, so a skin is never left half bought.
@@ -188,6 +180,14 @@ export function createWardrobeApi(
     }
   }
 
+  async function answer(request: IncomingMessage, response: ServerResponse, pathname: string) {
+    const headers: Record<string, string> = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }
+    const reply = (status: number, body?: object) => {
+      response.writeHead(status, headers).end(body && JSON.stringify(body))
+    }
+    let player = playerOf(request)
+
+    if (pathname === '/api/wardrobe' && request.method === 'GET') {
       if (!player && !signInConfigured) {
         const id = randomBytes(16).toString('hex')
         headers['Set-Cookie'] = `${PLAYER_COOKIE}=${id}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${PLAYER_SECONDS}`
@@ -207,11 +207,7 @@ export function createWardrobeApi(
 
     const order = await orderOf(request)
 
-    try {
-      ;({ piece } = JSON.parse((await readBody(request)) ?? '') ?? {})
-    } catch {
-      return reply(400)
-    }
+    if (!order) return reply(400)
 
     const { piece, collection, number, gift } = order
     const wellFormed = given

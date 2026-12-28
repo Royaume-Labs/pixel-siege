@@ -54,32 +54,29 @@ function fakeStore(full = false) {
 
       if (!rows.get(id)?.owned) rows.delete(id)
     },
-  }
-  return { store, rows }
-}
-  }
-  return { store, rows, gifts }
-}
     wardrobeGifts: async (player, currency) => [...gifts].filter((id) => id.startsWith(of(player, currency))).map((id) => id.split('|')[2]!),
     saveWardrobeGift: async (player, currency, gift) => void gifts.add(key(player, currency, gift)),
     dropWardrobeGift: async (player, currency, gift) => void gifts.delete(key(player, currency, gift)),
+  }
+  return { store, rows, gifts }
+}
 
 /** A piece for sale: the second helmet of the kingdom. */
 const SOLD = 'casque_02'
 const PRICE = piecePrice(SOLD)!
+/** A piece of the bots of the kingdom: exclusive, and sold like any other. */
 const BOT = WARDROBE_COLLECTIONS.find(({ id }) => id === 'bots')!.pieces[0]!.id
+/** An outfit for sale: the Corsaire of the pirates, with what its pieces cost. */
+const CORSAIRE = outfitOf('pirates', 1)!
+const MISSING = outfitDeal(CORSAIRE, new Set()).missing
 
 const WHOLE = (pieces: readonly string[]) => pieces.reduce((sum, piece) => sum + outfitPiecePrice(piece)!, 0)
-/** A piece of the bots of the kingdom: exclusive, and sold like any other. */
 /** The account Glitch is given to, among the gifts of the owner. */
 const GLITCH = GIVEN.find(({ outfit }) => outfit === 'bots:4')!
 
 async function start({ roy = true, send = bank(45_000).send, signIn = true, full = false, member = '1' } = {}) {
   const { store, rows, gifts } = fakeStore(full)
   const api = createWardrobeApi(
-/** An outfit for sale: the Corsaire of the pirates, with what its pieces cost. */
-const CORSAIRE = outfitOf('pirates', 1)!
-const MISSING = outfitDeal(CORSAIRE, new Set()).missing
     store,
     (request) => (request.headers.cookie === 'member' ? { id: member, name: 'A', avatarUrl: '' } : null),
     signIn,
@@ -117,10 +114,10 @@ describe('wardrobe shop', () => {
     expect(await bought.json()).toEqual({ result: 'paid' })
     expect(await (await shop.buy(SOLD)).json()).toEqual({ result: 'owned' })
     expect(await shop.account()).toEqual({
-      gifts: [],
       currency: 'roy',
       balance: 45_000 - PRICE,
       owned: [SOLD],
+      gifts: [],
     })
     expect([...shop.rows.values()]).toEqual([{ piece: SOLD, price: PRICE, transaction: expect.any(String), owned: true }])
   })

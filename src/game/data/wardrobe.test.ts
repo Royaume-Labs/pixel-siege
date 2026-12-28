@@ -84,7 +84,6 @@ describe('wardrobe', () => {
     expect(decodeLook('nonsense')).toEqual({})
     expect(decodeLook('x,x,x,x,x,x,x,x')).toEqual(DEFAULT_LOOK)
   })
-})
 
   it('sells every outfit but the base soldier, the bots of the kingdom included, with a share off the whole', () => {
     const sold = new Set(SOLD_OUTFITS.map(({ collection, number }) => `${collection}:${number}`))
@@ -124,3 +123,4 @@ describe('wardrobe', () => {
       price: 0,
     })
   })
+})
