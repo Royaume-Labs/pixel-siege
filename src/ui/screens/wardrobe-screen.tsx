@@ -185,7 +185,7 @@ export function WardrobeScreen({
           {failed && <p className="wardrobe__note">Aperçu indisponible.</p>}
           {trial && !shown && (
             <p className="wardrobe__note" role="status">
-              <PadlockIcon /> Essai seulement : achetez ses pièces une à une, dans leur emplacement.
+              <PadlockIcon /> Essai seulement : achetez la pièce à son emplacement, ou le skin complet à la boutique.
             </p>
           )}
           {shown && shownRarity && (

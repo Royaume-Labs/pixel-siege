@@ -149,14 +149,29 @@ describe("WardrobeShopScreen", () => {
     })
   })
 
-  it("leaves the page of a skin for its pieces", () => {
-    show()
+  it("sells one piece from the contents of a skin on a second click, and nothing whole", async () => {
+    const { onBuy, onBuyOutfit } = show()
+    const camail = KNIGHTS.pieces.find(({ name }) => name === "Camail noir")!
 
     click(card("Chevalier Noir")!)
-    click(button("ACHETER SES PIÈCES SÉPARÉMENT"))
+    const row = [...document.querySelectorAll(".outfit-page__row")].find((entry) => entry.textContent!.includes("Camail noir"))!
+    // The way to its page, and its purchase: nothing else on the line.
+    expect(row.querySelectorAll("button")).toHaveLength(2)
+    const buy = [...row.querySelectorAll("button")].find((entry) => entry.textContent!.startsWith("ACHETER POUR"))!
+    expect(buy.disabled).toBe(false)
 
-    expect(document.querySelector(".shop-character")).not.toBeNull()
-    expect(collection("Chevaliers")).toBeDefined()
+    click(buy)
+    expect(onBuy).not.toHaveBeenCalled()
+
+    await act(async () => {
+      ;[...document.querySelectorAll('[role="dialog"] button')]
+        .find((entry) => entry.textContent === "ACHETER")!
+        .dispatchEvent(new MouseEvent("click", { bubbles: true }))
+    })
+
+    expect(onBuy).toHaveBeenCalledWith(camail.id)
+    expect(onBuyOutfit).not.toHaveBeenCalled()
+    expect(document.querySelector(".purchase-announcement")!.textContent).toContain("Camail noir")
   })
 
   it("opens the page of a piece from the contents of a skin", () => {

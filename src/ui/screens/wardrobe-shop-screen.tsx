@@ -76,14 +76,9 @@ export function WardrobeShopScreen({ collections, onBuyOutfit, onClaimGift, open
         worn={WARDROBE_SLOTS.every((slot) => look[slot] === opened.pieces[slot])}
         gift={given.has(outfitKey(opened))}
         onBuy={() => onBuyOutfit(opened.collection, opened.number)}
+        onBuyPiece={rest.onBuy}
         onClaim={() => onClaimGift(outfitKey(opened))}
         onWear={() => rest.onChange({ ...rest.saved, look: opened.pieces })}
-        onPieces={() => {
-          setPicked(null)
-          setFocus(opened.collection)
-          setMode("pieces")
-          setOpened(null)
-        }}
         onPiece={(piece) => {
           setPicked(piece)
           setFocus(undefined)

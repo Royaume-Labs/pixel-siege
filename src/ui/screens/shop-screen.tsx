@@ -75,7 +75,7 @@ function Sections({ character, createShowcase, onOpen, onBack }: SectionsProps) 
         </PreviewTile>
         <PreviewTile
           title="Skins personnage"
-          subtitle={`Skin complet : jusqu’à ${SHOWN.most}\u00a0% de moins, ou ses pièces une à une.`}
+          subtitle={`Skins complets : jusqu’à ${SHOWN.most}\u00a0% de moins.`}
           tag={character.account?.gifts.length ? "Cadeau" : undefined}
           onClick={() => onOpen("character")}
           {...watched("character")}

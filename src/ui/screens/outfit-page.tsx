@@ -1,15 +1,15 @@
 /*
  * BOUTIQUE, skins personnage: the page of one skin. The soldier wears it on
  * the left, the purchase of the whole under it; what it holds on the right,
- * each piece a way to its own page.
+ * each piece a way to its own page, and its purchase for the ones still to buy.
  */
 import { useRef, type CSSProperties } from "react"
 import { canWear, nameOfPiece, outfitDeal, piecePrice, WARDROBE_RARITIES, WARDROBE_SLOTS, type Outfit } from "@/game/data/wardrobe"
 import type { WardrobeAccount, WardrobePurchase } from "@/shared/types/wardrobe"
 import { OutfitOffer } from "@/ui/components/outfit-offer"
 import { PageScreen } from "@/ui/components/page-screen"
+import { PieceBuy } from "@/ui/components/piece-buy"
 import { WardrobeStage } from "@/ui/components/wardrobe-stage"
-import { RoyPrice } from "@/ui/components/wardrobe-offer"
 import { useSoldierPictures, useSoldierPreview, type PictureShot, type SoldierPreview } from "@/ui/hooks/use-soldier-preview"
 import type { Look } from "@/ui/hooks/use-wardrobe"
 import type { WardrobeCollection } from "@/ui/screens/wardrobe-screen"
@@ -32,12 +32,12 @@ export interface OutfitPageProps {
   /** The skin was given to the player: its page hands it over. */
   gift: boolean
   onBuy: () => Promise<WardrobePurchase | "failed">
+  /** Buys one piece of the skin alone, from its contents. */
+  onBuyPiece: (piece: string) => Promise<WardrobePurchase | "failed">
   onClaim: () => Promise<WardrobePurchase | "failed">
   onWear: () => void
-  /** Opens the page of a piece, to try it on and buy it alone. */
+  /** Opens the page of a piece, to try it on. */
   onPiece: (piece: PieceRef) => void
-  /** Leaves for the pieces of every collection, to buy them one by one. */
-  onPieces: () => void
   onBack: () => void
 }
 
@@ -54,10 +54,10 @@ export function OutfitPage({
   worn,
   gift,
   onBuy,
+  onBuyPiece,
   onClaim,
   onWear,
   onPiece,
-  onPieces,
   onBack,
 }: OutfitPageProps) {
   const canvas = useRef<HTMLCanvasElement>(null)
@@ -97,7 +97,6 @@ export function OutfitPage({
               gift={gift}
               onBuy={gift ? onClaim : onBuy}
               onWear={onWear}
-              onPieces={onPieces}
             />
           </div>
         </WardrobeStage>
@@ -106,22 +105,28 @@ export function OutfitPage({
           <ul className="outfit-page__pieces">
             {WARDROBE_SLOTS.map((slot) => {
               const piece = outfit.pieces[slot]!
-              const price = piecePrice(piece)
+              const name = nameOfPiece(piece)
+              const price = piecePrice(piece)!
+              const had = canWear(piece, owned)
 
               return (
-                <li key={slot}>
-                  <button type="button" className="outfit-page__piece" onClick={() => onPiece({ id: piece, slot, name: nameOfPiece(piece) })}>
+                <li key={slot} className="outfit-page__row">
+                  <button type="button" className="outfit-page__piece" onClick={() => onPiece({ id: piece, slot, name })}>
                     {pictures[piece] ? (
                       <img className="outfit-page__thumb" src={pictures[piece]} alt="" />
                     ) : (
                       <span className={`outfit-page__thumb${pending.has(piece) ? " outfit-page__thumb--loading" : ""}`} />
                     )}
                     <span className="outfit-page__about">
-                      <span className="outfit-page__piece-name">{nameOfPiece(piece)}</span>
+                      <span className="outfit-page__piece-name">{name}</span>
                       <small className="wardrobe__piece">{SLOT_LABELS[slot] ?? slot}</small>
                     </span>
-                    {canWear(piece, owned) ? <span className="outfit-page__state">Possédée</span> : <RoyPrice amount={price!} />}
                   </button>
+                  {had ? (
+                    <span className="outfit-page__state">Possédée</span>
+                  ) : (
+                    <PieceBuy name={name} price={price} balance={account?.balance ?? null} ready={account !== null} onBuy={() => onBuyPiece(piece)} />
+                  )}
                 </li>
               )
             })}

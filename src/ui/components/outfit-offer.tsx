@@ -1,8 +1,8 @@
 /*
  * The purchase of a whole skin, in one zone: its price alone and together,
- * the two clicks it takes to buy every piece still missing, the way to its
- * pieces one by one, or to put it on once owned. Never offered when the
- * balance cannot pay it. A skin given is taken there too, in one click.
+ * the two clicks it takes to buy every piece still missing, or the way to
+ * put it on once owned. Never offered when the balance cannot pay it. A skin
+ * given is taken there too, in one click.
  */
 import type { Outfit } from "@/game/data/wardrobe"
 import type { WardrobePurchase } from "@/shared/types/wardrobe"
@@ -30,11 +30,9 @@ export interface OutfitOfferProps {
   gift?: boolean
   onBuy: () => Promise<WardrobePurchase | "failed">
   onWear: () => void
-  /** Leaves for the pieces of every collection, to buy them one by one. */
-  onPieces?: () => void
 }
 
-export function OutfitOffer({ outfit, deal, balance, ready, worn, gift = false, onBuy, onWear, onPieces }: OutfitOfferProps) {
+export function OutfitOffer({ outfit, deal, balance, ready, worn, gift = false, onBuy, onWear }: OutfitOfferProps) {
   const { asking, buying, note, bought, taken, ask, cancel, confirm, dismiss } = usePurchase(onBuy)
   const { missing, full, price } = deal
   const owned = missing.length === 0
@@ -56,11 +54,6 @@ export function OutfitOffer({ outfit, deal, balance, ready, worn, gift = false, 
       <Button variant="primary" disabled={!ready || buying || worn || short} onClick={() => (gift ? confirm() : owned ? onWear() : ask())}>
         {gift ? "ACCEPTER LE CADEAU" : worn ? "PORTÉ" : owned ? "ÉQUIPER" : <BuyFor amount={price} />}
       </Button>
-      {onPieces && !owned && !gift && (
-        <Button size="small" onClick={onPieces}>
-          ACHETER SES PIÈCES SÉPARÉMENT
-        </Button>
-      )}
       <p className="wardrobe__note" role="status">
         {note}
         {short && !owned && "Pas assez de ROY."}
