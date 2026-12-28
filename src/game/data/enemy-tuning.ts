@@ -1,11 +1,9 @@
-import { deepFreeze } from '@/shared/utils/deep-freeze'
+import { deepFreeze } from "@/shared/utils/deep-freeze"
 
 /** Tuning shared by every enemy behaviour. */
 export const ENEMY_TUNING = deepFreeze({
-  /** Spawn animation time; the enemy does not act meanwhile. */
+  /** Spawn animation time; the enemy does not act meanwhile, but is shot all the same. */
   spawnTime: 1.8,
-  /** Damage is ignored while the remaining spawn time is above this. */
-  spawnProtection: 0.25,
   hpPerWave: 0.07,
   speedPerWave: 0.012,
   /** Waves of growth after which health and speed stop rising. */

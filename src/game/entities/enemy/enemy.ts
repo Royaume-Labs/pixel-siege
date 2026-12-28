@@ -1,13 +1,13 @@
-import type { EnemyDefinition } from '@/game/data/enemy-definition'
-import { ENEMY_TUNING } from '@/game/data/enemy-tuning'
-import { anatomyOf, WOUND_TUNING } from '@/game/data/wounds'
-import { createWounds, damageFactor, inflict, isTorn, locateHit, type Wounds, type WoundHit } from '@/game/entities/enemy/wounds'
-import { Actor, type ActorDamageSource } from '@/game/entities/actor'
-import type { EventEmitter } from '@/game/core/event-bus'
-import type { Vector3Like } from '@/game/entities/entity'
-import type { SavedEnemy } from '@/shared/types/saved-run'
+import type { EnemyDefinition } from "@/game/data/enemy-definition"
+import { ENEMY_TUNING } from "@/game/data/enemy-tuning"
+import { anatomyOf, WOUND_TUNING } from "@/game/data/wounds"
+import { createWounds, damageFactor, inflict, isTorn, locateHit, type Wounds, type WoundHit } from "@/game/entities/enemy/wounds"
+import { Actor, type ActorDamageSource } from "@/game/entities/actor"
+import type { EventEmitter } from "@/game/core/event-bus"
+import type { Vector3Like } from "@/game/entities/entity"
+import type { SavedEnemy } from "@/shared/types/saved-run"
 
-export type EnemyState = 'spawning' | 'moving' | 'holding' | 'dead'
+export type EnemyState = "spawning" | "moving" | "holding" | "dead"
 
 export interface EnemyOptions {
   id: number
@@ -57,7 +57,7 @@ export class Enemy extends Actor {
 
   constructor(options: EnemyOptions) {
     const { id, position, maxHp, events, definition } = options
-    super({ id, type: 'enemy', position, maxHp, events })
+    super({ id, type: "enemy", position, maxHp, events })
     this.kind = options.kind
     this.definition = definition
     this.behaviours = options.behaviours
@@ -73,7 +73,7 @@ export class Enemy extends Actor {
     this.summonedBy = null
     this.spawnDuration = ENEMY_TUNING.spawnTime
     this.spawnT = this.spawnDuration
-    this.state = 'spawning'
+    this.state = "spawning"
     this.wounds = createWounds()
   }
 
@@ -97,7 +97,7 @@ export class Enemy extends Actor {
     const legless = inflict(this.wounds, this, hit, damage, killed, shot)
 
     if (lost(this.wounds) > before) {
-      this.events.emit('enemy-dismembered', { position: this.position })
+      this.events.emit("enemy-dismembered", { position: this.position })
     }
 
     if (legless) {
@@ -106,17 +106,13 @@ export class Enemy extends Actor {
     }
   }
 
-  override isImmune() {
-    return this.spawnT > ENEMY_TUNING.spawnProtection
-  }
-
-  /** A hit always removes at least one health point. */
+  /** A hit always removes at least one health point: a zombie coming out of the ground is shot like any other. */
   override isAttacked(damage: number, source: ActorDamageSource = null) {
     return super.isAttacked(damage > 0 ? Math.max(1, damage) : damage, source)
   }
 
   override die() {
-    this.state = 'dead'
+    this.state = "dead"
     super.die()
   }
 
@@ -185,6 +181,6 @@ export class Enemy extends Actor {
     // The burst is that of the shot in progress: it died with the shot.
     this.wounds = wounds ? { ...createWounds(), ...wounds, holes: wounds.holes.map((hole) => ({ ...hole })), taken: { ...wounds.taken } } : createWounds()
     this.alive = true
-    this.state = this.spawnT > 0 ? 'spawning' : 'moving'
+    this.state = this.spawnT > 0 ? "spawning" : "moving"
   }
 }

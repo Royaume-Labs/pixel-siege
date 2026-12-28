@@ -1,15 +1,15 @@
-import { WAVES } from '@/game/data/waves'
-import { describe, expect, it, vi } from 'vitest'
-import { CORE_EVENTS, GAME_STATES } from '@/game/core/constants'
-import type { HudUpdate } from '@/shared/types/hud'
-import { Game } from '@/game/core/game'
-import { World } from '@/game/world/world'
-import { hashSeed, SeededRandom } from '@/game/core/rng'
-import { WEAPON_EVENTS } from '@/game/weapons/weapon-events'
-import { INPUT_ACTIONS } from '@/game/systems/input/input-bindings'
-import { createBoxWorld, createStubInput } from '@/game/systems/player/player-test-world'
-import type { StubInput } from '@/game/systems/player/player-test-world'
-import type { CameraController } from '@/game/systems/camera/camera-controller'
+import { WAVES } from "@/game/data/waves"
+import { describe, expect, it, vi } from "vitest"
+import { CORE_EVENTS, GAME_STATES } from "@/game/core/constants"
+import type { HudUpdate } from "@/shared/types/hud"
+import { Game } from "@/game/core/game"
+import { World } from "@/game/world/world"
+import { hashSeed, SeededRandom } from "@/game/core/rng"
+import { WEAPON_EVENTS } from "@/game/weapons/weapon-events"
+import { INPUT_ACTIONS } from "@/game/systems/input/input-bindings"
+import { createBoxWorld, createStubInput } from "@/game/systems/player/player-test-world"
+import type { StubInput } from "@/game/systems/player/player-test-world"
+import type { CameraController } from "@/game/systems/camera/camera-controller"
 
 function createInput() {
   const input = createStubInput()
@@ -40,7 +40,7 @@ function createGame(world = new World()) {
     // Partial stub: only the members the game calls.
     cameraController: cameraController as unknown as CameraController,
     world,
-    loadout: ['pistol'],
+    loadout: ["pistol"],
   })
   return { game, loop, input, cameraController }
 }
@@ -52,49 +52,49 @@ function pressFire(game: Game, input: StubInput, dt = 0.016) {
   input.down.delete(INPUT_ACTIONS.FIRE)
 }
 
-describe('Game combat runtime', () => {
-  it('creates the combat stack and a seeded RNG on startRun', () => {
+describe("Game combat runtime", () => {
+  it("creates the combat stack and a seeded RNG on startRun", () => {
     const { game } = createGame()
     expect(game.combatSystem).toBeNull()
     expect(game.projectileSystem).toBeNull()
     expect(game.explosionSystem).toBeNull()
     expect(game.rng).toBeNull()
 
-    game.startRun('alpha')
+    game.startRun("alpha")
 
     expect(game.combatSystem).not.toBeNull()
     expect(game.projectileSystem).not.toBeNull()
     expect(game.explosionSystem).not.toBeNull()
     expect(game.rng).toBeInstanceOf(SeededRandom)
 
-    const expected = new SeededRandom(hashSeed('combat:alpha'))
+    const expected = new SeededRandom(hashSeed("combat:alpha"))
     expect(game.rng!.next()).toBe(expected.next())
     expect(game.rng!.next()).toBe(expected.next())
   })
 
-  it('resets the seeded combat RNG identically for the same seed', () => {
+  it("resets the seeded combat RNG identically for the same seed", () => {
     const first = createGame()
     const second = createGame()
-    first.game.startRun('royaume-42')
-    second.game.startRun('royaume-42')
+    first.game.startRun("royaume-42")
+    second.game.startRun("royaume-42")
 
     expect(first.game.rng!.next()).toBe(second.game.rng!.next())
     expect(first.game.rng!.next()).toBe(second.game.rng!.next())
 
     first.game.endRun()
     first.game.returnToMenu()
-    first.game.startRun('royaume-42')
-    const reference = new SeededRandom(hashSeed('combat:royaume-42'))
+    first.game.startRun("royaume-42")
+    const reference = new SeededRandom(hashSeed("combat:royaume-42"))
     expect(first.game.rng!.next()).toBe(reference.next())
 
     first.game.endRun()
     first.game.returnToMenu()
-    first.game.startRun('other-seed')
-    const other = new SeededRandom(hashSeed('combat:other-seed'))
+    first.game.startRun("other-seed")
+    const other = new SeededRandom(hashSeed("combat:other-seed"))
     expect(first.game.rng!.next()).toBe(other.next())
   })
 
-  it('gives a pistol of the loadout its 12/96 ammunition', () => {
+  it("gives a pistol of the loadout its 12/96 ammunition", () => {
     const { game } = createGame()
 
     game.startRun()
@@ -103,15 +103,15 @@ describe('Game combat runtime', () => {
     expect(weaponry.length).toBe(1)
     expect(weaponry.curW).toBe(1)
     const pistol = weaponry.current
-    expect(pistol!.id).toBe('pistol')
-    expect(pistol!.rarity.id).toBe('common')
+    expect(pistol!.id).toBe("pistol")
+    expect(pistol!.rarity.id).toBe("common")
     expect(pistol!.mag).toBe(12)
     expect(pistol!.ammo).toBe(96)
-    expect(pistol!.definition.trigger.type).toBe('tap')
-    expect(pistol!.definition.delivery.type).toBe('hitscan')
+    expect(pistol!.definition.trigger.type).toBe("tap")
+    expect(pistol!.definition.delivery.type).toBe("hitscan")
   })
 
-  it('fires the starting pistol through input during game.update()', () => {
+  it("fires the starting pistol through input during game.update()", () => {
     const { game, input } = createGame()
     game.startRun()
     const fired: Record<string, unknown>[] = []
@@ -123,7 +123,7 @@ describe('Game combat runtime', () => {
     pressFire(game, input)
 
     expect(fired).toHaveLength(1)
-    expect(fired[0]).toMatchObject({ player: game.player, weaponId: 'pistol', rarity: 'common', hit: false, spawned: false })
+    expect(fired[0]).toMatchObject({ player: game.player, weaponId: "pistol", rarity: "common", hit: false, spawned: false })
     expect(game.player!.weaponry.current!.mag).toBe(11)
     expect(game.player!.recoil).toBeGreaterThan(0)
     expect(game.player!.pitch).toBeGreaterThan(0)
@@ -131,15 +131,15 @@ describe('Game combat runtime', () => {
     expect(input.pressed.size).toBe(0)
   })
 
-  it('updates the camera zoom from the equipped weapon', () => {
+  it("updates the camera zoom from the equipped weapon", () => {
     const { game, input, cameraController } = createGame()
     game.startRun()
 
     game.update(0.016)
     expect(cameraController.setZoom).toHaveBeenLastCalledWith(1)
 
-    game.player!.weaponry.giveWeapon(game.weaponRegistry, 'sniper')
-    expect(game.player!.weaponry.current!.id).toBe('sniper')
+    game.player!.weaponry.giveWeapon(game.weaponRegistry, "sniper")
+    expect(game.player!.weaponry.current!.id).toBe("sniper")
     game.update(0.016)
     expect(cameraController.setZoom).toHaveBeenLastCalledWith(1)
     const down = input.isDown?.bind(input)
@@ -153,7 +153,7 @@ describe('Game combat runtime', () => {
     expect(cameraController.setZoom).toHaveBeenLastCalledWith(1)
   })
 
-  it('spawns a rocket and resolves its impact through game.update()', () => {
+  it("spawns a rocket and resolves its impact through game.update()", () => {
     const { game, input, cameraController } = createGame()
     game.startRun()
     const fired: Record<string, unknown>[] = []
@@ -163,35 +163,35 @@ describe('Game combat runtime', () => {
     game.events.on(WEAPON_EVENTS.PROJECTILE_IMPACTED, (payload: Record<string, unknown>) => impacts.push(payload))
     game.events.on(WEAPON_EVENTS.EXPLOSION, (payload: Record<string, unknown>) => explosions.push(payload))
 
-    game.player!.weaponry.giveWeapon(game.weaponRegistry, 'rocket')
-    expect(game.player!.weaponry.current!.id).toBe('rocket')
+    game.player!.weaponry.giveWeapon(game.weaponRegistry, "rocket")
+    expect(game.player!.weaponry.current!.id).toBe("rocket")
     // Let the swap delay and the switch cooldown elapse.
     for (let i = 0; i < 6; i++) game.update(0.05)
 
     pressFire(game, input, 0.001)
 
     expect(fired).toHaveLength(1)
-    expect(fired[0]).toMatchObject({ weaponId: 'rocket', spawned: true })
+    expect(fired[0]).toMatchObject({ weaponId: "rocket", spawned: true })
     expect(game.projectileSystem!.projectiles).toHaveLength(1)
     const projectile = game.projectileSystem!.projectiles[0]
-    expect(projectile.weaponId).toBe('rocket')
-    expect(projectile.payloads.map((payload: { type: string }) => payload.type)).toEqual(['damage', 'explode'])
+    expect(projectile.weaponId).toBe("rocket")
+    expect(projectile.payloads.map((payload: { type: string }) => payload.type)).toEqual(["damage", "explode"])
 
     for (let i = 0; i < 200 && explosions.length === 0; i++) {
       game.update(0.05)
     }
 
     expect(impacts).toHaveLength(1)
-    expect(impacts[0].weaponId).toBe('rocket')
+    expect(impacts[0].weaponId).toBe("rocket")
     expect(explosions).toHaveLength(1)
     expect(explosions[0]).toMatchObject({ radius: 5.5, hits: 0, playerHit: false })
-    expect(explosions[0].source).toMatchObject({ weaponId: 'rocket', rarity: 'common', damageType: 'explosion' })
+    expect(explosions[0].source).toMatchObject({ weaponId: "rocket", rarity: "common", damageType: "explosion" })
     expect((explosions[0].source as { attacker: unknown }).attacker).toBe(game.player)
     expect(game.projectileSystem!.projectiles).toHaveLength(0)
     expect(cameraController.addShake).toHaveBeenCalledWith(5.5 / 7)
   })
 
-  it('tears the combat stack down on endRun, returnToMenu and dispose', () => {
+  it("tears the combat stack down on endRun, returnToMenu and dispose", () => {
     const { game } = createGame()
     game.startRun()
     const registry = game.weaponRegistry
@@ -230,14 +230,14 @@ describe('Game combat runtime', () => {
   })
 })
 
-describe('Game enemies', () => {
-  it('wires enemies into combat and releases them with the run', () => {
+describe("Game enemies", () => {
+  it("wires enemies into combat and releases them with the run", () => {
     const { game, input } = createGame(createBoxWorld())
-    game.startRun('alpha')
+    game.startRun("alpha")
     const system = game.enemySystem!
     const { x, z } = game.player!.position
-    const enemy = system.spawn('zombie-armored', { x, z: z - 3 })
-    // Past its entrance, during which it cannot be hit.
+    const enemy = system.spawn("zombie-armored", { x, z: z - 3 })
+    // Past its entrance.
     while (enemy.spawnT > 0) game.update(0.05)
 
     game.player!.yaw = 0
@@ -251,12 +251,25 @@ describe('Game enemies', () => {
     expect(game.enemySystem).toBeNull()
     expect(system.enemies).toHaveLength(0)
   })
+
+  it("hurts with a grenade a zombie still coming out of the ground", () => {
+    const { game } = createGame(createBoxWorld())
+    game.startRun("alpha")
+    const { x, y, z } = game.player!.position
+    const enemy = game.enemySystem!.spawn("zombie-standard", { x, z: z - 2 })
+    expect(enemy.spawnT).toBeGreaterThan(0)
+
+    const blast = game.explosionSystem!.explode({ x, y, z: z - 2, radius: 5, damageEnemies: 140, damagePlayer: 0, source: null })
+
+    expect(blast.hits).toHaveLength(1)
+    expect(blast.hits[0]!.damage).toBeGreaterThan(0)
+  })
 })
 
-describe('Game progression', () => {
-  it('starts waves on request only and resets them with the run', () => {
+describe("Game progression", () => {
+  it("starts waves on request only and resets them with the run", () => {
     const { game } = createGame(createBoxWorld())
-    game.startRun('alpha')
+    game.startRun("alpha")
 
     for (let i = 0; i < 40; i++) game.update(0.05)
 
@@ -271,27 +284,27 @@ describe('Game progression', () => {
 
     game.pause()
     game.abandonRun()
-    game.startRun('alpha')
-    expect(game.progression).toMatchObject({ wave: 0, score: 0, phase: 'idle' })
+    game.startRun("alpha")
+    expect(game.progression).toMatchObject({ wave: 0, score: 0, phase: "idle" })
     expect(game.loot!.chests).toHaveLength(0)
     expect(game.player!.mods).toEqual([])
   })
 })
 
-describe('Game run flow', () => {
+describe("Game run flow", () => {
   function startWaves() {
     const setup = createGame(createBoxWorld())
     const huds: HudUpdate[] = []
     setup.game.events.on<HudUpdate>(CORE_EVENTS.HUD_UPDATED, (hud) => huds.push(hud))
-    setup.game.startRun('alpha', { difficulty: 'easy' })
+    setup.game.startRun("alpha", { difficulty: "easy" })
     setup.game.startWaves()
     return { ...setup, huds }
   }
 
-  it('publishes the wave, then the mods to choose once it is cleared', () => {
+  it("publishes the wave, then the mods to choose once it is cleared", () => {
     const { game, huds } = startWaves()
     game.update(0.05)
-    expect(huds.at(-1)!.run).toMatchObject({ wave: 1, difficulty: 'FACILE' })
+    expect(huds.at(-1)!.run).toMatchObject({ wave: 1, difficulty: "FACILE" })
 
     for (let i = 0; i < 8000 && game.state === GAME_STATES.PLAYING; i++) {
       for (const enemy of game.enemySystem!.enemies) enemy.isAttacked(1e6)
@@ -306,14 +319,14 @@ describe('Game run flow', () => {
 
     game.chooseMod(offer[0].id)
     expect(game.state).toBe(GAME_STATES.PLAYING)
-    expect(game.progression!.phase).toBe('break')
+    expect(game.progression!.phase).toBe("break")
 
     for (let i = 0; i <= WAVES.breakTime / 0.05; i++) game.update(0.05)
 
     expect(game.progression!.wave).toBe(2)
   })
 
-  it('offers a second chance when the player dies during the waves, and ends the run without it', () => {
+  it("offers a second chance when the player dies during the waves, and ends the run without it", () => {
     const { game, huds } = startWaves()
     game.player!.isAttacked(1e6)
 
@@ -334,20 +347,20 @@ describe('Game run flow', () => {
   })
 })
 
-describe('Game restarts', () => {
-  it('leaves no listener behind after repeated runs', () => {
+describe("Game restarts", () => {
+  it("leaves no listener behind after repeated runs", () => {
     const { game } = createGame(createBoxWorld())
 
     for (let run = 0; run < 3; run++) {
-      game.startRun('alpha')
+      game.startRun("alpha")
       game.startWaves()
       game.pause()
       game.abandonRun()
     }
 
-    game.startRun('alpha')
+    game.startRun("alpha")
     game.startWaves()
-    const zombie = game.enemySystem!.spawn('zombie-armored', { x: 30, z: 0 })
+    const zombie = game.enemySystem!.spawn("zombie-armored", { x: 30, z: 0 })
 
     while (zombie.spawnT > 0) game.enemySystem!.update(0.05)
 
@@ -355,6 +368,6 @@ describe('Game restarts', () => {
     // One listener each: one kill, one score, one pair of heavy drops.
     expect(game.enemySystem!.kills).toBe(1)
     expect(game.progression!.score).toBe(zombie.definition.score)
-    expect(game.loot!.pickups.filter(({ kind }) => kind === 'health').length).toBeLessThanOrEqual(2)
+    expect(game.loot!.pickups.filter(({ kind }) => kind === "health").length).toBeLessThanOrEqual(2)
   })
 })
