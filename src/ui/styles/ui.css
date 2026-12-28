@@ -673,6 +673,36 @@ html:not(.phone) .ui-screen:has(.ui-page--full) .ui-screen__body {
   gap: calc(14 * var(--ui-unit));
 }
 
+/* Settings: each section is a card of its own, the tab page is only a tray. */
+.side-nav:has(.settings-cards) > .bui-content {
+  padding: 0;
+  background: none;
+  border: 0;
+  backdrop-filter: none;
+}
+
+.settings-cards {
+  display: flex;
+  flex-direction: column;
+  gap: calc(14 * var(--ui-unit));
+}
+
+.settings-card {
+  padding: calc(16 * var(--ui-unit)) calc(20 * var(--ui-unit)) calc(18 * var(--ui-unit));
+}
+
+.settings-card > .ui-section {
+  margin-top: 0;
+}
+
+.settings-card .ui-bindings__row {
+  grid-template-columns: 1fr repeat(2, calc(110 * var(--ui-unit)));
+}
+
+.settings-card .ui-button {
+  align-self: flex-start;
+}
+
 .ui-list {
   margin: 0;
 }

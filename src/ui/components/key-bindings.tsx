@@ -1,9 +1,7 @@
 import { useEffect, useState } from 'react'
-import { DEFAULT_BINDINGS } from '@/shared/constants/controls'
 import type { BindableAction, Bindings } from '@/shared/constants/controls'
 import { useKeyLabels } from '@/ui/hooks/use-key-labels'
 import { rebind } from '@/ui/rebind'
-import { Button } from '@/ui/components/button'
 
 /** Keys offered per action. */
 const SLOTS = [0, 1]
@@ -17,7 +15,7 @@ export interface KeyBindingsProps {
 
 /** Actions with their keys; click a key, then press the new one. */
 export function KeyBindings({ bindings, onChange, actions }: KeyBindingsProps) {
-  const label = useKeyLabels()
+  const label = useKeyLabels(true)
   const [capture, setCapture] = useState<{
     action: BindableAction
     slot: number
@@ -63,32 +61,28 @@ export function KeyBindings({ bindings, onChange, actions }: KeyBindingsProps) {
   }, [capture, bindings, onChange])
 
   return (
-    <>
-      <p className="ui-note">Cliquez sur une touche puis appuyez sur la nouvelle. Échap annule, Suppr efface. Une touche ne sert qu’à une action.</p>
-      <section className="ui-bindings">
-        {actions.map(([action, effect]) => (
-          <div key={action} className="ui-bindings__row">
-            <span>{effect}</span>
-            {SLOTS.map((slot) => {
-              const waiting = capture?.action === action && capture.slot === slot
-              const code = bindings[action][slot]
-              return (
-                <button
-                  key={slot}
-                  type="button"
-                  className="ui-kbd ui-bindings__key"
-                  aria-label={`${effect}, touche ${slot + 1}`}
-                  aria-pressed={waiting}
-                  onClick={() => setCapture({ action, slot })}
-                >
-                  {waiting ? '…' : code ? label(code) : '—'}
-                </button>
-              )
-            })}
-          </div>
-        ))}
-      </section>
-      <Button onClick={() => onChange(DEFAULT_BINDINGS)}>TOUCHES PAR DÉFAUT</Button>
-    </>
+    <section className="ui-bindings">
+      {actions.map(([action, effect]) => (
+        <div key={action} className="ui-bindings__row">
+          <span>{effect}</span>
+          {SLOTS.map((slot) => {
+            const waiting = capture?.action === action && capture.slot === slot
+            const code = bindings[action][slot]
+            return (
+              <button
+                key={slot}
+                type="button"
+                className="ui-kbd ui-bindings__key"
+                aria-label={`${effect}, touche ${slot + 1}`}
+                aria-pressed={waiting}
+                onClick={() => setCapture({ action, slot })}
+              >
+                {waiting ? '…' : code ? label(code) : '—'}
+              </button>
+            )
+          })}
+        </div>
+      ))}
+    </section>
   )
 }
