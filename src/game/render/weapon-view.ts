@@ -41,17 +41,20 @@ const UNSTRETCHED = -1
 /** Move the shoulder end of the sleeves under the bone `name` off screen: the exported one, or the piece of the look. Safe to repeat. */
 export function reachOffScreen(arms: THREE.Object3D, name: string, reach = SLEEVE_REACH) {
   for (const child of arms.getObjectByName(name)?.children ?? []) {
-    if (!(child instanceof THREE.Mesh)) continue
+    // A piece of several materials is a group of one mesh each.
+    for (const mesh of child instanceof THREE.Group ? child.children : [child]) {
+      if (!(mesh instanceof THREE.Mesh)) continue
 
-    const position = child.geometry.getAttribute('position')
+      const position = mesh.geometry.getAttribute('position')
 
-    for (let i = 0; i < position.count; i++) {
-      if (position.getY(i) > 0) position.setY(i, reach)
+      for (let i = 0; i < position.count; i++) {
+        if (position.getY(i) > 0) position.setY(i, reach)
+      }
+
+      position.needsUpdate = true
+      mesh.geometry.computeBoundingBox()
+      mesh.geometry.computeBoundingSphere()
     }
-
-    position.needsUpdate = true
-    child.geometry.computeBoundingBox()
-    child.geometry.computeBoundingSphere()
   }
 }
 /** Share of the depth buffer kept for what the player holds. */
