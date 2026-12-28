@@ -13,6 +13,15 @@ export default defineConfig({
     // Every import of `src/` goes through `@/`: `@/game/core/game` is `src/game/core/game.ts`.
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },
+  optimizeDeps: {
+    // Without the entry, Vite scans every `*.html` under the workspace, `.claude/worktrees` included.
+    entries: ['index.html'],
+  },
+  server: {
+    watch: {
+      ignored: ['**/.claude/**', '**/.data/**', '**/dist/**'],
+    },
+  },
   build: {
     // three.js and the map are over the default limit alone.
     chunkSizeWarningLimit: 1000,
