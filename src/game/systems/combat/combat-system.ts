@@ -1,28 +1,28 @@
-import { clamp } from '@/shared/utils/math'
-import { grenadeArc } from '@/game/systems/combat/grenade-arc'
-import { aimDirection } from '@/game/weapons/capabilities/deliveries'
-import { PLAYER_LOOK } from '@/game/entities/player/player-state'
-import { COMBAT_TUNING } from '@/game/data/weapon-profiles'
-import { CRITICAL_MULTIPLIER, critChance } from '@/game/data/stations'
-import { explosiveRound, modLevel, recoilMultiplier, weaponDamage } from '@/game/weapons/weapon-modifiers'
-import { DAMAGE_TYPES, applyDamage, createDamageSource } from '@/game/weapons/damage'
-import { CAPABILITY_KINDS } from '@/game/weapons/capability-registry'
-import { DELIVERY_DAMAGE_TYPES, WeaponExecutor } from '@/game/weapons/weapon-executor'
-import { WEAPON_EVENTS } from '@/game/weapons/weapon-events'
-import { INPUT_ACTIONS } from '@/game/systems/input/input-bindings'
-import type { EventEmitter } from '@/game/core/event-bus'
-import type { Player } from '@/game/entities/player/player'
-import type { Weaponry } from '@/game/components/player/weaponry'
-import type { CapabilityRegistry } from '@/game/weapons/capability-registry'
-import type { WeaponRegistry } from '@/game/weapons/weapon-registry'
-import type { WeaponRuntime } from '@/game/weapons/weapon-runtime'
-import type { DamageSource, DamageTarget } from '@/game/weapons/damage'
-import type { BeamFx, CapabilityDescriptor, CombatContext, EnemyView, HitDescriptor, HitTarget, ParticleFx, PayloadSummary, TriggerInput, Vec3, WorldQueries } from '@/game/weapons/types'
-import type { InputSystem } from '@/game/systems/input/input-system'
-import type { ExplosionSystem } from '@/game/systems/combat/explosion-system'
-import type { ProjectileSystem } from '@/game/systems/combat/projectile-system'
-import { ShotOrigin } from '@/game/systems/combat/shot-origin'
-import { collectEnemyViews } from '@/game/systems/combat/enemy-views'
+import { clamp } from "@/shared/utils/math"
+import { grenadeArc } from "@/game/systems/combat/grenade-arc"
+import { aimDirection } from "@/game/weapons/capabilities/deliveries"
+import { PLAYER_LOOK } from "@/game/entities/player/player-state"
+import { COMBAT_TUNING } from "@/game/data/weapon-profiles"
+import { CRITICAL_MULTIPLIER, critChance } from "@/game/data/stations"
+import { explosiveRound, modLevel, recoilMultiplier, weaponDamage } from "@/game/weapons/weapon-modifiers"
+import { DAMAGE_TYPES, applyDamage, createDamageSource } from "@/game/weapons/damage"
+import { CAPABILITY_KINDS } from "@/game/weapons/capability-registry"
+import { DELIVERY_DAMAGE_TYPES, WeaponExecutor } from "@/game/weapons/weapon-executor"
+import { WEAPON_EVENTS } from "@/game/weapons/weapon-events"
+import { INPUT_ACTIONS } from "@/game/systems/input/input-bindings"
+import type { EventEmitter } from "@/game/core/event-bus"
+import type { Player } from "@/game/entities/player/player"
+import type { Weaponry } from "@/game/components/player/weaponry"
+import type { CapabilityRegistry } from "@/game/weapons/capability-registry"
+import type { WeaponRegistry } from "@/game/weapons/weapon-registry"
+import type { WeaponRuntime } from "@/game/weapons/weapon-runtime"
+import type { DamageSource, DamageTarget } from "@/game/weapons/damage"
+import type { BeamFx, CapabilityDescriptor, CombatContext, EnemyView, HitDescriptor, HitTarget, ParticleFx, PayloadSummary, TriggerInput, Vec3, WorldQueries } from "@/game/weapons/types"
+import type { InputSystem } from "@/game/systems/input/input-system"
+import type { ExplosionSystem } from "@/game/systems/combat/explosion-system"
+import type { ProjectileSystem } from "@/game/systems/combat/projectile-system"
+import { ShotOrigin } from "@/game/systems/combat/shot-origin"
+import { collectEnemyViews } from "@/game/systems/combat/enemy-views"
 
 const EMPTY_LIST: readonly never[] = Object.freeze([])
 
@@ -93,7 +93,7 @@ export class CombatSystem {
   #kickUp = 1
   declare triggerInput: Required<TriggerInput>
   declare random: () => number
-  declare getEnemies: NonNullable<CombatSystemOptions['getEnemies']>
+  declare getEnemies: NonNullable<CombatSystemOptions["getEnemies"]>
   constructor(
     {
       player,
@@ -110,13 +110,13 @@ export class CombatSystem {
     }: CombatSystemOptions = {} as CombatSystemOptions,
   ) {
     if (!player) {
-      throw new TypeError('CombatSystem requires a player')
+      throw new TypeError("CombatSystem requires a player")
     }
     if (!input) {
-      throw new TypeError('CombatSystem requires an input system')
+      throw new TypeError("CombatSystem requires an input system")
     }
     if (!registry) {
-      throw new TypeError('CombatSystem requires a weapon registry')
+      throw new TypeError("CombatSystem requires a weapon registry")
     }
 
     this.player = player
@@ -203,7 +203,7 @@ export class CombatSystem {
       const requested = trigger.fire(weapon.triggerState, triggerInput, weapon.definition.trigger)
 
       for (let i = 0; i < requested; i++) {
-        if (this.#tryFire(mods) !== 'fired') break
+        if (this.#tryFire(mods) !== "fired") break
       }
     }
 
@@ -297,7 +297,7 @@ export class CombatSystem {
       },
       this.world!,
     )
-    const blast = payload.find(({ type }) => type === 'explode')
+    const blast = payload.find(({ type }) => type === "explode")
     return {
       points,
       radius: blast?.radius as number,
@@ -427,15 +427,15 @@ export class CombatSystem {
     const weaponry = player.weaponry
     const weapon = weaponry.current
 
-    if (!weapon || !player.alive) return 'blocked'
+    if (!weapon || !player.alive) return "blocked"
     if (weaponry.fireCd > 0 || weaponry.reloadT > 0 || weaponry.swapT > 0) {
-      return 'blocked'
+      return "blocked"
     }
 
     if (weapon.mag <= 0) {
       if (weapon.ammo > 0) {
         this.#beginReload(mods)
-        return 'handled'
+        return "handled"
       }
 
       weaponry.fireCd = COMBAT_TUNING.emptyClickCooldown
@@ -450,7 +450,7 @@ export class CombatSystem {
         }
       }
 
-      return 'handled'
+      return "handled"
     }
 
     const definition = weapon.definition
@@ -463,16 +463,19 @@ export class CombatSystem {
     this.#applyRecoil(player, definition.stats.recoil ?? 0)
     context.damageScale = triggerState.damageScale
 
-    if (definition.delivery.type === 'melee') {
+    if (definition.delivery.type === "melee") {
       // A blade strikes true by chance, never without a level of it.
       const critical = critChance(weapon.tunes) > 0 && this.random() < critChance(weapon.tunes)
 
-      if (critical) context.damageScale = (context.damageScale ?? 1) * CRITICAL_MULTIPLIER
+      if (critical) {
+        context.damageScale = (context.damageScale ?? 1) * CRITICAL_MULTIPLIER
+        context.source = createDamageSource({ ...context.source, critical })
+      }
     }
 
     const result = this.executor!.execute(weapon, context)
 
-    if (definition.delivery.type === 'melee') {
+    if (definition.delivery.type === "melee") {
       weaponry.swingT = weaponry.swingDur
       // A blow that brings a zombie down is felt in the arm: the blade comes
       // back slower, less so with a better cadence.
@@ -501,7 +504,7 @@ export class CombatSystem {
       attack: triggerState.attack,
       step: triggerState.step,
     })
-    return 'fired'
+    return "fired"
   }
 
   #applyRecoil(player: Player, recoil: number) {
@@ -546,18 +549,18 @@ export class CombatSystem {
     const dynamicModifiers = this.dynamicModifiers
     dynamicModifiers.length = 0
 
-    if (Array.isArray(mods) && definition.delivery.type === 'hitscan') {
-      const explosive = modLevel(mods, 'explosive')
+    if (Array.isArray(mods) && definition.delivery.type === "hitscan") {
+      const explosive = modLevel(mods, "explosive")
 
       if (explosive) {
         const { radius, damageFactor } = explosiveRound(mods)
 
-        dynamicModifiers.push({ type: 'explosive-round', radius, damageFactor, melee: Boolean(definition.stats.melee) })
+        dynamicModifiers.push({ type: "explosive-round", radius, damageFactor, melee: Boolean(definition.stats.melee) })
       }
 
-      const piercing = modLevel(mods, 'piercing')
+      const piercing = modLevel(mods, "piercing")
 
-      if (piercing) dynamicModifiers.push({ type: 'pierce', count: piercing })
+      if (piercing) dynamicModifiers.push({ type: "pierce", count: piercing })
     }
 
     context.mods = mods

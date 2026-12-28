@@ -8,7 +8,7 @@
  * with `resolveDamageAttacker(source)`, which also accepts a bare actor source.
  */
 
-export const DAMAGE_TYPES = Object.freeze({ HITSCAN: 'hitscan', PROJECTILE: 'projectile', EXPLOSION: 'explosion', MELEE: 'melee', CHAIN: 'chain' })
+export const DAMAGE_TYPES = Object.freeze({ HITSCAN: "hitscan", PROJECTILE: "projectile", EXPLOSION: "explosion", MELEE: "melee", CHAIN: "chain" })
 
 export interface DamageSource {
   /** Actor that caused the damage. */
@@ -19,6 +19,8 @@ export interface DamageSource {
   readonly rarity: string | null
   /** One of `DAMAGE_TYPES`. */
   readonly damageType: string
+  /** True of the blow of a blade that struck true. */
+  readonly critical: boolean
 }
 
 export interface DamageTarget {
@@ -31,8 +33,9 @@ export function createDamageSource({
   weaponId = null,
   rarity = null,
   damageType = DAMAGE_TYPES.HITSCAN,
+  critical = false,
 }: Partial<DamageSource> = {}): DamageSource {
-  return Object.freeze({ attacker, weaponId, rarity, damageType })
+  return Object.freeze({ attacker, weaponId, rarity, damageType, critical })
 }
 
 /**
@@ -41,7 +44,7 @@ export function createDamageSource({
  */
 export function resolveDamageAttacker(source: object | null | undefined): object | null {
   if (!source) return null
-  if (Object.prototype.hasOwnProperty.call(source, 'attacker')) {
+  if (Object.prototype.hasOwnProperty.call(source, "attacker")) {
     return (source as DamageSource).attacker ?? null
   }
 
@@ -56,11 +59,11 @@ export function resolveDamageAttacker(source: object | null | undefined): object
  * @returns Damage actually applied.
  */
 export function applyDamage(target: DamageTarget, amount: number, source: object | null = null): number {
-  if (!target || typeof target.isAttacked !== 'function') {
-    throw new TypeError('Damage target must expose isAttacked(damage, source)')
+  if (!target || typeof target.isAttacked !== "function") {
+    throw new TypeError("Damage target must expose isAttacked(damage, source)")
   }
   if (!Number.isFinite(amount) || amount < 0) {
-    throw new RangeError('Damage amount must be a non-negative finite number')
+    throw new RangeError("Damage amount must be a non-negative finite number")
   }
 
   return target.isAttacked(amount, source)

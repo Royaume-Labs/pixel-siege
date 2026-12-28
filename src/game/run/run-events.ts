@@ -1,42 +1,46 @@
 /* What the game does when something happens in the run. */
-import type { GameEventName } from '@/shared/types/events'
-import { clamp } from '@/shared/utils/math'
-import { CORE_EVENTS, GAME_STATES } from '@/game/core/constants'
-import type { Game } from '@/game/core/game'
-import { KINGDOM_ARMS } from '@/game/data/kingdom-arms'
-import { DEFAULT_SHOT_EFFECTS, SHOT_EFFECTS } from '@/game/data/shot-effects'
-import { WAVES } from '@/game/data/waves'
-import { WEAPONS } from '@/game/data/weapons'
-import { ZOMBIES } from '@/game/data/zombies/index'
-import { ACTOR_EVENTS, type ActorHitEvent, type ActorKilledEvent } from '@/game/entities/actor'
-import type { Enemy } from '@/game/entities/enemy/enemy'
-import { BOSS_STAGE_CHANGED, type BossStageEvent } from '@/game/entities/enemy/staged-boss'
-import { PLAYER_EVENTS } from '@/game/entities/player/player-state'
-import { reloadSteps } from '@/game/render/arm-clips'
-import type { Shot } from '@/game/render/shot-effects-view'
-import { ENEMY_EVENTS } from '@/game/systems/enemies/enemy-system'
-import { INPUT_EVENTS } from '@/game/systems/input/input-system'
-import { LOOT_EVENTS, type Chest } from '@/game/systems/progression/loot-system'
-import { PROGRESSION_EVENTS } from '@/game/systems/progression/progression-system'
-import { resolveDamageAttacker, type DamageSource } from '@/game/weapons/damage'
-import { WEAPON_EVENTS } from '@/game/weapons/weapon-events'
+import type { GameEventName } from "@/shared/types/events"
+import { clamp } from "@/shared/utils/math"
+import { CORE_EVENTS, GAME_STATES } from "@/game/core/constants"
+import type { Game } from "@/game/core/game"
+import { KINGDOM_ARMS } from "@/game/data/kingdom-arms"
+import { DEFAULT_SHOT_EFFECTS, SHOT_EFFECTS } from "@/game/data/shot-effects"
+import { WAVES } from "@/game/data/waves"
+import { zoneAt } from "@/game/world/royaume/zones"
+import { WEAPONS } from "@/game/data/weapons"
+import { ZOMBIES } from "@/game/data/zombies/index"
+import { ACTOR_EVENTS, type ActorHitEvent, type ActorKilledEvent } from "@/game/entities/actor"
+import type { Enemy } from "@/game/entities/enemy/enemy"
+import { BOSS_STAGE_CHANGED, type BossStageEvent } from "@/game/entities/enemy/staged-boss"
+import { PLAYER_EVENTS } from "@/game/entities/player/player-state"
+import { reloadSteps } from "@/game/render/arm-clips"
+import type { Shot } from "@/game/render/shot-effects-view"
+import { ENEMY_EVENTS } from "@/game/systems/enemies/enemy-system"
+import { INPUT_EVENTS } from "@/game/systems/input/input-system"
+import { LOOT_EVENTS, type Chest } from "@/game/systems/progression/loot-system"
+import { LOOT } from "@/game/data/loot"
+import { PROGRESSION_EVENTS } from "@/game/systems/progression/progression-system"
+import { resolveDamageAttacker, type DamageSource } from "@/game/weapons/damage"
+import { WEAPON_EVENTS } from "@/game/weapons/weapon-events"
 
 /** Seconds the title of a new wave stays, its animation included. */
 const ANNOUNCEMENT_SECONDS = 3.5
 
 /** What the screen says as a wave starts, and as a run left in it is taken up again. */
-export function waveAnnouncement(wave: number): NonNullable<Game['announcement']> {
-  const headline = wave >= WAVES.total ? 'LE ROI VOUS ATTEND DEVANT LE CHÂTEAU' : null
+export function waveAnnouncement(wave: number): NonNullable<Game["announcement"]> {
+  const headline = wave >= WAVES.total ? "LE ROI VOUS ATTEND DEVANT LE CHÂTEAU" : null
   return { wave, total: WAVES.total, headline, left: ANNOUNCEMENT_SECONDS }
 }
 
 const CHEST_NOTICES: Readonly<Record<string, string>> = {
-  weapon: 'ARME TROUVÉE',
-  ammo: 'CAISSE DE MUNITIONS',
-  health: 'SOINS',
-  shield: 'BOUCLIER RECHARGÉ',
-  points: 'POINTS BONUS',
-  maxhp: '+20 PV MAX',
+  weapon: "ARME TROUVÉE",
+  ammo: "CAISSE DE MUNITIONS",
+  health: "SOINS",
+  shield: "BOUCLIER RECHARGÉ",
+  points: "POINTS BONUS",
+  maxhp: "+20 PV MAX",
+  grenade: `+${LOOT.chest.grenade} GRENADES`,
+  medkit: `+${LOOT.chest.medkit} KIT DE SOIN`,
 }
 const HURT_SHAKE = 0.35
 
@@ -48,7 +52,7 @@ export function wireRunEvents(game: Game) {
   })
 
   game.events.on(PLAYER_EVENTS.SHIELD_BROKEN, () => {
-    game.audio?.play('shield-broken')
+    game.audio?.play("shield-broken")
     game.hudTimer = 0
   })
   game.events.on(ACTOR_EVENTS.HIT, ({ actor }: ActorHitEvent) => {
@@ -58,19 +62,27 @@ export function wireRunEvents(game: Game) {
     game.hudTimer = 0
   })
   game.events.on(ACTOR_EVENTS.KILLED, ({ actor, source }: ActorKilledEvent) => {
-    if (actor.type === 'player') return
+    if (actor.type === "player") return
     if (resolveDamageAttacker(source) !== game.player) return
 
-    const weaponId = (source as DamageSource | null)?.weaponId
-    if (weaponId) game.events.emit(CORE_EVENTS.WEAPON_KILL, { weaponId })
-    // The actor is no player here: it is one of the enemies.
-    game.events.emit(CORE_EVENTS.PLAYER_KILL, { kind: (actor as Enemy).kind })
+    // A kill is that of the weapon which made it, where it fell: a weapon drawn since is nothing.
+    const enemy = actor as Enemy
+    const damage = source as DamageSource | null
+    const weapon = damage?.weaponId ?? ""
+
+    if (weapon) game.events.emit(CORE_EVENTS.WEAPON_KILL, { weaponId: weapon })
+    game.events.emit(CORE_EVENTS.PLAYER_KILL, {
+      kind: enemy.kind,
+      weapon,
+      critical: damage?.critical ?? false,
+      zone: zoneAt(enemy.position.x, enemy.position.z).kind,
+    })
   })
   game.events.on(CORE_EVENTS.PLAYER_KILL, () => {
     game.ownKills += 1
   })
   game.events.on(ACTOR_EVENTS.HIT, ({ actor, damage }: ActorHitEvent) => {
-    if (actor === game.player || actor.type === 'player') return
+    if (actor === game.player || actor.type === "player") return
 
     const { x, y, z } = actor.position
     game.views.damageNumbers?.show(x, y + actor.height, z, damage)
@@ -110,7 +122,7 @@ export function wireRunEvents(game: Game) {
   game.events.on(LOOT_EVENTS.CHEST_OPENED, ({ chest }: {
     chest: Chest
   }) => {
-    game.notify(CHEST_NOTICES[chest.content.type] ?? 'COFFRE OUVERT')
+    game.notify(CHEST_NOTICES[chest.content.type] ?? "COFFRE OUVERT")
   })
   game.events.on(WEAPON_EVENTS.SWITCHED, ({ weaponId }: {
     weaponId: string | null
@@ -120,13 +132,13 @@ export function wireRunEvents(game: Game) {
   })
   game.events.on(WEAPON_EVENTS.FIRED, ({ weaponId, attack, fx }: {
     weaponId: string
-    attack?: 'stab' | 'slash'
-    fx?: Pick<Shot, 'beams' | 'particles'>
+    attack?: "stab" | "slash"
+    fx?: Pick<Shot, "beams" | "particles">
   }) => {
     const pump = !!KINGDOM_ARMS[weaponId]?.shells
     if (game.player) game.player.handling.shots++
     // The arms in first person play their own throw of the grenade.
-    const throwing = weaponId === 'grenade' && game.supplies.hand.phase
+    const throwing = weaponId === "grenade" && game.supplies.hand.phase
 
     for (const arms of throwing ? [] : game.views.arms()) {
       if (attack) arms.swing(attack)
@@ -150,7 +162,7 @@ export function wireRunEvents(game: Game) {
     const cos = Math.cos(shooter.pitch)
     const aim = { x: -Math.sin(shooter.yaw) * cos, y: Math.sin(shooter.pitch), z: -Math.cos(shooter.yaw) * cos }
     game.views.shots?.fire({ effects, aim, ...fx })
-    game.link?.act({ type: 'gunfire', weapon: weaponId, aim, ...fx })
+    game.link?.act({ type: "gunfire", weapon: weaponId, aim, ...fx })
   })
   game.events.on(WEAPON_EVENTS.RELOAD_STARTED, ({ weaponId, duration }: {
     weaponId: string
@@ -168,10 +180,10 @@ export function wireRunEvents(game: Game) {
       arms.act(reloadSteps(duration, rounds))
     }
   })
-  game.events.on(WEAPON_EVENTS.EXPLOSION, ({ x, y, z, radius }: Record<'x' | 'y' | 'z' | 'radius', number>) =>
-    game.link?.act({ type: 'blast', x, y, z, radius }),
+  game.events.on(WEAPON_EVENTS.EXPLOSION, ({ x, y, z, radius }: Record<"x" | "y" | "z" | "radius", number>) =>
+    game.link?.act({ type: "blast", x, y, z, radius }),
   )
-  game.events.on(WEAPON_EVENTS.EXPLOSION, ({ x, y, z, radius }: Record<'x' | 'y' | 'z' | 'radius', number>) => game.views.explosions?.boom(x, y, z, radius))
+  game.events.on(WEAPON_EVENTS.EXPLOSION, ({ x, y, z, radius }: Record<"x" | "y" | "z" | "radius", number>) => game.views.explosions?.boom(x, y, z, radius))
   game.events.on(WEAPON_EVENTS.EXPLOSION, (payload: {
     radius: number
   }) => {

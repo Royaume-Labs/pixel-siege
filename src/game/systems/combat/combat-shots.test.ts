@@ -1,16 +1,16 @@
-import { describe, expect, it } from 'vitest'
-import { PLAYER_VIEWS } from '@/game/core/constants'
-import { EventBus } from '@/game/core/event-bus'
-import { COMBAT_TUNING } from '@/game/data/weapon-profiles'
-import { ACTOR_EVENTS } from '@/game/entities/actor'
-import type { ActorHitEvent, ActorKilledEvent } from '@/game/entities/actor'
-import type { DamageSource } from '@/game/weapons/damage'
-import { createBox, createBoxWorld } from '@/game/systems/player/player-test-world'
-import { createEnemy, setup, pressFire } from '@/game/systems/combat/combat-test-helper'
+import { describe, expect, it } from "vitest"
+import { PLAYER_VIEWS } from "@/game/core/constants"
+import { EventBus } from "@/game/core/event-bus"
+import { COMBAT_TUNING } from "@/game/data/weapon-profiles"
+import { ACTOR_EVENTS } from "@/game/entities/actor"
+import type { ActorHitEvent, ActorKilledEvent } from "@/game/entities/actor"
+import type { DamageSource } from "@/game/weapons/damage"
+import { createBox, createBoxWorld } from "@/game/systems/player/player-test-world"
+import { createEnemy, setup, pressFire } from "@/game/systems/combat/combat-test-helper"
 
-describe('CombatSystem shots', () => {
-  describe('hitscan', () => {
-    it('routes the hit through Actor.isAttacked with a structured damage source', () => {
+describe("CombatSystem shots", () => {
+  describe("hitscan", () => {
+    it("routes the hit through Actor.isAttacked with a structured damage source", () => {
       const enemy = createEnemy({
         position: { x: 0, y: 0, z: 5 },
       })
@@ -18,7 +18,7 @@ describe('CombatSystem shots', () => {
       const bus = enemy.events as EventBus
       bus.on(ACTOR_EVENTS.HIT, (payload: ActorHitEvent) => hits.push(payload))
       const ctx = setup({
-        weapons: ['pistol'],
+        weapons: ["pistol"],
         enemies: [enemy],
       })
 
@@ -27,17 +27,17 @@ describe('CombatSystem shots', () => {
       expect(hits).toHaveLength(1)
       expect(enemy.hp).toBe(74)
       expect(hits[0].damage).toBe(26)
-      expect(hits[0].source).toEqual({ attacker: ctx.player, weaponId: 'pistol', rarity: 'common', damageType: 'hitscan' })
+      expect(hits[0].source).toEqual({ attacker: ctx.player, weaponId: "pistol", rarity: "common", damageType: "hitscan", critical: false })
       expect(ctx.fired).toHaveLength(1)
       expect(ctx.fired[0]).toMatchObject({
         player: ctx.player,
-        weaponId: 'pistol',
-        rarity: 'common',
+        weaponId: "pistol",
+        rarity: "common",
         hit: true,
         killed: false,
         spawned: false,
         empty: false,
-        sfx: 'pistol',
+        sfx: "pistol",
       })
       expect(ctx.fired[0].fx.beams).toHaveLength(1)
       const beam = ctx.fired[0].fx.beams[0]
@@ -51,7 +51,7 @@ describe('CombatSystem shots', () => {
       expect(ctx.fired[0].fx.particles.length).toBeGreaterThanOrEqual(1)
     })
 
-    it('reports a kill and marks the target dead', () => {
+    it("reports a kill and marks the target dead", () => {
       const enemy = createEnemy({
         position: { x: 0, y: 0, z: 5 },
         maxHp: 20,
@@ -60,14 +60,14 @@ describe('CombatSystem shots', () => {
       const bus = enemy.events as EventBus
       bus.on(ACTOR_EVENTS.KILLED, (payload: ActorKilledEvent) => kills.push(payload))
       const ctx = setup({
-        weapons: ['pistol'],
+        weapons: ["pistol"],
         enemies: [enemy],
       })
 
       pressFire(ctx)
 
       expect(kills).toHaveLength(1)
-      expect((kills[0].source as DamageSource).weaponId).toBe('pistol')
+      expect((kills[0].source as DamageSource).weaponId).toBe("pistol")
       expect(enemy.alive).toBe(false)
       expect(ctx.fired[0].killed).toBe(true)
       expect(ctx.fired[0].hit).toBe(true)
@@ -79,12 +79,12 @@ describe('CombatSystem shots', () => {
       expect(ctx.fired[1].hit).toBe(false)
     })
 
-    it('misses when the enemy is outside the aim direction', () => {
+    it("misses when the enemy is outside the aim direction", () => {
       const enemy = createEnemy({
         position: { x: 5, y: 0, z: 5 },
       })
       const ctx = setup({
-        weapons: ['pistol'],
+        weapons: ["pistol"],
         enemies: [enemy],
       })
 
@@ -94,23 +94,23 @@ describe('CombatSystem shots', () => {
       expect(ctx.fired[0].hit).toBe(false)
     })
 
-    it('applies rarity, hawk damage and hawk spread reduction', () => {
+    it("applies rarity, hawk damage and hawk spread reduction", () => {
       const enemy = createEnemy({
         position: { x: 0, y: 0, z: 5 },
       })
       const ctx = setup({
-        weapons: [['pistol', { rarityIdx: 2 }]],
-        mods: ['hawk'],
+        weapons: [["pistol", { rarityIdx: 2 }]],
+        mods: ["hawk"],
         enemies: [enemy],
       })
 
       pressFire(ctx)
 
       expect(enemy.hp).toBeCloseTo(100 - 26 * 1.26 * 1.15)
-      expect(ctx.fired[0].rarity).toBe('rare')
+      expect(ctx.fired[0].rarity).toBe("rare")
     })
 
-    it('applies the shotgun pellet falloff with distance', () => {
+    it("applies the shotgun pellet falloff with distance", () => {
       const near = createEnemy({
         id: 2,
         position: { x: 0, y: 0, z: 4 },
@@ -118,7 +118,7 @@ describe('CombatSystem shots', () => {
         height: 4,
       })
       const nearCtx = setup({
-        weapons: ['shotgun'],
+        weapons: ["shotgun"],
         enemies: [near],
       })
       pressFire(nearCtx)
@@ -134,7 +134,7 @@ describe('CombatSystem shots', () => {
         height: 4,
       })
       const farCtx = setup({
-        weapons: ['shotgun'],
+        weapons: ["shotgun"],
         enemies: [far],
       })
       pressFire(farCtx)
@@ -142,7 +142,7 @@ describe('CombatSystem shots', () => {
       expect(far.hp).toBeCloseTo(1000 - 9 * 14 * 0.35)
     })
 
-    it('pierces multiple targets up to the weapon pierce count, nearest first', () => {
+    it("pierces multiple targets up to the weapon pierce count, nearest first", () => {
       const first = createEnemy({
         id: 2,
         position: { x: 0, y: 0, z: 4 },
@@ -168,7 +168,7 @@ describe('CombatSystem shots', () => {
         height: 4,
       })
       const ctx = setup({
-        weapons: ['sniper'],
+        weapons: ["sniper"],
         enemies: [fourth, third, second, first],
       })
 
@@ -182,10 +182,10 @@ describe('CombatSystem shots', () => {
       expect(ctx.fired[0].fx.beams[0]).toMatchObject({ life: 0.18, thickness: 0.07 })
     })
 
-    it('stops at a wall and throws impact particles', () => {
+    it("stops at a wall and throws impact particles", () => {
       const box = createBox({ minx: -1, maxx: 1, miny: 0, maxy: 3, minz: 4, maxz: 5 })
       const ctx = setup({
-        weapons: ['pistol'],
+        weapons: ["pistol"],
         world: createBoxWorld({ box }),
       })
 
@@ -200,9 +200,9 @@ describe('CombatSystem shots', () => {
       expect(ctx.fired[0].fx.particles).toHaveLength(2)
     })
 
-    it('shoots from the third-person muzzle', () => {
+    it("shoots from the third-person muzzle", () => {
       const ctx = setup({
-        weapons: ['pistol'],
+        weapons: ["pistol"],
         view: PLAYER_VIEWS.THIRD_PERSON,
       })
 
@@ -215,16 +215,16 @@ describe('CombatSystem shots', () => {
     })
   })
 
-  describe('mods', () => {
-    it('explodes on world hits with explosive rounds and damages nearby enemies', () => {
+  describe("mods", () => {
+    it("explodes on world hits with explosive rounds and damages nearby enemies", () => {
       const box = createBox({ minx: -1, maxx: 1, miny: 0, maxy: 3, minz: 4, maxz: 5 })
       const bystander = createEnemy({
         id: 2,
         position: { x: 1.5, y: 0, z: 5.5 },
       })
       const ctx = setup({
-        weapons: ['pistol'],
-        mods: ['explosive'],
+        weapons: ["pistol"],
+        mods: ["explosive"],
         enemies: [bystander],
         world: createBoxWorld({ box }),
       })
@@ -233,7 +233,7 @@ describe('CombatSystem shots', () => {
 
       expect(ctx.explosionEvents).toHaveLength(1)
       expect(ctx.explosionEvents[0]).toMatchObject({ radius: 2.4, hits: 1 })
-      expect(ctx.explosionEvents[0].source).toMatchObject({ attacker: ctx.player, weaponId: 'pistol', damageType: 'explosion' })
+      expect(ctx.explosionEvents[0].source).toMatchObject({ attacker: ctx.player, weaponId: "pistol", damageType: "explosion" })
       expect(bystander.hp).toBeLessThan(100)
       expect(bystander.hp).toBeGreaterThan(0)
       const expectedFactor = 26 * 0.45
@@ -245,10 +245,10 @@ describe('CombatSystem shots', () => {
       expect(bystander.hp).toBeCloseTo(100 - expectedFactor * falloff)
     })
 
-    it('does not spawn explosive rounds for non-hitscan deliveries', () => {
+    it("does not spawn explosive rounds for non-hitscan deliveries", () => {
       const ctx = setup({
-        weapons: ['axe'],
-        mods: ['explosive'],
+        weapons: ["axe"],
+        mods: ["explosive"],
         enemies: [
           createEnemy({
             position: { x: 0, y: 0, z: 2 },
@@ -262,8 +262,8 @@ describe('CombatSystem shots', () => {
     })
   })
 
-  describe('melee', () => {
-    it('hits enemies inside the arc with damage and knockback', () => {
+  describe("melee", () => {
+    it("hits enemies inside the arc with damage and knockback", () => {
       const front = createEnemy({
         id: 2,
         position: { x: 0, y: 0, z: 2 },
@@ -281,7 +281,7 @@ describe('CombatSystem shots', () => {
         position: { x: 0, y: 0, z: 5 },
       })
       const ctx = setup({
-        weapons: ['axe'],
+        weapons: ["axe"],
         enemies: [front, behind, side, far],
       })
 
@@ -300,7 +300,7 @@ describe('CombatSystem shots', () => {
       expect(ctx.fired[0].fx.beams[0]).toMatchObject({ color: 0xfff2c0, life: 0.12, thickness: 0.05 })
     })
 
-    it('strikes only the nearest zombie of the arc whole, the others a graze', () => {
+    it("strikes only the nearest zombie of the arc whole, the others a graze", () => {
       const front = createEnemy({
         id: 2,
         position: { x: 0.3, y: 0, z: 1.5 },
@@ -310,7 +310,7 @@ describe('CombatSystem shots', () => {
         position: { x: -0.3, y: 0, z: 2.2 },
       })
       const ctx = setup({
-        weapons: ['axe'],
+        weapons: ["axe"],
         enemies: [farther, front],
       })
 
@@ -323,8 +323,8 @@ describe('CombatSystem shots', () => {
     })
   })
 
-  describe('tesla', () => {
-    it('hits the best primary target in the cone then chains with falloff', () => {
+  describe("tesla", () => {
+    it("hits the best primary target in the cone then chains with falloff", () => {
       const primary = createEnemy({
         id: 2,
         position: { x: 0, y: 0, z: 6 },
@@ -351,7 +351,7 @@ describe('CombatSystem shots', () => {
         maxHp: 200,
       })
       const ctx = setup({
-        weapons: ['tesla'],
+        weapons: ["tesla"],
         enemies: [far, isolated, close, primary, behind],
       })
 
@@ -366,12 +366,12 @@ describe('CombatSystem shots', () => {
       expect(ctx.fired[0].fx.beams).toHaveLength(3)
     })
 
-    it('consumes the shot and reports an empty discharge when nothing is in the cone', () => {
+    it("consumes the shot and reports an empty discharge when nothing is in the cone", () => {
       const behind = createEnemy({
         position: { x: 0, y: 0, z: -6 },
       })
       const ctx = setup({
-        weapons: ['tesla'],
+        weapons: ["tesla"],
         enemies: [behind],
       })
 
@@ -380,16 +380,16 @@ describe('CombatSystem shots', () => {
       expect(behind.hp).toBe(100)
       expect(ctx.fired).toHaveLength(1)
       expect(ctx.fired[0]).toMatchObject({ hit: false, empty: true })
-      expect(ctx.emptied).toEqual([{ player: ctx.player, weaponId: 'tesla', outOfAmmo: false }])
+      expect(ctx.emptied).toEqual([{ player: ctx.player, weaponId: "tesla", outOfAmmo: false }])
       expect(ctx.player.weaponry.current!.mag).toBe(19)
       expect(behind.hp).toBe(100)
     })
   })
 
-  describe('rocket', () => {
-    it('spawns a projectile with the rocket tuning', () => {
+  describe("rocket", () => {
+    it("spawns a projectile with the rocket tuning", () => {
       const ctx = setup({
-        weapons: ['rocket'],
+        weapons: ["rocket"],
       })
 
       pressFire(ctx)
@@ -397,8 +397,8 @@ describe('CombatSystem shots', () => {
       expect(ctx.projectiles.projectiles).toHaveLength(1)
       const projectile = ctx.projectiles.projectiles[0]
       expect(projectile).toMatchObject({
-        weaponId: 'rocket',
-        definitionId: 'rocket',
+        weaponId: "rocket",
+        definitionId: "rocket",
         gravity: COMBAT_TUNING.projectileGravity,
         life: COMBAT_TUNING.projectileLife,
         minY: COMBAT_TUNING.projectileMinY,
@@ -409,13 +409,13 @@ describe('CombatSystem shots', () => {
       expect(projectile.vy).toBeCloseTo(0, 3)
       expect(projectile.vx).toBeCloseTo(0)
       expect(projectile.payloads).toEqual([
-        { type: 'damage' },
-        { type: 'explode', radius: 5.5, damagePlayer: 0 },
+        { type: "damage" },
+        { type: "explode", radius: 5.5, damagePlayer: 0 },
       ])
-      expect(ctx.fired[0]).toMatchObject({ weaponId: 'rocket', hit: false, spawned: true })
+      expect(ctx.fired[0]).toMatchObject({ weaponId: "rocket", hit: false, spawned: true })
     })
 
-    it('resolves the direct hit and the explosion on an enemy impact', () => {
+    it("resolves the direct hit and the explosion on an enemy impact", () => {
       // First-person muzzle x is -0.34 at the default yaw.
       const target = createEnemy({
         id: 2,
@@ -428,7 +428,7 @@ describe('CombatSystem shots', () => {
         maxHp: 1000,
       })
       const ctx = setup({
-        weapons: ['rocket'],
+        weapons: ["rocket"],
         enemies: [target, bystander],
       })
 
@@ -440,18 +440,18 @@ describe('CombatSystem shots', () => {
       expect(bystander.hp).toBeLessThan(1000)
       expect(ctx.explosionEvents).toHaveLength(1)
       expect(ctx.explosionEvents[0]).toMatchObject({ radius: 5.5, hits: 1, playerHit: false })
-      expect(ctx.explosionEvents[0].source).toMatchObject({ attacker: ctx.player, weaponId: 'rocket', damageType: 'explosion' })
+      expect(ctx.explosionEvents[0].source).toMatchObject({ attacker: ctx.player, weaponId: "rocket", damageType: "explosion" })
       expect(ctx.projectiles.projectiles).toHaveLength(0)
     })
 
-    it('explodes on the world impact point', () => {
+    it("explodes on the world impact point", () => {
       const box = createBox({ minx: -2, maxx: 2, miny: 0, maxy: 4, minz: 5, maxz: 6 })
       const bystander = createEnemy({
         id: 2,
         position: { x: 0.5, y: 0, z: 4.5 },
       })
       const ctx = setup({
-        weapons: ['rocket'],
+        weapons: ["rocket"],
         enemies: [bystander],
         world: createBoxWorld({ box }),
       })
@@ -465,9 +465,9 @@ describe('CombatSystem shots', () => {
       expect(bystander.hp).toBeLessThan(100)
     })
 
-    it('deals no self damage from the rocket blast', () => {
+    it("deals no self damage from the rocket blast", () => {
       const ctx = setup({
-        weapons: ['rocket'],
+        weapons: ["rocket"],
       })
       ctx.player.position.z = 0.1
 

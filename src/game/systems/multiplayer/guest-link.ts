@@ -2,26 +2,27 @@
  * A guest moves and shoots on its own machine, and mirrors everything the host
  * decides: enemies, waves, loot.
  */
-import { MAX_HIT_SHARE } from '@/game/data/zombies/spawn-rules'
-import { CORE_EVENTS } from '@/game/core/constants'
-import type { DamageSource } from '@/game/weapons/damage'
-import { replicationClient } from '@/game/net/replication'
-import type { Row } from '@/game/net/world-delta'
-import { createDamageSource, DAMAGE_TYPES } from '@/game/weapons/damage'
-import { ENEMY_TUNING } from '@/game/data/enemy-tuning'
-import { LOOT_CONTAINERS } from '@/game/data/loot-containers'
-import { chestStyle } from '@/game/data/loot-models'
-import { ENEMY_EVENTS } from '@/game/systems/enemies/enemy-system'
-import { LootContainer } from '@/game/systems/progression/loot-container'
-import type { Chest, Pickup } from '@/game/systems/progression/loot-system'
-import type { MirroredRun } from '@/game/systems/progression/progression-system'
-import type { Enemy } from '@/game/entities/enemy/enemy'
-import type { Player } from '@/game/entities/player/player'
-import type { Link, LinkContext } from '@/game/systems/multiplayer/context'
-import type { GuestMessage, HostEvent, SceneAction } from '@/game/systems/multiplayer/messages'
-import { applyEnemyRow, applyRow, playerRow, remotePlayer } from '@/game/systems/multiplayer/rows'
-import { createPauseVote } from '@/game/systems/multiplayer/pause-vote'
-import { createScene } from '@/game/systems/multiplayer/scene'
+import { MAX_HIT_SHARE } from "@/game/data/zombies/spawn-rules"
+import { CORE_EVENTS } from "@/game/core/constants"
+import type { DamageSource } from "@/game/weapons/damage"
+import { replicationClient } from "@/game/net/replication"
+import type { Row } from "@/game/net/world-delta"
+import { createDamageSource, DAMAGE_TYPES } from "@/game/weapons/damage"
+import { ENEMY_TUNING } from "@/game/data/enemy-tuning"
+import { LOOT_CONTAINERS } from "@/game/data/loot-containers"
+import { chestStyle } from "@/game/data/loot-models"
+import { ENEMY_EVENTS } from "@/game/systems/enemies/enemy-system"
+import { LootContainer } from "@/game/systems/progression/loot-container"
+import type { Chest, Pickup } from "@/game/systems/progression/loot-system"
+import type { MirroredRun } from "@/game/systems/progression/progression-system"
+import { zoneAt } from "@/game/world/royaume/zones"
+import type { Enemy } from "@/game/entities/enemy/enemy"
+import type { Player } from "@/game/entities/player/player"
+import type { Link, LinkContext } from "@/game/systems/multiplayer/context"
+import type { GuestMessage, HostEvent, SceneAction } from "@/game/systems/multiplayer/messages"
+import { applyEnemyRow, applyRow, playerRow, remotePlayer } from "@/game/systems/multiplayer/rows"
+import { createPauseVote } from "@/game/systems/multiplayer/pause-vote"
+import { createScene } from "@/game/systems/multiplayer/scene"
 
 /** Seconds between two reports of the local player. */
 const POSE_INTERVAL = 1 / 20
@@ -43,19 +44,19 @@ export function createGuestLink(context: LinkContext): Link {
   const client = replicationClient(session, (event) => receive(event as HostEvent))
 
   context.loot().requests = {
-    open: (chest) => send({ type: 'open', chest: chest.id }),
+    open: (chest) => send({ type: "open", chest: chest.id }),
     take: (pickup) => {
       if (requested.has(pickup.id)) return
 
       requested.add(pickup.id)
-      send({ type: 'take', pickup: pickup.id })
+      send({ type: "take", pickup: pickup.id })
     },
   }
-  send({ type: 'ready' })
+  send({ type: "ready" })
 
   function receive(event: HostEvent) {
-    if ('from' in event) {
-      if (event.type === 'pause') {
+    if ("from" in event) {
+      if (event.type === "pause") {
         pause.set(event.from, event.paused)
         return
       }
@@ -64,20 +65,20 @@ export function createGuestLink(context: LinkContext): Link {
       return
     }
 
-    if (event.type === 'drop') {
+    if (event.type === "drop") {
       const drop = context.drop?.()
       drop?.apply(event.state)
       if (event.skipped) drop?.skip()
-    } else if (event.type === 'end') {
+    } else if (event.type === "end") {
       over = true
-      if (event.victory) context.progression().phase = 'completed'
+      if (event.victory) context.progression().phase = "completed"
     } else if (event.to !== session.id) {
       return
-    } else if (event.type === 'restore') {
+    } else if (event.type === "restore") {
       context.restore(event)
-    } else if (event.type === 'reward') {
+    } else if (event.type === "reward") {
       context.loot().receive(event.source, event.content)
-    } else if (event.type === 'shove') {
+    } else if (event.type === "shove") {
       player.shove(event.x, event.z, event.launch)
     } else if (player.isAttacked(event.damage, createDamageSource({ damageType: DAMAGE_TYPES.MELEE })) > 0) {
       player.invuln = ENEMY_TUNING.playerInvulnerability
@@ -94,19 +95,28 @@ export function createGuestLink(context: LinkContext): Link {
       hp: number
       maxHp: number
       kind: string
+      position: {
+        x: number
+        z: number
+      }
     },
     hit: number,
     source: unknown,
   ) {
     // The host caps what one hit takes from a zombie.
     const damage = Math.min(hit, enemy.maxHp * MAX_HIT_SHARE)
-    const weaponId = (source as DamageSource | null)?.weaponId
+    const weapon = (source as DamageSource | null)?.weaponId
 
-    if (!weaponId || damage < enemy.hp || killed.has(enemy.id)) return
+    if (!weapon || damage < enemy.hp || killed.has(enemy.id)) return
 
     killed.add(enemy.id)
-    events.emit(CORE_EVENTS.WEAPON_KILL, { weaponId })
-    events.emit(CORE_EVENTS.PLAYER_KILL, { kind: enemy.kind })
+    events.emit(CORE_EVENTS.WEAPON_KILL, { weaponId: weapon })
+    events.emit(CORE_EVENTS.PLAYER_KILL, {
+      kind: enemy.kind,
+      weapon,
+      critical: (source as DamageSource).critical,
+      zone: zoneAt(enemy.position.x, enemy.position.z).kind,
+    })
     events.emit(CORE_EVENTS.ZOMBIE_KILLED, { kind: enemy.kind, wave: context.progression().wave || 1 })
   }
 
@@ -114,7 +124,7 @@ export function createGuestLink(context: LinkContext): Link {
   function adopt(id: number, row: Row) {
     const enemy = context.enemies().adopt(id, row.kind as string, { x: Number(row.x), y: Number(row.y), z: Number(row.z) }, context.progression().wave || 1)
     enemy.isAttacked = (damage, source) => {
-      if (damage > 0) send({ type: 'hit', enemy: id, damage })
+      if (damage > 0) send({ type: "hit", enemy: id, damage })
       reportKill(enemy, damage, source)
       return damage
     }
@@ -122,7 +132,7 @@ export function createGuestLink(context: LinkContext): Link {
       if (source !== lastShot) shot++
       lastShot = source
       // What the host would have taken off: no blow of a zombie takes more than its share.
-      send({ type: 'wound', enemy: id, hit, damage: Math.min(damage, enemy.maxHp * MAX_HIT_SHARE), shot })
+      send({ type: "wound", enemy: id, hit, damage: Math.min(damage, enemy.maxHp * MAX_HIT_SHARE), shot })
       reportKill(enemy, damage, source)
     }
     enemies.set(id, enemy)
@@ -136,7 +146,7 @@ export function createGuestLink(context: LinkContext): Link {
       if (enemy.alive) {
         enemy.alive = false
         enemy.hp = 0
-        events.emit('enemy-fell', { enemy })
+        events.emit("enemy-fell", { enemy })
       } else {
         context.enemies().release(enemy)
         enemies.delete(id)
@@ -164,7 +174,7 @@ export function createGuestLink(context: LinkContext): Link {
         style: chestStyle(String(row.style)),
         container: new LootContainer(LOOT_CONTAINERS.chest),
       }
-      chest.container.state = row.state as LootContainer['state']
+      chest.container.state = row.state as LootContainer["state"]
       loot.chests.push(chest)
     }
 
@@ -208,24 +218,24 @@ export function createGuestLink(context: LinkContext): Link {
   }
 
   return {
-    role: 'guest',
+    role: "guest",
     get others() {
       return others
     },
-    ask(action: 'stand' | 'jump' | 'skip') {
-      send({ type: 'drop', action })
+    ask(action: "stand" | "jump" | "skip") {
+      send({ type: "drop", action })
     },
     act(action: SceneAction) {
       send(action)
     },
     setPaused(paused) {
       pause.setLocal(paused)
-      send({ type: 'pause', paused })
+      send({ type: "pause", paused })
     },
     frozen: () => pause.frozen(others),
     vote: (mod) => {
       context.progression().voteMod(mod)
-      send({ type: 'vote', mod })
+      send({ type: "vote", mod })
     },
     update(dt) {
       scene.watch()
@@ -244,7 +254,7 @@ export function createGuestLink(context: LinkContext): Link {
       if (timer > 0) return
 
       timer = POSE_INTERVAL
-      send({ type: 'pose', row: playerRow(player) })
+      send({ type: "pose", row: playerRow(player) })
     },
     dispose() {
       client.dispose()

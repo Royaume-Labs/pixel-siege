@@ -1,19 +1,21 @@
-import { useEffect, useState, type RefObject } from 'react'
-import { CORE_EVENTS, GAME_STATES, type GameState } from '@/game/core/constants'
-import { Game } from '@/game/core/game'
-import { DEFAULT_LOOK, WARDROBE_COLLECTIONS, WARDROBE_SLOTS } from '@/game/data/wardrobe'
-import type { RoyWallet } from '@/game/net/roy-wallet'
-import { PROGRESSION_EVENTS } from '@/game/systems/progression/progression-system'
-import { PLAYER_EVENTS } from '@/game/entities/player/player-state'
-import type { KingdomMap } from '@/game/world/royaume/kingdom-map'
-import { World } from '@/game/world/world'
-import { saveZombieKill, saveZombieSeen } from '@/ui/hooks/use-bestiary'
-import { currentSettings, saveSettings } from '@/ui/hooks/use-settings'
-import { saveWeaponKill } from '@/ui/hooks/use-weapon-kills'
-import type { HudUpdate } from '@/ui/screens/hud-types'
-import type { Wardrobe } from '@/ui/screens/wardrobe-screen'
-import { MAP_SEED } from '@/app/menu-data'
-import type { RunSaves } from '@/app/run-saves'
+import { useEffect, useState, type RefObject } from "react"
+import { CORE_EVENTS, GAME_STATES, type GameState } from "@/game/core/constants"
+import { Game } from "@/game/core/game"
+import { DEFAULT_LOOK, WARDROBE_COLLECTIONS, WARDROBE_SLOTS } from "@/game/data/wardrobe"
+import type { RoyWallet } from "@/game/net/roy-wallet"
+import { PROGRESSION_EVENTS } from "@/game/systems/progression/progression-system"
+import { PLAYER_EVENTS } from "@/game/entities/player/player-state"
+import type { KingdomMap } from "@/game/world/royaume/kingdom-map"
+import { World } from "@/game/world/world"
+import { saveZombieKill, saveZombieSeen } from "@/ui/hooks/use-bestiary"
+import { createKillReport } from "@/app/kill-report"
+import type { PlayerKill } from "@/shared/types/telemetry"
+import { currentSettings, saveSettings } from "@/ui/hooks/use-settings"
+import { saveWeaponKill } from "@/ui/hooks/use-weapon-kills"
+import type { HudUpdate } from "@/ui/screens/hud-types"
+import type { Wardrobe } from "@/ui/screens/wardrobe-screen"
+import { MAP_SEED } from "@/app/menu-data"
+import type { RunSaves } from "@/app/run-saves"
 
 declare global {
   interface Window {
@@ -38,16 +40,16 @@ function toggleMute() {
   })
 }
 
-const VIEW_KEY = 'pixel-siege:view'
+const VIEW_KEY = "pixel-siege:view"
 /** Milliseconds between two saves of a run under way: what a tab closed for good loses at most. */
 const SAVE_EVERY = 20_000
 
 /** The view the player last played in: the eyes, or behind the shoulder. */
-function savedView(): 'first-person' | 'third-person' {
+function savedView(): "first-person" | "third-person" {
   try {
-    return window.localStorage.getItem(VIEW_KEY) === 'first-person' ? 'first-person' : 'third-person'
+    return window.localStorage.getItem(VIEW_KEY) === "first-person" ? "first-person" : "third-person"
   } catch {
-    return 'third-person'
+    return "third-person"
   }
 }
 
@@ -78,14 +80,14 @@ export function useGame(canvasRef: RefObject<HTMLCanvasElement | null>, { maps, 
         canvas: canvasRef.current!,
         width: window.innerWidth,
         height: window.innerHeight,
-        seed: params.get('seed') || MAP_SEED,
+        seed: params.get("seed") || MAP_SEED,
         world: new World({ generator: maps }),
         wallet,
-        overview: params.has('overview'),
-        hour: params.has('hour') ? Number(params.get('hour')) : undefined,
+        overview: params.has("overview"),
+        hour: params.has("hour") ? Number(params.get("hour")) : undefined,
       })
     } catch (error) {
-      console.error('Cannot start the game', error)
+      console.error("Cannot start the game", error)
       setFailed(true)
       return undefined
     }
@@ -95,19 +97,17 @@ export function useGame(canvasRef: RefObject<HTMLCanvasElement | null>, { maps, 
     created.viewMode = savedView()
     const unsubscribeView = created.events.on(PLAYER_EVENTS.VIEW_CHANGED, ({ view }: { view: string }) => saveView(view))
     // The zombies this player killed, said to the server wave by wave.
-    const killed = new Map<string, number>()
+    const report = createKillReport()
 
     const sendKills = () => {
-      const kills = Object.fromEntries(killed)
+      const kills = report.take()
 
-      killed.clear()
+      if (!kills) return
 
-      if (!Object.keys(kills).length) return
-
-      void fetch('/api/telemetry/kills', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ kills }),
+      void fetch("/api/telemetry/kills", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(kills),
       }).catch(() => undefined)
     }
 
@@ -142,23 +142,19 @@ export function useGame(canvasRef: RefObject<HTMLCanvasElement | null>, { maps, 
       saves.leave(created.squad.save())
     }
     const hidden = () => {
-      if (document.visibilityState === 'hidden') leave()
+      if (document.visibilityState === "hidden") leave()
     }
-    window.addEventListener('pagehide', leave)
-    document.addEventListener('visibilitychange', hidden)
-    const unsubscribePlayerKills = created.events.on(CORE_EVENTS.PLAYER_KILL, ({ kind }: {
-      kind: string
-    }) => {
-      killed.set(kind, (killed.get(kind) ?? 0) + 1)
-    })
-    const unsubscribeEnded = created.events.on('run-ended', ({ victory }: {
+    window.addEventListener("pagehide", leave)
+    document.addEventListener("visibilitychange", hidden)
+    const unsubscribePlayerKills = created.events.on(CORE_EVENTS.PLAYER_KILL, (kill: PlayerKill) => report.add(kill))
+    const unsubscribeEnded = created.events.on("run-ended", ({ victory }: {
       victory: boolean
     }) => {
       sendKills()
 
-      void fetch('/api/telemetry/runs', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+      void fetch("/api/telemetry/runs", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ wave: created.progression?.wave ?? 1, victory }),
       }).catch(() => undefined)
     })
@@ -169,18 +165,18 @@ export function useGame(canvasRef: RefObject<HTMLCanvasElement | null>, { maps, 
     }) => {
       if (!saveZombieSeen(kind, wave)) return
       // The base zombie is no variant: it is only recorded.
-      if (kind === 'zombie-standard') return
+      if (kind === "zombie-standard") return
 
-      created.playInterfaceSound('discovery')
+      created.playInterfaceSound("discovery")
       setDiscoveries((queue) => [...queue, kind])
     })
     const unsubscribeZombieKills = created.events.on(CORE_EVENTS.ZOMBIE_KILLED, ({ kind }: { kind: string }) => saveZombieKill(kind))
     const handleResize = () => created.resize(window.innerWidth, window.innerHeight)
-    window.addEventListener('resize', handleResize)
+    window.addEventListener("resize", handleResize)
     const unsubscribeMute = created.events.on(CORE_EVENTS.MUTE_TOGGLED, toggleMute)
     created.start()
 
-    if (params.has('overview')) {
+    if (params.has("overview")) {
       maps.load()
       created.startRun()
     }
@@ -200,9 +196,9 @@ export function useGame(canvasRef: RefObject<HTMLCanvasElement | null>, { maps, 
 
     return () => {
       window.clearInterval(ticking)
-      window.removeEventListener('resize', handleResize)
-      window.removeEventListener('pagehide', leave)
-      document.removeEventListener('visibilitychange', hidden)
+      window.removeEventListener("resize", handleResize)
+      window.removeEventListener("pagehide", leave)
+      document.removeEventListener("visibilitychange", hidden)
       unsubscribe()
       unsubscribeView()
       unsubscribePlayerKills()

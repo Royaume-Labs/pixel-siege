@@ -1,17 +1,17 @@
-import { describe, expect, it, vi } from 'vitest'
-import { DAMAGE_TYPES, applyDamage, type DamageTarget, createDamageSource, resolveDamageAttacker } from '@/game/weapons/damage'
+import { describe, expect, it, vi } from "vitest"
+import { DAMAGE_TYPES, applyDamage, type DamageTarget, createDamageSource, resolveDamageAttacker } from "@/game/weapons/damage"
 
-describe('damage', () => {
-  it('builds a frozen structured damage source with defaults', () => {
+describe("damage", () => {
+  it("builds a frozen structured damage source with defaults", () => {
     const attacker = { id: 1 }
-    const source = createDamageSource({ attacker, weaponId: 'pistol' })
+    const source = createDamageSource({ attacker, weaponId: "pistol" })
 
     expect(Object.isFrozen(source)).toBe(true)
-    expect(source).toEqual({ attacker, weaponId: 'pistol', rarity: null, damageType: DAMAGE_TYPES.HITSCAN })
-    expect(createDamageSource()).toEqual({ attacker: null, weaponId: null, rarity: null, damageType: DAMAGE_TYPES.HITSCAN })
+    expect(source).toEqual({ attacker, weaponId: "pistol", rarity: null, damageType: DAMAGE_TYPES.HITSCAN, critical: false })
+    expect(createDamageSource()).toEqual({ attacker: null, weaponId: null, rarity: null, damageType: DAMAGE_TYPES.HITSCAN, critical: false })
   })
 
-  it('resolves the attacker behind structured sources and bare actors', () => {
+  it("resolves the attacker behind structured sources and bare actors", () => {
     const attacker = { id: 1 }
 
     expect(resolveDamageAttacker(createDamageSource({ attacker }))).toBe(attacker)
@@ -21,8 +21,8 @@ describe('damage', () => {
     expect(resolveDamageAttacker(undefined)).toBeNull()
   })
 
-  it('routes damage through isAttacked with the structured source', () => {
-    const source = createDamageSource({ weaponId: 'pistol' })
+  it("routes damage through isAttacked with the structured source", () => {
+    const source = createDamageSource({ weaponId: "pistol" })
     const target = { isAttacked: vi.fn(() => 12) }
 
     expect(applyDamage(target, 12, source)).toBe(12)
@@ -31,7 +31,7 @@ describe('damage', () => {
     expect(target.isAttacked).toHaveBeenLastCalledWith(5, null)
   })
 
-  it('validates the target and the amount', () => {
+  it("validates the target and the amount", () => {
     const target = { isAttacked: vi.fn(() => 0) }
 
     // The first two targets are deliberately invalid.

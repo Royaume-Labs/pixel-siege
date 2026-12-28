@@ -1,10 +1,10 @@
-import { clamp } from '@/shared/utils/math'
-import { DAMAGE_TYPES, applyDamage, createDamageSource, resolveDamageAttacker } from '@/game/weapons/damage'
-import { WEAPON_EVENTS } from '@/game/weapons/weapon-events'
-import type { DamageSource, DamageTarget } from '@/game/weapons/damage'
-import type { ExplosionSpec, Vec3 } from '@/game/weapons/types'
-import type { EventEmitter } from '@/game/core/event-bus'
-import type { Knockback } from '@/game/entities/actor'
+import { clamp } from "@/shared/utils/math"
+import { DAMAGE_TYPES, applyDamage, createDamageSource, resolveDamageAttacker } from "@/game/weapons/damage"
+import { WEAPON_EVENTS } from "@/game/weapons/weapon-events"
+import type { DamageSource, DamageTarget } from "@/game/weapons/damage"
+import type { ExplosionSpec, Vec3 } from "@/game/weapons/types"
+import type { EventEmitter } from "@/game/core/event-bus"
+import type { Knockback } from "@/game/entities/actor"
 
 /** A call, so that no earlier narrowing hides a death by this very blast. */
 const isDead = (target: ExplosionTarget) => target.alive === false
@@ -75,9 +75,9 @@ export class ExplosionSystem {
     damageEnemies = 0,
     damagePlayer = 0,
     source = null,
-  }: Omit<ExplosionSpec, 'damageEnemies' | 'damagePlayer'> & Partial<ExplosionSpec>): ExplosionSummary {
+  }: Omit<ExplosionSpec, "damageEnemies" | "damagePlayer"> & Partial<ExplosionSpec>): ExplosionSummary {
     if (!Number.isFinite(radius) || radius <= 0) {
-      throw new RangeError('Explosion radius must be a positive finite number')
+      throw new RangeError("Explosion radius must be a positive finite number")
     }
 
     const attacker = resolveDamageAttacker(source)
@@ -85,6 +85,7 @@ export class ExplosionSystem {
       attacker,
       weaponId: (source as Partial<DamageSource> | null)?.weaponId ?? null,
       rarity: (source as Partial<DamageSource> | null)?.rarity ?? null,
+      critical: (source as Partial<DamageSource> | null)?.critical ?? false,
       damageType: DAMAGE_TYPES.EXPLOSION,
     })
 
@@ -100,7 +101,7 @@ export class ExplosionSystem {
 
       for (const enemy of enemies) {
         if (!enemy || enemy.alive === false || hitSet.has(enemy)) continue
-        if (typeof enemy.isImmune === 'function' && enemy.isImmune()) continue
+        if (typeof enemy.isImmune === "function" && enemy.isImmune()) continue
 
         const position = enemy.position
         const height = enemy.height ?? 0

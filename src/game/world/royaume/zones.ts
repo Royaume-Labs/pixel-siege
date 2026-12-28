@@ -1,8 +1,10 @@
 /* The named quarters of the kingdom, as the minimap shows them. */
-import { ZONES } from '@/game/data/kingdom-map'
-import { inCity } from '@/game/world/royaume/ground'
+import { ZONES } from "@/game/data/kingdom-map"
+import { inCity } from "@/game/world/royaume/ground"
 
-export type ZoneKind = 'town' | 'square' | 'castle' | 'cathedral' | 'market' | 'military' | 'industry' | 'station' | 'forest'
+import type { ZoneKind } from "@/shared/types/telemetry"
+
+export type { ZoneKind }
 
 export interface Zone {
   kind: ZoneKind
@@ -12,19 +14,19 @@ export interface Zone {
 const zone = (kind: ZoneKind, name: string): Zone => Object.freeze({ kind, name })
 
 const KINDS: readonly (readonly [RegExp, ZoneKind])[] = [
-  [/^Place/, 'square'],
-  [/^Château|^Arène/, 'castle'],
-  [/^Cathédrale|^Cimetière/, 'cathedral'],
-  [/^Marché/, 'market'],
-  [/militaire|extraction/, 'military'],
-  [/^Usine|^Moulins/, 'industry'],
-  [/^Gare/, 'station'],
+  [/^Place/, "square"],
+  [/^Château|^Arène/, "castle"],
+  [/^Cathédrale|^Cimetière/, "cathedral"],
+  [/^Marché/, "market"],
+  [/militaire|extraction/, "military"],
+  [/^Usine|^Moulins/, "industry"],
+  [/^Gare/, "station"],
 ]
 
-const QUARTERS = ZONES.map(({ name, rect }) => [zone(KINDS.find(([of]) => of.test(name))?.[1] ?? 'town', name), rect] as const)
+const QUARTERS = ZONES.map(({ name, rect }) => [zone(KINDS.find(([of]) => of.test(name))?.[1] ?? "town", name), rect] as const)
 
-const TOWN = zone('town', 'Centre-ville')
-const FOREST = zone('forest', 'Lisière')
+const TOWN = zone("town", "Centre-ville")
+const FOREST = zone("forest", "Lisière")
 
 export function zoneAt(x: number, z: number): Zone {
   const quarter = QUARTERS.find(([, [x0, z0, x1, z1]]) => x >= x0! && x <= x1! && z >= z0! && z <= z1!)

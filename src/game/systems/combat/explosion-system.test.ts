@@ -1,16 +1,16 @@
-import { describe, expect, it, vi } from 'vitest'
-import { EventBus } from '@/game/core/event-bus'
-import { Actor, ACTOR_EVENTS } from '@/game/entities/actor'
-import { DAMAGE_TYPES, createDamageSource } from '@/game/weapons/damage'
-import { WEAPON_EVENTS } from '@/game/weapons/weapon-events'
-import { ExplosionSystem } from '@/game/systems/combat/explosion-system'
-import type { ExplosionTarget } from '@/game/systems/combat/explosion-system'
-import type { ActorHitEvent } from '@/game/entities/actor'
-import type { DamageSource } from '@/game/weapons/damage'
+import { describe, expect, it, vi } from "vitest"
+import { EventBus } from "@/game/core/event-bus"
+import { Actor, ACTOR_EVENTS } from "@/game/entities/actor"
+import { DAMAGE_TYPES, createDamageSource } from "@/game/weapons/damage"
+import { WEAPON_EVENTS } from "@/game/weapons/weapon-events"
+import { ExplosionSystem } from "@/game/systems/combat/explosion-system"
+import type { ExplosionTarget } from "@/game/systems/combat/explosion-system"
+import type { ActorHitEvent } from "@/game/entities/actor"
+import type { DamageSource } from "@/game/weapons/damage"
 
 function createActor({ id = 2, position = { x: 0, y: 0, z: 0 }, maxHp = 100 } = {}) {
   const events = new EventBus()
-  const actor = new Actor({ id, type: 'enemy', position, maxHp, events })
+  const actor = new Actor({ id, type: "enemy", position, maxHp, events })
   actor.radius = 0.4
   actor.height = 1.8
   return { actor, events }
@@ -41,15 +41,15 @@ function setup({ enemies = [], player = null }: SetupOptions = {}) {
 
 const CENTER = Object.freeze({ x: 0, y: 0.72, z: 0 })
 
-describe('ExplosionSystem', () => {
-  it('validates the explosion radius', () => {
+describe("ExplosionSystem", () => {
+  it("validates the explosion radius", () => {
     const { system } = setup()
     expect(() => system.explode({ x: 0, y: 0, z: 0, radius: 0 })).toThrow(RangeError)
     expect(() => system.explode({ x: 0, y: 0, z: 0, radius: -2 })).toThrow(RangeError)
     expect(() => system.explode({ x: 0, y: 0, z: 0, radius: Number.NaN })).toThrow(RangeError)
   })
 
-  it('damages enemies in radius with falloff and knockback', () => {
+  it("damages enemies in radius with falloff and knockback", () => {
     const { actor } = createActor({
       position: { x: 1, y: 0, z: 0 },
     })
@@ -75,7 +75,7 @@ describe('ExplosionSystem', () => {
     expect(actor.knock).toEqual({ x: 7 * falloff, z: 0, t: 0.25 })
   })
 
-  it('ignores enemies outside the blast radius', () => {
+  it("ignores enemies outside the blast radius", () => {
     const { actor } = createActor({
       position: { x: 3, y: 0, z: 0 },
     })
@@ -90,7 +90,7 @@ describe('ExplosionSystem', () => {
     expect(actor.knock).toBeNull()
   })
 
-  it('skips dead and immune enemies', () => {
+  it("skips dead and immune enemies", () => {
     const dead = createActor({
       id: 2,
       position: { x: 0.5, y: 0, z: 0 },
@@ -111,7 +111,7 @@ describe('ExplosionSystem', () => {
     expect(immune.actor.hp).toBe(100)
   })
 
-  it('does not knock back an enemy killed by the blast', () => {
+  it("does not knock back an enemy killed by the blast", () => {
     const { actor } = createActor({
       position: { x: 0.5, y: 0, z: 0 },
       maxHp: 5,
@@ -127,7 +127,7 @@ describe('ExplosionSystem', () => {
     expect(actor.knock).toBeNull()
   })
 
-  it('hits every actor at most once per explosion', () => {
+  it("hits every actor at most once per explosion", () => {
     const { actor } = createActor({
       position: { x: 0.5, y: 0, z: 0 },
     })
@@ -143,7 +143,7 @@ describe('ExplosionSystem', () => {
     expect(actor.hp).toBeCloseTo(100 - first.hits[0].damage - second.hits[0].damage)
   })
 
-  it('damages the player inside the radius with the 2D falloff', () => {
+  it("damages the player inside the radius with the 2D falloff", () => {
     const player = {
       position: { x: 1, y: 0, z: 0 },
       alive: true,
@@ -162,7 +162,7 @@ describe('ExplosionSystem', () => {
     expect(player.isAttacked).toHaveBeenCalledTimes(1)
   })
 
-  it('applies the player damage floor and reports a killed player', () => {
+  it("applies the player damage floor and reports a killed player", () => {
     const player = {
       position: { x: 1.99, y: 0, z: 0 },
       alive: true,
@@ -191,7 +191,7 @@ describe('ExplosionSystem', () => {
     expect(dead.isAttacked).not.toHaveBeenCalled()
   })
 
-  it('emits an explosion event with the resolved source and summary counts', () => {
+  it("emits an explosion event with the resolved source and summary counts", () => {
     const attacker = { id: 9 }
     const { actor } = createActor({
       position: { x: 0.5, y: 0, z: 0 },
@@ -205,16 +205,16 @@ describe('ExplosionSystem', () => {
       enemies: [actor],
       player,
     })
-    const source = createDamageSource({ attacker, weaponId: 'rocket', rarity: 'rare', damageType: DAMAGE_TYPES.PROJECTILE })
+    const source = createDamageSource({ attacker, weaponId: "rocket", rarity: "rare", damageType: DAMAGE_TYPES.PROJECTILE })
 
     system.explode({ ...CENTER, radius: 5.5, damageEnemies: 10, damagePlayer: 10, source })
 
     expect(explosions).toHaveLength(1)
     expect(explosions[0]).toMatchObject({ ...CENTER, radius: 5.5, hits: 1, playerHit: true })
-    expect(explosions[0].source).toEqual({ attacker, weaponId: 'rocket', rarity: 'rare', damageType: DAMAGE_TYPES.EXPLOSION })
+    expect(explosions[0].source).toEqual({ attacker, weaponId: "rocket", rarity: "rare", damageType: DAMAGE_TYPES.EXPLOSION, critical: false })
   })
 
-  it('accepts a bare actor as the damage source', () => {
+  it("accepts a bare actor as the damage source", () => {
     const attacker = { id: 9 }
     const { actor } = createActor({
       position: { x: 0.5, y: 0, z: 0 },
@@ -229,7 +229,7 @@ describe('ExplosionSystem', () => {
     expect(explosions[0].source.weaponId).toBeNull()
   })
 
-  it('handles an empty blast and resets cleanly', () => {
+  it("handles an empty blast and resets cleanly", () => {
     const { system, explosions } = setup()
 
     const summary = system.explode({ ...CENTER, radius: 1 })
