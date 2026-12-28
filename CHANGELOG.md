@@ -10,6 +10,20 @@ Une version est annoncée quand son en-tête `## [x.y.z] - AAAA-MM-JJ` est dans 
 fichier : ajoutez-le au moment de la publier, jamais avant. Chaque version n'est
 annoncée qu'une fois.
 
+## [0.4.0] - À venir
+
+### À retenir
+
+- Des zombies marchent sur le nom du jeu, en haut de l'écran : survolez-le, l'escouade arrive en hélicoptère et les abat.
+- L'accueil s'allège : plus de logo, et les boutons Reprendre et Démarrer une partie alignés dans une même colonne.
+
+### Accueil et navigation
+
+- Le logo du jeu quitte l'écran d'accueil. La colonne de gauche garde « Menu principal » et ses boutons, de la même largeur, avec Reprendre ou Démarrer une partie en plus grand.
+- Dans la barre du haut, « Siege » s'écrit en rouge, la couleur d'un royaume pris d'assaut : des zombies marchent sur le sommet des lettres et juste dessous.
+- Survolez « Pixel Siege » : le nom passe au bleu, un hélicoptère arrive, deux soldats descendent en rappel et les zombies tombent. Ils restent au sol, et les soldats en faction, tant que la souris est sur le nom.
+- Ces animations n'apparaissent que sur ordinateur ; rien ne change sur téléphone et tablette.
+
 ## [0.3.0] - 2026-12-27
 
 ### À retenir

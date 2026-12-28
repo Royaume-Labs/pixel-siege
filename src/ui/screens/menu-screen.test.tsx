@@ -153,6 +153,15 @@ describe('MenuScreen', () => {
     expect(container.textContent).toContain('MES PARTIES')
   })
 
+  it('has no logo on the home, and keeps the scene of the brand from what is read', () => {
+    const container = render()
+    const brand = container.querySelector('[aria-label="Accueil"]')!
+
+    expect(container.querySelector('.home-screen img')).toBeNull()
+    expect(brand.querySelector('.brand-scene')!.getAttribute('aria-hidden')).toBe('true')
+    expect(brand.querySelectorAll('.brand-zombie, .brand-soldier, .brand-heli')).toHaveLength(7)
+  })
+
   it('deploys with the picked difficulty and nothing else', () => {
     const onPlay = vi.fn()
     const container = render({ onPlay })

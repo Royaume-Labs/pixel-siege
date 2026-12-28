@@ -379,7 +379,7 @@ html:not(.phone) .menu-screen__column--page .ui-back {
   }
 }
 
-/* Home: the soldier walks on the right, the way into the game on the left. */
+/* Home: the soldier walks on the right, the ways into the game on the left. */
 .home-screen .ui-screen__body {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -387,25 +387,30 @@ html:not(.phone) .menu-screen__column--page .ui-back {
   gap: calc(32 * var(--ui-unit));
 }
 
+/* A named column of ways in, each as wide as the others. */
 .home-screen__intro {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: calc(18 * var(--ui-unit));
-  width: min(calc(520 * var(--ui-unit)), 100%);
+  align-items: stretch;
+  gap: calc(14 * var(--ui-unit));
+  width: min(calc(340 * var(--ui-unit)), 100%);
 }
 
 .home-screen__actions {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+  flex-direction: column;
+  align-items: stretch;
   gap: calc(10 * var(--ui-unit));
 }
 
+.home-screen__actions .ui-button {
+  min-height: calc(52 * var(--ui-unit));
+  font-size: calc(17 * var(--ui-unit));
+}
+
 .home-screen__actions .ui-button--primary {
-  min-width: calc(230 * var(--ui-unit));
-  min-height: calc(56 * var(--ui-unit));
-  font-size: calc(20 * var(--ui-unit));
+  min-height: calc(64 * var(--ui-unit));
+  font-size: calc(22 * var(--ui-unit));
 }
 
 .home-screen__hero {

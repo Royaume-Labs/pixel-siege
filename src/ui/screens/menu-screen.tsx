@@ -1,7 +1,6 @@
 import type { Settings } from '@/shared/types/settings'
 import { useEffect, useState, type ReactNode } from 'react'
 import { Button } from '@/ui/components/button'
-import { GameLogo } from '@/ui/components/game-logo'
 import { InstallPrompt } from '@/ui/components/install-prompt'
 import { Screen } from '@/ui/components/screen'
 import { TopNav, type NavItem, type Profile } from '@/ui/components/top-nav'
@@ -42,7 +41,7 @@ export interface MenuScreenProps {
   onWardrobeChange: WardrobeScreenProps['onChange']
 }
 
-/** The home: the soldier of the player, and the ways into a solo run. */
+/** The home: the ways into a solo run on the left, the soldier of the player on the right. */
 function HomeScreen({
   hero,
   look,
@@ -59,7 +58,7 @@ function HomeScreen({
   return (
     <Screen label="Menu principal" className="home-screen">
       <div className="home-screen__intro">
-        <GameLogo />
+        <h1 className="ui-heading__kicker">Menu principal</h1>
         <div className="home-screen__actions">
           {canResume ? (
             <>
