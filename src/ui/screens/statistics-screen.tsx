@@ -5,6 +5,7 @@ import { PageScreen } from '@/ui/components/page-screen'
 import { useChapterStats } from '@/ui/hooks/use-chapter-stats'
 import { formatNumber } from '@/ui/screens/hud-format'
 import { formatShare } from '@/ui/screens/stats-wording'
+import { TrophyGrid, type WeaponTrophy } from '@/ui/screens/trophies-screen'
 
 const MILESTONES = [5, 10, 25, 50, 100, 200, 300, 400, 500]
 
@@ -25,6 +26,8 @@ export interface BestScore {
 export interface StatisticsScreenProps {
   difficulties: readonly StatsDifficulty[]
   bestScores: readonly BestScore[]
+  /** Kills made with each weapon, over every run played in this browser. */
+  weapons: readonly WeaponTrophy[]
   onBack: () => void
 }
 
@@ -41,14 +44,15 @@ function Share({ label, stats, count }: { label: string; stats: ChapterStats; co
 }
 
 /**
- * The statistics in two pages: what this browser achieved (its records by
- * difficulty), and how far all the players got in the chapter together.
+ * The statistics in three pages: what this browser achieved (its records by
+ * difficulty and its trophies by weapon), and how far all the players got in
+ * the chapter together.
  */
-export function StatisticsScreen({ difficulties, bestScores, onBack }: StatisticsScreenProps) {
+export function StatisticsScreen({ difficulties, bestScores, weapons, onBack }: StatisticsScreenProps) {
   const stats = useChapterStats()
 
   return (
-    <PageScreen title="STATISTIQUES" subtitle="Vos records, et le chapitre vu par tous" onBack={onBack} wide>
+    <PageScreen title="STATISTIQUES" subtitle="Vos records, vos trophées, et le chapitre vu par tous" onBack={onBack} wide>
       <BaseTabs
         tabs={[
           {
@@ -67,6 +71,7 @@ export function StatisticsScreen({ difficulties, bestScores, onBack }: Statistic
               </dl>
             ),
           },
+          { label: 'TROPHÉES', content: <TrophyGrid weapons={weapons} /> },
           {
             label: 'GLOBAL',
             content: (

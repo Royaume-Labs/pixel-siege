@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { bestiaryEntries } from '@/app/bestiary-view'
 import { hudSnapshot, NO_RUN } from '@/app/hud-snapshot'
 import { MAP_SEED, MENU_DIFFICULTIES } from '@/app/menu-data'
@@ -82,10 +82,12 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
   const savedWardrobe = useWardrobe()
   const skins = useSkins()
   const wardrobeAccount = useWardrobeAccount()
+  // A piece the player does not own never leaves the shop, not even one kept in the saved look: what is worn is read through what is owned.
+  const worn = useMemo(() => ({ look: ownedLook(savedWardrobe.look, wardrobeAccount.owned) }), [savedWardrobe.look, wardrobeAccount.owned])
   const createHandsPreview = useCallback((canvas: HTMLCanvasElement) => game!.createHandsPreview(canvas), [game])
+  const createShowcase = useCallback((canvas: HTMLCanvasElement) => createModelShowcase(canvas, game!.modelFactory), [game])
   const heroSkins = skins.account?.equipped
   const createHeroPreview = useCallback((canvas: HTMLCanvasElement) => game!.createHeroPreview(canvas, heroSkins ?? {}), [game, heroSkins])
-  const createShowcase = useCallback((canvas: HTMLCanvasElement) => createModelShowcase(canvas, game!.modelFactory), [game])
   const [difficulty, setDifficulty] = useState('normal')
   const state = useGameState(game)
   const bestiary = bestiaryEntries(useBestiary())
@@ -98,6 +100,8 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
   const screen = useTouchScreen()
   const bestScores = useBestScores()
   const weaponKills = useWeaponKills()
+  const trophies = WEAPONS.map(({ id, name }) => ({ id, name, kills: weaponKills[id] ?? 0 }))
+
   const savedGames = useSavedGames()
 
   useEffect(() => {
@@ -197,7 +201,7 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
     try {
       maps.load()
       // The soldier never wears a piece its player does not own.
-      game!.setLook(savedWardrobe.look, wardrobeAccount.owned)
+      game!.setLook(worn.look, wardrobeAccount.owned)
       game!.setSkins(skins.account?.equipped ?? {})
       const save = resumed.current
       const flown = !onFoot.current && !save
@@ -273,12 +277,8 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
       ...settings,
       audio: { ...settings.audio, menuMuted: !settings.audio.menuMuted },
     })
-  const firstKey = (codes: readonly string[]) => (codes[0] ? keyLabel(codes[0]).toUpperCase() : '—')
+  const firstKey = (codes: readonly string[]) => (codes[0] ? keyLabel(codes[0]).toUpperCase() : 'Aucune')
   const snapshot = live && hudSnapshot(live, standing)
-
-  if (failed) return <WebglScreen />
-  if (maintenance) return <MaintenanceScreen />
-
   // The wardrobe sells and dresses the soldier with the same pieces.
   const wardrobeSale = {
     ...wardrobe!,
@@ -287,6 +287,10 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
     onBuy: wardrobeAccount.buy,
     onRefresh: wardrobeAccount.refresh,
   }
+
+  if (failed) return <WebglScreen />
+  if (maintenance) return <MaintenanceScreen />
+
   return (
     <>
       <canvas className="app-canvas" ref={canvasRef} />
@@ -386,6 +390,7 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
           onMenuMusic={toggleMenuMusic}
           difficulties={MENU_DIFFICULTIES}
           bestScores={bestScores}
+          trophies={trophies}
           settings={settings}
           onSettingsChange={setSettings}
           onPlay={({ difficulty }) => session.send({ type: 'start-run', seed: MAP_SEED, difficulty })}
@@ -410,7 +415,7 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
           }}
           wardrobe={wardrobeSale}
           hero={{ createPreview: createHeroPreview }}
-          savedWardrobe={savedWardrobe}
+          savedWardrobe={worn}
           onWardrobeChange={saveWardrobe}
         />
       )}
@@ -422,7 +427,7 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
           weapons={snapshot?.weapons.items.filter((item) => !!item) ?? []}
           run={snapshot?.run}
           mods={live?.run?.mods ?? []}
-          trophies={WEAPONS.map(({ id, name }) => ({ id, name, kills: weaponKills[id] ?? 0 }))}
+          trophies={trophies}
           settings={settings}
           onSettingsChange={setSettings}
           profile={badge}
