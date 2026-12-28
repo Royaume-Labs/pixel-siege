@@ -14,6 +14,7 @@ import { createStatsApi } from './stats-api.ts'
 import { createTelemetryApi } from './telemetry-api.ts'
 import { createWardrobeApi } from './wardrobe-api.ts'
 import { attachSessionRelay } from './session-relay.ts'
+import { createUpdateNotice } from './update-notice.ts'
 import { hostOf, turnCredentials, TURN_USERS_FILE, withShippedRelay, writeTurnUsers } from './turn.ts'
 import { webrtcConfig } from '../src/ui/voice/ice-servers.ts'
 
@@ -67,6 +68,7 @@ const bot = createDiscordBot(process.env.BOT_TOKEN, process.env.PUBLIC_URL, game
   maintenanceAdminId: process.env.MAINTENANCE_ADMIN_ID,
   changelog: existsSync(CHANGELOG_FILE) ? readFileSync(CHANGELOG_FILE, 'utf8') : null,
 })
+const updateNotice = createUpdateNotice()
 const handleRoyRequest = createRoyApi(roy, auth.userOf, games, { secret: serverSecret() })
 const skins = createSkinsApi(games, auth.userOf, signIn !== null, roy)
 
@@ -86,6 +88,7 @@ const server = createServer((request, response) => {
     response.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }).end(JSON.stringify({ rooms: relay.list() }))
     return
   }
+  if (updateNotice.handle(request, response)) return
   if (auth.handle(request, response)) return
   if (handleRoyRequest(request, response)) return
   if (handleStatsRequest(request, response)) return

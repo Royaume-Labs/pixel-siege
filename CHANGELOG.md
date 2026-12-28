@@ -34,6 +34,7 @@ annoncée qu'une fois.
 
 - La page Mises à jour reprend la disposition des statistiques : les versions à gauche, tout le contenu de la version à droite.
 - Le bot Discord n'envoie plus qu'une seule carte courte par version, avec les points importants et un bouton « Voir le changelog complet » ; le reste se lit dans le jeu.
+- Un bandeau prévient les joueurs en jeu quand une mise à jour du serveur est en cours de déploiement.
 
 ### Boutique et équipement
 

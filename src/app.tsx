@@ -20,6 +20,7 @@ import { Panorama } from '@/ui/components/panorama'
 import { RotateScreen } from '@/ui/components/rotate-screen'
 import { SecondChanceOffer } from '@/ui/components/second-chance-offer'
 import { talkHintOptions, talkHints } from '@/ui/components/talk-hints-keys'
+import { UpdateBanner } from '@/ui/components/update-banner'
 import { MousePrompt } from '@/ui/components/mouse-prompt'
 import { usePointerLocked } from '@/ui/hooks/use-pointer-locked'
 import { TouchControls } from '@/ui/components/touch-controls'
@@ -34,6 +35,7 @@ import { useInterfaceSounds } from '@/ui/hooks/use-interface-sounds'
 import { useKeyLabels } from '@/ui/hooks/use-key-labels'
 import { lastCode, useLobby } from '@/ui/hooks/use-lobby'
 import { useMaintenance } from '@/ui/hooks/use-maintenance'
+import { useUpdateNotice } from '@/ui/hooks/use-update-notice'
 import { deleteGame, loadGame, useSavedGames } from '@/ui/hooks/use-saved-games'
 import { useSettings } from '@/ui/hooks/use-settings'
 import { useSkins } from '@/ui/hooks/use-skins'
@@ -85,6 +87,7 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
   const state = useGameState(game)
   const bestiary = bestiaryEntries(useBestiary())
   const maintenance = useMaintenance()
+  const updateNotice = useUpdateNotice()
   const [focusZombie, setFocusZombie] = useState<string>()
   // The sheet asked for is opened once: the next pause starts on its menu.
   if (focusZombie && state === GAME_STATES.PLAYING) setFocusZombie(undefined)
@@ -485,6 +488,7 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
           Impossible de charger la carte. Réessayez.
         </p>
       )}
+      {updateNotice && <UpdateBanner online={!!lobby} inGame={state !== GAME_STATES.MENU && state !== GAME_STATES.END} />}
     </>
   )
 }

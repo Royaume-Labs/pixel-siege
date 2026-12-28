@@ -11,6 +11,7 @@ import { createSkinsApi } from './skins-api.ts'
 import { createStatsApi } from './stats-api.ts'
 import { createTelemetryApi } from './telemetry-api.ts'
 import { attachSessionRelay, type RoomHooks } from './session-relay.ts'
+import { createUpdateNotice } from './update-notice.ts'
 
 // Local runs keep their secrets in `.env`, beside the repository.
 const ENV_FILE = fileURLToPath(new URL('../.env', import.meta.url))
@@ -32,6 +33,7 @@ function api(auth: Auth, games: GameStore) {
   const handleStatsRequest = createStatsApi(games, auth.userOf, signIn)
   const handleTelemetryRequest = createTelemetryApi(games, auth.userOf, signIn)
   const bot = createDiscordBot(process.env.BOT_TOKEN, process.env.PUBLIC_URL, games)
+  const updateNotice = createUpdateNotice()
 
   // Nothing depends on the answer: the bot starts on its own.
   if (!process.env.VITEST) void bot.start()
@@ -39,6 +41,7 @@ function api(auth: Auth, games: GameStore) {
   const relay: RoomHooks = { playerOf: auth.userOf, players: bot.playersChanged, closed: bot.roomClosed }
   const middleware: Connect.NextHandleFunction = (request, response, next) => {
     if (bot.handle(request, response)) return
+    if (updateNotice.handle(request, response)) return
     if (auth.handle(request, response)) return
     if (handleRoyRequest(request, response)) return
     if (handleStatsRequest(request, response)) return
