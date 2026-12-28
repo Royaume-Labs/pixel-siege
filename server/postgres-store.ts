@@ -3,15 +3,16 @@
  * alone: a cap is read before the row that fills it is written, and two callers
  * must not both find room for one more.
  */
-import { createHmac, randomBytes } from 'node:crypto'
-import { and, count, desc, eq, gt, like, lt, min, sql, type SQL } from 'drizzle-orm'
-import { drizzle, type NodePgDatabase } from 'drizzle-orm/node-postgres'
-import { type AnyPgColumn, union } from 'drizzle-orm/pg-core'
-import { Pool } from 'pg'
-import type { ChapterStats } from '../src/shared/types/stats.ts'
-import { DAY, MAX_GAMES, MAX_KILL_ROWS, MAX_PLAYERS, MAX_PURCHASE_ROWS, MAX_ROOMS, MAX_SKIN_ROWS, type GameStore, type GameStoreOptions } from './game-store.ts'
-import { CREATE_TABLES } from './postgres-schema.ts'
-import { games, kills, maintenance, meta, progress, rooms, royBudget, royDays, royOrders, royPurchases, royRuns, runs, skins, wardrobe, wardrobeGifts, worn } from './schema.ts'
+import { createHmac, randomBytes } from "node:crypto"
+import { and, count, desc, eq, gt, like, lt, min, sql, type SQL } from "drizzle-orm"
+import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres"
+import { type AnyPgColumn, union } from "drizzle-orm/pg-core"
+import { Pool } from "pg"
+import type { ChapterStats } from "@/shared/types/stats"
+import type { KillDetail, ZoneKind } from "@/shared/types/telemetry"
+import { DAY, MAX_GAMES, MAX_KILL_ROWS, MAX_PLAYERS, MAX_PURCHASE_ROWS, MAX_ROOMS, MAX_SKIN_ROWS, type GameStore, type GameStoreOptions } from "./game-store.ts"
+import { CREATE_TABLES } from "./postgres-schema.ts"
+import { games, killDetails, kills, maintenance, meta, portraits, progress, rooms, royBudget, royDays, royOrders, royPurchases, royRuns, runs, skins, wardrobe, wardrobeGifts, worn, wornLook } from "./schema.ts"
 
 /** The database may still be starting when the server comes up. */
 const CONNECT_ATTEMPTS = 30
@@ -54,12 +55,12 @@ async function createTables(db: NodePgDatabase, attempts: number, delayMs: numbe
 }
 
 export async function openPostgresStore(url: string, options: PostgresStoreOptions = {}): Promise<GameStore> {
-  const { now = Date.now, secret = '', schema, connectAttempts = CONNECT_ATTEMPTS, connectDelayMs = CONNECT_DELAY_MS } = options
+  const { now = Date.now, secret = "", schema, connectAttempts = CONNECT_ATTEMPTS, connectDelayMs = CONNECT_DELAY_MS } = options
   const pool = new Pool({ connectionString: url, max: 1, connectionTimeoutMillis: CONNECT_TIMEOUT_MS, ...(schema && { options: `-c search_path=${schema}` }) })
   const db = drizzle({ client: pool })
 
   // A connection the database drops emits its error on the pool: unheard, it would crash the server.
-  pool.on('error', (error: Error) => console.error('PostgreSQL connection lost', error))
+  pool.on("error", (error: Error) => console.error("PostgreSQL connection lost", error))
 
   try {
     await createTables(db, connectAttempts, connectDelayMs)
@@ -69,7 +70,7 @@ export async function openPostgresStore(url: string, options: PostgresStoreOptio
   }
 
   // The file alone does not give the ids that open the games.
-  const key = (id: string) => createHmac('sha256', secret).update(id).digest('hex')
+  const key = (id: string) => createHmac("sha256", secret).update(id).digest("hex")
 
   let queue: Promise<unknown> = Promise.resolve()
 
@@ -94,7 +95,7 @@ export async function openPostgresStore(url: string, options: PostgresStoreOptio
   const oldestPurchase = () => db.select({ transaction: royPurchases.transaction }).from(royPurchases).orderBy(royPurchases.at).limit(1)
 
   /** Every player the game counted, once: who killed and who ran is one player. */
-  const everyPlayer = () => union(db.select({ player: kills.player }).from(kills), db.select({ player: runs.player }).from(runs)).as('players')
+  const everyPlayer = () => union(db.select({ player: kills.player }).from(kills), db.select({ player: runs.player }).from(runs)).as("players")
 
   return {
     skins: (player, currency) =>
@@ -144,6 +145,30 @@ export async function openPostgresStore(url: string, options: PostgresStoreOptio
                 set: { skin },
               }),
           ),
+    wornLook: (player) => alone(async () => (await db.select({ look: wornLook.look }).from(wornLook).where(eq(wornLook.player, player)))[0]?.look ?? null),
+    wearLook: (player, look) =>
+      write(() =>
+        db.insert(wornLook).values({ player, look }).onConflictDoUpdate({
+          target: wornLook.player,
+          set: { look },
+        }),
+      ),
+    portrait: (player) =>
+      alone(async () => {
+        const row = (await db.select({ portrait: portraits.portrait, at: portraits.at }).from(portraits).where(eq(portraits.player, player)))[0]
+
+        return row === undefined ? null : { portrait: row.portrait, at: row.at }
+      }),
+    savePortrait: (player, portrait) => {
+      const at = now()
+
+      return write(() =>
+        db.insert(portraits).values({ player, portrait, at }).onConflictDoUpdate({
+          target: portraits.player,
+          set: { portrait, at },
+        }),
+      )
+    },
     wardrobe: (player, currency) =>
       alone(async () =>
         (
@@ -195,7 +220,7 @@ export async function openPostgresStore(url: string, options: PostgresStoreOptio
         if ((await db.$count(games)) >= MAX_GAMES) await db.delete(games).where(eq(games.usedAt, leastRecentlyUsed(games)))
 
         // Unguessable: knowing it is what gives access to the game.
-        const id = randomBytes(16).toString('hex')
+        const id = randomBytes(16).toString("hex")
 
         await db.insert(games).values({ id: key(id), data, usedAt: at })
         return id
@@ -389,6 +414,32 @@ export async function openPostgresStore(url: string, options: PostgresStoreOptio
             set: { runs: sql`${runs.runs} + 1`, victories: sql`${runs.victories} + ${Number(victory)}`, wave: greatest(runs.wave, wave) },
           })
       }),
+    recordKillDetails: (day, player, details) =>
+      write(async () => {
+        for (const { kind, weapon, zone, critical, count } of details) {
+          await db
+            .insert(killDetails)
+            .values({ day, player, kind, weapon, zone, critical: Number(critical), count })
+            .onConflictDoUpdate({
+              target: [killDetails.day, killDetails.player, killDetails.kind, killDetails.weapon, killDetails.zone, killDetails.critical],
+              set: { count: sql`${killDetails.count} + ${count}` },
+            })
+        }
+      }),
+    killDetails: (day, player) =>
+      alone(async () =>
+        (
+          await db
+            .select({ kind: killDetails.kind, weapon: killDetails.weapon, zone: killDetails.zone, critical: killDetails.critical, count: killDetails.count })
+            .from(killDetails)
+            .where(and(eq(killDetails.day, day), eq(killDetails.player, player)))
+        ).map(({ critical, ...row }): KillDetail => ({ ...row, zone: row.zone as ZoneKind, critical: Boolean(critical) })),
+      ),
+    purgeKillDetails: (days) => {
+      const before = new Date(now() - days * DAY).toISOString().slice(0, 10)
+
+      return changed(() => db.delete(killDetails).where(lt(killDetails.day, before)))
+    },
     telemetryTotals: () =>
       alone(async () => {
         const [played] = await db.select({ runs: totalOf(PLAYED), victories: totalOf(VICTORIES) }).from(runs)
@@ -404,7 +455,7 @@ export async function openPostgresStore(url: string, options: PostgresStoreOptio
         db
           .select({ player: kills.player, kills: KILLS })
           .from(kills)
-          .where(like(kills.player, 'discord:%'))
+          .where(like(kills.player, "discord:%"))
           .groupBy(kills.player)
           .orderBy(desc(KILLS))
           .limit(players),
@@ -414,7 +465,7 @@ export async function openPostgresStore(url: string, options: PostgresStoreOptio
         db
           .select({ player: runs.player, wave: runs.wave })
           .from(runs)
-          .where(and(gt(runs.wave, 0), like(runs.player, 'discord:%')))
+          .where(and(gt(runs.wave, 0), like(runs.player, "discord:%")))
           .orderBy(desc(runs.wave))
           .limit(players),
       ),
@@ -423,7 +474,7 @@ export async function openPostgresStore(url: string, options: PostgresStoreOptio
         db
           .select({ player: runs.player, victories: runs.victories })
           .from(runs)
-          .where(like(runs.player, 'discord:%'))
+          .where(like(runs.player, "discord:%"))
           .orderBy(desc(runs.victories))
           .limit(players),
       ),
@@ -441,6 +492,26 @@ export async function openPostgresStore(url: string, options: PostgresStoreOptio
           runs: played?.runs ?? 0,
           victories: played?.victories ?? 0,
           bestWave: played?.bestWave ?? 0,
+        }
+      }),
+    playerRanks: (player) =>
+      alone(async () => {
+        const [killed] = await db
+          .select({ kills: totalOf(KILLS) })
+          .from(kills)
+          .where(eq(kills.player, player))
+
+        const played = (await db.select({ runs: runs.runs, victories: runs.victories, bestWave: runs.wave }).from(runs).where(eq(runs.player, player)))[0]
+        /** 1 plus however many Discord players did better than `better` says. */
+        const rank = (better: SQL) => db.execute(sql`select count(*) + 1 as rank from (${better}) as ahead`).then(({ rows }) => Number(rows[0]!.rank))
+
+        return {
+          kills:
+            killed!.kills > 0
+              ? await rank(sql`select player from kills where player like 'discord:%' group by player having sum(count) > ${killed!.kills}`)
+              : 0,
+          wave: played && played.bestWave > 0 ? await rank(sql`select player from runs where player like 'discord:%' and wave > ${played.bestWave}`) : 0,
+          victories: played ? await rank(sql`select player from runs where player like 'discord:%' and victories > ${played.victories}`) : 0,
         }
       }),
     recordProgress: (chapter, player, wave, completed) =>

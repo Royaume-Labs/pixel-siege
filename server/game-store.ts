@@ -3,7 +3,8 @@
  * statistics. PostgreSQL serves it (`postgres-store.ts`), and every call
  * answers a promise.
  */
-import type { ChapterStats } from '../src/shared/types/stats.ts'
+import type { ChapterStats } from "@/shared/types/stats"
+import type { KillDetail } from "@/shared/types/telemetry"
 
 /** Refuse new rooms past this. */
 export const MAX_ROOMS = 2_000
@@ -13,6 +14,8 @@ export const MAX_GAMES = 20_000
 export const MAX_PLAYERS = 200_000
 /** A day, for the purges. */
 export const DAY = 24 * 60 * 60 * 1000
+/** Keep the kill details that long: a quest lasts a day, a week covers a dispute. */
+export const KILL_DETAIL_DAYS = 7
 /** Sell no new skin past this, against someone filling the disk. */
 export const MAX_SKIN_ROWS = 500_000
 /** Keep no more purchases than this: only the last quarter of an hour of them can be sold back. */
@@ -59,6 +62,17 @@ export interface GameStore {
   wornSkins(player: string): Promise<Record<string, string>>
   /** `null` goes back to the common skin. */
   wearSkin(player: string, weapon: string, skin: string | null): Promise<void>
+  /** The outfit worn by a player, as the line of `encodeLook`; `null` until it is written. */
+  wornLook(player: string): Promise<string | null>
+  /** Keeps the line of the eight pieces worn: what the profile of the player shows. */
+  wearLook(player: string, look: string): Promise<void>
+  /** The portrait of a player as their browser drew it, `null` until they send one. */
+  portrait(player: string): Promise<{
+    portrait: string
+    at: number
+  } | null>
+  /** Keeps the portrait of a player; one row per player. */
+  savePortrait(player: string, portrait: string): Promise<void>
   /** Bought and pending wardrobe pieces of a player, never purged. */
   wardrobe(player: string, currency: string): Promise<WardrobeRow[]>
   /** @returns False when the store is full. */
@@ -111,7 +125,7 @@ export interface GameStore {
   royRememberOrder(player: string, key: string, transaction: string): Promise<void>
   royForgetOrder(player: string): Promise<void>
   /** Keep a purchase paid; the oldest gives way when the store is full. */
-  savePurchase(purchase: Omit<PurchaseRow, 'refundedAt'>): Promise<void>
+  savePurchase(purchase: Omit<PurchaseRow, "refundedAt">): Promise<void>
   purchase(transaction: string): Promise<PurchaseRow | null>
   /** Mark the purchase paid back at `at`, or not paid back with `null`. @returns False when it is not there. */
   setPurchaseRefunded(transaction: string, at: number | null): Promise<boolean>
@@ -126,6 +140,11 @@ export interface GameStore {
   recordKills(player: string, kind: string, count: number): Promise<void>
   /** A finished run, won or lost, and the wave it reached. */
   recordRun(player: string, wave: number, victory: boolean): Promise<void>
+  /** Kills of a UTC day, told apart by the weapon, the quarter and the critical blow: what the quests count on. */
+  recordKillDetails(day: string, player: string, details: readonly KillDetail[]): Promise<void>
+  killDetails(day: string, player: string): Promise<KillDetail[]>
+  /** Delete the kill details of the days older than `days`. */
+  purgeKillDetails(days: number): Promise<number>
   /** The public counters of the whole game. */
   telemetryTotals(): Promise<{
     players: number
@@ -160,6 +179,12 @@ export interface GameStore {
     runs: number
     victories: number
     bestWave: number
+  }>
+  /** Where a player stands among the Discord players: 1 is the first, 0 is nowhere yet. */
+  playerRanks(player: string): Promise<{
+    kills: number
+    wave: number
+    victories: number
   }>
   /** Keep the best a player ever did in a chapter; never purged. */
   recordProgress(chapter: string, player: string, wave: number, completed: boolean): Promise<void>
