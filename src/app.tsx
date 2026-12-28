@@ -187,24 +187,26 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
     game!.input.requestPointerLock()
 
     try {
-      // The jump track is waited for here so it is ready at the door.
       maps.load()
-      await loadDropTrack()
       // The soldier never wears a piece its player does not own.
       game!.setLook(savedWardrobe.look, wardrobeAccount.owned)
       game!.setSkins(skins.account?.equipped ?? {})
-      const flown = !onFoot.current && !resumed.current
+      const save = resumed.current
+      const flown = !onFoot.current && !save
       onFoot.current = false
+      // Only a run taken from the plane waits for its track.
+      if (flown) await loadDropTrack()
       game!.startRun(seed, {
         drop: flown ? { skippable: localStorage.getItem(DROP_SEEN) !== null } : null,
         difficulty: chosen as keyof typeof DIFFICULTIES,
         session,
       })
-      const save = resumed.current
       resumed.current = null
       saves.start(save?.id ?? null)
-      game!.startWaves(save?.game)
+      // The wave starts once the soldier and the weapon exist: a resumed run
+      // must not be attacked behind the loading screen.
       await Promise.all([game!.views.characterReady, game!.views.weaponReady])
+      game!.startWaves(save?.game)
     } catch (error) {
       console.error('Cannot start the run', error)
       game!.input.exitPointerLock()
