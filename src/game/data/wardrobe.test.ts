@@ -31,11 +31,11 @@ describe('wardrobe', () => {
     }
   })
 
-  it('sells every piece except the base soldier and the bots of the kingdom', () => {
+  it('sells every piece except those of the base soldier', () => {
     const sold = WARDROBE_COLLECTIONS.flatMap(({ pieces }) => pieces.map(({ id }) => id))
 
     expect(sold.filter((id) => piecePrice(id) === null).sort()).toEqual([...FREE_PIECES].sort())
-    expect(FREE_PIECES.size).toBe(Object.keys(DEFAULT_LOOK).length + WARDROBE_COLLECTIONS.find(({ id }) => id === 'bots')!.pieces.length)
+    expect(FREE_PIECES.size).toBe(Object.keys(DEFAULT_LOOK).length)
 
     for (const piece of Object.values(DEFAULT_LOOK)) expect(FREE_PIECES.has(piece)).toBe(true)
 
@@ -45,7 +45,7 @@ describe('wardrobe', () => {
   it('prices an outfit by rarity: common for an hour, legendary for about two, exclusive above all', () => {
     const outfit = (rarity: WardrobeRarity) => WARDROBE_RARITIES[rarity].price * WARDROBE_SLOTS.length
 
-    expect(Object.values(WARDROBE_RARITIES).map(({ price }) => price)).toEqual([120, 300, 700, 1500])
+    expect(Object.values(WARDROBE_RARITIES).map(({ price }) => price)).toEqual([120, 300, 700, 1500, 4000])
     expect(outfit('common')).toBe(960)
     expect(outfit('rare')).toBe(2400)
     expect(outfit('epic')).toBe(5600)
@@ -62,6 +62,7 @@ describe('wardrobe', () => {
 
     expect(rarityOfPiece('casque_02')).toBe('common')
     expect(rarityOfPiece('ch_casque_01')).toBe('epic')
+    expect(rarityOfPiece('bot_casque_01')).toBe('exclusive')
     expect(rarityOfPiece(DEFAULT_LOOK.casque!)).toBeNull()
   })
 

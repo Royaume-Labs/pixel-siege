@@ -18,11 +18,12 @@ const KINGDOM = WARDROBE_COLLECTIONS[0]!
 /** The first soldier of the kingdom. */
 export const DEFAULT_LOOK: SoldierLook = KINGDOM.outfits[0]!.pieces
 
-export type WardrobeRarity = 'common' | 'rare' | 'epic' | 'legendary'
+export type WardrobeRarity = 'common' | 'rare' | 'epic' | 'legendary' | 'exclusive'
 
 /**
  * Price of one piece, by rarity. Eight common pieces make an outfit for an
- * hour of play, eight legendary ones for about two days at the daily cap.
+ * hour of play, eight legendary ones for about two days at the daily cap;
+ * an exclusive one is a mark of rank, priced as such.
  */
 export const WARDROBE_RARITIES: Readonly<
   Record<
@@ -38,11 +39,13 @@ export const WARDROBE_RARITIES: Readonly<
   rare: { name: 'Rare', color: '#2d7fe0', price: 300 },
   epic: { name: 'Épique', color: '#9b3fd0', price: 700 },
   legendary: { name: 'Légendaire', color: '#e8a317', price: 1500 },
+  exclusive: { name: 'Exclusif', color: '#ef3b5d', price: 4000 },
 })
 
 /**
  * Rarity of the pieces sold, by collection. Soldiers of this world are worth
- * less than the ones of legend, and the least human of all.
+ * less than the ones of legend; the bots of the kingdom, one of a kind, more
+ * than all.
  */
 const COLLECTION_RARITIES: Readonly<Record<string, WardrobeRarity>> = deepFreeze({
   royaume: 'common',
@@ -64,17 +67,16 @@ const COLLECTION_RARITIES: Readonly<Record<string, WardrobeRarity>> = deepFreeze
   elementaires: 'legendary',
   esprits: 'legendary',
   rainette: 'legendary',
+  bots: 'exclusive',
+  giletsjaunes: 'rare',
 })
 
 const PIECES = new Map(WARDROBE_COLLECTIONS.flatMap(({ file, pieces }) => pieces.map(({ id, slot }) => [id, { slot, file }] as const)))
 
 const PIECE_NAMES = new Map(WARDROBE_COLLECTIONS.flatMap(({ pieces }) => pieces.map(({ id, name }) => [id, name] as const)))
 
-/** Pieces no one buys: the base soldier, and the bots of the kingdom. */
-export const FREE_PIECES: ReadonlySet<string> = new Set([
-  ...Object.values(DEFAULT_LOOK),
-  ...WARDROBE_COLLECTIONS.filter(({ id }) => FREE_COLLECTIONS.includes(id)).flatMap(({ pieces }) => pieces.map(({ id }) => id)),
-])
+/** Pieces no one buys: the base soldier, which every player starts with. */
+export const FREE_PIECES: ReadonlySet<string> = new Set(Object.values(DEFAULT_LOOK))
 
 /** Every piece for sale, with its rarity. */
 const RARITY_OF = new Map(
@@ -103,8 +105,6 @@ export const piecePrice = (piece: string): number | null => {
   return rarity ? WARDROBE_RARITIES[rarity].price : null
 }
 
-/** Whether a piece may be worn: nothing, a free piece, or one the player owns. */
-export const canWear = (piece: string, owned: ReadonlySet<string>) => piece === '' || FREE_PIECES.has(piece) || owned.has(piece)
 /** Share taken off every piece bought with the whole outfit it belongs to: the commoner the skin, the larger the share. */
 export const OUTFIT_DISCOUNTS: Readonly<Record<WardrobeRarity, number>> = deepFreeze({ common: 0.3, rare: 0.2, epic: 0.15, legendary: 0.1, exclusive: 0.05 })
 
@@ -155,6 +155,8 @@ export function outfitDeal({ pieces }: Outfit, owned: ReadonlySet<string>) {
   return { missing, full, price }
 }
 
+/** Whether a piece may be worn: nothing, a free piece, or one the player owns. */
+export const canWear = (piece: string, owned: ReadonlySet<string>) => piece === '' || FREE_PIECES.has(piece) || owned.has(piece)
 
 function fits(slot: string, piece: unknown): piece is string {
   return piece === '' || PIECES.get(piece as string)?.slot === slot

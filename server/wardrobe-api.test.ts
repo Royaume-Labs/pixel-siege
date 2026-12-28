@@ -32,7 +32,7 @@ function bank(balance: number) {
   return { state, send }
 }
 
-/** The rows of one currency and player, as the store keeps them. */
+/** The rows and the gifts of one currency and player, as the store keeps them. */
 function fakeStore(full = false) {
   const rows = new Map<string, WardrobeRow>()
   const key = (player: string, currency: string, piece: string) => `${player}|${currency}|${piece}`
@@ -64,6 +64,7 @@ const PRICE = piecePrice(SOLD)!
 const BOT = WARDROBE_COLLECTIONS.find(({ id }) => id === 'bots')!.pieces[0]!.id
 
 const WHOLE = (pieces: readonly string[]) => pieces.reduce((sum, piece) => sum + outfitPiecePrice(piece)!, 0)
+/** A piece of the bots of the kingdom: exclusive, and sold like any other. */
 /** The account Glitch is given to, among the gifts of the owner. */
 const GLITCH = GIVEN.find(({ outfit }) => outfit === 'bots:4')!
 
@@ -122,7 +123,6 @@ describe('wardrobe shop', () => {
     await shop.account()
     expect((await shop.buy('nope')).status).toBe(400)
     expect((await shop.buy(DEFAULT_LOOK.casque!)).status).toBe(400)
-    expect((await shop.buy(BOT)).status).toBe(400)
     expect((await shop.call('/api/wardrobe/purchases', 'POST', { piece: 12 })).status).toBe(400)
     expect((await shop.call('/api/wardrobe/purchases', 'POST', {})).status).toBe(400)
     expect((await shop.account()).owned).toEqual([])
@@ -185,9 +185,14 @@ describe('wardrobe shop', () => {
     expect((await full.buy(SOLD)).status).toBe(502)
   })
 
-  it('keeps the bots of the kingdom and the base soldier free', () => {
+  it('keeps the base soldier free, and sells the bots of the kingdom above every other rarity', () => {
+    for (const piece of Object.values(DEFAULT_LOOK)) expect(FREE_PIECES.has(piece)).toBe(true)
+
     for (const { pieces } of WARDROBE_COLLECTIONS.filter(({ id }) => id === 'bots')) {
-      for (const { id } of pieces) expect(FREE_PIECES.has(id)).toBe(true)
+      for (const { id } of pieces) {
+        expect(FREE_PIECES.has(id)).toBe(false)
+        expect(rarityOfPiece(id)).toBe('exclusive')
+      }
     }
 
     expect(WARDROBE_RARITIES.exclusive.price).toBeGreaterThan(WARDROBE_RARITIES.legendary.price)
