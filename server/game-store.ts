@@ -4,7 +4,7 @@
  * answers a promise.
  */
 import type { ChapterStats } from "@/shared/types/stats"
-import type { KillDetail } from "@/shared/types/telemetry"
+import type { KillDetail, PlayMode } from "@/shared/types/telemetry"
 
 /** Refuse new rooms past this. */
 export const MAX_ROOMS = 2_000
@@ -140,52 +140,69 @@ export interface GameStore {
   meta(name: string): Promise<string | null>
   /** Keeps `value` under `name` unless one is there already. @returns What is kept, whoever came first. */
   remember(name: string, value: string): Promise<string>
-  /** Zombies killed by a player, one row per kind. */
-  recordKills(player: string, kind: string, count: number): Promise<void>
+  /** Zombies killed by a player in a mode of play, one row per kind. */
+  recordKills(player: string, mode: PlayMode, kind: string, count: number): Promise<void>
   /** A finished run, won or lost, and the wave it reached. */
-  recordRun(player: string, wave: number, victory: boolean): Promise<void>
+  recordRun(player: string, mode: PlayMode, wave: number, victory: boolean): Promise<void>
+  /** The wave a run stands on, said as it goes: the best ever is kept before the run ends. */
+  reachWave(player: string, mode: PlayMode, wave: number): Promise<void>
   /** Kills of a UTC day, told apart by the weapon, the quarter and the critical blow: what the quests count on. */
   recordKillDetails(day: string, player: string, details: readonly KillDetail[]): Promise<void>
   killDetails(day: string, player: string): Promise<KillDetail[]>
   /** Delete the kill details of the days older than `days`. */
   purgeKillDetails(days: number): Promise<number>
-  /** The public counters of the whole game. */
+  /** The public counters of the whole game, every mode together. */
   telemetryTotals(): Promise<{
     players: number
     runs: number
     victories: number
     kills: number
   }>
-  /** The Discord players with the most zombies killed: an anonymous one is nobody to name. */
-  topKills(players: number): Promise<
+  /** The Discord players with the most zombies killed in a mode: an anonymous one is nobody to name. */
+  topKills(
+    players: number,
+    mode: PlayMode,
+  ): Promise<
     {
       player: string
       kills: number
     }[]
   >
-  /** The Discord players who went furthest in the waves. */
-  topWaves(players: number): Promise<
+  /** The Discord players who went furthest in the waves of a mode. */
+  topWaves(
+    players: number,
+    mode: PlayMode,
+  ): Promise<
     {
       player: string
       wave: number
     }[]
   >
-  /** The Discord players with the most victories. */
-  topVictories(players: number): Promise<
+  /** The Discord players with the most victories in a mode. */
+  topVictories(
+    players: number,
+    mode: PlayMode,
+  ): Promise<
     {
       player: string
       victories: number
     }[]
   >
-  /** The public counters of one player. */
-  playerCounters(player: string): Promise<{
+  /** The public counters of one player in a mode. */
+  playerCounters(
+    player: string,
+    mode: PlayMode,
+  ): Promise<{
     kills: number
     runs: number
     victories: number
     bestWave: number
   }>
-  /** Where a player stands among the Discord players: 1 is the first, 0 is nowhere yet. */
-  playerRanks(player: string): Promise<{
+  /** Where a player stands in a mode among the Discord players: 1 is the first, 0 is nowhere yet. */
+  playerRanks(
+    player: string,
+    mode: PlayMode,
+  ): Promise<{
     kills: number
     wave: number
     victories: number

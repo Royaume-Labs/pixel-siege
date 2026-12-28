@@ -4,9 +4,10 @@
  * a party, the maintenance and the help. Everything the player reads is
  * French, as in the game.
  */
+import { PLAY_MODES, type PlayMode } from "@/shared/types/telemetry"
 import { SKIN_RARITIES } from "@/game/data/skins"
 import { WARDROBE_RARITIES } from "@/game/data/wardrobe"
-import { profileAccent, type PlayerProfile } from "./discord-profile.ts"
+import { profileAccent, type ModeStats, type PlayerProfile } from "./discord-profile.ts"
 
 /** The Discord flag that switches a message to Components V2. */
 export const IS_COMPONENTS_V2 = 1 << 15
@@ -37,12 +38,16 @@ const button = (label: string, customId: string, style: 1 | 2 | 3 = 2, disabled 
 
 const link = (label: string, url: string) => ({ type: 2, style: 5, label, url })
 
-/** The leaderboards the bot shows, one tab each. */
-export type Board = "zombies" | "vagues" | "victoires"
+/** The leaderboards the bot shows, one tab each. Victories are kept in the store, and not shown: a chapter is too long to be won yet. */
+export type Board = "zombies" | "vagues"
 
-export const BOARDS: readonly Board[] = ["zombies", "vagues", "victoires"]
-/** The custom id of the button that switches the message to a board. */
-export const boardCustom = (by: Board) => `classement:${by}`
+export const BOARDS: readonly Board[] = ["zombies", "vagues"]
+
+/** What the player reads for a mode of play. */
+export const MODE_LABELS: Readonly<Record<PlayMode, string>> = { solo: "Solo", multiplayer: "Multijoueur" }
+
+/** The custom id of the button that switches the message to a board of a mode. */
+export const boardCustom = (mode: PlayMode, by: Board) => `classement:${mode}:${by}`
 /** The custom id of the button that shows the profile of whoever clicks it. */
 export const PROFILE_CUSTOM = "profil:moi"
 
@@ -50,24 +55,23 @@ export const PROFILE_CUSTOM = "profil:moi"
 export const playRow = (publicUrl: string | undefined, ...extra: object[]): object[] =>
   publicUrl ? [row([link("Jouer", publicUrl), ...extra])] : extra.length ? [row(extra)] : []
 
-/** The profile of a player: who they are, what they did, what they wear and own. */
+/** What a player did in a mode, in two lines; `null` when they never played it. */
+function statsOf(mode: PlayMode, { counters, ranks }: ModeStats): string | null {
+  if (!counters.kills && !counters.runs && !counters.bestWave) return null
+
+  return [
+    `Zombies tués : **${nf.format(counters.kills)}**${ranks.kills > 0 ? ` · N° ${nf.format(ranks.kills)}` : ""}`,
+    `Meilleure vague : **${nf.format(counters.bestWave)}**${ranks.wave > 0 ? ` · N° ${nf.format(ranks.wave)}` : ""} · Parties : **${nf.format(counters.runs)}**`,
+  ].join("\n")
+}
+
+/** The profile of a player: who they are, what they did alone and in a squad, what they wear and own. */
 export function profileCard(profile: PlayerProfile, publicUrl: string | undefined): object {
-  const { counters, ranks } = profile
-  const subtitle = [
-    "Soldat du Royaume",
-    ranks.kills > 0 ? `N° ${nf.format(ranks.kills)} des zombies` : null,
-    ranks.wave > 0 ? `N° ${nf.format(ranks.wave)} des vagues` : null,
-    ranks.victories > 0 ? `N° ${nf.format(ranks.victories)} des victoires` : null,
-  ]
-    .filter(Boolean)
-    .join(" · ")
-  const played = counters.kills || counters.runs
-  const stats = played
-    ? [
-        `Zombies tués : **${nf.format(counters.kills)}**${ranks.kills > 0 ? ` · N° ${nf.format(ranks.kills)}` : ""}`,
-        `Meilleure vague : **${nf.format(counters.bestWave)}**${ranks.wave > 0 ? ` · N° ${nf.format(ranks.wave)}` : ""} · Parties : **${nf.format(counters.runs)}** · Victoires : **${nf.format(counters.victories)}**`,
-      ].join("\n")
-    : "Ce soldat n’a pas encore combattu."
+  const modes = PLAY_MODES.map((mode) => [mode, statsOf(mode, profile[mode])] as const).filter(([, stats]) => stats !== null)
+
+  const stats = modes.length
+    ? modes.map(([mode, lines]) => `### ${MODE_LABELS[mode]}\n${lines}`).join("\n\n")
+    : "### Statistiques\nCe soldat n’a pas encore combattu."
   // The outfit the look is, when it is one sold as a whole.
   const rarity = profile.rarity ? ` — ${WARDROBE_RARITIES[profile.rarity].name}` : ""
   const tenueTitle = profile.outfit
@@ -90,12 +94,12 @@ export function profileCard(profile: PlayerProfile, publicUrl: string | undefine
         type: 9,
         components: [
           text(`## ${profile.name}`),
-          text(subtitle),
+          text("Soldat du Royaume"),
         ],
         accessory: thumbnail(profile.avatarUrl, "Avatar Discord du joueur"),
       },
       DIVIDER,
-      text(`### Statistiques\n${stats}`),
+      text(stats),
       DIVIDER,
       // The portrait of the soldier, when the player sent one and the game is public.
       profile.portraitUrl
@@ -108,35 +112,33 @@ export function profileCard(profile: PlayerProfile, publicUrl: string | undefine
       DIVIDER,
       text(`### Armes\n${armeLines.join("\n")}`),
       text(`### Compte\n${compte}`),
-      ...playRow(publicUrl, button("Classement", boardCustom("zombies"))),
+      ...playRow(publicUrl, button("Classement", boardCustom("solo", "zombies"))),
     ]),
   ])
 }
 
-/** The leaderboard of a board, its lines ready, with the tabs to the others. */
-export function leaderboardCard(by: Board, lines: readonly string[]): object {
-  const title = by === "zombies" ? "Zombies" : by === "vagues" ? "Vagues" : "Victoires"
+/** The leaderboard of a board in a mode, its lines ready, with the tabs to the others. */
+export function leaderboardCard(mode: PlayMode, by: Board, lines: readonly string[]): object {
+  const title = by === "zombies" ? "Zombies" : "Vagues"
 
   return card([
     container(GAME_COLOR, [
-      text(`## Classement — ${title}\n${lines.length ? lines.join("\n") : "Personne encore : soyez les premiers."}`),
+      text(`## Classement — ${title} · ${MODE_LABELS[mode]}\n${lines.length ? lines.join("\n") : "Personne encore : soyez les premiers."}`),
       DIVIDER,
       row([
-        ...BOARDS.map((board) =>
-          button(board === "zombies" ? "Zombies" : board === "vagues" ? "Vagues" : "Victoires", boardCustom(board), board === by ? 1 : 2, board === by),
-        ),
+        ...BOARDS.map((board) => button(board === "zombies" ? "Zombies" : "Vagues", boardCustom(mode, board), board === by ? 1 : 2, board === by)),
+        ...PLAY_MODES.map((of) => button(MODE_LABELS[of], boardCustom(of, by), of === mode ? 1 : 2, of === mode)),
         button("Mon profil", PROFILE_CUSTOM, 3),
       ]),
     ]),
   ])
 }
 
-/** The game in numbers, with the best of each board. */
+/** The game in numbers, with the best of each board alone. */
 export function statsCard(
   totals: {
     players: number
     runs: number
-    victories: number
     kills: number
   },
   bests: readonly string[],
@@ -145,11 +147,11 @@ export function statsCard(
   return card([
     container(GAME_COLOR, [
       text(
-        `## Pixel Siege en chiffres\nJoueurs : **${nf.format(totals.players)}** · Parties : **${nf.format(totals.runs)}** · Victoires : **${nf.format(totals.victories)}** · Zombies tués : **${nf.format(totals.kills)}**`,
+        `## Pixel Siege en chiffres\nJoueurs : **${nf.format(totals.players)}** · Parties : **${nf.format(totals.runs)}** · Zombies tués : **${nf.format(totals.kills)}**`,
       ),
       DIVIDER,
-      text(`### Les meilleurs\n${bests.length ? bests.join("\n") : "Personne encore : soyez les premiers."}`),
-      ...playRow(publicUrl, button("Classement", boardCustom("zombies"))),
+      text(`### Les meilleurs, en solo\n${bests.length ? bests.join("\n") : "Personne encore : soyez les premiers."}`),
+      ...playRow(publicUrl, button("Classement", boardCustom("solo", "zombies"))),
     ]),
   ])
 }
@@ -179,8 +181,8 @@ export function helpCard(publicUrl: string | undefined): object {
       text(
         [
           "### Les commandes",
-          "/profil [membre] — la fiche d’un joueur : statistiques, tenue, skins",
-          "/classement — le top du serveur, onglet par onglet",
+          "/profil [membre] — la fiche d’un joueur : statistiques solo et multijoueur, tenue, skins",
+          "/classement — le top du serveur, par mode et par onglet",
           "/stats — le jeu en chiffres",
           "/jouer — crée un salon de partie",
           "/aide — cette fiche",

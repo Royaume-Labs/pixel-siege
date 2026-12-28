@@ -424,30 +424,44 @@ export async function openPostgresStore(url: string, options: PostgresStoreOptio
         await db.insert(meta).values({ name, value }).onConflictDoNothing({ target: meta.name })
         return (await db.select({ value: meta.value }).from(meta).where(eq(meta.name, name)))[0]!.value
       }),
-    recordKills: (player, kind, killed) =>
+    recordKills: (player, mode, kind, killed) =>
       alone(async () => {
-        if ((await db.$count(kills, and(eq(kills.player, player), eq(kills.kind, kind)))) === 0 && (await db.$count(kills)) >= MAX_KILL_ROWS) return
+        if (
+          (await db.$count(kills, and(eq(kills.player, player), eq(kills.mode, mode), eq(kills.kind, kind)))) === 0 &&
+          (await db.$count(kills)) >= MAX_KILL_ROWS
+        ) return
 
         await db
           .insert(kills)
-          .values({ player, kind, count: killed })
+          .values({ player, mode, kind, count: killed })
           .onConflictDoUpdate({
-            target: [kills.player, kills.kind],
+            target: [kills.player, kills.mode, kills.kind],
             set: { count: sql`${kills.count} + ${killed}` },
           })
       }),
-    recordRun: (player, wave, victory) =>
+    recordRun: (player, mode, wave, victory) =>
       alone(async () => {
-        if ((await db.$count(runs, eq(runs.player, player))) === 0 && (await db.$count(runs)) >= MAX_PLAYERS) return
+        if ((await db.$count(runs, and(eq(runs.player, player), eq(runs.mode, mode)))) === 0 && (await db.$count(runs)) >= MAX_PLAYERS) return
 
         await db
           .insert(runs)
-          .values({ player, runs: 1, victories: Number(victory), wave })
+          .values({ player, mode, runs: 1, victories: Number(victory), wave })
           .onConflictDoUpdate({
-            target: runs.player,
+            target: [runs.player, runs.mode],
             set: { runs: sql`${runs.runs} + 1`, victories: sql`${runs.victories} + ${Number(victory)}`, wave: greatest(runs.wave, wave) },
           })
       }),
+    // The run goes on: only the best wave moves, never the count of runs.
+    reachWave: (player, mode, wave) =>
+      write(() =>
+        db
+          .insert(runs)
+          .values({ player, mode, runs: 0, victories: 0, wave })
+          .onConflictDoUpdate({
+            target: [runs.player, runs.mode],
+            set: { wave: greatest(runs.wave, wave) },
+          }),
+      ),
     recordKillDetails: (day, player, details) =>
       write(async () => {
         for (const { kind, weapon, zone, critical, count } of details) {
@@ -484,42 +498,47 @@ export async function openPostgresStore(url: string, options: PostgresStoreOptio
 
         return { players: counted!.players, runs: played!.runs, victories: played!.victories, kills: killed!.kills }
       }),
-    topKills: (players) =>
+    topKills: (players, mode) =>
       alone(() =>
         db
           .select({ player: kills.player, kills: KILLS })
           .from(kills)
-          .where(like(kills.player, "discord:%"))
+          .where(and(like(kills.player, "discord:%"), eq(kills.mode, mode)))
           .groupBy(kills.player)
           .orderBy(desc(KILLS))
           .limit(players),
       ),
-    topWaves: (players) =>
+    topWaves: (players, mode) =>
       alone(() =>
         db
           .select({ player: runs.player, wave: runs.wave })
           .from(runs)
-          .where(and(gt(runs.wave, 0), like(runs.player, "discord:%")))
+          .where(and(gt(runs.wave, 0), like(runs.player, "discord:%"), eq(runs.mode, mode)))
           .orderBy(desc(runs.wave))
           .limit(players),
       ),
-    topVictories: (players) =>
+    topVictories: (players, mode) =>
       alone(() =>
         db
           .select({ player: runs.player, victories: runs.victories })
           .from(runs)
-          .where(like(runs.player, "discord:%"))
+          .where(and(like(runs.player, "discord:%"), eq(runs.mode, mode)))
           .orderBy(desc(runs.victories))
           .limit(players),
       ),
-    playerCounters: (player) =>
+    playerCounters: (player, mode) =>
       alone(async () => {
         const [killed] = await db
           .select({ kills: totalOf(KILLS) })
           .from(kills)
-          .where(eq(kills.player, player))
+          .where(and(eq(kills.player, player), eq(kills.mode, mode)))
 
-        const played = (await db.select({ runs: runs.runs, victories: runs.victories, bestWave: runs.wave }).from(runs).where(eq(runs.player, player)))[0]
+        const played = (
+          await db
+            .select({ runs: runs.runs, victories: runs.victories, bestWave: runs.wave })
+            .from(runs)
+            .where(and(eq(runs.player, player), eq(runs.mode, mode)))
+        )[0]
 
         return {
           kills: killed!.kills,
@@ -528,24 +547,33 @@ export async function openPostgresStore(url: string, options: PostgresStoreOptio
           bestWave: played?.bestWave ?? 0,
         }
       }),
-    playerRanks: (player) =>
+    playerRanks: (player, mode) =>
       alone(async () => {
         const [killed] = await db
           .select({ kills: totalOf(KILLS) })
           .from(kills)
-          .where(eq(kills.player, player))
+          .where(and(eq(kills.player, player), eq(kills.mode, mode)))
 
-        const played = (await db.select({ runs: runs.runs, victories: runs.victories, bestWave: runs.wave }).from(runs).where(eq(runs.player, player)))[0]
-        /** 1 plus however many Discord players did better than `better` says. */
+        const played = (
+          await db
+            .select({ runs: runs.runs, victories: runs.victories, bestWave: runs.wave })
+            .from(runs)
+            .where(and(eq(runs.player, player), eq(runs.mode, mode)))
+        )[0]
+        /** 1 plus however many Discord players did better than `better` says, in the mode. */
         const rank = (better: SQL) => db.execute(sql`select count(*) + 1 as rank from (${better}) as ahead`).then(({ rows }) => Number(rows[0]!.rank))
+        const inMode = sql`mode = ${mode}`
 
         return {
           kills:
             killed!.kills > 0
-              ? await rank(sql`select player from kills where player like 'discord:%' group by player having sum(count) > ${killed!.kills}`)
+              ? await rank(sql`select player from kills where player like 'discord:%' and ${inMode} group by player having sum(count) > ${killed!.kills}`)
               : 0,
-          wave: played && played.bestWave > 0 ? await rank(sql`select player from runs where player like 'discord:%' and wave > ${played.bestWave}`) : 0,
-          victories: played ? await rank(sql`select player from runs where player like 'discord:%' and victories > ${played.victories}`) : 0,
+          wave:
+            played && played.bestWave > 0
+              ? await rank(sql`select player from runs where player like 'discord:%' and ${inMode} and wave > ${played.bestWave}`)
+              : 0,
+          victories: played ? await rank(sql`select player from runs where player like 'discord:%' and ${inMode} and victories > ${played.victories}`) : 0,
         }
       }),
     recordProgress: (chapter, player, wave, completed) =>

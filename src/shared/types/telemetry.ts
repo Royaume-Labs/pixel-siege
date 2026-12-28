@@ -1,5 +1,10 @@
 /* What a kill is told apart by, from the game to the server and its quests. */
 
+/** Whether a run is played alone or in a squad: the statistics of a player are kept apart. */
+export type PlayMode = "solo" | "multiplayer"
+
+export const PLAY_MODES: readonly PlayMode[] = ["solo", "multiplayer"]
+
 /** The kinds of quarter of the kingdom a kill may fall in. */
 export const ZONE_KINDS = ["town", "square", "castle", "cathedral", "market", "military", "industry", "station", "forest"] as const
 

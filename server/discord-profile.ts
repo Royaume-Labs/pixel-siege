@@ -1,13 +1,15 @@
 /*
- * One player as the Discord bot shows them: the counters of the game, where
- * they stand, the outfit they wear, the skins on their weapons, what they own
- * and the ROY left on their account. The store alone says what is worn and
- * owned; the portrait is the picture the browser of the player drew of their
- * soldier, kept by the store and read at `/api/portraits/<id>.png`.
+ * One player as the Discord bot shows them: the counters of the game, alone
+ * and in a squad, where they stand, the outfit they wear, the skins on their
+ * weapons, what they own and the ROY left on their account. The store alone
+ * says what is worn and owned; the portrait is the picture the browser of the
+ * player drew of their soldier, kept by the store and read at
+ * `/api/portraits/<id>.png`.
  */
 import { KINGDOM_ARMS } from "@/game/data/kingdom-arms"
 import { skinOf, type SkinRarity } from "@/game/data/skins"
 import { decodeLook, DEFAULT_LOOK, encodeLook, FREE_PIECES, nameOfPiece, rarityOfPiece, SOLD_OUTFITS, SLOT_LABELS, WARDROBE_RARITIES, type Outfit, type SoldierLook, type WardrobeRarity } from "@/game/data/wardrobe"
+import type { PlayMode } from "@/shared/types/telemetry"
 import type { GameStore } from "./game-store.ts"
 import { createRoyBank, type RoyConfig } from "./roy.ts"
 
@@ -32,22 +34,29 @@ export interface WornSkin {
   rarity: SkinRarity
 }
 
-export interface PlayerProfile {
-  discordId: string
-  name: string
-  avatarUrl: string
+/** What a player did in a mode of play, alone or in a squad. */
+export interface ModeStats {
   counters: {
     kills: number
     runs: number
     victories: number
     bestWave: number
   }
-  /** 1 is the first of the Discord players, 0 is nowhere yet. */
+  /** 1 is the first of the Discord players in the mode, 0 is nowhere yet. */
   ranks: {
     kills: number
     wave: number
     victories: number
   }
+}
+
+export interface PlayerProfile {
+  discordId: string
+  name: string
+  avatarUrl: string
+  /** The statistics are kept apart: a wave reached in a squad is not one reached alone. */
+  solo: ModeStats
+  multiplayer: ModeStats
   /** The whole look as the player last wore it in the game. */
   look: SoldierLook
   /** The outfit the look is, when it is one sold as a whole. */
@@ -88,9 +97,17 @@ export async function readProfile(
   { fetch: send = fetch } = {},
 ): Promise<PlayerProfile> {
   const key = `discord:${discordId}`
-  const [counters, ranks, line, portrait, worn, skinRows, pieceRows, gifts] = await Promise.all([
-    store.playerCounters(key),
-    store.playerRanks(key),
+  /** What the player did in a mode: their counters, and where they stand. */
+  const statsOf = async (mode: PlayMode): Promise<ModeStats> => {
+    const [counters, ranks] = await Promise.all([
+      store.playerCounters(key, mode),
+      store.playerRanks(key, mode),
+    ])
+    return { counters, ranks }
+  }
+  const [solo, multiplayer, line, portrait, worn, skinRows, pieceRows, gifts] = await Promise.all([
+    statsOf("solo"),
+    statsOf("multiplayer"),
     store.wornLook(key),
     store.portrait(key),
     store.wornSkins(key),
@@ -139,8 +156,8 @@ export async function readProfile(
     discordId,
     name: who.name,
     avatarUrl: who.avatarUrl,
-    counters,
-    ranks,
+    solo,
+    multiplayer,
     look,
     outfit,
     pieces,

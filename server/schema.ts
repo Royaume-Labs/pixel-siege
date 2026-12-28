@@ -117,19 +117,34 @@ export const maintenance = pgTable("maintenance", { id: integer("id").primaryKey
   check("maintenance_id_check", sql`${table.id} = 1`),
 ])
 
-export const kills = pgTable("kills", { player: text("player").notNull(), kind: text("kind").notNull(), count: integer("count").notNull() }, (table) => [
-  primaryKey({
-    columns: [table.player, table.kind],
-  }),
-])
+/** The kills of a player, by mode of play and kind of zombie. */
+export const kills = pgTable(
+  "kills",
+  { player: text("player").notNull(), mode: text("mode").notNull(), kind: text("kind").notNull(), count: integer("count").notNull() },
+  (table) => [
+    primaryKey({
+      columns: [table.player, table.mode, table.kind],
+    }),
+  ],
+)
 
-export const runs = pgTable("runs", {
-  player: text("player").primaryKey(),
-  runs: integer("runs").notNull(),
-  victories: integer("victories").notNull(),
-  // A file born before the wave of a run was counted: its runs reached none.
-  wave: integer("wave").notNull().default(0),
-})
+/** The runs of a player, by mode of play: how many, how many won, and the best wave reached. */
+export const runs = pgTable(
+  "runs",
+  {
+    player: text("player").notNull(),
+    mode: text("mode").notNull(),
+    runs: integer("runs").notNull(),
+    victories: integer("victories").notNull(),
+    // A file born before the wave of a run was counted: its runs reached none.
+    wave: integer("wave").notNull().default(0),
+  },
+  (table) => [
+    primaryKey({
+      columns: [table.player, table.mode],
+    }),
+  ],
+)
 
 export const killDetails = pgTable(
   "kill_details",

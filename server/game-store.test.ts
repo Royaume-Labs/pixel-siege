@@ -64,32 +64,62 @@ describe.skipIf(!TEST_DATABASE_URL)("PostgreSQL store", () => {
     await reopened.close()
   })
 
-  it("counts the kills and the runs of every player", async () => {
+  it("counts the kills and the runs of every player, alone and in a squad apart", async () => {
     const store = await testing.open()
 
-    await store.recordKills("discord:1", "zombie-standard", 7)
-    await store.recordKills("discord:1", "zombie-standard", 3)
-    await store.recordKills("discord:1", "zombie-runner", 5)
-    await store.recordKills("discord:2", "zombie-standard", 5)
-    await store.recordRun("discord:1", 40, false)
-    await store.recordRun("discord:1", 50, true)
-    await store.recordRun("discord:2", 99, false)
+    await store.recordKills("discord:1", "solo", "zombie-standard", 7)
+    await store.recordKills("discord:1", "solo", "zombie-standard", 3)
+    await store.recordKills("discord:1", "solo", "zombie-runner", 5)
+    await store.recordKills("discord:1", "multiplayer", "zombie-standard", 5)
+    await store.recordKills("discord:2", "solo", "zombie-standard", 5)
+    await store.recordRun("discord:1", "solo", 40, false)
+    await store.recordRun("discord:1", "solo", 50, true)
+    await store.recordRun("discord:1", "multiplayer", 400, false)
+    await store.recordRun("discord:2", "solo", 99, false)
 
-    expect(await store.telemetryTotals()).toEqual({ players: 2, runs: 3, victories: 1, kills: 20 })
-    expect(await store.topKills(2)).toEqual([
+    // The whole game counts every mode together.
+    expect(await store.telemetryTotals()).toEqual({ players: 2, runs: 4, victories: 1, kills: 25 })
+    // A wave reached in a squad is not one reached alone.
+    expect(await store.topKills(2, "solo")).toEqual([
       { player: "discord:1", kills: 15 },
       { player: "discord:2", kills: 5 },
     ])
-    expect(await store.topWaves(2)).toEqual([
+    expect(await store.topKills(2, "multiplayer")).toEqual([{ player: "discord:1", kills: 5 }])
+    expect(await store.topWaves(2, "solo")).toEqual([
       { player: "discord:2", wave: 99 },
       { player: "discord:1", wave: 50 },
     ])
-    expect(await store.topVictories(1)).toEqual([{ player: "discord:1", victories: 1 }])
-    expect(await store.playerCounters("discord:1")).toEqual({ kills: 15, runs: 2, victories: 1, bestWave: 50 })
-    // Where each stands among the Discord players: 1 is the first, 0 is nowhere yet.
-    expect(await store.playerRanks("discord:1")).toEqual({ kills: 1, wave: 2, victories: 1 })
-    expect(await store.playerRanks("discord:2")).toEqual({ kills: 2, wave: 1, victories: 2 })
-    expect(await store.playerRanks("discord:3")).toEqual({ kills: 0, wave: 0, victories: 0 })
+    expect(await store.topWaves(2, "multiplayer")).toEqual([{ player: "discord:1", wave: 400 }])
+    expect(await store.topVictories(1, "solo")).toEqual([{ player: "discord:1", victories: 1 }])
+    // The board lists whoever played the mode, won or not.
+    expect(await store.topVictories(1, "multiplayer")).toEqual([{ player: "discord:1", victories: 0 }])
+    expect(await store.playerCounters("discord:1", "solo")).toEqual({ kills: 15, runs: 2, victories: 1, bestWave: 50 })
+    expect(await store.playerCounters("discord:1", "multiplayer")).toEqual({ kills: 5, runs: 1, victories: 0, bestWave: 400 })
+    // Where each stands among the Discord players of a mode: 1 is the first, 0 is nowhere yet.
+    expect(await store.playerRanks("discord:1", "solo")).toEqual({ kills: 1, wave: 2, victories: 1 })
+    expect(await store.playerRanks("discord:2", "solo")).toEqual({ kills: 2, wave: 1, victories: 2 })
+    expect(await store.playerRanks("discord:3", "solo")).toEqual({ kills: 0, wave: 0, victories: 0 })
+    await store.close()
+  })
+
+  it("keeps the wave a run stands on as it goes, and never less than the best", async () => {
+    const store = await testing.open()
+
+    // Said as the run goes: the counters of a run already there stay.
+    await store.recordRun("discord:1", "solo", 3, false)
+    await store.reachWave("discord:1", "solo", 5)
+    await store.reachWave("discord:1", "solo", 4)
+    expect(await store.playerCounters("discord:1", "solo")).toEqual({ kills: 0, runs: 1, victories: 0, bestWave: 5 })
+
+    // Said before any run ended: the player counts, the runs do not.
+    await store.reachWave("discord:2", "solo", 7)
+    expect(await store.playerCounters("discord:2", "solo")).toEqual({ kills: 0, runs: 0, victories: 0, bestWave: 7 })
+    expect(await store.telemetryTotals()).toMatchObject({ players: 2, runs: 1 })
+    expect(await store.topWaves(1, "solo")).toEqual([{ player: "discord:2", wave: 7 }])
+
+    // The end of the run keeps the best of what was said and of what it reached.
+    await store.recordRun("discord:2", "solo", 7, false)
+    expect(await store.playerCounters("discord:2", "solo")).toEqual({ kills: 0, runs: 1, victories: 0, bestWave: 7 })
     await store.close()
   })
 

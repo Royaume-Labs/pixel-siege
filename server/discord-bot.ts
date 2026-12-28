@@ -12,6 +12,7 @@ import { createPublicKey, verify as verifySignature, type KeyObject } from "node
 import type { IncomingMessage, ServerResponse } from "node:http"
 import { latestRelease } from "@/shared/changelog"
 import { announceRelease } from "./changelog.ts"
+import { PLAY_MODES, type PlayMode } from "@/shared/types/telemetry"
 import { BOARDS, boardCustom, errorCard, helpCard, leaderboardCard, maintenanceCard, noRoomCard, playCard, PROFILE_CUSTOM, profileCard, roomCard, statsCard, type Board } from "./discord-cards.ts"
 import { readProfile } from "./discord-profile.ts"
 import { createDiscordGateway, type DiscordGateway } from "./discord-gateway.ts"
@@ -76,7 +77,7 @@ const COMMANDS = [
       },
     ],
   },
-  { name: "classement", description: "Les meilleurs joueurs, onglet par onglet" },
+  { name: "classement", description: "Les meilleurs joueurs, seul ou en escouade, onglet par onglet" },
   {
     name: "profil",
     description: "La fiche d’un joueur : stats, tenue, skins",
@@ -276,26 +277,20 @@ export function createDiscordBot(
     return found
   }
 
-  /** What one board counts, by the board the player asked for. */
-  const boardOf = (by: Board) => (by === "zombies" ? store.topKills : by === "victoires" ? store.topVictories : store.topWaves)
+  /** The board of a mode: its best members, as many as asked. */
+  const boardOf = (mode: PlayMode, by: Board) => (players: number) => (by === "zombies" ? store.topKills(players, mode) : store.topWaves(players, mode))
 
   const scoreOf = (
     by: Board,
     counters: {
       kills?: number
       wave?: number
-      victories?: number
     },
-  ) =>
-    by === "zombies"
-      ? `${nf.format(counters.kills ?? 0)} zombies`
-      : by === "vagues"
-        ? `vague ${nf.format(counters.wave ?? 0)}`
-        : `${nf.format(counters.victories ?? 0)} victoires`
+  ) => (by === "zombies" ? `${nf.format(counters.kills ?? 0)} zombies` : `vague ${nf.format(counters.wave ?? 0)}`)
 
   /** The card of one leaderboard, its members named. */
-  async function classementOf(by: Board): Promise<object> {
-    const members = await boardOf(by)(10)
+  async function classementOf(mode: PlayMode, by: Board): Promise<object> {
+    const members = await boardOf(mode, by)(10)
 
     const lines = await Promise.all(
       members.map(async ({ player, ...counters }, index) => {
@@ -304,7 +299,7 @@ export function createDiscordBot(
       }),
     )
 
-    return leaderboardCard(by, lines)
+    return leaderboardCard(mode, by, lines)
   }
 
   /** The card of the profile of one player, what Discord knows of them said first. */
@@ -316,15 +311,15 @@ export function createDiscordBot(
     return profileCard(profile, gameUrl)
   }
 
-  /** The best of one board, as a line of the numbers of the game. */
-  async function bestLine(by: Board): Promise<string | null> {
-    const [first] = await boardOf(by)(1)
+  /** The best of one board in a mode, as a line of the numbers of the game. */
+  async function bestLine(mode: PlayMode, by: Board): Promise<string | null> {
+    const [first] = await boardOf(mode, by)(1)
 
     if (!first) return null
 
     const { name } = await userOf(first.player.slice("discord:".length))
 
-    const who = by === "zombies" ? "Tueur" : by === "vagues" ? "Vagues" : "Victoires"
+    const who = by === "zombies" ? "Tueur" : "Vagues"
     return `${who} : **${name}** — ${scoreOf(by, first)}`
   }
 
@@ -353,7 +348,7 @@ export function createDiscordBot(
     }
     if (name === "stats") {
       const totals = await store.telemetryTotals()
-      const bests = (await Promise.all(BOARDS.map(bestLine))).flatMap((line) => (line ? [line] : []))
+      const bests = (await Promise.all(BOARDS.map((by) => bestLine("solo", by)))).flatMap((line) => (line ? [line] : []))
 
       return statsCard(totals, bests, gameUrl)
     }
@@ -367,8 +362,8 @@ export function createDiscordBot(
 
       return profileFor(id, resolved ?? self)
     }
-    // classement, the only command left.
-    return classementOf("zombies")
+    // classement, the only command left: alone first, since it is what a player proves on their own.
+    return classementOf("solo", "zombies")
   }
 
   /** A click on one of the cards: the tabs of the leaderboard, the profile of whoever clicked. */
@@ -378,14 +373,14 @@ export function createDiscordBot(
   } | null> {
     const customId = interaction.data?.custom_id ?? ""
     const member = interaction.member?.user ?? interaction.user
-    const by = BOARDS.find((board) => boardCustom(board) === customId)
+    const clicked = PLAY_MODES.flatMap((mode) => BOARDS.map((by) => ({ mode, by, id: boardCustom(mode, by) }))).find(({ id }) => id === customId)
 
-    if (by) {
-      log("bot command", { command: `classement:${by}`, discord: member?.id })
+    if (clicked) {
+      log("bot command", { command: `classement:${clicked.mode}:${clicked.by}`, discord: member?.id })
       // The message clicked becomes the board asked for.
       return {
         type: 7,
-        data: await classementOf(by),
+        data: await classementOf(clicked.mode, clicked.by),
       }
     }
     if (customId === PROFILE_CUSTOM && member) {

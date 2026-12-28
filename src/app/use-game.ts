@@ -9,7 +9,7 @@ import type { KingdomMap } from "@/game/world/royaume/kingdom-map"
 import { World } from "@/game/world/world"
 import { saveZombieKill, saveZombieSeen } from "@/ui/hooks/use-bestiary"
 import { createKillReport } from "@/app/kill-report"
-import type { PlayerKill } from "@/shared/types/telemetry"
+import type { PlayerKill, PlayMode } from "@/shared/types/telemetry"
 import { currentSettings, saveSettings } from "@/ui/hooks/use-settings"
 import { saveWeaponKill } from "@/ui/hooks/use-weapon-kills"
 import type { HudUpdate } from "@/ui/screens/hud-types"
@@ -98,17 +98,31 @@ export function useGame(canvasRef: RefObject<HTMLCanvasElement | null>, { maps, 
     const unsubscribeView = created.events.on(PLAYER_EVENTS.VIEW_CHANGED, ({ view }: { view: string }) => saveView(view))
     // The zombies this player killed, said to the server wave by wave.
     const report = createKillReport()
+    /** Alone, or in a squad: the server keeps the statistics of the two apart. */
+    const mode = (): PlayMode => (created.link ? "multiplayer" : "solo")
+    const json = (body: object) => ({
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    })
 
     const sendKills = () => {
       const kills = report.take()
 
       if (!kills) return
 
-      void fetch("/api/telemetry/kills", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(kills),
-      }).catch(() => undefined)
+      void fetch("/api/telemetry/kills", json({ ...kills, mode: mode() })).catch(() => undefined)
+    }
+
+    /** The wave the run stands on, said once per wave: pausing again and again says nothing more. */
+    let saidWave = 0
+    const sendWave = () => {
+      const wave = created.progression?.wave ?? 0
+
+      if (wave < 1 || wave === saidWave) return
+
+      saidWave = wave
+      void fetch("/api/telemetry/waves", json({ wave, mode: mode() })).catch(() => undefined)
     }
 
     // The run is kept on the server whole, wherever it may be left.
@@ -116,12 +130,15 @@ export function useGame(canvasRef: RefObject<HTMLCanvasElement | null>, { maps, 
       const save = created.squad.save()
 
       if (save) saves.keep(save)
+      sendWave()
     }
     const unsubscribeSave = created.events.on(PROGRESSION_EVENTS.WAVE_STARTED, () => {
       void wallet.refresh()
       sendKills()
       keep()
     })
+    // A wave finished is the best the player ever did, said at once.
+    const unsubscribeCleared = created.events.on(PROGRESSION_EVENTS.WAVE_CLEARED, sendWave)
     // A run is kept whole where it may be left from, and once a menu closed on what it decided.
     const unsubscribeWhere = created.events.on(CORE_EVENTS.GAME_STATE_CHANGED, ({ state, previousState }: {
       state: GameState
@@ -152,11 +169,7 @@ export function useGame(canvasRef: RefObject<HTMLCanvasElement | null>, { maps, 
     }) => {
       sendKills()
 
-      void fetch("/api/telemetry/runs", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ wave: created.progression?.wave ?? 1, victory }),
-      }).catch(() => undefined)
+      void fetch("/api/telemetry/runs", json({ wave: created.progression?.wave ?? 1, victory, mode: mode() })).catch(() => undefined)
     })
     const unsubscribeKills = created.events.on(CORE_EVENTS.WEAPON_KILL, ({ weaponId }: { weaponId: string }) => saveWeaponKill(weaponId))
     const unsubscribeSeen = created.events.on(CORE_EVENTS.ZOMBIE_SEEN, ({ kind, wave }: {
@@ -207,6 +220,7 @@ export function useGame(canvasRef: RefObject<HTMLCanvasElement | null>, { maps, 
       unsubscribeSeen()
       unsubscribeZombieKills()
       unsubscribeSave()
+      unsubscribeCleared()
       unsubscribeWhere()
       unsubscribeMute()
 

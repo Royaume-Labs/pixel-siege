@@ -1,14 +1,17 @@
 /*
- * `POST /api/telemetry/kills` and `POST /api/telemetry/runs` record what a run
- * was made of: the zombies the player killed, and how the run ended. The
- * counters are public: the Discord bot reads them. A player is their Discord
- * account, or a random cookie where sign-in is not configured.
+ * `POST /api/telemetry/kills`, `POST /api/telemetry/runs` and
+ * `POST /api/telemetry/waves` record what a run was made of, alone or in a
+ * squad: the zombies the player killed, the wave a run stands on as it goes,
+ * and how it ended. The counters are public: the Discord bot reads them. A
+ * player is their Discord account, or a random cookie where sign-in is not
+ * configured.
  */
 import { randomBytes } from "node:crypto"
 import type { IncomingMessage, ServerResponse } from "node:http"
 import { killDetailsIn } from "@/game/data/kill-details"
 import { WAVES } from "@/game/data/waves"
 import { ZOMBIES } from "@/game/data/zombies/index"
+import { PLAY_MODES, type PlayMode } from "@/shared/types/telemetry"
 import type { createDiscordAuth } from "./discord-auth.ts"
 import type { GameStore } from "./game-store.ts"
 import { readBody } from "./games-api.ts"
@@ -17,6 +20,7 @@ import { anonymousId, PLAYER_COOKIE, PLAYER_SECONDS } from "./stats-api.ts"
 
 const KILLS_ROUTE = /^\/api\/telemetry\/kills$/
 const RUNS_ROUTE = /^\/api\/telemetry\/runs$/
+const WAVES_ROUTE = /^\/api\/telemetry\/waves$/
 /** Reports one player may send within the window. */
 const WINDOW_MS = 10_000
 const REPORT_BURST = 30
@@ -80,6 +84,27 @@ export function createTelemetryApi(store: GameStore, userOf: ReturnType<typeof c
     }
   }
 
+  /** The mode of play a report says it was played in, `null` when it says none. */
+  function modeIn(text: string | null): PlayMode | null {
+    try {
+      const { mode } = JSON.parse(text ?? "") ?? {}
+      return PLAY_MODES.find((known) => known === mode) ?? null
+    } catch {
+      return null
+    }
+  }
+
+  /** The wave a run stands on, if the report can be true. */
+  function standingIn(text: string | null): number | null {
+    try {
+      const { wave } = JSON.parse(text ?? "") ?? {}
+
+      return Number.isInteger(wave) && Number(wave) >= 1 && Number(wave) <= WAVES.total ? Number(wave) : null
+    } catch {
+      return null
+    }
+  }
+
   async function answer(request: IncomingMessage, response: ServerResponse, pathname: string) {
     const reply = (status: number, cookie?: string) => {
       response.writeHead(status, { "Cache-Control": "no-store", ...(cookie && { "Set-Cookie": cookie }) }).end()
@@ -111,6 +136,10 @@ export function createTelemetryApi(store: GameStore, userOf: ReturnType<typeof c
     if (tooMany(player)) return reply(429)
 
     const body = await readBody(request)
+    // Alone or in a squad: a report that says neither counts nowhere.
+    const mode = modeIn(body)
+
+    if (!mode) return reply(400)
 
     if (pathname === "/api/telemetry/kills") {
       const kills = killsIn(body)
@@ -122,18 +151,25 @@ export function createTelemetryApi(store: GameStore, userOf: ReturnType<typeof c
 
       if (!details) return reply(400)
 
-      for (const [kind, count] of Object.entries(kills)) await store.recordKills(player, kind, count)
+      for (const [kind, count] of Object.entries(kills)) await store.recordKills(player, mode, kind, count)
 
       await store.recordKillDetails(new Date().toISOString().slice(0, 10), player, details)
 
-      log("telemetry written", { kind: "kills", player, kills: Object.values(kills).reduce((sum, count) => sum + count, 0) })
-    } else {
+      log("telemetry written", { kind: "kills", player, mode, kills: Object.values(kills).reduce((sum, count) => sum + count, 0) })
+    } else if (pathname === "/api/telemetry/runs") {
       const ending = endingIn(body)
 
       if (!ending) return reply(400)
 
-      await store.recordRun(player, ending.wave, ending.victory)
-      log("telemetry written", { kind: "run", player, wave: ending.wave, victory: ending.victory })
+      await store.recordRun(player, mode, ending.wave, ending.victory)
+      log("telemetry written", { kind: "run", player, mode, wave: ending.wave, victory: ending.victory })
+    } else {
+      const wave = standingIn(body)
+
+      if (wave === null) return reply(400)
+
+      await store.reachWave(player, mode, wave)
+      log("telemetry written", { kind: "wave", player, mode, wave })
     }
 
     reply(204, cookie && `${PLAYER_COOKIE}=${cookie}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${PLAYER_SECONDS}`)
@@ -143,7 +179,7 @@ export function createTelemetryApi(store: GameStore, userOf: ReturnType<typeof c
   return (request: IncomingMessage, response: ServerResponse): boolean => {
     const { pathname } = new URL(request.url ?? "/", "http://localhost")
 
-    if (!KILLS_ROUTE.test(pathname) && !RUNS_ROUTE.test(pathname)) return false
+    if (!KILLS_ROUTE.test(pathname) && !RUNS_ROUTE.test(pathname) && !WAVES_ROUTE.test(pathname)) return false
 
     answer(request, response, pathname).catch((error: unknown) => {
       console.error("Telemetry request failed", error)

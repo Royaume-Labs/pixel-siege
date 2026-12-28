@@ -160,10 +160,11 @@ describe.skipIf(!TEST_DATABASE_URL)("the Discord bot", () => {
     expect((await ask(url, { type: 1 }, other)).status).toBe(401)
   })
 
-  it("answers the numbers of the game as one card, with its best players", async () => {
+  it("answers the numbers of the game as one card, with its best players alone", async () => {
     const { bot, store } = await startedBot()
-    await store.recordKills("discord:1", "zombie-standard", 900)
-    await store.recordRun("discord:1", 12, true)
+    await store.recordKills("discord:1", "solo", "zombie-standard", 900)
+    await store.recordRun("discord:1", "solo", 12, true)
+    await store.recordKills("discord:2", "multiplayer", "zombie-standard", 5000)
     discord.mockImplementation((url) => Promise.resolve(url.endsWith("/users/1") ? Response.json({ username: "u", global_name: "Gaël" }) : Response.json({})))
     const url = await served(bot)
 
@@ -178,15 +179,18 @@ describe.skipIf(!TEST_DATABASE_URL)("the Discord bot", () => {
 
     expect(type).toBe(4)
     expect(data.flags).toBe(1 << 15)
-    expect(texts[0]).toBe(`## Pixel Siege en chiffres\nJoueurs : **1** · Parties : **1** · Victoires : **1** · Zombies tués : **${nf.format(900)}**`)
-    expect(texts[1]).toBe(`### Les meilleurs\nTueur : **Gaël** — ${nf.format(900)} zombies\nVagues : **Gaël** — vague 12\nVictoires : **Gaël** — 1 victoires`)
+    // Every mode counts in the numbers, and no victory is shown: a chapter is too long to be won yet.
+    expect(texts[0]).toBe(`## Pixel Siege en chiffres\nJoueurs : **2** · Parties : **1** · Zombies tués : **${nf.format(5900)}**`)
+    expect(texts[1]).toBe("### Les meilleurs, en solo\nTueur : **Gaël** — 900 zombies\nVagues : **Gaël** — vague 12")
   })
 
-  it("answers the leaderboard, and switches its board when a tab is clicked", async () => {
+  it("answers the leaderboard, and switches its board or its mode when a tab is clicked", async () => {
     const { bot, store } = await startedBot()
-    await store.recordKills("discord:1", "zombie-standard", 30)
-    await store.recordKills("discord:2", "zombie-standard", 20)
-    await store.recordRun("discord:2", 55, false)
+    await store.recordKills("discord:1", "solo", "zombie-standard", 30)
+    await store.recordKills("discord:2", "solo", "zombie-standard", 20)
+    await store.recordKills("discord:2", "multiplayer", "zombie-standard", 400)
+    await store.recordRun("discord:2", "solo", 55, false)
+    await store.reachWave("discord:1", "multiplayer", 300)
     discord.mockImplementation((url) =>
       Promise.resolve(
         url.endsWith("/users/1")
@@ -205,12 +209,14 @@ describe.skipIf(!TEST_DATABASE_URL)("the Discord bot", () => {
 
     const texts = textsOf(first.data.components).join("\n")
 
-    expect(texts).toContain("## Classement — Zombies")
+    // Alone first: it is what a player proves on their own.
+    expect(texts).toContain("## Classement — Zombies · Solo")
     expect(texts).toContain(`1. **Gaël** — 30 zombies\n2. **Autre** — 20 zombies`)
     expect(buttonsOf(first.data.components).map(({ label, disabled }) => ({ label, disabled }))).toEqual([
       { label: "Zombies", disabled: true },
       { label: "Vagues", disabled: false },
-      { label: "Victoires", disabled: false },
+      { label: "Solo", disabled: true },
+      { label: "Multijoueur", disabled: false },
       { label: "Mon profil", disabled: false },
     ])
 
@@ -221,12 +227,28 @@ describe.skipIf(!TEST_DATABASE_URL)("the Discord bot", () => {
         member: {
           user: { id: "1", username: "u", global_name: "Gaël" },
         },
-        data: { component_type: 2, custom_id: "classement:vagues" },
+        data: { component_type: 2, custom_id: "classement:solo:vagues" },
       }),
     )
     expect(switched.type).toBe(7)
-    expect(textsOf(switched.data.components).join("\n")).toContain("## Classement — Vagues")
+    expect(textsOf(switched.data.components).join("\n")).toContain("## Classement — Vagues · Solo")
     expect(textsOf(switched.data.components).join("\n")).toContain("1. **Autre** — vague 55")
+
+    // A click on the mode: a wave reached in a squad is not one reached alone.
+    const squad = await answered(
+      await ask(url, {
+        type: 3,
+        member: {
+          user: { id: "1", username: "u", global_name: "Gaël" },
+        },
+        data: { component_type: 2, custom_id: "classement:multiplayer:zombies" },
+      }),
+    )
+
+    const inSquad = textsOf(squad.data.components).join("\n")
+    expect(inSquad).toContain("## Classement — Zombies · Multijoueur")
+    expect(inSquad).toContain("1. **Autre** — 400 zombies")
+    expect(inSquad).not.toContain("Gaël** — 30 zombies")
 
     // A click on the profile button: a new message, the profile of whoever clicked.
     const mine = await answered(
@@ -242,11 +264,13 @@ describe.skipIf(!TEST_DATABASE_URL)("the Discord bot", () => {
     expect(textsOf(mine.data.components)[0]).toBe("## Gaël")
   })
 
-  it("answers the profile of the one who asked, or of the member named, with what they wear", async () => {
+  it("answers the profile of the one who asked, or of the member named, with what they wear and did in each mode", async () => {
     const { bot, store } = await startedBot()
-    await store.recordKills("discord:42", "zombie-standard", 8)
-    await store.recordRun("discord:42", 66, false)
-    await store.recordKills("discord:7", "zombie-standard", 3)
+    await store.recordKills("discord:42", "solo", "zombie-standard", 8)
+    await store.recordRun("discord:42", "solo", 66, false)
+    await store.recordKills("discord:42", "multiplayer", "zombie-standard", 80)
+    await store.reachWave("discord:42", "multiplayer", 400)
+    await store.recordKills("discord:7", "solo", "zombie-standard", 3)
     await store.wearLook("discord:42", encodeLook(outfitOf("pirates", 1)!.pieces))
     await store.savePortrait("discord:42", picture())
     await store.wearSkin("discord:42", "rifle", "foret-ancienne")
@@ -268,9 +292,10 @@ describe.skipIf(!TEST_DATABASE_URL)("the Discord bot", () => {
     // The accent of the card is the rarity of the outfit: the pirates are rare.
     expect(self.data.components[0]!.accent_color).toBe(0x2d7fe0)
     expect(texts).toContain("## Gaël")
-    expect(texts).toContain("Soldat du Royaume · N° 1 des zombies · N° 1 des vagues")
-    expect(texts).toContain("Zombies tués : **8** · N° 1")
-    expect(texts).toContain("Meilleure vague : **66** · N° 1 · Parties : **1** · Victoires : **0**")
+    // Alone, and in a squad: two statistics, never one mixed.
+    expect(texts).toContain("### Solo\nZombies tués : **8** · N° 1\nMeilleure vague : **66** · N° 1 · Parties : **1**")
+    expect(texts).toContain("### Multijoueur\nZombies tués : **80** · N° 1\nMeilleure vague : **400** · N° 1 · Parties : **0**")
+    expect(texts).not.toContain("Victoires")
     expect(texts).toContain("**Corsaire** — Rare")
     expect(texts).toContain("Casque : Tricorne de corsaire")
     expect(texts).toContain("M4A1 — Forêt Ancienne (Rare)")
@@ -299,10 +324,9 @@ describe.skipIf(!TEST_DATABASE_URL)("the Discord bot", () => {
     const theirs = textsOf(other.data.components).join("\n")
 
     expect(theirs).toContain("## Autre")
-    // Autre killed three zombies, without ever finishing a run.
-    expect(theirs).toContain("Soldat du Royaume · N° 2 des zombies")
-    expect(theirs).toContain("Zombies tués : **3** · N° 2")
-    expect(theirs).toContain("Meilleure vague : **0** · Parties : **0** · Victoires : **0**")
+    // Autre killed three zombies alone, and never played in a squad: only what they did is said.
+    expect(theirs).toContain("### Solo\nZombies tués : **3** · N° 2\nMeilleure vague : **0** · Parties : **0**")
+    expect(theirs).not.toContain("### Multijoueur")
     expect(theirs).toContain("Tenue de base du Royaume")
     expect(theirs).toContain("Toutes les armes au skin Standard.")
   })
