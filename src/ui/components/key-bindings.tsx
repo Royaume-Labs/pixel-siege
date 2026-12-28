@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react'
-import type { BindableAction, Bindings } from '@/shared/constants/controls'
-import { useKeyLabels } from '@/ui/hooks/use-key-labels'
-import { rebind } from '@/ui/rebind'
+import { useEffect, useState } from "react"
+import type { BindableAction, Bindings } from "@/shared/constants/controls"
+import { useKeyLabels } from "@/ui/hooks/use-key-labels"
+import { rebind } from "@/ui/rebind"
 
 /** Keys offered per action. */
 const SLOTS = [0, 1]
@@ -15,7 +15,7 @@ export interface KeyBindingsProps {
 
 /** Actions with their keys; click a key, then press the new one. */
 export function KeyBindings({ bindings, onChange, actions }: KeyBindingsProps) {
-  const label = useKeyLabels(true)
+  const label = useKeyLabels()
   const [capture, setCapture] = useState<{
     action: BindableAction
     slot: number
@@ -31,7 +31,7 @@ export function KeyBindings({ bindings, onChange, actions }: KeyBindingsProps) {
     }
     // The click that follows the captured button must not press anything.
     const swallowClick = () => {
-      for (const type of ['click', 'auxclick', 'contextmenu']) {
+      for (const type of ["click", "auxclick", "contextmenu"]) {
         window.addEventListener(type, swallow, { capture: true, once: true })
         setTimeout(() => window.removeEventListener(type, swallow, true), 300)
       }
@@ -43,8 +43,8 @@ export function KeyBindings({ bindings, onChange, actions }: KeyBindingsProps) {
     const onKey = (event: KeyboardEvent) => {
       // Captured first: Escape must not also leave the screen.
       swallow(event)
-      if (event.code === 'Escape') setCapture(null)
-      else if (event.code === 'Delete') take(null)
+      if (event.code === "Escape") setCapture(null)
+      else if (event.code === "Delete") take(null)
       else take(event.code)
     }
     const onMouse = (event: MouseEvent) => {
@@ -52,11 +52,11 @@ export function KeyBindings({ bindings, onChange, actions }: KeyBindingsProps) {
       swallowClick()
       take(`Mouse${event.button}`)
     }
-    window.addEventListener('keydown', onKey, true)
-    window.addEventListener('mousedown', onMouse, true)
+    window.addEventListener("keydown", onKey, true)
+    window.addEventListener("mousedown", onMouse, true)
     return () => {
-      window.removeEventListener('keydown', onKey, true)
-      window.removeEventListener('mousedown', onMouse, true)
+      window.removeEventListener("keydown", onKey, true)
+      window.removeEventListener("mousedown", onMouse, true)
     }
   }, [capture, bindings, onChange])
 
@@ -77,7 +77,7 @@ export function KeyBindings({ bindings, onChange, actions }: KeyBindingsProps) {
                 aria-pressed={waiting}
                 onClick={() => setCapture({ action, slot })}
               >
-                {waiting ? '…' : code ? label(code) : 'Aucune'}
+                {waiting ? "…" : code ? label(code) : "Aucune"}
               </button>
             )
           })}

@@ -1,20 +1,22 @@
-import type { HudMinimap, HudZone } from '@/ui/screens/hud-types'
-import { ZoneIcon } from '@/ui/components/zone-icon'
+import type { HudMinimap, HudZone } from "@/ui/screens/hud-types"
+import { ZoneIcon } from "@/ui/components/zone-icon"
 
 const SIZE = 128
-const POINTS = ['N', 'E', 'S', 'O'] as const
+const POINTS = ["N", "E", "S", "O"] as const
 
 export interface MinimapProps extends HudMinimap {
   heading: number
   zone?: HudZone
+  /** Key that opens the whole map, to say so under the minimap. */
+  mapKey?: string
 }
 
 /**
- * Square tactical minimap, the name of the quarter under it: walls, chests,
- * enemies and the player arrow, north up. Positions are in a 128 x 128 map
- * space.
+ * Square tactical minimap, the name of the quarter under it, then the key of
+ * the whole map: walls, chests, enemies and the player arrow, north up.
+ * Positions are in a 128 x 128 map space.
  */
-export function Minimap({ heading, walls, chests, enemies, zone }: MinimapProps) {
+export function Minimap({ heading, walls, chests, enemies, zone, mapKey }: MinimapProps) {
   return (
     <div className="minimap">
       <div className="minimap__screen hud-frame">
@@ -50,6 +52,11 @@ export function Minimap({ heading, walls, chests, enemies, zone }: MinimapProps)
             <small>Zone de combat</small>
           </p>
         </div>
+      )}
+      {mapKey && (
+        <p className="minimap__key">
+          <kbd className="ui-kbd">{mapKey}</kbd> Carte du royaume
+        </p>
       )}
     </div>
   )

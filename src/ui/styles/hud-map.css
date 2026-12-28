@@ -105,3 +105,19 @@
   background: var(--color-hud-panel);
   border: 1px solid var(--color-hud-border);
 }
+
+/* The key of the whole map, said under the quarter: a thumb has no key. */
+.minimap__key {
+  display: flex;
+  align-items: center;
+  gap: calc(6 * var(--hud-unit));
+  margin: 0;
+  font-size: calc(12 * var(--hud-unit));
+  letter-spacing: var(--track);
+  text-transform: uppercase;
+  color: var(--color-text-dim);
+}
+
+html.touch .minimap__key {
+  display: none;
+}

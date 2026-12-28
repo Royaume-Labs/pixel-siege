@@ -9,38 +9,38 @@
  * read once with `wasPressed()`.
  */
 export const INPUT_ACTIONS = Object.freeze({
-  FORWARD: 'move-forward',
-  BACKWARD: 'move-backward',
-  LEFT: 'move-left',
-  RIGHT: 'move-right',
-  JUMP: 'jump',
-  DASH: 'dash',
-  SLIDE: 'slide',
-  SLAM: 'slam',
-  FIRE: 'fire',
+  FORWARD: "move-forward",
+  BACKWARD: "move-backward",
+  LEFT: "move-left",
+  RIGHT: "move-right",
+  JUMP: "jump",
+  DASH: "dash",
+  SLIDE: "slide",
+  SLAM: "slam",
+  FIRE: "fire",
   /** Held: aim down sights (right button; Shift still dashes). */
-  AIM: 'aim',
-  INTERACT: 'interact',
-  USE_STATION: 'use-station',
-  RELOAD: 'reload',
-  DROP: 'drop-weapon',
-  GRENADE: 'throw-grenade',
-  MEDKIT: 'use-medkit',
-  SHIELD: 'shield',
-  FIST_BUMP: 'gesture-fist-bump',
-  TAUNT: 'gesture-taunt',
-  SELECT_WEAPON: 'select-weapon',
-  SWITCH_WEAPON: 'switch-weapon',
-  TOGGLE_VIEW: 'toggle-view',
-  TOGGLE_AUDIO: 'toggle-audio',
-  NIGHT_VISION: 'toggle-night-vision',
-  PAUSE: 'pause',
-  TOGGLE_PAUSE: 'toggle-pause',
-  OPEN_MAP: 'open-map',
-  OPEN_CHAT: 'open-chat',
+  AIM: "aim",
+  INTERACT: "interact",
+  USE_STATION: "use-station",
+  RELOAD: "reload",
+  DROP: "drop-weapon",
+  GRENADE: "throw-grenade",
+  MEDKIT: "use-medkit",
+  SHIELD: "shield",
+  FIST_BUMP: "gesture-fist-bump",
+  TAUNT: "gesture-taunt",
+  SELECT_WEAPON: "select-weapon",
+  SWITCH_WEAPON: "switch-weapon",
+  TOGGLE_VIEW: "toggle-view",
+  TOGGLE_AUDIO: "toggle-audio",
+  NIGHT_VISION: "toggle-night-vision",
+  PAUSE: "pause",
+  TOGGLE_PAUSE: "toggle-pause",
+  OPEN_MAP: "open-map",
+  OPEN_CHAT: "open-chat",
   /** Held: talk to the players around. */
-  PUSH_TO_TALK: 'push-to-talk',
-  TOGGLE_VOICE: 'toggle-voice',
+  PUSH_TO_TALK: "push-to-talk",
+  TOGGLE_VOICE: "toggle-voice",
 })
 
 export type InputAction = (typeof INPUT_ACTIONS)[keyof typeof INPUT_ACTIONS]
@@ -67,18 +67,18 @@ export const GLOBAL_EDGE_ACTIONS: ReadonlySet<string> = Object.freeze(new Set<st
 export const WHEEL_ACTION = INPUT_ACTIONS.SWITCH_WEAPON
 
 /** Keyboard codes whose default browser action is prevented. */
-export const PREVENT_DEFAULT_CODES = Object.freeze(new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'Tab', 'Escape']))
+export const PREVENT_DEFAULT_CODES = Object.freeze(new Set(["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space", "Tab", "Escape"]))
 
-/** Actions `weapon-1`..`weapon-9` select a weapon slot. */
-export const WEAPON_SLOT_PREFIX = 'weapon-'
+/** Actions `weapon-1` and `weapon-2` select a weapon slot: the loadout holds two. */
+export const WEAPON_SLOT_PREFIX = "weapon-"
 export const MIN_WEAPON_SLOT = 1
-export const MAX_WEAPON_SLOT = 9
+export const MAX_WEAPON_SLOT = 2
 
 /**
  * Parse an action into a weapon slot index, or `null`.
  */
 export function parseWeaponSlot(action: string): number | null {
-  if (typeof action !== 'string' || !action.startsWith(WEAPON_SLOT_PREFIX)) {
+  if (typeof action !== "string" || !action.startsWith(WEAPON_SLOT_PREFIX)) {
     return null
   }
 
