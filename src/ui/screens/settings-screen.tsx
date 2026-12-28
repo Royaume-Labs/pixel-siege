@@ -13,6 +13,8 @@ import { OptionGroup } from "@/ui/components/option-group"
 import { PageScreen } from "@/ui/components/page-screen"
 import type { ScreenVeil } from "@/ui/components/screen"
 import { CONTROL_GROUPS } from "@/ui/controls-labels"
+import { machineGpu } from "@/ui/hooks/machine-gpu"
+import type { GpuInfo } from "@/game/render/gpu-tier"
 
 const VIEWS = [
   { value: "first", label: "1re PERSONNE" },
@@ -20,10 +22,14 @@ const VIEWS = [
 ]
 
 const QUALITIES = [
+  { value: "auto", label: "AUTO" },
   { value: "high", label: "ÉLEVÉE" },
   { value: "medium", label: "MOYENNE" },
   { value: "low", label: "BASSE" },
 ]
+
+/** What the tiers are called, to advise one from the machine. */
+const QUALITY_NAMES: Readonly<Record<GpuInfo["tier"], string>> = { high: "élevée", medium: "moyenne", low: "basse" }
 
 const CROSSHAIRS = [
   { value: "white", label: "BLANC" },
@@ -57,6 +63,7 @@ function SettingCard({ title, children }: { title: string; children: ReactNode }
 
 /** Every setting of the player: controls, display, HUD, audio and chat. */
 export function SettingsScreen({ settings, onChange, veil, onBack }: SettingsScreenProps) {
+  const gpu = machineGpu()
   /** Fields of one section of the settings. */
   function section<S extends keyof Settings>(name: S) {
     const values = settings[name]
@@ -141,6 +148,12 @@ export function SettingsScreen({ settings, onChange, veil, onBack }: SettingsScr
             value={display.values.quality}
             onValueChange={(value) => display.set("quality")(value as Settings["display"]["quality"])}
           />
+          {gpu.renderer && (
+            <p className="ui-note">
+              Machine : {gpu.renderer} — qualité conseillée : {QUALITY_NAMES[gpu.tier]}.
+              {display.values.quality === "auto" && " Auto la choisit, et la résolution suit les images par seconde."}
+            </p>
+          )}
         </div>
         {slider("Images par seconde (0 : sans limite)", display.values.maxFps, SETTING_RANGES.maxFps, display.set("maxFps"))}
         <BaseSwitch label="Plein écran" checked={display.values.fullscreen} onCheckedChange={display.set("fullscreen")} />
