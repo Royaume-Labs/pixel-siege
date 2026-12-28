@@ -11,6 +11,7 @@ import { HealthBarPaints, HealthBarView } from "@/game/render/health-bar-view"
 import { FlashPaints, HitReaction } from "@/game/render/hit-reaction"
 import { mergeStatic } from "@/game/render/merge-static"
 import type { GltfResource } from "@/game/render/model-loader"
+import { QUALITY, type Quality, type ZombieAnimation } from "@/game/render/quality"
 import { ramp, SpawnEffects } from "@/game/render/spawn-effects"
 import { ZombieAnimator, type WoundSource } from "@/game/render/zombie-animator"
 
@@ -50,9 +51,18 @@ export interface EnemyViewSource {
   }
 }
 
+/** Model of a kind, as a browser loads it. */
+type ModelLoad = (kind: string) => Promise<GltfResource>
+
+/** Where someone stands on the ground: the player a cadence is measured from, a zombie it is measured to. */
+type Standing = {
+  x: number
+  z: number
+}
+
 export interface EnemyViewOptions {
   /** Model of a kind; absent without a browser, boxes stand in. */
-  load?: (kind: string) => Promise<GltfResource>
+  load?: ModelLoad
   heightAt: (x: number, z: number) => number
 }
 
@@ -96,13 +106,21 @@ export class EnemyView {
   readonly gore = new GoreEffects()
   #options: EnemyViewOptions
   #views = new Map<number, View>()
+  /** Models of the kinds asked for: `null` until one is in, for good when it failed. */
   #models = new Map<string, GltfResource | null>()
+  /** Loads under way, by kind: whoever asks while one runs waits for the same. */
+  #pending = new Map<string, Promise<GltfResource | null>>()
   #seen = new Set<number>()
   #box = new THREE.BoxGeometry(1, 1, 1)
   #bars = new HealthBarPaints()
   #flashes = new FlashPaints()
   #materials = new Map<number, THREE.MeshBasicMaterial>()
   #markPaint: THREE.CanvasTexture | null = null
+  /** Frames so far: zombies of different ids follow on different ones. */
+  #frame = 0
+  /** What the quality asks, the highest until `setQuality` says: whether the zombies cast a shadow, and how far their clips follow. */
+  #shadows = QUALITY.high.zombieShadows
+  #animation: ZombieAnimation = QUALITY.high.zombieAnimation
 
   constructor(options: EnemyViewOptions) {
     this.#options = options
@@ -110,15 +128,20 @@ export class EnemyView {
     this.group.add(this.effects.group, this.gore.group)
   }
 
-  update(dt: number, enemies: readonly EnemyViewSource[], glow = 0) {
+  /**
+   * `viewer` is where the player stands: far from it, the clips of the
+   * zombies follow less often. Absent, they all follow every frame.
+   */
+  update(dt: number, enemies: readonly EnemyViewSource[], glow = 0, viewer?: Standing) {
     this.#seen.clear()
+    this.#frame++
 
     for (const enemy of enemies) {
       if (!enemy.alive) continue
 
       this.#seen.add(enemy.id)
       const view = this.#views.get(enemy.id) ?? this.#create(enemy)
-      this.#animate(view, enemy, dt)
+      this.#animate(view, enemy, dt, this.#follows(enemy.position, viewer, enemy.id))
       this.#mark(view, enemy, dt, glow)
     }
 
@@ -128,13 +151,53 @@ export class EnemyView {
       if (view.corpse === 0) this.#kill(view)
       view.corpse += dt
       view.reaction.update(dt, view.body, 0)
-      view.zombie?.mixer.update(dt)
+      view.zombie?.tick(dt, this.#follows(view.group.position, viewer, id))
       const stays = view.zombie?.corpseTime || CORPSE_TIME
       if (view.corpse >= stays || !view.zombie) this.#remove(id, view)
     }
 
     this.effects.update(dt)
     this.gore.update(dt)
+  }
+
+  /**
+   * The share of `quality` that is the zombies': whether they cast a shadow,
+   * and how far their clips follow every frame. Those shown follow it at
+   * once, the others as they come.
+   */
+  setQuality(quality: Quality) {
+    const { zombieShadows, zombieAnimation } = quality
+
+    this.#shadows = zombieShadows
+    this.#animation = zombieAnimation
+
+    for (const { body, zombie } of this.#views.values()) {
+      if (!zombie) continue
+
+      // Only the model stands under the body: its box was taken away.
+      body.traverse((node) => {
+        if ((node as THREE.Mesh).isMesh) node.castShadow = zombieShadows
+      })
+    }
+  }
+
+  /**
+   * Loads and joins the models of `kinds` before any shows up: during a break,
+   * not in the middle of a fight. Resolves once each was tried; one that
+   * fails keeps its boxes, as it would have.
+   */
+  async preload(kinds: readonly string[]): Promise<void> {
+    const { load } = this.#options
+
+    if (!load) return
+
+    const loads: Promise<unknown>[] = []
+
+    for (const kind of kinds) {
+      if (!this.#models.get(kind)) loads.push(this.#fetch(kind, load))
+    }
+
+    await Promise.all(loads)
   }
 
   dispose() {
@@ -204,10 +267,23 @@ export class EnemyView {
     const loaded = this.#models.get(kind)
 
     if (loaded) return this.#attach(view, loaded)
-    if (this.#models.has(kind)) return
+    // In flight, or failed for good: the box stays until the model comes, or for the run.
+    if (!this.#models.has(kind)) this.#fetch(kind, load)
+  }
+
+  /** The model of a kind once it was tried: joined once, and shared by all who ask while it loads. */
+  #fetch(kind: string, load: ModelLoad): Promise<GltfResource | null> {
+    const flight = this.#pending.get(kind)
+
+    if (flight) return flight
+
+    const known = this.#models.get(kind)
+
+    // Asked for already: the model is in, or it failed for good.
+    if (known !== undefined) return Promise.resolve(known)
 
     this.#models.set(kind, null)
-    load(kind)
+    const promise = load(kind)
       .then((gltf) => {
         // A zombie comes as a hundred cubes: one draw call each, for each of
         // them in the horde. Its cubes are joined group by group, once.
@@ -219,8 +295,17 @@ export class EnemyView {
             this.#attach(other, gltf)
           }
         }
+
+        return gltf
       })
-      .catch((error: unknown) => console.warn(error))
+      .catch((error: unknown) => {
+        console.warn(error)
+        return null
+      })
+      .finally(() => this.#pending.delete(kind))
+
+    this.#pending.set(kind, promise)
+    return promise
   }
 
   #attach(view: View, gltf: GltfResource) {
@@ -230,9 +315,9 @@ export class EnemyView {
 
       if (!mesh.isMesh) return
 
-      mesh.castShadow = true
-      // The bounds of a skinned mesh ignore its pose.
-      mesh.frustumCulled = false
+      mesh.castShadow = this.#shadows
+      // No model of a zombie is skinned: its cubes hang from pivots, so the bounds of a mesh follow its pose, and what is out of sight is not drawn.
+      mesh.frustumCulled = true
     })
     if (view.box) view.body.remove(view.box)
     view.box = null
@@ -240,7 +325,7 @@ export class EnemyView {
     view.zombie = new ZombieAnimator(object, gltf.animations ?? [], view.source.definition as ZombieSpec, view.source)
   }
 
-  #animate(view: View, enemy: EnemyViewSource, dt: number) {
+  #animate(view: View, enemy: EnemyViewSource, dt: number, follow: boolean) {
     const { position } = enemy
     view.group.position.set(position.x, position.y, position.z)
     view.group.rotation.y = enemy.yaw
@@ -249,12 +334,27 @@ export class EnemyView {
     view.z = position.z
     view.yaw = enemy.yaw
     this.#struck(view, enemy, dt)
-    view.zombie?.update(dt, enemy, dt > 0 ? moved / dt : 0)
+    view.zombie?.update(dt, enemy, dt > 0 ? moved / dt : 0, follow)
     climb(view, 1 - Math.max(0, enemy.spawnT) / enemy.spawnDuration)
     view.hp = enemy.hp
     // Out of the ground again: the zombie was brought back within sight of the player.
     if (enemy.spawnT > view.spawnT) this.#unearth(enemy)
     view.spawnT = enemy.spawnT
+  }
+
+  /**
+   * Whether the clips of zombie `id`, at `at`, follow this frame: every frame
+   * near the player, less often further, as the quality says. Zombies of
+   * different ids follow on different frames, so the far ones never move as one.
+   */
+  #follows(at: Standing, viewer: Standing | undefined, id: number) {
+    if (!viewer) return true
+
+    const { near, far, steps } = this.#animation
+    const distance = Math.hypot(at.x - viewer.x, at.z - viewer.z)
+    const step = distance < near ? steps[0] : distance < far ? steps[1] : steps[2]
+
+    return this.#frame % step === id % step
   }
 
   /** The hole a zombie digs its way out of, at its feet. */

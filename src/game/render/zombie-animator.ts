@@ -43,6 +43,10 @@ export class ZombieAnimator {
   #spawnT: number
   #headless = false
   #legless = false
+  /** Seconds the mixer was not given since it last followed: it gets them then, so the clips keep their speed. */
+  #owed = 0
+  /** A clip started since the mixer last followed: that frame follows, whatever the cadence. */
+  #started = false
   /** Seconds the body stays after its death. */
   corpseTime = 0
 
@@ -59,8 +63,11 @@ export class ZombieAnimator {
     if (source.spawnT > 0) this.#emerge(source)
   }
 
-  /** `speed` in metres per second, `dt` in seconds. */
-  update(dt: number, source: ZombieSource, speed: number) {
+  /**
+   * `speed` in metres per second, `dt` in seconds. The game is read every
+   * frame; the mixer follows when `follow` says so, by the time skipped since.
+   */
+  update(dt: number, source: ZombieSource, speed: number, follow = true) {
     this.#wound(source.wounds)
 
     if ((source.attackSeq ?? 0) > this.#attackSeq) {
@@ -74,7 +81,12 @@ export class ZombieAnimator {
     if (source.spawnT > this.#spawnT) this.#emerge(source)
     this.#spawnT = source.spawnT
     if (source.spawnT <= 0 && !this.#once?.isRunning()) this.#move(speed)
-    this.mixer.update(dt)
+    this.#advance(dt, follow)
+  }
+
+  /** A corpse only plays its death: at the cadence of the living. */
+  tick(dt: number, follow = true) {
+    this.#advance(dt, follow)
   }
 
   die(wounds?: WoundSource | null) {
@@ -84,6 +96,8 @@ export class ZombieAnimator {
 
     if (!action) return
 
+    // The clips stopped put the model back on its rest pose: the death is shown in its place this frame.
+    this.#start()
     this.mixer.stopAllAction()
     action.reset().setLoop(THREE.LoopOnce, 1)
     action.clampWhenFinished = true
@@ -106,6 +120,7 @@ export class ZombieAnimator {
 
     if (!action) return null
 
+    this.#start()
     this.#once?.fadeOut(FADE)
     this.#loop?.fadeOut(FADE)
     this.#loop = null
@@ -128,11 +143,29 @@ export class ZombieAnimator {
 
     if (next === this.#loop) return
 
+    this.#start()
     this.#once?.fadeOut(FADE)
     this.#once = null
     this.#loop?.fadeOut(FADE)
     next.reset().setLoop(THREE.LoopRepeat, Infinity).fadeIn(FADE).play()
     this.#loop = next
+  }
+
+  /** A clip that starts is shown from its first frame: it takes none of the time skipped before it, and that frame follows. */
+  #start() {
+    this.#owed = 0
+    this.#started = true
+  }
+
+  /** Moves the clips by the time skipped since they last followed, when they follow. */
+  #advance(dt: number, follow: boolean) {
+    this.#owed += dt
+
+    if (!follow && !this.#started) return
+
+    this.mixer.update(this.#owed)
+    this.#owed = 0
+    this.#started = false
   }
 
   /** Hides what has been shot off. */
