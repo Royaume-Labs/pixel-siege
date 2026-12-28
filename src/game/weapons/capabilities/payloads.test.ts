@@ -69,6 +69,51 @@ describe('payload capabilities', () => {
       const alreadyDead = createTarget({ alive: false })
       expect(damagePayload.apply(context, {}, { target: alreadyDead, amount: 10 })).toEqual({ applied: 10, killed: false })
     })
+
+    it('takes the head for three times as much, then tells the body what the bullet tore', () => {
+      const context = createContext()
+      const crossed = { zone: 'head', x: 0, y: 0.11, z: -0.4, factor: 3 }
+      const target = { ...createTarget(), locateHit: vi.fn(() => crossed), wound: vi.fn() }
+      const source = { weaponId: 'pistol' }
+      const shot = {
+        target,
+        amount: 26,
+        source,
+        damageType: 'hitscan',
+        point: { x: 0, y: 1.64, z: 4.6 },
+        direction: { x: 0, y: 0, z: 1 },
+      }
+      context.applyDamage.mockImplementation(() => 60)
+
+      damagePayload.apply(context, {}, shot)
+
+      expect(target.locateHit).toHaveBeenCalledWith(shot.point, shot.direction)
+      expect(context.applyDamage).toHaveBeenCalledWith(target, 78, { source, damageType: 'hitscan' })
+      // What was taken off is known once the damage is: a head comes off whole of a body the shot killed.
+      expect(target.wound).toHaveBeenCalledWith(crossed, 60, source)
+    })
+
+    it('leaves the body alone to a blast, a spark, a blow or a target without zones', () => {
+      const context = createContext()
+      const target = { ...createTarget(), locateHit: vi.fn(() => ({ factor: 3 })), wound: vi.fn() }
+      const shot = {
+        target,
+        amount: 26,
+        damageType: 'hitscan',
+        point: { x: 0, y: 1.64, z: 4.6 },
+        direction: { x: 0, y: 0, z: 1 },
+      }
+
+      for (const damageType of ['explosion', 'chain', 'melee']) {
+        damagePayload.apply(context, {}, { ...shot, damageType })
+      }
+
+      damagePayload.apply(context, {}, { target: createTarget(), amount: 26, damageType: 'hitscan' })
+
+      expect(target.locateHit).not.toHaveBeenCalled()
+      expect(target.wound).not.toHaveBeenCalled()
+      expect(context.applyDamage.mock.calls.map(([, amount]) => amount)).toEqual([26, 26, 26, 26])
+    })
   })
 
   describe('explode payload', () => {

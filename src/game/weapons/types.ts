@@ -100,8 +100,9 @@ export interface WeaponDefinition {
 export interface HitTarget {
   alive?: boolean
   isImmune?(): boolean
-  /** Body zone crossed by a shot, `null` or absent when it has none. */
-  locateHit?(origin: Vec3, direction: Vec3): (object & { factor: number }) | null
+  /** Where a ray crosses its body, with what a hit there deals as a multiple of a plain one; `null` when it has no zones. */
+  locateHit?(origin: Vec3, direction: Vec3): { factor: number } | null
+  /** Records what a hit tore off; `shot` tells the pellets of one blast apart. */
   wound?(hit: object, damage: number, shot: unknown): void
 }
 

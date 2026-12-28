@@ -121,7 +121,8 @@ export function createGuestLink(context: LinkContext): Link {
     enemy.wound = (hit, damage, source) => {
       if (source !== lastShot) shot++
       lastShot = source
-      send({ type: 'wound', enemy: id, hit, damage, shot })
+      // What the host would have taken off: no blow of a zombie takes more than its share.
+      send({ type: 'wound', enemy: id, hit, damage: Math.min(damage, enemy.maxHp * MAX_HIT_SHARE), shot })
       reportKill(enemy, damage, source)
     }
     enemies.set(id, enemy)
