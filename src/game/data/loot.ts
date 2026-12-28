@@ -1,17 +1,17 @@
-import { deepFreeze } from '@/shared/utils/deep-freeze'
-import type { ChestStyle } from '@/game/data/loot-models'
+import { deepFreeze } from "@/shared/utils/deep-freeze"
+import type { ChestStyle } from "@/game/data/loot-models"
 
-export type PickupKind = 'health' | 'apple' | 'ammo' | 'shield'
-export type ChestRewardType = 'weapon' | 'ammo' | 'health' | 'shield' | 'points' | 'maxhp'
+export type PickupKind = "health" | "apple" | "ammo" | "shield"
+export type ChestRewardType = "weapon" | "ammo" | "health" | "shield" | "points" | "maxhp" | "grenade" | "medkit"
 
 /** Enemy drops: cumulative chances, scaled by loot. */
 export const ENEMY_DROPS: readonly {
   kind: PickupKind
   chance: number
 }[] = deepFreeze([
-  { kind: 'ammo', chance: 0.3 },
-  { kind: 'apple', chance: 0.12 },
-  { kind: 'health', chance: 0.05 },
+  { kind: "ammo", chance: 0.3 },
+  { kind: "apple", chance: 0.12 },
+  { kind: "health", chance: 0.05 },
 ])
 
 /** Drops a heavy enemy always leaves, with their offset on `x`. */
@@ -19,8 +19,8 @@ export const HEAVY_DROPS: readonly {
   kind: PickupKind
   offset: number
 }[] = deepFreeze([
-  { kind: 'ammo', offset: 0.8 },
-  { kind: 'health', offset: -0.8 },
+  { kind: "ammo", offset: 0.8 },
+  { kind: "health", offset: -0.8 },
 ])
 
 /** Rarity index reached below each bound. */
@@ -66,6 +66,9 @@ export const LOOT = deepFreeze({
     shield: 50,
     points: 250,
     maxHp: 20,
+    /** Grenades and medkits a chest of the army hands over. */
+    grenade: 2,
+    medkit: 1,
   },
   /** Best weapon tier a chest may hold, from each wave on. */
   tierByWave: [
@@ -76,7 +79,7 @@ export const LOOT = deepFreeze({
   ],
   /** `pickWeaponId`: weight by tier, then adjusted by the wave. */
   tierWeights: [0.9, 1.0, 0.85, 0.5, 0.25],
-  starterWeapon: { id: 'pistol', weight: 0.35 },
+  starterWeapon: { id: "pistol", weight: 0.35 },
   scavengerFactor: 1.5,
   siphonFactor: 1.5,
 })
@@ -92,13 +95,13 @@ export const MOD_TIMERS = deepFreeze({
 
 /**
  * What the chest of a place holds: the weight of each content. The chests of
- * the army and of the stations hold supplies alone, never a weapon; the noble
- * and the royal chests pay in points; the zombie chest gambles on a weapon of
- * a lesser rarity.
+ * the army and of the stations hold supplies alone, never a weapon, and those
+ * of the army grenades and medkits besides; the noble and the royal chests pay
+ * in points; the zombie chest gambles on a weapon of a lesser rarity.
  */
 export const PLACE_LOOT: Readonly<Record<ChestStyle, Readonly<Partial<Record<ChestRewardType, number>>>>> = deepFreeze({
   ordinary: { weapon: 4, ammo: 3, health: 2, shield: 1 },
-  military: { ammo: 5, health: 3, shield: 2 },
+  military: { ammo: 4, health: 2, shield: 2, grenade: 2, medkit: 1 },
   supply: { ammo: 4, health: 2, shield: 2, maxhp: 1 },
   kingdom: { weapon: 4, ammo: 3, health: 2, points: 1 },
   noble: { weapon: 3, points: 3, shield: 2, maxhp: 1 },
@@ -108,13 +111,13 @@ export const PLACE_LOOT: Readonly<Record<ChestStyle, Readonly<Partial<Record<Che
 
 /** Kinds of weapon a chest favours, by the `type` of the weapon table. */
 export const PLACE_WEAPONS: Readonly<Record<ChestStyle, readonly string[]>> = deepFreeze({
-  ordinary: ['PISTOLET', 'CORPS À CORPS', 'REVOLVER'],
+  ordinary: ["PISTOLET", "CORPS À CORPS", "REVOLVER"],
   military: [],
   supply: [],
-  kingdom: ['FUSIL À POMPE', 'MITRAILLETTE', 'PISTOLET'],
-  noble: ['ARBALÈTE', 'REVOLVER', 'FUSIL DE PRÉCISION'],
-  royal: ['FUSIL DE PRÉCISION', 'LANCEUR', 'LANCE-ROQUETTES', 'CANON TESLA', 'MITRAILLEUSE'],
-  zombie: ['CORPS À CORPS', 'MÊLÉE', 'FUSIL À POMPE'],
+  kingdom: ["FUSIL À POMPE", "MITRAILLETTE", "PISTOLET"],
+  noble: ["ARBALÈTE", "REVOLVER", "FUSIL DE PRÉCISION"],
+  royal: ["FUSIL DE PRÉCISION", "LANCEUR", "LANCE-ROQUETTES", "CANON TESLA", "MITRAILLEUSE"],
+  zombie: ["CORPS À CORPS", "MÊLÉE", "FUSIL À POMPE"],
 })
 
 /** Times the loot of the difficulty, for the rarity of the weapon of a chest. */

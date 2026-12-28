@@ -1,9 +1,9 @@
-import { LOOT } from '@/game/data/loot'
-import type { Player } from '@/game/entities/player/player'
-import type { WeaponRegistry } from '@/game/weapons/weapon-registry'
-import type { WeaponRuntime } from '@/game/weapons/weapon-runtime'
-import { modLevel } from '@/game/weapons/weapon-modifiers'
-import type { ChestContent } from '@/game/systems/progression/loot-rolls'
+import { LOOT } from "@/game/data/loot"
+import type { Player } from "@/game/entities/player/player"
+import type { WeaponRegistry } from "@/game/weapons/weapon-registry"
+import type { WeaponRuntime } from "@/game/weapons/weapon-runtime"
+import { modLevel } from "@/game/weapons/weapon-modifiers"
+import type { ChestContent } from "@/game/systems/progression/loot-rolls"
 
 /** What a reward may change. */
 export interface RewardContext {
@@ -21,14 +21,14 @@ export type Reward = (context: RewardContext, content: ChestContent) => void
 const factor = (player: Player, mod: string, value: number) => 1 + (value - 1) * modLevel(player.mods, mod)
 
 function heal(player: Player, amount: number) {
-  player.heal(Math.round(amount * factor(player, 'siphon', LOOT.siphonFactor)))
+  player.heal(Math.round(amount * factor(player, "siphon", LOOT.siphonFactor)))
 }
 
 function addAmmo(player: Player, ratio: number, min = 0) {
   for (const weapon of player.weaponry.weapons) {
     if (!weapon || weapon.ammoMax === Infinity) continue
 
-    weapon.addAmmo(Math.round(Math.max(min, weapon.ammoMax * ratio) * factor(player, 'scavenger', LOOT.scavengerFactor)))
+    weapon.addAmmo(Math.round(Math.max(min, weapon.ammoMax * ratio) * factor(player, "scavenger", LOOT.scavengerFactor)))
   }
 }
 
@@ -57,4 +57,6 @@ export const CHEST_REWARDS: Readonly<Record<string, Reward>> = {
     player.maxHp += LOOT.chest.maxHp
     player.heal(LOOT.chest.maxHp)
   },
+  grenade: ({ player }) => void (player.supplies.grenade += LOOT.chest.grenade),
+  medkit: ({ player }) => void (player.supplies.medkit += LOOT.chest.medkit),
 }
