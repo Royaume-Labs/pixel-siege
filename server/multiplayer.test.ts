@@ -1,15 +1,15 @@
 /** Two headless games play one run through the relay. */
-import { createServer } from 'node:http'
-import type { AddressInfo } from 'node:net'
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { Game } from '../src/game/core/game.ts'
-import type { GameLoop } from '../src/game/core/game-loop.ts'
-import { MAX_HIT_SHARE } from '../src/game/data/zombies/spawn-rules.ts'
-import { SESSION_ENDPOINT } from '../src/game/net/protocol.ts'
-import { SocketSession } from '../src/game/net/socket-session.ts'
-import { playerRow } from '../src/game/systems/multiplayer/rows.ts'
-import { World } from '../src/game/world/world.ts'
-import { attachSessionRelay } from './session-relay.ts'
+import { createServer } from "node:http"
+import type { AddressInfo } from "node:net"
+import { afterAll, beforeAll, describe, expect, it } from "vitest"
+import { Game } from "@/game/core/game"
+import type { GameLoop } from "@/game/core/game-loop"
+import { MAX_HIT_SHARE } from "@/game/data/zombies/spawn-rules"
+import { SESSION_ENDPOINT } from "@/game/net/protocol"
+import { SocketSession } from "@/game/net/socket-session"
+import { playerRow } from "@/game/systems/multiplayer/rows"
+import { World } from "@/game/world/world"
+import { attachSessionRelay } from "./session-relay.ts"
 
 const server = createServer()
 const sessions: SocketSession[] = []
@@ -19,7 +19,7 @@ let relay: ReturnType<typeof attachSessionRelay>
 function createGame(session: SocketSession) {
   const loop = { start() {}, stop() {}, dispose() {} } as unknown as GameLoop
   const game = new Game({ loop, world: new World() })
-  game.startRun('CO-OP', { session })
+  game.startRun("CO-OP", { session })
   game.startWaves()
   games.push(game)
   return game
@@ -35,7 +35,7 @@ async function play(done: () => boolean, limit = 400) {
     if (done()) return
   }
 
-  throw new Error('The games never got there')
+  throw new Error("The games never got there")
 }
 
 let url: string
@@ -60,8 +60,8 @@ afterAll(() => {
   server.close()
 })
 
-describe('a run shared by two players', () => {
-  it('shows each player to the other, and the same enemies', async () => {
+describe("a run shared by two players", () => {
+  it("shows each player to the other, and the same enemies", async () => {
     await play(() => host.link!.others.length === 1 && guest.link!.others.length === 1 && guest.enemySystem!.enemies.length > 0)
 
     const ids = new Set(host.enemySystem!.enemies.map(({ id }) => id))
@@ -71,7 +71,7 @@ describe('a run shared by two players', () => {
     expect(guest.loot!.chests.map(({ id }) => id)).toEqual(host.loot!.chests.map(({ id }) => id))
   })
 
-  it('counts on the host what the guest kills', async () => {
+  it("counts on the host what the guest kills", async () => {
     await play(() => guest.enemySystem!.enemies.some((e) => e.spawnT <= 0))
     const enemy = guest.enemySystem!.enemies.find((e) => e.spawnT <= 0)!
     // No single hit drops a zombie: two do.
@@ -84,7 +84,7 @@ describe('a run shared by two players', () => {
     expect(guest.progression!.score).toBe(host.progression!.score)
   })
 
-  it('opens a container for everybody', async () => {
+  it("opens a container for everybody", async () => {
     await play(() => guest.loot!.chests.length > 0)
     const chest = guest.loot!.chests[0]
     Object.assign(guest.player!.position, { x: chest.x, z: chest.z })
@@ -93,11 +93,11 @@ describe('a run shared by two players', () => {
 
     guest.loot!.open(chest)
 
-    await play(() => guest.loot!.chests[0].container.state !== 'closed')
-    expect(host.loot!.chests[0].container.state).not.toBe('closed')
+    await play(() => guest.loot!.chests[0].container.state !== "closed")
+    expect(host.loot!.chests[0].container.state).not.toBe("closed")
   })
 
-  it('says in the list of the games that the squad paused, then that it went on', async () => {
+  it("says in the list of the games that the squad paused, then that it went on", async () => {
     // The one game of this server: it is private, so its code is nobody's here.
     const game = () => relay.list()[0]!
 
@@ -113,29 +113,29 @@ describe('a run shared by two players', () => {
     guest.resume()
     await play(() => game().paused === false)
     host.resume()
-    await play(() => host.state === 'playing' && guest.state === 'playing')
+    await play(() => host.state === "playing" && guest.state === "playing")
   })
 
-  it('tears on the host what a guest shot, never past the share of one hit, and says it back', async () => {
+  it("tears on the host what a guest shot, never past the share of one hit, and says it back", async () => {
     await play(() => guest.enemySystem!.enemies.some((enemy) => enemy.spawnT <= 0 && enemy.hp === enemy.maxHp))
     const seen = guest.enemySystem!.enemies.find((enemy) => enemy.spawnT <= 0 && enemy.hp === enemy.maxHp)!
     const real = host.enemySystem!.enemies.find(({ id }) => id === seen.id)!
 
     // The arm of a guest's bullet, as the guest's own shot located it.
-    seen.wound({ zone: 'armLeft', x: -0.3, y: 0.8, z: 0 }, 1e6, 'shot-of-the-guest')
+    seen.wound({ zone: "armLeft", x: -0.3, y: 0.8, z: 0 }, 1e6, "shot-of-the-guest")
 
     await play(() => real.wounds.armLeft === true)
     expect(real.wounds.taken.armLeft).toBe(real.maxHp * MAX_HIT_SHARE)
     await play(() => seen.wounds.armLeft === true)
   })
 
-  it('forgets a player who leaves', async () => {
+  it("forgets a player who leaves", async () => {
     const extra = new SocketSession(url)
     sessions.push(extra)
     await extra.join(sessions[0].code!)
     extra.send({
-      type: 'input',
-      data: { type: 'pose', row: playerRow(guest.player!) },
+      type: "input",
+      data: { type: "pose", row: playerRow(guest.player!) },
     })
     await play(() => host.link!.others.length === 2)
 
@@ -144,7 +144,7 @@ describe('a run shared by two players', () => {
     await play(() => host.link!.others.length === 1 && guest.link!.others.length === 1)
   })
 
-  it('ends for all once everybody has fallen', async () => {
+  it("ends for all once everybody has fallen", async () => {
     for (const game of games) {
       const player = game.player!
       player.invuln = 0
@@ -153,6 +153,6 @@ describe('a run shared by two players', () => {
       player.isAttacked(1e6)
     }
 
-    await play(() => host.state === 'end' && guest.state === 'end')
+    await play(() => host.state === "end" && guest.state === "end")
   })
 })

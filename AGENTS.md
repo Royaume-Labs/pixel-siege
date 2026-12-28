@@ -43,10 +43,11 @@ request, and say what you could not check.
 - Nothing in the repository is in French, file names included: what the player
   reads alone is. The models of a delivery take English names as the import
   tool brings them in.
-- Under `src/`, an import goes through the `@/` alias, without extension:
-  `import { WAVES } from '@/game/data/waves'`. `server/`, `tools/` and
-  `scripts/` keep their relative imports with extensions: Node runs them
-  directly, with `server/alias.mjs` when they reach `src/`.
+- Every import that reaches `src/` goes through the `@/` alias, without
+  extension, in the game as in the server, the tools and the scripts:
+  `import { WAVES } from '@/game/data/waves'`. Node resolves it with
+  `server/alias.mjs`. An import that stays inside `server/`, `tools/` or
+  `scripts/` keeps its relative path with its extension.
 - Tests sit beside the code they cover and run in Node. One that needs a DOM asks
   for it in its first line.
 - The look of the code (line width, blank lines, broken-up objects) is the

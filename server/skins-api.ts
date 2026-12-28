@@ -4,17 +4,17 @@
  * The client only names a weapon and a skin: this server decides who is
  * asking, the price, the payment, the ownership and what others get to see.
  */
-import { randomBytes, randomUUID } from 'node:crypto'
-import type { IncomingMessage, ServerResponse } from 'node:http'
-import { ALL_WEAPONS, COMMON_SKIN, SKIN_RARITIES, skinKey, skinOf, skinPrice } from '../src/game/data/skins.ts'
-import { KINGDOM_ARMS } from '../src/game/data/kingdom-arms.ts'
-import type { SkinAccount, SkinPurchase } from '../src/shared/types/skins.ts'
-import type { createDiscordAuth } from './discord-auth.ts'
-import type { GameStore } from './game-store.ts'
-import { readBody } from './games-api.ts'
-import { log } from './log.ts'
-import { createRoyBank, type RoyConfig } from './roy.ts'
-import { anonymousId, PLAYER_COOKIE, PLAYER_SECONDS } from './stats-api.ts'
+import { randomBytes, randomUUID } from "node:crypto"
+import type { IncomingMessage, ServerResponse } from "node:http"
+import { ALL_WEAPONS, COMMON_SKIN, SKIN_RARITIES, skinKey, skinOf, skinPrice } from "@/game/data/skins"
+import { KINGDOM_ARMS } from "@/game/data/kingdom-arms"
+import type { SkinAccount, SkinPurchase } from "@/shared/types/skins"
+import type { createDiscordAuth } from "./discord-auth.ts"
+import type { GameStore } from "./game-store.ts"
+import { readBody } from "./games-api.ts"
+import { log } from "./log.ts"
+import { createRoyBank, type RoyConfig } from "./roy.ts"
+import { anonymousId, PLAYER_COOKIE, PLAYER_SECONDS } from "./stats-api.ts"
 
 interface Player {
   key: string
@@ -24,14 +24,14 @@ interface Player {
 
 export function createSkinsApi(
   store: GameStore,
-  userOf: ReturnType<typeof createDiscordAuth>['userOf'],
+  userOf: ReturnType<typeof createDiscordAuth>["userOf"],
   signInConfigured: boolean,
   roy: RoyConfig | null,
   { fetch: send = fetch } = {},
 ) {
   const bank = createRoyBank(send)
   // Nothing is sold without a ROY key, and past test purchases never count.
-  const currency = roy ? 'roy' : 'test'
+  const currency = roy ? "roy" : "test"
   /** Players with a purchase under way: one at a time. */
   const buying = new Set<string>()
 
@@ -76,26 +76,26 @@ export function createSkinsApi(
     const item = skinOf(weapon, skin)!.universal ? ALL_WEAPONS : weapon
     const known = (await store.skins(key, currency)).find((row) => row.weapon === item && row.skin === skin)
 
-    if (known?.owned) return 'owned'
+    if (known?.owned) return "owned"
     // Written down before the payment: if its answer is lost, the next try
     // sends the same one, and the bank applies it once.
     const row = { weapon: item, skin, price: known?.price ?? price, transaction: known?.transaction ?? randomUUID(), owned: false }
 
-    if (!(await store.saveSkin(key, currency, row))) throw new Error('Store full')
+    if (!(await store.saveSkin(key, currency, row))) throw new Error("Store full")
 
     const { name } = skinOf(weapon, skin)!
     const rarity = SKIN_RARITIES[skinOf(weapon, skin)!.rarity].name
     const { result } = await bank.pay(roy, discordId!, row.price, `Pixel Siege : skin ${name} (${rarity})`, row.transaction)
 
-    log('skin purchase', { discord: discordId, skin: `${item}:${skin}`, price: row.price, result })
+    log("skin purchase", { discord: discordId, skin: `${item}:${skin}`, price: row.price, result })
 
-    if (result === 'paid') {
+    if (result === "paid") {
       await store.saveSkin(key, currency, { ...row, owned: true })
-      return 'paid'
+      return "paid"
     }
 
     await store.dropSkin(key, currency, item, skin)
-    return result === 'insufficient' ? 'insufficient' : 'unknown-player'
+    return result === "insufficient" ? "insufficient" : "unknown-player"
   }
 
   /** `ALL_WEAPONS` puts a universal skin on every weapon at once. */
@@ -120,29 +120,29 @@ export function createSkinsApi(
   }
 
   async function answer(request: IncomingMessage, response: ServerResponse, pathname: string) {
-    const headers: Record<string, string> = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }
+    const headers: Record<string, string> = { "Content-Type": "application/json", "Cache-Control": "no-store" }
     const reply = (status: number, body?: object) => {
       response.writeHead(status, headers).end(body && JSON.stringify(body))
     }
     let player = playerOf(request)
 
-    if (pathname === '/api/skins' && request.method === 'GET') {
+    if (pathname === "/api/skins" && request.method === "GET") {
       if (!player && !signInConfigured) {
-        const id = randomBytes(16).toString('hex')
-        headers['Set-Cookie'] = `${PLAYER_COOKIE}=${id}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${PLAYER_SECONDS}`
+        const id = randomBytes(16).toString("hex")
+        headers["Set-Cookie"] = `${PLAYER_COOKIE}=${id}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${PLAYER_SECONDS}`
         player = { key: `anonymous:${id}`, discordId: null }
       }
 
       return player ? reply(200, await account(request, player)) : reply(401)
     }
 
-    const purchase = pathname === '/api/skins/purchases' && request.method === 'POST'
-    const worn = pathname === '/api/skins/worn' && request.method === 'PUT'
+    const purchase = pathname === "/api/skins/purchases" && request.method === "POST"
+    const worn = pathname === "/api/skins/worn" && request.method === "PUT"
 
     if (!purchase && !worn) return reply(404)
     if (!player) return reply(401)
     // A JSON type cannot be sent by another site without its consent.
-    if (request.headers['content-type'] !== 'application/json') {
+    if (request.headers["content-type"] !== "application/json") {
       return reply(415)
     }
 
@@ -150,12 +150,12 @@ export function createSkinsApi(
     let skin: unknown
 
     try {
-      ;({ weapon, skin } = JSON.parse((await readBody(request)) ?? '') ?? {})
+      ;({ weapon, skin } = JSON.parse((await readBody(request)) ?? "") ?? {})
     } catch {
       return reply(400)
     }
 
-    if (typeof weapon !== 'string' || typeof skin !== 'string') {
+    if (typeof weapon !== "string" || typeof skin !== "string") {
       return reply(400)
     }
     if (worn) return reply((await wear(player, weapon, skin)) ? 204 : 403)
@@ -174,14 +174,14 @@ export function createSkinsApi(
 
   /** @returns False when the request is not about skins. */
   const handle = (request: IncomingMessage, response: ServerResponse): boolean => {
-    const { pathname } = new URL(request.url ?? '/', 'http://localhost')
+    const { pathname } = new URL(request.url ?? "/", "http://localhost")
 
-    if (pathname !== '/api/skins' && !pathname.startsWith('/api/skins/')) {
+    if (pathname !== "/api/skins" && !pathname.startsWith("/api/skins/")) {
       return false
     }
 
     answer(request, response, pathname).catch((error: unknown) => {
-      console.error('Skin shop request failed', error)
+      console.error("Skin shop request failed", error)
       response.writeHead(502).end()
     })
     return true

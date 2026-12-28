@@ -3,15 +3,15 @@
  * messages, forwards them between the players of a session, and keeps the last
  * state of the run so that it survives its players.
  */
-import { randomInt } from 'node:crypto'
-import type { IncomingMessage } from 'node:http'
-import type { Duplex } from 'node:stream'
-import { WebSocket, WebSocketServer } from 'ws'
-import { MAX_CHECKPOINT_BYTES, MAX_MESSAGE_BYTES, MAX_PLAYERS, SESSION_ENDPOINT, parseHello, parsePlayerMessage } from '../src/game/net/protocol.ts'
-import { listedRoom, waveOf, type KeptRoom, type SessionRelay } from './session-list.ts'
-import { log } from './log.ts'
+import { randomInt } from "node:crypto"
+import type { IncomingMessage } from "node:http"
+import type { Duplex } from "node:stream"
+import { WebSocket, WebSocketServer } from "ws"
+import { MAX_CHECKPOINT_BYTES, MAX_MESSAGE_BYTES, MAX_PLAYERS, SESSION_ENDPOINT, parseHello, parsePlayerMessage } from "@/game/net/protocol"
+import { listedRoom, waveOf, type KeptRoom, type SessionRelay } from "./session-list.ts"
+import { log } from "./log.ts"
 
-const CODE_LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
+const CODE_LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 /** Chat lines a player may send within the window; the rest is dropped. */
 const CHAT_BURST = 5
 const CHAT_WINDOW_MS = 5000
@@ -106,7 +106,7 @@ const read = (data: string): (SavedRoom & { code?: string }) | null => {
 
 /** The part of an HTTP(S) server that offers upgrades. */
 interface UpgradeServer {
-  on(event: 'upgrade', listener: (request: IncomingMessage, socket: Duplex, head: Buffer) => void): unknown
+  on(event: "upgrade", listener: (request: IncomingMessage, socket: Duplex, head: Buffer) => void): unknown
 }
 
 /** What a player wears, as the server read it. */
@@ -152,7 +152,7 @@ export function attachSessionRelay(
         })
       }
     })
-    .catch((error: unknown) => console.error('Reading the rooms failed', error))
+    .catch((error: unknown) => console.error("Reading the rooms failed", error))
 
   const memberOf = (room: Room, id: number) => room.members.get(id)?.id
   const keptOf = (room: Room): KeptRoom => ({
@@ -177,7 +177,7 @@ export function attachSessionRelay(
 
   const refuse = (socket: WebSocket, reason: string) => {
     console.error(`Session refused: ${reason}`)
-    send(socket, { type: 'error', reason })
+    send(socket, { type: "error", reason })
     socket.close()
   }
 
@@ -197,7 +197,7 @@ export function attachSessionRelay(
   /** Runs `open` with a code no room uses, saved or live; the code is taken until `open` is done. */
   const withFreeCode = async <T>(open: (code: string) => Promise<T>): Promise<T> => {
     for (;;) {
-      const code = Array.from({ length: 5 }, () => CODE_LETTERS[randomInt(CODE_LETTERS.length)]).join('')
+      const code = Array.from({ length: 5 }, () => CODE_LETTERS[randomInt(CODE_LETTERS.length)]).join("")
 
       if (rooms.has(code) || claimed.has(code)) continue
 
@@ -217,10 +217,10 @@ export function attachSessionRelay(
   const save = (code: string, { nextId, seats, run, checkpoint, public: open, startedAt }: Room) =>
     void store
       .saveRoom(code, JSON.stringify({ nextId, seats, run, checkpoint, public: open, startedAt, code }))
-      .catch((error: unknown) => console.error('Saving a room failed', error))
+      .catch((error: unknown) => console.error("Saving a room failed", error))
   const forget = (code: string) => {
-    log('room removed', { code })
-    return void store.removeRoom(code).catch((error: unknown) => console.error('Forgetting a room failed', error))
+    log("room removed", { code })
+    return void store.removeRoom(code).catch((error: unknown) => console.error("Forgetting a room failed", error))
   }
 
   const revive = (code: string) => {
@@ -270,14 +270,14 @@ export function attachSessionRelay(
     Record<string, string> | Promise<Record<string, string>>, address: string, member: RoomMember | null) => {
     const hello = parseHello(text)
 
-    if (!hello) return void refuse(socket, 'Malformed message')
+    if (!hello) return void refuse(socket, "Malformed message")
     // A join is a guess at a code: past the burst, the address has had its tries.
-    if (hello.type !== 'host' && codeBlocked(address)) return void refuse(socket, 'Too many attempts')
+    if (hello.type !== "host" && codeBlocked(address)) return void refuse(socket, "Too many attempts")
 
     const worn = await skins
 
     const opened =
-      hello.type === 'host'
+      hello.type === "host"
         ? await withFreeCode(async (code) => {
             const room = freshRoom()
 
@@ -286,27 +286,27 @@ export function attachSessionRelay(
             return { code, room }
           })
         : undefined
-    const code = opened?.code ?? (hello.type === 'join' ? hello.code.toUpperCase() : '')
+    const code = opened?.code ?? (hello.type === "join" ? hello.code.toUpperCase() : "")
     const room = opened?.room ?? rooms.get(code) ?? (await revive(code))
 
     if (!room) {
       missedCode(address)
-      return void refuse(socket, 'Unknown code')
+      return void refuse(socket, "Unknown code")
     }
     if (room.players.size >= MAX_PLAYERS) {
-      return void refuse(socket, 'Session is full')
+      return void refuse(socket, "Session is full")
     }
 
     const id = seatOf(room, hello.player)
     const host = room.players.size === 0
     if (host) room.host = id
-    send(socket, { type: 'welcome', code, id, host, underway: room.checkpoint !== null, checkpoint: host ? room.checkpoint : undefined })
-    log(opened ? 'room hosted' : 'room joined', { code, player: member?.id, seat: id, host, public: room.public })
+    send(socket, { type: "welcome", code, id, host, underway: room.checkpoint !== null, checkpoint: host ? room.checkpoint : undefined })
+    log(opened ? "room hosted" : "room joined", { code, player: member?.id, seat: id, host, public: room.public })
 
     for (const [other, peer] of room.players) {
-      send(socket, { type: 'peer-joined', id: other })
-      send(peer, { type: 'peer-joined', id })
-      send(socket, { type: 'peer-skins', id: other, skins: room.skins.get(other) })
+      send(socket, { type: "peer-joined", id: other })
+      send(peer, { type: "peer-joined", id })
+      send(socket, { type: "peer-skins", id: other, skins: room.skins.get(other) })
     }
 
     room.players.set(id, socket)
@@ -314,10 +314,10 @@ export function attachSessionRelay(
     room.members.set(id, member)
 
     for (const peer of room.players.values()) {
-      send(peer, { type: 'peer-skins', id, skins: worn })
+      send(peer, { type: "peer-skins", id, skins: worn })
     }
     // A run already under way: the newcomer goes straight into it.
-    if (room.run) send(socket, { type: 'start-run', ...room.run })
+    if (room.run) send(socket, { type: "start-run", ...room.run })
     // The room was found: whatever was guessed at before no longer counts.
     wrongCodes.delete(address)
     hooks.players?.(
@@ -335,10 +335,10 @@ export function attachSessionRelay(
 
     room.skins.delete(id)
     room.members.delete(id)
-    log('room left', { code, player: who, seat: id })
+    log("room left", { code, player: who, seat: id })
 
     for (const peer of room.players.values()) {
-      send(peer, { type: 'peer-left', id })
+      send(peer, { type: "peer-left", id })
     }
 
     if (room.players.size === 0) {
@@ -354,7 +354,7 @@ export function attachSessionRelay(
       save(code, room)
       const kept = keptOf(room)
 
-      log('room saved', { code, public: room.public, wave: waveOf(kept.checkpoint), underway: kept.run !== null || kept.checkpoint !== null })
+      log("room saved", { code, public: room.public, wave: waveOf(kept.checkpoint), underway: kept.run !== null || kept.checkpoint !== null })
       dormant.set(code, kept)
 
       return
@@ -369,8 +369,8 @@ export function attachSessionRelay(
 
     const present = [...room.players.keys()]
     room.host = Math.min(...present)
-    log('room host changed', { code, player: memberOf(room, room.host), seat: room.host })
-    send(room.players.get(room.host)!, { type: 'promoted', present, checkpoint: room.checkpoint })
+    log("room host changed", { code, player: memberOf(room, room.host), seat: room.host })
+    send(room.players.get(room.host)!, { type: "promoted", present, checkpoint: room.checkpoint })
   }
 
   const forward = (code: string, room: Room, id: number, text: string, chatTimes: number[]) => {
@@ -378,10 +378,10 @@ export function attachSessionRelay(
     const reject = () => console.error(`Message from player ${id} rejected`)
 
     if (!message) return reject()
-    if (message.type !== 'checkpoint' && text.length > MAX_MESSAGE_BYTES) {
+    if (message.type !== "checkpoint" && text.length > MAX_MESSAGE_BYTES) {
       return reject()
     }
-    if (message.type === 'chat') {
+    if (message.type === "chat") {
       const now = Date.now()
 
       while (chatTimes.length && now - chatTimes[0] >= CHAT_WINDOW_MS) {
@@ -398,23 +398,23 @@ export function attachSessionRelay(
 
       return
     }
-    if (message.type === 'signal') {
+    if (message.type === "signal") {
       for (const [other, peer] of room.players) {
         if (other === id) continue
         if (message.to !== undefined && other !== message.to) continue
 
-        send(peer, { type: 'signal', from: id, data: message.data })
+        send(peer, { type: "signal", from: id, data: message.data })
       }
 
       return
     }
     // Only a player sends inputs, and the host sends everything else.
-    if ((message.type === 'input') === (id === room.host)) return reject()
-    if (message.type === 'input') {
+    if ((message.type === "input") === (id === room.host)) return reject()
+    if (message.type === "input") {
       send(room.players.get(room.host)!, { ...message, from: id })
       return
     }
-    if (message.type === 'checkpoint') {
+    if (message.type === "checkpoint") {
       room.checkpoint = message.data
 
       if (message.data === null) {
@@ -427,7 +427,7 @@ export function attachSessionRelay(
       return
     }
 
-    if (message.type === 'start-run') {
+    if (message.type === "start-run") {
       const { seed, difficulty } = message
       room.run = { seed, difficulty }
       room.checkpoint = null
@@ -435,17 +435,17 @@ export function attachSessionRelay(
       // Saved at once: a server that dies before the first checkpoint, two
       // seconds later, leaves the squad a room to come back to.
       save(code, room)
-      log('run started', { code, difficulty, players: room.players.size })
+      log("run started", { code, difficulty, players: room.players.size })
     }
 
     for (const [other, peer] of room.players) {
-      if (message.type === 'start-run' || other !== room.host) {
+      if (message.type === "start-run" || other !== room.host) {
         send(peer, message)
       }
     }
   }
 
-  sockets.on('connection', (socket: WebSocket, request: IncomingMessage) => {
+  sockets.on("connection", (socket: WebSocket, request: IncomingMessage) => {
     const member = hooks.playerOf?.(request) ?? null
     let seat:
       | {
@@ -460,9 +460,9 @@ export function attachSessionRelay(
     const early: string[] = []
     const chatTimes: number[] = []
     // An oversized or broken frame closes the socket; `close` cleans up.
-    socket.on('error', (error) => console.error('Session socket', error))
-    socket.on('pong', () => silent.delete(socket))
-    socket.on('message', (data) => {
+    socket.on("error", (error) => console.error("Session socket", error))
+    socket.on("pong", () => silent.delete(socket))
+    socket.on("message", (data) => {
       const text = String(data)
 
       if (seat) return void forward(seat.code, seat.room, seat.id, text, chatTimes)
@@ -472,7 +472,7 @@ export function attachSessionRelay(
       }
 
       entering = true
-      void enter(socket, text, skinsOf(request), request.socket.remoteAddress ?? '', member)
+      void enter(socket, text, skinsOf(request), request.socket.remoteAddress ?? "", member)
         .then((found) => {
           seat = found
           // Closed while its seat was being given: nobody would come to free it.
@@ -486,26 +486,26 @@ export function attachSessionRelay(
           }
         })
         .catch((error: unknown) => {
-          console.error('Session failed', error)
+          console.error("Session failed", error)
           socket.close()
         })
     })
-    socket.on('close', () => {
+    socket.on("close", () => {
       if (seat) leave(seat.code, seat.room, seat.id)
     })
   })
 
-  server.on('upgrade', (request, socket, head) => {
+  server.on("upgrade", (request, socket, head) => {
     // Other upgrades, such as Vite's reload socket, are left alone.
-    const { pathname } = new URL(request.url ?? '/', 'http://localhost')
+    const { pathname } = new URL(request.url ?? "/", "http://localhost")
 
     if (pathname !== SESSION_ENDPOINT) return
     if (!allows(request)) {
-      socket.end('HTTP/1.1 401 Unauthorized\r\nConnection: close\r\n\r\n')
+      socket.end("HTTP/1.1 401 Unauthorized\r\nConnection: close\r\n\r\n")
       return
     }
 
-    sockets.handleUpgrade(request, socket, head, (client) => sockets.emit('connection', client, request))
+    sockets.handleUpgrade(request, socket, head, (client) => sockets.emit("connection", client, request))
   })
 
   // A socket that missed two pings in a row is dead: the close event frees its seat.
@@ -536,7 +536,7 @@ export function attachSessionRelay(
           code,
         }),
       )
-      log('room reserved', { code })
+      log("room reserved", { code })
       return code
     })
 

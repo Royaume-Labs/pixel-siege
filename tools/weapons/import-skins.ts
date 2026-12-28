@@ -7,13 +7,13 @@
  * A skin of the `speciale` collection exists on every weapon: it is bought once
  * for all of them.
  */
-import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { join, resolve, sep } from 'node:path'
-import { KINGDOM_ARMS } from '../../src/game/data/kingdom-arms.ts'
+import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { join, resolve, sep } from "node:path"
+import { KINGDOM_ARMS } from "@/game/data/kingdom-arms"
 
-const TEXTURES = 'public/assets/textures/skins'
-const CATALOGUE = 'src/game/data/skin-catalogue.json'
-const RARITIES: Record<string, string> = { commune: 'common', rare: 'rare', epique: 'epic', legendaire: 'legendary' }
+const TEXTURES = "public/assets/textures/skins"
+const CATALOGUE = "src/game/data/skin-catalogue.json"
+const RARITIES: Record<string, string> = { commune: "common", rare: "rare", epique: "epic", legendaire: "legendary" }
 
 interface Source {
   id: string
@@ -33,15 +33,15 @@ interface Source {
   } | null
 }
 
-const from = resolve(process.argv[2] ?? '')
-const { skins } = JSON.parse(readFileSync(join(from, 'skins.json'), 'utf8')) as { skins: Source[] }
+const from = resolve(process.argv[2] ?? "")
+const { skins } = JSON.parse(readFileSync(join(from, "skins.json"), "utf8")) as { skins: Source[] }
 
 /** Copy one PNG of the pack, refusing anything else. */
 function copy(source: string, to: string) {
   const path = resolve(from, source)
 
   if (!path.startsWith(from + sep)) throw new Error(`Outside the pack: ${source}`)
-  if (readFileSync(path).toString('latin1', 1, 4) !== 'PNG') {
+  if (readFileSync(path).toString("latin1", 1, 4) !== "PNG") {
     throw new Error(`Not a PNG: ${source}`)
   }
 
@@ -58,7 +58,7 @@ for (const skin of skins) {
 
   if (!models.has(skin.arme) || !rarity) throw new Error(`Unknown: ${skin.id}`)
 
-  const id = skin.id.split('__')[1]!.replaceAll('_', '-')
+  const id = skin.id.split("__")[1]!.replaceAll("_", "-")
 
   if (!/^[a-z0-9-]+$/.test(id)) throw new Error(`Bad id: ${skin.id}`)
 
@@ -66,15 +66,15 @@ for (const skin of skins) {
   mkdirSync(folder, { recursive: true })
   const file = (suffix: string) => join(folder, `${id}${suffix}.png`)
   const { anime } = skin
-  copy(anime?.texture ?? skin.texture, file(''))
+  copy(anime?.texture ?? skin.texture, file(""))
   const glow = anime ? anime.emissive : skin.emissive
-  if (glow) copy(glow, file('-glow'))
-  copy(skin.vignette, file('-icon'))
+  if (glow) copy(glow, file("-glow"))
+  copy(skin.vignette, file("-icon"))
   ;(catalogue[skin.arme] ??= []).push({
     id,
     name: skin.nom,
     rarity,
-    ...(skin.collection === 'speciale' && { universal: true }),
+    ...(skin.collection === "speciale" && { universal: true }),
     ...(glow && { glow: true }),
     // Frames stacked in the image, frames a second, height of the image.
     ...(anime && {
@@ -83,5 +83,5 @@ for (const skin of skins) {
   })
 }
 
-writeFileSync(CATALOGUE, JSON.stringify(catalogue) + '\n')
+writeFileSync(CATALOGUE, JSON.stringify(catalogue) + "\n")
 console.log(`${skins.length} skins imported`)

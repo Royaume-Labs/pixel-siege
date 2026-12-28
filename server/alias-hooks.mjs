@@ -1,14 +1,15 @@
 /*
- * The `resolve` hook of the alias: `@/game/data/waves` is `src/game/data/waves.ts`.
- * A specifier without extension takes the extensions of the files of `src/`.
+ * The `resolve` hook of the alias: `@/game/data/waves` is `src/game/data/waves.ts`,
+ * for every file that runs in Node (the server, a tool, a script). A specifier
+ * without extension takes the extensions of the files of `src/`.
  */
-import { statSync } from 'node:fs'
+import { statSync } from "node:fs"
 
-const SRC = new URL('../src/', import.meta.url)
-const SUFFIXES = ['', '.ts', '.tsx', '.json', '/index.ts']
+const SRC = new URL("../src/", import.meta.url)
+const SUFFIXES = ["", ".ts", ".tsx", ".json", "/index.ts"]
 
 export async function resolve(specifier, context, nextResolve) {
-  if (!specifier.startsWith('@/')) return nextResolve(specifier, context)
+  if (!specifier.startsWith("@/")) return nextResolve(specifier, context)
 
   for (const suffix of SUFFIXES) {
     const url = new URL(specifier.slice(2) + suffix, SRC)
@@ -16,6 +17,6 @@ export async function resolve(specifier, context, nextResolve) {
   }
 
   const error = new Error(`Cannot find '${specifier}': no file of ${SRC} matches it`)
-  error.code = 'ERR_MODULE_NOT_FOUND'
+  error.code = "ERR_MODULE_NOT_FOUND"
   throw error
 }

@@ -5,24 +5,24 @@
  * its configuration file: nothing is to be configured. `TURN_URLS`,
  * `TURN_USERNAME` and `TURN_CREDENTIALS` name another relay instead.
  */
-import { createHash, randomBytes } from 'node:crypto'
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { dirname } from 'node:path'
-import type { Environment } from '../src/ui/voice/ice-servers.ts'
-import type { GameStore } from './game-store.ts'
+import { createHash, randomBytes } from "node:crypto"
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs"
+import { dirname } from "node:path"
+import type { Environment } from "@/ui/voice/ice-servers"
+import type { GameStore } from "./game-store.ts"
 
 /** The realm of the shipped relay: the key of a user is drawn from it. */
-export const TURN_REALM = 'pixel-siege'
+export const TURN_REALM = "pixel-siege"
 /** Where coturn listens, UDP and TCP: the ports the compose file publishes. */
 export const TURN_PORT = 3478
 /**
  * The users of coturn, in the data folder: its configuration file, where the
  * relay reads the pair at its start.
  */
-export const TURN_USERS_FILE = 'turnserver.conf'
+export const TURN_USERS_FILE = "turnserver.conf"
 /** The keys of the pair in the store, `null` until drawn or given. */
-const USERNAME = 'turn-username'
-const CREDENTIALS = 'turn-credentials'
+const USERNAME = "turn-username"
+const CREDENTIALS = "turn-credentials"
 
 export interface TurnPair {
   username: string
@@ -38,10 +38,10 @@ export interface TurnCredentials extends TurnPair {
 export function hostOf(address: string): string {
   const host = address
     .trim()
-    .replace(/^[a-z][a-z0-9+.-]*:\/\//i, '')
+    .replace(/^[a-z][a-z0-9+.-]*:\/\//i, "")
     .split(/[/?#]/, 1)[0]!
 
-  return host.startsWith('[') ? host.slice(0, host.indexOf(']') + 1) : host.replace(/:\d+$/, '')
+  return host.startsWith("[") ? host.slice(0, host.indexOf("]") + 1) : host.replace(/:\d+$/, "")
 }
 
 /**
@@ -56,8 +56,8 @@ export async function turnCredentials(env: Environment, store: GameStore): Promi
   ])
 
   const [username, credentials] = await Promise.all([
-    env.TURN_USERNAME || store.remember(USERNAME, `siege-${randomBytes(6).toString('hex')}`),
-    env.TURN_CREDENTIALS || store.remember(CREDENTIALS, randomBytes(24).toString('base64url')),
+    env.TURN_USERNAME || store.remember(USERNAME, `siege-${randomBytes(6).toString("hex")}`),
+    env.TURN_CREDENTIALS || store.remember(CREDENTIALS, randomBytes(24).toString("base64url")),
   ])
 
   return {
@@ -68,7 +68,7 @@ export async function turnCredentials(env: Environment, store: GameStore): Promi
 }
 
 /** The key coturn keeps for a long-term credential: it never stores the password itself. */
-const turnKey = ({ username, credentials }: TurnPair) => createHash('md5').update(`${username}:${TURN_REALM}:${credentials}`).digest('hex')
+const turnKey = ({ username, credentials }: TurnPair) => createHash("md5").update(`${username}:${TURN_REALM}:${credentials}`).digest("hex")
 
 /** The static account of coturn, as its configuration file states it: the realm, then the user and their key in hexadecimal. */
 const turnConfig = ({ username }: TurnPair, key: string) => `realm=${TURN_REALM}\nuser=${username}:0x${key}\n`
@@ -83,13 +83,13 @@ export function writeTurnUsers(path: string, pair: TurnPair): void {
   mkdirSync(dirname(path), { recursive: true })
 
   try {
-    if (readFileSync(path, 'utf8') === config) return
+    if (readFileSync(path, "utf8") === config) return
   } catch (error) {
     // A file yet to be written is the reason to go on; any other failure is not.
-    if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error
+    if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error
   }
 
-  writeFileSync(path, config, 'utf8')
+  writeFileSync(path, config, "utf8")
 }
 
 /**
@@ -101,7 +101,7 @@ export function withShippedRelay(env: Environment, pair: TurnPair, host: string)
 
   return {
     ...env,
-    TURN_URLS: [`turn:${host}:${TURN_PORT}?transport=udp`, `turn:${host}:${TURN_PORT}?transport=tcp`].join(','),
+    TURN_URLS: [`turn:${host}:${TURN_PORT}?transport=udp`, `turn:${host}:${TURN_PORT}?transport=tcp`].join(","),
     TURN_USERNAME: pair.username,
     TURN_CREDENTIALS: pair.credentials,
   }

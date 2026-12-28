@@ -4,8 +4,8 @@
  * being read in the game on the « Mises à jour » page. A release is announced
  * once, the first start that sees its heading.
  */
-import { HIGHLIGHTS_TITLE, isHighlights, type Release } from '../src/shared/changelog.ts'
-import type { GameStore } from './game-store.ts'
+import { HIGHLIGHTS_TITLE, isHighlights, type Release } from "@/shared/changelog"
+import type { GameStore } from "./game-store.ts"
 
 /** Discord refuses a longer message. */
 export const MESSAGE_MAX = 2000
@@ -64,7 +64,7 @@ export function messagesOf(text: string, max = MESSAGE_MAX): string[] {
     const window = rest.slice(0, max)
     const ends = [...window.matchAll(SENTENCE_END)]
     const sentence = ends.length ? (ends.at(-1)!.index ?? 0) + 1 : -1
-    const word = window.lastIndexOf(' ') + 1
+    const word = window.lastIndexOf(" ") + 1
     const cut = sentence > 0 ? sentence : word > 0 ? word : max
 
     messages.push(rest.slice(0, cut).trimEnd())
@@ -86,11 +86,11 @@ export function highlightsOf({ sections }: Release): string[] {
 }
 
 /** `2026-12-27` as a player reads it: « 27 décembre 2026 ». */
-const dayFormat = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long', timeZone: 'UTC' })
+const dayFormat = new Intl.DateTimeFormat("fr-FR", { dateStyle: "long", timeZone: "UTC" })
 
 /** The fields of a section, split when its bullets pass the limit of one field. */
 function sectionFields(title: string, bullets: string[]): ChangelogField[] {
-  const base = title.trim() || 'Nouveautés'
+  const base = title.trim() || "Nouveautés"
   const lines = bullets.flatMap((bullet) => messagesOf(bullet, FIELD_MAX - 2).map((part) => `• ${part}`))
 
   const chunks: string[][] = []
@@ -113,10 +113,10 @@ function sectionFields(title: string, bullets: string[]): ChangelogField[] {
   if (chunk.length) chunks.push(chunk)
 
   return chunks.map((value, at) => {
-    const suffix = chunks.length > 1 ? ` (${at + 1}/${chunks.length})` : ''
+    const suffix = chunks.length > 1 ? ` (${at + 1}/${chunks.length})` : ""
     return {
       name: `${base.slice(0, NAME_MAX - suffix.length)}${suffix}`,
-      value: value.join('\n'),
+      value: value.join("\n"),
     }
   })
 }
@@ -128,7 +128,7 @@ export function messagesOfRelease(release: Release, changelogUrl?: string): Chan
   const title = `🆕 Pixel Siege ${release.version}`.slice(0, TITLE_MAX)
   const date = `En ligne le ${dayFormat.format(new Date(`${release.date}T00:00:00Z`))} — toutes les nouveautés dans le jeu, page « Mises à jour ».`
   // A release with nothing to highlight still says its version and date.
-  if (!fields.length) fields.push({ name: HIGHLIGHTS_TITLE, value: 'Toutes les nouveautés dans le jeu.' })
+  if (!fields.length) fields.push({ name: HIGHLIGHTS_TITLE, value: "Toutes les nouveautés dans le jeu." })
 
   let used = title.length + date.length
   const kept: ChangelogField[] = []
@@ -149,7 +149,7 @@ export function messagesOfRelease(release: Release, changelogUrl?: string): Chan
         components: [
           {
             type: 1 as const,
-            components: [{ type: 2 as const, style: 5 as const, label: 'Voir le changelog complet', url: changelogUrl }],
+            components: [{ type: 2 as const, style: 5 as const, label: "Voir le changelog complet", url: changelogUrl }],
           },
         ],
       }),

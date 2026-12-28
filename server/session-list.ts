@@ -3,10 +3,10 @@
  * the server, never to the player who opened it, and the list is where each
  * finds it again, at any time.
  */
-import { createHash, randomBytes } from 'node:crypto'
-import type { IncomingMessage, ServerResponse } from 'node:http'
-import type { ListedRoom } from '../src/shared/types/room.ts'
-import { MAX_PLAYERS } from '../src/game/net/protocol.ts'
+import { createHash, randomBytes } from "node:crypto"
+import type { IncomingMessage, ServerResponse } from "node:http"
+import type { ListedRoom } from "@/shared/types/room"
+import { MAX_PLAYERS } from "@/game/net/protocol"
 
 export type { ListedRoom }
 
@@ -39,7 +39,7 @@ export interface KeptRoom {
 export const waveOf = (checkpoint: unknown) => {
   const wave = (checkpoint as { progression?: { wave?: unknown } } | null)?.progression?.wave
 
-  return typeof wave === 'number' && Number.isInteger(wave) && wave > 0 ? wave : 0
+  return typeof wave === "number" && Number.isInteger(wave) && wave > 0 ? wave : 0
 }
 
 /** Whether the whole squad sat in its pause menu when the host last reported the run. */
@@ -48,7 +48,7 @@ const pausedOf = (checkpoint: unknown) => (checkpoint as { paused?: unknown } | 
 /** A hidden code, under a name the list can still tell one game from another by. */
 const HIDDEN_SALT = randomBytes(16)
 
-const hiddenId = (code: string) => createHash('sha256').update(HIDDEN_SALT).update(code).digest('hex').slice(0, 16)
+const hiddenId = (code: string) => createHash("sha256").update(HIDDEN_SALT).update(code).digest("hex").slice(0, 16)
 
 /** A game told to `player`: their own gives its code back, another's private one keeps it. */
 export const listedRoom = (code: string, kept: KeptRoom, player?: string): ListedRoom => {
@@ -74,17 +74,17 @@ export const listedRoom = (code: string, kept: KeptRoom, player?: string): Liste
  * marked as such.
  * @returns False when the request is not about the list.
  */
-export function handleSessionList(relay: Pick<SessionRelay, 'list'>, request: IncomingMessage, response: ServerResponse): boolean {
-  const url = new URL(request.url ?? '/', 'http://localhost')
+export function handleSessionList(relay: Pick<SessionRelay, "list">, request: IncomingMessage, response: ServerResponse): boolean {
+  const url = new URL(request.url ?? "/", "http://localhost")
 
-  if (url.pathname !== '/api/sessions') return false
-  if (request.method !== 'GET') {
+  if (url.pathname !== "/api/sessions") return false
+  if (request.method !== "GET") {
     response.writeHead(405).end()
     return true
   }
 
   response
-    .writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' })
-    .end(JSON.stringify({ rooms: relay.list(url.searchParams.get('player') ?? undefined) }))
+    .writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" })
+    .end(JSON.stringify({ rooms: relay.list(url.searchParams.get("player") ?? undefined) }))
   return true
 }

@@ -13,23 +13,23 @@
  * counted waves live in the store, not in memory: a restart must not reset
  * them.
  */
-import { randomUUID } from 'node:crypto'
-import type { IncomingMessage, ServerResponse } from 'node:http'
-import { purchasePrice, waveReward } from '../src/game/data/pricing.ts'
-import { WAVES } from '../src/game/data/waves.ts'
-import { GOLD_ZOMBIE_KIND } from '../src/game/data/zombies/gold.ts'
-import { SPAWN_RULES } from '../src/game/data/zombies/spawn-rules.ts'
-import { ZOMBIES } from '../src/game/data/zombies/index.ts'
-import type { PaymentResult } from '../src/shared/types/wallet.ts'
-import type { createDiscordAuth } from './discord-auth.ts'
-import type { GameStore } from './game-store.ts'
-import { readBody } from './games-api.ts'
-import { log } from './log.ts'
-import { openReceipt, sealReceipt } from './roy-receipt.ts'
+import { randomUUID } from "node:crypto"
+import type { IncomingMessage, ServerResponse } from "node:http"
+import { purchasePrice, waveReward } from "@/game/data/pricing"
+import { WAVES } from "@/game/data/waves"
+import { GOLD_ZOMBIE_KIND } from "@/game/data/zombies/gold"
+import { SPAWN_RULES } from "@/game/data/zombies/spawn-rules"
+import { ZOMBIES } from "@/game/data/zombies/index"
+import type { PaymentResult } from "@/shared/types/wallet"
+import type { createDiscordAuth } from "./discord-auth.ts"
+import type { GameStore } from "./game-store.ts"
+import { readBody } from "./games-api.ts"
+import { log } from "./log.ts"
+import { openReceipt, sealReceipt } from "./roy-receipt.ts"
 
-const DEFAULT_URL = 'https://roy.leroyaume.fun'
+const DEFAULT_URL = "https://roy.leroyaume.fun"
 /** The two addresses of the ROY API: the dev one goes with the dev keys. */
-const API_URLS: Readonly<Record<string, string>> = { roy: 'https://roy.leroyaume.fun', 'dev-roy': 'https://dev-roy.leroyaume.fun' }
+const API_URLS: Readonly<Record<string, string>> = { roy: "https://roy.leroyaume.fun", "dev-roy": "https://dev-roy.leroyaume.fun" }
 const TIMEOUT_MS = 8000
 /** ROY one player can win in the game per UTC day. */
 const DAILY_REWARD = 12_000
@@ -50,22 +50,22 @@ const GILDED_JACKPOT_ROY = 500
 /** Share of the gilded bodies worth the jackpot: one in ten. The others drop 1, 5 or 10 like any kill. */
 const GILDED_JACKPOT_CHANCE = 0.1
 const ITEM_NAMES: Readonly<Record<string, string>> = {
-  weapon: 'arme',
-  upgrade: 'amélioration',
-  forge: 'amélioration de rareté',
-  armory: 'arme',
-  reroll: 'nouveau choix d’armes',
-  ammo: 'munitions',
-  grenade: 'grenade',
-  medkit: 'kit de soin',
-  'second-chance': 'seconde chance',
-  'tune-damage': 'amélioration des dégâts',
-  'tune-accuracy': 'amélioration de la précision',
-  'tune-magazine': 'amélioration du chargeur',
-  'tune-rate': 'amélioration de la cadence',
-  'tune-reload': 'amélioration du rechargement',
-  'tune-crit': 'amélioration des coups critiques',
-  'tune-pierce': 'amélioration perçante',
+  weapon: "arme",
+  upgrade: "amélioration",
+  forge: "amélioration de rareté",
+  armory: "arme",
+  reroll: "nouveau choix d’armes",
+  ammo: "munitions",
+  grenade: "grenade",
+  medkit: "kit de soin",
+  "second-chance": "seconde chance",
+  "tune-damage": "amélioration des dégâts",
+  "tune-accuracy": "amélioration de la précision",
+  "tune-magazine": "amélioration du chargeur",
+  "tune-rate": "amélioration de la cadence",
+  "tune-reload": "amélioration du rechargement",
+  "tune-crit": "amélioration des coups critiques",
+  "tune-pierce": "amélioration perçante",
 }
 
 export interface RoyConfig {
@@ -97,7 +97,7 @@ const gildedRoy = (roll: number, share: number) =>
 function lootIn(value: unknown, wave: number): Record<string, number> | null {
   if (value === undefined || value === null) return {}
 
-  if (typeof value !== 'object' || Array.isArray(value)) return null
+  if (typeof value !== "object" || Array.isArray(value)) return null
 
   const kills: Record<string, number> = {}
   let total = 0
@@ -132,19 +132,19 @@ function lootOf(kills: Record<string, number>, roll: () => number, wave: number)
 export function royConfig(env: Record<string, string | undefined>, signInConfigured: boolean): RoyConfig | null {
   if (!env.ROY_API_KEY) return null
   // Nobody to debit without knowing who plays.
-  if (!signInConfigured) throw new Error('ROY_API_KEY needs Discord sign-in')
+  if (!signInConfigured) throw new Error("ROY_API_KEY needs Discord sign-in")
 
   const given = env.ROY_API_BASE_URL
-  const url = (API_URLS[given ?? ''] ?? given ?? DEFAULT_URL).replace(/\/+$/, '')
+  const url = (API_URLS[given ?? ""] ?? given ?? DEFAULT_URL).replace(/\/+$/, "")
   const dailyReward = Number(env.ROY_DAILY_REWARD ?? DAILY_REWARD)
   const bankShare = Number(env.ROY_BANK_SHARE ?? BANK_SHARE)
   // A cap nobody can read is no cap: broken settings must stop the server,
   // and the key must not travel in clear to another address.
   if (!/^https:\/\//.test(url) && !/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(url)) {
-    throw new Error('ROY_API_BASE_URL must be roy, dev-roy, an https address, or a local test address')
+    throw new Error("ROY_API_BASE_URL must be roy, dev-roy, an https address, or a local test address")
   }
-  if (!Number.isInteger(dailyReward) || dailyReward < 0) throw new Error('ROY_DAILY_REWARD must be a whole number of ROY')
-  if (!Number.isFinite(bankShare) || bankShare <= 0 || bankShare > 1) throw new Error('ROY_BANK_SHARE must be between 0 and 1')
+  if (!Number.isInteger(dailyReward) || dailyReward < 0) throw new Error("ROY_DAILY_REWARD must be a whole number of ROY")
+  if (!Number.isFinite(bankShare) || bankShare <= 0 || bankShare > 1) throw new Error("ROY_BANK_SHARE must be between 0 and 1")
 
   return { apiKey: env.ROY_API_KEY, url, dailyReward, bankShare }
 }
@@ -153,8 +153,8 @@ export function royConfig(env: Record<string, string | undefined>, signInConfigu
 export function createRoyBank(send: typeof fetch = fetch) {
   const call = ({ apiKey, url }: RoyConfig, path: string, body?: object) =>
     send(url + path, {
-      method: body ? 'POST' : 'GET',
-      headers: { Authorization: `Bearer ${apiKey}`, ...(body && { 'Content-Type': 'application/json' }) },
+      method: body ? "POST" : "GET",
+      headers: { Authorization: `Bearer ${apiKey}`, ...(body && { "Content-Type": "application/json" }) },
       body: body && JSON.stringify(body),
       signal: AbortSignal.timeout(TIMEOUT_MS),
     })
@@ -180,11 +180,11 @@ export function createRoyBank(send: typeof fetch = fetch) {
   }> {
     // The same id is sent again: the API applies it once.
     const payment = { transactionID, discordID: discordId, amount, reason }
-    const attempt = () => call(settings, '/bank/payments', payment)
+    const attempt = () => call(settings, "/bank/payments", payment)
     let response = await attempt().catch(() => null)
     if (!response || response.status >= 500) response = await attempt()
     if (response.status === 404) {
-      return { result: 'unknown-player', balance: null }
+      return { result: "unknown-player", balance: null }
     }
     if (!response.ok && response.status !== 422) {
       throw new Error(`Payment ${payment.transactionID} refused: ${response.status}`)
@@ -192,7 +192,7 @@ export function createRoyBank(send: typeof fetch = fetch) {
 
     const { balance } = (await response.json()) as { balance?: number }
     return {
-      result: response.ok ? 'paid' : 'insufficient',
+      result: response.ok ? "paid" : "insufficient",
       balance: balance ?? (await balanceOf(settings, discordId)),
     }
   }
@@ -202,9 +202,9 @@ export function createRoyBank(send: typeof fetch = fetch) {
 
 export function createRoyApi(
   config: RoyConfig | null,
-  userOf: ReturnType<typeof createDiscordAuth>['userOf'],
+  userOf: ReturnType<typeof createDiscordAuth>["userOf"],
   store: GameStore,
-  { fetch: send = fetch, now = Date.now, random = Math.random, secret = '' } = {},
+  { fetch: send = fetch, now = Date.now, random = Math.random, secret = "" } = {},
 ) {
   /** The UTC day of `now`: the key of the daily caps. */
   const utcDay = () => new Date(now()).toISOString().slice(0, 10)
@@ -282,14 +282,14 @@ export function createRoyApi(
     }
 
     try {
-      order = JSON.parse(text ?? '') ?? {}
+      order = JSON.parse(text ?? "") ?? {}
     } catch {
       return null
     }
 
     const { item, wave, weapon } = order
 
-    if (typeof item !== 'string') return null
+    if (typeof item !== "string") return null
     if (!Number.isInteger(wave) || Number(wave) < 1) return null
 
     // The wave of the server, not the one asked: a run cannot shop at the
@@ -302,7 +302,7 @@ export function createRoyApi(
 
       const price = run && purchasePrice(item, run.tracked, weapon)
 
-      if (!run || price === null) return { run, price, transaction: '' }
+      if (!run || price === null) return { run, price, transaction: "" }
 
       const key = JSON.stringify([item, run.tracked, weapon ?? null])
       const open = await store.royOrder(discordId)
@@ -318,9 +318,9 @@ export function createRoyApi(
     const { tracked } = bought.run
     const outcome = await pay(settings, discordId, bought.price, `Pixel Siege : ${ITEM_NAMES[item]} (vague ${tracked})`, bought.transaction)
     await store.royForgetOrder(discordId)
-    log('roy purchase', { discord: discordId, item, wave: tracked, price: bought.price, result: outcome.result })
+    log("roy purchase", { discord: discordId, item, wave: tracked, price: bought.price, result: outcome.result })
 
-    if (outcome.result !== 'paid') return { ...outcome, receipt: null }
+    if (outcome.result !== "paid") return { ...outcome, receipt: null }
 
     const receipt = { discordID: discordId, transactionID: bought.transaction, item, price: bought.price, at: now() }
 
@@ -343,32 +343,32 @@ export function createRoyApi(
     let sealed: unknown
 
     try {
-      sealed = JSON.parse(text ?? '')?.receipt
+      sealed = JSON.parse(text ?? "")?.receipt
     } catch {
       return null
     }
 
-    const refused = (reason: string, result: PaymentResult = 'unavailable') => {
-      log('roy refund', { discord: discordId, reason, result })
+    const refused = (reason: string, result: PaymentResult = "unavailable") => {
+      log("roy refund", { discord: discordId, reason, result })
       return { result, balance: null }
     }
-    const proved = typeof sealed === 'string' ? openReceipt(secret, sealed) : null
+    const proved = typeof sealed === "string" ? openReceipt(secret, sealed) : null
 
-    if (!proved) return refused('forged')
-    if (proved.discordID !== discordId) return refused('another-player')
+    if (!proved) return refused("forged")
+    if (proved.discordID !== discordId) return refused("another-player")
 
     const purchase = await store.purchase(proved.transactionID)
 
     // The receipt only points at the purchase: the store says what it was.
     if (!purchase || purchase.player !== discordId || purchase.item !== proved.item || purchase.price !== proved.price || purchase.at !== proved.at) {
-      return refused('unknown')
+      return refused("unknown")
     }
-    if (purchase.refundedAt !== 0) return refused('already-refunded')
+    if (purchase.refundedAt !== 0) return refused("already-refunded")
 
     const age = now() - purchase.at
 
-    if (age < 0 || age > REFUND_WINDOW_MS) return refused('too-old')
-    if (paying.has(discordId)) return refused('under-way')
+    if (age < 0 || age > REFUND_WINDOW_MS) return refused("too-old")
+    if (paying.has(discordId)) return refused("under-way")
 
     paying.add(discordId)
 
@@ -376,12 +376,12 @@ export function createRoyApi(
       const day = utcDay()
       const budget = await budgetOf(settings, day)
 
-      if (budget === null) return refused('no-budget')
-      if ((await store.royEarned(day, discordId)) + purchase.price > settings.dailyReward) return refused('daily-cap')
-      if (purchase.price > budget) return refused('bank-cap')
+      if (budget === null) return refused("no-budget")
+      if ((await store.royEarned(day, discordId)) + purchase.price > settings.dailyReward) return refused("daily-cap")
+      if (purchase.price > budget) return refused("bank-cap")
       // Marked before the payout, and unmarked if the bank pays nothing: two
       // refunds of one purchase are never both paid.
-      if (!(await store.setPurchaseRefunded(purchase.transaction, now()))) return refused('already-refunded')
+      if (!(await store.setPurchaseRefunded(purchase.transaction, now()))) return refused("already-refunded")
 
       const payout = {
         transactionID: randomUUID(),
@@ -389,7 +389,7 @@ export function createRoyApi(
         amount: purchase.price,
         reason: `Pixel Siege : arme revendue (vague ${purchase.wave})`,
       }
-      const response = await call(settings, '/bank/payouts', payout)
+      const response = await call(settings, "/bank/payouts", payout)
 
       if (!response.ok) {
         await store.setPurchaseRefunded(purchase.transaction, null)
@@ -398,12 +398,12 @@ export function createRoyApi(
 
       await store.roySpendBudget(day, budget - purchase.price)
       await store.royEarn(day, discordId, purchase.price)
-      log('roy refund', { discord: discordId, item: purchase.item, wave: purchase.wave, price: purchase.price, result: 'paid' })
+      log("roy refund", { discord: discordId, item: purchase.item, wave: purchase.wave, price: purchase.price, result: "paid" })
 
       const { balance } = (await response.json()) as { balance?: number }
 
       return {
-        result: 'paid',
+        result: "paid",
         balance: balance ?? null,
       }
     } finally {
@@ -417,7 +417,7 @@ export function createRoyApi(
 
     if (kept !== null) return kept
 
-    const bank = await call(settings, '/bank')
+    const bank = await call(settings, "/bank")
 
     if (!bank.ok) return null
 
@@ -435,7 +435,7 @@ export function createRoyApi(
     } | null = null
 
     try {
-      body = JSON.parse(text ?? '') as {
+      body = JSON.parse(text ?? "") as {
         wave?: unknown
         kills?: unknown
       } | null
@@ -468,13 +468,13 @@ export function createRoyApi(
     const loot = run.reached > reached ? lootOf(kills, random, Number(wave)) : 0
     const amount = waveReward(run.tracked) + loot
     const kept = (reason: string) => {
-      log('roy reward', { discord: discordId, wave: run.tracked, loot, result: reason })
+      log("roy reward", { discord: discordId, wave: run.tracked, loot, result: reason })
       return { amount: 0, balance: null }
     }
 
-    if (run.rewardedAt && now() - run.rewardedAt < REWARD_SPACING_MS) return kept('too-soon')
-    if ((await store.royEarned(utcDay(), discordId)) + amount > settings.dailyReward) return kept('daily-cap')
-    if (paying.has(discordId)) return kept('under-way')
+    if (run.rewardedAt && now() - run.rewardedAt < REWARD_SPACING_MS) return kept("too-soon")
+    if ((await store.royEarned(utcDay(), discordId)) + amount > settings.dailyReward) return kept("daily-cap")
+    if (paying.has(discordId)) return kept("under-way")
 
     paying.add(discordId)
 
@@ -482,21 +482,21 @@ export function createRoyApi(
       const day = utcDay()
       const budget = await budgetOf(settings, day)
 
-      if (budget === null) return kept('no-budget')
+      if (budget === null) return kept("no-budget")
 
-      if (amount > budget) return kept('bank-cap')
+      if (amount > budget) return kept("bank-cap")
       // Counted before the payout: one that fails unanswered may have passed.
       await store.roySpendBudget(day, budget - amount)
       await store.royEarn(day, discordId, amount)
       await store.royRewardedAt(discordId, now())
       const payout = { transactionID: randomUUID(), discordID: discordId, amount, reason: `Pixel Siege : vague ${run.tracked} passée` }
-      const response = await call(settings, '/bank/payouts', payout)
+      const response = await call(settings, "/bank/payouts", payout)
 
       if (!response.ok) return kept(`bank-${response.status}`)
 
       const { balance } = (await response.json()) as { balance?: number }
 
-      log('roy reward', { discord: discordId, wave: run.tracked, loot, result: 'paid' })
+      log("roy reward", { discord: discordId, wave: run.tracked, loot, result: "paid" })
       return {
         amount,
         balance: balance ?? null,
@@ -507,13 +507,13 @@ export function createRoyApi(
   }
 
   const reply = (response: ServerResponse, status: number, body?: object) => {
-    response.writeHead(status, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }).end(body && JSON.stringify(body))
+    response.writeHead(status, { "Content-Type": "application/json", "Cache-Control": "no-store" }).end(body && JSON.stringify(body))
   }
 
   async function answer(request: IncomingMessage, response: ServerResponse, pathname: string) {
     const user = userOf(request)
 
-    if (pathname === '/api/roy/wallet' && request.method === 'GET') {
+    if (pathname === "/api/roy/wallet" && request.method === "GET") {
       if (!config || !user) return reply(response, 200, { enabled: false })
       // Each read asks the bank: a member cannot rally it through this server.
       if (tooMany(user.id, WALLET_BURST)) return reply(response, 429)
@@ -522,13 +522,13 @@ export function createRoyApi(
       return reply(response, 200, { enabled: true, balance })
     }
 
-    const actions = { '/api/roy/purchases': purchase, '/api/roy/refunds': refund, '/api/roy/rewards': reward }
+    const actions = { "/api/roy/purchases": purchase, "/api/roy/refunds": refund, "/api/roy/rewards": reward }
     const action = actions[pathname as keyof typeof actions]
 
-    if (!action || request.method !== 'POST') return reply(response, 404)
+    if (!action || request.method !== "POST") return reply(response, 404)
     if (!config || !user) return reply(response, 404)
     // A JSON type cannot be sent by another site without its consent.
-    if (request.headers['content-type'] !== 'application/json') {
+    if (request.headers["content-type"] !== "application/json") {
       return reply(response, 415)
     }
     if (tooMany(user.id, ACTION_BURST)) return reply(response, 429)
@@ -539,12 +539,12 @@ export function createRoyApi(
 
   /** @returns False when the request is not about ROY. */
   return (request: IncomingMessage, response: ServerResponse): boolean => {
-    const { pathname } = new URL(request.url ?? '/', 'http://localhost')
+    const { pathname } = new URL(request.url ?? "/", "http://localhost")
 
-    if (!pathname.startsWith('/api/roy/')) return false
+    if (!pathname.startsWith("/api/roy/")) return false
 
     answer(request, response, pathname).catch((error: unknown) => {
-      console.error('ROY request failed', error)
+      console.error("ROY request failed", error)
       reply(response, 502)
     })
     return true

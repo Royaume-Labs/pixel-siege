@@ -1,20 +1,20 @@
-import { createServer } from 'node:http'
-import type { AddressInfo } from 'node:net'
-import WebSocket from 'ws'
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
-import { MAX_PLAYERS, SESSION_ENDPOINT } from '../src/game/net/protocol.ts'
-import type { SessionMessage } from '../src/game/net/session.ts'
-import { SocketSession } from '../src/game/net/socket-session.ts'
-import { attachSessionRelay } from './session-relay.ts'
-import { TEST_DATABASE_URL, testStore } from './test-store.ts'
+import { createServer } from "node:http"
+import type { AddressInfo } from "node:net"
+import WebSocket from "ws"
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest"
+import { MAX_PLAYERS, SESSION_ENDPOINT } from "@/game/net/protocol"
+import type { SessionMessage } from "@/game/net/session"
+import { SocketSession } from "@/game/net/socket-session"
+import { attachSessionRelay } from "./session-relay.ts"
+import { TEST_DATABASE_URL, testStore } from "./test-store.ts"
 
-const testing = testStore('session-relay')
+const testing = testStore("session-relay")
 const server = createServer()
 const relay = attachSessionRelay(server)
-let url = ''
+let url = ""
 
 beforeAll(async () => {
-  vi.spyOn(console, 'error').mockImplementation(() => {})
+  vi.spyOn(console, "error").mockImplementation(() => {})
   await new Promise<void>((resolve) => server.listen(0, resolve))
   const { port } = server.address() as AddressInfo
   url = `ws://localhost:${port}${SESSION_ENDPOINT}`
@@ -34,46 +34,46 @@ function player(key?: string) {
 
 const eventually = (check: () => void) => vi.waitFor(check)
 
-describe('session relay', () => {
-  it('relays between host and player, and cleans up', async () => {
+describe("session relay", () => {
+  it("relays between host and player, and cleans up", async () => {
     const host = player()
     const guest = player()
     const code = await host.session.host()
     await guest.session.join(code.toLowerCase())
-    await eventually(() => expect(host.inbox).toEqual([{ type: 'peer-joined', id: 1 }]))
+    await eventually(() => expect(host.inbox).toEqual([{ type: "peer-joined", id: 1 }]))
 
-    const start = { type: 'start-run', seed: 'A', difficulty: 'normal' } as const
+    const start = { type: "start-run", seed: "A", difficulty: "normal" } as const
     host.session.send(start)
     guest.session.send(start) // Only the host may: rejected.
-    guest.session.send({ type: 'input', data: 'jump' })
-    host.session.send({ type: 'snapshot', data: 1 })
+    guest.session.send({ type: "input", data: "jump" })
+    host.session.send({ type: "snapshot", data: 1 })
     await eventually(() => {
-      expect(host.inbox.slice(1)).toEqual(expect.arrayContaining([start, { type: 'input', data: 'jump', from: 1 }]))
+      expect(host.inbox.slice(1)).toEqual(expect.arrayContaining([start, { type: "input", data: "jump", from: 1 }]))
       expect(host.inbox).toHaveLength(3)
-      expect(guest.inbox.slice(1)).toEqual([start, { type: 'snapshot', data: 1 }])
+      expect(guest.inbox.slice(1)).toEqual([start, { type: "snapshot", data: 1 }])
     })
 
     guest.session.leave()
-    await eventually(() => expect(host.inbox.at(-1)).toEqual({ type: 'peer-left', id: 1 }))
+    await eventually(() => expect(host.inbox.at(-1)).toEqual({ type: "peer-left", id: 1 }))
     host.session.leave()
     await eventually(() => expect(relay.size).toBe(0))
   })
 
-  it('hands the session over when the host leaves', async () => {
+  it("hands the session over when the host leaves", async () => {
     const host = player()
     const guest = player()
     const code = await host.session.host()
     await guest.session.join(code)
-    host.session.send({ type: 'start-run', seed: 'A', difficulty: 'normal' })
+    host.session.send({ type: "start-run", seed: "A", difficulty: "normal" })
     host.session.send({
-      type: 'checkpoint',
+      type: "checkpoint",
       data: { wave: 3 },
     })
     await eventually(() => expect(guest.inbox).toHaveLength(2))
     host.session.leave()
     await eventually(() =>
       expect(guest.inbox.at(-1)).toEqual({
-        type: 'promoted',
+        type: "promoted",
         present: [1],
       }),
     )
@@ -83,14 +83,14 @@ describe('session relay', () => {
     await eventually(() => expect(relay.size).toBe(0))
   })
 
-  it('keeps a run everybody left, and gives each their seat back', async () => {
-    const first = player('a'.repeat(32))
-    const second = player('b'.repeat(32))
+  it("keeps a run everybody left, and gives each their seat back", async () => {
+    const first = player("a".repeat(32))
+    const second = player("b".repeat(32))
     const code = await first.session.host()
     await second.session.join(code)
-    first.session.send({ type: 'start-run', seed: 'A', difficulty: 'hard' })
+    first.session.send({ type: "start-run", seed: "A", difficulty: "hard" })
     first.session.send({
-      type: 'checkpoint',
+      type: "checkpoint",
       data: { wave: 7 },
     })
     first.session.leave()
@@ -98,36 +98,36 @@ describe('session relay', () => {
     second.session.leave()
     await eventually(() => expect(relay.size).toBe(0))
 
-    const back = player('b'.repeat(32))
+    const back = player("b".repeat(32))
     await back.session.join(code)
     expect([back.session.id, back.session.isHost]).toEqual([1, true])
     expect(back.session.takeCheckpoint()).toEqual({ wave: 7 })
-    await eventually(() => expect(back.inbox).toEqual([{ type: 'start-run', seed: 'A', difficulty: 'hard' }]))
-    const other = player('a'.repeat(32))
+    await eventually(() => expect(back.inbox).toEqual([{ type: "start-run", seed: "A", difficulty: "hard" }]))
+    const other = player("a".repeat(32))
     await other.session.join(code)
     expect([other.session.id, other.session.isHost]).toEqual([0, false])
     expect(other.session.takeCheckpoint()).toBeUndefined()
 
     // A finished run is forgotten with its session.
-    back.session.send({ type: 'checkpoint', data: null })
+    back.session.send({ type: "checkpoint", data: null })
     other.session.leave()
     back.session.leave()
     await eventually(() => expect(relay.size).toBe(0))
-    await expect(player().session.join(code)).rejects.toThrow('Unknown code')
+    await expect(player().session.join(code)).rejects.toThrow("Unknown code")
   })
 
-  it('refuses an unknown code and a full session', async () => {
-    await expect(player().session.join('NOPE0')).rejects.toThrow('Unknown code')
+  it("refuses an unknown code and a full session", async () => {
+    await expect(player().session.join("NOPE0")).rejects.toThrow("Unknown code")
     const players = Array.from({ length: MAX_PLAYERS }, player)
     const code = await players[0].session.host()
 
     for (const { session } of players.slice(1)) await session.join(code)
 
-    await expect(player().session.join(code)).rejects.toThrow('full')
+    await expect(player().session.join(code)).rejects.toThrow("full")
     players[0].session.leave()
   })
 
-  it('passes chat to everyone and signals to the one they name', async () => {
+  it("passes chat to everyone and signals to the one they name", async () => {
     const [host, guest, other] = [
       player(),
       player(),
@@ -136,54 +136,54 @@ describe('session relay', () => {
     const code = await host.session.host()
     await guest.session.join(code)
     await other.session.join(code)
-    const chats = (inbox: SessionMessage[]) => inbox.filter((message) => message.type === 'chat')
-    const signals = (inbox: SessionMessage[]) => inbox.filter((message) => message.type === 'signal')
+    const chats = (inbox: SessionMessage[]) => inbox.filter((message) => message.type === "chat")
+    const signals = (inbox: SessionMessage[]) => inbox.filter((message) => message.type === "signal")
 
-    guest.session.send({ type: 'signal', to: 2, data: 'one' })
-    guest.session.send({ type: 'signal', data: 'all' })
+    guest.session.send({ type: "signal", to: 2, data: "one" })
+    guest.session.send({ type: "signal", data: "all" })
 
     for (let line = 0; line < 8; line++) {
-      guest.session.send({ type: 'chat', text: ` salut\n${line} ` })
+      guest.session.send({ type: "chat", text: ` salut\n${line} ` })
     }
 
-    host.session.send({ type: 'chat', text: 'fin' })
+    host.session.send({ type: "chat", text: "fin" })
 
     await eventually(() => expect(chats(guest.inbox)).toHaveLength(6))
     // A burst is cut short, and lines are cleaned.
     expect(chats(host.inbox)).toHaveLength(6)
-    expect(chats(other.inbox)[0]).toEqual({ type: 'chat', text: 'salut 0', from: 1 })
-    expect(signals(host.inbox)).toEqual([{ type: 'signal', from: 1, data: 'all' }])
+    expect(chats(other.inbox)[0]).toEqual({ type: "chat", text: "salut 0", from: 1 })
+    expect(signals(host.inbox)).toEqual([{ type: "signal", from: 1, data: "all" }])
     expect(signals(other.inbox)).toHaveLength(2)
     expect(signals(guest.inbox)).toEqual([])
     host.session.leave()
   })
 
-  it('refuses a malformed first message', async () => {
+  it("refuses a malformed first message", async () => {
     const socket = new WebSocket(url)
-    const reply = new Promise<string>((resolve) => socket.addEventListener('message', (event) => resolve(String(event.data))))
-    socket.addEventListener('open', () => socket.send('not json'))
-    expect(await reply).toContain('Malformed message')
+    const reply = new Promise<string>((resolve) => socket.addEventListener("message", (event) => resolve(String(event.data))))
+    socket.addEventListener("open", () => socket.send("not json"))
+    expect(await reply).toContain("Malformed message")
   })
 
-  it('stops a code guesser', async () => {
+  it("stops a code guesser", async () => {
     // Room codes are short: a tenth wrong one in ten minutes closes the door.
-    let reason = ''
+    let reason = ""
 
-    for (let attempt = 0; attempt < 12 && reason !== 'Too many attempts'; attempt++) {
+    for (let attempt = 0; attempt < 12 && reason !== "Too many attempts"; attempt++) {
       reason = await player()
-        .session.join('ZZZZZ')
+        .session.join("ZZZZZ")
         .then(
-          () => '',
+          () => "",
           (error: Error) => error.message,
         )
     }
 
-    expect(reason).toBe('Too many attempts')
+    expect(reason).toBe("Too many attempts")
   })
 
-  it('pings a silent socket, and cuts off one that never answers', async () => {
+  it("pings a silent socket, and cuts off one that never answers", async () => {
     vi.useFakeTimers({
-      toFake: ['setInterval', 'clearInterval'],
+      toFake: ["setInterval", "clearInterval"],
     })
     const beating = createServer()
 
@@ -192,7 +192,7 @@ describe('session relay', () => {
     const { port } = beating.address() as AddressInfo
     const answered = new WebSocket(`ws://localhost:${port}${SESSION_ENDPOINT}`)
     const mute = new WebSocket(`ws://localhost:${port}${SESSION_ENDPOINT}`)
-    const opened = (socket: WebSocket) => new Promise<void>((resolve) => socket.on('open', resolve))
+    const opened = (socket: WebSocket) => new Promise<void>((resolve) => socket.on("open", resolve))
     await Promise.all([
       opened(answered),
       opened(mute),
@@ -200,7 +200,7 @@ describe('session relay', () => {
     // A socket that died without closing: the pings are never answered.
     mute.pong = () => {}
     let pings = 0
-    answered.on('ping', () => pings++)
+    answered.on("ping", () => pings++)
 
     vi.advanceTimersByTime(30_000)
     await vi.waitFor(() => expect(pings).toBe(1))
@@ -217,8 +217,8 @@ describe('session relay', () => {
   })
 })
 
-describe.skipIf(!TEST_DATABASE_URL)('a run the server lost', () => {
-  it('is found again after a restart, before any checkpoint', async () => {
+describe.skipIf(!TEST_DATABASE_URL)("a run the server lost", () => {
+  it("is found again after a restart, before any checkpoint", async () => {
     const store = await testing.open()
 
     const first = createServer()
@@ -228,7 +228,7 @@ describe.skipIf(!TEST_DATABASE_URL)('a run the server lost', () => {
     const { port } = first.address() as AddressInfo
     const host = new SocketSession(`ws://localhost:${port}${SESSION_ENDPOINT}`)
     const code = await host.host()
-    host.send({ type: 'start-run', seed: 'A', difficulty: 'normal' })
+    host.send({ type: "start-run", seed: "A", difficulty: "normal" })
     // The server dies before the host sent its first checkpoint.
     await vi.waitFor(async () => expect(await store.loadRoom(code)).not.toBeNull())
     host.leave()
@@ -247,14 +247,14 @@ describe.skipIf(!TEST_DATABASE_URL)('a run the server lost', () => {
     expect(back.isHost).toBe(true)
     // No checkpoint yet: the run starts over, but the room is there.
     expect(back.takeCheckpoint()).toBeUndefined()
-    await eventually(() => expect(inbox).toContainEqual({ type: 'start-run', seed: 'A', difficulty: 'normal' }))
+    await eventually(() => expect(inbox).toContainEqual({ type: "start-run", seed: "A", difficulty: "normal" }))
     back.leave()
     second.close()
     await store.close()
   })
 })
 
-describe('a store that answers late', () => {
+describe("a store that answers late", () => {
   /** A store that takes its time to read a room. */
   function slow() {
     const saved = new Map<string, string>()
@@ -280,12 +280,12 @@ describe('a store that answers late', () => {
       [key: string]: unknown
     }[] = []
 
-    socket.on('message', (data) => inbox.push(JSON.parse(String(data))))
-    return new Promise<typeof socket>((resolve) => socket.on('open', () => resolve(socket))).then((ready) => ({ socket: ready, inbox }))
+    socket.on("message", (data) => inbox.push(JSON.parse(String(data))))
+    return new Promise<typeof socket>((resolve) => socket.on("open", () => resolve(socket))).then((ready) => ({ socket: ready, inbox }))
   }
 
-  it('gives one seat to a socket whose next messages come before the answer', async () => {
-    vi.spyOn(console, 'error').mockImplementation(() => {})
+  it("gives one seat to a socket whose next messages come before the answer", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {})
     const late = createServer()
     const { store, loadRoom } = slow()
     const relay = attachSessionRelay(late, undefined, store)
@@ -295,12 +295,12 @@ describe('a store that answers late', () => {
     const { socket, inbox } = await opened(`ws://localhost:${port}${SESSION_ENDPOINT}`)
 
     // A second hello before the first is answered: it is refused as that of a seated player.
-    socket.send(JSON.stringify({ type: 'host' }))
-    socket.send(JSON.stringify({ type: 'host' }))
-    await vi.waitFor(() => expect(inbox.some((message) => message.type === 'welcome')).toBe(true))
+    socket.send(JSON.stringify({ type: "host" }))
+    socket.send(JSON.stringify({ type: "host" }))
+    await vi.waitFor(() => expect(inbox.some((message) => message.type === "welcome")).toBe(true))
     await new Promise((resolve) => setTimeout(resolve, 100))
 
-    const welcomes = inbox.filter((message) => message.type === 'welcome')
+    const welcomes = inbox.filter((message) => message.type === "welcome")
 
     expect(welcomes).toHaveLength(1)
     expect(welcomes[0]).toMatchObject({ host: true })
@@ -311,8 +311,8 @@ describe('a store that answers late', () => {
     late.close()
   })
 
-  it('never gives two hosts the same code', async () => {
-    vi.spyOn(console, 'error').mockImplementation(() => {})
+  it("never gives two hosts the same code", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {})
     const late = createServer()
     const relay = attachSessionRelay(late, undefined, slow().store)
 
@@ -324,11 +324,11 @@ describe('a store that answers late', () => {
       opened(address),
     ])
 
-    for (const { socket } of hosts) socket.send(JSON.stringify({ type: 'host' }))
+    for (const { socket } of hosts) socket.send(JSON.stringify({ type: "host" }))
 
-    await vi.waitFor(() => expect(hosts.flatMap(({ inbox }) => inbox).filter((message) => message.type === 'welcome')).toHaveLength(2))
+    await vi.waitFor(() => expect(hosts.flatMap(({ inbox }) => inbox).filter((message) => message.type === "welcome")).toHaveLength(2))
 
-    const codes = hosts.map(({ inbox }) => inbox.find((message) => message.type === 'welcome')!.code)
+    const codes = hosts.map(({ inbox }) => inbox.find((message) => message.type === "welcome")!.code)
 
     expect(new Set(codes).size).toBe(2)
     expect(relay.size).toBe(2)
@@ -339,9 +339,9 @@ describe('a store that answers late', () => {
   })
 })
 
-describe('what the relay says about rooms', () => {
-  it('tells the members of a room, and when it is gone for good', async () => {
-    const gaël = { id: '42', name: 'Gaël', avatarUrl: 'https://cdn.example/g.png?size=32' }
+describe("what the relay says about rooms", () => {
+  it("tells the members of a room, and when it is gone for good", async () => {
+    const gaël = { id: "42", name: "Gaël", avatarUrl: "https://cdn.example/g.png?size=32" }
     const said: {
       code: string
       members: (typeof gaël)[]
@@ -382,7 +382,7 @@ describe('what the relay says about rooms', () => {
     guarded.close()
   })
 
-  it('reserves a room the first player to join hosts', async () => {
+  it("reserves a room the first player to join hosts", async () => {
     const guarded = createServer()
     const relay = attachSessionRelay(guarded)
 
@@ -398,11 +398,11 @@ describe('what the relay says about rooms', () => {
   })
 })
 
-describe('skins of a session', () => {
-  it('shows what the server read, never what a player claims', async () => {
+describe("skins of a session", () => {
+  it("shows what the server read, never what a player claims", async () => {
     const guarded = createServer()
     let joined = 0
-    attachSessionRelay(guarded, undefined, undefined, () => ({ rifle: joined++ ? 'camo' : 'royal' }))
+    attachSessionRelay(guarded, undefined, undefined, () => ({ rifle: joined++ ? "camo" : "royal" }))
     await new Promise<void>((resolve) => guarded.listen(0, resolve))
     const { port } = guarded.address() as AddressInfo
     const address = `ws://localhost:${port}${SESSION_ENDPOINT}`
@@ -410,19 +410,19 @@ describe('skins of a session', () => {
     const guest = new SocketSession(address)
     await guest.join(await host.host())
     await eventually(() => {
-      expect(host.skinsOf(1)).toEqual({ rifle: 'camo' })
-      expect(guest.skinsOf(0)).toEqual({ rifle: 'royal' })
+      expect(host.skinsOf(1)).toEqual({ rifle: "camo" })
+      expect(guest.skinsOf(0)).toEqual({ rifle: "royal" })
     })
     guest.send({
-      type: 'peer-skins',
+      type: "peer-skins",
       id: 0,
       skins: {},
     } as never)
-    host.send({ type: 'chat', text: 'after' })
+    host.send({ type: "chat", text: "after" })
     await new Promise<void>((resolve) => {
-      guest.receive((message) => message.type === 'chat' && resolve())
+      guest.receive((message) => message.type === "chat" && resolve())
     })
-    expect(host.skinsOf(0)).toEqual({ rifle: 'royal' })
+    expect(host.skinsOf(0)).toEqual({ rifle: "royal" })
     host.leave()
     guest.leave()
     guarded.close()
