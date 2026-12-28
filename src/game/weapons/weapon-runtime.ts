@@ -1,6 +1,6 @@
 import { RARITIES } from '@/game/data/rarities'
 import { tuneCap, tuneFactor, type Tunes, type TuneStat } from '@/game/data/stations'
-import { duplicateAmmoRefill, fireRateMultiplier, magazineSize, reloadMultiplier, startingAmmo } from '@/game/weapons/weapon-modifiers'
+import { duplicateAmmoRefill, fireRateMultiplier, magazineSize, reloadMultiplier, reserveSize, startingAmmo } from '@/game/weapons/weapon-modifiers'
 import type { TriggerState, WeaponDefinition } from '@/game/weapons/types'
 
 const RARITY_INDEX = new Map(RARITIES.map((rarity, index) => [rarity.id, index]))
@@ -67,10 +67,11 @@ export class WeaponRuntime {
     /** Damage factor of the rarity. */
     this.damageMul = rarity.mul
     this.level = 0
-    this.ammoMax = definition.stats.ammoMax ?? Infinity
+    const baseAmmoMax = definition.stats.ammoMax ?? Infinity
+    this.ammoMax = reserveSize(baseAmmoMax, mods)
     this.magSize = magazineSize(definition.stats.mag ?? Infinity, rarity, mods)
     this.mag = this.magSize
-    this.ammo = startingAmmo(this.ammoMax, ammoFactor, mods)
+    this.ammo = startingAmmo(baseAmmoMax, ammoFactor, mods)
     this.initialAmmo = this.ammo
     /** Per-instance trigger state (burst counters, toggles…). */
     this.triggerState = {}
@@ -111,7 +112,7 @@ export class WeaponRuntime {
    * @returns Ammunition actually added.
    */
   refillDuplicateAmmo(): number {
-    if (this.ammoMax === Infinity) return 0
+    if (this.ammoMax === Infinity || this.ammo >= this.ammoMax) return 0
 
     const before = this.ammo
     this.ammo = Math.min(this.ammoMax, this.ammo + duplicateAmmoRefill(this.ammoMax))
@@ -128,6 +129,7 @@ export class WeaponRuntime {
     if (!Number.isFinite(amount) || amount < 0) {
       throw new RangeError('Ammo amount must be a non-negative finite number')
     }
+    if (this.ammo >= this.ammoMax) return 0
 
     const before = this.ammo
     this.ammo = Math.min(this.ammoMax, this.ammo + amount)
@@ -155,6 +157,38 @@ export class WeaponRuntime {
     if (base === undefined) return this.magSize
 
     return Math.round(magazineSize(base, this.rarity, mods) * tuneFactor(tunes, 'magazine'))
+  }
+
+  /**
+   * Fit the sizes baked at creation to the mods of the player taking it.
+   * A weapon put on the ground before or after a mod keeps the share it has.
+   */
+  applyCarrierMods(mods: readonly string[]) {
+    const magSize = this.magazine(mods)
+
+    if (Number.isFinite(this.magSize) && Number.isFinite(magSize) && magSize !== this.magSize) {
+      const earlier = this.magSize
+      this.magSize = magSize
+      this.mag = earlier > 0 ? Math.round((this.mag * magSize) / earlier) : magSize
+    }
+
+    if (Number.isFinite(this.magSize)) this.mag = Math.min(this.magSize, this.mag)
+
+    const ammoMax = reserveSize(this.definition.stats.ammoMax ?? Infinity, mods)
+
+    if (Number.isFinite(this.ammoMax) && Number.isFinite(ammoMax) && ammoMax !== this.ammoMax) {
+      const earlier = this.ammoMax
+      this.ammoMax = ammoMax
+      this.ammo = earlier > 0 ? Math.round((this.ammo * ammoMax) / earlier) : this.ammo
+      this.initialAmmo = earlier > 0 ? Math.round((this.initialAmmo * ammoMax) / earlier) : this.initialAmmo
+    } else if (!Number.isFinite(ammoMax)) {
+      this.ammoMax = ammoMax
+    }
+
+    if (Number.isFinite(this.ammoMax)) {
+      this.ammo = Math.min(this.ammoMax, this.ammo)
+      this.initialAmmo = Math.min(this.ammoMax, this.initialAmmo)
+    }
   }
 
   /**

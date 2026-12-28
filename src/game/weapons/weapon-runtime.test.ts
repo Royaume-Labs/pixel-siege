@@ -53,11 +53,14 @@ describe('WeaponRuntime', () => {
       mods: ['bigmag'],
     })
 
-    // round(12 * 1.4) = 17, round(96 * 0.5 * 1.4) = 67
+    // round(12 * 1.4) = 17, round(96 * 0.5 * 1.4) = 67, round(96 * 1.4) = 134
     expect(runtime.magSize).toBe(17)
     expect(runtime.mag).toBe(17)
+    expect(runtime.ammoMax).toBe(134)
     expect(runtime.ammo).toBe(67)
     expect(runtime.initialAmmo).toBe(67)
+    expect(runtime.addAmmo(1000)).toBe(67)
+    expect(runtime.ammo).toBe(134)
   })
 
   it('keeps infinite stores for a melee definition', () => {

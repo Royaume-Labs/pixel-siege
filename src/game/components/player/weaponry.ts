@@ -1,4 +1,5 @@
 import { SIDEARMS } from '@/game/data/sidearms'
+import type { Tunes, TuneStat } from '@/game/data/stations'
 import { COMBAT_TUNING } from '@/game/data/weapon-profiles'
 import type { WeaponRegistry } from '@/game/weapons/weapon-registry'
 import type { WeaponRuntime } from '@/game/weapons/weapon-runtime'
@@ -9,6 +10,16 @@ export const MAIN_SLOT = 0
 export const SIDE_SLOT = 1
 
 const slotOf = (id: string) => (SIDEARMS.has(id) ? SIDE_SLOT : MAIN_SLOT)
+
+const mergeTunes = (base: Tunes, next: Tunes): Tunes => {
+  const merged: Tunes = { ...base }
+
+  for (const [stat, level] of Object.entries(next) as [TuneStat, number][]) {
+    if (level > (merged[stat] ?? 0)) merged[stat] = level
+  }
+
+  return merged
+}
 
 export interface GiveWeaponOptions {
   rarityIdx?: number
@@ -133,7 +144,10 @@ export class Weaponry {
    *
    * @returns `taken` is false when a duplicate has nothing to give.
    */
-  take(runtime: WeaponRuntime): {
+  take(
+    runtime: WeaponRuntime,
+    mods: readonly string[] = [],
+  ): {
     taken: boolean
     dropped: WeaponRuntime | null
   } {
@@ -142,10 +156,20 @@ export class Weaponry {
 
     if (same) {
       const upgraded = same.upgradeRarity(runtime.rarityIdx)
+      const merged = mergeTunes(same.tunes, runtime.tunes)
+      const tuned = Object.entries(merged).some(([stat, level]) => level > (same.tunes[stat as TuneStat] ?? 0))
+      const magazineUp = (merged.magazine ?? 0) > (same.tunes.magazine ?? 0)
+      same.tunes = merged
+
+      if (magazineUp && Number.isFinite(same.magSize)) {
+        same.magSize = same.magazine(mods)
+        same.mag = same.magSize
+      }
+
       const rounds = runtime.ammo + runtime.mag
       const added = Number.isFinite(rounds) ? same.addAmmo(rounds) : 0
       return {
-        taken: upgraded || added > 0,
+        taken: upgraded || tuned || added > 0,
         dropped: null,
       }
     }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { RARITIES } from '@/game/data/rarities'
-import { MOD_EFFECTS, damageMultiplier, duplicateAmmoRefill, fireRateMultiplier, hasMod, magazineSize, reloadMultiplier, spreadMultiplier, startingAmmo, weaponDamage } from '@/game/weapons/weapon-modifiers'
+import { MOD_EFFECTS, damageMultiplier, duplicateAmmoRefill, fireRateMultiplier, hasMod, magazineSize, reloadMultiplier, reserveSize, spreadMultiplier, startingAmmo, weaponDamage } from '@/game/weapons/weapon-modifiers'
 
 describe('weapon modifiers', () => {
   it('reads mod identifiers from the run mod list', () => {
@@ -45,6 +45,13 @@ describe('weapon modifiers', () => {
     expect(startingAmmo(96, 1, ['bigmag'])).toBe(134)
     expect(startingAmmo(96, 0.5, ['bigmag'])).toBe(67)
     expect(startingAmmo(Infinity, 0.5, [])).toBe(Infinity)
+  })
+
+  it('scales the reserve capacity with bigmag', () => {
+    expect(reserveSize(96, [])).toBe(96)
+    expect(reserveSize(96, ['bigmag'])).toBe(134)
+    expect(reserveSize(96, ['bigmag:2'])).toBe(173)
+    expect(reserveSize(Infinity, ['bigmag'])).toBe(Infinity)
   })
 
   it('computes the weapon damage from base damage, rarity and hawk', () => {

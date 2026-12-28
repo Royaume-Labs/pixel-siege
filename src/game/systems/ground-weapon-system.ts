@@ -77,7 +77,9 @@ export class GroundWeaponSystem {
 
     if (!item) return false
 
-    const { taken, dropped } = player.weaponry.take(item.runtime)
+    item.runtime.applyCarrierMods(player.mods)
+
+    const { taken, dropped } = player.weaponry.take(item.runtime, player.mods)
 
     if (!taken) return false
 

@@ -1,17 +1,11 @@
 /* What the player carries: at the start, from a save, and when it changes. */
 import type { SavedKit } from '@/shared/types/saved-game'
-import { MAIN_SLOT, SIDE_SLOT } from '@/game/components/player/weaponry'
+import { MAIN_SLOT } from '@/game/components/player/weaponry'
 import type { Game } from '@/game/core/game'
 import { WEAPON_EVENTS } from '@/game/weapons/weapon-events'
 
 /** The knife of the arrival, carried where the big weapon will go. */
 export const KNIFE_ID = 'axe'
-
-/** What a run of the kingdom really starts with, once the arrival is over. */
-export const KINGDOM_START: readonly [string, number][] = [
-  ['rifle', MAIN_SLOT],
-  ['pistol', SIDE_SLOT],
-]
 
 /** Give the starting weapons of the run, or the ones of a saved game. */
 export function giveStartingWeapons(game: Game) {
@@ -22,16 +16,8 @@ export function giveStartingWeapons(game: Game) {
   for (const id of game.runWeapons) {
     weaponry.pushStartingWeapon(game.weaponRegistry.createInstance(id, { rarityIdx: 0, ammoFactor: difficulty.startAmmo, mods: player.mods }))
   }
-  // The kingdom is reached with an assault rifle and a pistol.
-  if (game.world?.kingdom && game.runWeapons.join() === KNIFE_ID) {
-    weaponry.reset()
-
-    for (const [id, slot] of KINGDOM_START) {
-      weaponry.pushStartingWeapon(game.weaponRegistry.createInstance(id, { rarityIdx: 0, ammoFactor: difficulty.startAmmo, mods: player.mods }), slot)
-    }
-
-    weaponry.select(MAIN_SLOT, { silent: true })
-  }
+  // The deployment weapons of the difficulty: the big one is in hand first.
+  if (game.world?.kingdom && game.runWeapons.length === 2) weaponry.select(MAIN_SLOT, { silent: true })
 }
 
 /** The weapon in hand changed outside the combat system. */
@@ -46,13 +32,17 @@ export function restoreKit(game: Game, { weapons, mods, guard, supplies }: Saved
   const player = game.player!
   player.supplies = { grenade: 0, medkit: 0, ...supplies }
 
-  for (const id of mods) game.progression!.applyMod(id)
-
   player.weaponry.reset()
+  player.mods.length = 0
+
+  for (const entry of mods) {
+    const [id, level] = entry.split(':')
+    game.progression!.applyMod(id!, level ? Number(level) || 1 : 1)
+  }
 
   for (const { id, rarity, mag, ammo, tunes = {}, tags = {} } of weapons) {
     const weapon = game.weaponRegistry.createInstance(id, { rarityIdx: rarity, mods: player.mods })
-    weapon.tunes = tunes
+    weapon.tunes = { ...tunes }
     weapon.tags = { ...tags }
     weapon.magSize = weapon.magazine(player.mods)
     weapon.mag = mag ?? Infinity

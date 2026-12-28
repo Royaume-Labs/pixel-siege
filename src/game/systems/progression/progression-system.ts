@@ -380,6 +380,14 @@ export class ProgressionSystem {
         weapon.mag = weapon.magSize
       }
 
+      if (weapon.ammoMax !== Infinity) {
+        weapon.ammoMax = Math.round(weapon.ammoMax * growth)
+      }
+
+      if (weapon.initialAmmo !== Infinity) {
+        weapon.initialAmmo = Math.round(weapon.initialAmmo * growth)
+      }
+
       if (weapon.ammo !== Infinity) {
         weapon.ammo = Math.round(weapon.ammo * growth)
       }

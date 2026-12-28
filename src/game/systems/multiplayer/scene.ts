@@ -49,7 +49,12 @@ export function createScene(context: LinkContext, act: (action: SceneAction) => 
         const runtime = context.weapons.createInstance(weapon, { rarityIdx: rarity })
         runtime.tunes = { ...tunes }
         runtime.tags = { ...tags }
-        if (Number.isFinite(runtime.magSize)) runtime.magSize = runtime.magazine([])
+
+        if (Number.isFinite(runtime.magSize)) {
+          runtime.magSize = runtime.magazine([])
+          runtime.mag = runtime.magSize
+        }
+
         ground?.add(runtime, x, y, z)
         known = snapshot()
       } else {

@@ -2,13 +2,75 @@
 
 Ce que les joueurs lisent : seulement ce qu'ils voient et ressentent, jamais
 de technique. À chaque démarrage du serveur, le bot Discord annonce sur son
-salon la dernière version de ce fichier qui n'a pas encore été annoncée.
-Chaque puce est un message : écrivez-les en français, courtes, concrètes.
+salon la dernière version de ce fichier qui n'a pas encore été annoncée : une
+carte courte avec les puces de sa rubrique `### À retenir` (6 au plus).
+Tout le reste de la version s'affiche dans le jeu, page « Mises à jour ».
+Écrivez les puces en français, courtes et concrètes.
 Une version est annoncée quand son en-tête `## [x.y.z] - AAAA-MM-JJ` est dans le
 fichier : ajoutez-le au moment de la publier, jamais avant. Chaque version n'est
 annoncée qu'une fois.
 
+## [0.3.0] - 2026-12-27
+
+### À retenir
+
+- Nouvel accueil : barre de navigation en haut, et votre opérateur en 3D qui marche, court, vise, tire et salue.
+- L'écran d'accueil lance ou reprend une partie solo ; l'onglet Multijoueur remplace l'onglet Jouer.
+- Une page Mises à jour affiche tout le journal, version par version.
+- Chaque difficulté a ses propres armes de déploiement.
+- Les réglages sont rangés en cartes, et les touches suivent les lettres de votre clavier.
+- Un message confirme chaque achat réussi dans la boutique et le vestiaire.
+
+### Accueil et navigation
+
+- Nouvelle barre de navigation en haut : sections du jeu, mises à jour, musique, paramètres et profil Discord avec les ROY.
+- L'accueil montre votre opérateur avec la tenue et le skin de fusil choisis : il marche, court, équipe son arme, vise, tire, recharge et salue en boucle.
+- L'écran d'accueil propose de démarrer une partie solo, ou de reprendre une partie en cours.
+- L'onglet Jouer disparaît de la navigation, remplacé par Multijoueur : parties publiques, rejoindre par code ou héberger une partie.
+- Le menu Multijoueur se passe du panneau Briefing à droite ; la liste des modes gagne toute la largeur.
+- Les boutons Retour en bas des pages sont retirés : on quitte une page avec Échap ou la barre du haut.
+
+### Mises à jour
+
+- La page Mises à jour reprend la disposition des statistiques : les versions à gauche, tout le contenu de la version à droite.
+- Le bot Discord n'envoie plus qu'une seule carte courte par version, avec les points importants ; le reste se lit dans le jeu.
+
+### Boutique et équipement
+
+- Un message « Achat réussi » s'affiche un instant après l'achat d'un skin ou d'une pièce.
+- Le solde ROY ne flotte plus dans la boutique : il reste en haut à droite avec le profil.
+- Le filtre de la boutique est aligné à gauche.
+- Dans la boutique, Précédent et Suivant passent en pied de fiche, en petits boutons.
+- Dans le casier, Précédent et Suivant permettent de passer d'une arme à l'autre sans revenir à la liste.
+
+### Réglages
+
+- Chaque section des réglages est présentée dans sa propre carte.
+- En modifiant une touche, l'interface affiche la lettre de votre clavier : sur AZERTY, appuyer sur Z affiche bien Z.
+
+### Difficultés et parties
+
+- Chaque difficulté a ses armes de déploiement : AK-47 et Desert Eagle en facile, M4A1 et pistolet en normal, SCAR-H et P226 en difficile, fusil à pompe et machette en cauchemar.
+- Reprendre une partie ne laisse plus les zombies attaquer derrière l'écran de chargement : la vague ne démarre qu'une fois le soldat et son arme prêts.
+- Le chargement d'une reprise n'attend plus la musique d'arrivée.
+
+### Jeu
+
+- Les améliorations d'établi restent sur leur arme quand on la range, la ramasse, en récupère un doublon ou reprend la partie.
+- Le bonus Chargeurs XL augmente aussi le maximum de munitions et suit les armes ramassées ou échangées.
+- Un bonus amélioré plusieurs fois n'est plus perdu au chargement d'une partie reprise.
+- L'établi affiche la taille réelle du chargeur de l'arme.
+
 ## [0.2.0] - 2026-12-27
+
+### À retenir
+
+- Toute l'interface est refaite : un look de FPS militaire, sombre et lisible.
+- Seconde chance : elle s'achète quand vous tombez, une seule fois par partie.
+- Le jour et la nuit se voient, et les zombies tués rapportent de nouveau des ROY.
+- Écran multijoueur refait : parties publiques à rejoindre en un clic.
+- Les bonus ont des niveaux et des raretés, et se votent en fin de vague.
+- La boutique et le vestiaire : skins d'armes et pièces du soldat s'achètent en ROY.
 
 ### Multijoueur
 

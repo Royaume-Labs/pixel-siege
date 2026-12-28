@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { TUNES } from '@/game/data/stations'
 import { COMBAT_TUNING } from '@/game/data/weapon-profiles'
 import { createWeaponRegistry } from '@/game/weapons/weapon-arsenal'
 import { MAIN_SLOT, SIDE_SLOT, Weaponry } from '@/game/components/player/weaponry'
@@ -244,6 +245,23 @@ describe('Weaponry', () => {
 
     const empty = new Weaponry()
     expect(() => empty.consumeShot(1)).not.toThrow()
+  })
+
+  it('keeps the best tunes of both weapons when taking a duplicate', () => {
+    const { registry, weaponry } = setup()
+    weaponry.giveWeapon(registry, 'pistol')
+    const carried = weaponry.current!
+    expect(carried.tune('damage', [])).toBe(true)
+    const ground = registry.createInstance('pistol')
+    expect(ground.tune('magazine', [])).toBe(true)
+    ground.mag = ground.magSize
+
+    const outcome = weaponry.take(ground)
+
+    expect(outcome).toEqual({ taken: true, dropped: null })
+    expect(carried.tunes).toEqual({ damage: 1, magazine: 1 })
+    expect(carried.magSize).toBe(Math.round(12 * (1 + TUNES.magazine.step)))
+    expect(carried.mag).toBe(carried.magSize)
   })
 
   it('resets every field', () => {

@@ -26,10 +26,10 @@ function hudRarity(index: number) {
 
 /** Each characteristic of a weapon that has one, now and one level up. */
 function hudTunes(weapon: WeaponRuntime, mods: readonly string[], wave: number): HudTune[] {
-  const value: Record<TuneStat, (tunes: Tunes) => string> = {
+  const value: Record<TuneStat, (tunes: Tunes, current?: boolean) => string> = {
     damage: (tunes) => decimal.format(weapon.definition.stats.damage * weapon.damageMul * tuneFactor(tunes, 'damage')),
     accuracy: (tunes) => `${Math.round(tuneFactor(tunes, 'accuracy') * 100)} % de dispersion`,
-    magazine: (tunes) => (weapon.magSize === Infinity ? '—' : `${weapon.magazine(mods, tunes)} balles`),
+    magazine: (tunes, current = false) => (weapon.magSize === Infinity ? '—' : `${current ? weapon.magSize : weapon.magazine(mods, tunes)} balles`),
     rate: (tunes) => `${Math.round(60 / (weapon.definition.stats.cooldown * tuneFactor(tunes, 'rate')))} T/m`,
     reload: (tunes) => `${decimal.format((weapon.definition.stats.reload || 1) * tuneFactor(tunes, 'reload'))} s`,
     crit: (tunes) => `${Math.round(critChance(tunes) * 100)} % de coups critiques`,
@@ -49,7 +49,7 @@ function hudTunes(weapon: WeaponRuntime, mods: readonly string[], wave: number):
       levels: cap,
       locked: full ? locked : null,
       price: tunePrice(stat, { id: weapon.id, rarity: weapon.rarityIdx }, wave),
-      now: value[stat](weapon.tunes),
+      now: value[stat](weapon.tunes, true),
       next: value[stat]({ ...weapon.tunes, [stat]: Math.min(TUNE_LEVELS, level + 1) }),
     }
   })

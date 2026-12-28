@@ -266,11 +266,12 @@ describe('mods and shield', () => {
   it('grows magazines and reserve with bigmag by level, and stops at its top', () => {
     const { progression, player } = setup()
     const pistol = player.weaponry.current!
-    const { magSize, ammo } = pistol
+    const { magSize, ammo, ammoMax } = pistol
 
     progression.applyMod('bigmag')
     expect(pistol.magSize).toBe(Math.round(magSize * 1.4))
     expect(pistol.mag).toBe(pistol.magSize)
+    expect(pistol.ammoMax).toBe(Math.round(ammoMax * 1.4))
     expect(pistol.ammo).toBe(Math.round(ammo * 1.4))
 
     // The second level adds to the first, it does not replace it.
@@ -278,11 +279,13 @@ describe('mods and shield', () => {
     expect(player.mods).toEqual(['bigmag:2'])
     expect(pistol.magSize).toBe(Math.round(magSize * 1.8))
     expect(pistol.mag).toBe(pistol.magSize)
+    expect(pistol.ammoMax).toBe(Math.round(Math.round(ammoMax * 1.4) * (1.8 / 1.4)))
     expect(pistol.ammo).toBe(Math.round(Math.round(ammo * 1.4) * (1.8 / 1.4)))
 
     progression.applyMod('bigmag')
     expect(player.mods).toEqual(['bigmag:3'])
     expect(pistol.magSize).toBe(Math.round(magSize * bigMagMultiplier(['bigmag:3'])))
+    expect(pistol.ammoMax).toBe(Math.round(Math.round(Math.round(ammoMax * 1.4) * (1.8 / 1.4)) * (2.2 / 1.8)))
 
     // bigmag reaches three levels: a fourth changes nothing.
     progression.applyMod('bigmag')

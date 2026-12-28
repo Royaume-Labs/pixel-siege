@@ -144,6 +144,6 @@ export function applyRow(player: Player, row: Row, weapons?: WeaponRegistry) {
 
   if (weapons && held && player.weaponry.current?.id !== held) {
     player.weaponry.reset()
-    player.weaponry.pushStartingWeapon(weapons.createInstance(held))
+    player.weaponry.pushStartingWeapon(weapons.createInstance(held, { mods: player.mods }))
   }
 }

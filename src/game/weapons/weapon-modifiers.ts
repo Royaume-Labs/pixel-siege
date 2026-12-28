@@ -74,6 +74,10 @@ export const recoilMultiplier = (mods: readonly string[]): number => 1 - Math.mi
 /** Magazine and reserve of a weapon, as a multiple of their size. */
 export const bigMagMultiplier = (mods: readonly string[]) => 1 + MOD_EFFECTS.BIG_MAG_MULTIPLIER * modLevel(mods, 'bigmag')
 
+/** Reserve capacity of a weapon, with the bigmag mod. `Infinity` for melee. */
+export const reserveSize = (baseAmmoMax: number, mods: readonly string[]) =>
+  baseAmmoMax === Infinity ? Infinity : Math.round(baseAmmoMax * bigMagMultiplier(mods))
+
 /** Blast of an explosive round at its level. */
 export function explosiveRound(mods: readonly string[]) {
   const level = modLevel(mods, 'explosive')

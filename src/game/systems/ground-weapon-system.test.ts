@@ -75,6 +75,40 @@ describe('GroundWeaponSystem', () => {
     expect(system.items).toHaveLength(1)
   })
 
+  it('fits a picked-up weapon to the mods of who takes it', () => {
+    const { system, player, registry, lay } = setup('pistol')
+    player.mods.push('bigmag')
+    const rifle = registry.require('rifle')
+    lay('rifle', 1)
+
+    expect(system.pickUp(player)).toBe(true)
+
+    const held = player.weaponry.current!
+    expect(held.id).toBe('rifle')
+    expect(held.magSize).toBe(Math.round((rifle.stats.mag ?? 0) * 1.4))
+    expect(held.ammoMax).toBe(Math.round((rifle.stats.ammoMax ?? 0) * 1.4))
+    expect(held.ammo).toBe(held.ammoMax)
+  })
+
+  it('keeps the tunes of a ground weapon when fitting it to the carrier mods', () => {
+    const { system, player, registry } = setup('pistol')
+    player.mods.push('bigmag')
+    const runtime = registry.createInstance('rifle', { rarityIdx: 2 })
+    expect(runtime.tune('magazine', [])).toBe(true)
+    expect(runtime.tune('magazine', [])).toBe(true)
+    runtime.magSize = runtime.magazine([])
+    runtime.mag = runtime.magSize
+    system.add(runtime, 1, 0, 0)
+
+    expect(system.pickUp(player)).toBe(true)
+
+    const held = player.weaponry.current!
+    expect(held.tunes).toEqual({ magazine: 2 })
+    expect(held.magSize).toBe(runtime.magazine(player.mods))
+    expect(held.mag).toBe(held.magSize)
+    expect(held.ammo).toBe(held.ammoMax)
+  })
+
   it('drops the weapon in hand with its ammunition', () => {
     const { system, player, held } = setup('axe', 'smg')
     player.weaponry.current!.mag = 3
