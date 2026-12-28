@@ -175,6 +175,107 @@
 
 /* Statistics: a label, a gauge, a share. */
 .stats-list {
+/* A way into a shop: a picture drawn behind its title, the whole tile one button. */
+.ui-preview-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  width: 100%;
+  min-height: calc(300 * var(--ui-unit));
+  padding: 0;
+  overflow: hidden;
+  font-family: var(--font-body);
+  text-align: left;
+  color: var(--color-text);
+  background: radial-gradient(ellipse at 50% 38%, rgb(240 180 60 / 0.1), transparent 62%), linear-gradient(180deg, #1a1d21, #0a0b0d);
+  border: 1px solid var(--color-line-strong);
+  cursor: pointer;
+  transition:
+    border-color var(--duration),
+    box-shadow var(--duration);
+}
+
+/* The title reads over the picture: dark under it, the text above all. */
+.ui-preview-tile::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 62%;
+  background: linear-gradient(180deg, transparent, rgb(6 7 9 / 0.98) 60%);
+  pointer-events: none;
+}
+
+.ui-preview-tile__stage,
+.ui-preview-tile__stage canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.ui-preview-tile__stage canvas {
+  display: block;
+}
+
+.ui-preview-tile__tag {
+  position: absolute;
+  top: calc(12 * var(--ui-unit));
+  right: calc(12 * var(--ui-unit));
+  z-index: 2;
+  margin: 0;
+}
+
+.ui-preview-tile__text {
+  position: relative;
+  z-index: 1;
+  padding: calc(14 * var(--ui-unit)) calc(18 * var(--ui-unit)) calc(18 * var(--ui-unit));
+}
+
+.ui-preview-tile__title {
+  display: block;
+  font-family: var(--font-display);
+  font-size: calc(36 * var(--ui-unit));
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text);
+  transition: color var(--duration);
+}
+
+.ui-preview-tile__subtitle {
+  display: block;
+  margin-top: calc(4 * var(--ui-unit));
+  font-size: calc(14 * var(--ui-unit));
+  letter-spacing: 0.01em;
+  color: var(--color-text-dim);
+}
+
+.ui-preview-tile:hover,
+.ui-preview-tile:focus-visible {
+  border-color: var(--color-accent);
+  outline: none;
+  box-shadow: 0 0 0 1px var(--color-accent) inset;
+}
+
+.ui-preview-tile:hover .ui-preview-tile__title,
+.ui-preview-tile:focus-visible .ui-preview-tile__title {
+  color: var(--color-accent);
+}
+
+/* Still to come: the plate stays opaque, the picture darker, the title dimmed. Nothing opens. */
+.ui-preview-tile:disabled {
+  border-color: var(--color-line);
+  cursor: default;
+}
+
+.ui-preview-tile:disabled .ui-preview-tile__stage {
+  filter: brightness(0.7);
+}
+
+.ui-preview-tile:disabled .ui-preview-tile__title {
+  color: var(--color-text-dim);
+}
+
   display: flex;
   flex-direction: column;
   gap: calc(8 * var(--ui-unit));

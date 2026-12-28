@@ -10,6 +10,8 @@ import { useTalk } from '@/app/use-talk'
 import { GAME_STATES } from '@/game/core/constants'
 import { DIFFICULTIES, squadDifficulty } from '@/game/data/difficulties'
 import { WEAPONS } from '@/game/data/weapons'
+import { ownedLook } from '@/game/data/wardrobe'
+import { createModelShowcase } from '@/game/render/model-showcase'
 import { RoyWallet } from '@/game/net/roy-wallet'
 import { KingdomMap } from '@/game/world/royaume/kingdom-map'
 import type { BindableAction } from '@/shared/constants/controls'
@@ -83,6 +85,7 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
   const createHandsPreview = useCallback((canvas: HTMLCanvasElement) => game!.createHandsPreview(canvas), [game])
   const heroSkins = skins.account?.equipped
   const createHeroPreview = useCallback((canvas: HTMLCanvasElement) => game!.createHeroPreview(canvas, heroSkins ?? {}), [game, heroSkins])
+  const createShowcase = useCallback((canvas: HTMLCanvasElement) => createModelShowcase(canvas, game!.modelFactory), [game])
   const [difficulty, setDifficulty] = useState('normal')
   const state = useGameState(game)
   const bestiary = bestiaryEntries(useBestiary())
@@ -276,6 +279,14 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
   if (failed) return <WebglScreen />
   if (maintenance) return <MaintenanceScreen />
 
+  // The wardrobe sells and dresses the soldier with the same pieces.
+  const wardrobeSale = {
+    ...wardrobe!,
+    account: wardrobeAccount.account,
+    owned: wardrobeAccount.owned,
+    onBuy: wardrobeAccount.buy,
+    onRefresh: wardrobeAccount.refresh,
+  }
   return (
     <>
       <canvas className="app-canvas" ref={canvasRef} />
@@ -382,24 +393,22 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
           onResumeGame={resumeGame}
           onDeleteGame={(id) => deleteGame(id).catch(reportSaveError)}
           shop={{
-            account: skins.account,
-            createPreview: createHandsPreview,
-            onBuy: skins.buy,
-            onWear: (weapon, skin) => void skins.wear(weapon, skin),
-            onRefresh: skins.refresh,
+            weapons: {
+              account: skins.account,
+              createPreview: createHandsPreview,
+              onBuy: skins.buy,
+              onWear: (weapon, skin) => void skins.wear(weapon, skin),
+              onRefresh: skins.refresh,
+            },
+            character: { ...wardrobeSale, saved: worn, onChange: saveWardrobe, onBuyOutfit: wardrobeAccount.buyOutfit, onClaimGift: wardrobeAccount.claimGift },
+            createShowcase,
           }}
           locker={{
             account: skins.account,
             createPreview: createHandsPreview,
             onWear: (weapon, skin) => void skins.wear(weapon, skin),
           }}
-          wardrobe={{
-            ...wardrobe!,
-            account: wardrobeAccount.account,
-            owned: wardrobeAccount.owned,
-            onBuy: wardrobeAccount.buy,
-            onRefresh: () => void wardrobeAccount.refresh(),
-          }}
+          wardrobe={wardrobeSale}
           hero={{ createPreview: createHeroPreview }}
           savedWardrobe={savedWardrobe}
           onWardrobeChange={saveWardrobe}
