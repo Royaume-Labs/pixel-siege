@@ -4,8 +4,8 @@
  * `tools/character/import-wardrobe.ts`. Shared with the server, which alone
  * decides what a player pays and owns.
  */
-import { deepFreeze } from '@/shared/utils/deep-freeze'
-import catalogue from '@/game/data/wardrobe-catalogue.json' with { type: 'json' }
+import { deepFreeze } from "@/shared/utils/deep-freeze"
+import catalogue from "@/game/data/wardrobe-catalogue.json" with { type: "json" }
 
 export const WARDROBE_SLOTS: readonly string[] = catalogue.slots
 export const WARDROBE_COLLECTIONS = catalogue.collections
@@ -13,12 +13,24 @@ export const WARDROBE_COLLECTIONS = catalogue.collections
 /** Piece worn in each slot, `''` for none; an absent slot keeps the default. */
 export type SoldierLook = Readonly<Record<string, string>>
 
+/** What the slots of the wardrobe are called, as the player reads them. */
+export const SLOT_LABELS: Readonly<Record<string, string>> = deepFreeze({
+  casque: "Casque",
+  visage: "Visage",
+  haut: "Haut",
+  pantalon: "Pantalon",
+  gants: "Gants",
+  bottes: "Bottes",
+  dos: "Dos",
+  ecusson: "Écusson",
+})
+
 const KINGDOM = WARDROBE_COLLECTIONS[0]!
 
 /** The first soldier of the kingdom. */
 export const DEFAULT_LOOK: SoldierLook = KINGDOM.outfits[0]!.pieces
 
-export type WardrobeRarity = 'common' | 'rare' | 'epic' | 'legendary' | 'exclusive'
+export type WardrobeRarity = "common" | "rare" | "epic" | "legendary" | "exclusive"
 
 /**
  * Price of one piece, by rarity. Eight common pieces make an outfit for an
@@ -35,11 +47,11 @@ export const WARDROBE_RARITIES: Readonly<
     }
   >
 > = deepFreeze({
-  common: { name: 'Commune', color: '#9a9aa5', price: 120 },
-  rare: { name: 'Rare', color: '#2d7fe0', price: 300 },
-  epic: { name: 'Épique', color: '#9b3fd0', price: 700 },
-  legendary: { name: 'Légendaire', color: '#e8a317', price: 1500 },
-  exclusive: { name: 'Exclusif', color: '#ef3b5d', price: 4000 },
+  common: { name: "Commune", color: "#9a9aa5", price: 120 },
+  rare: { name: "Rare", color: "#2d7fe0", price: 300 },
+  epic: { name: "Épique", color: "#9b3fd0", price: 700 },
+  legendary: { name: "Légendaire", color: "#e8a317", price: 1500 },
+  exclusive: { name: "Exclusif", color: "#ef3b5d", price: 4000 },
 })
 
 /**
@@ -48,27 +60,27 @@ export const WARDROBE_RARITIES: Readonly<
  * than all.
  */
 const COLLECTION_RARITIES: Readonly<Record<string, WardrobeRarity>> = deepFreeze({
-  royaume: 'common',
-  gendarmerie: 'rare',
-  romains: 'rare',
-  pirates: 'rare',
-  mecaniciens: 'rare',
-  explorateurs: 'rare',
-  survivants: 'rare',
-  chevaliers: 'epic',
-  samourais: 'epic',
-  alchimistes: 'epic',
-  cultes: 'epic',
-  steampunk: 'epic',
-  cyberpunk: 'epic',
-  biomecaniques: 'epic',
-  saisonniers: 'epic',
-  gardiens: 'legendary',
-  elementaires: 'legendary',
-  esprits: 'legendary',
-  rainette: 'legendary',
-  bots: 'exclusive',
-  giletsjaunes: 'rare',
+  royaume: "common",
+  gendarmerie: "rare",
+  romains: "rare",
+  pirates: "rare",
+  mecaniciens: "rare",
+  explorateurs: "rare",
+  survivants: "rare",
+  chevaliers: "epic",
+  samourais: "epic",
+  alchimistes: "epic",
+  cultes: "epic",
+  steampunk: "epic",
+  cyberpunk: "epic",
+  biomecaniques: "epic",
+  saisonniers: "epic",
+  gardiens: "legendary",
+  elementaires: "legendary",
+  esprits: "legendary",
+  rainette: "legendary",
+  bots: "exclusive",
+  giletsjaunes: "rare",
 })
 
 const PIECES = new Map(WARDROBE_COLLECTIONS.flatMap(({ file, pieces }) => pieces.map(({ id, slot }) => [id, { slot, file }] as const)))
@@ -109,7 +121,7 @@ export const piecePrice = (piece: string): number | null => {
 export const OUTFIT_DISCOUNTS: Readonly<Record<WardrobeRarity, number>> = deepFreeze({ common: 0.3, rare: 0.2, epic: 0.15, legendary: 0.1, exclusive: 0.05 })
 
 /** Share taken off a piece bought with its whole outfit, by its rarity. */
-export const outfitDiscount = (piece: string): number => OUTFIT_DISCOUNTS[rarityOfPiece(piece) ?? 'common']
+export const outfitDiscount = (piece: string): number => OUTFIT_DISCOUNTS[rarityOfPiece(piece) ?? "common"]
 
 /** Price of a piece bought with its whole outfit. */
 export const outfitPiecePrice = (piece: string): number | null => {
@@ -137,7 +149,7 @@ export const outfitKey = ({ collection, number }: Outfit) => `${collection}:${nu
 
 /** The outfit a key names, `undefined` when there is none for sale. */
 export const outfitByKey = (key: string): Outfit | undefined => {
-  const [collection, number] = key.split(':')
+  const [collection, number] = key.split(":")
   return outfitOf(collection, Number(number))
 }
 
@@ -156,10 +168,10 @@ export function outfitDeal({ pieces }: Outfit, owned: ReadonlySet<string>) {
 }
 
 /** Whether a piece may be worn: nothing, a free piece, or one the player owns. */
-export const canWear = (piece: string, owned: ReadonlySet<string>) => piece === '' || FREE_PIECES.has(piece) || owned.has(piece)
+export const canWear = (piece: string, owned: ReadonlySet<string>) => piece === "" || FREE_PIECES.has(piece) || owned.has(piece)
 
 function fits(slot: string, piece: unknown): piece is string {
-  return piece === '' || PIECES.get(piece as string)?.slot === slot
+  return piece === "" || PIECES.get(piece as string)?.slot === slot
 }
 
 /** Every slot of a look, unknown pieces replaced by the default ones. */
@@ -180,12 +192,12 @@ export function ownedLook(look: SoldierLook, owned: ReadonlySet<string>): Record
 /** A look as one line of eight ids, for the replicated player rows. */
 export function encodeLook(look: SoldierLook): string {
   const full = fullLook(look)
-  return WARDROBE_SLOTS.map((slot) => full[slot]).join(',')
+  return WARDROBE_SLOTS.map((slot) => full[slot]).join(",")
 }
 
 /** Reads the line of another machine. */
 export function decodeLook(line: string): SoldierLook {
-  const pieces = line.split(',')
+  const pieces = line.split(",")
 
   if (pieces.length !== WARDROBE_SLOTS.length) return {}
 

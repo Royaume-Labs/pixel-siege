@@ -5,19 +5,20 @@
  * confirmation. The pictures come collection by collection; what is still to
  * come is said.
  */
-import { Fragment, useEffect, useRef, useState, type CSSProperties } from 'react'
-import { canWear, piecePrice, rarityOfPiece, WARDROBE_RARITIES } from '@/game/data/wardrobe'
-import type { WardrobeAccount, WardrobePurchase } from '@/shared/types/wardrobe'
-import { WardrobeCard } from '@/ui/components/wardrobe-card'
-import { WardrobeOffer } from '@/ui/components/wardrobe-offer'
-import { WardrobeStage } from '@/ui/components/wardrobe-stage'
-import { useSoldierPictures, useSoldierPreview, type PictureShot, type SoldierPreview } from '@/ui/hooks/use-soldier-preview'
-import { useVisibleGroups } from '@/ui/hooks/use-visible-groups'
-import type { Look, SavedWardrobe } from '@/ui/hooks/use-wardrobe'
-import type { PieceRef } from '@/ui/screens/outfit-page'
-import { sortPieces } from '@/ui/screens/wardrobe-order'
-import type { WardrobeCollection } from '@/ui/screens/wardrobe-screen'
-import { rarityOfCollection, shortName, SLOT_LABELS } from '@/ui/screens/wardrobe-wording'
+import { Fragment, useEffect, useRef, useState, type CSSProperties } from "react"
+import { canWear, piecePrice, rarityOfPiece, WARDROBE_RARITIES } from "@/game/data/wardrobe"
+import type { WardrobeAccount, WardrobePurchase } from "@/shared/types/wardrobe"
+import { WardrobeCard } from "@/ui/components/wardrobe-card"
+import { WardrobeOffer } from "@/ui/components/wardrobe-offer"
+import { WardrobeStage } from "@/ui/components/wardrobe-stage"
+import { useSoldierPictures, useSoldierPreview, type PictureShot, type SoldierPreview } from "@/ui/hooks/use-soldier-preview"
+import { useLookSync } from "@/ui/hooks/use-look-sync"
+import { useVisibleGroups } from "@/ui/hooks/use-visible-groups"
+import type { Look, SavedWardrobe } from "@/ui/hooks/use-wardrobe"
+import type { PieceRef } from "@/ui/screens/outfit-page"
+import { sortPieces } from "@/ui/screens/wardrobe-order"
+import type { WardrobeCollection } from "@/ui/screens/wardrobe-screen"
+import { rarityOfCollection, shortName, SLOT_LABELS } from "@/ui/screens/wardrobe-wording"
 
 export interface PiecesShopProps {
   slots: readonly string[]
@@ -29,16 +30,16 @@ export interface PiecesShopProps {
   createPreview: (canvas: HTMLCanvasElement) => Promise<SoldierPreview>
   saved: SavedWardrobe
   onChange: (saved: SavedWardrobe) => void
-  onBuy: (piece: string) => Promise<WardrobePurchase | 'failed'>
+  onBuy: (piece: string) => Promise<WardrobePurchase | "failed">
   /** The collection to show first, by its id. */
   focus?: string
   /** The piece to try on at once, shown in the middle of its collection. */
   picked?: PieceRef | null
 }
 
-type Piece = WardrobeCollection['pieces'][number]
+type Piece = WardrobeCollection["pieces"][number]
 
-const tint = (color: string) => ({ '--rarity': color }) as CSSProperties
+const tint = (color: string) => ({ "--rarity": color }) as CSSProperties
 
 /** How far the pictures of a collection are, until they are all there. */
 const progress = (count: number, waiting: number) => (waiting > 0 ? `Chargement ${count - waiting} / ${count}` : `${count} pièces`)
@@ -55,6 +56,8 @@ export function PiecesShop({ slots, collections, defaults, account, owned, creat
   const look: Look = trial ?? { ...defaults, ...saved.look }
 
   const { preview, failed } = useSoldierPreview(createPreview, look, canvas)
+  // What the player settled on goes to the server with its picture: a try-on never leaves the browser.
+  useLookSync(preview, trial ? null : look)
   const visible = useVisibleGroups(list, collections.length)
 
   const lockedPiece = (piece: string) => !canWear(piece, owned)
@@ -82,12 +85,12 @@ export function PiecesShop({ slots, collections, defaults, account, owned, creat
 
   // Shown where it was asked: the piece picked from the page of a skin, or a collection.
   useEffect(() => {
-    if (picked) list.current?.querySelector(`[data-piece="${picked.id}"]`)?.scrollIntoView?.({ block: 'center' })
-    else if (focus) list.current?.querySelector(`[data-group="${focus}"]`)?.scrollIntoView?.({ block: 'start' })
+    if (picked) list.current?.querySelector(`[data-piece="${picked.id}"]`)?.scrollIntoView?.({ block: "center" })
+    else if (focus) list.current?.querySelector(`[data-group="${focus}"]`)?.scrollIntoView?.({ block: "start" })
   }, [focus, picked])
 
   /** A piece alone on the bare soldier: what its card shows. */
-  const alone = (slot: string, piece: string): Look => ({ ...Object.fromEntries(slots.map((id) => [id, ''])), [slot]: piece })
+  const alone = (slot: string, piece: string): Look => ({ ...Object.fromEntries(slots.map((id) => [id, ""])), [slot]: piece })
   const shown = collections.filter(({ id }) => visible.has(id))
 
   const { pictures, pending } = useSoldierPictures(
@@ -127,7 +130,7 @@ export function PiecesShop({ slots, collections, defaults, account, owned, creat
       <div className="shop-character__pieces" ref={list}>
         {waiting > 0 && (
           <p className="shop__loading" role="status">
-            Chargement des aperçus… {shown.reduce((sum, { pieces }) => sum + pieces.length, 0) - waiting} /{' '}
+            Chargement des aperçus… {shown.reduce((sum, { pieces }) => sum + pieces.length, 0) - waiting} /{" "}
             {shown.reduce((sum, { pieces }) => sum + pieces.length, 0)}
           </p>
         )}
@@ -161,7 +164,7 @@ export function PiecesShop({ slots, collections, defaults, account, owned, creat
                               key={piece.id}
                               data-piece={piece.id}
                               label={piece.name}
-                              detail={worn ? 'Portée' : 'Possédée'}
+                              detail={worn ? "Portée" : "Possédée"}
                               picture={pictures[piece.id]}
                               loading={pending.has(piece.id)}
                               selected={worn}

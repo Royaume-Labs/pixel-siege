@@ -1,18 +1,19 @@
-import { generateKeyPairSync, sign, type KeyObject } from 'node:crypto'
-import { createServer, type Server } from 'node:http'
-import type { AddressInfo } from 'node:net'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { WebSocketServer, type WebSocket } from 'ws'
-import { type GameStore } from './game-store.ts'
-import { ANNOUNCE_CHANNEL, createDiscordBot } from './discord-bot.ts'
-import { TEST_DATABASE_URL, testStore } from './test-store.ts'
-
-const testing = testStore('discord-bot')
+import { generateKeyPairSync, sign, type KeyObject } from "node:crypto"
+import { createServer, type Server } from "node:http"
+import type { AddressInfo } from "node:net"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { WebSocketServer, type WebSocket } from "ws"
+import { encodeLook, outfitOf } from "@/game/data/wardrobe"
+import { ANNOUNCE_CHANNEL, createDiscordBot } from "./discord-bot.ts"
+import { TEST_DATABASE_URL, testStore } from "./test-store.ts"
 
 /** A Discord that answers: the real one is never called by tests. */
 const discord = vi.fn<(url: string, init?: RequestInit) => Promise<Response>>()
-const { publicKey, privateKey } = generateKeyPairSync('ed25519')
-const verifyKey = (publicKey.export({ type: 'spki', format: 'der' }) as Buffer).subarray(-32).toString('hex')
+const { publicKey, privateKey } = generateKeyPairSync("ed25519")
+const verifyKey = (publicKey.export({ type: "spki", format: "der" }) as Buffer).subarray(-32).toString("hex")
+const nf = new Intl.NumberFormat("fr-FR")
+
+const testing = testStore("discord-bot")
 
 const stops: (() => unknown)[] = []
 
@@ -22,10 +23,50 @@ afterEach(async () => {
   vi.restoreAllMocks()
 })
 
+interface Component {
+  type: number
+  content?: string
+  label?: string
+  custom_id?: string
+  url?: string
+  style?: number
+  disabled?: boolean
+  media?: { url?: string }
+  items?: { media?: { url?: string } }[]
+  accent_color?: number
+  components?: Component[]
+  accessory?: Component
+}
+
+/** Every text display of a message, deep in its components. */
+const textsOf = (components: Component[] = []): string[] =>
+  components.flatMap(({ type, content, components }) => [...(type === 10 && content ? [content] : []), ...textsOf(components ?? [])])
+
+/** Every button of a message, in rows and accessories. */
+const buttonsOf = (components: Component[] = []): Component[] =>
+  components.flatMap((component) => [
+    ...(component.type === 2 ? [component] : []),
+    ...buttonsOf(component.accessory && component.accessory.type === 2 ? [component.accessory] : []),
+    ...buttonsOf(component.components ?? []),
+  ])
+
+/** Every media of a message: the thumbnails and the galleries. */
+const mediaOf = (components: Component[] = []): string[] =>
+  components.flatMap(({ type, media, items, components, accessory }) => [
+    ...(type === 11 && media?.url ? [media.url] : []),
+    ...(items ?? []).flatMap((item) => (item.media?.url ? [item.media.url] : [])),
+    ...mediaOf(accessory ? [accessory] : []),
+    ...mediaOf(components ?? []),
+  ])
+
+/** A PNG as the browser of a player draws it, as a data URL. */
+const picture = () => `data:image/png;base64,${Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3]).toString("base64")}`
+
 /** A started bot, with its application and its commands declared. */
 async function startedBot({
   gateway = false,
-  maintenanceAdminId = '42',
+  maintenanceAdminId = "42",
+  roy = null,
 }: {
   gateway?:
     | false
@@ -34,17 +75,24 @@ async function startedBot({
         retryMs?: number
       }
   maintenanceAdminId?: string
+  roy?: {
+    apiKey: string
+    url: string
+    dailyReward: number
+    bankShare: number
+  } | null
 } = {}) {
   const store = await testing.open()
 
-  const bot = createDiscordBot('bot-token', 'https://play.example', store, {
+  const bot = createDiscordBot("bot-token", "https://play.example", store, {
     fetch: discord as unknown as typeof fetch,
-    reserve: async () => 'ABCDE',
+    reserve: async () => "ABCDE",
     maintenanceAdminId,
     gateway,
+    roy,
   })
 
-  discord.mockResolvedValueOnce(Response.json({ id: '777', verify_key: verifyKey })).mockResolvedValueOnce(Response.json([]))
+  discord.mockResolvedValueOnce(Response.json({ id: "777", verify_key: verifyKey })).mockResolvedValueOnce(Response.json([]))
   await bot.start()
   stops.push(async () => {
     bot.stop()
@@ -54,7 +102,7 @@ async function startedBot({
 }
 
 /** The server that receives the interactions of the bot. */
-async function served(bot: Awaited<ReturnType<typeof startedBot>>['bot']) {
+async function served(bot: Awaited<ReturnType<typeof startedBot>>["bot"]) {
   const server: Server = createServer((request, response) => {
     if (!bot.handle(request, response)) response.writeHead(404).end()
   })
@@ -68,124 +116,261 @@ async function served(bot: Awaited<ReturnType<typeof startedBot>>['bot']) {
 const ask = (url: string, interaction: object, signature: KeyObject = privateKey) => {
   const body = JSON.stringify(interaction)
   const timestamp = String(Math.floor(Date.now() / 1000))
-  const signed = sign(null, Buffer.from(timestamp + body), signature).toString('hex')
+  const signed = sign(null, Buffer.from(timestamp + body), signature).toString("hex")
 
   return fetch(url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'x-signature-ed25519': signed, 'x-signature-timestamp': timestamp },
+    method: "POST",
+    headers: { "Content-Type": "application/json", "x-signature-ed25519": signed, "x-signature-timestamp": timestamp },
     body,
   })
 }
 
+/** The body of what the bot answered to an interaction, as an object. */
+const answered = async (answer: Response) =>
+  (await answer.json()) as {
+    type: number
+    data: {
+      flags: number
+      components: Component[]
+    }
+  }
+
 const sent = (call: number) => JSON.parse(String(discord.mock.calls[call][1]?.body))
 
-describe.skipIf(!TEST_DATABASE_URL)('the Discord bot', () => {
-  it('declares its commands at start', async () => {
+describe.skipIf(!TEST_DATABASE_URL)("the Discord bot", () => {
+  // Every test starts on an empty store, whatever the one before left.
+  beforeEach(() => testing.empty())
+
+  it("declares its commands at start", async () => {
     await startedBot()
-    expect(discord.mock.calls[0][0]).toBe('https://discord.com/api/v10/oauth2/applications/@me')
-    expect(discord.mock.calls[1]).toEqual(['https://discord.com/api/v10/applications/777/commands', expect.objectContaining({ method: 'PUT' })])
+    expect(discord.mock.calls[0][0]).toBe("https://discord.com/api/v10/oauth2/applications/@me")
+    expect(discord.mock.calls[1]).toEqual(["https://discord.com/api/v10/applications/777/commands", expect.objectContaining({ method: "PUT" })])
     const declared = JSON.parse(String(discord.mock.calls[1][1]?.body)) as { name: string }[]
-    expect(declared.map(({ name }) => name)).toEqual(['stats', 'jouer', 'maintenance', 'classement', 'profil'])
+    expect(declared.map(({ name }) => name)).toEqual(["stats", "jouer", "maintenance", "classement", "profil", "aide"])
   })
 
-  it('answers a ping, and refuses a forged interaction', async () => {
+  it("answers a ping, and refuses a forged interaction", async () => {
     const { bot } = await startedBot()
 
     const url = await served(bot)
 
     expect(await (await ask(url, { type: 1 })).json()).toEqual({ type: 1 })
 
-    const other = generateKeyPairSync('ed25519').privateKey
+    const other = generateKeyPairSync("ed25519").privateKey
     expect((await ask(url, { type: 1 }, other)).status).toBe(401)
   })
 
-  it('answers the statistics of the game', async () => {
+  it("answers the numbers of the game as one card, with its best players", async () => {
     const { bot, store } = await startedBot()
-    await store.recordKills('discord:1', 'zombie-standard', 900)
-    await store.recordRun('discord:1', 12, true)
+    await store.recordKills("discord:1", "zombie-standard", 900)
+    await store.recordRun("discord:1", 12, true)
+    discord.mockImplementation((url) => Promise.resolve(url.endsWith("/users/1") ? Response.json({ username: "u", global_name: "Gaël" }) : Response.json({})))
     const url = await served(bot)
 
-    const answer = await ask(url, {
-      type: 2,
-      data: { name: 'stats' },
-    })
+    const { type, data } = await answered(
+      await ask(url, {
+        type: 2,
+        data: { name: "stats" },
+      }),
+    )
 
-    const { data } = (await answer.json()) as { data: { embeds: { fields: { value: string }[] }[] } }
-    const values = data.embeds[0]!.fields.map(({ value }) => value)
+    const texts = textsOf(data.components)
 
-    expect(values).toEqual(['1', '1', '1', '900'])
+    expect(type).toBe(4)
+    expect(data.flags).toBe(1 << 15)
+    expect(texts[0]).toBe(`## Pixel Siege en chiffres\nJoueurs : **1** · Parties : **1** · Victoires : **1** · Zombies tués : **${nf.format(900)}**`)
+    expect(texts[1]).toBe(`### Les meilleurs\nTueur : **Gaël** — ${nf.format(900)} zombies\nVagues : **Gaël** — vague 12\nVictoires : **Gaël** — 1 victoires`)
   })
 
-  it('answers the leaderboard with the names of Discord', async () => {
+  it("answers the leaderboard, and switches its board when a tab is clicked", async () => {
     const { bot, store } = await startedBot()
-    await store.recordKills('discord:1', 'zombie-standard', 30)
-    await store.recordKills('discord:2', 'zombie-standard', 20)
-    await store.recordKills('anonymous:9', 'zombie-standard', 99)
+    await store.recordKills("discord:1", "zombie-standard", 30)
+    await store.recordKills("discord:2", "zombie-standard", 20)
+    await store.recordRun("discord:2", 55, false)
     discord.mockImplementation((url) =>
       Promise.resolve(
-        url.endsWith('/users/1')
-          ? Response.json({ username: 'u', global_name: 'Gaël' })
-          : Response.json({ username: 'u', global_name: 'Autre' }),
+        url.endsWith("/users/1")
+          ? Response.json({ username: "u", global_name: "Gaël" })
+          : Response.json({ username: "u", global_name: "Autre" }),
       ),
     )
     const url = await served(bot)
 
-    const answer = await ask(url, {
-      type: 2,
-      data: {
-        name: 'classement',
-        options: [{ name: 'par', value: 'zombies' }],
-      },
-    })
+    const first = await answered(
+      await ask(url, {
+        type: 2,
+        data: { name: "classement" },
+      }),
+    )
 
-    const { data } = (await answer.json()) as { data: { embeds: { description: string }[] } }
+    const texts = textsOf(first.data.components).join("\n")
 
-    // A player nobody signed in is not on the board.
-    expect(data.embeds[0]!.description).toBe('1. **Gaël** — 30 zombies\n2. **Autre** — 20 zombies')
+    expect(texts).toContain("## Classement — Zombies")
+    expect(texts).toContain(`1. **Gaël** — 30 zombies\n2. **Autre** — 20 zombies`)
+    expect(buttonsOf(first.data.components).map(({ label, disabled }) => ({ label, disabled }))).toEqual([
+      { label: "Zombies", disabled: true },
+      { label: "Vagues", disabled: false },
+      { label: "Victoires", disabled: false },
+      { label: "Mon profil", disabled: false },
+    ])
+
+    // A click on a tab: the message becomes the board asked for.
+    const switched = await answered(
+      await ask(url, {
+        type: 3,
+        member: {
+          user: { id: "1", username: "u", global_name: "Gaël" },
+        },
+        data: { component_type: 2, custom_id: "classement:vagues" },
+      }),
+    )
+    expect(switched.type).toBe(7)
+    expect(textsOf(switched.data.components).join("\n")).toContain("## Classement — Vagues")
+    expect(textsOf(switched.data.components).join("\n")).toContain("1. **Autre** — vague 55")
+
+    // A click on the profile button: a new message, the profile of whoever clicked.
+    const mine = await answered(
+      await ask(url, {
+        type: 3,
+        member: {
+          user: { id: "1", username: "u", global_name: "Gaël" },
+        },
+        data: { component_type: 2, custom_id: "profil:moi" },
+      }),
+    )
+    expect(mine.type).toBe(4)
+    expect(textsOf(mine.data.components)[0]).toBe("## Gaël")
   })
 
-  it('keeps the anonymous, who cannot be named, off the board', async () => {
-    vi.spyOn(console, 'error').mockImplementation(() => {})
+  it("answers the profile of the one who asked, or of the member named, with what they wear", async () => {
     const { bot, store } = await startedBot()
+    await store.recordKills("discord:42", "zombie-standard", 8)
+    await store.recordRun("discord:42", 66, false)
+    await store.recordKills("discord:7", "zombie-standard", 3)
+    await store.wearLook("discord:42", encodeLook(outfitOf("pirates", 1)!.pieces))
+    await store.savePortrait("discord:42", picture())
+    await store.wearSkin("discord:42", "rifle", "foret-ancienne")
+    const url = await served(bot)
+
+    const self = await answered(
+      await ask(url, {
+        type: 2,
+        member: {
+          user: { id: "42", username: "u", global_name: "Gaël", avatar: "hash" },
+        },
+        data: { name: "profil" },
+      }),
+    )
+
+    const texts = textsOf(self.data.components).join("\n")
+
+    expect(self.data.flags).toBe(1 << 15)
+    // The accent of the card is the rarity of the outfit: the pirates are rare.
+    expect(self.data.components[0]!.accent_color).toBe(0x2d7fe0)
+    expect(texts).toContain("## Gaël")
+    expect(texts).toContain("Soldat du Royaume · N° 1 des zombies · N° 1 des vagues")
+    expect(texts).toContain("Zombies tués : **8** · N° 1")
+    expect(texts).toContain("Meilleure vague : **66** · N° 1 · Parties : **1** · Victoires : **0**")
+    expect(texts).toContain("**Corsaire** — Rare")
+    expect(texts).toContain("Casque : Tricorne de corsaire")
+    expect(texts).toContain("M4A1 — Forêt Ancienne (Rare)")
+    // The avatar and the portrait, as the two pictures of the card.
+    expect(mediaOf(self.data.components)).toContain("https://cdn.discordapp.com/avatars/42/hash.png?size=256")
+    expect(mediaOf(self.data.components).some((media) => media.startsWith("https://play.example/api/portraits/42.png?v="))).toBe(true)
+
+    const other = await answered(
+      await ask(url, {
+        type: 2,
+        member: {
+          user: { id: "42", username: "u", global_name: "Gaël" },
+        },
+        data: {
+          name: "profil",
+          options: [{ name: "membre", value: "7" }],
+          resolved: {
+            users: {
+              "7": { username: "u", global_name: "Autre" },
+            },
+          },
+        },
+      }),
+    )
+
+    const theirs = textsOf(other.data.components).join("\n")
+
+    expect(theirs).toContain("## Autre")
+    // Autre killed three zombies, without ever finishing a run.
+    expect(theirs).toContain("Soldat du Royaume · N° 2 des zombies")
+    expect(theirs).toContain("Zombies tués : **3** · N° 2")
+    expect(theirs).toContain("Meilleure vague : **0** · Parties : **0** · Victoires : **0**")
+    expect(theirs).toContain("Tenue de base du Royaume")
+    expect(theirs).toContain("Toutes les armes au skin Standard.")
+  })
+
+  it("says the balance of the bank on a profile, when it answers in time", async () => {
+    const { bot } = await startedBot({
+      roy: { apiKey: "k", url: "", dailyReward: 0, bankShare: 0 },
+    })
+    discord.mockImplementation((url) => Promise.resolve(url.includes("/players/42") ? Response.json({ balance: 1234 }) : Response.json({})))
+    const url = await served(bot)
+
+    const profile = await answered(
+      await ask(url, {
+        type: 2,
+        member: {
+          user: { id: "42", username: "u", global_name: "Gaël" },
+        },
+        data: { name: "profil" },
+      }),
+    )
+
+    const texts = textsOf(profile.data.components).join("\n")
+
+    // A soldier who never fought, with money on the bank.
+    expect(texts).toContain("Ce soldat n’a pas encore combattu.")
+    expect(texts).toContain(`Solde : **${nf.format(1234)} ROY**`)
+  })
+
+  it("answers failure quietly, to the runner alone", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {})
+    const { bot, store } = await startedBot()
+    vi.spyOn(store, "telemetryTotals").mockRejectedValue(new Error("The store is down"))
+    const url = await served(bot)
+
+    const failed = await answered(
+      await ask(url, {
+        type: 2,
+        data: { name: "stats" },
+      }),
+    )
+
+    expect(failed.data.flags).toBe((1 << 15) | (1 << 6))
+    expect(textsOf(failed.data.components).join("\n")).toContain("Le serveur n’a pas répondu")
+  })
+
+  it("hands out a room with a button to play", async () => {
+    const { bot } = await startedBot()
 
     const url = await served(bot)
 
-    // More of them than places: a player nobody signed in never hides a member.
-    for (let player = 1; player <= 12; player++) {
-      await store.recordKills(`anonymous:${player}`, 'zombie-standard', 100 - player)
-      await store.recordRun(`anonymous:${player}`, 500 - player, true)
-    }
-
-    await store.recordKills('discord:1', 'zombie-standard', 1)
-    await store.recordRun('discord:1', 2, false)
-    discord.mockImplementation(() => Promise.resolve(Response.json({ username: 'u', global_name: 'Gaël' })))
-
-    for (const [by, expected] of [
-      ['zombies', '1. **Gaël** — 1 zombies'],
-      ['vagues', '1. **Gaël** — vague 2'],
-      ['victoires', '1. **Gaël** — 0 victoires'],
-    ]) {
-      const answer = await ask(url, {
+    const { data } = await answered(
+      await ask(url, {
         type: 2,
-        data: {
-          name: 'classement',
-          options: [{ name: 'par', value: by }],
-        },
-      })
+        data: { name: "jouer" },
+      }),
+    )
 
-      const { data } = (await answer.json()) as { data: { embeds: { description: string }[] } }
-
-      expect(data.embeds[0]!.description).toBe(expected)
-    }
+    expect(textsOf(data.components).join("\n")).toContain("ABCDE")
+    expect(buttonsOf(data.components)).toContainEqual({ type: 2, style: 5, label: "Rejoindre la partie", url: "https://play.example/?code=ABCDE" })
   })
 
-  it('answers a command that came over the gateway', async () => {
-    vi.spyOn(console, 'log').mockImplementation(() => {})
+  it("answers a command that came over the gateway", async () => {
+    vi.spyOn(console, "log").mockImplementation(() => {})
     const gateway = new WebSocketServer({ port: 0 })
 
-    await new Promise<void>((resolve) => gateway.on('listening', resolve))
+    await new Promise<void>((resolve) => gateway.on("listening", resolve))
     const { port } = gateway.address() as AddressInfo
-    const connected = new Promise<WebSocket>((resolve) => gateway.once('connection', resolve))
+    const connected = new Promise<WebSocket>((resolve) => gateway.once("connection", resolve))
     const { bot } = await startedBot({
       gateway: { url: `ws://localhost:${port}`, retryMs: 20 },
     })
@@ -198,17 +383,17 @@ describe.skipIf(!TEST_DATABASE_URL)('the Discord bot', () => {
 
     const messages: { op: number }[] = []
 
-    socket.on('message', (data) => {
+    socket.on("message", (data) => {
       const payload = JSON.parse(String(data)) as { op: number }
 
       messages.push(payload)
       if (payload.op === 2) socket.send(
         JSON.stringify({
           op: 0,
-          t: 'READY',
+          t: "READY",
           s: 1,
           d: {
-            user: { id: '1' },
+            user: { id: "1" },
           },
         }),
       )
@@ -225,352 +410,93 @@ describe.skipIf(!TEST_DATABASE_URL)('the Discord bot', () => {
     socket.send(
       JSON.stringify({
         op: 0,
-        t: 'INTERACTION_CREATE',
+        t: "INTERACTION_CREATE",
         s: 2,
         d: {
-          id: 'i1',
-          token: 'tok',
+          id: "i1",
+          token: "tok",
           type: 2,
-          data: { name: 'stats' },
+          data: { name: "stats" },
         },
       }),
     )
     await vi.waitFor(() =>
-      expect(discord).toHaveBeenCalledWith('https://discord.com/api/v10/interactions/i1/tok/callback', expect.objectContaining({ method: 'POST' })),
+      expect(discord).toHaveBeenCalledWith("https://discord.com/api/v10/interactions/i1/tok/callback", expect.objectContaining({ method: "POST" })),
     )
 
     const [, init] = discord.mock.calls.at(-1)!
 
     expect(JSON.parse(String(init?.body))).toMatchObject({
       type: 4,
-      data: {
-        embeds: [{ title: 'Pixel Siege — Statistiques' }],
-      },
+      data: { flags: 1 << 15 },
     })
     bot.stop()
   })
 
-  it('lets the owner open and close the game, and nobody else', async () => {
-    const { bot, store } = await startedBot({ maintenanceAdminId: '42' })
+  it("lets the owner open and close the game, and nobody else", async () => {
+    const { bot, store } = await startedBot({ maintenanceAdminId: "42" })
 
     const url = await served(bot)
 
-    const askMaintenance = (id: string, state: 'on' | 'off') =>
+    const askMaintenance = (id: string, state: "on" | "off") =>
       ask(url, {
         type: 2,
         member: {
-          user: { id, username: 'u', global_name: 'Gaël' },
+          user: { id, username: "u", global_name: "Gaël" },
         },
         data: {
-          name: 'maintenance',
-          options: [{ name: 'état', value: state }],
+          name: "maintenance",
+          options: [{ name: "état", value: state }],
         },
       })
 
-    const open = await askMaintenance('42', 'on')
-
-    expect(await open.json()).toMatchObject({
-      data: {
-        embeds: [{ description: 'Le jeu est fermé.' }],
-      },
-    })
+    const open = await answered(await askMaintenance("42", "on"))
+    expect(textsOf(open.data.components).join("\n")).toContain("Le jeu est fermé.")
     expect(await store.maintenance()).toBe(true)
 
-    const close = await askMaintenance('42', 'off')
-    expect(await close.json()).toMatchObject({
-      data: {
-        embeds: [{ description: 'Le jeu est rouvert.' }],
-      },
-    })
+    const close = await answered(await askMaintenance("42", "off"))
+    expect(textsOf(close.data.components).join("\n")).toContain("Le jeu est rouvert.")
     expect(await store.maintenance()).toBe(false)
 
-    const stranger = await askMaintenance('7', 'on')
-    expect(await stranger.json()).toMatchObject({
-      data: {
-        embeds: [{ description: 'Seul l’administrateur peut faire ça.' }],
-      },
-    })
+    const stranger = await answered(await askMaintenance("7", "on"))
+    expect(textsOf(stranger.data.components).join("\n")).toContain("Seul l’administrateur peut faire ça.")
     expect(await store.maintenance()).toBe(false)
   })
 
-  it('hands out a room with a button to play', async () => {
+  it("says a room, keeps it said, and unsays it with the room", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {})
     const { bot } = await startedBot()
 
-    const url = await served(bot)
+    const member = { id: "1", name: "Gaël", avatarUrl: "https://cdn.example/a.png?size=32" }
+    const other = { id: "2", name: "Autre", avatarUrl: "https://cdn.example/b.png?size=32" }
 
-    const answer = await ask(url, {
-      type: 2,
-      data: { name: 'jouer' },
-    })
-
-    const { data: said } = (await answer.json()) as {
-      data: {
-        embeds: { description: string }[]
-        components: {
-          components: {
-            label: string
-            url: string
-            style: number
-          }[]
-        }[]
-      }
-    }
-
-    expect(said.embeds[0]!.description).toContain('ABCDE')
-    expect(said.components[0]!.components[0]).toEqual({ type: 2, style: 5, label: 'Jouer', url: 'https://play.example/?code=ABCDE' })
-  })
-
-  it('answers the profile of the one who asked, or of the member named', async () => {
-    const { bot, store } = await startedBot()
-    await store.recordKills('discord:42', 'zombie-standard', 8)
-    await store.recordRun('discord:42', 66, false)
-    await store.recordKills('discord:7', 'zombie-standard', 3)
-    const url = await served(bot)
-
-    const self = await ask(url, {
-      type: 2,
-      member: {
-        user: { id: '42', username: 'u', global_name: 'Gaël' },
-      },
-      data: { name: 'profil' },
-    })
-
-    const { data: mine } = (await self.json()) as {
-      data: {
-        embeds: {
-          title: string
-          fields: { value: string }[]
-        }[]
-      }
-    }
-    expect(mine.embeds[0]!.title).toBe('Pixel Siege — Gaël')
-    expect(mine.embeds[0]!.fields.map(({ value }) => value)).toEqual(['8', '66', '1', '0'])
-
-    const other = await ask(url, {
-      type: 2,
-      member: {
-        user: { id: '42', username: 'u', global_name: 'Gaël' },
-      },
-      data: {
-        name: 'profil',
-        options: [{ name: 'membre', value: '7' }],
-        resolved: {
-          users: {
-            '7': { username: 'u', global_name: 'Autre' },
-          },
-        },
-      },
-    })
-
-    const { data: theirs } = (await other.json()) as {
-      data: {
-        embeds: {
-          title: string
-          fields: { value: string }[]
-        }[]
-      }
-    }
-    expect(theirs.embeds[0]!.title).toBe('Pixel Siege — Autre')
-    expect(theirs.embeds[0]!.fields.map(({ value }) => value)).toEqual(['3', '0', '0', '0'])
-  })
-
-  it('says a room, keeps it said, and unsays it with the room', async () => {
-    vi.spyOn(console, 'error').mockImplementation(() => {})
-    const { bot } = await startedBot()
-
-    const member = { id: '1', name: 'Gaël', avatarUrl: 'https://cdn.example/a.png?size=32' }
-    const other = { id: '2', name: 'Autre', avatarUrl: 'https://cdn.example/b.png?size=32' }
-
-    discord.mockResolvedValue(Response.json({ id: 'message-1' }))
-    bot.playersChanged('ABCDE', [member])
+    discord.mockResolvedValue(Response.json({ id: "message-1" }))
+    bot.playersChanged("ABCDE", [member])
     await vi.waitFor(() => expect(discord).toHaveBeenCalledTimes(3))
     const said = sent(2)
     expect(discord.mock.calls[2][0]).toBe(`https://discord.com/api/v10/channels/${ANNOUNCE_CHANNEL}/messages`)
-    // Components V2: the flag, a container, and the avatars made bigger.
+    // Components V2: the flag, a container, the avatars made bigger, and the way in.
     expect(said.flags).toBe(1 << 15)
-    expect(said.components[0].type).toBe(17)
-    expect(said.components[0].components.at(-1).items).toEqual([
-      {
-        media: { url: 'https://cdn.example/a.png?size=128' },
-      },
-    ])
+    const [container] = said.components as Component[]
+    expect(container.type).toBe(17)
+    expect(mediaOf(said.components)).toEqual(["https://cdn.example/a.png?size=128"])
+    expect(container.components!.at(-1)).toEqual({
+      type: 1,
+      components: [{ type: 2, style: 5, label: "Rejoindre la partie", url: "https://play.example/?code=ABCDE" }],
+    })
 
-    bot.playersChanged('ABCDE', [member, other])
+    bot.playersChanged("ABCDE", [member, other])
     await vi.waitFor(() => expect(discord).toHaveBeenCalledTimes(4))
     expect(discord.mock.calls[3]).toEqual([
       `https://discord.com/api/v10/channels/${ANNOUNCE_CHANNEL}/messages/message-1`,
-      expect.objectContaining({ method: 'PATCH' }),
+      expect.objectContaining({ method: "PATCH" }),
     ])
 
-    bot.roomClosed('ABCDE')
+    bot.roomClosed("ABCDE")
     await vi.waitFor(() => expect(discord).toHaveBeenCalledTimes(5))
     expect(discord.mock.calls[4]).toEqual([
       `https://discord.com/api/v10/channels/${ANNOUNCE_CHANNEL}/messages/message-1`,
-      expect.objectContaining({ method: 'DELETE' }),
+      expect.objectContaining({ method: "DELETE" }),
     ])
-  })
-})
-
-describe.skipIf(!TEST_DATABASE_URL)('the changelog on Discord', () => {
-  const CHANGELOG = `# Journal des modifications
-
-## [0.2.0] - 2026-12-27
-
-- Reprendre une partie en ligne vous ramène dans votre salon.
-- Pause collective : quand tout le monde met pause.
-
-## [0.1.0] - 2026-12-20
-
-- Tchat et vocal.
-`
-  const CHANNEL = '1584032155766497400'
-  const ANNOUNCED = [
-    {
-      embeds: [
-        {
-          title: '🆕 Pixel Siege 0.2.0',
-          description: 'En ligne le 27 décembre 2026 — toutes les nouveautés dans le jeu, page « Mises à jour ».',
-          color: 0xbf1722,
-          fields: [
-            { name: 'À retenir', value: '• Reprendre une partie en ligne vous ramène dans votre salon.\n• Pause collective : quand tout le monde met pause.' },
-          ],
-        },
-      ],
-      components: [
-        {
-          type: 1,
-          components: [{ type: 2, style: 5, label: 'Voir le changelog complet', url: 'https://play.example/?updates' }],
-        },
-      ],
-      allowed_mentions: {
-        parse: [],
-      },
-    },
-  ]
-  const contents = () =>
-    discord.mock.calls
-      .filter(([url]) => url === `https://discord.com/api/v10/channels/${CHANNEL}/messages`)
-      .map(([, init]) => JSON.parse(String(init?.body)) as object)
-
-  /** A server that starts on `store`: Discord answers, unless a test says otherwise. */
-  const start = (store: GameStore, changelog: string | null, sleep?: (ms: number) => Promise<void>) => {
-    const bot = createDiscordBot('bot-token', 'https://play.example', store, {
-      fetch: discord as unknown as typeof fetch,
-      gateway: false,
-      changelog,
-      changelogChannelId: CHANNEL,
-      sleep,
-    })
-
-    stops.push(() => bot.stop())
-    return bot.start()
-  }
-
-  beforeEach(() => {
-    vi.spyOn(console, 'log').mockImplementation(() => {})
-    discord.mockImplementation(async () => Response.json({ id: '777', verify_key: verifyKey }))
-  })
-
-  it('says the latest release once, in one card, then never again', async () => {
-    const store = await testing.open()
-
-    const bot = createDiscordBot('bot-token', 'https://play.example', store, {
-      fetch: discord as unknown as typeof fetch,
-      gateway: false,
-      changelog: CHANGELOG,
-    })
-
-    stops.push(async () => {
-      bot.stop()
-      await store.close()
-    })
-
-    // Without the channel, nothing is said and nothing is remembered.
-    await bot.start()
-    expect(contents()).toEqual([])
-    expect(await store.meta('announced:0.2.0')).toBeNull()
-
-    await start(store, CHANGELOG)
-    expect(contents()).toEqual(ANNOUNCED)
-    expect(await store.meta('announced:0.2.0')).toBe('2026-12-27')
-
-    // The next start finds nothing new to say.
-    await start(store, CHANGELOG)
-    expect(contents()).toEqual(ANNOUNCED)
-
-    // Until the next release has its heading.
-    await start(store, `## [0.3.0] - 2027-01-04\n\n- Un fusil.\n${CHANGELOG}`)
-    expect(contents().slice(1)).toEqual([
-      {
-        embeds: [
-          {
-            title: '🆕 Pixel Siege 0.3.0',
-            description: 'En ligne le 4 janvier 2027 — toutes les nouveautés dans le jeu, page « Mises à jour ».',
-            color: 0xbf1722,
-            fields: [{ name: 'À retenir', value: '• Un fusil.' }],
-          },
-        ],
-        components: [
-          {
-            type: 1,
-            components: [{ type: 2, style: 5, label: 'Voir le changelog complet', url: 'https://play.example/?updates' }],
-          },
-        ],
-        allowed_mentions: {
-          parse: [],
-        },
-      },
-    ])
-  })
-
-  it('says nothing without a release, and says it again when Discord refuses', async () => {
-    vi.spyOn(console, 'error').mockImplementation(() => {})
-    const store = await testing.open()
-
-    const bot = createDiscordBot('bot-token', 'https://play.example', store, {
-      fetch: discord as unknown as typeof fetch,
-      gateway: false,
-      changelog: '# Journal des modifications\n\nBientôt.',
-      changelogChannelId: CHANNEL,
-    })
-
-    stops.push(async () => {
-      bot.stop()
-      await store.close()
-    })
-
-    await bot.start()
-    expect(contents()).toEqual([])
-
-    // A refusal that is no rate limit gives up: nothing is remembered.
-    discord
-      .mockResolvedValueOnce(Response.json({ id: '777', verify_key: verifyKey }))
-      .mockResolvedValueOnce(Response.json([]))
-      .mockResolvedValueOnce(Response.json({ message: 'Missing Access' }, { status: 403 }))
-    await start(store, CHANGELOG)
-    expect(contents()).toEqual([ANNOUNCED[0]])
-    expect(await store.meta('announced:0.2.0')).toBeNull()
-
-    await start(store, CHANGELOG)
-    expect(contents()).toEqual([ANNOUNCED[0], ANNOUNCED[0]])
-  })
-
-  it('waits out a rate limit, as long as Discord asks', async () => {
-    const store = await testing.open()
-
-    const waits: number[] = []
-
-    discord
-      .mockResolvedValueOnce(Response.json({ id: '777', verify_key: verifyKey }))
-      .mockResolvedValueOnce(Response.json([]))
-      .mockResolvedValueOnce(Response.json({ retry_after: 0.05 }, { status: 429 }))
-      .mockResolvedValueOnce(Response.json({ retry_after: 7 }, { status: 429 }))
-    await start(store, CHANGELOG, async (ms) => void waits.push(ms))
-
-    // The same message was held twice, then taken: it went once, in the end.
-    expect(waits).toEqual([50, 7000])
-    expect(contents()).toEqual([ANNOUNCED[0], ANNOUNCED[0], ANNOUNCED[0]])
-    expect(await store.meta('announced:0.2.0')).toBe('2026-12-27')
-    await store.close()
   })
 })

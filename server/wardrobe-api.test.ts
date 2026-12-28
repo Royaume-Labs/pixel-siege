@@ -1,9 +1,9 @@
-import { createServer, type Server } from 'node:http'
-import type { AddressInfo } from 'node:net'
-import { afterEach, describe, expect, it } from 'vitest'
-import { DEFAULT_LOOK, FREE_PIECES, outfitDeal, outfitOf, outfitPiecePrice, piecePrice, rarityOfPiece, WARDROBE_COLLECTIONS, WARDROBE_RARITIES } from '../src/game/data/wardrobe.ts'
-import { createWardrobeApi, type WardrobeRow, type WardrobeStore } from './wardrobe-api.ts'
-import { GIVEN } from './wardrobe-gifts.ts'
+import { createServer, type Server } from "node:http"
+import type { AddressInfo } from "node:net"
+import { afterEach, describe, expect, it } from "vitest"
+import { DEFAULT_LOOK, encodeLook, FREE_PIECES, outfitDeal, outfitOf, outfitPiecePrice, ownedLook, piecePrice, rarityOfPiece, WARDROBE_COLLECTIONS, WARDROBE_RARITIES } from "@/game/data/wardrobe"
+import { createWardrobeApi, type WardrobeRow, type WardrobeStore } from "./wardrobe-api.ts"
+import { GIVEN } from "./wardrobe-gifts.ts"
 
 const servers: Server[] = []
 
@@ -26,7 +26,7 @@ function bank(balance: number) {
       state.balance -= amount
     }
 
-    if (state.lost) throw new Error('Answer lost')
+    if (state.lost) throw new Error("Answer lost")
 
     return Response.json({ balance: state.balance })
   }) as unknown as typeof fetch
@@ -37,6 +37,16 @@ function bank(balance: number) {
 function fakeStore(full = false) {
   const rows = new Map<string, WardrobeRow>()
   const gifts = new Set<string>()
+  /** The look line of each player, and their portrait as drawn. */
+  const worn = new Map<string, string>()
+  const portraits = new Map<
+    string,
+    {
+      portrait: string
+      at: number
+    }
+  >()
+  let at = 0
   const key = (player: string, currency: string, thing: string) => `${player}|${currency}|${thing}`
   const of = (player: string, currency: string) => `${player}|${currency}|`
   const store: WardrobeStore = {
@@ -54,33 +64,37 @@ function fakeStore(full = false) {
 
       if (!rows.get(id)?.owned) rows.delete(id)
     },
-    wardrobeGifts: async (player, currency) => [...gifts].filter((id) => id.startsWith(of(player, currency))).map((id) => id.split('|')[2]!),
+    wardrobeGifts: async (player, currency) => [...gifts].filter((id) => id.startsWith(of(player, currency))).map((id) => id.split("|")[2]!),
     saveWardrobeGift: async (player, currency, gift) => void gifts.add(key(player, currency, gift)),
     dropWardrobeGift: async (player, currency, gift) => void gifts.delete(key(player, currency, gift)),
+    wornLook: async (player) => worn.get(player) ?? null,
+    wearLook: async (player, look) => void worn.set(player, look),
+    portrait: async (player) => portraits.get(player) ?? null,
+    savePortrait: async (player, portrait) => void portraits.set(player, { portrait, at: (at += 1) }),
   }
-  return { store, rows, gifts }
+  return { store, rows, gifts, worn, portraits }
 }
 
 /** A piece for sale: the second helmet of the kingdom. */
-const SOLD = 'casque_02'
+const SOLD = "casque_02"
 const PRICE = piecePrice(SOLD)!
 /** A piece of the bots of the kingdom: exclusive, and sold like any other. */
-const BOT = WARDROBE_COLLECTIONS.find(({ id }) => id === 'bots')!.pieces[0]!.id
+const BOT = WARDROBE_COLLECTIONS.find(({ id }) => id === "bots")!.pieces[0]!.id
 /** An outfit for sale: the Corsaire of the pirates, with what its pieces cost. */
-const CORSAIRE = outfitOf('pirates', 1)!
+const CORSAIRE = outfitOf("pirates", 1)!
 const MISSING = outfitDeal(CORSAIRE, new Set()).missing
 
 const WHOLE = (pieces: readonly string[]) => pieces.reduce((sum, piece) => sum + outfitPiecePrice(piece)!, 0)
 /** The account Glitch is given to, among the gifts of the owner. */
-const GLITCH = GIVEN.find(({ outfit }) => outfit === 'bots:4')!
+const GLITCH = GIVEN.find(({ outfit }) => outfit === "bots:4")!
 
-async function start({ roy = true, send = bank(45_000).send, signIn = true, full = false, member = '1' } = {}) {
-  const { store, rows, gifts } = fakeStore(full)
+async function start({ roy = true, send = bank(45_000).send, signIn = true, full = false, member = "1" } = {}) {
+  const { store, rows, gifts, worn, portraits } = fakeStore(full)
   const api = createWardrobeApi(
     store,
-    (request) => (request.headers.cookie === 'member' ? { id: member, name: 'A', avatarUrl: '' } : null),
+    (request) => (request.headers.cookie === "member" ? { id: member, name: "A", avatarUrl: "" } : null),
     signIn,
-    roy ? { apiKey: 'k', url: '', dailyReward: 0, bankShare: 0 } : null,
+    roy ? { apiKey: "k", url: "", dailyReward: 0, bankShare: 0 } : null,
     { fetch: send },
   )
   const server = createServer((request, response) => {
@@ -89,32 +103,33 @@ async function start({ roy = true, send = bank(45_000).send, signIn = true, full
   servers.push(server)
   await new Promise<void>((done) => server.listen(0, done))
   const url = `http://localhost:${(server.address() as AddressInfo).port}`
-  let cookie = signIn ? 'member' : ''
-  const call = async (path: string, method = 'GET', body?: object) => {
+  let cookie = signIn ? "member" : ""
+  const call = async (path: string, method = "GET", body?: object) => {
     const response = await fetch(url + path, {
       method,
-      headers: { Cookie: cookie, ...(body && { 'Content-Type': 'application/json' }) },
+      headers: { Cookie: cookie, ...(body && { "Content-Type": "application/json" }) },
       body: body && JSON.stringify(body),
     })
-    cookie ||= response.headers.get('set-cookie')?.split(';')[0] ?? ''
+    cookie ||= response.headers.get("set-cookie")?.split(";")[0] ?? ""
     return response
   }
-  const account = async () => (await call('/api/wardrobe')).json()
-  const buy = (piece: string, extra = {}) => call('/api/wardrobe/purchases', 'POST', { piece, ...extra })
-  const buyOutfit = (extra = {}) => call('/api/wardrobe/outfits', 'POST', { collection: 'pirates', number: 1, ...extra })
-  const takeGift = (gift: string, extra = {}) => call('/api/wardrobe/gifts', 'POST', { gift, ...extra })
-  return { call, account, buy, buyOutfit, takeGift, rows, gifts }
+  const account = async () => (await call("/api/wardrobe")).json()
+  const buy = (piece: string, extra = {}) => call("/api/wardrobe/purchases", "POST", { piece, ...extra })
+  const buyOutfit = (extra = {}) => call("/api/wardrobe/outfits", "POST", { collection: "pirates", number: 1, ...extra })
+  const takeGift = (gift: string, extra = {}) => call("/api/wardrobe/gifts", "POST", { gift, ...extra })
+  const wear = (body: object) => call("/api/wardrobe/worn", "PUT", body)
+  return { call, account, buy, buyOutfit, takeGift, wear, rows, gifts, worn, portraits }
 }
 
-describe('wardrobe shop', () => {
-  it('sells at the price of the server, once, and lists what is owned', async () => {
+describe("wardrobe shop", () => {
+  it("sells at the price of the server, once, and lists what is owned", async () => {
     const shop = await start()
     await shop.account()
     const bought = await shop.buy(SOLD, { price: 0 })
-    expect(await bought.json()).toEqual({ result: 'paid' })
-    expect(await (await shop.buy(SOLD)).json()).toEqual({ result: 'owned' })
+    expect(await bought.json()).toEqual({ result: "paid" })
+    expect(await (await shop.buy(SOLD)).json()).toEqual({ result: "owned" })
     expect(await shop.account()).toEqual({
-      currency: 'roy',
+      currency: "roy",
       balance: 45_000 - PRICE,
       owned: [SOLD],
       gifts: [],
@@ -122,58 +137,58 @@ describe('wardrobe shop', () => {
     expect([...shop.rows.values()]).toEqual([{ piece: SOLD, price: PRICE, transaction: expect.any(String), owned: true }])
   })
 
-  it('refuses an unknown piece, a free one and a malformed order', async () => {
+  it("refuses an unknown piece, a free one and a malformed order", async () => {
     const shop = await start()
     await shop.account()
-    expect((await shop.buy('nope')).status).toBe(400)
+    expect((await shop.buy("nope")).status).toBe(400)
     expect((await shop.buy(DEFAULT_LOOK.casque!)).status).toBe(400)
-    expect((await shop.call('/api/wardrobe/purchases', 'POST', { piece: 12 })).status).toBe(400)
-    expect((await shop.call('/api/wardrobe/purchases', 'POST', {})).status).toBe(400)
+    expect((await shop.call("/api/wardrobe/purchases", "POST", { piece: 12 })).status).toBe(400)
+    expect((await shop.call("/api/wardrobe/purchases", "POST", {})).status).toBe(400)
     expect((await shop.account()).owned).toEqual([])
   })
 
-  it('gives nothing when the bank refuses the balance', async () => {
+  it("gives nothing when the bank refuses the balance", async () => {
     const roy = bank(10)
     const shop = await start({ send: roy.send })
-    expect(await (await shop.buy(SOLD)).json()).toEqual({ result: 'insufficient' })
+    expect(await (await shop.buy(SOLD)).json()).toEqual({ result: "insufficient" })
     expect((await shop.account()).owned).toEqual([])
     expect(roy.state.balance).toBe(10)
   })
 
-  it('charges ROY once when the answer of the bank is lost', async () => {
+  it("charges ROY once when the answer of the bank is lost", async () => {
     const roy = bank(5000)
     const shop = await start({ send: roy.send })
     roy.state.lost = true
     expect((await shop.buy(SOLD)).status).toBe(502)
     expect((await shop.account()).owned).toEqual([])
     roy.state.lost = false
-    expect(await (await shop.buy(SOLD)).json()).toEqual({ result: 'paid' })
+    expect(await (await shop.buy(SOLD)).json()).toEqual({ result: "paid" })
     // The bank tries twice on a lost answer, then once more: applied once.
     expect(roy.state.payments).toBe(3)
     expect(roy.state.balance).toBe(5000 - PRICE)
     expect((await shop.account()).owned).toEqual([SOLD])
   })
 
-  it('refuses a stranger, a form sent by another site and another page', async () => {
+  it("refuses a stranger, a form sent by another site and another page", async () => {
     const member = await start()
-    expect((await member.call('/api/wardrobe')).status).toBe(200)
-    expect((await member.call('/api/wardrobe/other')).status).toBe(404)
+    expect((await member.call("/api/wardrobe")).status).toBe(200)
+    expect((await member.call("/api/wardrobe/other")).status).toBe(404)
     const stranger = await start({ roy: false, signIn: false })
     // No account yet: the wardrobe was never opened.
     expect((await stranger.buy(SOLD)).status).toBe(401)
     await stranger.account()
-    const form = await member.call('/api/wardrobe/purchases', 'POST')
+    const form = await member.call("/api/wardrobe/purchases", "POST")
     expect(form.status).toBe(415)
   })
 
-  it('sells nothing without a ROY key', async () => {
+  it("sells nothing without a ROY key", async () => {
     const shop = await start({ roy: false, signIn: false })
-    expect(await shop.account()).toMatchObject({ currency: 'test', balance: null })
+    expect(await shop.account()).toMatchObject({ currency: "test", balance: null })
     expect((await shop.buy(SOLD)).status).toBe(403)
     expect((await shop.account()).owned).toEqual([])
   })
 
-  it('makes one purchase at a time, and none when the store is full', async () => {
+  it("makes one purchase at a time, and none when the store is full", async () => {
     const roy = bank(50_000)
     const shop = await start({ send: roy.send })
 
@@ -189,72 +204,72 @@ describe('wardrobe shop', () => {
     expect((await full.buy(SOLD)).status).toBe(502)
   })
 
-  it('keeps the base soldier free, and sells the bots of the kingdom above every other rarity', () => {
+  it("keeps the base soldier free, and sells the bots of the kingdom above every other rarity", () => {
     for (const piece of Object.values(DEFAULT_LOOK)) expect(FREE_PIECES.has(piece)).toBe(true)
 
-    for (const { pieces } of WARDROBE_COLLECTIONS.filter(({ id }) => id === 'bots')) {
+    for (const { pieces } of WARDROBE_COLLECTIONS.filter(({ id }) => id === "bots")) {
       for (const { id } of pieces) {
         expect(FREE_PIECES.has(id)).toBe(false)
-        expect(rarityOfPiece(id)).toBe('exclusive')
+        expect(rarityOfPiece(id)).toBe("exclusive")
       }
     }
 
     expect(WARDROBE_RARITIES.exclusive.price).toBeGreaterThan(WARDROBE_RARITIES.legendary.price)
   })
 
-  it('sells the bots of the kingdom like any piece', async () => {
+  it("sells the bots of the kingdom like any piece", async () => {
     const roy = bank(45_000)
     const shop = await start({ send: roy.send })
 
-    expect(await (await shop.buy(BOT)).json()).toEqual({ result: 'paid' })
+    expect(await (await shop.buy(BOT)).json()).toEqual({ result: "paid" })
     expect(roy.state.balance).toBe(45_000 - WARDROBE_RARITIES.exclusive.price)
   })
 
-  it('sells a whole outfit with its share off, and only the pieces still missing', async () => {
+  it("sells a whole outfit with its share off, and only the pieces still missing", async () => {
     const roy = bank(100_000)
     const shop = await start({ send: roy.send })
     // One piece bought alone first: the outfit then sells the seven others.
     const first = MISSING[0]!
-    expect(await (await shop.buy(first)).json()).toEqual({ result: 'paid' })
-    expect(await (await shop.buyOutfit({ price: 0 })).json()).toEqual({ result: 'paid' })
+    expect(await (await shop.buy(first)).json()).toEqual({ result: "paid" })
+    expect(await (await shop.buyOutfit({ price: 0 })).json()).toEqual({ result: "paid" })
     const paid = 100_000 - piecePrice(first)! - (WHOLE(MISSING) - outfitPiecePrice(first)!)
     expect(roy.state.balance).toBe(paid)
     expect((await shop.account()).owned.sort()).toEqual([...MISSING].sort())
-    expect(await (await shop.buyOutfit()).json()).toEqual({ result: 'owned' })
+    expect(await (await shop.buyOutfit()).json()).toEqual({ result: "owned" })
     expect(roy.state.balance).toBe(paid)
   })
 
-  it('refuses an outfit that is not for sale and a malformed order', async () => {
+  it("refuses an outfit that is not for sale and a malformed order", async () => {
     const shop = await start()
     await shop.account()
     // The base soldier is free, and that collection has no fourth outfit.
-    expect((await shop.call('/api/wardrobe/outfits', 'POST', { collection: 'royaume', number: 1 })).status).toBe(400)
-    expect((await shop.call('/api/wardrobe/outfits', 'POST', { collection: 'nope', number: 1 })).status).toBe(400)
-    expect((await shop.call('/api/wardrobe/outfits', 'POST', { collection: 'pirates' })).status).toBe(400)
-    expect((await shop.call('/api/wardrobe/outfits', 'POST', { collection: 'pirates', number: '1' })).status).toBe(400)
-    expect((await shop.call('/api/wardrobe/outfits', 'POST', [])).status).toBe(400)
+    expect((await shop.call("/api/wardrobe/outfits", "POST", { collection: "royaume", number: 1 })).status).toBe(400)
+    expect((await shop.call("/api/wardrobe/outfits", "POST", { collection: "nope", number: 1 })).status).toBe(400)
+    expect((await shop.call("/api/wardrobe/outfits", "POST", { collection: "pirates" })).status).toBe(400)
+    expect((await shop.call("/api/wardrobe/outfits", "POST", { collection: "pirates", number: "1" })).status).toBe(400)
+    expect((await shop.call("/api/wardrobe/outfits", "POST", [])).status).toBe(400)
     expect((await shop.account()).owned).toEqual([])
   })
 
-  it('sells no piece of an outfit the balance cannot pay whole', async () => {
+  it("sells no piece of an outfit the balance cannot pay whole", async () => {
     const roy = bank(WHOLE(MISSING) - 1)
     const shop = await start({ send: roy.send })
 
-    expect(await (await shop.buyOutfit()).json()).toEqual({ result: 'insufficient' })
+    expect(await (await shop.buyOutfit()).json()).toEqual({ result: "insufficient" })
     expect(roy.state.balance).toBe(WHOLE(MISSING) - 1)
     expect((await shop.account()).owned).toEqual([])
   })
 
-  it('writes the gifts of the owner down at each start, and hands one over when taken', async () => {
+  it("writes the gifts of the owner down at each start, and hands one over when taken", async () => {
     const roy = bank(0)
     const shop = await start({ send: roy.send, member: GLITCH.discord })
 
     // Every gift of the owner is there, once, whoever asks.
     expect([...shop.gifts].sort()).toEqual(GIVEN.map(({ discord, outfit }) => `discord:${discord}|roy|${outfit}`).sort())
-    expect((await shop.account()).gifts).toEqual(['bots:4'])
+    expect((await shop.account()).gifts).toEqual(["bots:4"])
 
-    expect(await (await shop.takeGift('bots:4')).json()).toEqual({ result: 'claimed' })
-    const glitch = outfitOf('bots', 4)!
+    expect(await (await shop.takeGift("bots:4")).json()).toEqual({ result: "claimed" })
+    const glitch = outfitOf("bots", 4)!
 
     expect((await shop.account()).owned.sort()).toEqual(Object.values(glitch.pieces).sort())
     expect((await shop.account()).gifts).toEqual([])
@@ -262,16 +277,123 @@ describe('wardrobe shop', () => {
     expect(roy.state.balance).toBe(0)
     expect(roy.state.payments).toBe(0)
     expect([...shop.rows.values()].every((row) => row.owned && row.price === 0)).toBe(true)
-    expect((await shop.takeGift('bots:4')).status).toBe(400)
+    expect((await shop.takeGift("bots:4")).status).toBe(400)
   })
 
-  it('gives no skin but to whom it was given', async () => {
+  it("gives no skin but to whom it was given", async () => {
     const shop = await start()
 
     expect((await shop.account()).gifts).toEqual([])
-    expect((await shop.takeGift('bots:4')).status).toBe(400)
-    expect((await shop.call('/api/wardrobe/gifts', 'POST', { gift: 12 })).status).toBe(400)
-    expect((await shop.call('/api/wardrobe/gifts', 'POST', { gift: 'nope:1' })).status).toBe(400)
+    expect((await shop.takeGift("bots:4")).status).toBe(400)
+    expect((await shop.call("/api/wardrobe/gifts", "POST", { gift: 12 })).status).toBe(400)
+    expect((await shop.call("/api/wardrobe/gifts", "POST", { gift: "nope:1" })).status).toBe(400)
     expect((await shop.account()).owned).toEqual([])
+  })
+})
+
+describe("the worn look", () => {
+  /** A PNG as the browser draws it: the signature of a PNG, then whatever the canvas held. */
+  const picture = (bytes = 16) =>
+    `data:image/png;base64,${Buffer.concat([
+      Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+      Buffer.alloc(bytes),
+    ]).toString("base64")}`
+
+  it("keeps only what the player may wear: what is not owned gives way to the default of its slot", async () => {
+    const shop = await start()
+    await shop.account()
+
+    await shop.wear({
+      look: { casque: SOLD, visage: "nope", pantalon: 12 },
+    })
+    // Nothing is owned yet: the piece asked for and the unknown one go as the base soldier dresses.
+    expect(shop.worn.get("discord:1")).toBe(encodeLook(ownedLook({ casque: SOLD, visage: "nope" }, new Set())))
+
+    expect(await (await shop.buy(SOLD)).json()).toEqual({ result: "paid" })
+    await shop.wear({
+      look: { casque: SOLD },
+    })
+    expect(shop.worn.get("discord:1")).toBe(encodeLook(ownedLook({ casque: SOLD }, new Set([SOLD]))))
+
+    // A look that is not a look of pieces is refused, and a stranger with it.
+    expect((await shop.wear({ look: "casque" })).status).toBe(400)
+    expect((await shop.wear({})).status).toBe(400)
+    const stranger = await start({ signIn: false })
+    expect(
+      (
+        await stranger.wear({
+          look: {},
+        })
+      ).status,
+    ).toBe(401)
+  })
+
+  it("keeps the portrait drawn with the look, and refuses anything else as a whole", async () => {
+    const shop = await start()
+    await shop.account()
+    const wrong = [
+      "data:image/jpeg;base64,AAAA",
+      `data:image/png;base64,${Buffer.from("not a png").toString("base64")}`,
+      12,
+      // Over what a 256-pixel square may weigh, under what a request may carry.
+      picture(160_000),
+    ]
+
+    for (const portrait of wrong)
+      expect(
+        (
+          await shop.wear({
+            look: {},
+            portrait,
+          })
+        ).status,
+      ).toBe(400)
+
+    // Nothing was kept of a refused order: neither the look nor the picture.
+    expect(shop.worn.size).toBe(0)
+    expect(shop.portraits.size).toBe(0)
+
+    const drawn = picture()
+
+    expect(
+      (
+        await shop.wear({
+          look: { casque: SOLD },
+          portrait: drawn,
+        })
+      ).status,
+    ).toBe(204)
+    expect(shop.portraits.get("discord:1")).toEqual({ portrait: drawn, at: expect.any(Number) })
+    // A look may also come alone, when the browser could not draw the soldier.
+    expect(
+      (
+        await shop.wear({
+          look: {},
+        })
+      ).status,
+    ).toBe(204)
+    expect(shop.portraits.size).toBe(1)
+  })
+
+  it("takes only so many wears in a burst", async () => {
+    const shop = await start()
+    await shop.account()
+
+    for (let wear = 0; wear < 20; wear++)
+      expect(
+        (
+          await shop.wear({
+            look: {},
+          })
+        ).status,
+      ).toBe(204)
+
+    expect(
+      (
+        await shop.wear({
+          look: {},
+        })
+      ).status,
+    ).toBe(429)
   })
 })

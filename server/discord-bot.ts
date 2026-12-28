@@ -1,42 +1,47 @@
 /*
- * The Discord bot, part of the same service. Slash commands answer the public
- * statistics of the game, every multiplayer room is announced in a channel,
- * built with Components V2, and a new version of the game as one card grouped
- * by section. Messages go through the REST API; the commands arrive over the
- * gateway, or over HTTP at `/bot/interactions` when a public endpoint is set,
- * each one signed and verified.
+ * The Discord bot, part of the same service. Its commands answer as Components
+ * V2 cards: the profile of a player with the outfit they wear and the picture
+ * of it, the leaderboard with its tabs, the numbers of the game, a room to
+ * join. Every multiplayer room is announced in a channel, and a new version of
+ * the game as one card. Messages go through the REST API; the commands and the
+ * clicks on the cards arrive over the gateway, or over HTTP at
+ * `/bot/interactions` when a public endpoint is set, each one signed and
+ * verified.
  */
-import { createPublicKey, verify as verifySignature, type KeyObject } from 'node:crypto'
-import type { IncomingMessage, ServerResponse } from 'node:http'
-import { latestRelease } from '../src/shared/changelog.ts'
-import { announceRelease } from './changelog.ts'
-import { createDiscordGateway, type DiscordGateway } from './discord-gateway.ts'
-import type { GameStore } from './game-store.ts'
-import type { RoomMember } from './session-relay.ts'
-import { log } from './log.ts'
+import { createPublicKey, verify as verifySignature, type KeyObject } from "node:crypto"
+import type { IncomingMessage, ServerResponse } from "node:http"
+import { latestRelease } from "@/shared/changelog"
+import { announceRelease } from "./changelog.ts"
+import { BOARDS, boardCustom, errorCard, helpCard, leaderboardCard, maintenanceCard, noRoomCard, playCard, PROFILE_CUSTOM, profileCard, roomCard, statsCard, type Board } from "./discord-cards.ts"
+import { readProfile } from "./discord-profile.ts"
+import { createDiscordGateway, type DiscordGateway } from "./discord-gateway.ts"
+import type { GameStore } from "./game-store.ts"
+import type { RoomMember } from "./session-relay.ts"
+import type { RoyConfig } from "./roy.ts"
+import { log } from "./log.ts"
 
-const API = 'https://discord.com/api/v10'
-const INTERACTIONS_PATH = '/bot/interactions'
+const API = "https://discord.com/api/v10"
+const INTERACTIONS_PATH = "/bot/interactions"
 /** Where every room is said: the channel the community gave to the game, and no other. */
-export const ANNOUNCE_CHANNEL = '1584032155766497321'
-/** The Discord flag that switches a message to Components V2. */
-const IS_COMPONENTS_V2 = 1 << 15
-/** Members of a room shown in the gallery: Discord caps a gallery at ten items. */
-const GALLERY = 10
+export const ANNOUNCE_CHANNEL = "1584032155766497321"
 /** Names of Discord users are worth asking for again after this. */
 const NAME_MS = 10 * 60 * 1000
 /** How many times a message Discord holds back is sent again. */
 const RETRIES = 5
+/** The avatar, big enough for the card of a profile. */
+const AVATAR_PIXELS = 256
+const CDN = "https://cdn.discordapp.com"
 
 interface DiscordUser {
   id: string
   username: string
   global_name?: string | null
+  avatar?: string | null
 }
 
 interface Interaction {
   type: number
-  /** Whoever ran the command, in a server or in a direct message. */
+  /** Whoever ran the command or clicked a button, in a server or in a direct message. */
   member?: { user?: DiscordUser }
   user?: DiscordUser
   data?: {
@@ -46,58 +51,50 @@ interface Interaction {
       value: string
     }[]
     resolved?: { users?: Record<string, DiscordUser> }
+    /** Of a click on a button of one of the cards. */
+    custom_id?: string
+    component_type?: number
   }
 }
 
 const COMMANDS = [
-  { name: 'stats', description: 'Les statistiques publiques de Pixel Siege' },
-  { name: 'jouer', description: 'Créer une partie et la rejoindre' },
+  { name: "stats", description: "Le jeu en chiffres : joueurs, parties, zombies" },
+  { name: "jouer", description: "Créer une partie et la rejoindre" },
   {
-    name: 'maintenance',
-    description: 'Ouvrir ou fermer le jeu',
+    name: "maintenance",
+    description: "Ouvrir ou fermer le jeu",
     options: [
       {
         type: 3,
-        name: 'état',
-        description: 'L’état voulu',
+        name: "état",
+        description: "L’état voulu",
         required: true,
         choices: [
-          { name: 'Activer', value: 'on' },
-          { name: 'Désactiver', value: 'off' },
+          { name: "Activer", value: "on" },
+          { name: "Désactiver", value: "off" },
         ],
       },
     ],
   },
+  { name: "classement", description: "Les meilleurs joueurs, onglet par onglet" },
   {
-    name: 'classement',
-    description: 'Les meilleurs joueurs de Pixel Siege',
-    options: [
-      {
-        type: 3,
-        name: 'par',
-        description: 'Le classement voulu',
-        required: true,
-        choices: [
-          { name: 'Vagues', value: 'vagues' },
-          { name: 'Zombies', value: 'zombies' },
-          { name: 'Victoires', value: 'victoires' },
-        ],
-      },
-    ],
+    name: "profil",
+    description: "La fiche d’un joueur : stats, tenue, skins",
+    options: [{ type: 6, name: "membre", description: "Le joueur à regarder, vous sinon" }],
   },
-  {
-    name: 'profil',
-    description: 'Les statistiques d’un joueur',
-    options: [{ type: 6, name: 'membre', description: 'Le joueur à regarder, vous sinon' }],
-  },
+  { name: "aide", description: "Ce que le bot sait faire" },
 ] as const
 
-const nf = new Intl.NumberFormat('fr-FR')
+const nf = new Intl.NumberFormat("fr-FR")
 
 const option = (interaction: Interaction, name: string) => interaction.data?.options?.find((choice) => choice.name === name)?.value
 
-/** The avatar, bigger than the tiny one of the sign-in. */
-const bigAvatar = (url: string) => url.replace('size=32', 'size=128')
+/** The avatar of a Discord user, bigger than the tiny one of the sign-in. */
+const avatarOf = (id: string, hash: string | null | undefined) =>
+  hash
+    ? `${CDN}/avatars/${id}/${hash}.png?size=${AVATAR_PIXELS}`
+    : // Discord's own choice of default picture.
+      `${CDN}/embed/avatars/${Number((BigInt(id) >> 22n) % 6n)}.png?size=${AVATAR_PIXELS}`
 
 const refused = (response: ServerResponse) => {
   response.writeHead(500).end()
@@ -105,19 +102,21 @@ const refused = (response: ServerResponse) => {
 
 export function createDiscordBot(
   token: string | undefined,
-  /** Where the game is played, without a trailing slash: the `Jouer` button points there. */
+  /** Where the game is played, without a trailing slash: the buttons point there. */
   publicUrl: string | undefined,
   store: GameStore,
   {
     fetch: send = fetch,
     now = Date.now,
-    reserve = () => Promise.resolve(''),
+    reserve = () => Promise.resolve(""),
     /** The Discord id of the one who may toggle maintenance. */
-    maintenanceAdminId = process.env.MAINTENANCE_ADMIN_ID ?? '504392983244832780',
+    maintenanceAdminId = process.env.MAINTENANCE_ADMIN_ID ?? "504392983244832780",
     gateway: gatewayOptions = {},
     changelog = null,
     changelogChannelId = process.env.CHANGELOG_CHANNEL_ID,
     sleep = (ms: number) => new Promise<void>((done) => setTimeout(done, ms)),
+    /** The ROY bank, for the balance of a profile; the shop currency follows it. */
+    roy = null,
   }: {
     fetch?: typeof fetch
     now?: () => number
@@ -135,8 +134,11 @@ export function createDiscordBot(
     /** The channel a new version is announced on: nobody is told without it. */
     changelogChannelId?: string
     sleep?: (ms: number) => Promise<void>
+    roy?: RoyConfig | null
   } = {},
 ) {
+  const gameUrl = publicUrl?.replace(/\/+$/, "")
+  const currency = roy ? "roy" : "test"
   /** Reserves an empty room: wired to the relay once it is up. */
   let reserveRoom = reserve
   let gateway: DiscordGateway | null = null
@@ -149,11 +151,14 @@ export function createDiscordBot(
   const announced = new Map<string, string>()
   /** One announcement change at a time per room: two joins must not race a post. */
   const underWay = new Map<string, Promise<void>>()
-  /** The names of Discord users, asked again after a while. */
+  /** The names and avatars of Discord users, asked again after a while. */
   const names = new Map<
     string,
     {
-      name: string
+      user: {
+        name: string
+        avatarUrl: string
+      }
       at: number
     }
   >()
@@ -161,21 +166,21 @@ export function createDiscordBot(
   const call = (path: string, init: RequestInit = {}) =>
     send(`${API}${path}`, {
       ...init,
-      headers: { Authorization: `Bot ${token}`, 'Content-Type': 'application/json', ...(init.headers ?? {}) },
+      headers: { Authorization: `Bot ${token}`, "Content-Type": "application/json", ...(init.headers ?? {}) },
     })
 
-  /** Answers a command that came over the gateway, through the interaction callback. */
+  /** Answers a command or a click that came over the gateway, through the interaction callback. */
   async function answerInteraction(raw: unknown) {
     const interaction = raw as Interaction & {
       id: string
       token: string
     }
 
-    if (interaction.type !== 2) return
+    if (interaction.type !== 2 && interaction.type !== 3) return
 
     const answer = await call(`/interactions/${interaction.id}/${interaction.token}/callback`, {
-      method: 'POST',
-      body: JSON.stringify({ type: 4, data: await command(interaction) }),
+      method: "POST",
+      body: JSON.stringify(await answerOf(interaction)),
     })
 
     if (!answer.ok) console.error(`Interaction answer refused: ${answer.status}`)
@@ -184,14 +189,14 @@ export function createDiscordBot(
   /** Fetches the application, then declares the commands. Never throws. */
   async function start() {
     if (!token) {
-      console.warn('BOT_TOKEN is not set: the Discord bot is off')
+      console.warn("BOT_TOKEN is not set: the Discord bot is off")
       return
     }
 
-    if (!publicUrl) console.warn('PUBLIC_URL is not set: the jouer command will have no Jouer button')
+    if (!gameUrl) console.warn("PUBLIC_URL is not set: the jouer command will have no Jouer button")
 
     try {
-      const answer = await call('/oauth2/applications/@me')
+      const answer = await call("/oauth2/applications/@me")
 
       if (!answer.ok) throw new Error(`Application refused: ${answer.status}`)
 
@@ -200,10 +205,10 @@ export function createDiscordBot(
         verify_key: string
       }
       const key = createPublicKey({
-        key: { kty: 'OKP', crv: 'Ed25519', x: Buffer.from(verifyKey, 'hex').toString('base64url') },
-        format: 'jwk',
+        key: { kty: "OKP", crv: "Ed25519", x: Buffer.from(verifyKey, "hex").toString("base64url") },
+        format: "jwk",
       })
-      const declared = await call(`/applications/${id}/commands`, { method: 'PUT', body: JSON.stringify(COMMANDS) })
+      const declared = await call(`/applications/${id}/commands`, { method: "PUT", body: JSON.stringify(COMMANDS) })
 
       if (!declared.ok) throw new Error(`Commands refused: ${declared.status}`)
 
@@ -216,7 +221,7 @@ export function createDiscordBot(
         gateway = createDiscordGateway(token, { ...gatewayOptions, onInteraction: answerInteraction })
       }
     } catch (error) {
-      console.error('The Discord bot cannot start', error)
+      console.error("The Discord bot cannot start", error)
     }
   }
 
@@ -225,13 +230,13 @@ export function createDiscordBot(
     const body = JSON.stringify(message)
 
     for (let held = 0; ; held++) {
-      const answer = await call(`/channels/${channel}/messages`, { method: 'POST', body }).catch(() => null)
+      const answer = await call(`/channels/${channel}/messages`, { method: "POST", body }).catch(() => null)
 
       const retryAfter = answer?.status === 429 ? ((await answer.json().catch(() => null)) as { retry_after?: number } | null)?.retry_after : undefined
 
       if (answer?.ok) return true
       if (retryAfter === undefined || held >= RETRIES) {
-        console.error(`Discord refused a message (${answer?.status ?? 'unreachable'}): ${body.slice(0, 80)}`)
+        console.error(`Discord refused a message (${answer?.status ?? "unreachable"}): ${body.slice(0, 80)}`)
         return false
       }
 
@@ -244,17 +249,17 @@ export function createDiscordBot(
     if (!changelogChannelId || !changelog) return
 
     const release = latestRelease(changelog)
-    const changelogUrl = publicUrl ? `${publicUrl.replace(/\/+$/, '')}/?updates` : undefined
+    const changelogUrl = gameUrl ? `${gameUrl}/?updates` : undefined
     const sent = await announceRelease(store, release, (message) => post(changelogChannelId!, message), changelogUrl)
 
     if (sent) console.log(`Announced Pixel Siege ${release!.version} on Discord: ${sent} message(s)`)
   }
 
-  /** The display name of a Discord user, kept for a while. */
-  async function nameOf(id: string) {
+  /** The name and avatar of a Discord user, kept for a while. */
+  async function userOf(id: string) {
     const known = names.get(id)
 
-    if (known && now() - known.at < NAME_MS) return known.name
+    if (known && now() - known.at < NAME_MS) return known.user
 
     const answer = await call(`/users/${id}`).catch(() => null)
 
@@ -262,139 +267,165 @@ export function createDiscordBot(
       ? ((await answer.json()) as {
           username: string
           global_name?: string | null
+          avatar?: string | null
         })
       : null
-    const name = user?.global_name || user?.username || 'Joueur inconnu'
+    const found = { name: user?.global_name || user?.username || "Joueur inconnu", avatarUrl: avatarOf(id, user?.avatar) }
 
-    names.set(id, { name, at: now() })
-    return name
+    names.set(id, { user: found, at: now() })
+    return found
   }
 
-  const embed = (
-    title: string,
-    description: string,
-    fields: {
-      name: string
-      value: string
-    }[],
-  ) => ({
-    embeds: [{ title, description, color: 0x3ba55d, fields }],
-  })
+  /** What one board counts, by the board the player asked for. */
+  const boardOf = (by: Board) => (by === "zombies" ? store.topKills : by === "victoires" ? store.topVictories : store.topWaves)
 
-  async function command(interaction: Interaction): Promise<object> {
-    const name = interaction.data?.name ?? ''
-    const member = interaction.member?.user ?? interaction.user
+  const scoreOf = (
+    by: Board,
+    counters: {
+      kills?: number
+      wave?: number
+      victories?: number
+    },
+  ) =>
+    by === "zombies"
+      ? `${nf.format(counters.kills ?? 0)} zombies`
+      : by === "vagues"
+        ? `vague ${nf.format(counters.wave ?? 0)}`
+        : `${nf.format(counters.victories ?? 0)} victoires`
 
-    log('bot command', { command: name, discord: member?.id })
-
-    if (name === 'maintenance') {
-      if (member?.id !== maintenanceAdminId) {
-        log('maintenance refused', { discord: member?.id })
-        return embed('Pixel Siege — Maintenance', 'Seul l’administrateur peut faire ça.', [])
-      }
-
-      const enabled = option(interaction, 'état') === 'on'
-      await store.setMaintenance(enabled)
-      log('maintenance', { closed: enabled, discord: member.id })
-
-      return embed('Pixel Siege — Maintenance', enabled ? 'Le jeu est fermé.' : 'Le jeu est rouvert.', [])
-    }
-    if (name === 'jouer') {
-      const code = await reserveRoom()
-
-      if (!code) return embed('Pixel Siege', 'Le serveur ne peut pas créer de partie pour le moment.', [])
-
-      const play = `${(publicUrl ?? '').replace(/\/+$/, '')}/?code=${code}`
-
-      return {
-        ...embed('Pixel Siege — Partie créée', `Le salon \`${code}\` attend ses joueurs : rejoignez-le depuis le jeu, ou cliquez.`, []),
-        ...(publicUrl && {
-          components: [
-            {
-              type: 1,
-              components: [{ type: 2, style: 5, label: 'Jouer', url: play }],
-            },
-          ],
-        }),
-      }
-    }
-    if (name === 'stats') {
-      const { players, runs, victories, kills } = await store.telemetryTotals()
-
-      return embed('Pixel Siege — Statistiques', 'Ce que la communauté a fait, parties après parties.', [
-        { name: 'Joueurs', value: nf.format(players) },
-        { name: 'Parties', value: nf.format(runs) },
-        { name: 'Victoires', value: nf.format(victories) },
-        { name: 'Zombies tués', value: nf.format(kills) },
-      ])
-    }
-    if (name === 'profil') {
-      // The member asked about, the one who ran the command otherwise.
-      const asked = option(interaction, 'membre')
-      const self = interaction.member?.user ?? interaction.user
-      const id = asked ?? self?.id ?? ''
-      const resolved = interaction.data?.resolved?.users?.[id]
-      const shown = resolved?.global_name || resolved?.username || self?.global_name || self?.username || (await nameOf(id))
-      const { kills, runs, victories, bestWave } = await store.playerCounters(`discord:${id}`)
-
-      return embed(`Pixel Siege — ${shown}`, 'Les statistiques publiques du joueur.', [
-        { name: 'Zombies tués', value: nf.format(kills) },
-        { name: 'Meilleure vague', value: nf.format(bestWave) },
-        { name: 'Parties', value: nf.format(runs) },
-        { name: 'Victoires', value: nf.format(victories) },
-      ])
-    }
-    // classement, the only command left.
-    const by = option(interaction, 'par')
-    const board = by === 'zombies' ? store.topKills : by === 'victoires' ? store.topVictories : store.topWaves
-    const members = await board(10)
+  /** The card of one leaderboard, its members named. */
+  async function classementOf(by: Board): Promise<object> {
+    const members = await boardOf(by)(10)
 
     const lines = await Promise.all(
       members.map(async ({ player, ...counters }, index) => {
-        const name = await nameOf(player.slice('discord:'.length))
-
-        const score =
-          'kills' in counters
-            ? `${nf.format(counters.kills)} zombies`
-            : 'victories' in counters
-              ? `${nf.format(counters.victories)} victoires`
-              : `vague ${nf.format(counters.wave)}`
-        return `${index + 1}. **${name}** — ${score}`
+        const { name } = await userOf(player.slice("discord:".length))
+        return `${index + 1}. **${name}** — ${scoreOf(by, counters)}`
       }),
     )
 
-    const title = by === 'zombies' ? 'Classement — Zombies' : by === 'victoires' ? 'Classement — Victoires' : 'Classement — Vagues'
-
-    return embed(`Pixel Siege — ${title}`, lines.length ? lines.join('\n') : 'Personne encore : soyez les premiers.', [])
+    return leaderboardCard(by, lines)
   }
 
-  /** The announcement of a room, as the members change. */
-  function roomMessage(code: string, members: RoomMember[]) {
-    return {
-      flags: IS_COMPONENTS_V2,
-      components: [
-        {
-          type: 17,
-          accent_color: 0x3ba55d,
-          components: [
-            {
-              type: 10,
-              content: `## 🚁 Rejoignez le salon \`${code}\`\n**${nf.format(members.length)}** joueur(s) en ligne — créé par **${members[0]?.name ?? 'un inconnu'}**`,
-            },
-            { type: 14, divider: true },
-            ...(members.length > 0
-              ? [
-                  {
-                    type: 12,
-                    items: members.slice(0, GALLERY).map((member) => ({
-                      media: { url: bigAvatar(member.avatarUrl) },
-                    })),
-                  },
-                ]
-              : []),
-          ],
-        },
-      ],
+  /** The card of the profile of one player, what Discord knows of them said first. */
+  async function profileFor(id: string, given?: DiscordUser | null): Promise<object> {
+    const name = given?.global_name || given?.username
+    const who = name ? { name, avatarUrl: avatarOf(id, given?.avatar) } : await userOf(id)
+    const profile = await readProfile(store, currency, roy, gameUrl, id, who, { fetch: send })
+
+    return profileCard(profile, gameUrl)
+  }
+
+  /** The best of one board, as a line of the numbers of the game. */
+  async function bestLine(by: Board): Promise<string | null> {
+    const [first] = await boardOf(by)(1)
+
+    if (!first) return null
+
+    const { name } = await userOf(first.player.slice("discord:".length))
+
+    const who = by === "zombies" ? "Tueur" : by === "vagues" ? "Vagues" : "Victoires"
+    return `${who} : **${name}** — ${scoreOf(by, first)}`
+  }
+
+  async function answerCommand(interaction: Interaction): Promise<object> {
+    const name = interaction.data?.name ?? ""
+    const member = interaction.member?.user ?? interaction.user
+
+    log("bot command", { command: name, discord: member?.id })
+
+    if (name === "maintenance") {
+      if (member?.id !== maintenanceAdminId) {
+        log("maintenance refused", { discord: member?.id })
+        return maintenanceCard("Seul l’administrateur peut faire ça.")
+      }
+
+      const enabled = option(interaction, "état") === "on"
+      await store.setMaintenance(enabled)
+      log("maintenance", { closed: enabled, discord: member.id })
+
+      return maintenanceCard(enabled ? "Le jeu est fermé." : "Le jeu est rouvert.")
+    }
+    if (name === "jouer") {
+      const code = await reserveRoom()
+
+      return code ? playCard(code, gameUrl) : noRoomCard()
+    }
+    if (name === "stats") {
+      const totals = await store.telemetryTotals()
+      const bests = (await Promise.all(BOARDS.map(bestLine))).flatMap((line) => (line ? [line] : []))
+
+      return statsCard(totals, bests, gameUrl)
+    }
+    if (name === "aide") return helpCard(gameUrl)
+    if (name === "profil") {
+      // The member asked about, the one who ran the command otherwise.
+      const asked = option(interaction, "membre")
+      const self = interaction.member?.user ?? interaction.user
+      const id = asked ?? self?.id ?? ""
+      const resolved = interaction.data?.resolved?.users?.[id]
+
+      return profileFor(id, resolved ?? self)
+    }
+    // classement, the only command left.
+    return classementOf("zombies")
+  }
+
+  /** A click on one of the cards: the tabs of the leaderboard, the profile of whoever clicked. */
+  async function answerComponent(interaction: Interaction): Promise<{
+    type: number
+    data: object
+  } | null> {
+    const customId = interaction.data?.custom_id ?? ""
+    const member = interaction.member?.user ?? interaction.user
+    const by = BOARDS.find((board) => boardCustom(board) === customId)
+
+    if (by) {
+      log("bot command", { command: `classement:${by}`, discord: member?.id })
+      // The message clicked becomes the board asked for.
+      return {
+        type: 7,
+        data: await classementOf(by),
+      }
+    }
+    if (customId === PROFILE_CUSTOM && member) {
+      log("bot command", { command: "profil:moi", discord: member.id })
+      return {
+        type: 4,
+        data: await profileFor(member.id, member),
+      }
+    }
+
+    return null
+  }
+
+  /** What answers an interaction, be it a command or a click: never throws. */
+  async function answerOf(interaction: Interaction): Promise<{
+    type: number
+    data: object
+  }> {
+    try {
+      if (interaction.type === 3) {
+        const answer = await answerComponent(interaction)
+
+        if (answer) return answer
+      }
+
+      if (interaction.type === 2) return {
+        type: 4,
+        data: await answerCommand(interaction),
+      }
+
+      return {
+        type: 4,
+        data: helpCard(gameUrl),
+      }
+    } catch (error) {
+      console.error("The bot cannot answer", error)
+      return {
+        type: 4,
+        data: errorCard(),
+      }
     }
   }
 
@@ -404,14 +435,14 @@ export function createDiscordBot(
     if (members.length === 0 && !announced.has(code)) return
 
     const known = announced.get(code)
-    const message = roomMessage(code, members)
+    const message = roomCard(code, members, gameUrl)
 
     if (known) {
-      await call(`/channels/${ANNOUNCE_CHANNEL}/messages/${known}`, { method: 'PATCH', body: JSON.stringify(message) })
+      await call(`/channels/${ANNOUNCE_CHANNEL}/messages/${known}`, { method: "PATCH", body: JSON.stringify(message) })
       return
     }
 
-    const answer = await call(`/channels/${ANNOUNCE_CHANNEL}/messages`, { method: 'POST', body: JSON.stringify(message) })
+    const answer = await call(`/channels/${ANNOUNCE_CHANNEL}/messages`, { method: "POST", body: JSON.stringify(message) })
 
     if (!answer.ok) throw new Error(`Announcement refused: ${answer.status}`)
 
@@ -423,7 +454,7 @@ export function createDiscordBot(
     const chained = underWay.get(code) ?? Promise.resolve()
     const run = chained
       .then(change)
-      .catch((error: unknown) => console.error('The room cannot be announced', error))
+      .catch((error: unknown) => console.error("The room cannot be announced", error))
       .then(() => {
         if (underWay.get(code) === run) underWay.delete(code)
       })
@@ -436,39 +467,39 @@ export function createDiscordBot(
     const known = announced.get(code)
 
     announced.delete(code)
-    if (known) await call(`/channels/${ANNOUNCE_CHANNEL}/messages/${known}`, { method: 'DELETE' }).catch(() => null)
+    if (known) await call(`/channels/${ANNOUNCE_CHANNEL}/messages/${known}`, { method: "DELETE" }).catch(() => null)
   }
 
   /** @returns False when the request is not for the bot. */
   const handle = (request: IncomingMessage, response: ServerResponse): boolean => {
-    const { pathname } = new URL(request.url ?? '/', 'http://localhost')
+    const { pathname } = new URL(request.url ?? "/", "http://localhost")
 
     if (pathname !== INTERACTIONS_PATH) return false
 
     void (async () => {
       const reply = (status: number, body?: object) => {
-        response.writeHead(status, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }).end(body && JSON.stringify(body))
+        response.writeHead(status, { "Content-Type": "application/json", "Cache-Control": "no-store" }).end(body && JSON.stringify(body))
       }
 
       if (!token || !app) return reply(503)
-      if (request.method !== 'POST') return reply(405)
+      if (request.method !== "POST") return reply(405)
 
-      let body = ''
+      let body = ""
 
       for await (const chunk of request) body += chunk
 
-      const signature = request.headers['x-signature-ed25519']
-      const timestamp = request.headers['x-signature-timestamp']
+      const signature = request.headers["x-signature-ed25519"]
+      const timestamp = request.headers["x-signature-timestamp"]
 
-      if (typeof signature !== 'string' || typeof timestamp !== 'string') return reply(401)
+      if (typeof signature !== "string" || typeof timestamp !== "string") return reply(401)
       if (Math.abs(now() / 1000 - Number(timestamp)) > 300) return reply(401)
-      if (!verifySignature(null, Buffer.from(timestamp + body), app.key, Buffer.from(signature, 'hex'))) return reply(401)
+      if (!verifySignature(null, Buffer.from(timestamp + body), app.key, Buffer.from(signature, "hex"))) return reply(401)
 
       const interaction = JSON.parse(body) as Interaction
 
       if (interaction.type === 1) return reply(200, { type: 1 })
 
-      return reply(200, { type: 4, data: await command(interaction) })
+      return reply(200, await answerOf(interaction))
     })().catch(() => refused(response))
 
     return true
