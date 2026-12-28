@@ -421,14 +421,32 @@ describe('the changelog on Discord', () => {
 `
   const CHANNEL = '1584032155766497400'
   const ANNOUNCED = [
-    '🆕 **Pixel Siege 0.2.0** est en ligne — 27 décembre 2026',
-    'Reprendre une partie en ligne vous ramène dans votre salon.',
-    'Pause collective : quand tout le monde met pause.',
+    {
+      embeds: [
+        {
+          title: '🆕 Pixel Siege 0.2.0',
+          description: 'En ligne le 27 décembre 2026 — toutes les nouveautés dans le jeu, page « Mises à jour ».',
+          color: 0xbf1722,
+          fields: [
+            { name: 'À retenir', value: '• Reprendre une partie en ligne vous ramène dans votre salon.\n• Pause collective : quand tout le monde met pause.' },
+          ],
+        },
+      ],
+      components: [
+        {
+          type: 1,
+          components: [{ type: 2, style: 5, label: 'Voir le changelog complet', url: 'https://play.example/?updates' }],
+        },
+      ],
+      allowed_mentions: {
+        parse: [],
+      },
+    },
   ]
   const contents = () =>
     discord.mock.calls
       .filter(([url]) => url === `https://discord.com/api/v10/channels/${CHANNEL}/messages`)
-      .map(([, init]) => JSON.parse(String(init?.body)).content as string)
+      .map(([, init]) => JSON.parse(String(init?.body)) as object)
 
   /** A server that starts on `store`: Discord answers, unless a test says otherwise. */
   const start = (store: GameStore, changelog: string | null, sleep?: (ms: number) => Promise<void>) => {
@@ -449,7 +467,7 @@ describe('the changelog on Discord', () => {
     discord.mockImplementation(async () => Response.json({ id: '777', verify_key: verifyKey }))
   })
 
-  it('says the latest release once, bullet by bullet, then never again', async () => {
+  it('says the latest release once, in one card, then never again', async () => {
     const store = openGameStore(':memory:')
     const bot = createDiscordBot('bot-token', 'https://play.example', store, {
       fetch: discord as unknown as typeof fetch,
@@ -477,7 +495,27 @@ describe('the changelog on Discord', () => {
 
     // Until the next release has its heading.
     await start(store, `## [0.3.0] - 2027-01-04\n\n- Un fusil.\n${CHANGELOG}`)
-    expect(contents().slice(3)).toEqual(['🆕 **Pixel Siege 0.3.0** est en ligne — 4 janvier 2027', 'Un fusil.'])
+    expect(contents().slice(1)).toEqual([
+      {
+        embeds: [
+          {
+            title: '🆕 Pixel Siege 0.3.0',
+            description: 'En ligne le 4 janvier 2027 — toutes les nouveautés dans le jeu, page « Mises à jour ».',
+            color: 0xbf1722,
+            fields: [{ name: 'À retenir', value: '• Un fusil.' }],
+          },
+        ],
+        components: [
+          {
+            type: 1,
+            components: [{ type: 2, style: 5, label: 'Voir le changelog complet', url: 'https://play.example/?updates' }],
+          },
+        ],
+        allowed_mentions: {
+          parse: [],
+        },
+      },
+    ])
   })
 
   it('says nothing without a release, and says it again when Discord refuses', async () => {
@@ -499,13 +537,16 @@ describe('the changelog on Discord', () => {
     expect(contents()).toEqual([])
 
     // A refusal that is no rate limit gives up: nothing is remembered.
-    discord.mockResolvedValueOnce(Response.json({ message: 'Missing Access' }, { status: 403 }))
+    discord
+      .mockResolvedValueOnce(Response.json({ id: '777', verify_key: verifyKey }))
+      .mockResolvedValueOnce(Response.json([]))
+      .mockResolvedValueOnce(Response.json({ message: 'Missing Access' }, { status: 403 }))
     await start(store, CHANGELOG)
-    expect(contents()).toEqual([])
+    expect(contents()).toEqual([ANNOUNCED[0]])
     expect(await store.meta('announced:0.2.0')).toBeNull()
 
     await start(store, CHANGELOG)
-    expect(contents()).toEqual(ANNOUNCED)
+    expect(contents()).toEqual([ANNOUNCED[0], ANNOUNCED[0]])
   })
 
   it('waits out a rate limit, as long as Discord asks', async () => {
@@ -519,9 +560,9 @@ describe('the changelog on Discord', () => {
       .mockResolvedValueOnce(Response.json({ retry_after: 7 }, { status: 429 }))
     await start(store, CHANGELOG, async (ms) => void waits.push(ms))
 
-    // The first message went three times: held twice, then taken.
+    // The same message was held twice, then taken: it went once, in the end.
     expect(waits).toEqual([50, 7000])
-    expect(contents()).toEqual([ANNOUNCED[0], ANNOUNCED[0], ANNOUNCED[0], ...ANNOUNCED.slice(1)])
+    expect(contents()).toEqual([ANNOUNCED[0], ANNOUNCED[0], ANNOUNCED[0]])
     expect(await store.meta('announced:0.2.0')).toBe('2026-12-27')
     await store.close()
   })

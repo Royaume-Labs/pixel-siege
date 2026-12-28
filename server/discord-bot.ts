@@ -1,14 +1,15 @@
 /*
  * The Discord bot, part of the same service. Slash commands answer the public
  * statistics of the game, every multiplayer room is announced in a channel,
- * built with Components V2, and so is a new version of the game, bullet by
- * bullet. Messages go through the REST API; the commands arrive over the
+ * built with Components V2, and a new version of the game as one card grouped
+ * by section. Messages go through the REST API; the commands arrive over the
  * gateway, or over HTTP at `/bot/interactions` when a public endpoint is set,
  * each one signed and verified.
  */
 import { createPublicKey, verify as verifySignature, type KeyObject } from 'node:crypto'
 import type { IncomingMessage, ServerResponse } from 'node:http'
-import { announceRelease, latestRelease } from './changelog.ts'
+import { latestRelease } from '../src/shared/changelog.ts'
+import { announceRelease } from './changelog.ts'
 import { createDiscordGateway, type DiscordGateway } from './discord-gateway.ts'
 import type { GameStore } from './game-store.ts'
 import type { RoomMember } from './session-relay.ts'
@@ -220,15 +221,17 @@ export function createDiscordBot(
   }
 
   /** Posts a message on a channel, waiting out a rate limit. @returns False when Discord refuses it. */
-  async function post(channel: string, content: string): Promise<boolean> {
+  async function post(channel: string, message: object): Promise<boolean> {
+    const body = JSON.stringify(message)
+
     for (let held = 0; ; held++) {
-      const answer = await call(`/channels/${channel}/messages`, { method: 'POST', body: JSON.stringify({ content }) }).catch(() => null)
+      const answer = await call(`/channels/${channel}/messages`, { method: 'POST', body }).catch(() => null)
 
       const retryAfter = answer?.status === 429 ? ((await answer.json().catch(() => null)) as { retry_after?: number } | null)?.retry_after : undefined
 
       if (answer?.ok) return true
       if (retryAfter === undefined || held >= RETRIES) {
-        console.error(`Discord refused a message (${answer?.status ?? 'unreachable'}): ${content.slice(0, 80)}`)
+        console.error(`Discord refused a message (${answer?.status ?? 'unreachable'}): ${body.slice(0, 80)}`)
         return false
       }
 
@@ -241,9 +244,10 @@ export function createDiscordBot(
     if (!changelogChannelId || !changelog) return
 
     const release = latestRelease(changelog)
-    const sent = await announceRelease(store, release, (content) => post(changelogChannelId!, content))
+    const changelogUrl = publicUrl ? `${publicUrl.replace(/\/+$/, '')}/?updates` : undefined
+    const sent = await announceRelease(store, release, (message) => post(changelogChannelId!, message), changelogUrl)
 
-    if (sent) console.log(`Announced Pixel Siege ${release!.version} on Discord: ${sent} messages`)
+    if (sent) console.log(`Announced Pixel Siege ${release!.version} on Discord: ${sent} message(s)`)
   }
 
   /** The display name of a Discord user, kept for a while. */

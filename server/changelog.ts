@@ -1,45 +1,56 @@
 /*
  * What the Discord bot says of a new version: the latest release of
- * `CHANGELOG.md`, written for the players, one message per bullet. A release
- * is announced once, the first start that sees its heading.
+ * `CHANGELOG.md`, as one short card with its highlights, the full release
+ * being read in the game on the « Mises à jour » page. A release is announced
+ * once, the first start that sees its heading.
  */
+import { HIGHLIGHTS_TITLE, isHighlights, type Release } from '../src/shared/changelog.ts'
 import type { GameStore } from './game-store.ts'
 
 /** Discord refuses a longer message. */
 export const MESSAGE_MAX = 2000
-/** The heading of a release: `## [0.2.0] - 2026-12-27`. */
-const HEADING = /^## \[([^\]\n]+)\] - (\d{4}-\d{2}-\d{2})\s*$/
+/** Discord limits of an embed and its fields. */
+export const FIELD_MAX = 1024
+export const FIELDS_MAX = 25
+const EMBED_MAX = 6000
+const TITLE_MAX = 256
+const NAME_MAX = 256
+/** Most bullets the card of a release keeps: the rest is on the page of the game. */
+export const HIGHLIGHTS_MAX = 6
+/** The colour of the card of a release. */
+export const RELEASE_COLOR = 0xbf1722
 /** How a sentence ends, in French as in English. */
 const SENTENCE_END = /[.!?…](?=\s)/g
 
-export interface Release {
-  version: string
-  /** `YYYY-MM-DD`. */
-  date: string
-  /** Each bullet of the release, its wrapped lines joined. */
-  bullets: string[]
+export interface ChangelogField {
+  name: string
+  value: string
 }
 
-/** The first release of the file; `null` until a heading is there. */
-export function latestRelease(markdown: string): Release | null {
-  const lines = markdown.split(/\r?\n/)
-  const at = lines.findIndex((line) => HEADING.test(line))
-  const heading = at < 0 ? null : HEADING.exec(lines.at(at)!)
+export interface ChangelogEmbed {
+  title: string
+  description: string
+  color: number
+  fields: ChangelogField[]
+}
 
-  if (!heading) return null
+export interface LinkButton {
+  type: 2
+  style: 5
+  label: string
+  url: string
+}
 
-  const bullets: string[] = []
+export interface ActionRow {
+  type: 1
+  components: LinkButton[]
+}
 
-  // Up to the release before: the rest of the file is history.
-  for (const line of lines.slice(at + 1)) {
-    if (/^## /.test(line)) break
-
-    if (line.startsWith('- ')) bullets.push(line.slice(2).trim())
-    // A bullet wrapped over several lines carries on indented.
-    else if (/^\s+\S/.test(line) && bullets.length) bullets[bullets.length - 1] += ` ${line.trim()}`
-  }
-
-  return { version: heading[1], date: heading[2], bullets }
+/** What is posted to Discord for one release: one compact card. */
+export interface ChangelogMessage {
+  embeds: ChangelogEmbed[]
+  components?: ActionRow[]
+  allowed_mentions: { parse: [] }
 }
 
 /** `text` in messages of at most `max` characters: cut after a sentence, else after a word. */
@@ -64,12 +75,89 @@ export function messagesOf(text: string, max = MESSAGE_MAX): string[] {
   return messages
 }
 
+/** The important bullets of a release: its « À retenir » section, or a first bullet per section. */
+export function highlightsOf({ sections }: Release): string[] {
+  const marked = sections.find(isHighlights)
+
+  if (marked) return marked.bullets.slice(0, HIGHLIGHTS_MAX)
+
+  const picked = sections.length > 1 ? sections.flatMap(({ bullets }) => (bullets[0] ? [bullets[0]] : [])) : (sections[0]?.bullets ?? [])
+  return picked.slice(0, HIGHLIGHTS_MAX)
+}
+
 /** `2026-12-27` as a player reads it: « 27 décembre 2026 ». */
 const dayFormat = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long', timeZone: 'UTC' })
 
-/** What is said of a release: the version and its date, then each bullet. */
-export function messagesOfRelease({ version, date, bullets }: Release): string[] {
-  return [`🆕 **Pixel Siege ${version}** est en ligne — ${dayFormat.format(new Date(`${date}T00:00:00Z`))}`, ...bullets.flatMap((bullet) => messagesOf(bullet))]
+/** The fields of a section, split when its bullets pass the limit of one field. */
+function sectionFields(title: string, bullets: string[]): ChangelogField[] {
+  const base = title.trim() || 'Nouveautés'
+  const lines = bullets.flatMap((bullet) => messagesOf(bullet, FIELD_MAX - 2).map((part) => `• ${part}`))
+
+  const chunks: string[][] = []
+  let chunk: string[] = []
+  let size = 0
+
+  for (const line of lines) {
+    const added = chunk.length ? 1 : 0
+
+    if (chunk.length && size + added + line.length > FIELD_MAX) {
+      chunks.push(chunk)
+      chunk = []
+      size = 0
+    }
+
+    size += (chunk.length ? 1 : 0) + line.length
+    chunk.push(line)
+  }
+
+  if (chunk.length) chunks.push(chunk)
+
+  return chunks.map((value, at) => {
+    const suffix = chunks.length > 1 ? ` (${at + 1}/${chunks.length})` : ''
+    return {
+      name: `${base.slice(0, NAME_MAX - suffix.length)}${suffix}`,
+      value: value.join('\n'),
+    }
+  })
+}
+
+/** What is said of a release: its date, the highlights, and where to read the rest. */
+export function messagesOfRelease(release: Release, changelogUrl?: string): ChangelogMessage[] {
+  const highlights = highlightsOf(release)
+  const fields = sectionFields(HIGHLIGHTS_TITLE, highlights).slice(0, FIELDS_MAX)
+  const title = `🆕 Pixel Siege ${release.version}`.slice(0, TITLE_MAX)
+  const date = `En ligne le ${dayFormat.format(new Date(`${release.date}T00:00:00Z`))} — toutes les nouveautés dans le jeu, page « Mises à jour ».`
+  // A release with nothing to highlight still says its version and date.
+  if (!fields.length) fields.push({ name: HIGHLIGHTS_TITLE, value: 'Toutes les nouveautés dans le jeu.' })
+
+  let used = title.length + date.length
+  const kept: ChangelogField[] = []
+
+  for (const field of fields) {
+    const cost = field.name.length + field.value.length
+
+    if (kept.length > 0 && used + cost > EMBED_MAX) break
+
+    kept.push(field)
+    used += cost
+  }
+
+  return [
+    {
+      embeds: [{ title, description: date, color: RELEASE_COLOR, fields: kept }],
+      ...(changelogUrl && {
+        components: [
+          {
+            type: 1 as const,
+            components: [{ type: 2 as const, style: 5 as const, label: 'Voir le changelog complet', url: changelogUrl }],
+          },
+        ],
+      }),
+      allowed_mentions: {
+        parse: [],
+      },
+    },
+  ]
 }
 
 /** The mark of a release in the store: while it is there, the release was said. */
@@ -77,19 +165,23 @@ export const announcedKey = (version: string) => `announced:${version}`
 
 /**
  * Says a release once, unless it was said already. A message Discord refuses
- * stops the rest and nothing is remembered: the next start says the release
- * again, whole.
+ * stops the rest and nothing is remembered: the next start says it again.
  * @returns How many messages went out.
  */
-export async function announceRelease(store: GameStore, release: Release | null, post: (content: string) => Promise<boolean>): Promise<number> {
+export async function announceRelease(
+  store: GameStore,
+  release: Release | null,
+  post: (message: ChangelogMessage) => Promise<boolean>,
+  changelogUrl?: string,
+): Promise<number> {
   if (!release) return 0
   if ((await store.meta(announcedKey(release.version))) !== null) return 0
 
-  const messages = messagesOfRelease(release)
+  const messages = messagesOfRelease(release, changelogUrl)
   let sent = 0
 
-  for (const content of messages) {
-    if (!(await post(content))) break
+  for (const message of messages) {
+    if (!(await post(message))) return sent
 
     sent += 1
   }

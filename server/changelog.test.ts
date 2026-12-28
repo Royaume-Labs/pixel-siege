@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
-import { announceRelease, latestRelease, MESSAGE_MAX, messagesOf, messagesOfRelease } from './changelog.ts'
+import { latestRelease, releasesOf, type Release } from '../src/shared/changelog.ts'
+import { announceRelease, FIELD_MAX, FIELDS_MAX, HIGHLIGHTS_MAX, highlightsOf, MESSAGE_MAX, messagesOf, messagesOfRelease, RELEASE_COLOR } from './changelog.ts'
 import { openGameStore } from './game-store.ts'
 
 const FILE = `# Journal des modifications
@@ -7,6 +8,10 @@ const FILE = `# Journal des modifications
 Ce que les joueurs lisent : seulement ce qu'ils voient.
 
 ## [0.2.0] - 2026-12-27
+
+### À retenir
+
+- Une carte courte.
 
 ### Multijoueur
 
@@ -23,29 +28,137 @@ Ce que les joueurs lisent : seulement ce qu'ils voient.
 - Tchat et vocal.
 `
 
-describe('the latest release of the changelog', () => {
-  it('is the first heading, with the bullets of its version only', () => {
-    expect(latestRelease(FILE)).toEqual({
+describe('the releases of the changelog', () => {
+  it('are read newest first, with their bullets grouped under their section', () => {
+    const [latest, older] = releasesOf(FILE)
+
+    expect(latest).toEqual({
       version: '0.2.0',
       date: '2026-12-27',
-      bullets: ['Reprendre une partie en ligne vous ramène dans votre salon, avec les autres.', 'Pause collective.', 'Seconde chance : une incluse au départ.'],
+      sections: [
+        {
+          title: 'À retenir',
+          bullets: ['Une carte courte.'],
+        },
+        {
+          title: 'Multijoueur',
+          bullets: ['Reprendre une partie en ligne vous ramène dans votre salon, avec les autres.', 'Pause collective.'],
+        },
+        {
+          title: 'Jeu',
+          bullets: ['Seconde chance : une incluse au départ.'],
+        },
+      ],
     })
+    expect(older).toEqual({
+      version: '0.1.0',
+      date: '2026-12-20',
+      sections: [
+        {
+          title: null,
+          bullets: ['Tchat et vocal.'],
+        },
+      ],
+    })
+    expect(latestRelease(FILE)).toEqual(latest)
   })
 
   it('is nothing before a heading is there', () => {
     expect(latestRelease('# Journal\n\n- Bientôt.')).toBeNull()
     expect(latestRelease('')).toBeNull()
+    expect(releasesOf('Rien.')).toEqual([])
+  })
+})
+
+describe('the highlights of a release', () => {
+  it('are the bullets of its « À retenir » section, whatever the accents or case', () => {
+    const release = latestRelease(FILE)!
+
+    expect(highlightsOf(release)).toEqual(['Une carte courte.'])
+    expect(
+      highlightsOf({
+        ...release,
+        sections: [
+          {
+            title: 'A RETENIR',
+            bullets: ['Un point.'],
+          },
+        ],
+      }),
+    ).toEqual(['Un point.'])
   })
 
-  it('is said as the version and its date, then one message per bullet', () => {
-    const [head, ...bullets] = messagesOfRelease(latestRelease(FILE)!)
+  it('fall back to one bullet per section, or the first bullets of a single section', () => {
+    const sections = [
+      {
+        title: 'Multijoueur',
+        bullets: ['Premier multijoueur.', 'Second multijoueur.'],
+      },
+      {
+        title: 'Jeu',
+        bullets: ['Premier jeu.'],
+      },
+    ]
 
-    expect(head).toBe('🆕 **Pixel Siege 0.2.0** est en ligne — 27 décembre 2026')
-    expect(bullets).toEqual([
-      'Reprendre une partie en ligne vous ramène dans votre salon, avec les autres.',
-      'Pause collective.',
-      'Seconde chance : une incluse au départ.',
+    expect(highlightsOf({ version: '1.0.0', date: '2027-01-01', sections })).toEqual(['Premier multijoueur.', 'Premier jeu.'])
+    expect(
+      highlightsOf({
+        version: '1.0.0',
+        date: '2027-01-01',
+        sections: [{ title: null, bullets: Array.from({ length: 10 }, (_, index) => `Point ${index}.`) }],
+      }),
+    ).toEqual(Array.from({ length: HIGHLIGHTS_MAX }, (_, index) => `Point ${index}.`))
+  })
+})
+
+describe('the announcement of a release', () => {
+  it('is one short card: version, date, and only the highlights', () => {
+    const messages = messagesOfRelease(latestRelease(FILE)!)
+
+    expect(messages).toEqual([
+      {
+        embeds: [
+          {
+            title: '🆕 Pixel Siege 0.2.0',
+            description: 'En ligne le 27 décembre 2026 — toutes les nouveautés dans le jeu, page « Mises à jour ».',
+            color: RELEASE_COLOR,
+            fields: [{ name: 'À retenir', value: '• Une carte courte.' }],
+          },
+        ],
+        allowed_mentions: {
+          parse: [],
+        },
+      },
     ])
+  })
+
+  it('adds a button to the full changelog when the game has an address', () => {
+    const [message] = messagesOfRelease(latestRelease(FILE)!, 'https://play.example/?updates')
+
+    expect(message!.components).toEqual([
+      {
+        type: 1,
+        components: [{ type: 2, style: 5, label: 'Voir le changelog complet', url: 'https://play.example/?updates' }],
+      },
+    ])
+  })
+
+  it('keeps a card under the limits of Discord, whatever the release holds', () => {
+    const release: Release = {
+      version: '1.0.0',
+      date: '2027-01-01',
+      sections: [{ title: 'À retenir', bullets: Array.from({ length: 30 }, (_, index) => `Point ${index} : ${'mot '.repeat(60).trim()}.`) }],
+    }
+    const messages = messagesOfRelease(release)
+
+    expect(messages).toHaveLength(1)
+    const [embed] = messages[0]!.embeds
+    expect(embed.title.length).toBeLessThanOrEqual(256)
+    expect(embed.fields.length).toBeLessThanOrEqual(FIELDS_MAX)
+    expect(embed.fields.every((field) => field.name.length <= 256 && field.value.length <= FIELD_MAX)).toBe(true)
+    expect(
+      embed.title.length + embed.description.length + embed.fields.reduce((sum, field) => sum + field.name.length + field.value.length, 0),
+    ).toBeLessThanOrEqual(6000)
   })
 })
 
@@ -87,12 +200,17 @@ describe('the announcement of a release', () => {
   it('is made once: a second start says nothing', async () => {
     const store = openGameStore(':memory:')
     const release = latestRelease(FILE)!
+    const said = vi.fn(post)
 
-    expect(await announceRelease(store, release, post)).toBe(4)
-    expect(await announceRelease(store, release, post)).toBe(0)
+    expect(await announceRelease(store, release, said)).toBe(1)
+    expect(said).toHaveBeenCalledOnce()
+    expect(said).toHaveBeenCalledWith(messagesOfRelease(release)[0])
+    expect(await announceRelease(store, release, said)).toBe(0)
+    expect(said).toHaveBeenCalledOnce()
+    expect(await store.meta('announced:0.2.0')).toBe('2026-12-27')
 
     // The next release, the next start.
-    expect(await announceRelease(store, latestRelease(FILE.replace('0.2.0', '0.3.0'))!, post)).toBe(4)
+    expect(await announceRelease(store, latestRelease(FILE.replace('0.2.0', '0.3.0'))!, post)).toBe(1)
     await store.close()
   })
 
@@ -105,14 +223,14 @@ describe('the announcement of a release', () => {
     await store.close()
   })
 
-  it('is not remembered when Discord refuses: the next start says it again, whole', async () => {
+  it('is not remembered when Discord refuses: the next start says it again', async () => {
     const store = openGameStore(':memory:')
     const release = latestRelease(FILE)!
-    let answers = 0
+    const refused = vi.fn(async () => false)
 
-    expect(await announceRelease(store, release, async () => ++answers < 3)).toBe(2)
+    expect(await announceRelease(store, release, refused)).toBe(0)
     expect(await store.meta('announced:0.2.0')).toBeNull()
-    expect(await announceRelease(store, release, post)).toBe(4)
+    expect(await announceRelease(store, release, post)).toBe(1)
     expect(await store.meta('announced:0.2.0')).toBe('2026-12-27')
     await store.close()
   })
