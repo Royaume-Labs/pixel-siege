@@ -11,13 +11,17 @@ import type { ModelSource } from '@/game/render/model-factory'
 
 const FOV = 30
 const TURNED = 0.45
-const THUMBNAIL = 192
+/** Wide enough for the cards of the shop, where the soldier is shown whole. */
+const THUMBNAIL = 256
 /** Room around a piece pictured close, and the closest framing, in metres. */
 const CLOSE_MARGIN = 1.35
 const CLOSEST = 0.55
 /** Height framed around the soldier, its hats and capes, in metres. */
 const SPAN = 2.75
 const CENTER = 1.1
+
+/** Every picture taken on the page, by what the soldier wore: a preview that reopens does not take them again. */
+const taken = new Map<string, string>()
 
 export async function createWardrobePreview(canvas: HTMLCanvasElement, models: ModelSource) {
   // One soldier to look at, one to picture: a square never changes the former.
@@ -57,8 +61,6 @@ export async function createWardrobePreview(canvas: HTMLCanvasElement, models: M
   let yaw = TURNED
   let disposed = false
   let pictures: Promise<unknown> = Promise.resolve()
-  const taken = new Map<string, string>()
-
   function draw(subject: THREE.Object3D, width: number, height: number) {
     renderer.setSize(width, height, false)
     camera.aspect = width / height

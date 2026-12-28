@@ -126,6 +126,19 @@
 
 .ui-card-grid {
   display: grid;
+/* A buy button says what it costs: the amount in figures. */
+.buy-for {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+}
+
+.buy-for__amount {
+  font-family: var(--font-mono);
+  font-weight: 400;
+  letter-spacing: 0.04em;
+}
+
   grid-template-columns: repeat(auto-fit, minmax(calc(190 * var(--ui-unit)), 1fr));
   gap: calc(10 * var(--ui-unit));
   margin-top: calc(12 * var(--ui-unit));

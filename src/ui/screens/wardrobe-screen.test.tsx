@@ -40,6 +40,7 @@ const props = (): WardrobeScreenProps => ({
     currency: 'roy',
     balance: 900,
     owned: ['casque_02'],
+    gifts: [],
   },
   owned: new Set(['casque_01', 'casque_02', 'haut_01']),
   onBuy: vi.fn(async () => 'paid' as const),

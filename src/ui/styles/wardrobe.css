@@ -102,6 +102,13 @@
   font-size: calc(15 * var(--ui-unit));
 }
 
+.wardrobe__name {
+  font-size: calc(17 * var(--ui-unit));
+  font-weight: 700;
+  letter-spacing: var(--track);
+  text-transform: uppercase;
+}
+
 .wardrobe__balance {
   font-family: var(--font-mono);
   font-size: calc(13 * var(--ui-unit));
@@ -156,7 +163,8 @@
   background: rgb(18 20 23 / 0.85);
 }
 
-.wardrobe__card img,
+/* The picture of the piece, in the title of the card; the coin of a price stays an inline glyph. */
+.wardrobe__card .ui-card__title img,
 .wardrobe__blank {
   display: block;
   width: 100%;
@@ -207,12 +215,13 @@
   color: var(--color-text-dim);
 }
 
+/* Picked: the amber over the opaque plate, never instead of it. */
 .wardrobe__card[aria-pressed='true'] {
   border-color: var(--color-accent);
-  background: var(--color-accent-soft);
+  background: linear-gradient(var(--color-accent-soft), var(--color-accent-soft)), linear-gradient(180deg, var(--color-bg-overlay), var(--color-bg-raised));
 }
 
-.wardrobe__card--locked img {
+.wardrobe__card--locked .ui-card__title img {
   filter: grayscale(1) brightness(0.5);
 }
 

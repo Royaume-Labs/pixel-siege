@@ -1,38 +1,21 @@
-import { useEffect, useRef, useState, type PointerEvent } from 'react'
+/*
+ * Wardrobe of the soldier: a square for each part around them opens its grid
+ * of pieces, and the collections offer whole outfits. A piece the player
+ * does not own is tried on, and bought from there.
+ */
+import { useEffect, useRef, useState } from 'react'
 import { canWear, piecePrice, rarityOfPiece } from '@/game/data/wardrobe'
 import type { WardrobeAccount, WardrobePurchase } from '@/shared/types/wardrobe'
 import { Button } from '@/ui/components/button'
-import { CardButton } from '@/ui/components/card-button'
 import { PageScreen } from '@/ui/components/page-screen'
 import { PadlockIcon } from '@/ui/components/padlock-icon'
-import { RoyIcon } from '@/ui/components/roy-icon'
+import { WardrobeCard } from '@/ui/components/wardrobe-card'
 import { WardrobeOffer } from '@/ui/components/wardrobe-offer'
-import { formatNumber } from '@/ui/screens/hud-format'
-import { sortPieces } from '@/ui/screens/wardrobe-order'
+import { WardrobeStage } from '@/ui/components/wardrobe-stage'
+import { useSoldierPictures, useSoldierPreview, type PictureShot, type SoldierPreview } from '@/ui/hooks/use-soldier-preview'
 import type { Look, SavedWardrobe } from '@/ui/hooks/use-wardrobe'
-
-const SLOT_LABELS: Readonly<Record<string, string>> = {
-  casque: 'Casque',
-  visage: 'Visage',
-  haut: 'Haut',
-  pantalon: 'Pantalon',
-  gants: 'Gants',
-  bottes: 'Bottes',
-  dos: 'Dos',
-  ecusson: 'Écusson',
-}
-
-/** Radians turned by each pixel dragged across the soldier. */
-const DRAG_TURN = 0.012
-
-/** The soldier drawn by the game on the canvas it is given. */
-export interface SoldierPreview {
-  show: (look: Look) => Promise<void>
-  turn: (angle: number) => void
-  /** Picture of the soldier wearing `look`, close on the piece of `slot`. */
-  thumbnail: (look: Look, slot: string | null, wanted: () => boolean) => Promise<string>
-  dispose: () => void
-}
+import { sortPieces } from '@/ui/screens/wardrobe-order'
+import { shortName, SLOT_LABELS } from '@/ui/screens/wardrobe-wording'
 
 export interface WardrobeCollection {
   id: string
@@ -68,85 +51,6 @@ export interface WardrobeScreenProps extends Wardrobe {
   onChange: (saved: SavedWardrobe) => void
   onBack: () => void
 }
-
-interface CardProps {
-  label: string
-  /** The piece worn, under the name of its slot. */
-  detail?: string
-  picture?: string
-  selected?: boolean
-  /** Greyed, with a padlock; `price` is then the one to pay. */
-  locked?: boolean
-  price?: number | null
-  onClick: () => void
-}
-
-/** A square of the wardrobe: a picture and its name. */
-function Card({ label, detail, picture, selected, locked, price, onClick }: CardProps) {
-  return (
-    <CardButton
-      className={`wardrobe__card${locked ? ' wardrobe__card--locked' : ''}`}
-      title={picture ? <img src={picture} alt="" /> : <span className="wardrobe__blank" />}
-      description={
-        locked ? (
-          <>
-            <PadlockIcon />
-            {label}
-            {price != null && (
-              <>
-                <RoyIcon />
-                {formatNumber(price)}
-              </>
-            )}
-          </>
-        ) : (
-          <>
-            {label}
-            {detail && <small className="wardrobe__piece">{detail}</small>}
-          </>
-        )
-      }
-      aria-pressed={selected}
-      onClick={onClick}
-    />
-  )
-}
-
-interface Shot {
-  key: string
-  look: Look
-  slot: string | null
-}
-
-/** Pictures of the cards on screen, taken one after the other. */
-function usePictures(preview: SoldierPreview | null, shots: readonly Shot[]) {
-  const [pictures, setPictures] = useState<Record<string, string>>({})
-  const list = JSON.stringify(shots)
-
-  useEffect(() => {
-    if (!preview) return
-
-    let left = false
-
-    for (const { key, look, slot } of JSON.parse(list) as Shot[]) {
-      preview
-        .thumbnail(look, slot, () => !left)
-        .then((picture) => {
-          if (picture) setPictures((all) => ({ ...all, [key]: picture }))
-        })
-        .catch((error: unknown) => console.warn('Cannot picture', error))
-    }
-
-    return () => {
-      left = true
-    }
-  }, [preview, list])
-
-  return pictures
-}
-
-/** The name of a collection without its note in brackets. */
-const shortName = (name: string) => name.replace(/ \(.*\)$/, '')
 
 /** Where the player is: around the soldier, or in one of the grids. */
 type View =
@@ -186,10 +90,7 @@ export function WardrobeScreen({
     slot: string
     piece: string
   } | null>(null)
-  const [preview, setPreview] = useState<SoldierPreview | null>(null)
-  const [failed, setFailed] = useState(false)
   const canvas = useRef<HTMLCanvasElement>(null)
-  const dragged = useRef<number | null>(null)
 
   const look: Look = trial ?? { ...defaults, ...saved.look }
   const pieces = collections.flatMap((c) => c.pieces)
@@ -198,6 +99,8 @@ export function WardrobeScreen({
     // The casino moves the balance too.
     onRefresh()
   }, [onRefresh])
+
+  const { preview, failed } = useSoldierPreview(createPreview, look, canvas)
 
   const opened = view.name === 'outfits' ? collections.find((c) => c.id === view.collection) : undefined
   const owned = ownedPieces
@@ -218,8 +121,8 @@ export function WardrobeScreen({
   const empty = (): Look => Object.fromEntries(slots.map((id) => [id, '']))
   /** A piece alone on the bare soldier. */
   const alone = (slot: string, piece: string): Look => ({ ...empty(), [slot]: piece })
-  const pieceShot = (slot: string, piece: string): Shot => ({ key: piece, look: alone(slot, piece), slot })
-  const outfitShot = (collection: WardrobeCollection, outfit: WardrobeCollection['outfits'][number]): Shot => ({
+  const pieceShot = (slot: string, piece: string): PictureShot => ({ key: piece, look: alone(slot, piece), slot })
+  const outfitShot = (collection: WardrobeCollection, outfit: WardrobeCollection['outfits'][number]): PictureShot => ({
     key: `${collection.id}:${outfit.number}`,
     look: outfit.pieces,
     slot: null,
@@ -232,7 +135,7 @@ export function WardrobeScreen({
           { slot: view.slot, defaults, owned },
         )
       : []
-  const shots: Shot[] =
+  const shots: PictureShot[] =
     view.name === 'home'
       ? slots.filter((slot) => look[slot]).map((slot) => pieceShot(slot, look[slot]!))
       : view.name === 'slot'
@@ -240,40 +143,7 @@ export function WardrobeScreen({
         : view.name === 'collections'
           ? collections.map((c) => outfitShot(c, c.outfits[0]!))
           : (opened?.outfits ?? []).map((o) => outfitShot(opened!, o))
-  const pictures = usePictures(preview, shots)
-
-  useEffect(() => {
-    let created: SoldierPreview | null = null
-    let left = false
-    createPreview(canvas.current!)
-      .then((value) => {
-        if (left) return value.dispose()
-
-        created = value
-        setPreview(value)
-      })
-      .catch((error: unknown) => {
-        console.warn('Cannot show the soldier', error)
-        setFailed(true)
-      })
-    return () => {
-      left = true
-      created?.dispose()
-      setPreview(null)
-    }
-  }, [createPreview])
-
-  const shownLook = JSON.stringify(look)
-  useEffect(() => {
-    preview?.show(JSON.parse(shownLook) as Look).catch((error: unknown) => console.warn('Cannot dress', error))
-  }, [preview, shownLook])
-
-  function drag(event: PointerEvent) {
-    if (dragged.current === null) return
-
-    preview?.turn((event.clientX - dragged.current) * DRAG_TURN)
-    dragged.current = event.clientX
-  }
+  const { pictures } = useSoldierPictures(preview, shots)
 
   function back() {
     if (view.name === 'home') return onBack()
@@ -287,7 +157,7 @@ export function WardrobeScreen({
   const squares = (side: readonly string[]) => (
     <div className="wardrobe__squares">
       {side.map((slot) => (
-        <Card
+        <WardrobeCard
           key={slot}
           label={SLOT_LABELS[slot] ?? slot}
           detail={pieces.find(({ id }) => id === look[slot])?.name}
@@ -308,19 +178,7 @@ export function WardrobeScreen({
     <PageScreen title="VESTIAIRE" subtitle={heading} full onBack={back}>
       <div className={`wardrobe wardrobe--${view.name === 'home' ? 'home' : 'grid'}`}>
         {view.name === 'home' && squares(slots.slice(0, half))}
-        <div className="wardrobe__stage">
-          <canvas
-            ref={canvas}
-            className="wardrobe__canvas"
-            aria-label="Aperçu du soldat, à faire tourner en glissant"
-            onPointerDown={(event) => {
-              dragged.current = event.clientX
-              event.currentTarget.setPointerCapture?.(event.pointerId)
-            }}
-            onPointerMove={drag}
-            onPointerUp={() => (dragged.current = null)}
-            onPointerCancel={() => (dragged.current = null)}
-          />
+        <WardrobeStage canvasRef={canvas} onTurn={(angle) => preview?.turn(angle)}>
           {failed && <p className="wardrobe__note">Aperçu indisponible.</p>}
           {trial && !shown && (
             <p className="wardrobe__note" role="status">
@@ -350,16 +208,16 @@ export function WardrobeScreen({
               </Button>
             </div>
           )}
-        </div>
+        </WardrobeStage>
         {view.name === 'home' ? (
           squares(slots.slice(half))
         ) : (
           <div key={`${view.name}:${heading}`} className="wardrobe__grid">
             {view.name === 'slot' && (
               <>
-                <Card label="Aucun" selected={!look[view.slot]} onClick={() => wear({ ...look, [view.slot]: '' })} />
+                <WardrobeCard label="Aucun" selected={!look[view.slot]} onClick={() => wear({ ...look, [view.slot]: '' })} />
                 {choices.map(({ id, name }) => (
-                  <Card
+                  <WardrobeCard
                     key={id}
                     label={name}
                     picture={pictures[id]}
@@ -375,7 +233,7 @@ export function WardrobeScreen({
             )}
             {view.name === 'collections' &&
               collections.map((c) => (
-                <Card
+                <WardrobeCard
                   key={c.id}
                   label={shortName(c.name)}
                   picture={pictures[`${c.id}:${c.outfits[0]!.number}`]}
@@ -383,7 +241,7 @@ export function WardrobeScreen({
                 />
               ))}
             {opened?.outfits.map((outfit) => (
-              <Card
+              <WardrobeCard
                 key={outfit.number}
                 label={outfit.name}
                 picture={pictures[`${opened.id}:${outfit.number}`]}
