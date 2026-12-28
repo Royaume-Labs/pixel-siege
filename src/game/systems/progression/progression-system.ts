@@ -12,6 +12,7 @@ import type { EventBus } from '@/game/core/event-bus'
 import type { Player } from '@/game/entities/player/player'
 import type { World } from '@/game/world/world'
 import type { Draw } from '@/game/systems/progression/loot-rolls'
+import type { SavedProgression } from '@/shared/types/saved-run'
 
 export const PROGRESSION_EVENTS = Object.freeze({
   WAVE_STARTED: 'wave-started',
@@ -36,19 +37,6 @@ export interface VoteRow {
 }
 
 export type MirroredRun = Pick<ProgressionSystem, 'wave' | 'score' | 'phase' | 'breakLeft' | 'pending'> & VoteRow
-
-/** Everything needed to go on with a run in the middle of a wave. */
-export interface SavedProgression {
-  wave: number
-  score: number
-  phase: WavePhase
-  breakLeft: number
-  queue: string[]
-  previous: string[]
-  timer: number
-  pace: number
-  victoryLeft: number
-}
 
 export type ProgressionWorld = Pick<World, 'rayWorld' | 'heightAt' | 'spawnManager'>
 
@@ -206,7 +194,7 @@ export class ProgressionSystem {
     }
   }
 
-  /** Go on where `save()` left off, without starting the wave again. */
+  /** Go on where `save()` left off, without starting the wave again; a vote that was under way offers the same mods again. */
   restore(saved: SavedProgression) {
     this.wave = saved.wave
     this.score = saved.score
@@ -218,6 +206,12 @@ export class ProgressionSystem {
     this.#pace = saved.pace
     this.#victoryLeft = saved.victoryLeft
     this.#mirroredPending = null
+    this.offer = (saved.offer ?? []).map((id) => modOf(id)).filter((mod): mod is ModDefinition => !!mod)
+    this.tally = this.offer.map(() => 0)
+    this.voters = 0
+    this.voted = null
+    this.chosen = null
+    this.choiceLeft = saved.choiceLeft ?? (this.offer.length ? WAVES.choiceSeconds : this.choiceLeft)
   }
 
   /** Between two waves, put the mods to the vote again. */

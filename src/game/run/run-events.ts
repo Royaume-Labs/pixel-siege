@@ -23,6 +23,13 @@ import { WEAPON_EVENTS } from '@/game/weapons/weapon-events'
 
 /** Seconds the title of a new wave stays, its animation included. */
 const ANNOUNCEMENT_SECONDS = 3.5
+
+/** What the screen says as a wave starts, and as a run left in it is taken up again. */
+export function waveAnnouncement(wave: number): NonNullable<Game['announcement']> {
+  const headline = wave >= WAVES.total ? 'LE ROI VOUS ATTEND DEVANT LE CHÂTEAU' : null
+  return { wave, total: WAVES.total, headline, left: ANNOUNCEMENT_SECONDS }
+}
+
 const CHEST_NOTICES: Readonly<Record<string, string>> = {
   weapon: 'ARME TROUVÉE',
   ammo: 'CAISSE DE MUNITIONS',
@@ -93,8 +100,7 @@ export function wireRunEvents(game: Game) {
   game.events.on(PROGRESSION_EVENTS.WAVE_STARTED, ({ wave }: {
     wave: number
   }) => {
-    const headline = wave >= WAVES.total ? 'LE ROI VOUS ATTEND DEVANT LE CHÂTEAU' : null
-    game.announcement = { wave, total: WAVES.total, headline, left: ANNOUNCEMENT_SECONDS }
+    game.announcement = waveAnnouncement(wave)
     game.hudTimer = 0
   })
   game.events.on(BOSS_STAGE_CHANGED, ({ stage }: BossStageEvent) => {

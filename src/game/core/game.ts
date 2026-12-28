@@ -26,6 +26,7 @@ import { updateRun } from '@/game/run/run-frame'
 import { RunSound } from '@/game/run/run-sound'
 import { prepareRun, teardownRun } from '@/game/run/run-lifecycle'
 import { RunViews } from '@/game/run/run-views'
+import type { RunStreams } from '@/game/run/run-systems'
 import { SecondChance } from '@/game/run/second-chance'
 import { Squad } from '@/game/run/squad'
 import { Discoveries } from '@/game/run/discoveries'
@@ -120,6 +121,8 @@ export class Game {
   difficulty: DifficultyDefinition = DIFFICULTIES.normal
   /** Gameplay draws of the current run, `null` outside a run. */
   rng: SeededRandom | null = null
+  /** The other draws of the run, a stream each: the enemies, the waves, the loot. */
+  streams: RunStreams | null = null
   player: Player | null = null
   movementSystem: PlayerMovementSystem | null = null
   combatSystem: CombatSystem | null = null
@@ -255,7 +258,7 @@ export class Game {
     if (this.disposed) return
 
     this.loop.stop()
-    this.#teardownRun()
+    teardownRun(this)
     this.interaction?.dispose?.()
     this.physics?.dispose?.()
     this.cameraController?.dispose?.()
@@ -428,7 +431,7 @@ export class Game {
   startRun(seed: string = this.seed, { weapons, difficulty = 'normal', session = null, drop = null }: RunOptions = {}) {
     this.#assertTransition('startRun')
     this.seed = seed
-    this.#teardownRun()
+    teardownRun(this)
     this.session = session
     this.time = 0
     this.difficulty = DIFFICULTIES[difficulty]
@@ -491,7 +494,7 @@ export class Game {
   /** Gives up a paused run. */
   abandonRun() {
     this.#transition('abandonRun')
-    this.#teardownRun()
+    teardownRun(this)
   }
 
   /** The mods offered at the end of a wave. */
@@ -528,6 +531,8 @@ export class Game {
       this.arrival.wavesDue = { save }
       return
     }
+    // A run saved whole goes on from where it was left.
+    if (save?.state) return this.squad.takeUp(save)
 
     this.loot!.placeChests(1 + (this.link?.others.length ?? 0))
     if (save) this.squad.restore(save)
@@ -558,15 +563,11 @@ export class Game {
   endRun() {
     this.#transition('endRun')
     this.events.emit('run-ended', { victory: this.progression?.phase === 'completed' })
-    this.#teardownRun()
+    teardownRun(this)
   }
 
   returnToMenu() {
     this.#transition('returnToMenu')
-  }
-
-  #teardownRun() {
-    teardownRun(this)
   }
 
   #transition(name: keyof typeof TRANSITIONS) {

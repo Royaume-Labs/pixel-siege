@@ -4,6 +4,7 @@ import type { EventEmitter } from '@/game/core/event-bus'
 import { ACTOR_EVENTS, Actor, type ActorDamageSource } from '@/game/entities/actor'
 import { PlayerMovement } from '@/game/components/player/player-movement'
 import { Weaponry } from '@/game/components/player/weaponry'
+import type { SavedPlayer } from '@/shared/types/saved-run'
 import { PLAYER_DIMENSIONS, PLAYER_EVENTS, PLAYER_LANDING_ANIMATION_TIME, PLAYER_MOVEMENT, PLAYER_VIEWS } from '@/game/entities/player/player-state'
 
 export type PlayerView = (typeof PLAYER_VIEWS)[keyof typeof PLAYER_VIEWS]
@@ -301,6 +302,53 @@ export class Player extends Actor {
     this.vy = 0
     this.movement.reset()
     this.weaponry.reloadT = 0
+  }
+
+  /** The player as a save keeps them; what they carry is kept apart. */
+  save(): SavedPlayer {
+    const { x, y, z } = this.position
+    const { movement } = this
+
+    return {
+      x,
+      y,
+      z,
+      yaw: this.yaw,
+      pitch: this.pitch,
+      hp: this.hp,
+      maxHp: this.maxHp,
+      alive: this.alive,
+      pending: this.pending,
+      winds: this.winds,
+      shieldT: this.shieldT,
+      shieldCd: this.shieldCd,
+      invuln: this.invuln,
+      vy: this.vy,
+      held: this.weaponry.curW,
+      dashCd: movement.dashCd,
+    }
+  }
+
+  /** Stand again as a save left them; what they carry is given back apart. */
+  restore(saved: SavedPlayer) {
+    this.position.x = saved.x
+    this.position.y = saved.y
+    this.position.z = saved.z
+    this.yaw = saved.yaw
+    this.pitch = saved.pitch
+    this.maxHp = saved.maxHp
+    this.hp = saved.hp
+    this.alive = saved.alive
+    this.pending = saved.pending
+    this.winds = saved.winds
+    this.shieldT = saved.shieldT
+    this.shieldCd = saved.shieldCd
+    this.invuln = saved.invuln
+    this.knock = null
+    this.vy = saved.vy
+    // Standing still on the ground, or falling from where they were.
+    this.movement.onGround = saved.vy === 0
+    this.movement.dashCd = saved.dashCd
   }
 
   /**

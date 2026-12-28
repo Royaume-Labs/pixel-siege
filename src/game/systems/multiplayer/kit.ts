@@ -1,26 +1,11 @@
 import type { Player } from '@/game/entities/player/player'
 import { parseSavedKit, type SavedKit } from '@/shared/types/saved-game'
-
-/** `null` stands for "unlimited": JSON has no infinity. */
-const count = (value: number) => (Number.isFinite(value) ? value : null) as number
+import { savedWeapon } from '@/game/weapons/weapon-save'
 
 /** What a player carries, to find it again when the game is resumed. */
 export function kitOf(player: Player): SavedKit {
   return {
-    weapons: player.weaponry.weapons.flatMap((weapon) =>
-      weapon
-        ? [
-            {
-              id: weapon.id,
-              rarity: weapon.rarityIdx,
-              mag: count(weapon.mag),
-              ammo: count(weapon.ammo),
-              tunes: { ...weapon.tunes },
-              tags: { ...weapon.tags },
-            },
-          ]
-        : [],
-    ),
+    weapons: player.weaponry.weapons.flatMap((weapon) => (weapon ? [savedWeapon(weapon)] : [])),
     mods: [...player.mods],
     guard: player.guard,
     supplies: { ...player.supplies },

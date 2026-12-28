@@ -11,8 +11,22 @@ import { PlayerMovementSystem } from '@/game/systems/player/player-movement-syst
 import { LootSystem } from '@/game/systems/progression/loot-system'
 import { ProgressionSystem } from '@/game/systems/progression/progression-system'
 
+/** The draws of a run outside combat, a stream each: the enemies, the waves and the loot never shift one another. */
+export interface RunStreams {
+  enemies: SeededRandom
+  waves: SeededRandom
+  loot: SeededRandom
+}
+
+const streamsOf = (seed: string): RunStreams => ({
+  enemies: new SeededRandom(hashSeed(`enemy:${seed}`)),
+  waves: new SeededRandom(hashSeed(`waves:${seed}`)),
+  loot: new SeededRandom(hashSeed(`loot:${seed}`)),
+})
+
 /** The player must exist, with the weapons of the run. */
 export function createRunSystems(game: Game, seed: string) {
+  game.streams = streamsOf(seed)
   game.movementSystem = new PlayerMovementSystem({
     player: game.player!,
     input: game.input,
@@ -20,8 +34,8 @@ export function createRunSystems(game: Game, seed: string) {
     events: game.events,
     bodies: () => game.enemySystem?.enemies ?? [],
   })
-  createCombatSystems(game, seed)
-  createProgression(game, seed)
+  createCombatSystems(game)
+  createProgression(game)
   registerInteractions(game)
 }
 
@@ -50,7 +64,7 @@ function squadOf(game: Game) {
   }
 }
 
-function createCombatSystems(game: Game, seed: string) {
+function createCombatSystems(game: Game) {
   const events = game.events
   const squad = squadOf(game)
   game.explosionSystem = new ExplosionSystem({
@@ -87,23 +101,19 @@ function createCombatSystems(game: Game, seed: string) {
     getEnemies: () => game.enemySystem?.enemies ?? [],
     random: () => game.rng!.next(),
   })
-  // Its own stream: enemies never shift the weapon draws of a seed.
-  const enemyRng = new SeededRandom(hashSeed(`enemy:${seed}`))
   game.enemySystem = new EnemySystem({
     events,
     world: game.world,
     getPlayer: () => game.player,
     getPlayers: squad,
-    random: () => enemyRng.next(),
+    random: () => game.streams!.enemies.next(),
     difficulty: game.difficulty,
   })
 }
 
-function createProgression(game: Game, seed: string) {
+function createProgression(game: Game) {
   const { difficulty } = game
   const squad = squadOf(game)
-  const waveRng = new SeededRandom(hashSeed(`waves:${seed}`))
-  const lootRng = new SeededRandom(hashSeed(`loot:${seed}`))
   const progression = new ProgressionSystem({
     events: game.events,
     world: game.world,
@@ -113,14 +123,14 @@ function createProgression(game: Game, seed: string) {
     getPlayers: squad,
     playerCount: () => 1 + (game.link?.others.length ?? 0),
     difficulty,
-    random: () => waveRng.next(),
+    random: () => game.streams!.waves.next(),
   })
   game.progression = progression
   game.loot = new LootSystem({
     events: game.events,
     world: game.world,
     difficulty,
-    random: () => lootRng.next(),
+    random: () => game.streams!.loot.next(),
     // Every chest model has its opening clip.
     hasAnimation: () => true,
     wave: () => progression.wave,

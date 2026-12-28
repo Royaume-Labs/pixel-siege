@@ -1,10 +1,11 @@
 import type { EnemyDefinition } from '@/game/data/enemy-definition'
 import { ENEMY_TUNING } from '@/game/data/enemy-tuning'
 import { anatomyOf, WOUND_TUNING } from '@/game/data/wounds'
-import { createWounds, damageFactor, inflict, locateHit, type Wounds, type WoundHit } from '@/game/entities/enemy/wounds'
+import { createWounds, damageFactor, inflict, isTorn, locateHit, type Wounds, type WoundHit } from '@/game/entities/enemy/wounds'
 import { Actor, type ActorDamageSource } from '@/game/entities/actor'
 import type { EventEmitter } from '@/game/core/event-bus'
 import type { Vector3Like } from '@/game/entities/entity'
+import type { SavedEnemy } from '@/shared/types/saved-run'
 
 export type EnemyState = 'spawning' | 'moving' | 'holding' | 'dead'
 
@@ -117,5 +118,73 @@ export class Enemy extends Actor {
   override die() {
     this.state = 'dead'
     super.die()
+  }
+
+  /** The enemy as a save keeps it; a subclass adds what is its own. */
+  save(): SavedEnemy {
+    const { x, y, z } = this.position
+    const { wounds } = this
+
+    return {
+      id: this.id,
+      kind: this.kind,
+      x,
+      y,
+      z,
+      yaw: this.yaw,
+      hp: this.hp,
+      maxHp: this.maxHp,
+      speed: this.speed,
+      damage: this.damage,
+      height: this.height,
+      spawnT: Math.max(0, this.spawnT),
+      spawnDuration: this.spawnDuration,
+      attackCd: this.attackCd,
+      touchCd: this.touchCd,
+      avoidT: this.avoidT,
+      avoidDir: this.avoidDir,
+      stuckT: this.stuckT,
+      summonedBy: this.summonedBy,
+      knock: this.knock ? { ...this.knock } : null,
+      ...(isTorn(wounds) && {
+        wounds: {
+          head: wounds.head,
+          armLeft: wounds.armLeft,
+          armRight: wounds.armRight,
+          legs: wounds.legs,
+          holes: wounds.holes.map(({ x, y, front }) => ({ x, y, front })),
+          taken: { ...wounds.taken },
+        },
+      }),
+      seq: 0,
+    }
+  }
+
+  /** Take the enemy up where a save left it, as one just spawned. */
+  restore(saved: SavedEnemy) {
+    const { x, y, z, wounds } = saved
+
+    this.position.x = x
+    this.position.y = y
+    this.position.z = z
+    this.yaw = saved.yaw
+    this.maxHp = saved.maxHp
+    this.hp = saved.hp
+    this.speed = saved.speed
+    this.damage = saved.damage
+    this.height = saved.height
+    this.spawnT = saved.spawnT
+    this.spawnDuration = saved.spawnDuration
+    this.attackCd = saved.attackCd
+    this.touchCd = saved.touchCd
+    this.avoidT = saved.avoidT
+    this.avoidDir = saved.avoidDir
+    this.stuckT = saved.stuckT
+    this.summonedBy = saved.summonedBy
+    this.knock = saved.knock ? { ...saved.knock } : null
+    // The burst is that of the shot in progress: it died with the shot.
+    this.wounds = wounds ? { ...createWounds(), ...wounds, holes: wounds.holes.map((hole) => ({ ...hole })), taken: { ...wounds.taken } } : createWounds()
+    this.alive = true
+    this.state = this.spawnT > 0 ? 'spawning' : 'moving'
   }
 }

@@ -26,6 +26,6 @@ dist-ssr
 # Builds
 *.exe
 
-# Saved games of a local server
+# What a local server keeps on disk: its key, the account of the voice relay
 .data
 .env

@@ -3,8 +3,11 @@ import { createServer, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { WebSocketServer, type WebSocket } from 'ws'
-import { type GameStore, openGameStore } from './game-store.ts'
+import { type GameStore } from './game-store.ts'
 import { ANNOUNCE_CHANNEL, createDiscordBot } from './discord-bot.ts'
+import { TEST_DATABASE_URL, testStore } from './test-store.ts'
+
+const testing = testStore('discord-bot')
 
 /** A Discord that answers: the real one is never called by tests. */
 const discord = vi.fn<(url: string, init?: RequestInit) => Promise<Response>>()
@@ -32,7 +35,8 @@ async function startedBot({
       }
   maintenanceAdminId?: string
 } = {}) {
-  const store = openGameStore(':memory:')
+  const store = await testing.open()
+
   const bot = createDiscordBot('bot-token', 'https://play.example', store, {
     fetch: discord as unknown as typeof fetch,
     reserve: async () => 'ABCDE',
@@ -75,7 +79,7 @@ const ask = (url: string, interaction: object, signature: KeyObject = privateKey
 
 const sent = (call: number) => JSON.parse(String(discord.mock.calls[call][1]?.body))
 
-describe('the Discord bot', () => {
+describe.skipIf(!TEST_DATABASE_URL)('the Discord bot', () => {
   it('declares its commands at start', async () => {
     await startedBot()
     expect(discord.mock.calls[0][0]).toBe('https://discord.com/api/v10/oauth2/applications/@me')
@@ -407,7 +411,7 @@ describe('the Discord bot', () => {
   })
 })
 
-describe('the changelog on Discord', () => {
+describe.skipIf(!TEST_DATABASE_URL)('the changelog on Discord', () => {
   const CHANGELOG = `# Journal des modifications
 
 ## [0.2.0] - 2026-12-27
@@ -468,7 +472,8 @@ describe('the changelog on Discord', () => {
   })
 
   it('says the latest release once, in one card, then never again', async () => {
-    const store = openGameStore(':memory:')
+    const store = await testing.open()
+
     const bot = createDiscordBot('bot-token', 'https://play.example', store, {
       fetch: discord as unknown as typeof fetch,
       gateway: false,
@@ -520,7 +525,8 @@ describe('the changelog on Discord', () => {
 
   it('says nothing without a release, and says it again when Discord refuses', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
-    const store = openGameStore(':memory:')
+    const store = await testing.open()
+
     const bot = createDiscordBot('bot-token', 'https://play.example', store, {
       fetch: discord as unknown as typeof fetch,
       gateway: false,
@@ -550,7 +556,8 @@ describe('the changelog on Discord', () => {
   })
 
   it('waits out a rate limit, as long as Discord asks', async () => {
-    const store = openGameStore(':memory:')
+    const store = await testing.open()
+
     const waits: number[] = []
 
     discord

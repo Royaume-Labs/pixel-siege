@@ -17,5 +17,5 @@
       "@/*": ["./src/*.ts", "./src/*.tsx", "./src/*.json", "./src/*/index.ts", "./src/*"]
     }
   },
-  "include": ["scripts", "server", "tools", "vite.config.ts"]
+  "include": ["scripts", "server", "tools", "vite.config.ts", "vitest.global-setup.ts"]
 }

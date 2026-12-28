@@ -1,15 +1,17 @@
 import { createServer } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { afterEach, describe, expect, it } from 'vitest'
-import { openGameStore } from './game-store.ts'
 import { createStatsApi } from './stats-api.ts'
+import { TEST_DATABASE_URL, testStore } from './test-store.ts'
 
+const testing = testStore('stats-api')
 const stops: (() => Promise<void>)[] = []
 
 afterEach(() => Promise.all(stops.splice(0).map((stop) => stop())))
 
 async function serve(signIn = false, userId?: string) {
-  const store = openGameStore(':memory:')
+  const store = await testing.open()
+
   const handle = createStatsApi(store, () => (userId ? { id: userId, name: '', avatarUrl: '' } : null), signIn)
   const server = createServer((request, response) => {
     if (!handle(request, response)) response.writeHead(404).end()
@@ -30,7 +32,7 @@ async function serve(signIn = false, userId?: string) {
   return { url, post }
 }
 
-describe('statistics API', () => {
+describe.skipIf(!TEST_DATABASE_URL)('statistics API', () => {
   it('keeps the best wave of each player', async () => {
     const { url, post } = await serve()
 

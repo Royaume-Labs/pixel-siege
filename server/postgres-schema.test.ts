@@ -1,21 +1,11 @@
-import { mkdtempSync, rmSync } from 'node:fs'
-import { DatabaseSync } from 'node:sqlite'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
 import { is, type SQL } from 'drizzle-orm'
 import { getTableConfig, PgDialect, PgTable } from 'drizzle-orm/pg-core'
-import { Client } from 'pg'
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { openGameStore } from './game-store.ts'
-import { CREATE_TABLES, TABLES } from './postgres-schema.ts'
-import { openPostgresStore } from './postgres-store.ts'
+import { describe, expect, it } from 'vitest'
+import { CREATE_TABLES } from './postgres-schema.ts'
 import * as schema from './schema.ts'
+import { TEST_DATABASE_URL, testStore } from './test-store.ts'
 
-/** A PostgreSQL the tests may use, such as the one of a throwaway container. */
-const POSTGRES = process.env.TEST_DATABASE_URL
-/** A schema of its own: another file may use the same database at the same time. */
-const SCHEMA = 'pixel_siege_schema'
-const SEARCH_PATH = `-c search_path=${SCHEMA}`
+const testing = testStore('schema')
 
 /** Every table Drizzle declares, in the order of `schema.ts`, by the name it has in PostgreSQL. */
 const declared = (Object.values(schema) as unknown[])
@@ -102,61 +92,15 @@ describe('the tables of the PostgreSQL store', () => {
       expect(statement.checks, name).toEqual(checks.map(({ value }) => plain(name, value)))
     }
   })
-
-  it('carries every column of the SQLite file into one Drizzle declares, in the same order', async () => {
-    const folder = mkdtempSync(join(tmpdir(), 'pixel-siege-'))
-    const file = join(folder, 'games.sqlite')
-
-    await openGameStore(file).close()
-
-    const sqlite = new DatabaseSync(file, { readOnly: true })
-
-    try {
-      // Every table but `meta`, which the copy leaves where it is.
-      expect(Object.keys(TABLES)).toEqual(declared.map(([name]) => name).filter((name) => name !== 'meta'))
-
-      for (const [name, table] of declared) {
-        if (name === 'meta') continue
-
-        const columns = getTableConfig(table).columns.map(({ name }) => name)
-
-        expect(TABLES[name]!.columns, name).toEqual(columns)
-        expect(TABLES[name]!.key, name).toBe(`(${keyOf(table).join(', ')})`)
-        expect(
-          (sqlite.prepare(`PRAGMA table_info(${name})`).all() as { name: string }[]).map(({ name }) => name),
-          name,
-        ).toEqual(columns)
-      }
-    } finally {
-      sqlite.close()
-      rmSync(folder, { recursive: true })
-    }
-  })
 })
 
-describe.skipIf(!POSTGRES)('the tables in a real PostgreSQL', () => {
-  beforeAll(async () => {
-    const admin = new Client({ connectionString: POSTGRES })
-
-    await admin.connect()
-    await admin.query(`CREATE SCHEMA IF NOT EXISTS ${SCHEMA}`)
-    await admin.end()
-  })
-
-  afterAll(async () => {
-    const admin = new Client({ connectionString: POSTGRES })
-
-    await admin.connect()
-    await admin.query(`DROP SCHEMA ${SCHEMA} CASCADE`)
-    await admin.end()
-  })
-
+describe.skipIf(!TEST_DATABASE_URL)('the tables in a real PostgreSQL', () => {
   it('holds what Drizzle declares once the store has created its tables', async () => {
-    const store = await openPostgresStore(POSTGRES!, { schema: SCHEMA })
+    const store = await testing.open()
 
     await store.close()
 
-    const client = new Client({ connectionString: POSTGRES, options: SEARCH_PATH })
+    const client = testing.client()
 
     await client.connect()
     const { rows: columns } = await client.query<{
@@ -167,7 +111,7 @@ describe.skipIf(!POSTGRES)('the tables in a real PostgreSQL', () => {
       column_default: string | null
     }>(
       'SELECT table_name, column_name, data_type, is_nullable, column_default FROM information_schema.columns WHERE table_schema = $1 ORDER BY table_name, ordinal_position',
-      [SCHEMA],
+      [testing.schema],
     )
 
     const { rows: keyed } = await client.query<{
@@ -175,7 +119,7 @@ describe.skipIf(!POSTGRES)('the tables in a real PostgreSQL', () => {
       column_name: string
     }>(
       "SELECT kcu.table_name, kcu.column_name FROM information_schema.table_constraints AS tc JOIN information_schema.key_column_usage AS kcu ON kcu.constraint_name = tc.constraint_name AND kcu.constraint_schema = tc.table_schema WHERE tc.constraint_type = 'PRIMARY KEY' AND tc.table_schema = $1 ORDER BY kcu.table_name, kcu.ordinal_position",
-      [SCHEMA],
+      [testing.schema],
     )
 
     const { rows: checked } = await client.query<{
@@ -183,7 +127,7 @@ describe.skipIf(!POSTGRES)('the tables in a real PostgreSQL', () => {
       definition: string
     }>(
       "SELECT c.conrelid::regclass::text AS table, pg_get_constraintdef(c.oid) AS definition FROM pg_constraint AS c WHERE c.contype = 'c' AND c.connamespace = $1::regnamespace ORDER BY c.conrelid::regclass::text",
-      [SCHEMA],
+      [testing.schema],
     )
     await client.end()
 

@@ -48,8 +48,8 @@ function write(entries: SaveEntry[]) {
 
 const others = (id: string) => parseSaveEntries(read()).filter((entry) => entry.id !== id)
 
-/** Save over the game `id`, or as a new one. @returns Its id. */
-export async function saveGame(id: string | null, game: SavedGame) {
+/** Write the game over the one `id`, or as a new one. @returns Its id. */
+async function send(id: string | null, game: SavedGame) {
   const body = JSON.stringify(game)
   let saved = id
 
@@ -68,10 +68,20 @@ export async function saveGame(id: string | null, game: SavedGame) {
     saved = ((await response.json()) as { id: string }).id
   }
 
-  const { difficulty, wave, score } = game
-  const entry = { id: saved, difficulty, wave, score, savedAt: Date.now() }
-  write([entry, ...others(saved)])
   return saved
+}
+
+export async function saveGame(id: string | null, game: SavedGame) {
+  const saved = await send(id, game)
+
+  const { difficulty, wave, score } = game
+  write([{ id: saved, difficulty, wave, score, savedAt: Date.now() }, ...others(saved)])
+  return saved
+}
+
+/** The last state of a run as its page goes: the request outlives the page, and nothing more is written here. */
+export async function leaveGame(id: string, game: SavedGame) {
+  await fetch(`/api/games/${id}`, { method: 'PUT', body: JSON.stringify(game), keepalive: true }).catch(() => undefined)
 }
 
 /** @returns `null`, and forgets the entry, when the server has it no more. */

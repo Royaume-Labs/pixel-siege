@@ -1,5 +1,5 @@
 import type { SavedGame } from '@/shared/types/saved-game'
-import { deleteGame, saveGame } from '@/ui/hooks/use-saved-games'
+import { deleteGame, leaveGame, saveGame } from '@/ui/hooks/use-saved-games'
 
 export function reportSaveError(error: unknown) {
   console.error('Cannot reach the saved games', error)
@@ -11,6 +11,8 @@ export class RunSaves {
   #id: string | null = null
   /** One after the other: two first saves would make two games. */
   #last: Promise<void> = Promise.resolve()
+  /** A save is on its way to the server. */
+  #busy = false
 
   /** A run starts, from the save `id` when it is resumed. */
   start(id: string | null) {
@@ -25,6 +27,18 @@ export class RunSaves {
     })
   }
 
+  /**
+   * The run as its page is left: sent at once, to outlive the page. Nothing
+   * goes while a save is on its way, which is a moment old at most.
+   */
+  leave(game: SavedGame | null) {
+    const id = this.#id
+
+    if (!game || !id || this.#busy) return
+
+    this.#queue(() => leaveGame(id, game))
+  }
+
   /** A finished or abandoned run is not to be resumed. */
   forget() {
     this.#queue(async () => {
@@ -35,6 +49,16 @@ export class RunSaves {
   }
 
   #queue(write: () => Promise<void>) {
-    this.#last = this.#last.then(write).catch(reportSaveError)
+    const run = async () => {
+      this.#busy = true
+
+      try {
+        await write()
+      } finally {
+        this.#busy = false
+      }
+    }
+
+    this.#last = this.#last.then(run).catch(reportSaveError)
   }
 }

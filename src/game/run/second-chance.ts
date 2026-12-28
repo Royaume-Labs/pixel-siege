@@ -7,6 +7,7 @@ import type { Game } from '@/game/core/game'
 import { secondChancePrice } from '@/game/data/pricing'
 import { modLevel } from '@/game/weapons/weapon-modifiers'
 import type { PaymentResult } from '@/shared/types/wallet'
+import type { SavedRun } from '@/shared/types/saved-run'
 
 /** Seconds a player down has to make up their mind. */
 export const CHANCE_SECONDS = 20
@@ -52,6 +53,25 @@ export class SecondChance {
     this.offer = null
     this.#bought = 0
     this.#givenUp = false
+  }
+
+  /** The chances as a save keeps them: those bought, the one given up, and the offer under way. */
+  save(): SavedRun['chances'] {
+    return {
+      bought: this.#bought,
+      givenUp: this.#givenUp,
+      offerLeft: this.offer?.left ?? null,
+    }
+  }
+
+  /** Take them up where a save left them; an offer stands only to a player still down. */
+  restore(saved: SavedRun['chances']) {
+    const { player, progression } = this.#game
+
+    this.#bought = saved.bought
+    this.#givenUp = saved.givenUp
+    this.offer =
+      saved.offerLeft !== null && player && !player.alive ? { left: saved.offerLeft, price: secondChancePrice(progression?.wave ?? 1), paying: false } : null
   }
 
   /** While the player is down with nothing left: the offer, then its end. */

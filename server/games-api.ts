@@ -5,13 +5,14 @@
 import { randomBytes } from 'node:crypto'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import type { IncomingMessage, ServerResponse } from 'node:http'
-import { dirname, join } from 'node:path'
+import { join } from 'node:path'
 import { parseSavedGame } from '../src/shared/types/saved-game.ts'
-import { openGameStore, type GameStore } from './game-store.ts'
+import { type GameStore } from './game-store.ts'
 import { openPostgresStore } from './postgres-store.ts'
 
 const ROUTE = /^\/api\/games(?:\/([0-9a-f]{32}))?$/
-const MAX_BYTES = 16 * 1024
+/** A whole run, zombies and chests included, goes well past the summaries of before. */
+const MAX_BYTES = 256 * 1024
 const PURGE_EVERY = 60 * 60 * 1000
 
 /** The key of this installation, drawn at its first start. */
@@ -29,20 +30,26 @@ export function storedSecret(folder: string) {
   return readFileSync(file, 'utf8').trim()
 }
 
-const databasePath = (env: Record<string, string | undefined>) => env.GAMES_DB ?? '.data/games.sqlite'
+const dataDir = (env: Record<string, string | undefined>) => env.DATA_DIR ?? '.data'
 
-/** `GAMES_SECRET`, or the key kept beside the database. */
+/** `GAMES_SECRET`, or the key kept in the data folder. */
 export function serverSecret(env: Record<string, string | undefined> = process.env) {
-  return env.GAMES_SECRET || storedSecret(dirname(databasePath(env)))
+  return env.GAMES_SECRET || storedSecret(dataDir(env))
 }
 
-/** The store the environment asks for: PostgreSQL with `DATABASE_URL`, SQLite otherwise; emptied of old games every hour. */
-export async function openConfiguredStore(env: Record<string, string | undefined> = process.env): Promise<GameStore> {
-  // The key stays beside the SQLite file, whatever the store: it stands for the ids of the saved games.
+/**
+ * The store of `DATABASE_URL`, emptied of old games every hour. `connectAttempts`
+ * is left to the store unless the caller is a developer server, which gives up
+ * at once.
+ */
+export async function openConfiguredStore(env: Record<string, string | undefined> = process.env, connectAttempts?: number): Promise<GameStore> {
+  if (!env.DATABASE_URL) {
+    throw new Error('DATABASE_URL is not set: the server keeps everything in PostgreSQL (saved games, rooms, skins, ROY caps)')
+  }
+
+  // The key stays in the data folder, whatever the store: it stands for the ids of the saved games.
   const secret = serverSecret(env)
-  const store = env.DATABASE_URL
-    ? await openPostgresStore(env.DATABASE_URL, { secret, sqlitePath: databasePath(env) })
-    : openGameStore(databasePath(env), { secret })
+  const store = await openPostgresStore(env.DATABASE_URL, { secret, connectAttempts })
   // A year: a player who comes back must find their save, and a squad their
   // room, whatever happened to the server in between.
   const days = Number(env.GAME_TTL_DAYS) || 365

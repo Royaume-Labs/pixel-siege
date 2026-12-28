@@ -52,6 +52,7 @@ export function teardownRun(game: Game) {
   disposeRunSystems(game)
   game.groundWeapons = null
   game.rng = null
+  game.streams = null
   game.player?.dispose()
   game.player = null
   game.cameraController?.reset?.()

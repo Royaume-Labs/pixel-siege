@@ -1,16 +1,9 @@
-import { Client } from 'pg'
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { MAX_PURCHASE_ROWS } from './game-store.ts'
 import { openPostgresStore } from './postgres-store.ts'
+import { TEST_DATABASE_URL, testStore } from './test-store.ts'
 
-/** A PostgreSQL the tests may use, such as the one of a throwaway container. */
-const POSTGRES = process.env.TEST_DATABASE_URL
-/** A schema of its own: another file may use the same database at the same time. */
-const SCHEMA = 'pixel_siege_purchases'
-const SEARCH_PATH = `-c search_path=${SCHEMA}`
-
-/** A client of the schema of these tests. */
-const client = () => new Client({ connectionString: POSTGRES, options: SEARCH_PATH })
+const testing = testStore('purchases')
 
 describe('the PostgreSQL store', () => {
   it('asks again while the database refuses, then gives up', async () => {
@@ -26,27 +19,11 @@ describe('the PostgreSQL store', () => {
   })
 })
 
-describe.skipIf(!POSTGRES)('the PostgreSQL store, on a database', () => {
-  beforeAll(async () => {
-    const admin = new Client({ connectionString: POSTGRES })
-
-    await admin.connect()
-    await admin.query(`CREATE SCHEMA IF NOT EXISTS ${SCHEMA}`)
-    await admin.end()
-  })
-
-  afterAll(async () => {
-    const admin = new Client({ connectionString: POSTGRES })
-
-    await admin.connect()
-    await admin.query(`DROP SCHEMA ${SCHEMA} CASCADE`)
-    await admin.end()
-  })
-
+describe.skipIf(!TEST_DATABASE_URL)('the PostgreSQL store, on a database', () => {
   it('gives the oldest purchase way when the table is full', { timeout: 60_000 }, async () => {
-    const store = await openPostgresStore(POSTGRES!, { schema: SCHEMA })
+    const store = await testing.open()
 
-    const fill = client()
+    const fill = testing.client()
 
     await fill.connect()
     // A hundred thousand rows in one statement: as many calls would take minutes.
@@ -63,7 +40,7 @@ describe.skipIf(!POSTGRES)('the PostgreSQL store, on a database', () => {
     expect(await store.purchase('tx-late')).toMatchObject({ at: MAX_PURCHASE_ROWS + 1 })
     await store.close()
 
-    const counted = client()
+    const counted = testing.client()
 
     await counted.connect()
     expect((await counted.query('SELECT count(*)::int AS total FROM roy_purchases')).rows[0].total).toBe(MAX_PURCHASE_ROWS)

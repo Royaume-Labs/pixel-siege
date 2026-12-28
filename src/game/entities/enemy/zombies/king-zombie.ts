@@ -3,6 +3,7 @@ import { blow, type ZombieAttack } from '@/game/data/zombies/zombie-spec'
 import type { ActorDamageSource } from '@/game/entities/actor'
 import { BOSS_STAGE_CHANGED, type BossStageEvent, type StagedBoss } from '@/game/entities/enemy/staged-boss'
 import { Zombie } from '@/game/entities/enemy/zombies/zombie'
+import type { SavedEnemy } from '@/shared/types/saved-run'
 
 /** A moment of the fight which is not a blow: no damage, no interruption. */
 const scene = (clip: string, duration: number) =>
@@ -85,6 +86,35 @@ export class KingZombie extends Zombie implements StagedBoss {
     }
 
     return landed
+  }
+
+  override save(): SavedEnemy {
+    return {
+      ...super.save(),
+      king: { stage: this.stage, guardT: Math.max(0, this.guardT), since: this.#since, next: this.#next?.clip ?? '' },
+    }
+  }
+
+  override restore(saved: SavedEnemy) {
+    super.restore(saved)
+
+    const king = saved.king
+
+    if (!king) return
+
+    this.stage = king.stage
+    this.guardT = king.guardT
+    this.#since = king.since
+    this.#next = king.next ? this.#scene(king.next) : null
+  }
+
+  protected override blowOf(clip: string) {
+    return this.#scene(clip) ?? super.blowOf(clip)
+  }
+
+  /** A moment of the fight which is not a blow, by the clip that plays it. */
+  #scene(clip: string): ZombieAttack | null {
+    return [RISE, ENRAGE, KNEEL, SUMMON].find(({ clip: name }) => name === clip) ?? null
   }
 
   #advance() {

@@ -1,6 +1,7 @@
 import { BOSS } from '@/game/data/boss'
 import { blow } from '@/game/data/zombies/zombie-spec'
 import { Zombie } from '@/game/entities/enemy/zombies/zombie'
+import type { SavedEnemy } from '@/shared/types/saved-run'
 
 const RISE = blow('intro_rise', 5, 5, {
   damage: 0,
@@ -39,5 +40,14 @@ export class TigerZombie extends Zombie {
     }
 
     return super.advanceAttack(dt)
+  }
+
+  override save(): SavedEnemy {
+    return { ...super.save(), delay: this.#delay }
+  }
+
+  override restore(saved: SavedEnemy) {
+    super.restore(saved)
+    this.#delay = saved.delay ?? null
   }
 }

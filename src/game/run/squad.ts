@@ -6,8 +6,10 @@ import { captureRun, parkedPlayer, placePlayer, restoreRun, type Checkpoint, typ
 import type { LinkContext } from '@/game/systems/multiplayer/context'
 import { createGuestLink } from '@/game/systems/multiplayer/guest-link'
 import { createHostLink } from '@/game/systems/multiplayer/host-link'
-import { kitOf, sentKit } from '@/game/systems/multiplayer/kit'
+import { kitOf } from '@/game/systems/multiplayer/kit'
 import { restoreKit } from '@/game/run/kit'
+import { waveAnnouncement } from '@/game/run/run-events'
+import { snapshotOf, takeUpRun } from '@/game/run/run-snapshot'
 
 /** The players of a session: their link, their saves, their places. */
 export class Squad {
@@ -87,7 +89,10 @@ export class Squad {
 
         if (!player || !progression || progression.phase === 'idle') return null
 
-        return captureRun(this.#checkpointRun(), this.#game.difficulty.id, [...this.#parked, ...others, [session.id, parkedPlayer(player)]])
+        return {
+          ...captureRun(this.#checkpointRun(), this.#game.difficulty.id, [...this.#parked, ...others, [session.id, parkedPlayer(player)]]),
+          paused: this.#game.link?.frozen() ?? false,
+        }
       },
       end: () => {
         this.#game.publishHud()
@@ -102,11 +107,15 @@ export class Squad {
     })
   }
 
-  /** The run as it stands, to resume it later; `null` when not the host's. */
+  /**
+   * The run as it stands, whole, to resume it later: `null` when not the
+   * host's, and in a session, whose game the server holds and lists itself.
+   */
   save(): SavedGame | null {
-    const { player, progression } = this.#game
+    const { player, progression, session } = this.#game
+    const online = Boolean(session?.code && session.code !== 'LOCAL')
 
-    if (!player || !progression || progression.phase === 'idle') return null
+    if (!player || !progression || progression.phase === 'idle' || online) return null
     if (this.#game.link?.role === 'guest') return null
 
     return {
@@ -116,9 +125,7 @@ export class Squad {
       score: progression.score,
       kills: this.#game.enemySystem?.kills ?? 0,
       ...kitOf(player),
-      // Those who have not come back yet keep their place.
-      guests: [...(this.#game.link?.others.flatMap((other) => sentKit(other) ?? []) ?? []), ...this.#waitingKits],
-      code: this.#game.session?.code && this.#game.session.code !== 'LOCAL' ? this.#game.session.code : undefined,
+      state: snapshotOf(this.#game),
     }
   }
 
@@ -173,10 +180,24 @@ export class Squad {
   }
 
   restore(save: SavedGame) {
-    restoreKit(this.#game, save)
+    restoreKit(this.#game, save, save.state?.player.held)
     this.#waitingKits = [...(save.guests ?? [])]
     this.#game.progression!.score = save.score
     if (this.#game.enemySystem) this.#game.enemySystem.kills = save.kills ?? 0
+  }
+
+  /** A run saved whole goes on from where it was left. */
+  takeUp(save: SavedGame) {
+    const game = this.#game
+    const { progression } = game
+
+    this.restore(save)
+    takeUpRun(game, save.state!)
+    // Left at the mods: the same ones are offered again, or the break starts once none is left to offer.
+    if (progression!.phase === 'choosing' && !progression!.offer.length) progression!.skipChoice()
+    game.announcement = waveAnnouncement(progression!.wave)
+    game.publishHud()
+    if (progression!.phase === 'choosing') game.openMods()
   }
 
   /** Nobody is waited for at the start of a run. */

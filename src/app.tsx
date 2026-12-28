@@ -451,6 +451,8 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
             const seed = live!.run!.seed
             onFoot.current = true
             game!.abandonRun()
+            // The confirmation said the run is lost: its save goes with it, after the save in flight.
+            saves.forget()
             session.send({ type: 'start-run', seed, difficulty })
           }}
         />

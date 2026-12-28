@@ -18,7 +18,7 @@ export interface SavedGamesScreenProps {
 /** Private games kept on the server, to take up where they were left. */
 export function SavedGamesScreen({ games, difficulties, onResume, onDelete, onBack }: SavedGamesScreenProps) {
   return (
-    <PageScreen title="MES PARTIES" subtitle="Reprenez à la vague où vous vous êtes arrêté" onBack={onBack}>
+    <PageScreen title="MES PARTIES" subtitle="Reprenez chaque partie là où vous l’avez laissée" onBack={onBack}>
       {games.length === 0 && <p>Aucune partie en cours.</p>}
       {games.map(({ id, difficulty, wave, score, savedAt }) => (
         <Panel key={id} className="ui-tile saved-game">

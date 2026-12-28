@@ -2,7 +2,9 @@
 import type { SavedKit } from '@/shared/types/saved-game'
 import { MAIN_SLOT } from '@/game/components/player/weaponry'
 import type { Game } from '@/game/core/game'
+import { modOf } from '@/game/data/mods'
 import { WEAPON_EVENTS } from '@/game/weapons/weapon-events'
+import { weaponBack } from '@/game/weapons/weapon-save'
 
 /** The knife of the arrival, carried where the big weapon will go. */
 export const KNIFE_ID = 'axe'
@@ -27,8 +29,8 @@ export function announceWeapon(game: Game) {
   game.events.emit(WEAPON_EVENTS.SWITCHED, { player: game.player, weaponId: weaponry.current?.id ?? null, index: weaponry.curW, silent: false })
 }
 
-/** Give back to the local player what a save says they carried. */
-export function restoreKit(game: Game, { weapons, mods, guard, supplies }: SavedKit) {
+/** Give back to the local player what a save says they carried, `held` being the slot of the weapon they had in hand. */
+export function restoreKit(game: Game, { weapons, mods, guard, supplies }: SavedKit, held?: number) {
   const player = game.player!
   player.supplies = { grenade: 0, medkit: 0, ...supplies }
 
@@ -37,19 +39,17 @@ export function restoreKit(game: Game, { weapons, mods, guard, supplies }: Saved
 
   for (const entry of mods) {
     const [id, level] = entry.split(':')
-    game.progression!.applyMod(id!, level ? Number(level) || 1 : 1)
+    // A mod the game no longer has is not given back.
+    if (modOf(id!)) game.progression!.applyMod(id!, level ? Number(level) || 1 : 1)
   }
 
-  for (const { id, rarity, mag, ammo, tunes = {}, tags = {} } of weapons) {
-    const weapon = game.weaponRegistry.createInstance(id, { rarityIdx: rarity, mods: player.mods })
-    weapon.tunes = { ...tunes }
-    weapon.tags = { ...tags }
-    weapon.magSize = weapon.magazine(player.mods)
-    weapon.mag = mag ?? Infinity
-    weapon.ammo = ammo ?? Infinity
-    player.weaponry.pushStartingWeapon(weapon)
+  for (const saved of weapons) {
+    const weapon = weaponBack(game.weaponRegistry, saved, player.mods)
+
+    if (weapon) player.weaponry.pushStartingWeapon(weapon)
   }
 
+  if (held !== undefined && player.weaponry.weapons[held]) player.weaponry.curW = held
   player.addGuard(guard)
   announceWeapon(game)
 }

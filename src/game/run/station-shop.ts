@@ -6,7 +6,7 @@ import { hashSeed, SeededRandom } from '@/game/core/rng'
 import { KINGDOM_ARMS } from '@/game/data/kingdom-arms'
 import { weaponPrice } from '@/game/data/pricing'
 import { RARITIES } from '@/game/data/rarities'
-import { STATION, STATIONS, SUPPLIES, tuneCap, tunesOf } from '@/game/data/stations'
+import { STATION, STATIONS, SUPPLIES, tuneCap, tunesOf, type StationKind } from '@/game/data/stations'
 import { WAVES } from '@/game/data/waves'
 import { GOLD_ZOMBIE_KIND } from '@/game/data/zombies/gold'
 import { SPAWN_RULES } from '@/game/data/zombies/spawn-rules'
@@ -16,6 +16,7 @@ import { PROGRESSION_EVENTS } from '@/game/systems/progression/progression-syste
 import { StationSystem, type Station } from '@/game/systems/progression/station-system'
 import { Collider } from '@/game/world/collision/collider'
 import type { WeaponRuntime } from '@/game/weapons/weapon-runtime'
+import type { SavedRun, SavedStation } from '@/shared/types/saved-run'
 import { announceWeapon, KNIFE_ID } from '@/game/run/kit'
 
 const NOTICE: Readonly<Record<PaymentResult | 'bought back', string>> = {
@@ -100,14 +101,41 @@ export class StationShop {
 
     if (open && !standing && player.alive) {
       this.stations.deploy(this.#game.world, player.position, player.yaw)
-      this.#walls = this.stations.stations.map((station) => {
-        const wall = new Collider(stationBox(station))
-        this.#game.world.addCollider(wall)
-        return wall
-      })
+      this.#raise(this.stations.stations)
     } else if (!open && standing) {
       this.close()
     }
+  }
+
+  /** Stands the stations up, with what stops bodies at them. */
+  #raise(stations: Station[]) {
+    this.stations.stations = stations
+    this.#walls = stations.map((station) => {
+      const wall = new Collider(stationBox(station))
+      this.#game.world.addCollider(wall)
+      return wall
+    })
+  }
+
+  /** The break as a save keeps it: what the wave is worth, whether it was paid, and the choices paid for again. */
+  save(): SavedRun['shop'] {
+    return {
+      killed: Object.fromEntries(this.#killed),
+      unpaid: this.#lastPhase === 'fighting',
+      rerolls: { ...this.#rerolls },
+    }
+  }
+
+  /** Take the break up where a save left it, its stations standing where they stood. */
+  restore(saved: SavedRun['shop'], stations: readonly SavedStation[]) {
+    this.#killed.clear()
+
+    for (const [kind, count] of Object.entries(saved.killed)) this.#killed.set(kind, count)
+
+    this.#rerolls = { ...saved.rerolls }
+    // The wave was paid as the fighting ended, or waits for the phase after it.
+    this.#lastPhase = saved.unpaid ? 'fighting' : (this.#game.progression?.phase ?? null)
+    if (stations.length) this.#raise(stations.map(({ kind, x, y, z, yaw }) => ({ kind: kind as StationKind, x, y, z, yaw })))
   }
 
   close() {

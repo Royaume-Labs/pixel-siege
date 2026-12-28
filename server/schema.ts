@@ -1,8 +1,7 @@
 /*
  * What the server keeps in PostgreSQL, as Drizzle declares it: the tables that
- * `postgres-schema.ts` creates at the first start, that `postgres-store.ts`
- * reads and writes and that `sqlite-to-postgres.ts` fills. Each one takes the
- * columns of the SQLite store, in its order, under the names it gave them.
+ * `postgres-schema.ts` creates at the first start and that `postgres-store.ts`
+ * reads and writes.
  */
 import { sql } from 'drizzle-orm'
 import { bigint, check, integer, pgTable, primaryKey, text } from 'drizzle-orm/pg-core'
@@ -121,5 +120,3 @@ export const runs = pgTable('runs', {
   // A file born before the wave of a run was counted: its runs reached none.
   wave: integer('wave').notNull().default(0),
 })
-
-export const meta = pgTable('meta', { name: text('name').primaryKey(), value: text('value').notNull() })

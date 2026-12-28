@@ -1,7 +1,7 @@
 /* Production server: the API, the sessions and the built client of `dist/`. */
 import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs'
 import { createServer } from 'node:http'
-import { dirname, extname, join, normalize, sep } from 'node:path'
+import { extname, join, normalize, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createGzip } from 'node:zlib'
 import { createDiscordAuth, discordConfig } from './discord-auth.ts'
@@ -48,10 +48,10 @@ const COMPRESSED = new Set(['.html', '.js', '.css', '.json', '.glb', '.gltf'])
 
 const games = await openConfiguredStore()
 
-// The voice relay of the compose file shares the pair this server keeps, and reads it beside the store.
+// The voice relay of the compose file shares the pair this server keeps, and reads it in the data folder.
 const turn = await turnCredentials(process.env, games)
 
-writeTurnUsers(join(dirname(process.env.GAMES_DB ?? '.data/games.sqlite'), TURN_USERS_FILE), turn)
+writeTurnUsers(join(process.env.DATA_DIR ?? '.data', TURN_USERS_FILE), turn)
 
 // A relay run outside the compose file takes the pair from the environment: here it is, the first time.
 if (turn.drawn) {

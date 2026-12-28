@@ -18,8 +18,7 @@ services:
       # Left empty, a key is drawn at the first start and kept in the volume.
       GAMES_SECRET: ${GAMES_SECRET:-}
       # PostgreSQL, where the saved games, the rooms, the skins and the ROY caps
-      # live (docs/hosting.md). The SQLite file of the volume is carried there at
-      # the first start, then kept as a backup.
+      # live (docs/hosting.md).
       DATABASE_URL: ${DATABASE_URL:-postgres://pixel_siege:${POSTGRES_PASSWORD:-pixel_siege}@postgres:5432/pixel_siege}
       # Discord sign-in, required to play once set (docs/hosting.md). Put the
       # values in a `.env` file, never in the repository.
@@ -44,8 +43,9 @@ services:
     volumes:
       - data:/data
 
-  # The voice relay (docs/hosting.md): nothing to configure. It reads the users
-  # the server writes in the volume, and is reached at the address of the game.
+  # The voice relay (docs/hosting.md): nothing to configure. It reads the
+  # account the server writes in the volume, and is reached at the address of
+  # the game.
   turn:
     image: coturn/coturn:4.19
     restart: unless-stopped
@@ -65,16 +65,16 @@ services:
       - /bin/sh
       - -c
       - |
-        # The users come with the first start of the server.
-        until [ -f /data/turn-users.db ]; do sleep 2; done
+        # The account comes with the first start of the server.
+        until [ -f /data/turnserver.conf ]; do sleep 2; done
         # Behind the ports Docker publishes, the relay must say the public
         # address of the game: the host of PUBLIC_URL, resolved when it is a name.
         host="$${PUBLIC_URL#*://}"; host="$${host%%/*}"; host="$${host%%:*}"
         case "$$host" in
           *[!0-9.]*) host="$$(getent ahostsv4 "$$host" | head -n 1 | cut -d ' ' -f1)" ;;
         esac
-        exec turnserver -n --log-file=stdout --lt-cred-mech --fingerprint --realm=pixel-siege \
-          --userdb=/data/turn-users.db --min-port=49160 --max-port=49200 --no-tls \
+        exec turnserver -c /data/turnserver.conf --log-file=stdout --lt-cred-mech --fingerprint --realm=pixel-siege \
+          --min-port=49160 --max-port=49200 --no-tls \
           --no-multicast-peers --denied-peer-ip=10.0.0.0-10.255.255.255 \
           --denied-peer-ip=172.16.0.0-172.31.255.255 --denied-peer-ip=192.168.0.0-192.168.255.255 \
           --denied-peer-ip=127.0.0.0-127.255.255.255 $${host:+--external-ip=$$host}

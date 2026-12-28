@@ -12,14 +12,13 @@ import type { ChapterStats } from '../src/shared/types/stats.ts'
 import { DAY, MAX_GAMES, MAX_KILL_ROWS, MAX_PLAYERS, MAX_PURCHASE_ROWS, MAX_ROOMS, MAX_SKIN_ROWS, type GameStore, type GameStoreOptions } from './game-store.ts'
 import { CREATE_TABLES } from './postgres-schema.ts'
 import { games, kills, maintenance, meta, progress, rooms, royBudget, royDays, royOrders, royPurchases, royRuns, runs, skins, wardrobe, wardrobeGifts, worn } from './schema.ts'
-import { copySqliteStore } from './sqlite-to-postgres.ts'
 
 /** The database may still be starting when the server comes up. */
 const CONNECT_ATTEMPTS = 30
 const CONNECT_DELAY_MS = 2000
 const CONNECT_TIMEOUT_MS = 5000
 
-/** The greater of what is kept and of what comes: SQLite writes it `MAX(a, b)`, an aggregate in PostgreSQL, and Drizzle has no function for it. */
+/** The greater of what is kept and of what comes: PostgreSQL has no two-argument `max`, so its `greatest` is written by hand. */
 const greatest = (kept: AnyPgColumn, incoming: number) => sql<number>`greatest(${kept}, ${incoming})`
 
 // Sums over a whole table, named once: `pg` answers a sum as text, so each one is read as a number.
@@ -31,8 +30,6 @@ const VICTORIES = sql<number>`sum(${runs.victories})`.mapWith(Number)
 const totalOf = (summed: SQL<number>) => sql<number>`coalesce(${summed}, 0)`.mapWith(Number)
 
 export interface PostgresStoreOptions extends GameStoreOptions {
-  /** The SQLite file of the server before PostgreSQL: carried in at the first start, then kept as a backup. */
-  sqlitePath?: string
   /** Where the tables live when several stores share a database: a schema of its own. */
   schema?: string
   connectAttempts?: number
@@ -57,7 +54,7 @@ async function createTables(db: NodePgDatabase, attempts: number, delayMs: numbe
 }
 
 export async function openPostgresStore(url: string, options: PostgresStoreOptions = {}): Promise<GameStore> {
-  const { now = Date.now, secret = '', sqlitePath, schema, connectAttempts = CONNECT_ATTEMPTS, connectDelayMs = CONNECT_DELAY_MS } = options
+  const { now = Date.now, secret = '', schema, connectAttempts = CONNECT_ATTEMPTS, connectDelayMs = CONNECT_DELAY_MS } = options
   const pool = new Pool({ connectionString: url, max: 1, connectionTimeoutMillis: CONNECT_TIMEOUT_MS, ...(schema && { options: `-c search_path=${schema}` }) })
   const db = drizzle({ client: pool })
 
@@ -66,17 +63,6 @@ export async function openPostgresStore(url: string, options: PostgresStoreOptio
 
   try {
     await createTables(db, connectAttempts, connectDelayMs)
-
-    if (sqlitePath) {
-      // The copy holds one connection from its `BEGIN` to its `COMMIT` and writes thousands of parameters at once: Drizzle has no call for either.
-      const client = await pool.connect()
-
-      try {
-        await copySqliteStore(sqlitePath, client)
-      } finally {
-        client.release()
-      }
-    }
   } catch (error) {
     await pool.end().catch(() => undefined)
     throw error

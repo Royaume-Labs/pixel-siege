@@ -13,9 +13,11 @@ import type { EnemySystem } from '@/game/systems/enemies/enemy-system'
 import type { GroundWeaponSystem } from '@/game/systems/ground-weapon-system'
 import { LootContainer } from '@/game/systems/progression/loot-container'
 import type { Chest, LootSystem, Pickup } from '@/game/systems/progression/loot-system'
-import type { ProgressionSystem, SavedProgression } from '@/game/systems/progression/progression-system'
+import type { ProgressionSystem } from '@/game/systems/progression/progression-system'
+import type { SavedProgression } from '@/shared/types/saved-run'
 import { kitOf, sentKit } from '@/game/systems/multiplayer/kit'
 import { applyEnemyRow, enemyRow, round } from '@/game/systems/multiplayer/rows'
+import { count } from '@/shared/utils/math'
 
 /** What a player had and where they stood. */
 export interface Parked {
@@ -39,6 +41,8 @@ export interface Checkpoint {
   difficulty: string
   progression: SavedProgression
   kills: number
+  /** Whether the whole squad sat in its pause menu: the list of the games says so. */
+  paused?: boolean
   enemies: Row[]
   chests: (Omit<Chest, 'container' | 'claim'> & { state: string })[]
   pickups: Pickup[]
@@ -90,9 +94,6 @@ export function placePlayer(player: Player, place: Parked) {
   player.winds = place.winds
   player.alive = place.alive
 }
-
-/** JSON has no infinity. */
-const count = (value: number) => (Number.isFinite(value) ? value : null)
 
 export function captureRun(run: CheckpointRun, difficulty: string, players: [number, Parked][]): Checkpoint {
   const { progression, enemies, loot, ground } = run

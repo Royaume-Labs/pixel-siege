@@ -20,6 +20,8 @@ tools
 **/*.test.ts
 **/*.test.tsx
 **/__snapshots__/
+server/test-store.ts
+vitest.global-setup.ts
 
 # Files the Dockerfile does not copy.
 .env

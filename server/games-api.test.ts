@@ -5,8 +5,9 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import type { SavedGame } from '../src/shared/types/saved-game.ts'
-import { openGameStore } from './game-store.ts'
 import { handleGameRequest, storedSecret } from './games-api.ts'
+import type { GameStore } from './game-store.ts'
+import { TEST_DATABASE_URL, testStore } from './test-store.ts'
 
 const game: SavedGame = {
   seed: 'ALPHA',
@@ -18,30 +19,43 @@ const game: SavedGame = {
   guard: 25,
 }
 
-let now = 0
-const store = openGameStore(':memory:', {
-  now: () => now,
-  secret: 'test',
-})
-let server: Server
-let url: string
+const testing = testStore('games-api')
 
-beforeAll(async () => {
-  server = createServer((request, response) => {
-    if (!handleGameRequest(store, request, response)) response.end('other')
+describe('the key of an installation', () => {
+  it('draws the key of an installation once', () => {
+    const folder = mkdtempSync(join(tmpdir(), 'pixel-siege-'))
+    const secret = storedSecret(folder)
+    expect(secret).toMatch(/^[0-9a-f]{64}$/)
+    expect(storedSecret(folder)).toBe(secret)
+    rmSync(folder, { recursive: true })
   })
-  await new Promise<void>((resolve) => server.listen(0, resolve))
-  url = `http://localhost:${(server.address() as AddressInfo).port}`
 })
 
-afterAll(async () => {
-  server.close()
-  await store.close()
-})
+describe.skipIf(!TEST_DATABASE_URL)('saved games', () => {
+  let now = 0
+  let store: GameStore
+  let server: Server
+  let url: string
 
-const send = (method: string, path: string, body?: unknown) => fetch(url + path, { method, body: body ? JSON.stringify(body) : undefined })
+  beforeAll(async () => {
+    store = await testing.open({
+      now: () => now,
+      secret: 'test',
+    })
+    server = createServer((request, response) => {
+      if (!handleGameRequest(store, request, response)) response.end('other')
+    })
+    await new Promise<void>((resolve) => server.listen(0, resolve))
+    url = `http://localhost:${(server.address() as AddressInfo).port}`
+  })
 
-describe('saved games', () => {
+  afterAll(async () => {
+    server.close()
+    await store.close()
+  })
+
+  const send = (method: string, path: string, body?: unknown) => fetch(url + path, { method, body: body ? JSON.stringify(body) : undefined })
+
   it('keeps a game, updates it and forgets it', async () => {
     const created = await send('POST', '/api/games', game)
     expect(created.status).toBe(201)
@@ -62,16 +76,13 @@ describe('saved games', () => {
     expect((await send('POST', '/api/games', huge)).status).toBe(400)
   })
 
-  it('leaves other requests alone', async () => {
-    expect(await (await send('GET', '/api/maps')).text()).toBe('other')
+  it('refuses a game larger than 256 KiB', async () => {
+    const huge = { ...game, seed: 'x'.repeat(256 * 1024) }
+    expect((await send('POST', '/api/games', huge)).status).toBe(400)
   })
 
-  it('draws the key of an installation once', () => {
-    const folder = mkdtempSync(join(tmpdir(), 'pixel-siege-'))
-    const secret = storedSecret(folder)
-    expect(secret).toMatch(/^[0-9a-f]{64}$/)
-    expect(storedSecret(folder)).toBe(secret)
-    rmSync(folder, { recursive: true })
+  it('leaves other requests alone', async () => {
+    expect(await (await send('GET', '/api/maps')).text()).toBe('other')
   })
 
   it('deletes the games unused for too long', async () => {

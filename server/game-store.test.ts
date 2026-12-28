@@ -1,88 +1,16 @@
-import { mkdtempSync, rmSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
-import { Client } from 'pg'
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
-import { MAX_GAMES, MAX_ROOMS, type GameStore, type GameStoreOptions, openGameStore } from './game-store.ts'
-import { TABLES } from './postgres-schema.ts'
-import { openPostgresStore } from './postgres-store.ts'
+import { beforeEach, describe, expect, it } from 'vitest'
+import { MAX_GAMES, MAX_ROOMS } from './game-store.ts'
+import { TEST_DATABASE_URL, testStore } from './test-store.ts'
 
-/** A PostgreSQL the tests may use, such as the one of a throwaway container. */
-const POSTGRES = process.env.TEST_DATABASE_URL
-/** A schema of its own: another file may use the same database at the same time. */
-const SCHEMA = 'pixel_siege_store'
-const SEARCH_PATH = `-c search_path=${SCHEMA}`
+const testing = testStore('store')
 
-interface Backend {
-  /** Makes the store of the next test empty. */
-  reset(): Promise<void>
-  /** Opens the store of the test, kept across a close when asked; opened again, it still holds what was written. */
-  open(options?: GameStoreOptions & { kept?: boolean }): Promise<GameStore>
-  done(): Promise<void>
-}
+describe.skipIf(!TEST_DATABASE_URL)('PostgreSQL store', () => {
+  // Every test starts on an empty store, whatever the one before left.
+  beforeEach(() => testing.empty())
 
-const sqlite = (): Backend => {
-  let folder = ''
-
-  return {
-    reset: async () => {
-      if (folder) rmSync(folder, { recursive: true })
-      folder = mkdtempSync(join(tmpdir(), 'pixel-siege-'))
-    },
-    // A file takes its time over each write: memory unless the test restarts the store.
-    open: ({ kept, ...options } = {}) => Promise.resolve(openGameStore(kept ? join(folder, 'games.sqlite') : ':memory:', options)),
-    done: async () => rmSync(folder, { recursive: true }),
-  }
-}
-
-const postgres = (url: string): Backend => {
-  let fresh = false
-
-  return {
-    reset: async () => void (fresh = false),
-    open: async (options) => {
-      const store = await openPostgresStore(url, { ...options, schema: SCHEMA })
-
-      // The database is shared: the first store of a test empties it.
-      if (!fresh) {
-        const client = new Client({ connectionString: url, options: SEARCH_PATH })
-
-        await client.connect()
-        await client.query(`TRUNCATE ${Object.keys(TABLES).join(', ')}`)
-        await client.end()
-        fresh = true
-      }
-
-      return store
-    },
-    done: async () => undefined,
-  }
-}
-
-const backends: [string, Backend][] = [['SQLite', sqlite()], ...(POSTGRES ? ([['PostgreSQL', postgres(POSTGRES)]] as [string, Backend][]) : [])]
-
-beforeAll(async () => {
-  if (!POSTGRES) return
-
-  const client = new Client({ connectionString: POSTGRES })
-
-  await client.connect()
-  await client.query(`CREATE SCHEMA IF NOT EXISTS ${SCHEMA}`)
-  await client.end()
-})
-
-beforeEach(async () => {
-  for (const [, backend] of backends) await backend.reset()
-})
-
-afterAll(async () => {
-  for (const [, backend] of backends) await backend.done()
-})
-
-describe.each(backends)('%s store', (_name, backend) => {
   it('gives the least recently used game way when full', { timeout: 120_000 }, async () => {
     let at = 0
-    const store = await backend.open({
+    const store = await testing.open({
       now: () => at,
     })
 
@@ -105,7 +33,7 @@ describe.each(backends)('%s store', (_name, backend) => {
 
   it('gives the least recently used room way when full', { timeout: 60_000 }, async () => {
     let at = 0
-    const store = await backend.open({
+    const store = await testing.open({
       now: () => at,
     })
 
@@ -124,19 +52,19 @@ describe.each(backends)('%s store', (_name, backend) => {
   })
 
   it('keeps the maintenance switch across restarts', async () => {
-    const store = await backend.open({ kept: true })
+    const store = await testing.open({ kept: true })
 
     expect(await store.maintenance()).toBe(false)
     await store.setMaintenance(true)
     await store.close()
 
-    const reopened = await backend.open({ kept: true })
+    const reopened = await testing.open({ kept: true })
     expect(await reopened.maintenance()).toBe(true)
     await reopened.close()
   })
 
   it('counts the kills and the runs of every player', async () => {
-    const store = await backend.open()
+    const store = await testing.open()
 
     await store.recordKills('discord:1', 'zombie-standard', 7)
     await store.recordKills('discord:1', 'zombie-standard', 3)
@@ -161,7 +89,7 @@ describe.each(backends)('%s store', (_name, backend) => {
   })
 
   it('keeps the skins, the worn ones and the ROY caps', async () => {
-    const store = await backend.open()
+    const store = await testing.open()
 
     const row = { weapon: 'rifle', skin: 'sakura', price: 900, transaction: 'tx-1', owned: false }
 
@@ -223,7 +151,7 @@ describe.each(backends)('%s store', (_name, backend) => {
   })
 
   it('keeps the progress and the games of a player', async () => {
-    const store = await backend.open()
+    const store = await testing.open()
 
     await store.recordProgress('royaume', 'discord:1', 7, false)
     await store.recordProgress('royaume', 'discord:1', 3, false)
@@ -250,7 +178,7 @@ describe.each(backends)('%s store', (_name, backend) => {
 
   it('evicts the least recently used room however many calls come at once', { timeout: 120_000 }, async () => {
     let at = 0
-    const store = await backend.open({
+    const store = await testing.open({
       now: () => at,
     })
 

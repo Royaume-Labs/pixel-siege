@@ -2,9 +2,10 @@ import { createServer, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { afterEach, describe, expect, it } from 'vitest'
 import { skinPrice } from '../src/game/data/skins.ts'
-import { openGameStore } from './game-store.ts'
 import { createSkinsApi } from './skins-api.ts'
+import { TEST_DATABASE_URL, testStore } from './test-store.ts'
 
+const testing = testStore('skins-api')
 const servers: Server[] = []
 
 afterEach(() => servers.splice(0).forEach((server) => server.close()))
@@ -34,7 +35,8 @@ function bank(balance: number) {
 }
 
 async function start({ roy = true, send = bank(45_000).send, signIn = true } = {}) {
-  const store = openGameStore(':memory:')
+  const store = await testing.open()
+
   const api = createSkinsApi(
     store,
     (request) => (request.headers.cookie === 'member' ? { id: '1', name: 'A', avatarUrl: '' } : null),
@@ -68,7 +70,7 @@ async function start({ roy = true, send = bank(45_000).send, signIn = true } = {
   return { call, account, buy, wear, worn }
 }
 
-describe('skin shop', () => {
+describe.skipIf(!TEST_DATABASE_URL)('skin shop', () => {
   it('sells at the price of the server and only then lets it be worn', async () => {
     const shop = await start()
     await shop.account()

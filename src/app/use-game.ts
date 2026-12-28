@@ -1,5 +1,5 @@
 import { useEffect, useState, type RefObject } from 'react'
-import { CORE_EVENTS } from '@/game/core/constants'
+import { CORE_EVENTS, GAME_STATES, type GameState } from '@/game/core/constants'
 import { Game } from '@/game/core/game'
 import { DEFAULT_LOOK, WARDROBE_COLLECTIONS, WARDROBE_SLOTS } from '@/game/data/wardrobe'
 import type { RoyWallet } from '@/game/net/roy-wallet'
@@ -39,6 +39,8 @@ function toggleMute() {
 }
 
 const VIEW_KEY = 'pixel-siege:view'
+/** Milliseconds between two saves of a run under way: what a tab closed for good loses at most. */
+const SAVE_EVERY = 20_000
 
 /** The view the player last played in: the eyes, or behind the shoulder. */
 function savedView(): 'first-person' | 'third-person' {
@@ -109,13 +111,41 @@ export function useGame(canvasRef: RefObject<HTMLCanvasElement | null>, { maps, 
       }).catch(() => undefined)
     }
 
-    const unsubscribeSave = created.events.on(PROGRESSION_EVENTS.WAVE_STARTED, () => {
-      void wallet.refresh()
-      sendKills()
+    // The run is kept on the server whole, wherever it may be left.
+    const keep = () => {
       const save = created.squad.save()
 
       if (save) saves.keep(save)
+    }
+    const unsubscribeSave = created.events.on(PROGRESSION_EVENTS.WAVE_STARTED, () => {
+      void wallet.refresh()
+      sendKills()
+      keep()
     })
+    // A run is kept whole where it may be left from, and once a menu closed on what it decided.
+    const unsubscribeWhere = created.events.on(CORE_EVENTS.GAME_STATE_CHANGED, ({ state, previousState }: {
+      state: GameState
+      previousState: GameState
+    }) => {
+      const left = state === GAME_STATES.PAUSED || state === GAME_STATES.MODS || state === GAME_STATES.MENU
+      const settled = state === GAME_STATES.PLAYING && previousState !== GAME_STATES.PAUSED
+
+      if (left || settled) keep()
+    })
+    // A wave is long: what a tab closed for good may lose is kept short.
+    const ticking = window.setInterval(() => {
+      if (created.state === GAME_STATES.PLAYING) keep()
+    }, SAVE_EVERY)
+    // Leaving the page: the last state of the run goes first, on its own.
+    const leave = () => {
+      created.flushCheckpoint()
+      saves.leave(created.squad.save())
+    }
+    const hidden = () => {
+      if (document.visibilityState === 'hidden') leave()
+    }
+    window.addEventListener('pagehide', leave)
+    document.addEventListener('visibilitychange', hidden)
     const unsubscribePlayerKills = created.events.on(CORE_EVENTS.PLAYER_KILL, ({ kind }: {
       kind: string
     }) => {
@@ -148,9 +178,6 @@ export function useGame(canvasRef: RefObject<HTMLCanvasElement | null>, { maps, 
     const handleResize = () => created.resize(window.innerWidth, window.innerHeight)
     window.addEventListener('resize', handleResize)
     const unsubscribeMute = created.events.on(CORE_EVENTS.MUTE_TOGGLED, toggleMute)
-    // Closing the tab: the last state of an online run goes first.
-    const flush = () => created.flushCheckpoint()
-    window.addEventListener('pagehide', flush)
     created.start()
 
     if (params.has('overview')) {
@@ -172,8 +199,10 @@ export function useGame(canvasRef: RefObject<HTMLCanvasElement | null>, { maps, 
     }
 
     return () => {
+      window.clearInterval(ticking)
       window.removeEventListener('resize', handleResize)
-      window.removeEventListener('pagehide', flush)
+      window.removeEventListener('pagehide', leave)
+      document.removeEventListener('visibilitychange', hidden)
       unsubscribe()
       unsubscribeView()
       unsubscribePlayerKills()
@@ -182,6 +211,7 @@ export function useGame(canvasRef: RefObject<HTMLCanvasElement | null>, { maps, 
       unsubscribeSeen()
       unsubscribeZombieKills()
       unsubscribeSave()
+      unsubscribeWhere()
       unsubscribeMute()
 
       if (import.meta.env.DEV && window.__pixelSiegeGame === created) {

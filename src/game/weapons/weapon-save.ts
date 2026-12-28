@@ -1,0 +1,33 @@
+/* A weapon as a save keeps it, and back. */
+import type { SavedWeapon } from '@/shared/types/saved-run'
+import { count } from '@/shared/utils/math'
+import type { WeaponRegistry } from '@/game/weapons/weapon-registry'
+import type { WeaponRuntime } from '@/game/weapons/weapon-runtime'
+
+/** What a save keeps of a weapon: what it is, what it holds and what was put into it. */
+export function savedWeapon(weapon: WeaponRuntime): SavedWeapon {
+  return {
+    id: weapon.id,
+    rarity: weapon.rarityIdx,
+    mag: count(weapon.mag),
+    ammo: count(weapon.ammo),
+    magSize: count(weapon.magSize),
+    ammoMax: count(weapon.ammoMax),
+    tunes: { ...weapon.tunes },
+    tags: { ...weapon.tags },
+  }
+}
+
+/** The weapon a save names, with what was put into it; `mods` size its magazine and its reserve when the save does not. `null` for one the game no longer has. */
+export function weaponBack(registry: WeaponRegistry, saved: SavedWeapon, mods: readonly string[] = []): WeaponRuntime | null {
+  if (!registry.has(saved.id)) return null
+
+  const weapon = registry.createInstance(saved.id, { rarityIdx: saved.rarity, mods })
+  weapon.tunes = { ...(saved.tunes ?? {}) }
+  weapon.tags = { ...(saved.tags ?? {}) }
+  weapon.magSize = saved.magSize === undefined ? weapon.magazine(mods) : (saved.magSize ?? Infinity)
+  weapon.ammoMax = saved.ammoMax === undefined ? weapon.ammoMax : (saved.ammoMax ?? Infinity)
+  weapon.mag = saved.mag ?? Infinity
+  weapon.ammo = saved.ammo ?? Infinity
+  return weapon
+}

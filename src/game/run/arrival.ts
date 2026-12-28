@@ -327,7 +327,8 @@ export class Arrival {
     if (!due) return
 
     this.#game.startWaves(due.save)
-    this.#game.progression?.surge(spots)
+    // A run taken up from a save brings its own zombies: the crowd below adds none.
+    if (!due.save?.state) this.#game.progression?.surge(spots)
   }
 
   /** The sounds of the arrival. */

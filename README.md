@@ -66,7 +66,7 @@ at his side.
 | Interface   | [React](https://react.dev) and Base UI                     |
 | Language    | TypeScript                                                 |
 | Build       | [Vite](https://vite.dev)                                   |
-| Server      | Node.js, WebSocket (`ws`), SQLite                          |
+| Server      | Node.js, WebSocket (`ws`), PostgreSQL                      |
 | 3D models   | [Blockbench](https://www.blockbench.net), exported to glTF |
 | Tests, lint | Vitest, oxlint, Prettier                                   |
 | Hosting     | Docker                                                     |
@@ -85,6 +85,20 @@ npm run hooks        # format and check at each commit
 ```
 
 It takes Node 22.18 or later: the server, the API of the development server and the tests read TypeScript as it is.
+
+The server keeps everything in PostgreSQL: put `DATABASE_URL` in `.env`, never
+in the repository. For example, with a database of its own:
+
+```bash
+docker run -d --name pixel-siege-db -p 5432:5432 \
+  -e POSTGRES_USER=pixel_siege -e POSTGRES_PASSWORD=pixel_siege \
+  -e POSTGRES_DB=pixel_siege postgres:17-alpine
+```
+
+then, in `.env`,
+`DATABASE_URL=postgres://pixel_siege:pixel_siege@localhost:5432/pixel_siege`.
+The tests start a throwaway PostgreSQL themselves when Docker is available;
+`TEST_DATABASE_URL` names another one.
 
 Or with Docker: `docker compose up -d --build`, then http://localhost:8080.
 

@@ -1,7 +1,9 @@
 import { describe, expect, it, vi } from 'vitest'
 import { latestRelease, releasesOf, type Release } from '../src/shared/changelog.ts'
 import { announceRelease, FIELD_MAX, FIELDS_MAX, HIGHLIGHTS_MAX, highlightsOf, MESSAGE_MAX, messagesOf, messagesOfRelease, RELEASE_COLOR } from './changelog.ts'
-import { openGameStore } from './game-store.ts'
+import { TEST_DATABASE_URL, testStore } from './test-store.ts'
+
+const testing = testStore('changelog')
 
 const FILE = `# Journal des modifications
 
@@ -194,11 +196,12 @@ describe('a message too long for Discord', () => {
   })
 })
 
-describe('the announcement of a release', () => {
+describe.skipIf(!TEST_DATABASE_URL)('the announcement of a release', () => {
   const post = async () => true
 
   it('is made once: a second start says nothing', async () => {
-    const store = openGameStore(':memory:')
+    const store = await testing.open()
+
     const release = latestRelease(FILE)!
     const said = vi.fn(post)
 
@@ -215,7 +218,8 @@ describe('the announcement of a release', () => {
   })
 
   it('says nothing without a release', async () => {
-    const store = openGameStore(':memory:')
+    const store = await testing.open()
+
     const said = vi.fn(post)
 
     expect(await announceRelease(store, latestRelease('Rien.'), said)).toBe(0)
@@ -224,7 +228,8 @@ describe('the announcement of a release', () => {
   })
 
   it('is not remembered when Discord refuses: the next start says it again', async () => {
-    const store = openGameStore(':memory:')
+    const store = await testing.open()
+
     const release = latestRelease(FILE)!
     const refused = vi.fn(async () => false)
 

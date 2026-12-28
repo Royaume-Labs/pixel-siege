@@ -58,6 +58,11 @@ export function createWounds(): Wounds {
   }
 }
 
+/** Whether anything was torn off or even dented: what a save keeps of a body. */
+export function isTorn({ head, armLeft, armRight, legs, holes, taken }: Wounds): boolean {
+  return head || armLeft || armRight || legs || holes.length > 0 || taken.armLeft > 0 || taken.armRight > 0 || taken.legs > 0
+}
+
 /** Zone crossed by a shot, at its closest to the middle of the body. */
 export function locateHit(body: Body, crawling: boolean, origin: Vector3Like, direction: Vector3Like, anatomy: Anatomy): WoundHit {
   const { position, yaw, height } = body

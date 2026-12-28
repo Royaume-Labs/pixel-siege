@@ -1,18 +1,9 @@
 /*
- * A private game kept on the server between two sittings: the state at the
- * start of its current wave. Sent by the browser, so checked on arrival.
+ * A private game kept on the server between two sittings: the run as it was
+ * left. Sent by the browser, so checked on arrival.
  */
-
-export interface SavedWeapon {
-  id: string
-  rarity: number
-  mag: number
-  ammo: number
-  /** Levels bought at the workbench. */
-  tunes?: Record<string, number>
-  /** What the weapon went through, as the weapon carries it. */
-  tags?: Record<string, number | string>
-}
+import { isWeapon, parseSavedRun, type SavedRun, type SavedWeapon } from '@/shared/types/saved-run'
+import { isCount, isList, isShape, isText } from '@/shared/utils/shape'
 
 /** What one player carries. */
 export interface SavedKit {
@@ -36,66 +27,53 @@ export interface SavedGame {
   weapons: SavedWeapon[]
   mods: string[]
   guard: number
-  /** The other players of the session, in the order they joined. */
+  supplies?: SavedKit['supplies']
+  /** The other players of the session, in the order they joined: from the games saved before the server held those of a session alone. */
   guests?: SavedKit[]
-  /** Room of an online run: coming back to it joins the room, not a solo game. */
+  /**
+   * Room of an online run, from the same old saves: coming back to it joins
+   * the room, not a solo game.
+   */
   code?: string
+  /** The run whole, as it was left. A game saved without it goes on from the start of its wave. */
+  state?: SavedRun
 }
 
-const isText = (value: unknown): value is string => typeof value === 'string' && value.length > 0 && value.length <= 64
-
-/** `null` stands for "unlimited": JSON has no infinity. */
-const isCount = (value: unknown) => value === null || (Number.isFinite(value) && (value as number) >= 0)
-
-/** Numbers, such as the levels of a tune; or short texts, such as a receipt. */
-const isTags = (value: unknown) =>
-  typeof value === 'object' &&
-  value !== null &&
-  Object.values(value).every((entry) => Number.isFinite(entry) || (typeof entry === 'string' && entry.length <= 128))
-
-const isList = (value: unknown, item: (entry: unknown) => boolean) => Array.isArray(value) && value.length <= 32 && value.every(item)
-
-const isWeapon = (entry: unknown) => {
-  const weapon = entry as SavedWeapon
-  return (
-    isText(weapon?.id) &&
-    [weapon.rarity, weapon.mag, weapon.ammo].every(isCount) &&
-    (weapon.tunes === undefined || isTags(weapon.tunes)) &&
-    (weapon.tags === undefined || isTags(weapon.tags))
-  )
-}
+const isSupplies = isShape({ grenade: isCount, medkit: isCount })
+const mod = isText(64, false)
 
 /** @returns The kit, or `null` when `value` is not one. */
 export function parseSavedKit(value: unknown): SavedKit | null {
   const kit = value as SavedKit
 
-  if (!kit || typeof kit !== 'object') return null
+  if (!isShape({ weapons: isList(32, isWeapon), mods: isList(32, mod), guard: isCount }, ['supplies'])(value)) {
+    return null
+  }
 
-  const valid =
-    isList(kit.weapons, isWeapon) &&
-    isList(kit.mods, isText) &&
-    Number.isFinite(kit.guard) &&
-    kit.guard >= 0 &&
-    (kit.supplies === undefined || (isCount(kit.supplies?.grenade) && isCount(kit.supplies?.medkit)))
-  return valid ? kit : null
+  return kit.supplies === undefined || isSupplies(kit.supplies) ? kit : null
 }
 
 /** @returns The game, or `null` when `value` is not one. */
 export function parseSavedGame(value: unknown): SavedGame | null {
   const game = value as SavedGame
 
-  if (!game || typeof game !== 'object') return null
+  if (
+    !isShape({ seed: mod, difficulty: mod, wave: isCount, score: isCount, weapons: isList(32, isWeapon), mods: isList(32, mod), guard: isCount }, [
+      'kills',
+      'supplies',
+      'guests',
+      'code',
+      'state',
+    ])(value) ||
+    game.wave < 1 ||
+    (game.kills !== undefined && !isCount(game.kills)) ||
+    (game.supplies !== undefined && !isSupplies(game.supplies)) ||
+    (game.guests !== undefined && !isList(32, (kit) => !!parseSavedKit(kit))(game.guests)) ||
+    (game.code !== undefined && !(typeof game.code === 'string' && /^[A-Z2-9]{5}$/.test(game.code))) ||
+    (game.state !== undefined && !parseSavedRun(game.state))
+  ) {
+    return null
+  }
 
-  const valid =
-    isText(game.seed) &&
-    isText(game.difficulty) &&
-    Number.isInteger(game.wave) &&
-    game.wave >= 1 &&
-    [game.score, game.guard].every((count) => count !== null && isCount(count)) &&
-    (game.kills === undefined || (Number.isInteger(game.kills) && game.kills >= 0)) &&
-    isList(game.weapons, isWeapon) &&
-    isList(game.mods, isText) &&
-    (game.guests === undefined || isList(game.guests, (kit) => !!parseSavedKit(kit))) &&
-    (game.code === undefined || /^[A-Z2-9]{5}$/.test(game.code))
-  return valid ? game : null
+  return game
 }

@@ -2,6 +2,7 @@ import type { ZombieAttack, ZombieSpec } from '@/game/data/zombies/index'
 import { MAX_HIT_SHARE } from '@/game/data/zombies/spawn-rules'
 import type { ActorDamageSource } from '@/game/entities/actor'
 import { Enemy, type EnemyOptions } from '@/game/entities/enemy/enemy'
+import type { SavedEnemy } from '@/shared/types/saved-run'
 
 /**
  * A zombie picks one of its blows and plays it through: the damage lands in
@@ -75,5 +76,38 @@ export abstract class Zombie extends Enemy {
     if (this.#elapsed >= attack.duration) this.attack = null
     const hits = attack.hits ?? [attack.hitAt]
     return hits.some((at) => before < at && this.#elapsed >= at) ? attack : null
+  }
+
+  override save(): SavedEnemy {
+    return {
+      ...super.save(),
+      seq: this.attackSeq,
+      ...(this.attack && {
+        blow: { clip: this.attack.clip, elapsed: this.#elapsed },
+      }),
+    }
+  }
+
+  override restore(saved: SavedEnemy) {
+    super.restore(saved)
+    this.attackSeq = saved.seq
+    this.attack = null
+    this.attackName = ''
+    this.#elapsed = 0
+
+    const { blow } = saved
+    const attack = blow && this.blowOf(blow.clip)
+
+    if (!blow || !attack) return
+
+    // Played from where it was, not from its start: the blows to come still count it.
+    this.attack = attack
+    this.attackName = attack.clip
+    this.#elapsed = blow.elapsed
+  }
+
+  /** The blow named `clip`, among those this zombie plays now; `null` when it is none of theirs. */
+  protected blowOf(clip: string): ZombieAttack | null {
+    return this.attacks().find(({ clip: name }) => name === clip) ?? null
   }
 }

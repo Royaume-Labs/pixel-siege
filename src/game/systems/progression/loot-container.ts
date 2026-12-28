@@ -1,4 +1,5 @@
 import type { LootContainerDefinition } from '@/game/data/loot-containers'
+import type { SavedChest } from '@/shared/types/saved-run'
 
 export type ContainerState = 'closed' | 'opening' | 'open' | 'emptied'
 
@@ -39,5 +40,19 @@ export class LootContainer {
 
     this.state = 'emptied'
     return true
+  }
+
+  /** The state and what is left of its clock, for a save. */
+  save(): Pick<SavedChest, 'state' | 'left'> {
+    return {
+      state: this.state,
+      left: Math.max(0, this.#timer),
+    }
+  }
+
+  /** Take it up where a save left it: an opening goes on, and a content shown is granted in time. */
+  restore({ state, left }: Pick<SavedChest, 'state' | 'left'>) {
+    this.state = state
+    this.#timer = left
   }
 }

@@ -42,5 +42,7 @@ export default defineConfig({
     environment: 'node',
     include: ['src/**/*.test.{ts,tsx}', 'server/**/*.test.ts', 'scripts/**/*.test.ts', 'tools/**/*.test.ts'],
     passWithNoTests: true,
+    // Starts a throwaway PostgreSQL for the tests of the server when none is named.
+    globalSetup: ['vitest.global-setup.ts'],
   },
 })

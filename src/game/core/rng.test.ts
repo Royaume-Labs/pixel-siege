@@ -212,3 +212,36 @@ describe('SeededRandom', () => {
     expect(source).not.toContain('Math.random')
   })
 })
+
+describe('the state of a stream', () => {
+  it('is an unsigned whole number, and set back, the draws that follow are the ones that would have come', () => {
+    const rng = new SeededRandom(hashSeed('saved'))
+    drawNext(rng, 50)
+
+    const state = rng.state
+    expect(Number.isInteger(state)).toBe(true)
+    expect(state).toBeGreaterThanOrEqual(0)
+    expect(state).toBeLessThanOrEqual(4294967295)
+
+    const expected = drawNext(rng, 8)
+    const back = new SeededRandom(1)
+    back.state = JSON.parse(JSON.stringify(state)) as number
+
+    expect(drawNext(back, 8)).toEqual(expected)
+  })
+
+  it('crosses zero like the stream itself does', () => {
+    const first = new SeededRandom(0)
+    const second = new SeededRandom(0)
+    drawNext(first, 3)
+    second.state = first.state
+    expect(first.state).toBe(second.state)
+    expect(drawNext(second, 5)).toEqual(drawNext(first, 5))
+  })
+
+  it('refuses what is not a whole number', () => {
+    expect(() => {
+      new SeededRandom(1).state = 1.5
+    }).toThrow(RangeError)
+  })
+})

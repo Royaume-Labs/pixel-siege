@@ -1,8 +1,11 @@
 import { createServer, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
-import { openGameStore, type GameStore } from './game-store.ts'
+import type { GameStore } from './game-store.ts'
 import { createRoyApi, lootShare, royConfig } from './roy.ts'
+import { TEST_DATABASE_URL, testStore } from './test-store.ts'
+
+const testing = testStore('roy')
 
 /** A fake ROY API: the real one is never called by tests. */
 const royApi = vi.fn<(url: string, init: RequestInit) => Promise<Response>>()
@@ -16,7 +19,7 @@ const stops = new Map<GameStore, () => Promise<void>>()
 const SECRET = 'server-key'
 
 /** Each test gets a server of its own: nothing of a run survives it. */
-const build = (store: GameStore = openGameStore(':memory:'), roll: () => number = Math.random, id = '42') => {
+const build = (store: GameStore, roll: () => number = Math.random, id = '42') => {
   if (!stops.has(store)) stops.set(store, () => store.close())
 
   return createRoyApi(config, () => ({ id, name: 'Gaël', avatarUrl: '' }), store, {
@@ -27,18 +30,9 @@ const build = (store: GameStore = openGameStore(':memory:'), roll: () => number 
   })
 }
 
-let handle = build()
-
+let handle: ReturnType<typeof build>
 let server: Server
 let url: string
-
-beforeAll(async () => {
-  server = createServer((request, response) => {
-    if (!handle(request, response)) response.end('other')
-  })
-  await new Promise<void>((resolve) => server.listen(0, resolve))
-  url = `http://localhost:${(server.address() as AddressInfo).port}`
-})
 
 afterAll(() => {
   server.close()
@@ -50,12 +44,6 @@ afterEach(async () => {
   stops.clear()
 })
 
-beforeEach(() => {
-  royApi.mockReset()
-  clock += DAY
-  handle = build()
-})
-
 const buy = (order: object, type = 'application/json') =>
   fetch(`${url}/api/roy/purchases`, {
     method: 'POST',
@@ -65,7 +53,7 @@ const buy = (order: object, type = 'application/json') =>
 
 const sent = (call: number) => JSON.parse(String(royApi.mock.calls[call][1].body))
 
-describe('ROY', () => {
+describe('the settings of ROY', () => {
   it('needs a key, sign-in and clean settings', () => {
     expect(royConfig({}, true)).toBeNull()
     expect(() => royConfig({ ROY_API_KEY: 'k' }, false)).toThrow()
@@ -79,6 +67,23 @@ describe('ROY', () => {
     expect(royConfig({ ROY_API_KEY: 'k' }, true)?.url).toBe('https://roy.leroyaume.fun')
     expect(royConfig({ ROY_API_KEY: 'k', ROY_API_BASE_URL: 'dev-roy' }, true)?.url).toBe('https://dev-roy.leroyaume.fun')
     expect(royConfig({ ROY_API_KEY: 'k', ROY_API_BASE_URL: 'https://dev-roy.leroyaume.fun/' }, true)?.url).toBe('https://dev-roy.leroyaume.fun')
+  })
+})
+
+describe.skipIf(!TEST_DATABASE_URL)('ROY', () => {
+  beforeAll(async () => {
+    handle = build(await testing.open())
+    server = createServer((request, response) => {
+      if (!handle(request, response)) response.end('other')
+    })
+    await new Promise<void>((resolve) => server.listen(0, resolve))
+    url = `http://localhost:${(server.address() as AddressInfo).port}`
+  })
+
+  beforeEach(async () => {
+    royApi.mockReset()
+    clock += DAY
+    handle = build(await testing.open())
   })
 
   it('reads the balance of the member', async () => {
@@ -178,13 +183,13 @@ describe('ROY', () => {
 
   it('pays the loot of the zombies of a new wave', async () => {
     royApi.mockResolvedValueOnce(Response.json({ balance: 100_000 })).mockResolvedValueOnce(Response.json({ balance: 700 }))
-    handle = build(undefined, () => 0)
+    handle = build(await testing.open(), () => 0)
     expect(await win(1, { 'zombie-standard': 3 })).toEqual({ amount: 103, balance: 700 })
     expect(sent(1)).toMatchObject({ discordID: '42', amount: 103 })
   })
 
   it('pays the gilded body on a wave of the treasury', async () => {
-    const store = openGameStore(':memory:')
+    const store = await testing.open()
 
     handle = build(store, () => 0)
     await store.royTrackRun('42', 9, 9, clock - 61_000)
@@ -199,7 +204,7 @@ describe('ROY', () => {
     [0.75, 114],
     [0.99, 119],
   ])('drops the jackpot of the gilded body one time in ten, the common loot otherwise (roll %s)', async (roll, amount) => {
-    const store = openGameStore(':memory:')
+    const store = await testing.open()
 
     handle = build(store, () => roll)
     await store.royTrackRun('42', 9, 9, clock - 61_000)
@@ -208,7 +213,7 @@ describe('ROY', () => {
   })
 
   it('pays no loot for a wave the run has already reached', async () => {
-    const store = openGameStore(':memory:')
+    const store = await testing.open()
 
     handle = build(store, () => 0)
     await store.royTrackRun('42', 10, 10, clock - 61_000)
@@ -217,7 +222,7 @@ describe('ROY', () => {
   })
 
   it('keeps the caps across a restart', async () => {
-    const store = openGameStore(':memory:')
+    const store = await testing.open()
 
     royApi.mockResolvedValueOnce(Response.json({ balance: 100_000 })).mockResolvedValueOnce(Response.json({ balance: 700 }))
     handle = build(store)
@@ -294,7 +299,7 @@ describe('ROY', () => {
   }
 
   it('pays a weapon back against its receipt, within the caps, across a restart', async () => {
-    const store = openGameStore(':memory:')
+    const store = await testing.open()
 
     handle = build(store)
     const { receipt, transactionID } = await bought()
@@ -325,7 +330,7 @@ describe('ROY', () => {
   })
 
   it('refuses the receipt of another player', async () => {
-    expect(await sellBack(await bought(), build(undefined, Math.random, '43'))).toEqual({ result: 'unavailable', balance: null })
+    expect(await sellBack(await bought(), build(await testing.open(), Math.random, '43'))).toEqual({ result: 'unavailable', balance: null })
     expect(royApi).not.toHaveBeenCalled()
   })
 

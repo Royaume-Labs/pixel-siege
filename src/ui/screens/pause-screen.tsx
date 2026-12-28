@@ -184,7 +184,7 @@ export function PauseScreen({
         {open === 'quit' && (
           <ConfirmDialog
             title="QUITTER ?"
-            message={multiplayer ? 'Vous pourrez revenir avec le même code.' : 'La partie reste enregistrée au début de la vague en cours.'}
+            message={multiplayer ? 'Vous pourrez revenir avec le même code.' : 'La partie reste enregistrée là où vous la laissez, à reprendre plus tard.'}
             confirmLabel="QUITTER"
             onConfirm={onQuit}
             onCancel={close}

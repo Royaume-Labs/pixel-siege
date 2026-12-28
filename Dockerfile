@@ -31,7 +31,7 @@ RUN npm run build
 # The server itself, small enough to keep only what its imports reach.
 FROM node:22-slim AS server
 WORKDIR /app
-ENV NODE_ENV=production PORT=4173 GAMES_DB=/data/games.sqlite
+ENV NODE_ENV=production PORT=4173 DATA_DIR=/data
 # PostgreSQL 17 lives in the image (docs/hosting.md): one container, no second
 # service, no external database. Same major as the postgres:17-alpine of
 # compose.yaml, from the PGDG repository of this Debian release. The cluster is

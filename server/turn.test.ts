@@ -1,12 +1,13 @@
 import { createHash } from 'node:crypto'
-import { mkdtempSync, readdirSync, rmSync, statSync } from 'node:fs'
-import { DatabaseSync } from 'node:sqlite'
+import { mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { webrtcConfig } from '../src/ui/voice/ice-servers.ts'
-import { openGameStore } from './game-store.ts'
-import { hostOf, TURN_PORT, turnCredentials, withShippedRelay, writeTurnUsers } from './turn.ts'
+import { TEST_DATABASE_URL, testStore } from './test-store.ts'
+import { hostOf, TURN_PORT, TURN_REALM, turnCredentials, withShippedRelay, writeTurnUsers } from './turn.ts'
+
+const testing = testStore('turn')
 
 describe('the host of the game', () => {
   it('loses its scheme, its path and its port', () => {
@@ -18,10 +19,10 @@ describe('the host of the game', () => {
   })
 })
 
-describe('the credentials of the shipped relay', () => {
-  const store = openGameStore(':memory:')
-
+describe.skipIf(!TEST_DATABASE_URL)('the credentials of the shipped relay', () => {
   it('are drawn at the first start and kept', async () => {
+    const store = await testing.open()
+
     const first = await turnCredentials({}, store)
 
     expect(first.drawn).toBe(true)
@@ -32,7 +33,7 @@ describe('the credentials of the shipped relay', () => {
   })
 
   it('are the variables when they are set', async () => {
-    const other = openGameStore(':memory:')
+    const other = await testing.open()
 
     expect(await turnCredentials({ TURN_USERNAME: 'given', TURN_CREDENTIALS: 'secret' }, other)).toEqual({
       username: 'given',
@@ -50,24 +51,23 @@ describe('the users of coturn', () => {
 
   beforeEach(() => {
     folder = mkdtempSync(join(tmpdir(), 'pixel-siege-'))
-    path = join(folder, 'turn-users.db')
+    path = join(folder, 'turnserver.conf')
   })
 
   afterEach(() => {
     rmSync(folder, { recursive: true })
   })
 
+  /** The configuration of the pair, with the key of its credentials. */
+  const config = (credentials: string) =>
+    `realm=${TURN_REALM}\nuser=siege-1:0x${createHash('md5').update(`siege-1:${TURN_REALM}:${credentials}`).digest('hex')}\n`
+
   it('hold the pair as one long-term credential', () => {
     writeTurnUsers(path, { username: 'siege-1', credentials: 'secret' })
 
-    const database = new DatabaseSync(path, { readOnly: true })
-    const users = database.prepare('SELECT * FROM turnusers_lt').all()
-    const tables = (database.prepare("SELECT name FROM sqlite_master WHERE type = 'table'").all() as { name: string }[]).map(({ name }) => name)
-
-    database.close()
     // coturn never keeps the password itself.
-    expect(users).toEqual([{ realm: 'pixel-siege', name: 'siege-1', hmackey: createHash('md5').update('siege-1:pixel-siege:secret').digest('hex') }])
-    expect(tables).toEqual(['turnusers_lt', 'turn_origin_to_realm', 'turn_realm_option', 'allowed_peer_ip', 'denied_peer_ip'])
+    expect(readFileSync(path, 'utf8')).toBe(config('secret'))
+    expect(readdirSync(folder)).toEqual(['turnserver.conf'])
   })
 
   it('are written once, until the pair changes', () => {
@@ -78,12 +78,8 @@ describe('the users of coturn', () => {
     expect(statSync(path).mtimeMs).toBe(written)
 
     writeTurnUsers(path, { username: 'siege-1', credentials: 'changed' })
-    const database = new DatabaseSync(path, { readOnly: true })
-
-    expect(database.prepare('SELECT count(*) AS total FROM turnusers_lt').get()!.total).toBe(1)
-    expect(database.prepare('SELECT hmackey FROM turnusers_lt').get()!.hmackey).toBe(createHash('md5').update('siege-1:pixel-siege:changed').digest('hex'))
-    database.close()
-    expect(readdirSync(folder)).toEqual(['turn-users.db'])
+    expect(readFileSync(path, 'utf8')).toBe(config('changed'))
+    expect(readdirSync(folder)).toEqual(['turnserver.conf'])
   })
 })
 

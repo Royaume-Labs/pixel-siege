@@ -17,10 +17,7 @@ import { createWardrobeApi } from './wardrobe-api.ts'
 // Local runs keep their secrets in `.env`, beside the repository.
 const ENV_FILE = fileURLToPath(new URL('../.env', import.meta.url))
 
-/** Vitest goes through the dev hooks too: it must neither load secrets nor call Discord. */
 const loadLocalEnv = () => {
-  if (process.env.VITEST) return
-
   if (existsSync(ENV_FILE)) process.loadEnvFile(ENV_FILE)
 }
 
@@ -38,7 +35,7 @@ function api(auth: Auth, games: GameStore) {
   const updateNotice = createUpdateNotice()
 
   // Nothing depends on the answer: the bot starts on its own.
-  if (!process.env.VITEST) void bot.start()
+  void bot.start()
 
   const relay: RoomHooks = { playerOf: auth.userOf, players: bot.playersChanged, closed: bot.roomClosed }
   const middleware: Connect.NextHandleFunction = (request, response, next) => {
@@ -60,9 +57,16 @@ const discordAuth = () => createDiscordAuth(discordConfig(process.env), serverSe
 
 /** Answers the requests of a Vite server once its store answers, and attaches the sessions to its HTTP server. */
 export function open(server: { httpServer?: HttpServer | null }): Promise<{ middleware: Connect.NextHandleFunction }> {
+  // Vitest goes through the dev hooks too: it must neither load secrets, nor call Discord, nor open a store.
+  if (process.env.VITEST)
+    return Promise.resolve({
+      middleware: (_request, _response, next) => next(),
+    })
+
   loadLocalEnv()
   const auth = discordAuth()
-  const opened = openConfiguredStore().then((games) => ({ games, ...api(auth, games) }))
+  // One attempt: a developer without a database gets the reason at once, not a minute later.
+  const opened = openConfiguredStore(process.env, 1).then((games) => ({ games, ...api(auth, games) }))
 
   void opened.then(({ games, wornBy, relay, bot }) => {
     if (!server.httpServer) return
