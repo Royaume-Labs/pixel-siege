@@ -31,6 +31,7 @@ describe.skipIf(!TEST_DATABASE_URL)("the changelog on Discord", () => {
 - Tchat et vocal.
 `
   const CHANNEL = "1584032155766497400"
+  const OTHER = "1584032155766497401"
   const ANNOUNCED = [
     {
       embeds: [
@@ -54,10 +55,13 @@ describe.skipIf(!TEST_DATABASE_URL)("the changelog on Discord", () => {
       },
     },
   ]
-  const contents = () =>
+  const contents = (channel = CHANNEL) =>
     discord.mock.calls
-      .filter(([url]) => url === `https://discord.com/api/v10/channels/${CHANNEL}/messages`)
+      .filter(([url]) => url === `https://discord.com/api/v10/channels/${channel}/messages`)
       .map(([, init]) => JSON.parse(String(init?.body)) as object)
+
+  /** A channel Discord tells of: it is looked up before anything is said on it. */
+  const seen = (id = CHANNEL) => Response.json({ id, type: 0, name: "mises-a-jour", guild_id: "900" })
 
   beforeEach(() => {
     vi.spyOn(console, "log").mockImplementation(() => {})
@@ -76,12 +80,14 @@ describe.skipIf(!TEST_DATABASE_URL)("the changelog on Discord", () => {
   }
 
   /** A server that starts on `store`: Discord answers, unless a test says otherwise. */
-  const start = (store: Awaited<ReturnType<typeof keptStore>>, changelog: string | null, sleep?: (ms: number) => Promise<void>) => {
+  const start = (store: Awaited<ReturnType<typeof keptStore>>, changelog: string | null, sleep?: (ms: number) => Promise<void>, channels: string[] = [
+    CHANNEL,
+  ]) => {
     const bot = createDiscordBot("bot-token", "https://play.example", store, {
       fetch: discord as unknown as typeof fetch,
       gateway: false,
       changelog,
-      changelogChannelId: CHANNEL,
+      changelogChannels: channels,
       sleep,
     })
 
@@ -103,11 +109,11 @@ describe.skipIf(!TEST_DATABASE_URL)("the changelog on Discord", () => {
     // Without the channel, nothing is said and nothing is remembered.
     await bot.start()
     expect(contents()).toEqual([])
-    expect(await store.meta("announced:0.2.0")).toBeNull()
+    expect(await store.meta(`announced:0.2.0:${CHANNEL}`)).toBeNull()
 
     await start(store, CHANGELOG)
     expect(contents()).toEqual(ANNOUNCED)
-    expect(await store.meta("announced:0.2.0")).toBe("2026-12-27")
+    expect(await store.meta(`announced:0.2.0:${CHANNEL}`)).toBe("2026-12-27")
 
     // The next start finds nothing new to say.
     await start(store, CHANGELOG)
@@ -146,7 +152,7 @@ describe.skipIf(!TEST_DATABASE_URL)("the changelog on Discord", () => {
       fetch: discord as unknown as typeof fetch,
       gateway: false,
       changelog: "# Journal des modifications\n\nBientôt.",
-      changelogChannelId: CHANNEL,
+      changelogChannels: [CHANNEL],
     })
 
     stops.push(() => bot.stop())
@@ -158,10 +164,11 @@ describe.skipIf(!TEST_DATABASE_URL)("the changelog on Discord", () => {
     discord
       .mockResolvedValueOnce(Response.json({ id: "777", verify_key: verifyKey }))
       .mockResolvedValueOnce(Response.json([]))
+      .mockResolvedValueOnce(seen())
       .mockResolvedValueOnce(Response.json({ message: "Missing Access" }, { status: 403 }))
     await start(store, CHANGELOG)
     expect(contents()).toEqual([ANNOUNCED[0]])
-    expect(await store.meta("announced:0.2.0")).toBeNull()
+    expect(await store.meta(`announced:0.2.0:${CHANNEL}`)).toBeNull()
 
     await start(store, CHANGELOG)
     expect(contents()).toEqual([ANNOUNCED[0], ANNOUNCED[0]])
@@ -175,6 +182,7 @@ describe.skipIf(!TEST_DATABASE_URL)("the changelog on Discord", () => {
     discord
       .mockResolvedValueOnce(Response.json({ id: "777", verify_key: verifyKey }))
       .mockResolvedValueOnce(Response.json([]))
+      .mockResolvedValueOnce(seen())
       .mockResolvedValueOnce(Response.json({ retry_after: 0.05 }, { status: 429 }))
       .mockResolvedValueOnce(Response.json({ retry_after: 7 }, { status: 429 }))
     await start(store, CHANGELOG, async (ms) => void waits.push(ms))
@@ -182,6 +190,56 @@ describe.skipIf(!TEST_DATABASE_URL)("the changelog on Discord", () => {
     // The same message was held twice, then taken: it went once, in the end.
     expect(waits).toEqual([50, 7000])
     expect(contents()).toEqual([ANNOUNCED[0], ANNOUNCED[0], ANNOUNCED[0]])
-    expect(await store.meta("announced:0.2.0")).toBe("2026-12-27")
+    expect(await store.meta(`announced:0.2.0:${CHANNEL}`)).toBe("2026-12-27")
+  })
+
+  it("says it on every channel it is given, each once, whichever server it stands on", async () => {
+    const store = await keptStore()
+
+    await start(store, CHANGELOG, undefined, [CHANNEL, OTHER])
+    expect(contents()).toEqual(ANNOUNCED)
+    expect(contents(OTHER)).toEqual(ANNOUNCED)
+    expect(await store.meta(`announced:0.2.0:${CHANNEL}`)).toBe("2026-12-27")
+    expect(await store.meta(`announced:0.2.0:${OTHER}`)).toBe("2026-12-27")
+
+    // The next start finds nothing new to say on either.
+    await start(store, CHANGELOG, undefined, [CHANNEL, OTHER])
+    expect(contents()).toEqual(ANNOUNCED)
+    expect(contents(OTHER)).toEqual(ANNOUNCED)
+  })
+
+  it("names a channel the bot cannot speak on, tells the others all the same, and says it there once it can", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
+    const store = await keptStore()
+
+    // The bot is not on the server of the other channel, or may not speak there.
+    discord.mockImplementation(async (url) =>
+      url === `https://discord.com/api/v10/channels/${OTHER}`
+        ? Response.json({ message: "Missing Access" }, { status: 403 })
+        : Response.json({ id: "777", verify_key: verifyKey }),
+    )
+    await start(store, CHANGELOG, undefined, [CHANNEL, OTHER])
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining(OTHER))
+    expect(contents()).toEqual(ANNOUNCED)
+    expect(contents(OTHER)).toEqual([])
+    expect(await store.meta(`announced:0.2.0:${CHANNEL}`)).toBe("2026-12-27")
+    expect(await store.meta(`announced:0.2.0:${OTHER}`)).toBeNull()
+
+    // Let in: the next start says it there, and only there.
+    discord.mockImplementation(async () => Response.json({ id: "777", verify_key: verifyKey }))
+    await start(store, CHANGELOG, undefined, [CHANNEL, OTHER])
+    expect(contents()).toEqual(ANNOUNCED)
+    expect(contents(OTHER)).toEqual(ANNOUNCED)
+    expect(await store.meta(`announced:0.2.0:${OTHER}`)).toBe("2026-12-27")
+  })
+
+  it("does not say again on the first channel a release said when it was the only one, and says it on the others", async () => {
+    const store = await keptStore()
+    // The mark of a time when the bot was given one channel.
+    await store.remember("announced:0.2.0", "2026-12-27")
+
+    await start(store, CHANGELOG, undefined, [CHANNEL, OTHER])
+    expect(contents()).toEqual([])
+    expect(contents(OTHER)).toEqual(ANNOUNCED)
   })
 })

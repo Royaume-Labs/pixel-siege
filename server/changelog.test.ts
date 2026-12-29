@@ -1,9 +1,12 @@
 import { describe, expect, it, vi } from "vitest"
 import { latestRelease, releasesOf, type Release } from "@/shared/changelog"
-import { announceRelease, FIELD_MAX, FIELDS_MAX, HIGHLIGHTS_MAX, highlightsOf, MESSAGE_MAX, messagesOf, messagesOfRelease, RELEASE_COLOR } from "./changelog.ts"
+import { announceRelease, announcedKey, channelsOf, FIELD_MAX, FIELDS_MAX, HIGHLIGHTS_MAX, highlightsOf, MESSAGE_MAX, messagesOf, messagesOfRelease, RELEASE_COLOR } from "./changelog.ts"
 import { TEST_DATABASE_URL, testStore } from "./test-store.ts"
 
 const testing = testStore("changelog")
+
+const CHANNEL = "1584032155766497400"
+const OTHER = "1584032155766497401"
 
 const FILE = `# Journal des modifications
 
@@ -238,5 +241,36 @@ describe.skipIf(!TEST_DATABASE_URL)("the announcement of a release", () => {
     expect(await announceRelease(store, release, post)).toBe(1)
     expect(await store.meta("announced:0.2.0")).toBe("2026-12-27")
     await store.close()
+  })
+
+  it("is said once on each channel it is given", async () => {
+    const store = await testing.open()
+
+    const release = latestRelease(FILE)!
+    const said = vi.fn(post)
+
+    expect(await announceRelease(store, release, said, undefined, OTHER)).toBe(1)
+    expect(await announceRelease(store, release, said, undefined, OTHER)).toBe(0)
+    // The other channel was not told yet.
+    expect(await announceRelease(store, release, said, undefined, CHANNEL)).toBe(1)
+    expect(said).toHaveBeenCalledTimes(2)
+    expect(await store.meta(`announced:0.2.0:${OTHER}`)).toBe("2026-12-27")
+    expect(await store.meta(`announced:0.2.0:${CHANNEL}`)).toBe("2026-12-27")
+    await store.close()
+  })
+})
+
+describe("the channels of the announcements", () => {
+  it("are read out of the variable, whatever separates them", () => {
+    expect(channelsOf(undefined)).toEqual([])
+    expect(channelsOf("  ")).toEqual([])
+    expect(channelsOf(CHANNEL)).toEqual([CHANNEL])
+    expect(channelsOf(`${CHANNEL},${OTHER}`)).toEqual([CHANNEL, OTHER])
+    expect(channelsOf(`${CHANNEL} ${OTHER}\n`)).toEqual([CHANNEL, OTHER])
+  })
+
+  it("keep each their own mark of a release said", () => {
+    expect(announcedKey("0.2.0")).toBe("announced:0.2.0")
+    expect(announcedKey("0.2.0", OTHER)).toBe(`announced:0.2.0:${OTHER}`)
   })
 })

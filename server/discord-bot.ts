@@ -3,7 +3,8 @@
  * V2 cards: the profile of a player with the outfit they wear and the picture
  * of it, the leaderboard with its tabs, the numbers of the game, a room to
  * join. Every multiplayer room is announced in a channel, and a new version of
- * the game as one card. Messages go through the REST API; the commands and the
+ * the game as one card, on each of the channels it is given, whichever server
+ * the bot is on. Messages go through the REST API; the commands and the
  * clicks on the cards arrive over the gateway, or over HTTP at
  * `/bot/interactions` when a public endpoint is set, each one signed and
  * verified.
@@ -11,7 +12,7 @@
 import { createPublicKey, verify as verifySignature, type KeyObject } from "node:crypto"
 import type { IncomingMessage, ServerResponse } from "node:http"
 import { latestRelease } from "@/shared/changelog"
-import { announceRelease } from "./changelog.ts"
+import { announcedKey, announceRelease, channelsOf } from "./changelog.ts"
 import { PLAY_MODES, type PlayMode } from "@/shared/types/telemetry"
 import { BOARDS, boardCustom, errorCard, helpCard, leaderboardCard, maintenanceCard, noRoomCard, playCard, PROFILE_CUSTOM, profileCard, roomCard, statsCard, type Board } from "./discord-cards.ts"
 import { readProfile } from "./discord-profile.ts"
@@ -114,7 +115,7 @@ export function createDiscordBot(
     maintenanceAdminId = process.env.MAINTENANCE_ADMIN_ID ?? "504392983244832780",
     gateway: gatewayOptions = {},
     changelog = null,
-    changelogChannelId = process.env.CHANGELOG_CHANNEL_ID,
+    changelogChannels = channelsOf(process.env.CHANGELOG_CHANNEL_ID),
     sleep = (ms: number) => new Promise<void>((done) => setTimeout(done, ms)),
     /** The ROY bank, for the balance of a profile; the shop currency follows it. */
     roy = null,
@@ -132,8 +133,8 @@ export function createDiscordBot(
         }
     /** `CHANGELOG.md` as written for the players, `null` where there is none. */
     changelog?: string | null
-    /** The channel a new version is announced on: nobody is told without it. */
-    changelogChannelId?: string
+    /** The channels a new version is announced on, each wherever the bot is: nobody is told without one. */
+    changelogChannels?: string[]
     sleep?: (ms: number) => Promise<void>
     roy?: RoyConfig | null
   } = {},
@@ -237,7 +238,7 @@ export function createDiscordBot(
 
       if (answer?.ok) return true
       if (retryAfter === undefined || held >= RETRIES) {
-        console.error(`Discord refused a message (${answer?.status ?? "unreachable"}): ${body.slice(0, 80)}`)
+        console.error(`Discord refused a message on ${channel} (${answer?.status ?? "unreachable"}): ${body.slice(0, 80)}`)
         return false
       }
 
@@ -245,15 +246,44 @@ export function createDiscordBot(
     }
   }
 
-  /** Says the latest release of the game on its channel, unless it was said already. */
+  /**
+   * Says the latest release of the game on each of its channels, unless it was
+   * said there already. A channel is looked up by its id alone, so it may stand
+   * on any server the bot is on; one the bot cannot speak on is named in the
+   * log, and the others are told all the same. A release said while the bot was
+   * given one channel alone is not said again on the first of them.
+   */
   async function announceChangelog() {
-    if (!changelogChannelId || !changelog) return
+    const release = changelog ? latestRelease(changelog) : null
 
-    const release = latestRelease(changelog)
+    if (!release || changelogChannels.length === 0) return
+
     const changelogUrl = gameUrl ? `${gameUrl}/?updates` : undefined
-    const sent = await announceRelease(store, release, (message) => post(changelogChannelId!, message), changelogUrl)
+    // A release said while the bot was given one channel was said on the first of them.
+    const saidBefore = (await store.meta(announcedKey(release.version))) !== null
+    let sent = 0
 
-    if (sent) console.log(`Announced Pixel Siege ${release!.version} on Discord: ${sent} message(s)`)
+    for (const [place, channel] of changelogChannels.entries()) {
+      if (saidBefore && place === 0) continue
+
+      const found = await call(`/channels/${channel}`).catch(() => null)
+
+      if (!found?.ok) {
+        console.warn(
+          `Pixel Siege ${release.version} is not announced on ${channel}: Discord answers ${found?.status ?? "nothing"}. Is the bot on that server, and may it speak there?`,
+        )
+        continue
+      }
+
+      const { name } = (await found.json().catch(() => ({}))) as { name?: string }
+      const went = await announceRelease(store, release, (message) => post(channel, message), changelogUrl, channel)
+
+      // Nothing goes where the release was said already.
+      if (went) console.log(`Announced Pixel Siege ${release.version} on #${name ?? channel} (${channel})`)
+      sent += went
+    }
+
+    if (sent) console.log(`Announced Pixel Siege ${release.version} on Discord: ${sent} message(s)`)
   }
 
   /** The name and avatar of a Discord user, kept for a while. */

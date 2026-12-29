@@ -160,12 +160,16 @@ export function messagesOfRelease(release: Release, changelogUrl?: string): Chan
   ]
 }
 
-/** The mark of a release in the store: while it is there, the release was said. */
-export const announcedKey = (version: string) => `announced:${version}`
+/** The channels named by `CHANGELOG_CHANNEL_ID`: several are separated by commas or spaces. */
+export const channelsOf = (value: string | undefined): string[] => (value ?? "").split(/[\s,;]+/).filter(Boolean)
+
+/** The mark of a release on a channel: while it is there, the release was said there. */
+export const announcedKey = (version: string, channel?: string) => `announced:${version}${channel ? `:${channel}` : ""}`
 
 /**
- * Says a release once, unless it was said already. A message Discord refuses
- * stops the rest and nothing is remembered: the next start says it again.
+ * Says a release once on `channel`, unless it was said there already. A
+ * message Discord refuses stops the rest and nothing is remembered: the
+ * next start says it again.
  * @returns How many messages went out.
  */
 export async function announceRelease(
@@ -173,9 +177,13 @@ export async function announceRelease(
   release: Release | null,
   post: (message: ChangelogMessage) => Promise<boolean>,
   changelogUrl?: string,
+  channel?: string,
 ): Promise<number> {
   if (!release) return 0
-  if ((await store.meta(announcedKey(release.version))) !== null) return 0
+
+  const key = announcedKey(release.version, channel)
+
+  if ((await store.meta(key)) !== null) return 0
 
   const messages = messagesOfRelease(release, changelogUrl)
   let sent = 0
@@ -186,6 +194,6 @@ export async function announceRelease(
     sent += 1
   }
 
-  if (sent === messages.length) await store.remember(announcedKey(release.version), release.date)
+  if (sent === messages.length) await store.remember(key, release.date)
   return sent
 }
