@@ -20,6 +20,19 @@ describe("the kit of another player", () => {
     registry.dispose()
   })
 
+  it("travels with a shield that kept its fraction", () => {
+    const registry = createWeaponRegistry()
+    const player = new Player({ id: 1, events: new EventBus() })
+    player.weaponry.giveWeapon(registry, "rifle")
+    player.addGuard(30.5)
+
+    const kit = sentKit(remotePlayer(1, playerRow(player)))
+
+    expect(kit).toEqual(kitOf(player))
+    expect(kit!.guard).toBe(30.5)
+    registry.dispose()
+  })
+
   it("is kept by a save with its guests", () => {
     const game = {
       seed: "A",

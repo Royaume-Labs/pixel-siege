@@ -10,6 +10,17 @@ Une version est annoncée quand son en-tête `## [x.y.z] - AAAA-MM-JJ` est dans 
 fichier : ajoutez-le au moment de la publier, jamais avant. Chaque version n'est
 annoncée qu'une fois.
 
+## [0.5.2] - 2026-12-29
+
+### À retenir
+
+- Une partie dont le bouclier garde une fraction de point se reprend de nouveau : le jeu la disait à tort disparue du serveur, alors qu’elle était bien là.
+
+### Sauvegardes
+
+- Un coup peut laisser le bouclier avec une fraction de point. Une partie dans ce cas refusait de se reprendre alors que le serveur la gardait bien : elle se reprend de nouveau, bouclier compris.
+- Tant que le bouclier gardait cette fraction, la partie ne s’enregistrait plus entre deux vagues : elle s’enregistre de nouveau.
+
 ## [0.5.1] - 2026-12-28
 
 ### À retenir

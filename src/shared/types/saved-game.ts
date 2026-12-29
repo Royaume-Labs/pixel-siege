@@ -3,12 +3,13 @@
  * left. Sent by the browser, so checked on arrival.
  */
 import { isWeapon, parseSavedRun, type SavedRun, type SavedWeapon } from "@/shared/types/saved-run"
-import { isCount, isList, isShape, isText } from "@/shared/utils/shape"
+import { isAmount, isCount, isList, isShape, isText } from "@/shared/utils/shape"
 
 /** What one player carries. */
 export interface SavedKit {
   weapons: SavedWeapon[]
   mods: string[]
+  /** The shield as a blow leaves it, with its fraction: not always whole. */
   guard: number
   /** Grenades and medkits, absent from games saved before there were any. */
   supplies?: {
@@ -46,7 +47,7 @@ const mod = isText(64, false)
 export function parseSavedKit(value: unknown): SavedKit | null {
   const kit = value as SavedKit
 
-  if (!isShape({ weapons: isList(32, isWeapon), mods: isList(32, mod), guard: isCount }, ["supplies"])(value)) {
+  if (!isShape({ weapons: isList(32, isWeapon), mods: isList(32, mod), guard: isAmount }, ["supplies"])(value)) {
     return null
   }
 
@@ -58,7 +59,7 @@ export function parseSavedGame(value: unknown): SavedGame | null {
   const game = value as SavedGame
 
   if (
-    !isShape({ seed: mod, difficulty: mod, wave: isCount, score: isCount, weapons: isList(32, isWeapon), mods: isList(32, mod), guard: isCount }, [
+    !isShape({ seed: mod, difficulty: mod, wave: isCount, score: isCount, weapons: isList(32, isWeapon), mods: isList(32, mod), guard: isAmount }, [
       "kills",
       "supplies",
       "guests",
