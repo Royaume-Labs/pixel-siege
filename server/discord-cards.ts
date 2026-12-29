@@ -7,14 +7,12 @@
 import { PLAY_MODES, type PlayMode } from "@/shared/types/telemetry"
 import { SKIN_RARITIES } from "@/game/data/skins"
 import { WARDROBE_RARITIES } from "@/game/data/wardrobe"
-import { profileAccent, type ModeStats, type PlayerProfile } from "./discord-profile.ts"
+import { GAME_COLOR, profileAccent, type ModeStats, type PlayerProfile } from "./discord-profile.ts"
 
 /** The Discord flag that switches a message to Components V2. */
 export const IS_COMPONENTS_V2 = 1 << 15
 /** The Discord flag that makes the answer visible to its runner only. */
 const EPHEMERAL = 1 << 6
-/** The colour of the game, a green. */
-const GAME_COLOR = 0x3ba55d
 
 const nf = new Intl.NumberFormat("fr-FR")
 
