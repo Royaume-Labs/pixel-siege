@@ -130,8 +130,6 @@ export interface CrateOpeningScene {
   bonus(): Promise<void>
   /** Lights the slit of the crate that waits, as a cue that it is about to be opened; fades out once off. */
   cue?(on: boolean): void
-  /** The pointer over the canvas: over the crate that waits, its slit lights. */
-  point?(clientX: number, clientY: number): void
   dispose(): void
 }
 
@@ -334,13 +332,6 @@ export function useCrateOpening(createScene: CrateSceneFactory, style: CrateDefi
     const canvas = document.createElement("canvas")
     holder.replaceChildren(canvas)
 
-    // The pointer over the crate that waits lights its slit: read against the crate by the scene, from the canvas it draws on.
-    const over = (event: PointerEvent) => current?.point?.(event.clientX, event.clientY)
-    const away = () => current?.point?.(Number.NaN, Number.NaN)
-    canvas.addEventListener("pointermove", over)
-    canvas.addEventListener("pointerleave", away)
-    canvas.addEventListener("pointercancel", away)
-
     let left = false
     let current: CrateOpeningScene | null = null
     const landed = () => {
@@ -380,9 +371,6 @@ export function useCrateOpening(createScene: CrateSceneFactory, style: CrateDefi
     return () => {
       left = true
       window.clearTimeout(guard)
-      canvas.removeEventListener("pointermove", over)
-      canvas.removeEventListener("pointerleave", away)
-      canvas.removeEventListener("pointercancel", away)
       scene.current = null
       current?.dispose()
       canvas.remove()
@@ -477,7 +465,7 @@ export function useCrateOpening(createScene: CrateSceneFactory, style: CrateDefi
     setPhase("revealed")
   }, [phase, drops, onArc])
 
-  /** Lights the slit of the crate that waits, or lets its light fade: the cue of the button, held, hovered or keyed. */
+  /** Lights the slit of the crate that waits, or lets its light fade: the cue of the button, hovered, held or keyed; the crate is dark in its seam otherwise. */
   const lit = useCallback((on: boolean) => scene.current?.cue?.(on), [])
 
   return { phase, round, won, arc, open, room, ribbon, lit }

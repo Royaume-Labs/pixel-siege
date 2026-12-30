@@ -2,7 +2,7 @@ import { existsSync, readFileSync, readdirSync, rmSync } from "node:fs"
 import { join } from "node:path"
 import { afterEach, describe, expect, it } from "vitest"
 import { ATTACHMENT_PALETTE } from "@/game/weapons/attachments"
-import { delivery, glb, MAG, parts, REST, roots, type Options } from "./import-attachments-fixture.ts"
+import { barrelled, delivery, glb, MAG, parts, REST, roots, type Options } from "./import-attachments-fixture.ts"
 import { importAttachments, type PartsFile } from "./import-attachments.ts"
 
 afterEach(() => {
@@ -74,6 +74,28 @@ describe("importAttachments", () => {
         },
       },
     })
+  })
+
+  it("says of a barrel where the piece on the muzzle then stands: the barrel's place plus its muzzle plane, read where the muzzle's own place is", () => {
+    const paths = delivery(barrelled(), { withUmp45: false })
+    importAttachments(paths)
+
+    const {
+      weapons: {
+        mp5: { attachments: made },
+      },
+    } = JSON.parse(readFileSync(paths.catalogue, "utf8"))
+
+    // [0, 2.15, -6.4] plus [0, 0, -2.43] in Blockbench units: [0, 2.15, -8.83], a sixteenth of a unit each. The cap of the muzzle stands there, were the barrel not to carry it.
+    expect(made["long-barrel"]).toMatchObject({
+      at: [0, 0.134375, -0.4],
+      hides: ["barrel"],
+      muzzle: {
+        at: [0, 0.134375, -0.551875],
+      },
+    })
+    // An attachment that is no barrel says nothing of the muzzle.
+    expect(made.compensator.muzzle).toBeUndefined()
   })
 
   it("reads a bone turned as a magazine that swings out is: the place turned back with it, the turn of the entry over it", () => {
@@ -274,6 +296,22 @@ describe("importAttachments", () => {
       "which replaces magazine",
     )
     refused(parts(), "The bone mag of mp5 is not in its base", { mag: null })
+    // A barrel carries the muzzle plane with it, and nothing else does.
+    const planeless = barrelled()
+    delete planeless.attachments["long-barrel"].muzzle_at
+    refused(planeless, "long-barrel of mp5 is a barrel and says no muzzle_at")
+    refused(
+      parts({
+        attachments: {
+          ...parts().attachments,
+          compensator: {
+            ...parts().attachments.compensator,
+            muzzle_at: [0, 0, -2.43],
+          },
+        },
+      }),
+      "compensator of mp5 says a muzzle_at and is no barrel",
+    )
     refused(parts(), "Outside the palette", {
       colour: [1, 2, 3],
     })

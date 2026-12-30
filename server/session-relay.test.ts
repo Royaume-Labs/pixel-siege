@@ -40,7 +40,7 @@ describe("session relay", () => {
     const guest = player()
     const code = await host.session.host()
     await guest.session.join(code.toLowerCase())
-    await eventually(() => expect(host.inbox).toEqual([{ type: "peer-joined", id: 1 }]))
+    await eventually(() => expect(host.inbox).toEqual([{ type: "peer-joined", id: 1, name: null }]))
 
     const start = { type: "start-run", seed: "A", difficulty: "normal" } as const
     host.session.send(start)
@@ -368,6 +368,10 @@ describe("what the relay says about rooms", () => {
         members: [gaël, gaël],
       }),
     )
+
+    // Each is told the other's name, as the sign-in knows them, and the session gives it by the seat.
+    await eventually(() => expect(host.nameOf(1)).toBe("Gaël"))
+    expect(guest.nameOf(0)).toBe("Gaël")
 
     guest.leave()
     await eventually(() =>

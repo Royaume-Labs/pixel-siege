@@ -15,6 +15,8 @@ export class RunSaves {
   #busy = false
   /** The server refuses to keep this run: the player holds a save already. */
   #refused = false
+  /** The run under way is one of the tools of development: the server hears nothing of it, its save no more than its waves, its kills and its XP. */
+  #silent = false
   #held: ((held: SaveEntry) => void) | null = null
 
   /** Listens for the server refusing the run, with the save the player holds: the run is not to go on. */
@@ -22,16 +24,27 @@ export class RunSaves {
     this.#held = listener
   }
 
+  /** Whether the run under way is one the server hears nothing of. */
+  get silent() {
+    return this.#silent
+  }
+
   /** A run starts, from the save `id` when it is resumed. */
   start(id: string | null) {
+    this.#silent = false
     this.#queue(async () => {
       this.#id = id
       this.#refused = false
     })
   }
 
-  /** A run that writes nothing, for the tools of development: the save of the player stays as it is. */
+  /**
+   * A run the server hears nothing of, for the tools of development: neither
+   * its save nor what a run tells of itself, its waves, its kills and its XP.
+   * The profile and the save of the player stay as they are.
+   */
   untracked() {
+    this.#silent = true
     this.#queue(async () => {
       this.#id = null
       this.#refused = true

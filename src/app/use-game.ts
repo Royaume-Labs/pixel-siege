@@ -163,8 +163,10 @@ export function useGame(canvasRef: RefObject<HTMLCanvasElement | null>, { maps, 
       body: JSON.stringify(body),
     })
 
-    /** The kills gathered since the last report, sent to the telemetry; their count is returned for the XP. */
+    /** The kills gathered since the last report, sent to the telemetry; their count is returned for the XP. None of a run of the tools of development: the server hears nothing of it. */
     const sendKills = () => {
+      if (saves.silent) return 0
+
       const kills = report.take()
 
       if (!kills) return 0
@@ -180,7 +182,7 @@ export function useGame(canvasRef: RefObject<HTMLCanvasElement | null>, { maps, 
      * told, `false` at once when there is nothing to tell.
      */
     const sendXp = (wave: number, kills: number, king?: { mode: PlayMode }): Promise<boolean> => {
-      if (wave < 1) return Promise.resolve(false)
+      if (wave < 1 || saves.silent) return Promise.resolve(false)
 
       const { reportXp } = latest.current
 
@@ -204,7 +206,7 @@ export function useGame(canvasRef: RefObject<HTMLCanvasElement | null>, { maps, 
     const sendWave = () => {
       const wave = created.progression?.wave ?? 0
 
-      if (wave < 1 || wave === saidWave) return
+      if (wave < 1 || wave === saidWave || saves.silent) return
 
       saidWave = wave
       void fetch("/api/telemetry/waves", json({ wave, mode: mode() })).catch(() => undefined)
@@ -215,12 +217,16 @@ export function useGame(canvasRef: RefObject<HTMLCanvasElement | null>, { maps, 
 
     // The run is kept on the server whole, wherever it may be left.
     const keep = () => {
+      if (saves.silent) return
+
       const save = created.squad.save()
 
       if (save) saves.keep(save)
       sendWave()
     }
     const unsubscribeSave = created.events.on(PROGRESSION_EVENTS.WAVE_STARTED, () => {
+      if (saves.silent) return
+
       void wallet.refresh()
       const kills = sendKills()
 
@@ -231,8 +237,10 @@ export function useGame(canvasRef: RefObject<HTMLCanvasElement | null>, { maps, 
         clearedWave = 0
       }
     })
-    // A wave finished is the best the player ever did, said at once; its XP goes at the start of the next one.
+    // A wave finished is the best the player ever did, said at once; its XP goes at the start of the next one. Nothing of it is kept of a run the server hears nothing of, or its wave would be paid at the start of the next run.
     const unsubscribeCleared = created.events.on(PROGRESSION_EVENTS.WAVE_CLEARED, () => {
+      if (saves.silent) return
+
       sendWave()
       clearedWave = created.progression?.wave ?? 0
     })
@@ -252,6 +260,8 @@ export function useGame(canvasRef: RefObject<HTMLCanvasElement | null>, { maps, 
     }, SAVE_EVERY)
     // Leaving the page: the last state of the run goes first, on its own.
     const leave = () => {
+      if (saves.silent) return
+
       created.flushCheckpoint()
       saves.leave(created.squad.save())
     }
@@ -260,10 +270,14 @@ export function useGame(canvasRef: RefObject<HTMLCanvasElement | null>, { maps, 
     }
     window.addEventListener("pagehide", leave)
     document.addEventListener("visibilitychange", hidden)
-    const unsubscribePlayerKills = created.events.on(CORE_EVENTS.PLAYER_KILL, (kill: PlayerKill) => report.add(kill))
+    const unsubscribePlayerKills = created.events.on(CORE_EVENTS.PLAYER_KILL, (kill: PlayerKill) => {
+      if (!saves.silent) report.add(kill)
+    })
     const unsubscribeEnded = created.events.on("run-ended", ({ victory }: {
       victory: boolean
     }) => {
+      if (saves.silent) return
+
       // The last wave, cleared or not: its kills are worth XP once the player reached it; the king's fall ends the run.
       const wave = clearedWave || created.progression?.wave || 0
       const kills = sendKills()
@@ -276,19 +290,28 @@ export function useGame(canvasRef: RefObject<HTMLCanvasElement | null>, { maps, 
         void fetch("/api/telemetry/runs", json({ wave: created.progression?.wave ?? 1, victory, mode: mode() })).catch(() => undefined)
       })
     })
-    const unsubscribeKills = created.events.on(CORE_EVENTS.WEAPON_KILL, ({ weaponId }: { weaponId: string }) => saveWeaponKill(weaponId))
+    const unsubscribeKills = created.events.on(CORE_EVENTS.WEAPON_KILL, ({ weaponId }: {
+      weaponId: string
+    }) => {
+      if (!saves.silent) saveWeaponKill(weaponId)
+    })
     const unsubscribeSeen = created.events.on(CORE_EVENTS.ZOMBIE_SEEN, ({ kind, wave }: {
       kind: string
       wave: number
     }) => {
-      if (!saveZombieSeen(kind, wave)) return
+      // Nothing of a run of the tools of development reaches the bestiary of the browser either.
+      if (saves.silent || !saveZombieSeen(kind, wave)) return
       // The base zombie is no variant: it is only recorded.
       if (kind === "zombie-standard") return
 
       created.playInterfaceSound("discovery")
       setDiscoveries((queue) => [...queue, kind])
     })
-    const unsubscribeZombieKills = created.events.on(CORE_EVENTS.ZOMBIE_KILLED, ({ kind }: { kind: string }) => saveZombieKill(kind))
+    const unsubscribeZombieKills = created.events.on(CORE_EVENTS.ZOMBIE_KILLED, ({ kind }: {
+      kind: string
+    }) => {
+      if (!saves.silent) saveZombieKill(kind)
+    })
     const handleResize = () => created.resize(window.innerWidth, window.innerHeight)
     window.addEventListener("resize", handleResize)
     const unsubscribeMute = created.events.on(CORE_EVENTS.MUTE_TOGGLED, toggleMute)

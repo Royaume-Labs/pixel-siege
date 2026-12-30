@@ -4,6 +4,8 @@ import { createRoot } from "react-dom/client"
 import { afterEach, beforeEach, expect, test, vi } from "vitest"
 import { GAME_STATES } from "@/game/core/constants"
 import type { Game } from "@/game/core/game"
+import { MAP_SEED } from "@/app/menu-data"
+import type { ClassKit } from "@/app/profile-run"
 import type { RunSaves } from "@/app/run-saves"
 import { useRunFlow, type RunFlowParts } from "@/app/use-run-flow"
 
@@ -52,6 +54,7 @@ function fakeGame(state: string = GAME_STATES.PLAYING) {
     setLook: vi.fn(),
     setSkins: vi.fn(),
     setFinish: vi.fn(),
+    setProgression: vi.fn(),
     startRun: vi.fn(),
     views: { characterReady: Promise.resolve(), weaponReady: Promise.resolve() },
     startWaves: vi.fn(),
@@ -152,6 +155,55 @@ test("forgets the save when the run ends, and gives way when the server already 
 
   unmount()
   expect(whenHeld).toHaveBeenLastCalledWith(null)
+})
+
+test("plays a run of the tools of development on foot, untracked before it starts, the weapon and its attachments in the main slot for the run alone", async () => {
+  const untracked = vi.fn()
+  const { p, game, unmount } = mount({ saves: { forget: vi.fn(), whenHeld: vi.fn(), start: vi.fn(), untracked } as unknown as RunSaves })
+  const own = {
+    main: {
+      id: "smg",
+      rarity: 0,
+      tunes: {},
+      attachments: {},
+    },
+    side: {
+      id: "pistol",
+      rarity: 0,
+      tunes: {},
+      attachments: {},
+    },
+  } as unknown as ClassKit
+  /** What was asked of the game and of the saves, in order. */
+  const asked: string[] = []
+  Object.assign(game, { classKit: own })
+  untracked.mockImplementation(() => asked.push("untracked"))
+  game.startRun.mockImplementation(() => asked.push("startRun"))
+
+  await act(async () =>
+    flow().playDev({
+      weapon: "heavy-assault-rifle",
+      attachments: { muzzle: "suppressor", barrel: "long-barrel" },
+    }),
+  )
+
+  // Untracked before the run starts: nothing of its first state is kept, as that of a run of the game would be.
+  expect(asked).toEqual(["untracked", "startRun"])
+  expect(game.startRun).toHaveBeenCalledWith(MAP_SEED, { drop: null, difficulty: "normal", session: flow().session })
+  // On foot: no track to load.
+  expect(loadDropTrack).not.toHaveBeenCalled()
+  expect(game.setProgression).toHaveBeenNthCalledWith(1, undefined, {
+    ...own,
+    main: {
+      ...own.main,
+      id: "heavy-assault-rifle",
+      attachments: { muzzle: "suppressor", barrel: "long-barrel" },
+    },
+  })
+  // The class of the player is given back at once, and no save is started.
+  expect(game.setProgression).toHaveBeenLastCalledWith(undefined, own)
+  expect(p.saves.start).not.toHaveBeenCalled()
+  unmount()
 })
 
 test("plays a run from the plane the first time, and on foot after a replay", async () => {

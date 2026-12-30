@@ -22,7 +22,9 @@ export const DEFAULT_BINDINGS = Object.freeze({
   slide: Object.freeze(["KeyC"]),
   "gesture-fist-bump": Object.freeze(["KeyH"]),
   "gesture-taunt": Object.freeze(["KeyJ"]),
-  "switch-weapon": Object.freeze(["Tab"]),
+  "switch-weapon": Object.freeze(["KeyZ"]),
+  /** Held: the list of the players of the session stands as long as the key does. */
+  "show-players": Object.freeze(["Tab"]),
   /** The loadout holds two weapons: the big one and the small one. */
   "weapon-1": Object.freeze(["Digit1"]),
   "weapon-2": Object.freeze(["Digit2"]),

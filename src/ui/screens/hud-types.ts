@@ -67,6 +67,10 @@ export interface HudSnapshot {
   hurt?: number
   zone?: HudZone
   weapons: HudWeapons
+  /** The players of the session, the local one first; `null` outside a run. */
+  players: HudUpdate["players"]
+  /** The key of the list of the players is held. */
+  playersShown: boolean
   minimap: HudMinimap
   wholeMap?: HudWholeMap | null
   crosshair: { spread: number }

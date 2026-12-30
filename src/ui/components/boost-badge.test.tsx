@@ -21,6 +21,8 @@ const snapshot: HudSnapshot = {
     items: [],
     activeSlot: 0,
   },
+  players: null,
+  playersShown: false,
   minimap: {
     walls: [],
     chests: [],

@@ -38,6 +38,7 @@ import { useBestScores } from "@/ui/hooks/use-best-scores"
 import { useBestiary } from "@/ui/hooks/use-bestiary"
 import { useCrates } from "@/ui/hooks/use-crates"
 import { useBoosts } from "@/ui/hooks/use-boosts"
+import { useQuests } from "@/ui/hooks/use-quests"
 import type { DiscordProfile } from "@/ui/hooks/use-discord-session"
 import { useDropMusic } from "@/ui/hooks/use-drop-music"
 import { useGameState } from "@/ui/hooks/use-game-state"
@@ -93,6 +94,7 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
   const wardrobeAccount = useWardrobeAccount()
   const crates = useCrates()
   const boosts = useBoosts()
+  const quests = useQuests(player)
   // A piece the player does not own never leaves the shop, not even one kept in the saved look: what is worn is read through what is owned.
   const { worn, sale: wardrobeSale } = useWardrobeSale(wardrobe!, savedWardrobe, wardrobeAccount)
   // The portrait of the player follows the look worn: the server keeps the one their browser drew with it.
@@ -338,6 +340,7 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
           dev={devToolsProps(player, createShowcase, readRoy, flow.playDev)}
           wardrobe={wardrobeSale}
           standing={player.profile?.standing}
+          quests={quests}
           savedWardrobe={worn}
           onWardrobeChange={saveWardrobe}
         />

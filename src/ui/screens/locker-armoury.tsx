@@ -32,10 +32,10 @@ import { useLivePreview } from "@/ui/hooks/use-live-preview"
 import { formatNumber } from "@/ui/screens/hud-format"
 import { LockerAttachmentCard } from "@/ui/screens/locker-attachment-card"
 import { LockerAttachments, TRIED_DEFAULT } from "@/ui/screens/locker-attachments"
-import { LockerLooks, LooksCard } from "@/ui/screens/locker-looks"
+import { LockerLooks } from "@/ui/screens/locker-looks"
 import { OptionGroup } from "@/ui/components/option-group"
 import { LockerTuneCard, LockerTunes } from "@/ui/screens/locker-tunes"
-import { LOOKS, type Look, type LookCategory, type Place } from "@/ui/screens/locker-places"
+import { LOOKS, type LookCategory, type Place } from "@/ui/screens/locker-places"
 import { LockerMounts } from "@/ui/screens/locker-mounts"
 import { homeTunePrice } from "@/ui/screens/locker-stats"
 import { TUNE_REFUSALS, tunesLine, tunesOfWeapon, weaponLine, weaponOf } from "@/ui/screens/locker-wording"
@@ -92,7 +92,6 @@ const TABS = ["RÉGLAGES", "APPARENCES", "ACCESSOIRES"] as const
 type Tab = (typeof TABS)[number]
 
 /** What the tab says of a weapon not redone with its parts yet. */
-export const NOT_YET = "Les accessoires de cette arme ne sont pas encore disponibles."
 
 const tint = (color: string) => ({ "--rarity": color }) as CSSProperties
 
@@ -140,9 +139,8 @@ export function LockerArmoury({
   const model = useRef<HTMLCanvasElement>(null)
   const { preview: alone, failed } = useLivePreview(createShowcase, model, nothing)
 
-  /** The tab shown; on APPARENCES the category opened and on ACCESSOIRES the mount opened, `null` while the lists are shown. */
+  /** The tab shown; on ACCESSOIRES the mount opened, `null` while the mounts are shown. */
   const [tab, setTab] = useState<Tab>(TABS[0])
-  const [category, setCategory] = useState<LookCategory | null>(null)
   const [mount, setMount] = useState<AttachmentMount | null>(null)
   /** The skin, or the attachment, under the pointer, tried on the weapon at once. */
   const [tried, setTried] = useState<string | null>(null)
@@ -159,12 +157,12 @@ export function LockerArmoury({
     alone
       ?.weapon(id, skinShown, attachmentsBack(shownKey) ?? {})
       .then(() => {
-        // The attachments tab frames the mount opened; the finishes of a shot the muzzle; every other, the whole weapon.
-        alone.focus(attaching && available ? mount : null)
-        return alone.zoomMuzzle(looks && category === "finish")
+        // The attachments tab frames the mount opened; every other, the whole weapon.
+        alone.focus(attaching ? mount : null)
+        return alone.zoomMuzzle(false)
       })
       .catch((cause: unknown) => console.error("Cannot show the weapon", cause))
-  }, [alone, id, skinShown, shownKey, attaching, looks, category, mount, available])
+  }, [alone, id, skinShown, shownKey, attaching, mount])
 
   /** The tune whose level is asked, and what the workbench answered. */
   const [asked, setAsked] = useState<TuneStat | null>(null)
@@ -198,14 +196,6 @@ export function LockerArmoury({
   const shoots = !!row && !row.melee && !row.thrown
   const categories: readonly LookCategory[] = shoots ? LOOKS.map(({ id }) => id) : ["skin"]
 
-  const ownedFinishes = (finishes?.owned ?? []).flatMap((key) => finishOf(key) ?? [])
-
-  const shownWorn = owned.find((skin) => skin.id === worn) ?? null
-  const wornFinish = ownedFinishes.find((finish) => finish.id === finishes?.worn) ?? null
-
-  /** What is said of the look worn, on the card of the categories: the finish worn, else the skin worn. */
-  const look: Look | null = wornFinish ? { name: wornFinish.name, rarity: wornFinish.rarity } : shownWorn && { name: shownWorn.name, rarity: shownWorn.rarity }
-
   /** What a shot of this weapon draws with, as a run does: the finish given, else the one worn; the look of the base without one. */
   const shotEffects = (wornFinish: string | null | undefined = finishes?.worn): ShotEffects => {
     const base = SHOT_EFFECTS[id] ?? DEFAULT_SHOT_EFFECTS
@@ -218,14 +208,8 @@ export function LockerArmoury({
     onWearFinish?.(finish)
     alone?.shoot(shotEffects(finish))
   }
-  // The title says where one stands, as Black Ops does: the category or the mount under the tab.
-  const title = looks
-    ? category
-      ? `APPARENCES · ${LOOKS.find(({ id: key }) => key === category)!.label}`
-      : "APPARENCES"
-    : attaching && mount
-      ? `ACCESSOIRES · ${MOUNT_LABELS[mount]}`
-      : weaponName(id)
+  // The title says where one stands, as Black Ops does: the mount under the tab.
+  const title = looks ? "APPARENCES" : attaching && mount ? `ACCESSOIRES · ${MOUNT_LABELS[mount]}` : weaponName(id)
   // Escape goes back one level: a category or a mount opened, then the page of the weapon.
   /** Opens a mount, or closes it: what was under the pointer on another list is not tried any more. */
   const openMount = (next: AttachmentMount) => {
@@ -237,7 +221,6 @@ export function LockerArmoury({
     setMount(null)
   }
   const back = () => {
-    if (looks && category) return setCategory(null)
     if (attaching && mount) return closeMount()
 
     onBack()
@@ -274,11 +257,11 @@ export function LockerArmoury({
         <div className="weapon-page__tabs">
           <OptionGroup
             legend="Onglet de l’arme"
-            options={TABS.map((label) => ({ value: label, label }))}
+            // A weapon without attachments has no tab to open: shut, greyed, never reached.
+            options={TABS.map((label) => ({ value: label, label, disabled: label === "ACCESSOIRES" && !available }))}
             value={tab}
             onChange={(value) => {
               setTab(value as Tab)
-              setCategory(null)
               setMount(null)
               setTried(null)
             }}
@@ -312,7 +295,6 @@ export function LockerArmoury({
                 weapon={weapon}
                 chosen={chosen}
                 level={level}
-                classLabel={classLabel}
                 account={account}
                 sold={account?.currency === "roy" && !!onBuyTune}
                 buying={buying}
@@ -337,59 +319,45 @@ export function LockerArmoury({
           </>
         )}
         {looks && (
+          <LockerLooks
+            weapon={id}
+            categories={categories}
+            skins={owned}
+            wornSkin={worn}
+            tried={tried}
+            onTry={setTried}
+            finishes={shoots ? finishes : undefined}
+            onWear={(skin) => onWear(id, skin)}
+            onWearFinish={wearFinish}
+          />
+        )}
+        {attaching && available && (
           <>
-            <LockerLooks
-              weapon={id}
-              categories={categories}
-              category={category}
-              onCategory={setCategory}
-              skins={owned}
-              wornSkin={worn}
-              tried={tried}
-              onTry={setTried}
-              finishes={shoots ? finishes : undefined}
-              onWear={(skin) => onWear(id, skin)}
-              onWearFinish={wearFinish}
-            />
-            {category === null && (
-              <div className="weapon-page__side">
-                <LooksCard category={null} look={look} />
-              </div>
-            )}
+            <div className="weapon-page__list">
+              {mount ? (
+                <LockerAttachments
+                  weapon={id}
+                  mount={mount}
+                  worn={mounted[mount] ?? null}
+                  slot={slot}
+                  place={place}
+                  level={level}
+                  owned={attachments ?? []}
+                  account={account}
+                  onTry={setTried}
+                  onMount={onMountAttachment ?? (async () => null)}
+                  onBuy={onBuyAttachment}
+                  onBack={closeMount}
+                />
+              ) : (
+                <LockerMounts weapon={id} worn={mounted} onOpen={openMount} />
+              )}
+            </div>
+            <div className="weapon-page__side">
+              <LockerAttachmentCard weapon={id} mount={mount} attachment={shownAttachment} fought={without} mounted={mounted} />
+            </div>
           </>
         )}
-        {attaching &&
-          (!available ? (
-            <p className="ui-note weapon-page__pending" role="status">
-              {NOT_YET}
-            </p>
-          ) : (
-            <>
-              <div className="weapon-page__list">
-                {mount ? (
-                  <LockerAttachments
-                    weapon={id}
-                    mount={mount}
-                    worn={mounted[mount] ?? null}
-                    slot={slot}
-                    place={place}
-                    level={level}
-                    owned={attachments ?? []}
-                    account={account}
-                    onTry={setTried}
-                    onMount={onMountAttachment ?? (async () => null)}
-                    onBuy={onBuyAttachment}
-                    onBack={closeMount}
-                  />
-                ) : (
-                  <LockerMounts weapon={id} worn={mounted} onOpen={openMount} />
-                )}
-              </div>
-              <div className="weapon-page__side">
-                <LockerAttachmentCard weapon={id} mount={mount} attachment={shownAttachment} fought={without} mounted={mounted} />
-              </div>
-            </>
-          ))}
       </div>
     </PageScreen>
   )

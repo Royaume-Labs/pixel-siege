@@ -118,15 +118,15 @@ export function useRunFlow({
       onFoot.current = false
       // Only a run taken from the plane waits for its track.
       if (flown) await loadDropTrack()
+      // A run of the tools of development writes no save and tells the server nothing: said before it starts, for its first state is kept as any run's.
+      if (untracked) saves.untracked()
       game!.startRun(seed, {
         drop: flown ? { skippable: localStorage.getItem(DROP_SEEN) !== null } : null,
         difficulty: chosen as keyof typeof DIFFICULTIES,
         session,
       })
       resumed.current = null
-      // A run of the tools of development writes no save: the one of the player stays as it is.
-      if (untracked) saves.untracked()
-      else saves.start(save?.id ?? null)
+      if (!untracked) saves.start(save?.id ?? null)
       // The wave starts once the soldier and the weapon exist: a resumed run
       // must not be attacked behind the loading screen.
       await Promise.all([game!.views.characterReady, game!.views.weaponReady])

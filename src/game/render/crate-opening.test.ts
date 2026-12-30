@@ -4,7 +4,8 @@ import { afterEach, describe, expect, it, vi } from "vitest"
 import { CHEST_SHAPE } from "@/game/data/loot-models"
 import type { GltfResource } from "@/game/render/model-loader"
 import { parseAssetGlb } from "@/game/render/model-test-helper"
-import { afterglow, BONUS_SECONDS, beamLevel, bonusFlash, boltDrop, boltFlicker, boltLevel, boltOffset, createCrateOpening, createCrateStage, crateYaw, fallHeight, flare, frameTop, placeCamera, risen, RISEN, SETTLED_SECONDS, waitGlow, WAITING, type CrateStage } from "@/game/render/crate-opening"
+import { FACING, loaded, loadedCrate, node, OPEN, roomOf, run } from "@/game/render/crate-test-helper"
+import { afterglow, BONUS_SECONDS, bonusFlash, boltDrop, boltFlicker, boltLevel, boltOffset, createCrateOpening, createCrateStage, crateYaw, fallHeight, frameTop, placeCamera, risen, RISEN, SETTLED_SECONDS, SHAKE_SECONDS, WAITING, type CrateStage } from "@/game/render/crate-opening"
 
 /** What the room needs from its page, fake: a renderer that only records what it is asked (the room is drawn without a GPU), an observer of sizes, the frames asked for. */
 const fakes = vi.hoisted(() => {
@@ -43,45 +44,7 @@ vi.mock("three/examples/jsm/loaders/GLTFLoader.js", async (original) => ({
   },
 }))
 
-const CLOSED = [0, 0, 0, 1]
-const OPEN = [0.636, 0, 0, 0.772]
-const FACING = Math.PI - Math.PI / 5
 const SIDES = [-1, 1, -1, 1, -1, 1, -1, 1, -1, 1, -1]
-
-/** What a crate of the owner looks like to the room: a `lid` hinged at its back over a `body`, its clips, a plate of glow or none. */
-const loadedCrate = (glow = false, clips: string[] = ["opening", "open", "idle"]) => {
-  const turn = (name: string, keys: number[], values: number[]) =>
-    new THREE.AnimationClip(name, keys[1]!, [new THREE.QuaternionKeyframeTrack("lid.quaternion", keys, values)])
-  const breathe = new THREE.AnimationClip("idle", 2.4, [new THREE.VectorKeyframeTrack("body.scale", [0, 1.2, 2.4], [1, 1, 1, 1.2, 1.2, 1.2, 1, 1, 1])])
-  const opening = turn("opening", [0, 0.9], [...CLOSED, ...OPEN])
-  const held = turn("open", [0, 0.1], [...OPEN, ...OPEN])
-  const animations = [opening, held, breathe].filter((clip) => clips.includes(clip.name))
-
-  const map = new THREE.Texture()
-  const solid = new THREE.MeshStandardMaterial({ map })
-  const shine = new THREE.MeshStandardMaterial({ map, emissive: 0xffffff, emissiveMap: map, emissiveIntensity: 3 })
-  const lid = new THREE.Group()
-  const body = new THREE.Group()
-  const scene = new THREE.Group()
-  const plate = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.02, 0.9), shine)
-  lid.name = "lid"
-  lid.position.set(0, 0.078, 0.5)
-  body.name = "body"
-  plate.name = "glow"
-  body.add(new THREE.Mesh(new THREE.BoxGeometry(1.54, 0.71, 1.07).translate(0, -0.255, 0), solid))
-  lid.add(new THREE.Mesh(new THREE.BoxGeometry(1.48, 0.52, 1.07).translate(0, 0.282, -0.5), solid))
-  scene.add(lid, body)
-  if (glow) lid.add(plate)
-  return { scene, animations }
-}
-
-const loaded = () => new Promise<void>((resolve) => setTimeout(resolve, 0))
-
-const run = (stage: CrateStage, seconds: number) => {
-  for (let frame = 0; frame < Math.round(seconds * 60); frame++) stage.tick(1 / 60)
-}
-
-const node = <T extends THREE.Object3D>(stage: CrateStage, name: string) => stage.scene.getObjectByName(name) as T
 
 const boltOn = (stage: CrateStage) => (node<THREE.Mesh>(stage, "bolt").material as THREE.MeshBasicMaterial).opacity
 
@@ -104,13 +67,6 @@ const onPicture = (stage: CrateStage, box: THREE.Box3) => {
     left: Math.min(...sides),
     right: Math.max(...sides),
   }
-}
-
-const roomOf = async (gltf: GltfResource, aspect = 16 / 9) => {
-  const stage = createCrateStage("kingdom", () => Promise.resolve(gltf))
-  stage.frame(aspect)
-  await loaded()
-  return stage
 }
 
 type Disposable = { addEventListener(type: "dispose", listener: (event: { target: unknown }) => void): unknown }
@@ -156,20 +112,6 @@ describe("the fall of the crate", () => {
     expect(crateYaw(0)).toBeCloseTo(FACING - 0.45, 6)
     expect(crateYaw(0.62)).toBe(FACING)
     expect(crateYaw(30)).toBe(FACING)
-  })
-
-  it("grows its glow from 0.3 to 1 over four seconds of waiting, breathing around that, then flares as it opens, its beam whole by 0.8 s", () => {
-    expect(waitGlow(0)).toBe(0.3)
-    expect(waitGlow(2)).toBeCloseTo(0.65, 6)
-    // Halfway through its breath, exactly on its ramp: 0.3 + 0.7 × 3/4.
-    expect(waitGlow(3)).toBeCloseTo(0.825, 6)
-    expect(waitGlow(4)).toBeCloseTo(1, 6)
-    expect(waitGlow(0.5)).toBeGreaterThan(waitGlow(1))
-    expect(flare(0)).toBe(0)
-    expect(flare(0.11)).toBeCloseTo(1, 2)
-    expect(flare(2)).toBeLessThan(0.01)
-    expect(beamLevel(0.2)).toBe(0)
-    expect(beamLevel(0.8)).toBe(1)
   })
 
   it("waits low over the crate, then rises to look down at it in an ease-out over the time its lid takes, ahead of the lid", () => {
@@ -306,41 +248,6 @@ describe("the room of a crate", () => {
     }
   })
 
-  it("pulses the glow of its model brighter as the crate waits, through copies, never over what its file gives, and lets it settle once open; its ledge as much", async () => {
-    const gltf = loadedCrate(true)
-    const own = (gltf.scene.getObjectByName("glow") as THREE.Mesh).material as THREE.MeshStandardMaterial
-    const stage = await roomOf(gltf)
-
-    const shown = node<THREE.Mesh>(stage, "glow").material as THREE.MeshStandardMaterial
-    const ledge = node<THREE.Mesh>(stage, "seam-glow")
-    // Through a copy: the rest of the model keeps its materials. The ledge shows all the same: the plate lies under the lid until it lifts.
-    expect(shown).not.toBe(own)
-    expect(own.emissiveIntensity).toBe(3)
-    expect(ledge.visible).toBe(true)
-    const light = node<THREE.PointLight>(stage, "seam-light")
-    run(stage, 0.9)
-    // As it lands, the plate is at a third of what its file gives.
-    expect(shown.emissiveIntensity).toBeCloseTo(3 * waitGlow(0.9 - SETTLED_SECONDS), 6)
-    const landed = { light: light.intensity, ledge: (ledge.material as THREE.MeshBasicMaterial).opacity }
-    run(stage, 4)
-    // Four seconds on, the plate is whole; the light and the ledge have grown as the glow of the seam does.
-    const grew = waitGlow(0.9 - SETTLED_SECONDS + 4) / waitGlow(0.9 - SETTLED_SECONDS)
-    expect(shown.emissiveIntensity).toBe(3)
-    expect(light.intensity / landed.light).toBeCloseTo(grew, 2)
-    expect((ledge.material as THREE.MeshBasicMaterial).opacity / landed.ledge).toBeCloseTo(grew, 2)
-    // The flare is the light's: the plate never burns over its file.
-    stage.open()
-    run(stage, 0.12)
-    expect(shown.emissiveIntensity).toBe(3)
-    expect(light.intensity / landed.light).toBeGreaterThan(3)
-    // Three seconds on, the flare is over: seen from above, the open top no longer blazes. The plate keeps two fifths of its file, the beam as much of its whole.
-    run(stage, 3)
-    expect(shown.emissiveIntensity).toBeGreaterThan(0.9)
-    expect(shown.emissiveIntensity).toBeLessThan(1.5)
-    expect(((node<THREE.Group>(stage, "beam").children[0] as THREE.Mesh).material as THREE.MeshBasicMaterial).opacity).toBeCloseTo(0.4, 1)
-    stage.dispose()
-  })
-
   it("opens on the clip of the model, the idle letting go: the light flares and the beam rises to whole at 0.8 s as the camera rises with the lid", async () => {
     const stage = await roomOf(loadedCrate())
 
@@ -358,14 +265,18 @@ describe("the room of a crate", () => {
     const lifted = vi.fn()
     const opening = stage.open()
     opening.then(lifted)
-    // A third of the way: the lid turns, the seam is at its flare, the beam barely shows, and the camera has already risen most of the way.
+    // The shake first: the lid shut, the camera still.
+    run(stage, SHAKE_SECONDS)
+    expect(lid.quaternion.x).toBe(0)
+    expect(stage.camera.position.y).toBe(low.y)
+    // A third of the way into the clip: the lid turns, the seam is at its flare, the beam barely shows, and the camera has already risen most of the way.
     run(stage, 0.3)
     expect(lid.quaternion.x).toBeGreaterThan(0.2)
     expect(light.intensity).toBeGreaterThan(waiting)
     expect(brightness().opacity).toBeLessThan(0.1)
     expect(stage.camera.position.y).toBeGreaterThan(low.y + (high - low.y) * 0.6)
     expect(lifted).not.toHaveBeenCalled()
-    run(stage, 0.5)
+    run(stage, 0.55)
     expect(brightness().opacity).toBeCloseTo(1, 6)
     expect(beam.scale.y).toBeGreaterThan(0.9)
     // The clip is over: the lid is up, the idle has let go, and the camera stands at its risen framing.
@@ -398,8 +309,8 @@ describe("the room of a crate", () => {
     expect(boltOn(stage)).toBe(0)
     expect(lifted).not.toHaveBeenCalled()
     expect(struck).not.toHaveBeenCalled()
-    // Opened as it stood, 0.9 s for its lid: the bolt is on the crate, and the strike is over 0.6 s later.
-    run(stage, 1.4)
+    // Shaken as it stood, then 0.9 s for its lid: the bolt is on the crate, and the strike is over 0.6 s later.
+    run(stage, 1.4 + SHAKE_SECONDS)
     expect(lid.quaternion.x).toBeCloseTo(OPEN[0]!, 3)
     expect(boltOn(stage)).toBeGreaterThan(0)
     await loaded()
@@ -566,6 +477,9 @@ describe("createCrateOpening", () => {
     expect(renderer.toneMapping).toBe(THREE.NeutralToneMapping)
     fakes.frames.shift()!(performance.now() + 16)
     expect(renderer.render).toHaveBeenCalledOnce()
+    // The page reaches the cue of the waiting crate through the opening: a function, not the pair the stage spreads over itself.
+    expect(opening.cue).toBeTypeOf("function")
+    expect(() => opening.cue(true)).not.toThrow()
     ;(canvas as { clientWidth: number }).clientWidth = 390
     observer.changed()
     expect(renderer.setSize).toHaveBeenLastCalledWith(390, 720, false)

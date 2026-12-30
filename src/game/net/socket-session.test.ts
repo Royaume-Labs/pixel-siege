@@ -94,6 +94,32 @@ describe("SocketSession", () => {
     delete (globalThis as { WebSocket?: unknown }).WebSocket
   })
 
+  it("gives the name the server says each seat has, and forgets it with the seat", async () => {
+    Object.assign(globalThis, browser)
+    const session = new SocketSession("ws://localhost/api/session", "someone")
+    const connecting = session.host()
+    const socket = FakeSocket.opened[0]!
+
+    socket.hosted(0, true)
+    await connecting
+    expect(session.nameOf(1)).toBeNull()
+
+    socket.hear({ type: "peer-joined", id: 1, name: "Camille" })
+    // One who is not signed in comes without a name.
+    socket.hear({ type: "peer-joined", id: 2, name: null })
+    expect(session.nameOf(1)).toBe("Camille")
+    expect(session.nameOf(2)).toBeNull()
+    expect(session.nameOf(3)).toBeNull()
+
+    socket.hear({ type: "peer-left", id: 1 })
+    expect(session.nameOf(1)).toBeNull()
+
+    socket.hear({ type: "peer-joined", id: 1, name: "Camille" })
+    session.leave()
+    expect(session.nameOf(1)).toBeNull()
+    delete (globalThis as { WebSocket?: unknown }).WebSocket
+  })
+
   it("forgets a socket it left, whatever that socket still says", async () => {
     Object.assign(globalThis, browser)
     const session = new SocketSession("ws://localhost/api/session")

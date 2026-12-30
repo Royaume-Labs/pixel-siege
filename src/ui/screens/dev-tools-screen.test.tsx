@@ -219,10 +219,21 @@ test("starts a run from here with the attachments chosen on a weapon redone with
   const panel = view.container.querySelector('[aria-label="Essai en partie"]')!
 
   expect(panel.textContent).toContain("sans sauvegarde")
-  // A select for the weapon, its name shown, then one a mount of the weapon picked, each at its default: six mounts for the MP5, a comb is not one of them.
+  // A select for the weapon, then one a mount of the weapon picked, each at its default: the nine mounts of the MP5 in the order of the owner's list; a comb and a buttplate are not among them.
   expect(panel.textContent).toContain("MP5")
-  expect(panel.textContent!.match(/Standard/g)).toHaveLength(6)
-  expect(panel.textContent).not.toContain("PEIGNE")
+  expect([...panel.querySelectorAll("[aria-label]")].map((trigger) => trigger.getAttribute("aria-label"))).toEqual([
+    "Arme",
+    "OPTIQUE",
+    "BOUCHE",
+    "CANON",
+    "SOUS-CANON",
+    "CHARGEUR",
+    "POIGNÉE ARRIÈRE",
+    "CROSSE",
+    "LASER",
+    "MODS DE TIR",
+  ])
+  expect(panel.textContent!.match(/Standard/g)).toHaveLength(9)
 
   await act(async () => view.button("LANCER LA PARTIE AVEC CES ACCESSOIRES").click())
   expect(onPlay).toHaveBeenCalledWith({
@@ -231,10 +242,11 @@ test("starts a run from here with the attachments chosen on a weapon redone with
   })
 })
 
-test("says of a weapon without attachments that it has none yet, and starts nothing with it", () => {
+test("says of a weapon without attachments, one no folder was made for, that it has none yet, and starts nothing with it", () => {
   vi.stubGlobal("fetch", vi.fn())
   const onPlay = vi.fn(async () => {})
-  const view = mount({ weapon: "rifle", onPlay })
+  // The RPG-7 takes no attachment: its folder was never made, and its model is whole.
+  const view = mount({ weapon: "rocket", onPlay })
   const panel = view.container.querySelector('[aria-label="Essai en partie"]')!
 
   expect(panel.textContent).toContain("Cette arme n'a pas encore d'accessoires.")

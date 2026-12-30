@@ -4,8 +4,9 @@
  * `public/assets/pictures/attachments/<model>/<parts|attachments>/<id>.png`,
  * filed as the models are and named as the page `?pictures` writes them,
  * drawn with the game's own renderer as the wardrobe's are, in the
- * three-quarter view of the skins' vignettes. The game serves them, or a CDN
- * does where `VITE_ATTACHMENT_PICTURES_URL` names the folder.
+ * three-quarter view of the skins' vignettes; a fire mod from the right,
+ * where its selector shows. The game serves them, or a CDN does where
+ * `VITE_ATTACHMENT_PICTURES_URL` names the folder.
  */
 import { KINGDOM_ARMS } from "@/game/data/kingdom-arms"
 

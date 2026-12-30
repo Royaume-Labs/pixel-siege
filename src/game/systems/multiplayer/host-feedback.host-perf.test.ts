@@ -23,6 +23,9 @@ class FakeSession implements Session {
   skinsOf() {
     return {}
   }
+  nameOf() {
+    return null
+  }
   takeUnderway() {
     return false
   }

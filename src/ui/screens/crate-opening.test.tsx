@@ -35,7 +35,6 @@ const scene = (immediate = false) => {
     open: vi.fn(() => (immediate ? Promise.resolve() : opening.promise)),
     bonus: vi.fn(async () => {}),
     cue: vi.fn(),
-    point: vi.fn(),
     dispose: vi.fn(),
     land: landing.resolve,
     opened: opening.resolve,
@@ -169,7 +168,7 @@ describe("CrateOpening", () => {
     expect(onCollect).toHaveBeenCalledWith([SKIN])
   })
 
-  it("lights the slit of the crate that waits while OUVRIR is hovered, held or keyed, and while the pointer is over the crate: off as it leaves", async () => {
+  it("lights the slit of the crate that waits while OUVRIR is hovered, held or keyed, and off as it leaves, is released or the key let go", async () => {
     const room = scene(true)
     show(
       [SKIN],
@@ -203,13 +202,39 @@ describe("CrateOpening", () => {
     act(() => button.dispatchEvent(new KeyboardEvent("keydown", { key: " ", repeat: true, bubbles: true })))
     expect(room.cue.mock.calls.length).toBe(9)
 
-    // The pointer over the canvas of the room: read against the crate by the scene; off the canvas, let go.
+    // The pointer over the crate itself asks nothing: the slit follows the button alone.
     const canvas = document.querySelector<HTMLCanvasElement>(".crate-opening__room canvas")!
     act(() => canvas.dispatchEvent(new PointerEvent("pointermove", { clientX: 640, clientY: 400, bubbles: true })))
-    expect(room.point).toHaveBeenLastCalledWith(640, 400)
-    act(() => canvas.dispatchEvent(new PointerEvent("pointerleave", {})))
-    expect(room.point).toHaveBeenLastCalledWith(Number.NaN, Number.NaN)
+    act(() => canvas.dispatchEvent(new PointerEvent("pointerdown", { clientX: 640, clientY: 400, bubbles: true })))
+    expect(room.cue.mock.calls.length).toBe(9)
     expect(room.open).not.toHaveBeenCalled()
+  })
+
+  it("lets the glow go as the press is released, and starts the ribbon only once the crate shook and opened", async () => {
+    vi.useFakeTimers()
+    const room = scene()
+    show(
+      [SKIN],
+      vi.fn(() => room),
+    )
+    await play(room.land)
+
+    act(() => action().dispatchEvent(new PointerEvent("pointerdown", { bubbles: true })))
+    expect(room.cue).toHaveBeenLastCalledWith(true)
+    await play(() => action().click())
+    expect(room.cue).toHaveBeenLastCalledWith(false)
+    expect(room.open).toHaveBeenCalledOnce()
+
+    // The crate shakes and opens: the ribbon stands still, and nothing is won, until it is open.
+    await turn(6000)
+    expect(document.querySelector<HTMLElement>(".crate-ribbon__track")!.style.transform).toBe("")
+    expect(lines()).toHaveLength(0)
+    expect(room.bonus).not.toHaveBeenCalled()
+
+    await play(room.opened)
+    await turn(WHEEL_TURN_MS)
+    expect(lines()).toHaveLength(1)
+    expect(won()).toHaveLength(1)
   })
 
   it("turns two rounds with an arc between, and three: never an arc after the last", async () => {

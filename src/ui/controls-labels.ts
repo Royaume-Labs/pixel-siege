@@ -46,6 +46,7 @@ export const CONTROL_GROUPS: {
       ["open-chat", "Ouvrir le tchat"],
       ["push-to-talk", "Appuyer pour parler"],
       ["toggle-voice", "Activer le tchat vocal"],
+      ["show-players", "Liste des joueurs (maintenir)"],
     ],
   },
   {

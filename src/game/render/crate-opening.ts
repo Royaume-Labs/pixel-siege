@@ -1,19 +1,20 @@
 /*
- * The opening of a crate, on its own canvas: the crate falls into a closed black room, waits while light grows out of its seam,
- * opens on a beam, and takes a bolt of light when a bonus item is coming. The interface over it leads the steps with `settled`, `open` and `bonus`.
+ * The opening of a crate, on its own canvas: the crate falls into a closed black room and waits, dark in its seam but while its button is hovered or held;
+ * told to open, it shakes and opens on a beam, and takes a bolt of light when a bonus item is coming. The interface over it leads the steps with `settled`, `open`, `bonus` and `cue`.
  */
 import * as THREE from "three"
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js"
 import { CHEST_SHAPE } from "@/game/data/loot-models"
 import type { GltfResource } from "@/game/render/model-loader"
 import { createCrateCue } from "@/game/render/crate-cue"
-import { BOLT_SECTIONS, BONUS_SECONDS, SETTLED_SECONDS, afterglow, beamLevel, boltDrop, boltFlicker, boltLevel, boltOffset, bonusFlash, crateYaw, fallHeight, flare, waitGlow } from "@/game/render/crate-curves"
+import { BOLT_SECTIONS, BONUS_SECONDS, SETTLED_SECONDS, SHAKE_SECONDS, afterglow, beamLevel, boltDrop, boltFlicker, boltLevel, boltOffset, bonusFlash, crateYaw, fallHeight, flare, shakeAside, shakeGlow, shakeTurn } from "@/game/render/crate-curves"
 import { claimCanvas, releaseRenderer } from "@/game/render/renderer"
 
 // The curves of the room live in `crate-curves.ts`; they leave from here as they always did, for its tests and its callers.
 export {
   BONUS_SECONDS,
   SETTLED_SECONDS,
+  SHAKE_SECONDS,
   afterglow,
   beamLevel,
   boltDrop,
@@ -24,7 +25,10 @@ export {
   crateYaw,
   fallHeight,
   flare,
-  waitGlow,
+  shakeAside,
+  shakeGlow,
+  shakeTurn,
+  shakeWhole,
 } from "@/game/render/crate-curves"
 
 /** The crates the shop sells, each drawn from a model of its own. */
@@ -33,18 +37,18 @@ export type CrateStyle = "kingdom" | "noble" | "royal"
 export interface CrateOpening {
   /** The crate has landed and stands still: resolves when it does. */
   settled(): Promise<void>
-  /** Plays the opening: the lid turns, the light leaves the seam. Resolves when the lid is up. */
+  /** The opening of a crate: told while it stands, it shakes first, then its lid turns and the light leaves the seam. Resolves when the lid is up. */
   open(): Promise<void>
   /** An electric arc strikes the open crate: the sign that a bonus item is coming. Resolves when the flash is over (about 0.6 s). */
   bonus(): Promise<void>
+  /** Lights the slit of the crate that waits, as a cue that it is about to be opened; fades out once off. */
+  cue(on: boolean): void
   dispose(): void
 }
 
 /** `transparent`: the canvas lets the page show through wherever the room draws nothing, for a page that draws behind the crate. */
 export interface CrateOpeningOptions {
   transparent?: boolean
-  /** The canvas the room is drawn on: the pointer is read against the crate there. */
-  canvas?: HTMLCanvasElement
 }
 
 const FOV = 36
@@ -181,7 +185,7 @@ const deferred = () => {
 }
 
 /** The room without its canvas: `createCrateOpening` draws it, a test drives it with a loader of its own. */
-export function createCrateStage(style: CrateStyle, load: (file: string) => Promise<GltfResource>, { transparent = false, canvas }: CrateOpeningOptions = {}) {
+export function createCrateStage(style: CrateStyle, load: (file: string) => Promise<GltfResource>, { transparent = false }: CrateOpeningOptions = {}) {
   const shape = CHEST_SHAPE[style]
   const seam = shape.height * SEAM
   const scene = new THREE.Scene()
@@ -189,7 +193,7 @@ export function createCrateStage(style: CrateStyle, load: (file: string) => Prom
   scene.background = transparent ? null : new THREE.Color(0x000000)
   if (!transparent) scene.fog = new THREE.Fog(0x000000, 13.5, 34)
 
-  // Transparent, the floor fades out from under the crate to a metre and a half behind it: a page draws its ring of tiles through that gap, behind the crate.
+  // Transparent, the floor fades out from under the crate to a metre and a half behind it: a page draws its ribbon of cards through that gap, under the crate.
   const fadeMap = transparent ? glowTexture(4, 256, (_, up) => THREE.MathUtils.smoothstep(-6 * up, -1.2, 0.3), true) : null
   const floorGeometry = new THREE.PlaneGeometry(60, transparent ? 12 : 60).rotateX(-Math.PI / 2)
   const floorMaterial = new THREE.MeshStandardMaterial({ color: 0x3c3c42, roughness: 0.5, alphaMap: fadeMap, transparent: !!fadeMap, depthWrite: !fadeMap })
@@ -270,6 +274,7 @@ export function createCrateStage(style: CrateStyle, load: (file: string) => Prom
   let standing = false
   let up = false
   let asked = false
+  let shakeAt = -1
   let bonusAsked = false
   let openedAt = -1
   let bonusAt = -1
@@ -290,11 +295,16 @@ export function createCrateStage(style: CrateStyle, load: (file: string) => Prom
     for (const step of Object.values(steps)) step.resolve()
   }
 
-  /** The opening begins: the idle fades out of the way of the clip of the lid. */
+  /** The opening begins, the shake over: the idle fades out of the way of the clip of the lid. */
   const begin = () => {
     openedAt = elapsed
     idle?.fadeOut(0.15)
     lid?.reset().play()
+  }
+
+  /** The crate was told to open and stands: it shakes from this frame, and its lid moves once the shake is over. */
+  const start = () => {
+    if (shakeAt < 0) shakeAt = elapsed
   }
 
   /** The bolt bent anew: from over the top of the picture, as the camera stands, down onto the seam, straying to either side as the step wills. */
@@ -382,11 +392,13 @@ export function createCrateStage(style: CrateStyle, load: (file: string) => Prom
       standing = true
       steps.landed.resolve()
     }
-    // Asked before it stood, the opening begins as it does.
-    if (asked && openedAt < 0 && waited >= 0) begin()
+    // Asked before it stood, the shake begins as it does, and the lid once the shake is over.
+    if (asked && shakeAt < 0 && waited >= 0) start()
+    if (asked && shakeAt >= 0 && openedAt < 0 && elapsed - shakeAt >= SHAKE_SECONDS) begin()
     const sinceOpen = openedAt < 0 ? -1 : elapsed - openedAt
-    pivot.position.y = fallHeight(elapsed, from)
-    pivot.rotation.y = crateYaw(elapsed)
+    const sinceShake = shakeAt < 0 ? -1 : elapsed - shakeAt
+    pivot.position.set(shakeAside(sinceShake), fallHeight(elapsed, from), 0)
+    pivot.rotation.y = crateYaw(elapsed) + shakeTurn(sinceShake)
     mixer?.update(dt)
 
     if (openedAt >= 0 && !up && (!lid || lid.time >= lidSeconds)) {
@@ -402,7 +414,8 @@ export function createCrateStage(style: CrateStyle, load: (file: string) => Prom
     // After the flare of its opening, the light of an open crate settles low; a strike flares it again.
     const after = afterglow(sinceOpen)
     const flares = flare(sinceOpen) + again
-    const waiting = Math.max(waitGlow(waited), cue.read(dt, openedAt < 0))
+    // A crate that waits is dark in its seam but for the cue of its button; told to open, it shakes with its seam at its brightest; open, its seam keeps its glow whole, and the flare of its opening takes over the shake.
+    const waiting = Math.max(cue.read(dt, openedAt < 0), FLARE * shakeGlow(sinceShake), openedAt < 0 ? 0 : 1)
     const level = waiting + HELD * beamAt * after + FLARE * flares
     const step = Math.floor(elapsed * 60)
     light.intensity = SEAM_CANDELA * level
@@ -426,8 +439,8 @@ export function createCrateStage(style: CrateStyle, load: (file: string) => Prom
   const open = () => {
     if (!disposed && !asked) {
       asked = true
-      // On a crate that stands, the opening begins with the asking: its light keeps the time of its clip.
-      if (standing) begin()
+      // On a crate that stands, the shake begins with the asking: its lid follows it, and its light keeps the time of its clip.
+      if (standing) start()
     }
 
     return steps.lifted.promise
@@ -442,7 +455,7 @@ export function createCrateStage(style: CrateStyle, load: (file: string) => Prom
     return steps.struck.promise
   }
 
-  const cue = createCrateCue(camera, () => (arrived && openedAt < 0 && model ? { canvas, model } : null))
+  const cue = createCrateCue()
 
   const dispose = () => {
     if (disposed) return
@@ -485,7 +498,7 @@ export function createCrateOpening(canvas: HTMLCanvasElement, style: CrateStyle,
   renderer.toneMapping = THREE.NeutralToneMapping
   renderer.shadowMap.enabled = true
   if (options.transparent) renderer.setClearAlpha(0)
-  const stage = createCrateStage(style, (file) => new GLTFLoader().loadAsync(file), { ...options, canvas })
+  const stage = createCrateStage(style, (file) => new GLTFLoader().loadAsync(file), options)
 
   let disposed = false
   let frame = 0
@@ -527,7 +540,8 @@ export function createCrateOpening(canvas: HTMLCanvasElement, style: CrateStyle,
     settled: stage.settled,
     open: stage.open,
     bonus: stage.bonus,
-    ...stage.cue,
+    // The cue by its name: the stage holds the pair of the cue spread over it.
+    cue: stage.cue,
     dispose: () => {
       if (disposed) return
 

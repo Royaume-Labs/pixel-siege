@@ -1,7 +1,7 @@
 /* What the interface is told of the run, a few times a second. */
-import type { HudBoss, HudProgress, HudUpdate } from "@/shared/types/hud"
+import type { HudBoss, HudPlayer, HudProgress, HudUpdate } from "@/shared/types/hud"
 import { MAIN_SLOT, SIDE_SLOT } from "@/game/components/player/weaponry"
-import { RESPAWN_SECONDS } from "@/game/core/constants"
+import { GAME_STATES, RESPAWN_SECONDS } from "@/game/core/constants"
 import type { Game } from "@/game/core/game"
 import { BOSS } from "@/game/data/boss"
 import { KINGDOM_ARMS } from "@/game/data/kingdom-arms"
@@ -12,15 +12,35 @@ import { tuneCap } from "@/game/data/stations"
 import { WAVES } from "@/game/data/waves"
 import { WEAPONS } from "@/game/data/weapons"
 import type { Enemy } from "@/game/entities/enemy/enemy"
+import type { Player } from "@/game/entities/player/player"
 import { hasMod, modLevel } from "@/game/weapons/weapon-modifiers"
 import { KingZombie } from "@/game/entities/enemy/zombies/index"
 import { minimapAround, minimapPoints, wholeMap } from "@/game/world/hud-minimap"
 import { watchedPlayer } from "@/game/run/revival"
 import { stationHud } from "@/game/run/station-hud"
+import { INPUT_ACTIONS } from "@/game/systems/input/input-bindings"
 
 const isBoss = (enemy: Enemy): enemy is KingZombie =>
   // Nothing is shown of the king before he stands up.
   enemy instanceof KingZombie && !enemy.dormant
+
+/** A player as the list of the players says them: their health and where they stand. */
+const playerOf = (seat: number, player: Player, session: Game["session"]): HudPlayer => ({
+  seat,
+  name: session ? session.nameOf(seat) : null,
+  health: { current: Math.ceil(player.hp), max: player.maxHp },
+  state: player.alive ? "up" : player.out ? "out" : "down",
+})
+
+/** The players of the session, the local one first, then the others as they arrived; `null` outside a run. */
+function playersOf(game: Game): HudPlayer[] | null {
+  const { player, progression, link, session } = game
+
+  if (!player || !progression || progression.phase === "idle") return null
+
+  // The others are seated one above their id as entities.
+  return [playerOf(session?.id ?? 0, player, session), ...(link?.others ?? []).map((other) => playerOf(other.id! - 1, other, session))]
+}
 
 function describeBoss(boss: KingZombie | undefined): HudBoss | null {
   if (!boss) return null
@@ -111,6 +131,8 @@ export function hudReport(game: Game): HudUpdate {
       }),
     },
     mapLimit: Math.floor(game.world.halfExtent),
+    players: playersOf(game),
+    playersShown: game.state === GAME_STATES.PLAYING && game.input.isDown(INPUT_ACTIONS.SHOW_PLAYERS),
   }
 }
 

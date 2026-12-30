@@ -3,7 +3,7 @@ import { act } from "react"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import type { SkinAccount } from "@/shared/types/skins"
 import type { AttachmentPurchase, ProfileAnswer } from "@/ui/hooks/use-profile"
-import { LockerArmoury, NOT_YET, type LockerArmouryProps } from "@/ui/screens/locker-armoury"
+import { LockerArmoury, type LockerArmouryProps } from "@/ui/screens/locker-armoury"
 import { renderElement } from "@/ui/test-helpers/render-element"
 
 /**
@@ -271,11 +271,15 @@ describe("the tab of the attachments of a weapon", () => {
       },
     )
 
-    click(tab("ACCESSOIRES")!)
-    await settle()
+    // No page to open: the tab is shut, and a click on it stays where one is.
+    const shut = tab("ACCESSOIRES")!
 
-    expect(document.querySelector(".weapon-page__pending")!.textContent).toBe(NOT_YET)
-    expect(choices()).toEqual([])
+    expect(shut.hasAttribute("data-disabled")).toBe(true)
+    click(shut)
+    await settle()
+    expect(tab("RÉGLAGES")!.hasAttribute("data-checked")).toBe(true)
+    expect(document.querySelector(".weapon-page__pending")).toBeNull()
+    expect(document.querySelector('[aria-label="Emplacements d\'accessoires"]')).toBeNull()
     expect(button("SUPPRIMER")).toBeUndefined()
     expect(onMount).not.toHaveBeenCalled()
   })

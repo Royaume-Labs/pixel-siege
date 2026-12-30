@@ -226,6 +226,9 @@ export function deviceOf(object: THREE.Object3D, model: string, id: string): THR
 /** The names a view gives the devices of a weapon: its laser, its lamp. */
 export type DevicePart = "laser" | "lamp"
 
+/** The node of a weapon the shots leave from: in the base of every redone weapon, on its bone, at the muzzle of the barrel it was drawn with. */
+const MUZZLE_POINT = "muzzle_point"
+
 /**
  * The node of a weapon drawn by `heldWeapon` that a view names: its muzzle
  * point, its bolt, or the device of its laser or of its lamp; `undefined`
@@ -233,7 +236,7 @@ export type DevicePart = "laser" | "lamp"
  */
 export function partNode(object: THREE.Object3D, model: string, part: string): THREE.Object3D | undefined {
   if (part === "laser" || part === "lamp") return deviceOf(object, model, part === "lamp" ? "tactical-light" : "laser") ?? undefined
-  return object.getObjectByName(part === "muzzle" ? "muzzle_point" : part)
+  return object.getObjectByName(part === "muzzle" ? MUZZLE_POINT : part)
 }
 
 /** What the weapon wears: the parts of its base dressed as the base is, and the attachments recoloured by the table of its skin. */
@@ -264,6 +267,17 @@ export async function composeWeapon(
     dispose: () => {},
   }
 
+  // A barrel mounted carries the muzzle plane with it: the piece on the muzzle takes the place the barrel says, and the point the shots leave from follows.
+  const muzzle = style.attachments[mounted.barrel ?? ""]?.muzzle?.at
+  const followed = (mount: AttachmentMount, { at, ...placed }: Placed): Placed => (mount === "muzzle" && muzzle ? { ...placed, at: muzzle } : { ...placed, at })
+  const point = muzzle ? object.getObjectByName(MUZZLE_POINT) : null
+
+  if (point && muzzle) {
+    // The plane before the barrel was swapped: the face of the muzzle part, or the point itself where the barrel wears no cap.
+    const face = style.parts.muzzle?.at ?? point.position.toArray()
+    point.position.set(point.position.x + muzzle[0] - face[0], point.position.y + muzzle[1] - face[1], point.position.z + muzzle[2] - face[2])
+  }
+
   const hidden = new Set(
     Object.entries(mounted).flatMap(([mount, id]) => (attachmentOf(id)?.mount === mount && style.attachments[id] ? style.attachments[id]!.hides : [])),
   )
@@ -273,7 +287,7 @@ export async function composeWeapon(
   for (const [id, placed] of Object.entries(style.parts)) {
     if (hidden.has(id)) continue
 
-    const part = await hang(object.getObjectByName(BONE_OF[placed.mount]) ?? null, partAssetId(model, id), placed, models, placed.mount)
+    const part = await hang(object.getObjectByName(BONE_OF[placed.mount]) ?? null, partAssetId(model, id), followed(placed.mount, placed), models, placed.mount)
 
     if (!part) continue
 
@@ -288,7 +302,7 @@ export async function composeWeapon(
 
     if (!placed || attachmentOf(id)?.mount !== mount) continue
 
-    const hung = await hang(object.getObjectByName(BONE_OF[mount]) ?? null, attachmentAssetId(model, id), placed, models, mount)
+    const hung = await hang(object.getObjectByName(BONE_OF[mount]) ?? null, attachmentAssetId(model, id), followed(mount, placed), models, mount)
 
     if (!hung) continue
 

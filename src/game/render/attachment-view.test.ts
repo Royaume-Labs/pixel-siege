@@ -42,6 +42,61 @@ vi.mock("@/game/data/attachment-models.json", () => ({
           },
         },
       },
+      // The AK-47 with its cap and its barrel; the Remington 870 with its barrel alone: a barrel says where the muzzle then stands.
+      ak47: {
+        parts: {
+          muzzle: {
+            at: [0, 0.146875, -0.7125],
+            turn: [0, 0, 0, 1],
+            on: "weapon",
+            mount: "muzzle",
+          },
+          barrel: {
+            at: [0, 0.146875, -0.45],
+            turn: [0, 0, 0, 1],
+            on: "weapon",
+            mount: "barrel",
+          },
+        },
+        attachments: {
+          "long-barrel": {
+            at: [0, 0.146875, -0.45],
+            turn: [0, 0, 0, 1],
+            on: "weapon",
+            hides: ["barrel"],
+            muzzle: {
+              at: [0, 0.146875, -0.804375],
+            },
+          },
+          suppressor: {
+            at: [0, 0.146875, -0.7125],
+            turn: [0, 0, 0, 1],
+            on: "weapon",
+            hides: ["muzzle"],
+          },
+        },
+      },
+      remington870: {
+        parts: {
+          barrel: {
+            at: [0, 0.15625, -0.2125],
+            turn: [0, 0, 0, 1],
+            on: "weapon",
+            mount: "barrel",
+          },
+        },
+        attachments: {
+          "short-barrel": {
+            at: [0, 0.15625, -0.2125],
+            turn: [0, 0, 0, 1],
+            on: "weapon",
+            hides: ["barrel"],
+            muzzle: {
+              at: [0, 0.15625, -0.589375],
+            },
+          },
+        },
+      },
     },
   },
 }))
@@ -157,6 +212,45 @@ describe("a weapon redone with its parts", () => {
     expect(models.made).toEqual([])
     expect(mounted.objects).toEqual([])
     sniper.removeFromParent()
+  })
+
+  it("carries the muzzle with a barrel mounted: the piece on the muzzle takes the place the barrel says, and the point the shots leave from follows", async () => {
+    const ak = "heavy-assault-rifle"
+    const models = fakeModels()
+    const rifle = (await pipeline.modelFactory.create(armAssetId(ak)!)).object
+    const point = rifle.getObjectByName("muzzle_point")!
+    const before = point.position.toArray()
+
+    // The long barrel's plane, [0, 2.35, -12.87] in Blockbench units, against the cap's own [0, 2.35, -11.4]: the cap goes a block and a half forward, the point with it.
+    const mounted = await composeWeapon(rifle, ak, { barrel: "long-barrel" }, models)
+
+    expect(rifle.getObjectByName("PART_AK47_BARREL")).toBeUndefined()
+    expect(rifle.getObjectByName("PART_AK47_MUZZLE")!.position.toArray()).toEqual([0, 0.146875, -0.804375])
+    expect(point.position.x).toBe(before[0])
+    expect(point.position.y).toBe(before[1])
+    expect(point.position.z).toBeCloseTo(before[2]! - 0.091875, 6)
+    mounted.dispose()
+
+    // A device on the muzzle follows the barrel as the cap does.
+    const silenced = (await pipeline.modelFactory.create(armAssetId(ak)!)).object
+    const worn = await composeWeapon(silenced, ak, { barrel: "long-barrel", muzzle: "suppressor" }, models)
+
+    expect(silenced.getObjectByName("PART_AK47_MUZZLE")).toBeUndefined()
+    expect(silenced.getObjectByName("ATTACHMENT_AK47_SUPPRESSOR")!.position.toArray()).toEqual([0, 0.146875, -0.804375])
+    worn.dispose()
+    silenced.removeFromParent()
+
+    // A barrel that wears no cap: the point stands at the plane of the barrel mounted.
+    const pump = (await pipeline.modelFactory.create(armAssetId("shotgun")!)).object
+    const shots = pump.getObjectByName("muzzle_point")!
+    const short = await composeWeapon(pump, "shotgun", { barrel: "short-barrel" }, models)
+
+    expect(shots.position.x).toBe(0)
+    expect(shots.position.y).toBe(0.15625)
+    expect(shots.position.z).toBeCloseTo(-0.589375, 6)
+    short.dispose()
+    pump.removeFromParent()
+    rifle.removeFromParent()
   })
 
   it("gives each attachment hung a node where its device looks out of, the middle of its front face, and names it to the views", async () => {

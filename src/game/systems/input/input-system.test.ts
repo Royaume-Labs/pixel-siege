@@ -1,3 +1,4 @@
+import { DEFAULT_BINDINGS } from "@/shared/constants/controls"
 import { DEFAULT_SETTINGS } from "@/shared/constants/settings"
 import type { ControlSettings } from "@/shared/types/settings"
 import { describe, expect, it, vi } from "vitest"
@@ -168,6 +169,20 @@ describe("InputSystem", () => {
 
     expect(input.isDown(INPUT_ACTIONS.FORWARD)).toBe(false)
     expect(input.wasPressed(INPUT_ACTIONS.JUMP)).toBe(false)
+  })
+
+  it("holds the key of the players' list as long as it stands, outside a run too", () => {
+    const { input, documentTarget } = setup({ active: false })
+
+    // Tab is the key of the list; the next weapon took another one.
+    expect(DEFAULT_BINDINGS["show-players"]).toEqual(["Tab"])
+    expect(DEFAULT_BINDINGS["switch-weapon"]).not.toContain("Tab")
+
+    documentTarget.dispatch("keydown", createKeyEvent("Tab"))
+    expect(input.isDown(INPUT_ACTIONS.SHOW_PLAYERS)).toBe(true)
+
+    documentTarget.dispatch("keyup", createKeyEvent("Tab"))
+    expect(input.isDown(INPUT_ACTIONS.SHOW_PLAYERS)).toBe(false)
   })
 
   it("prevents default browser actions for bound codes", () => {

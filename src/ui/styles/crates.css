@@ -160,7 +160,7 @@
   pointer-events: none;
 }
 
-/* The room, where the game puts the canvas it draws the crate on. It takes the pointer, that the scene reads it against the crate. */
+/* The room, where the game puts the canvas it draws the crate on. The canvas takes no pointer: the slit lights from the button alone. */
 .crate-opening__room,
 .crate-opening__room canvas {
   position: absolute;
@@ -171,7 +171,6 @@
 
 .crate-opening__room canvas {
   display: block;
-  pointer-events: auto;
 }
 
 /* The ribbon: a window as wide as the stage, under the crate (its feet stand at 565 units while it waits, higher once open), so the crate stays whole above it, and above the button; it cuts every card that enters or leaves at its edges. Unseen until the crate is open. */

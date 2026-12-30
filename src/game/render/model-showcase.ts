@@ -8,7 +8,7 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js"
 import { brighten, heldWeapon } from "@/game/render/arm-weapon"
 import type { ShotEffects } from "@/game/data/shot-effects"
 import { KINGDOM_ARMS } from "@/game/data/kingdom-arms"
-import { type AttachmentLoadout, type AttachmentMount } from "@/game/weapons/attachments"
+import { attachmentOf, type AttachmentLoadout, type AttachmentMount } from "@/game/weapons/attachments"
 import type { ModelSource } from "@/game/render/model-factory"
 import { claimCanvas, releaseRenderer } from "@/game/render/renderer"
 import { ShotEffectsView, type HeldWeapon } from "@/game/render/shot-effects-view"
@@ -38,6 +38,12 @@ const REST: Pose = { facing: Math.PI - Math.PI / 5, margin: 0.9 }
  * tile, as the soldier's picture does.
  */
 export const HELD: Pose = { facing: Math.PI / 2 - THREE.MathUtils.degToRad(72), lay: -Math.PI / 2, tilt: 0, margin: 0.8 }
+/**
+ * A weapon seen from its other flank, where the selector of a fire mod
+ * shows: the pose of the vignette turned the other way about, the muzzle to
+ * the right, as the modeler renders the fire mods from the right.
+ */
+export const HELD_RIGHT: Pose = { ...HELD, facing: Math.PI - HELD.facing }
 /** How far a weapon tips towards or away from the viewer, in radians: never upside down. */
 export const MOST_PITCH = THREE.MathUtils.degToRad(80)
 /** The time a weapon let go takes to come back to its rest pose, in milliseconds. */
@@ -530,7 +536,7 @@ export async function createModelShowcase(canvas: HTMLCanvasElement, models: Mod
         { ...REST, margin },
       )
     },
-    /** A part of the weapon `weapon` or an attachment made for it, alone at `file` under its folder of models, laid as a weapon on its vignette: the picture of the casier and of the page `?pictures`. */
+    /** A part of the weapon `weapon` or an attachment made for it, alone at `file` under its folder of models, laid as a weapon on its vignette, a fire mod from the right where its selector shows: the picture of the casier and of the page `?pictures`. */
     async attachment(weapon: string, file: string, margin = HELD.margin) {
       const model = KINGDOM_ARMS[weapon]?.model
       const { scene: object } = await loader.loadAsync(`${ROOT}/arms/${model}/${file}.glb`)
@@ -545,7 +551,7 @@ export async function createModelShowcase(canvas: HTMLCanvasElement, models: Mod
           object,
           dispose: () => free(object),
         },
-        { ...HELD, margin },
+        { ...(attachmentOf(file.slice(file.lastIndexOf("/") + 1))?.mount === "fire" ? HELD_RIGHT : HELD), margin },
       )
     },
     /** Zooms on the mount `mount` of the weapon shown, `null` framing the whole weapon again; kept from one weapon shown to the next. */

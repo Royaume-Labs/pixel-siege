@@ -10,6 +10,7 @@ export class SocketSession implements Session {
   #checkpoint: unknown
   #underway = false
   #skins = new Map<number, SkinLoadout>()
+  #names = new Map<number, string>()
   #player: string | undefined
   #socket: WebSocket | null = null
   #listeners = new Set<(message: SessionMessage) => void>()
@@ -23,6 +24,10 @@ export class SocketSession implements Session {
 
   skinsOf(seat: number) {
     return this.#skins.get(seat) ?? {}
+  }
+
+  nameOf(seat: number) {
+    return this.#names.get(seat) || null
   }
 
   takeUnderway() {
@@ -63,6 +68,7 @@ export class SocketSession implements Session {
     this.#socket = null
     this.code = null
     this.#skins.clear()
+    this.#names.clear()
     socket?.close()
   }
 
@@ -106,6 +112,10 @@ export class SocketSession implements Session {
 
             return
           }
+
+          // The names of the seats come and go with them.
+          if (message.type === "peer-joined") this.#names.set(message.id, message.name ?? "")
+          else if (message.type === "peer-left") this.#names.delete(message.id)
 
           for (const listener of this.#listeners) listener(message)
         }

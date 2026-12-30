@@ -95,9 +95,31 @@ export interface QuestAt {
 /** The tier a quest of a given level of workbench is drawn at. */
 export const tuneTier = (level: number): QuestTier => TUNE_TIERS[level] ?? "hard"
 
-/** The ROY of a quest at a tier: a critical kill pays double, as the plan says of a shot to the head. */
-export const questRoy = (quest: Pick<Quest, "kind">, tier: QuestTier): number =>
-  quest.kind === "tune-level" ? TUNE_ROY : PAY[tier].roy * (quest.kind === "critical-kills" ? 2 : 1)
+/** About this share of the quests pay ROY; the rest give XP alone. */
+export const ROY_QUEST_SHARE = 0.3
+
+/** FNV-1a, as `core/rng.ts` hashes a seed: the data layer cannot import the core, and the rule needs a spread of the ids. */
+const hashOf = (value: string): number => {
+  let hash = 2166136261
+
+  for (let index = 0; index < value.length; index++) hash = Math.imul(hash ^ value.charCodeAt(index), 16777619)
+
+  return hash >>> 0
+}
+
+/**
+ * Whether a quest at a tier pays ROY: three of every ten by the hash of its
+ * id and tier, whatever the tier and the kind, so that a third of the bank
+ * pays and no tier pays alone. Never random: the same quest pays always.
+ */
+export const questPaysRoy = (quest: Pick<Quest, "id">, tier: QuestTier): boolean => hashOf(`${quest.id}:${tier}`) % 10 < Math.round(ROY_QUEST_SHARE * 10)
+
+/** The ROY a quest pays at a tier, at face value: 0 for a quest that gives XP alone. A critical kill pays double, as the plan says of a shot to the head. */
+export const questRoy = (quest: Pick<Quest, "id" | "kind">, tier: QuestTier): number => {
+  if (!questPaysRoy(quest, tier)) return 0
+
+  return quest.kind === "tune-level" ? TUNE_ROY : PAY[tier].roy * (quest.kind === "critical-kills" ? 2 : 1)
+}
 
 /**
  * The goal of a quest at a tier, counted on a wave of `wave` zombies: the

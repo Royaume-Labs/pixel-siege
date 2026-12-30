@@ -212,4 +212,25 @@ describe("the save of a run on the server", () => {
       ["PUT", "/api/games/game-1"],
     ])
   })
+
+  it("hears nothing of a run of the tools of development, and of the next one again", async () => {
+    const asked = server()
+    const saves = new RunSaves()
+
+    expect(saves.silent).toBe(false)
+    saves.untracked()
+    // Said at once, before the run starts: nothing of it is kept, and nothing of it is told.
+    expect(saves.silent).toBe(true)
+    saves.keep(game)
+    saves.leave(game)
+    await started()
+    expect(asked).toHaveLength(0)
+
+    // The run after is a run of the game again.
+    saves.start("game-2")
+    expect(saves.silent).toBe(false)
+    saves.keep(game)
+    await settles(1)
+    expect(asked.map(({ method, url }) => [method, url])).toEqual([["PUT", "/api/games/game-2"]])
+  })
 })

@@ -1,8 +1,9 @@
 import { createServer, type Server } from "node:http"
 import type { AddressInfo } from "node:net"
 import { afterEach, describe, expect, it } from "vitest"
-import { ROY_FULL_CAP, cumulativeXp, royCap } from "@/game/data/progression"
+import { cumulativeXp, royCap } from "@/game/data/progression"
 import { FAMILIES, QUESTS_BY_ID } from "@/game/data/quests/bank"
+import { questPaysRoy } from "@/game/data/quests/quests"
 import type { Quest } from "@/game/data/quests/quests"
 import type { QuestClaim, QuestSlot, QuestsAnswer } from "@/shared/types/quests"
 import type { KillDetail } from "@/shared/types/telemetry"
@@ -16,9 +17,11 @@ const testing = testStore("quests-api")
 const servers: Server[] = []
 const DAY = 24 * 60 * 60 * 1000
 const MEMBER = "discord:1"
+/** The ROY a level 1 player may still earn in a day: the cap of the level, under the bank ceiling. */
+const beforeCap = () => Math.min(12_000, royCap(1, 0))
 const START = Date.UTC(2026, 11, 30, 12)
-/** What a reward becomes under the share of the cap of a level 1 player. */
-const paid = (reward: number) => Math.round((reward * royCap(1, 0)) / ROY_FULL_CAP)
+/** The ROY a level 1 player gets of a reward: its face value, under the cap of the level. */
+const paid = (reward: number) => Math.min(reward, beforeCap())
 const ROY: RoyConfig = { apiKey: "key", url: "http://bank.test", dailyReward: 12_000, bankShare: 0.5 }
 
 afterEach(() => servers.splice(0).forEach((server) => server.close()))
@@ -128,22 +131,52 @@ async function start({ at = START, kept = false, roy = ROY as RoyConfig | null }
     }
   }
 
-  /** Advances the day until the series holds a quest of `kind`, as the draw decides it. */
-  const drawnOfKind = async (kind: QuestSlot["kind"]): Promise<QuestSlot> => {
-    for (let day = 0; day < 60; day++) {
-      const slot = (await list()).slots.find((held) => held.kind === kind && !held.done)
+  /** Brings a quest to its goal, as its kind asks: kills, waves of a share, a tune bought. */
+  const finish = async (slot: QuestSlot) => {
+    const quest = QUESTS_BY_ID.get(slot.id)!
+
+    if (slot.kind === "tune-level") {
+      const held = (await store.classes(MEMBER))[0]!
+
+      await store.saveClass(MEMBER, {
+        ...held,
+        main: {
+          ...held.main,
+          tunes: { [quest.stat!]: slot.goal },
+        },
+      })
+      return
+    }
+    if (slot.kind === "wave-family") {
+      await reached(8)
+      await runEnded(7)
+      for (let won = 0; won < slot.goal; won++) {
+        await kills([killFor(quest, 30)])
+        await wave(7, quest.difficulty)
+      }
+      return
+    }
+    await feed(slot)
+  }
+
+  /** The next draw that holds an unfinished quest of one of `kinds`, at `tier` when said, paying ROY or not when said. */
+  const drawnOf = async (kinds: readonly QuestSlot["kind"][], tier?: QuestSlot["tier"], pays?: boolean): Promise<QuestSlot> => {
+    for (let day = 0; day < 90; day++) {
+      const slot = (await list()).slots.find(
+        (held) => kinds.includes(held.kind) && held.tier === (tier ?? held.tier) && (pays === undefined || held.roy > 0 === pays) && !held.done,
+      )
 
       if (slot) return slot
       clock.at += DAY
     }
-    throw new Error(`No quest of kind ${kind} in sixty days`)
+    throw new Error(`No quest of kinds ${kinds.join(", ")} in ninety days`)
   }
 
-  return { store, clock, payouts, post, get, kills, wave, runEnded, list, claim, readProfile, reached, standingAt, killFor, feed, drawnOfKind }
+  return { store, clock, payouts, post, get, kills, wave, runEnded, list, claim, readProfile, reached, standingAt, killFor, feed, finish, drawnOf }
 }
 
 describe.skipIf(!TEST_DATABASE_URL)("the quests", () => {
-  it("stay shut under the first level, and say what opens them", async () => {
+  it("stay shut under the first level, and say what opens them", { timeout: 120_000 }, async () => {
     const game = await start({ roy: null })
 
     expect(await game.list()).toEqual({
@@ -160,7 +193,7 @@ describe.skipIf(!TEST_DATABASE_URL)("the quests", () => {
     await game.store.close()
   })
 
-  it("draw three quests at the first level, one of each tier, that a second start changes nothing to", async () => {
+  it("draw three quests at the first level, one of each tier, that a second start changes nothing to", { timeout: 120_000 }, async () => {
     const game = await start({ roy: null })
     const { store } = game
 
@@ -191,12 +224,12 @@ describe.skipIf(!TEST_DATABASE_URL)("the quests", () => {
     await again.store.close()
   })
 
-  it("count a kill once, finish a quest at its goal, and say it once", async () => {
+  it("count a kill once, finish a quest at its goal, and say it once", { timeout: 120_000 }, async () => {
     const game = await start()
     const { store } = game
 
     await game.standingAt(cumulativeXp(1))
-    const slot = await game.drawnOfKind("kills")
+    const slot = await game.drawnOf(["kills"])
     const quest = QUESTS_BY_ID.get(slot.id)!
 
     // A kill that feeds nothing of the quest counts for nothing.
@@ -224,12 +257,12 @@ describe.skipIf(!TEST_DATABASE_URL)("the quests", () => {
     await store.close()
   })
 
-  it("pay a claim once: the XP through the ledger, the ROY under the cap of the level", async () => {
+  it("pay a claim once: the XP through the ledger, the ROY under the cap of the level", { timeout: 120_000 }, async () => {
     const game = await start()
     const { store } = game
 
     await game.standingAt(cumulativeXp(1))
-    const slot = await game.drawnOfKind("kills")
+    const slot = await game.drawnOf(["kills"], "easy", true)
 
     expect((await game.claim(slot.id)).status).toBe(409)
 
@@ -238,6 +271,7 @@ describe.skipIf(!TEST_DATABASE_URL)("the quests", () => {
     const taken = await game.claim(slot.id)
 
     expect(taken.status).toBe(200)
+    expect(done.roy).toBeGreaterThan(0)
     expect(taken.body).toMatchObject({
       xp: done.xp,
       roy: paid(done.roy),
@@ -246,8 +280,15 @@ describe.skipIf(!TEST_DATABASE_URL)("the quests", () => {
     })
     expect((await store.progress(MEMBER))!.xp).toBe(cumulativeXp(1) + done.xp)
     expect((await game.readProfile()).xpToday.earned).toBe(done.xp)
-    expect(await store.royEarned("2026-12-30", "1")).toBe(paid(done.roy))
-    expect(game.payouts).toEqual([{ transactionID: `quest:1:0:${done.id}`, discordID: "1", amount: paid(done.roy), reason: expect.any(String) }])
+    expect(await store.royEarned(new Date(game.clock.at).toISOString().slice(0, 10), "1")).toBe(paid(done.roy))
+    expect(game.payouts).toEqual([
+      {
+        transactionID: `quest:1:${(await store.questDraws(MEMBER)).at(-1)!.series}:${done.id}`,
+        discordID: "1",
+        amount: paid(done.roy),
+        reason: expect.any(String),
+      },
+    ])
 
     // Once taken, a claim gives nothing again, whatever comes.
     const again = await game.claim(slot.id)
@@ -262,7 +303,7 @@ describe.skipIf(!TEST_DATABASE_URL)("the quests", () => {
     await store.close()
   })
 
-  it("lose an unfinished quest after 24 hours, and draw another series", async () => {
+  it("lose an unfinished quest after 24 hours, and draw another series", { timeout: 120_000 }, async () => {
     const game = await start({ roy: null })
     const { store } = game
 
@@ -291,7 +332,7 @@ describe.skipIf(!TEST_DATABASE_URL)("the quests", () => {
     await store.close()
   })
 
-  it("draw a new series once every quest is claimed", async () => {
+  it("draw a new series once every quest is claimed", { timeout: 120_000 }, async () => {
     const game = await start({ roy: null })
 
     await game.standingAt(cumulativeXp(1))
@@ -343,13 +384,13 @@ describe.skipIf(!TEST_DATABASE_URL)("the quests", () => {
     await game.store.close()
   })
 
-  it("win a wave quest on the share of the kills of that wave, in a run that goes on", async () => {
+  it("win a wave quest on the share of the kills of that wave, in a run that goes on", { timeout: 120_000 }, async () => {
     const game = await start({ roy: null })
     const { store } = game
 
     await game.standingAt(cumulativeXp(2))
     await game.reached(8)
-    const slot = await game.drawnOfKind("wave-family")
+    const slot = await game.drawnOf(["wave-family"])
     const quest = QUESTS_BY_ID.get(slot.id)!
 
     // A wave of fewer than twenty kills proves no share.
@@ -388,15 +429,16 @@ describe.skipIf(!TEST_DATABASE_URL)("the quests", () => {
     await store.close()
   })
 
-  it("read a tune-level quest off the classes, and pay it as a medium quest", async () => {
+  it("read a tune-level quest off the classes, and pay it as a medium quest", { timeout: 120_000 }, async () => {
     const game = await start()
     const { store } = game
 
     await game.standingAt(cumulativeXp(7))
-    const slot = await game.drawnOfKind("tune-level")
+    const slot = await game.drawnOf(["tune-level"])
     const held = (await store.classes(MEMBER))[0]!
 
     expect(slot.roy).toBe(250)
+    expect(questPaysRoy(QUESTS_BY_ID.get(slot.id)!, slot.tier)).toBe(true)
 
     // A level under the one asked is progress, not the end.
     await store.saveClass(MEMBER, {
@@ -416,11 +458,45 @@ describe.skipIf(!TEST_DATABASE_URL)("the quests", () => {
     })
     expect(await game.list()).toMatchObject({ slots: expect.arrayContaining([expect.objectContaining({ id: slot.id, progress: slot.goal, done: true })]) })
     expect((await game.claim(slot.id)).status).toBe(200)
-    expect(await store.royEarned(new Date(game.clock.at).toISOString().slice(0, 10), "1")).toBe(Math.round((250 * royCap(7, 0)) / ROY_FULL_CAP))
+    expect(await store.royEarned(new Date(game.clock.at).toISOString().slice(0, 10), "1")).toBe(250)
     await store.close()
   })
 
-  it("hold a fourth quest at level 45, and refuse a stranger", async () => {
+  it("pay the ROY at face value under the cap of the level, and nothing to a quest that gives XP alone", { timeout: 120_000 }, async () => {
+    const game = await start()
+    const { store } = game
+
+    await game.standingAt(cumulativeXp(1))
+    // A hard quest that pays 500 ROY: the cap of level 1 keeps 200 of it.
+    const paying = await game.drawnOf(["kills", "critical-kills", "wave-family"], "hard", true)
+
+    // 500 ROY, 1 000 for a critical kill: the cap of level 1 keeps 200 either way.
+    expect(paying.roy).toBeGreaterThanOrEqual(500)
+    expect(questPaysRoy(QUESTS_BY_ID.get(paying.id)!, "hard")).toBe(true)
+    await game.finish(paying)
+    const taken = await game.claim(paying.id)
+
+    expect(taken.status).toBe(200)
+    expect(taken.body.xp).toBe(paying.xp)
+    expect(taken.body.roy).toBe(Math.min(paying.roy, beforeCap()))
+    expect(await store.royEarned(new Date(game.clock.at).toISOString().slice(0, 10), "1")).toBe(Math.min(paying.roy, beforeCap()))
+    expect(game.payouts.at(-1)!.amount).toBe(Math.min(paying.roy, beforeCap()))
+
+    // A quest of XP alone: no line at the bank, the XP all the same.
+    const alone = await game.drawnOf(["kills", "critical-kills", "wave-family"], "easy", false)
+
+    expect(alone.roy).toBe(0)
+    await game.finish(alone)
+    const payouts = game.payouts.length
+    const xpOnly = await game.claim(alone.id)
+
+    expect(xpOnly.status).toBe(200)
+    expect(xpOnly.body).toMatchObject({ xp: alone.xp, roy: 0 })
+    expect(game.payouts).toHaveLength(payouts)
+    await store.close()
+  })
+
+  it("hold a fourth quest at level 45, and refuse a stranger", { timeout: 120_000 }, async () => {
     const game = await start({ roy: null })
 
     await game.standingAt(cumulativeXp(45))

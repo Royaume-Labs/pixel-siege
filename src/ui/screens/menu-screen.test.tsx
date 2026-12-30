@@ -196,9 +196,9 @@ describe("MenuScreen", () => {
 
     expect(container.textContent).not.toContain("Opération Royaume")
     expect(container.textContent).not.toContain("Toute l’interface")
-    // No soldier on the home: it is hidden there.
+    // No soldier on the home: it is hidden there. The canvas is the class's weapons.
     expect(container.textContent).not.toContain("Votre opérateur")
-    expect(container.querySelector(".home-screen canvas")).toBeNull()
+    expect(container.querySelector(".home-screen__hero")).toBeNull()
     expect(button(container, "DÉMARRER UNE PARTIE")).toBeDefined()
     expect(button(container, "REPRENDRE MA PARTIE")).toBeUndefined()
     expect(button(container, "REPRENDRE")).toBeUndefined()

@@ -30,13 +30,6 @@
   min-height: 0;
 }
 
-/* A weapon not redone with its parts yet: one line where the list would stand, the stage and the card left empty. */
-.weapon-page__pending {
-  grid-area: list;
-  align-self: start;
-  font-size: calc(15 * var(--ui-unit));
-}
-
 /* The tabs of the page, the game's radios: three tiles on one line, at the end of the title's line; their legend is said, not shown. */
 .weapon-page__tabs {
   grid-area: tabs;
@@ -57,7 +50,7 @@
 
 /* The lists scroll up and down only: a line too wide is cut, never scrolled sideways. */
 .weapon-page--columns .attachment-list {
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 .weapon-page__tabs .ui-options {
@@ -71,36 +64,6 @@
   height: 1px;
   overflow: hidden;
   clip-path: inset(50%);
-}
-
-/* The looks of the tab « Apparences »: the categories as the mounts are, a line each, and under the one opened its looks, set in a little. */
-.attachment-choice--category[aria-pressed="true"] {
-  border-left-color: var(--color-accent);
-}
-
-.attachment-choice--look {
-  margin-left: calc(14 * var(--ui-unit));
-}
-
-.attachment-choice--look .attachment-choice__state .skin-shop__rarity {
-  color: var(--rarity, var(--color-text-dim));
-}
-
-.attachment-choice--look[aria-pressed="true"] .attachment-choice__state .skin-shop__rarity {
-  color: var(--rarity, var(--color-accent));
-}
-
-/* The card of the look: its picture in one box under the category, its name, its rarity, then the way to wear it. */
-.attachment-card--look .attachment-card__picture {
-  margin: calc(4 * var(--ui-unit)) 0;
-}
-
-.attachment-card--look .skin-shop__rarity {
-  font-size: calc(14 * var(--ui-unit));
-}
-
-.attachment-card--look .ui-note {
-  color: var(--color-accent);
 }
 
 /* The list of the mounts, and of the attachments of a mount: a line each, scrolling inside the column when they are many. */

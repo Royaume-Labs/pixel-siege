@@ -12,7 +12,7 @@
 
 import type { IncomingMessage, ServerResponse } from "node:http"
 import { drawQuests, QUEST_MEMORY_DAYS } from "@/game/core/quest-draw"
-import { royCap, royShare, standingFromXp, type Standing } from "@/game/data/progression"
+import { royCap, standingFromXp, type Standing } from "@/game/data/progression"
 import { WEAPON_FAMILY, QUESTS_BY_ID } from "@/game/data/quests/bank"
 import { questGoal, questReward, type Quest } from "@/game/data/quests/quests"
 import { questLabel, TIER_NAMES } from "@/game/data/quests/wording"
@@ -243,19 +243,16 @@ export function createQuestsApi(
   }
 
   /**
-   * The ROY of a quest: under the cap of the level and in its share, as
-   * the rewards of the waves; `0` when the cap of the day is full or the
-   * bank's, `"unavailable"` when the bank cannot be asked.
+   * The ROY of a quest: at face value, under the cap of the level; `0` when
+   * the quest gives XP alone, the cap of the day is full or the bank's,
+   * `"unavailable"` when the bank cannot be asked.
    */
   const payRoy = async (player: Player, standing: Standing, row: QuestDrawRow, reward: number): Promise<number | "unavailable"> => {
     if (!roy || !player.discordId || reward <= 0) return 0
 
     const day = utcDay(now())
     const cap = Math.min(roy.dailyReward, royCap(standing.level, standing.prestige))
-    const amount = Math.min(
-      Math.round(reward * royShare(royCap(standing.level, standing.prestige))),
-      Math.max(0, cap - (await store.royEarned(day, player.discordId))),
-    )
+    const amount = Math.min(reward, Math.max(0, cap - (await store.royEarned(day, player.discordId))))
 
     if (amount <= 0) return 0
 

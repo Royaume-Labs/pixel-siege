@@ -25,7 +25,7 @@ export interface AttachmentChoiceProps {
 }
 
 /** The frame a picture, or an empty place, takes on the left of a line. */
-const FRAME = "col-span-2 h-[calc(44*var(--ui-unit))] w-[calc(56*var(--ui-unit))]"
+const FRAME = "row-span-2 h-[calc(44*var(--ui-unit))] w-[calc(56*var(--ui-unit))]"
 /** The small icons a line holds: a tick, a padlock, a price. */
 const ICONS =
   "[&_.ui-check]:h-3 [&_.ui-check]:w-3 [&_.ui-check]:fill-none [&_.ui-check]:stroke-current [&_.ui-check]:[stroke-width:2.4] " +
@@ -59,7 +59,7 @@ export const AttachmentChoice =
       ) : (
         <span className={`attachment-choice__blank ${FRAME} border border-dashed border-line-strong`} />
       )}
-      <span className="attachment-choice__name text-[calc(16*var(--ui-unit))] leading-[1.15] font-bold tracking-[var(--track)] uppercase">{name}</span>
+      <span className="attachment-choice__name truncate text-[calc(16*var(--ui-unit))] leading-[1.15] font-bold tracking-[var(--track)] uppercase">{name}</span>
       <span className={`attachment-choice__state ${said === "figures" ? FIGURES : BODY}`}>{children}</span>
     </button>
   )

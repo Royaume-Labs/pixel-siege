@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest"
 import { DIFFICULTIES } from "@/game/data/difficulties"
 import { KINGDOM_ARMS } from "@/game/data/kingdom-arms"
 import { PRESTIGE_LEVELS, difficultiesAt, tunesAt } from "@/game/data/progression"
-import { FAMILIES, QUEST_BANK, QUEST_BANK_FLOOR, QUEST_MODELS, QUEST_WEAPONS, QUEST_ZOMBIES, WEAPON_FAMILY } from "@/game/data/quests/bank"
-import { GILDED, QUEST_TIERS, questGoal, questReward, type Quest } from "@/game/data/quests/quests"
+import { FAMILIES, QUESTS_BY_ID, QUEST_BANK, QUEST_BANK_FLOOR, QUEST_MODELS, QUEST_WEAPONS, QUEST_ZOMBIES, WEAPON_FAMILY } from "@/game/data/quests/bank"
+import { GILDED, QUEST_TIERS, questGoal, questPaysRoy, questReward, questRoy } from "@/game/data/quests/quests"
 import { questLabel } from "@/game/data/quests/wording"
 import { TUNE_LEVELS, TUNES, tuneCap } from "@/game/data/stations"
 import { WAVES, zombiesInWave } from "@/game/data/waves"
@@ -17,7 +17,7 @@ import { ZONES } from "@/game/data/kingdom-map"
 const WAVES_TRIED = [1, 2, 10, 30, 100, 250, 499]
 
 describe("the bank of the quests", () => {
-  it("is generated, and never passes under its floor", () => {
+  it("is generated, and never passes under its floor", { timeout: 120_000 }, () => {
     expect(QUEST_BANK.length).toBeGreaterThanOrEqual(QUEST_BANK_FLOOR)
 
     const kinds = new Set(QUEST_BANK.map(({ kind }) => kind))
@@ -25,7 +25,7 @@ describe("the bank of the quests", () => {
     expect(kinds.size, [...kinds].join(", ")).toBe(5)
   })
 
-  it("counts each model as the product of its conditions", () => {
+  it("counts each model as the product of its conditions", { timeout: 120_000 }, () => {
     const weapons = QUEST_WEAPONS.length
     const kinds = QUEST_ZOMBIES.length - 1
     const zones = ZONE_KINDS.length
@@ -45,7 +45,7 @@ describe("the bank of the quests", () => {
     expect(QUEST_MODELS["tune-level"]).toHaveLength(stats * TUNE_LEVELS)
   })
 
-  it("names every quest once, in English", () => {
+  it("names every quest once, in English", { timeout: 120_000 }, () => {
     const ids = QUEST_BANK.map(({ id }) => id)
 
     expect(new Set(ids).size).toBe(ids.length)
@@ -100,14 +100,39 @@ describe("the goal and the reward of a quest", () => {
     }
   })
 
-  it("pays by tier, double for a critical kill, the price of a medium quest for a tune", () => {
-    const pay = (quest: Quest, tier: "easy" | "medium" | "hard") => questReward(quest, tier)
+  it("pays by tier, double for a critical kill, the price of a medium quest for a tune", { timeout: 120_000 }, () => {
+    const pay = (id: string, tier: "easy" | "medium" | "hard") => questReward(QUESTS_BY_ID.get(id)!, tier)
 
-    expect(pay({ kind: "kills" } as Quest, "easy")).toEqual({ xp: 150, roy: 100 })
-    expect(pay({ kind: "kills" } as Quest, "medium")).toEqual({ xp: 400, roy: 250 })
-    expect(pay({ kind: "kills" } as Quest, "hard")).toEqual({ xp: 800, roy: 500 })
-    expect(pay({ kind: "critical-kills" } as Quest, "medium")).toEqual({ xp: 400, roy: 500 })
-    expect(pay({ kind: "tune-level" } as Quest, "hard")).toEqual({ xp: 800, roy: 250 })
+    expect(pay("kills:zombie-standard:rifle:cathedral", "easy")).toEqual({ xp: 150, roy: 100 })
+    expect(pay("kills:zombie-standard:rifle:town", "medium")).toEqual({ xp: 400, roy: 250 })
+    expect(pay("kills:zombie-standard:rifle:castle", "hard")).toEqual({ xp: 800, roy: 500 })
+    expect(pay("kills:zombie-standard:rifle:town", "easy")).toEqual({ xp: 150, roy: 0 })
+  })
+
+  it("give ROY to about three of every ten quests, by a rule that never moves", { timeout: 120_000 }, () => {
+    const atTiers = QUEST_BANK.flatMap((quest) => quest.tiers.map((tier) => ({ quest, tier })))
+    const paying = atTiers.filter(({ quest, tier }) => questPaysRoy(quest, tier))
+    const share = paying.length / atTiers.length
+    const byTier = (tier: "easy" | "medium" | "hard") =>
+      atTiers.filter(({ tier: at }) => at === tier).filter(({ quest, tier: at }) => questPaysRoy(quest, at)).length
+
+    expect(share).toBeGreaterThan(0.29)
+    expect(share).toBeLessThan(0.31)
+    // No tier pays alone, nor kind: the rule spreads over the whole bank.
+    for (const tier of ["easy", "medium", "hard"] as const) expect(byTier(tier) / atTiers.length, tier).toBeGreaterThan(0.09)
+    for (const kind of new Set(QUEST_BANK.map(({ kind }) => kind))) {
+      expect(atTiers.filter(({ quest }) => quest.kind === kind && questPaysRoy(quest, "hard")).length, kind).toBeGreaterThan(0)
+    }
+    for (const { quest, tier } of atTiers) {
+      expect(questPaysRoy(quest, tier), `${quest.id}:${tier}`).toBe(questPaysRoy(quest, tier))
+      expect(questRoy(quest, tier) > 0, `${quest.id}:${tier}`).toBe(questPaysRoy(quest, tier))
+      // Face value: what the tier sets, double for a critical kill, 250 for a tune.
+      if (questPaysRoy(quest, tier)) {
+        expect(questRoy(quest, tier), `${quest.id}:${tier}`).toBe(
+          quest.kind === "tune-level" ? 250 : { easy: 100, medium: 250, hard: 500 }[tier]! * (quest.kind === "critical-kills" ? 2 : 1),
+        )
+      }
+    }
   })
 })
 

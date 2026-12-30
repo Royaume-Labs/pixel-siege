@@ -41,6 +41,20 @@ export interface HudWeapons {
   items: readonly (HudWeapon | null)[]
 }
 
+/** A player of the session, for the list shown under its key. */
+export interface HudPlayer {
+  /** Their seat in the session. */
+  seat: number
+  /** Their name as the sign-in knows them; `null` for one who is not signed in. */
+  name: string | null
+  health: {
+    current: number
+    max: number
+  }
+  /** Standing, down and waiting for a revive, or out of the run. */
+  state: "up" | "down" | "out"
+}
+
 export interface MapRect {
   x: number
   y: number
@@ -275,6 +289,10 @@ export interface HudUpdate {
   hurt: number
   dead: boolean
   weapons: HudWeapons
+  /** The players of the session, the local one first, then the others as they arrived; `null` outside a run. */
+  players: HudPlayer[] | null
+  /** The key of the list of the players is held, in a run. */
+  playersShown: boolean
   mapLimit: number
   /** Name of the weapon that can be picked up, `null` without one. */
   pickup: string | null

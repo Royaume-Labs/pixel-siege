@@ -2,6 +2,7 @@ import type { Settings } from "@/shared/types/settings"
 import { Fragment, lazy, Suspense, useEffect, useState, type ReactNode } from "react"
 import { outfitByKey, outfitKey } from "@/game/data/wardrobe"
 import type { Standing } from "@/game/data/progression"
+import type { Quests } from "@/ui/hooks/use-quests"
 import { Button } from "@/ui/components/button"
 import { useBoostsLeft, BoostsScreen, type BoostsScreenProps } from "@/ui/screens/boosts-screen"
 import { BoostChip } from "@/ui/components/boost-chip"
@@ -17,7 +18,7 @@ import { BestiaryScreen } from "@/ui/screens/bestiary-screen"
 import type { BestiaryEntry } from "@/ui/screens/bestiary-types"
 import { ChangelogScreen } from "@/ui/screens/changelog-screen"
 import { DeploymentScreen, type MenuDifficulty } from "@/ui/screens/deployment-screen"
-import { NextUnlockCard } from "@/ui/components/next-unlock-card"
+import { QuestsPanel } from "@/ui/components/quests-panel"
 import { RunInProgress } from "@/ui/components/run-in-progress"
 import { KeepGameScreen } from "@/ui/screens/keep-game-screen"
 import type { DevToolsScreenProps } from "@/ui/screens/dev-tools-screen"
@@ -59,6 +60,8 @@ export interface MenuScreenProps {
   wardrobe: Omit<WardrobeScreenProps, "saved" | "onChange" | "onBack">
   /** Where the player stands, as the server says it: what comes next on the home; absent for a player not signed in. */
   standing?: Standing
+  /** The quests of the day, read once the player is signed in. */
+  quests?: Quests
   savedWardrobe: WardrobeScreenProps["saved"]
   onWardrobeChange: WardrobeScreenProps["onChange"]
 }
@@ -66,13 +69,15 @@ export interface MenuScreenProps {
 const DevTools = import.meta.env.DEV ? lazy(() => import("@/ui/screens/dev-tools-screen")) : null
 
 /**
- * The home: what comes next on the top left, the way into a game on the
- * bottom left with the salons under it, the boosts on the bottom right. A
- * run is started when none is under way, taken up again when one is saved,
- * and chosen among several before either: never both. The soldier is not
- * shown here.
+ * The home: the quests of the day on the top left, the panorama alone in
+ * the middle, the way into a game on the bottom
+ * left with the salons under it, the boosts on the bottom right. Nothing
+ * scrolls: all of it holds in the screen. A run is started when none is under
+ * way, taken up again when one is saved, and chosen among several before
+ * either: never both. The soldier is not shown here.
  */
-const HomeScreen = ({ standing, saved, update, gift, chip, onStart, onResume, onChoose, onSalons }: {
+const HomeScreen = ({ quests, standing, saved, update, gift, chip, onStart, onResume, onChoose, onSalons, onClaim }: {
+  quests?: MenuScreenProps["quests"]
   standing?: MenuScreenProps["standing"]
   saved: readonly SaveEntry[]
   /** A release the player has not read, said under the ways into a game. */
@@ -86,11 +91,13 @@ const HomeScreen = ({ standing, saved, update, gift, chip, onStart, onResume, on
   onChoose: () => void
   /** The salons: the multiplayer page. */
   onSalons: () => void
+  /** Takes the reward of a finished quest. */
+  onClaim: (id: string) => void
 }) => (
   <Screen label="Menu principal" className="home-screen">
-    <div className="flex min-h-full w-full flex-col items-start justify-between gap-16">
-      {standing && <NextUnlockCard standing={standing} />}
-      <div className="flex w-full max-w-340 flex-col items-start gap-12">
+    <div className="relative flex h-full w-full flex-col items-start justify-between gap-8 overflow-hidden">
+      {(quests || standing) && <QuestsPanel quests={quests ?? null} standing={standing} onClaim={onClaim} />}
+      <div className="flex w-full max-w-340 flex-col items-start gap-8">
         <h1 className="ui-heading__kicker">Menu principal</h1>
         {saved.length === 1 && <RunInProgress run={saved[0]!} />}
         {saved.length > 1 ? (
@@ -133,6 +140,7 @@ export function MenuScreen({
   multiplayer,
   profile,
   standing,
+  quests,
   openDifficulties,
   boosts,
   menuMuted,
@@ -333,7 +341,9 @@ export function MenuScreen({
   return framed(
     <HomeScreen
       chip={boosts && <BoostChip boosts={boosts} left={boostsLeft} onOpen={() => go("boosts")} />}
+      quests={quests}
       standing={standing}
+      onClaim={(id: string) => void quests?.claim(id)}
       onSalons={() => go("multiplayer")}
       saved={saved}
       update={release && prompt ? <UpdatePrompt release={release} onRead={() => setView("updates")} onLater={markLater} /> : undefined}

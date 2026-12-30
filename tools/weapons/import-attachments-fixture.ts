@@ -243,6 +243,29 @@ export const parts = (extra: Partial<PartsFile> = {}): PartsFile => ({
   ...extra,
 })
 
+/** The MP5 with its barrel as a part and the long barrel that replaces it: the barrel says where the muzzle plane then stands, for the muzzle cap to follow. */
+export const barrelled = (): PartsFile =>
+  parts({
+    parts: {
+      ...parts().parts,
+      barrel: {
+        file: "parts/barrel.bbmodel",
+        mount: "mount_barrel",
+        translation: [0, 2.15, -6.4],
+      },
+    },
+    attachments: {
+      ...parts().attachments,
+      "long-barrel": {
+        file: "attachments/long-barrel.bbmodel",
+        mount: "mount_barrel",
+        translation: [0, 2.15, -6.4],
+        muzzle_at: [0, 0, -2.43],
+        hides: ["barrel"],
+      },
+    },
+  })
+
 export const roots: string[] = []
 
 export interface Options {
@@ -278,8 +301,12 @@ export function delivery(
   exportGltf(join(art, "mp5", "parts", "magazine.gltf"), [{ name: "magazine", mesh: 0 }])
   writeFileSync(join(art, "mp5", "parts", "muzzle.bbmodel"), "{}")
   exportGltf(join(art, "mp5", "parts", "muzzle.gltf"), [{ name: "muzzle", mesh: 0 }])
+  writeFileSync(join(art, "mp5", "parts", "barrel.bbmodel"), "{}")
+  exportGltf(join(art, "mp5", "parts", "barrel.gltf"), [{ name: "barrel", mesh: 0 }])
   writeFileSync(join(art, "mp5", "attachments", "extended-magazine.bbmodel"), "{}")
   exportGltf(join(art, "mp5", "attachments", "extended-magazine.gltf"), [{ name: "extended-magazine", mesh: 0 }], colour)
+  writeFileSync(join(art, "mp5", "attachments", "long-barrel.bbmodel"), "{}")
+  exportGltf(join(art, "mp5", "attachments", "long-barrel.gltf"), [{ name: "long-barrel", mesh: 0 }], colour)
   writeFileSync(join(art, "mp5", "attachments", "compensator.bbmodel"), "{}")
   exportGltf(
     join(art, "mp5", "attachments", "compensator.gltf"),

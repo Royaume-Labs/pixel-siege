@@ -7,7 +7,10 @@
  * `parts.json`, which says of each part and each attachment the mount it
  * belongs to (`mount_<mount>`), where it stands on the weapon, in
  * Blockbench units, how it is turned, in degrees, and, for an attachment,
- * the parts it hides.
+ * the parts it hides; a barrel says too, in `muzzle_at`, where its muzzle
+ * plane stands in its own frame: the piece on the muzzle then takes the
+ * barrel's place plus it, or a short barrel would leave the cap floating
+ * ahead of it.
  *
  *   node --import ./server/alias.mjs tools/weapons/import-attachments.ts
  *
@@ -18,11 +21,12 @@
  * glTF units, in the frame of the bone the mount follows. An attachment the
  * game does not know, made for another mount than its own or for a weapon of
  * another kind, hiding a part other than the one its mount replaces or that
- * is not there, a part named otherwise than what its mount replaces, a bone
- * the base has not, a pixel outside the palette and the weapon's own
- * texture, and a base whose clips differ from the weapon it replaces are
- * refused. A weapon whose folder goes holds no attachment: what was written
- * for it is removed, and `import-arms.ts` writes its model again.
+ * is not there, a part named otherwise than what its mount replaces, a
+ * barrel without its `muzzle_at` or anything else with one, a bone the base
+ * has not, a pixel outside the palette and the weapon's own texture, and a
+ * base whose clips differ from the weapon it replaces are refused. A weapon
+ * whose folder goes holds no attachment: what was written for it is removed,
+ * and `import-arms.ts` writes its model again.
  */
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs"
 import { join, resolve } from "node:path"
@@ -54,6 +58,8 @@ export interface Entry {
   rotation?: number[]
   /** The parts of the base this one hides; a part hides none. */
   hides?: string[]
+  /** Of a barrel, in Blockbench units from its own origin: where its muzzle plane stands, for the muzzle piece to follow it. */
+  muzzle_at?: number[]
 }
 
 /** `parts.json`, the contract of the delivery with the tool. */
@@ -142,6 +148,24 @@ function onBone(
   }
 }
 
+/**
+ * Where the piece on the muzzle stands once the barrel `entry` is mounted:
+ * the barrel's place plus its muzzle plane, turned as the barrel is, read
+ * where the muzzle's own place is.
+ */
+const muzzleOf = ({ translation, rotation, muzzle_at }: Entry, gltf: Gltf): number[] => {
+  const plane = rotate(muzzle_at!, quaternion(rotation))
+
+  return onBone(
+    "muzzle",
+    {
+      translation: translation.map((value, axis) => value + plane[axis]!),
+      rotation: [0, 0, 0],
+    },
+    gltf,
+  ).at
+}
+
 /** The colours of the texture of an export. */
 function coloursOf(gltf: Gltf): Set<string> {
   const { data } = decodePng(decode(gltf.images[0]!.uri))
@@ -168,12 +192,18 @@ function checkParts(model: string, file: PartsFile, gltf: Gltf) {
   const weapon = Object.keys(KINGDOM_ARMS).find((id) => KINGDOM_ARMS[id]!.model === model)!
   const nodes = nodesOf(gltf)
 
-  for (const [id, { mount, hides = [] }] of Object.entries(file.attachments)) {
+  for (const [id, { mount, hides = [], muzzle_at }] of Object.entries(file.attachments)) {
     const attachment = attachmentOf(id)
 
     if (!attachment) throw new Error(`${id} is made for ${model} and is in no catalogue of the game`)
     if (mountOf(mount) !== attachment.mount) throw new Error(`${id} is made for the mount ${mount} of ${model}; the game mounts it on ${attachment.mount}`)
     if (!fitsWeapon(attachment, weapon)) throw new Error(`${id} is made for ${model}, which is not a weapon of its kind`)
+    // A barrel carries the muzzle plane with it, and nothing else does: the piece on the muzzle follows a barrel that says where, and nothing else.
+    if (!!muzzle_at !== (attachment.mount === "barrel")) {
+      throw new Error(
+        `${id} of ${model} ${attachment.mount === "barrel" ? "is a barrel and says no muzzle_at: the muzzle piece would stay at the muzzle of the base" : "says a muzzle_at and is no barrel"}`,
+      )
+    }
 
     for (const part of hides) if (!file.parts[part]) throw new Error(`${id} hides ${part} on ${model}, which is not a part of it`)
 
@@ -276,7 +306,9 @@ export function importAttachments({ art = ART, arms = ARMS, catalogue = CATALOGU
       attachments: Object.fromEntries(
         Object.entries(file.attachments).map(([id, entry]) => {
           const mount = mountOf(entry.mount)!
-          return [id, { ...onBone(mount, entry, base.gltf), hides: entry.hides ?? [] }]
+          // A barrel carries the muzzle plane with it: it says where the piece on the muzzle then stands.
+          const carried = entry.muzzle_at ? { muzzle: { at: muzzleOf(entry, base.gltf) } } : {}
+          return [id, { ...onBone(mount, entry, base.gltf), hides: entry.hides ?? [], ...carried }]
         }),
       ),
     }

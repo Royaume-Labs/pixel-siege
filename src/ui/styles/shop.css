@@ -556,11 +556,6 @@ body:has(.casier) .panorama {
   white-space: nowrap;
 }
 
-.attachment-card__note {
-  margin-top: calc(6 * var(--ui-unit));
-  font-size: calc(13 * var(--ui-unit));
-}
-
 /* The card of the weapon: a fact a line, the label then the value, and the sentence under. */
 .weapon-page__side .outfit-page__panel {
   gap: calc(6 * var(--ui-unit));
@@ -593,22 +588,6 @@ body:has(.casier) .panorama {
 .weapon-cards > .outfit {
   aspect-ratio: auto;
   height: 100%;
-}
-
-/* The picture box of a card: the picture held whole inside it. */
-.locker-look-tile__picture {
-  display: grid;
-  place-items: center;
-  width: 100%;
-  aspect-ratio: 320 / 147;
-}
-
-.locker-look-tile__picture > img {
-  display: block;
-  max-width: 100%;
-  max-height: 100%;
-  object-fit: contain;
-  image-rendering: pixelated;
 }
 
 /* The three colours of a finish of a shot. */

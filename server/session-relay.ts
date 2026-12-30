@@ -303,9 +303,11 @@ export function attachSessionRelay(
     send(socket, { type: "welcome", code, id, host, underway: room.checkpoint !== null, checkpoint: host ? room.checkpoint : undefined })
     log(opened ? "room hosted" : "room joined", { code, player: member?.id, seat: id, host, public: room.public })
 
+    // Each learns who the others are: their name as the sign-in knows them, or nothing for one not signed in.
+    const name = member?.name ?? null
     for (const [other, peer] of room.players) {
-      send(socket, { type: "peer-joined", id: other })
-      send(peer, { type: "peer-joined", id })
+      send(socket, { type: "peer-joined", id: other, name: room.members.get(other)?.name ?? null })
+      send(peer, { type: "peer-joined", id, name })
       send(socket, { type: "peer-skins", id: other, skins: room.skins.get(other) })
     }
 

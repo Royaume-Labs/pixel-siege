@@ -1,29 +1,6 @@
 import { classNames } from "@/ui/components/class-names"
-import { RoyIcon } from "@/ui/components/roy-icon"
-import { formatNumber, toPercent } from "@/ui/screens/hud-format"
-import { PRESTIGE_READY } from "@/ui/components/vitals"
+import { PlayerCard } from "@/ui/components/player-card"
 import type { Standing } from "@/game/data/progression"
-
-/** The level of the player on the card of the navigation, with the XP of the level as a thin bar; the last level says the prestige is ready. */
-const TopNavLevel = ({ standing }: { standing: Standing }) => (
-  <p className="flex items-center gap-6 text-[length:calc(var(--ui-unit)*11)] text-text-dim">
-    <span className="hud-figure">Niveau {formatNumber(standing.level)}</span>
-    {standing.ready ? (
-      <span className="tracking-wider text-accent">{PRESTIGE_READY}</span>
-    ) : (
-      <span
-        className="border-white/18 bg-black/60 block h-[calc(var(--ui-unit)*3)] w-72 border"
-        role="progressbar"
-        aria-label={`Expérience du niveau ${formatNumber(standing.level)}`}
-        aria-valuemin={0}
-        aria-valuemax={standing.needed}
-        aria-valuenow={Math.min(standing.into, standing.needed)}
-      >
-        <span className="block h-full bg-accent" style={{ width: `${toPercent(standing.into, standing.needed)}%` }} />
-      </span>
-    )}
-  </p>
-)
 
 export interface Profile {
   name: string
@@ -145,21 +122,7 @@ export function TopNav({ profile, items = [], unreadUpdates = 0, onHome, onSetti
             <path d={GEAR} />
           </svg>
         </button>
-        {profile && (
-          <div className="top-nav__profile">
-            <img className="top-nav__avatar" src={profile.avatarUrl} alt="" />
-            <div>
-              <p className="top-nav__name">{profile.name}</p>
-              {profile.roy !== null && (
-                <p className="top-nav__roy">
-                  <RoyIcon />
-                  {new Intl.NumberFormat("fr-FR").format(profile.roy)} ROY
-                </p>
-              )}
-              {profile.standing && <TopNavLevel standing={profile.standing} />}
-            </div>
-          </div>
-        )}
+        {profile && <PlayerCard name={profile.name} avatarUrl={profile.avatarUrl} roy={profile.roy} standing={profile.standing} />}
       </div>
     </header>
   )

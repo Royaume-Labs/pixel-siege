@@ -31,6 +31,8 @@ export const INPUT_ACTIONS = Object.freeze({
   TAUNT: "gesture-taunt",
   SELECT_WEAPON: "select-weapon",
   SWITCH_WEAPON: "switch-weapon",
+  /** Held: the list of the players of the session. */
+  SHOW_PLAYERS: "show-players",
   TOGGLE_VIEW: "toggle-view",
   TOGGLE_AUDIO: "toggle-audio",
   NIGHT_VISION: "toggle-night-vision",
@@ -45,7 +47,7 @@ export const INPUT_ACTIONS = Object.freeze({
 
 export type InputAction = (typeof INPUT_ACTIONS)[keyof typeof INPUT_ACTIONS]
 
-/** Actions held down. The movement keys are tracked in every state. */
+/** Actions held down. The movement keys and the key of the players' list are tracked in every state. */
 export const HELD_ACTIONS: ReadonlySet<string> = Object.freeze(
   new Set<string>([
     INPUT_ACTIONS.FORWARD,
@@ -57,6 +59,7 @@ export const HELD_ACTIONS: ReadonlySet<string> = Object.freeze(
     INPUT_ACTIONS.AIM,
     INPUT_ACTIONS.PUSH_TO_TALK,
     INPUT_ACTIONS.GRENADE,
+    INPUT_ACTIONS.SHOW_PLAYERS,
   ]),
 )
 

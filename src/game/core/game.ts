@@ -167,6 +167,8 @@ export class Game {
   hurtCount = 0
   /** Whether the whole map is shown over the run. */
   mapOpen = false
+  /** Whether the key of the list of the players was held at the last frame: a change is told to the interface at once. */
+  playersListed = false
   /** Zombies the local player killed in the run; `enemySystem.kills` counts the squad. */
   ownKills = 0
   deadTimer = 0
@@ -331,6 +333,13 @@ export class Game {
     if (playing && this.#pressed(INPUT_ACTIONS.OPEN_CHAT)) this.events.emit(CORE_EVENTS.CHAT_REQUESTED, {})
     if (playing && this.#pressed(INPUT_ACTIONS.TOGGLE_VOICE)) this.events.emit(CORE_EVENTS.VOICE_TOGGLE_REQUESTED, {})
 
+    // The list of the players shows and hides with its key at once: the next snapshot of the HUD would make it wait.
+    const listed = playing && this.input.isDown(INPUT_ACTIONS.SHOW_PLAYERS)
+    if (listed !== this.playersListed) {
+      this.playersListed = listed
+      this.publishHud()
+    }
+
     // Down with a second chance to buy: jump to take it, reload to give up.
     if (playing && this.chances.offer && this.player) {
       if (this.#pressed(INPUT_ACTIONS.JUMP)) void this.chances.accept()
@@ -370,12 +379,8 @@ export class Game {
   }
 
   /**
-   * Raises the difficulty of the run one step: it is never lowered. The
-   * enemies to come are those of the new difficulty, and the waves and their
-   * points follow it; those already standing stay as they were made. Nothing
-   * on the last one.
-   *
-   * @returns The difficulty the run now stands at, `undefined` on the last one.
+   * Raises the difficulty one step and never lowers it: the enemies to come and the waves take the new one, those standing stay.
+   * @returns The difficulty reached, `undefined` on the last one.
    */
   raiseDifficulty(): DifficultyDefinition | undefined {
     const above = difficultyAbove(this.difficulty.id)
@@ -467,6 +472,8 @@ export class Game {
   pause() {
     this.#transition("pause")
     this.link?.setPaused(true)
+    // The list of the players leaves with the run, though its key stays held: the pause would keep it under its veil.
+    this.publishHud()
   }
 
   resume() {

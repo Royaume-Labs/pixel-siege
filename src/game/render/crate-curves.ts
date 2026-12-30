@@ -1,7 +1,7 @@
 /*
- * The curves of a crate's opening, in seconds: its fall, the glow of its wait, the flare
- * of its seam, the flash and the bolt of a strike. Pure functions of time, read by the room
- * as it draws each frame and pinned by its tests.
+ * The curves of a crate's opening, in seconds: its fall, the shake it is told to open with,
+ * the flare of its seam, the flash and the bolt of a strike. Pure functions of time, read by
+ * the room as it draws each frame and pinned by its tests.
  */
 import * as THREE from "three"
 
@@ -34,12 +34,28 @@ export const crateYaw = (seconds: number): number => {
   return FACING - SPIN * falling ** 2
 }
 
-/** The glow of a crate that waits, from when it stands still: 0.3 as it lands, 1 four seconds on, breathing ±0.12 around that every two seconds. */
-export const waitGlow = (waited: number): number => {
-  if (waited <= 0) return 0.3
+/**
+ * The shake of a crate told to open: how long it trembles before its lid
+ * moves, and how far at its hardest, in metres aside and in radians of turn.
+ */
+export const SHAKE_SECONDS = 0.45
+const SHAKE_ASIDE = 0.035
+const SHAKE_TURN = 0.04
+/** How long the shake is whole before it eases to still. */
+const SHAKE_HELD = 0.25
 
-  return 0.3 + (0.7 * Math.min(waited, 4)) / 4 + 0.12 * Math.sin(waited * Math.PI)
-}
+/** How whole the shake is, `since` the crate was told to open: nothing before, whole a quarter of a second, then still by `SHAKE_SECONDS`. */
+export const shakeWhole = (since: number): number => (since <= 0 ? 0 : 1 - THREE.MathUtils.smoothstep(since, SHAKE_HELD, SHAKE_SECONDS))
+
+/** How far aside the crate stands on a frame of its shake: from side to side about nineteen times a second, harder and softer, dying with the shake. */
+export const shakeAside = (since: number): number =>
+  SHAKE_ASIDE * shakeWhole(since) * Math.sin(since * Math.PI * 2 * 19) * (0.65 + 0.35 * Math.sin(since * Math.PI * 2 * 7.3))
+
+/** How far the crate turns on a frame of its shake, aside from the pose of the shop: slower than it slides, never in step with it. */
+export const shakeTurn = (since: number): number => SHAKE_TURN * shakeWhole(since) * Math.sin(since * Math.PI * 2 * 15 + 1)
+
+/** The glow of the seam during the shake, over what the flare of the opening is: whole as soon as the crate is told, until its lid has moved for a frame, gone 0.1 s later, that the flare takes over without a dip. */
+export const shakeGlow = (since: number): number => (since < 0 ? 0 : 1 - THREE.MathUtils.smoothstep(since, SHAKE_SECONDS + 0.05, SHAKE_SECONDS + 0.15))
 
 /** The flare of the seam rises in 0.05 s and ebbs in 0.4 s: it is whole at 0.11 s and gone in two seconds. */
 const FLARE_RISE = 0.05

@@ -21,8 +21,21 @@ export interface Placed {
 export interface WeaponStyle {
   /** The parts of its base an attachment may hide, by id, with the mount each belongs to. */
   parts: Readonly<Record<string, Placed & { mount: AttachmentMount }>>
-  /** The attachments made for it, by id, and the parts each one hides. */
-  attachments: Readonly<Record<string, Placed & { hides: readonly string[] }>>
+  /**
+   * The attachments made for it, by id, and the parts each one hides. A
+   * barrel says too, in `muzzle`, where the piece on the muzzle then stands:
+   * it takes that place, or a short barrel would leave the cap floating
+   * ahead of it and a long one bury it in the barrel.
+   */
+  attachments: Readonly<
+    Record<
+      string,
+      Placed & {
+        hides: readonly string[]
+        muzzle?: { at: readonly [number, number, number] }
+      }
+    >
+  >
 }
 
 /** The file as the tool writes it: a place is three numbers, a turn four, absent when there is none. */
@@ -47,6 +60,7 @@ interface Delivery {
           turn?: number[]
           on: "weapon" | "mag"
           hides: string[]
+          muzzle?: { at: number[] }
         }
       >
     }
@@ -57,18 +71,26 @@ const delivery = catalogue as unknown as Delivery
 
 const REST: readonly [number, number, number, number] = [0, 0, 0, 1]
 
-/** A place as three numbers and a turn as four, however long the file writes them; the rest of the entry kept. */
+/** A place as three numbers, a turn as four and a barrel's muzzle as three, however long the file writes them; the rest of the entry kept. */
 function placed<
   T extends {
     at: number[]
     turn?: number[]
     on: "weapon" | "mag"
+    muzzle?: { at: number[] }
   },
->({ at, turn, ...rest }: T): Omit<T, "at" | "turn"> & Placed {
+>({ at, turn, muzzle, ...rest }: T): Omit<T, "at" | "turn" | "muzzle"> & Placed & { muzzle?: { at: readonly [number, number, number] } } {
   return {
     ...rest,
     at: [at[0]!, at[1]!, at[2]!],
     turn: turn ? [turn[0]!, turn[1]!, turn[2]!, turn[3]!] : REST,
+    ...(muzzle
+      ? {
+          muzzle: {
+            at: [muzzle.at[0]!, muzzle.at[1]!, muzzle.at[2]!],
+          },
+        }
+      : {}),
   }
 }
 
