@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 import { adoptSavedClass } from "@/app/adopt-class"
+import { classWeaponNames } from "@/app/profile-run"
 import { KINGDOM_ARMS } from "@/game/data/kingdom-arms"
 import type { Game } from "@/game/core/game"
 import { GAME_STATES, type GameState } from "@/game/core/constants"
@@ -116,5 +117,6 @@ export function useProgression(
     forgetClassOffer,
     locker,
     openDifficulties: profile?.unlocks.difficulties,
+    deploymentWeapons: classWeaponNames(profile),
   }
 }

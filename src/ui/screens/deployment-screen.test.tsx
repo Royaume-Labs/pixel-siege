@@ -13,7 +13,7 @@ describe("DeploymentScreen", () => {
     rendered = null
   })
 
-  const mount = (openDifficulties?: readonly string[], difficulty = "normal") => {
+  const mount = (openDifficulties?: readonly string[], difficulty = "normal", loadout?: readonly string[]) => {
     const deploy = vi.fn()
     const change = vi.fn()
     rendered = renderElement(
@@ -25,10 +25,23 @@ describe("DeploymentScreen", () => {
         onBack={() => {}}
         onDeploy={deploy}
         openDifficulties={openDifficulties}
+        loadout={loadout}
       />,
     )
     return { ...rendered, deploy, change }
   }
+
+  const equipment = (screen: { container: HTMLElement }) => [...screen.container.querySelectorAll(".deployment__weapon")].map((weapon) => weapon.textContent)
+
+  it("says as the equipment the weapons the class carries, and the difficulty's own without a class", () => {
+    // A class with an AK-47: the deployment says it, whatever the difficulty hands out by default.
+    const custom = mount(["easy", "normal", "hard", "nightmare"], "normal", ["AK-47", "GLOCK 17"])
+    expect(equipment(custom)).toEqual(["AK-47", "GLOCK 17"])
+    custom.unmount()
+
+    // Without a profile, the difficulty's own, as before.
+    expect(equipment(mount())).toEqual(MENU_DIFFICULTIES.find((entry) => entry.id === "normal")!.weapons)
+  })
 
   it("keeps the four difficulties open without a profile", () => {
     const screen = mount()

@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react"
-import type { ChapterStats } from "@/shared/types/stats"
+import { parseChapterStats, type ChapterStats } from "@/shared/types/stats"
 
 const URL = "/api/stats/royaume"
 
-/** @returns `null` when the server does not answer: nothing is shown then. */
+/** @returns `null` when the server does not answer statistics: nothing is shown then. */
 async function request(init?: RequestInit) {
   try {
     const response = await fetch(URL, init)
-    return response.ok ? ((await response.json()) as ChapterStats) : null
+    return response.ok ? parseChapterStats(await response.json()) : null
   } catch {
     return null
   }

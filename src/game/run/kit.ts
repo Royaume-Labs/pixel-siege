@@ -11,6 +11,7 @@ import type { Tunes } from "@/game/data/stations"
 import type { AttachmentLoadout } from "@/game/weapons/attachments"
 import { WEAPON_EVENTS } from "@/game/weapons/weapon-events"
 import { weaponBack } from "@/game/weapons/weapon-save"
+import type { WeaponRuntime } from "@/game/weapons/weapon-runtime"
 
 /** The knife of the arrival, carried where the big weapon will go. */
 export const KNIFE_ID = "axe"
@@ -123,7 +124,24 @@ export const keepClassMain = (game: Game) => {
   if (main) endedMain.set(game, { id: main.id, rarityIdx: main.rarityIdx })
   else endedMain.delete(game)
 }
-/** Give back to the local player what a save says they carried, `held` being the slot of the weapon they had in hand. */
+/**
+ * A weapon of a run taken up again wears what the class wears that day, as
+ * the skin it shows is the one worn that day: the attachments of the class's
+ * weapon of the same name, none on a weapon the class does not hold. The
+ * weapon stays the run's, its rarity, its levels and its rounds with it; its
+ * magazine takes the size the attachments give it, the rounds kept within.
+ */
+function wearsThatDay(game: Game, weapon: WeaponRuntime, mods: readonly string[]) {
+  const kit = game.runClassKit
+  const mine = kit?.main.id === weapon.id ? kit.main : kit?.side.id === weapon.id ? kit.side : undefined
+
+  weapon.attachments = { ...(mine?.attachments ?? {}) }
+  weapon.magSize = weapon.magazine(mods)
+  if (weapon.mag > weapon.magSize) weapon.mag = weapon.magSize
+  return weapon
+}
+
+/** Give back to the local player what a save says they carried, `held` being the slot of the weapon they had in hand; the attachments are the class's of that day. */
 export function restoreKit(game: Game, { weapons, mods, guard, supplies }: SavedKit, held?: number) {
   const player = game.player!
   player.supplies = { grenade: 0, medkit: 0, ...supplies }
@@ -140,7 +158,7 @@ export function restoreKit(game: Game, { weapons, mods, guard, supplies }: Saved
   for (const saved of weapons) {
     const weapon = weaponBack(game.weaponRegistry, saved, player.mods)
 
-    if (weapon) player.weaponry.pushStartingWeapon(weapon)
+    if (weapon) player.weaponry.pushStartingWeapon(wearsThatDay(game, weapon, player.mods))
   }
 
   if (held !== undefined && player.weaponry.weapons[held]) player.weaponry.curW = held

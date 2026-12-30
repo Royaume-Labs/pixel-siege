@@ -1,6 +1,8 @@
 /* What the page lends the game of the profile: what the level opens and the class of the next run. */
 import { unlocksAt } from "@/game/data/progression"
+import { KINGDOM_ARMS } from "@/game/data/kingdom-arms"
 import type { AttachmentLoadout } from "@/game/weapons/attachments"
+import { classWeapons } from "@/game/run/kit"
 import type { GameOptions } from "@/game/core/game-options"
 import type { Profile } from "@/ui/hooks/use-profile"
 
@@ -34,3 +36,15 @@ export const carriedOn =
 
     return held?.main.id === weapon ? held.main.attachments : held?.side.id === weapon ? held.side.attachments : undefined
   }
+
+/**
+ * The names of the weapons the class in use carries into a run, as the
+ * deployment says its equipment: the class's own, a weapon the level does
+ * not open giving way to the starter of its slot. `undefined` without a
+ * class, and the deployment says the difficulty's own.
+ */
+export const classWeaponNames = (profile: Profile | null): string[] | undefined => {
+  const kit = classKitOf(profile)
+
+  return kit && profile ? classWeapons(kit, profile.unlocks).map(({ id }) => KINGDOM_ARMS[id]?.name ?? id) : undefined
+}

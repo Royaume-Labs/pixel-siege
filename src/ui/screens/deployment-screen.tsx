@@ -56,6 +56,12 @@ export interface DeploymentScreenProps {
    * without a profile: all of them are open, as before.
    */
   openDifficulties?: readonly string[]
+  /**
+   * The weapons the class in use carries into the run, by name, for the
+   * equipment to say; absent without a profile: the difficulty's own are
+   * said, as before.
+   */
+  loadout?: readonly string[]
 }
 
 /**
@@ -63,10 +69,20 @@ export interface DeploymentScreenProps {
  *
  * `difficulties`: see `menu-screen.tsx`.
  */
-export function DeploymentScreen({ difficulties, difficulty, onDifficultyChange, bestScores, onBack, onDeploy, openDifficulties }: DeploymentScreenProps) {
+export function DeploymentScreen({
+  difficulties,
+  difficulty,
+  onDifficultyChange,
+  bestScores,
+  onBack,
+  onDeploy,
+  openDifficulties,
+  loadout,
+}: DeploymentScreenProps) {
   const formRef = useRef<HTMLFormElement>(null)
   const picked = difficulties.find((entry) => entry.id === difficulty)!
   const best = bestScores.find((entry) => entry.difficulty === difficulty)
+  const equipment = loadout ?? picked.weapons
   const shut = (id: string) => openDifficulties !== undefined && !openDifficulties.includes(id)
   const locked = shut(picked.id)
   const lockNote = locked ? `${lockedAt(difficultyLevel(picked.id) ?? 0)} requis pour ${picked.label.toLowerCase()}.` : undefined
@@ -144,7 +160,7 @@ export function DeploymentScreen({ difficulties, difficulty, onDifficultyChange,
         <div className="deployment__gear">
           <span className="deployment__info-label">Équipement</span>
           <div className="deployment__weapons">
-            {picked.weapons.map((weapon) => (
+            {equipment.map((weapon) => (
               <span key={weapon} className="deployment__weapon">
                 {weapon}
               </span>

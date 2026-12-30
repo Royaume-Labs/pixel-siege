@@ -41,6 +41,8 @@ export interface MenuScreenProps {
   profile?: Profile
   /** The difficulties the level of the player opens; absent without a profile. */
   openDifficulties?: readonly string[]
+  /** The weapons the class in use carries into a run, for the deployment to say; absent without a profile, and the difficulty's own are said, as before. */
+  deploymentWeapons?: readonly string[]
   /** The boosts of XP, read on their page of the home, opened by the entry of the home. */
   boosts?: BoostsScreenProps["boosts"]
   /** Whether the theme of the menus is cut, and what cuts or restores it. */
@@ -142,6 +144,7 @@ export function MenuScreen({
   standing,
   quests,
   openDifficulties,
+  deploymentWeapons,
   boosts,
   menuMuted,
   onMenuMusic,
@@ -328,6 +331,7 @@ export function MenuScreen({
         onDifficultyChange={setDifficulty}
         bestScores={bestScores}
         openDifficulties={openDifficulties}
+        loadout={deploymentWeapons}
         onBack={home}
         onDeploy={() => onPlay({ difficulty })}
       />,

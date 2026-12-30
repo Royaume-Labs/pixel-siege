@@ -126,7 +126,14 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
   const savedGames = useSavedGames()
 
   // The classes, the boost and the class of a run that ended: every answer is the server's.
-  const { classOffer, answerClassOffer, forgetClassOffer, locker: casier, openDifficulties } = useProgression(player, { game, state, savedGames })
+  const {
+    classOffer,
+    answerClassOffer,
+    forgetClassOffer,
+    locker: casier,
+    openDifficulties,
+    deploymentWeapons,
+  } = useProgression(player, { game, state, savedGames })
 
   const flow = useRunFlow({
     game,
@@ -315,6 +322,7 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
           onMenuMusic={toggleMenuMusic}
           difficulties={MENU_DIFFICULTIES}
           openDifficulties={openDifficulties}
+          deploymentWeapons={deploymentWeapons}
           boosts={boosts}
           bestScores={bestScores}
           trophies={trophies}

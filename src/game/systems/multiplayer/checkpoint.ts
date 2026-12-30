@@ -74,8 +74,8 @@ export interface CheckpointRun {
 export function parkedPlayer(player: Player): Parked {
   const { x, y, z } = player.position
   return {
-    // A stand-in carries the kit its machine sent.
-    kit: player.kit === undefined ? kitOf(player) : sentKit(player),
+    // A stand-in carries the kit its machine sent; the player of this machine, its own.
+    kit: player.kit === null ? kitOf(player) : sentKit(player),
     x: round(x),
     y: round(y),
     z: round(z),
