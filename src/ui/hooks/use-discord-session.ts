@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react"
 
 export interface DiscordProfile {
+  /** The Discord id of the player: where their portrait is read. */
+  id: string
   name: string
   avatarUrl: string
 }

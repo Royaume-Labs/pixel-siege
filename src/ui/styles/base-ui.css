@@ -12,7 +12,7 @@
 /* Fields and triggers share the button height. */
 .bui-control {
   width: 100%;
-  height: calc(44 * var(--ui-unit));
+  height: var(--control-height);
   min-width: 0;
   padding: 0 calc(12 * var(--ui-unit));
   font-family: var(--font-body);
@@ -95,6 +95,19 @@
   border-left-color: var(--color-accent);
 }
 
+/* A picture before the label of a tab: the thing the tab changes, as it is. */
+.bui-tab:has(.bui-tab__icon) {
+  display: flex;
+  align-items: center;
+  gap: calc(10 * var(--ui-unit));
+}
+
+.bui-tab__icon {
+  flex: none;
+  width: calc(28 * var(--ui-unit));
+  height: calc(28 * var(--ui-unit));
+}
+
 .bui-positioner {
   z-index: 40;
 }
@@ -120,6 +133,24 @@
 .bui-item:hover {
   color: var(--color-accent-ink);
   background: var(--color-accent);
+}
+
+/* A picture beside the name of an entry, as a weapon in a list of them. */
+.bui-item__image {
+  width: calc(56 * var(--ui-unit));
+  height: calc(28 * var(--ui-unit));
+  margin-right: calc(10 * var(--ui-unit));
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.bui-item:has(.bui-item__image) {
+  justify-content: flex-start;
+  align-items: center;
+}
+
+.bui-item:has(.bui-item__image) > :last-child {
+  margin-left: auto;
 }
 
 .bui-choice {

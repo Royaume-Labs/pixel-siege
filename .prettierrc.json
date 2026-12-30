@@ -4,5 +4,7 @@
   "singleQuote": false,
   "trailingComma": "all",
   "printWidth": 160,
-  "objectWrap": "collapse"
+  "objectWrap": "collapse",
+  "plugins": ["prettier-plugin-tailwindcss"],
+  "tailwindStylesheet": "./src/ui/styles/tailwind.css"
 }

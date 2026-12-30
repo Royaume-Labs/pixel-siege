@@ -39,6 +39,18 @@ const CLOTHES = {
   onRefresh: () => {},
 }
 
+/** The crates: never bought nor opened by these tests. */
+const CRATES = {
+  createScene: () => {
+    throw new Error("Never shown by these tests")
+  },
+  buying: false,
+  error: "",
+  onBuy: async () => null,
+  onCollected: () => {},
+  onPaid: () => {},
+}
+
 describe("MenuScreen", () => {
   let rendered: ReturnType<typeof renderElement> | null = null
 
@@ -78,6 +90,7 @@ describe("MenuScreen", () => {
         // The wardrobe is never opened by these tests.
         wardrobe={CLOTHES}
         shop={{
+          crates: CRATES,
           weapons: {
             account: null,
             createPreview: () => ({
@@ -98,10 +111,6 @@ describe("MenuScreen", () => {
         }}
         locker={{
           account: null,
-          createPreview: () => ({
-            show: () => new Promise(() => {}),
-            dispose: () => {},
-          }),
           onWear: () => {},
         }}
         savedWardrobe={{
@@ -115,6 +124,7 @@ describe("MenuScreen", () => {
   }
 
   const shopOf = (currency: "roy" | "test") => ({
+    crates: CRATES,
     weapons: {
       account: {
         currency,
@@ -179,29 +189,96 @@ describe("MenuScreen", () => {
     expect(container.querySelector(".trophy")!.textContent).toContain("Or")
   })
 
-  it("offers to start or resume a solo game on the home, without the old texts", () => {
-    const container = render({
-      savedGames: [{ id: "save-1", difficulty: "normal", wave: 3, score: 1200, savedAt: 1 }],
-      onResumeGame: () => {},
-      onDeleteGame: () => {},
-    })
+  const save = (id: string, wave: number) => ({ id, difficulty: "normal", wave, score: 1200, savedAt: 1 })
+
+  it("offers to start a run when none is under way, and nothing else, without the old texts", () => {
+    const container = render()
 
     expect(container.textContent).not.toContain("Opération Royaume")
     expect(container.textContent).not.toContain("Toute l’interface")
-    expect(container.textContent).toContain("Votre opérateur")
-    expect(button(container, "REPRENDRE")).toBeDefined()
+    // No soldier on the home: it is hidden there.
+    expect(container.textContent).not.toContain("Votre opérateur")
+    expect(container.querySelector(".home-screen canvas")).toBeNull()
     expect(button(container, "DÉMARRER UNE PARTIE")).toBeDefined()
-    click(button(container, "REPRENDRE")!)
-    expect(container.textContent).toContain("MES PARTIES")
+    expect(button(container, "REPRENDRE MA PARTIE")).toBeUndefined()
+    expect(button(container, "REPRENDRE")).toBeUndefined()
+    // The salons have their small way under the big one.
+    expect([...container.querySelectorAll(".home-screen button")].map((entry) => entry.textContent)).toEqual(["DÉMARRER UNE PARTIE", "MULTIJOUEUR"])
   })
 
-  it("has no logo on the home, and keeps the scene of the brand from what is read", () => {
+  it("offers to take the one run saved up again, and no way to start another", () => {
+    const onResumeGame = vi.fn()
+    const container = render({
+      savedGames: [save("save-1", 3)],
+      onResumeGame,
+      onDeleteGame: () => {},
+    })
+
+    expect(button(container, "REPRENDRE MA PARTIE")).toBeDefined()
+    expect(button(container, "DÉMARRER UNE PARTIE")).toBeUndefined()
+    expect(button(container, "CHOISIR LA PARTIE À GARDER")).toBeUndefined()
+
+    // No list of saved games any more: the run is taken up from the home.
+    click(button(container, "REPRENDRE MA PARTIE")!)
+    expect(onResumeGame).toHaveBeenCalledOnce()
+    expect(onResumeGame).toHaveBeenCalledWith("save-1")
+    expect(container.textContent).not.toContain("MES PARTIES")
+    expect(container.querySelector(".home-screen")).not.toBeNull()
+  })
+
+  it("asks a player who kept several runs to choose one, and lets them play none until then", () => {
+    const onResumeGame = vi.fn()
+    const onDeleteGame = vi.fn()
+    const container = render({
+      savedGames: [
+        save("save-1", 3),
+        save("save-2", 7),
+      ],
+      onResumeGame,
+      onDeleteGame,
+    })
+    const row = (wave: number) => [...container.querySelectorAll(".saved-game")].find((element) => element.textContent!.startsWith(`Vague ${wave} ·`))!
+    const dialogButton = (text: string) => [...document.querySelectorAll('[role="dialog"] button')].find((element) => element.textContent === text)!
+
+    expect(button(container, "CHOISIR LA PARTIE À GARDER")).toBeDefined()
+    expect(button(container, "DÉMARRER UNE PARTIE")).toBeUndefined()
+    expect(button(container, "REPRENDRE MA PARTIE")).toBeUndefined()
+
+    click(button(container, "CHOISIR LA PARTIE À GARDER")!)
+    expect(row(3)).toBeDefined()
+    expect(row(7)).toBeDefined()
+    expect(container.querySelector('[role="alert"]')!.textContent).toBe("Les autres parties seront supprimées. Cette action est irréversible.")
+
+    // Escape closes the question, and leaves the page only once it is gone.
+    click(row(3).querySelector("button")!)
+    expect(document.querySelector('[role="dialog"]')!.textContent).toContain("Vague 3 · NORMAL")
+    press("Escape")
+    expect(document.querySelector('[role="dialog"]')).toBeNull()
+    expect(row(7)).toBeDefined()
+    press("Escape")
+    expect(container.querySelector(".home-screen")).not.toBeNull()
+
+    // Nothing goes before the choice is confirmed; then the run kept stays.
+    click(button(container, "CHOISIR LA PARTIE À GARDER")!)
+    click(row(3).querySelector("button")!)
+    click(dialogButton("ANNULER"))
+    expect(onDeleteGame).not.toHaveBeenCalled()
+
+    click(row(3).querySelector("button")!)
+    click(dialogButton("GARDER"))
+    expect(onDeleteGame).toHaveBeenCalledOnce()
+    expect(onDeleteGame).toHaveBeenCalledWith("save-2")
+    expect(onResumeGame).not.toHaveBeenCalled()
+    expect(container.querySelector(".home-screen")).not.toBeNull()
+  })
+
+  it("has no logo on the home: the brand of the navigation is the logo alone", () => {
     const container = render()
     const brand = container.querySelector('[aria-label="Accueil"]')!
 
     expect(container.querySelector(".home-screen img")).toBeNull()
-    expect(brand.querySelector(".brand-scene")!.getAttribute("aria-hidden")).toBe("true")
-    expect(brand.querySelectorAll(".brand-zombie, .brand-soldier, .brand-heli")).toHaveLength(7)
+    expect(brand.querySelector(".top-nav__logo")).not.toBeNull()
+    expect(brand.querySelector(".brand-scene, .brand-zombie, .brand-soldier, .brand-heli")).toBeNull()
   })
 
   it("deploys with the picked difficulty and nothing else", () => {
@@ -224,51 +301,49 @@ describe("MenuScreen", () => {
     expect(button(container, "DÉMARRER UNE PARTIE")).toBeDefined()
   })
 
-  it("keeps the ways into a session disabled until a session layer is given", () => {
+  it("keeps the ways into a session disabled until a session layer is given", async () => {
+    games([])
     const container = render()
 
     click(button(container, "MULTIJOUEUR")!)
+    await settle()
 
-    // Tagged as still to come, so their text does not match exactly.
-    const entries = [...container.querySelectorAll("button")].filter(
-      (element) => element.textContent!.startsWith("HÉBERGER UNE PARTIE") || element.textContent!.startsWith("REJOINDRE PAR CODE"),
-    )
-    expect(entries.map((element) => element.disabled)).toEqual([true, true])
+    expect(["CRÉER LE SALON", "REJOINDRE"].map((text) => button(container, text)!.disabled)).toEqual([true, true])
     expect(container.textContent).toContain("Bientôt")
   })
 
   it("hosts, private then public, through the supplied callback", () => {
+    games([])
     const multiplayer = { onHost: vi.fn(), onJoin: vi.fn() }
     const container = render({ multiplayer })
 
     click(button(container, "MULTIJOUEUR")!)
-    click(button(container, "HÉBERGER UNE PARTIE")!)
 
-    const privacy = container.querySelector('[aria-label="Visibilité de la partie"]')!
-    expect([...privacy.querySelectorAll("button")].map((element) => element.getAttribute("aria-pressed"))).toEqual(["true", "false"])
-    click(button(container, "HÉBERGER")!)
+    const options = [...container.querySelectorAll('[role="radio"]')]
+    expect(options.map((option) => option.getAttribute("aria-checked"))).toEqual(["true", "false"])
+    click(button(container, "CRÉER LE SALON")!)
     expect(multiplayer.onHost).toHaveBeenLastCalledWith(false)
 
-    click(button(container, "PUBLIQUE")!)
-    expect([...privacy.querySelectorAll("button")].map((element) => element.getAttribute("aria-pressed"))).toEqual(["false", "true"])
-    click(button(container, "HÉBERGER")!)
+    click(options[1]!)
+    expect(options.map((option) => option.getAttribute("aria-checked"))).toEqual(["false", "true"])
+    click(button(container, "CRÉER LE SALON")!)
     expect(multiplayer.onHost).toHaveBeenLastCalledWith(true)
     expect(multiplayer.onHost).toHaveBeenCalledTimes(2)
   })
 
-  it("joins by code, offering the last game to resume, and goes back one screen per Escape", () => {
+  it("joins by code, offering the last game to resume, and goes back with Escape", () => {
+    games([])
     const multiplayer = { onHost: vi.fn(), onJoin: vi.fn(), previousCode: "ABC123" }
     const container = render({ multiplayer })
 
     click(button(container, "MULTIJOUEUR")!)
-    click(button(container, "REJOINDRE PAR CODE")!)
 
     // The code of the last game is offered again, as the server gave it.
-    expect(container.querySelector("input")!.value).toBe("ABC123")
-    click(button(container, "REPRENDRE")!)
+    expect((container.querySelector("input.ui-field__input") as HTMLInputElement).value).toBe("ABC123")
+    click(button(container, "REPRENDRE LE SALON")!)
     expect(multiplayer.onJoin).toHaveBeenLastCalledWith("ABC123")
 
-    const input = container.querySelector("input")!
+    const input = container.querySelector("input.ui-field__input")!
     const setValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!
     act(() => {
       setValue.call(input, " xyz789 ")
@@ -284,14 +359,12 @@ describe("MenuScreen", () => {
     })
     expect(button(container, "REJOINDRE")!.disabled).toBe(true)
 
-    // Back to the ways in, then back to the home.
-    press("Escape")
-    expect(button(container, "REJOINDRE PAR CODE")).toBeDefined()
+    // Back to the home.
     press("Escape")
     expect(container.querySelector(".home-screen")).not.toBeNull()
   })
 
-  it("lists the games, public and private, and takes up or joins one with a click", async () => {
+  it("lists the public games in the zone of the multiplayer home and joins one with a click", async () => {
     const room = (id: string, mine: boolean, open: boolean, players: number, wave: number, underway: boolean, paused = false) => ({
       id,
       code: id,
@@ -314,22 +387,16 @@ describe("MenuScreen", () => {
     const container = render({ multiplayer })
 
     click(button(container, "MULTIJOUEUR")!)
-    click(button(container, "LES PARTIES")!)
     await settle()
 
     const rooms = [...container.querySelectorAll(".rooms__room")]
-    expect(rooms.map((room) => room.textContent)).toEqual([
-      "LMNOP1 / 12 joueurs · en attenteREJOINDRE",
-      "STUVW3 / 12 joueurs · vague 12 · depuis 25 minREJOINDRE",
-      "PRIVÉE2 / 12 joueurs · en pause, vague 4 · depuis 25 minpar code",
-      "ABCDE0 / 12 joueurs · vague 7 · depuis 25 minREPRENDRE",
-    ])
-    // A private game of others is there to be seen, not to be entered without its code.
-    expect(rooms[2]!.querySelector("button")).toBeNull()
+    expect(rooms.map((room) => room.textContent)).toEqual(["1 / 12 · en attenteREJOINDRE", "3 / 12 · vague 12REJOINDRE"])
+    // A private game, this browser's included, is never in the list.
+    expect(container.textContent).not.toContain("ABCDE")
 
-    click(rooms[3]!.querySelector("button")!)
+    click(rooms[1]!.querySelector("button")!)
     expect(multiplayer.onJoin).toHaveBeenCalledOnce()
-    expect(multiplayer.onJoin).toHaveBeenCalledWith("ABCDE")
+    expect(multiplayer.onJoin).toHaveBeenCalledWith("STUVW")
   })
 
   it("says the games cannot be read", async () => {
@@ -337,7 +404,6 @@ describe("MenuScreen", () => {
     const container = render()
 
     click(button(container, "MULTIJOUEUR")!)
-    click(button(container, "LES PARTIES")!)
     await settle()
 
     expect(container.textContent).toContain("Impossible de lire la liste des parties.")
@@ -412,7 +478,7 @@ describe("MenuScreen", () => {
           currency: "roy" as const,
           balance: 9000,
           owned: [],
-          gifts: ["chevaliers:2"],
+          gifts: ["knights:2"],
         },
         saved: {
           look: {},
@@ -432,7 +498,7 @@ describe("MenuScreen", () => {
     rendered!.unmount()
     rendered = null
     expect(render({ shop }).querySelector(".gift-announcement")).toBeNull()
-    expect(window.sessionStorage.getItem(GIFT_LATER)).toBe("chevaliers:2")
+    expect(window.sessionStorage.getItem(GIFT_LATER)).toBe("knights:2")
 
     // Another visit: said again, and taking it opens its page in the shop.
     window.sessionStorage.clear()

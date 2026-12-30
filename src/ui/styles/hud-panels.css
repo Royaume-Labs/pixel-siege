@@ -290,9 +290,14 @@
   gap: calc(10 * var(--hud-unit));
 }
 
+.vitals__portrait {
+  position: relative;
+  flex-shrink: 0;
+}
+
 .vitals__head {
-  width: calc(64 * var(--hud-unit));
-  height: calc(64 * var(--hud-unit));
+  width: calc(72 * var(--hud-unit));
+  height: calc(72 * var(--hud-unit));
   object-fit: cover;
   object-position: top;
   background: var(--color-bg-overlay);
@@ -300,12 +305,68 @@
   border-bottom: 3px solid var(--color-accent);
 }
 
+/* The standing of the player: the level on the frame of the card, the XP of the level beside it, read as one line. */
+.hud .vitals__standing {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: calc(8 * var(--hud-unit));
+  margin: 0;
+  padding-left: calc(24 * var(--hud-unit));
+  color: var(--color-hud-muted);
+  font-size: calc(12 * var(--hud-unit));
+}
+
+/* The level: a badge straddling the left frame of the card, in the amber of the figures. */
+.vitals__level {
+  position: absolute;
+  top: 50%;
+  left: calc(-12 * var(--hud-unit) - 1px);
+  translate: -50% -50%;
+  padding: calc(2 * var(--hud-unit)) calc(8 * var(--hud-unit));
+  color: var(--color-accent);
+  background: var(--color-hud-panel);
+  border: 1px solid var(--color-accent);
+  font-size: calc(18 * var(--hud-unit));
+  line-height: 1.1;
+}
+
+.vitals__standing--ready .vitals__level {
+  position: static;
+  translate: none;
+}
+
+.vitals__standing small {
+  color: var(--color-text-faint);
+}
+
+/* The XP of the level: a thin bar and its count. */
+.vitals__xp-track {
+  flex: 1;
+  height: calc(4 * var(--hud-unit));
+  background: rgb(0 0 0 / 0.6);
+  border: 1px solid rgb(255 255 255 / 0.18);
+}
+
+.vitals__xp-fill {
+  display: block;
+  height: 100%;
+  background: var(--color-accent);
+  transition: width 160ms linear;
+}
+
+.hud .vitals__standing--ready {
+  color: var(--color-accent);
+  font-family: var(--font-mono);
+  letter-spacing: var(--track-wide);
+}
+
 /* The card sits on a plate of dark glass, like the weapons and the wave. */
 .vitals__body {
   display: flex;
   flex-direction: column;
   gap: calc(4 * var(--hud-unit));
-  padding: calc(8 * var(--hud-unit)) calc(14 * var(--hud-unit)) calc(8 * var(--hud-unit)) calc(12 * var(--hud-unit));
+  padding: calc(8 * var(--hud-unit)) calc(16 * var(--hud-unit)) calc(8 * var(--hud-unit)) calc(18 * var(--hud-unit));
 }
 
 .hud .vitals__name {
@@ -331,7 +392,7 @@
   display: flex;
   flex-direction: column;
   gap: calc(2 * var(--hud-unit));
-  width: calc(250 * var(--hud-unit));
+  width: calc(300 * var(--hud-unit));
 }
 
 .health-bar__track {
@@ -578,7 +639,7 @@ html.phone .hud .vitals {
   translate: -50% 0;
 }
 
-html.phone .vitals__head,
+html.phone .vitals__portrait,
 html.phone .hud .vitals__name,
 html.phone .hud .vitals__credits,
 html.phone .hud .compass-bar,

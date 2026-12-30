@@ -29,7 +29,7 @@ const Price = ({ value }: { value: number }) => (
 )
 
 /** The tiers of a characteristic: the ones reached lit. */
-function Tiers({ level, levels }: { level: number; levels: number }) {
+export function Tiers({ level, levels }: { level: number; levels: number }) {
   return (
     <span className="ui-tiers" role="img" aria-label={`Niveau ${formatNumber(level)} sur ${formatNumber(levels)}`}>
       {Array.from({ length: levels }, (_, index) => (

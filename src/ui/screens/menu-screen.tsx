@@ -1,7 +1,10 @@
 import type { Settings } from "@/shared/types/settings"
-import { useEffect, useState, type ReactNode } from "react"
+import { Fragment, lazy, Suspense, useEffect, useState, type ReactNode } from "react"
 import { outfitByKey, outfitKey } from "@/game/data/wardrobe"
+import type { Standing } from "@/game/data/progression"
 import { Button } from "@/ui/components/button"
+import { useBoostsLeft, BoostsScreen, type BoostsScreenProps } from "@/ui/screens/boosts-screen"
+import { BoostChip } from "@/ui/components/boost-chip"
 import { GiftAnnouncement } from "@/ui/components/gift-announcement"
 import { InstallPrompt } from "@/ui/components/install-prompt"
 import { Screen } from "@/ui/components/screen"
@@ -9,14 +12,17 @@ import { TopNav, type NavItem, type Profile } from "@/ui/components/top-nav"
 import { UpdatePrompt } from "@/ui/components/update-prompt"
 import { useGiftNotice } from "@/ui/hooks/use-gift-notice"
 import { useUnreadRelease } from "@/ui/hooks/use-unread-release"
+import type { SaveEntry } from "@/ui/hooks/use-saved-games"
 import { BestiaryScreen } from "@/ui/screens/bestiary-screen"
 import type { BestiaryEntry } from "@/ui/screens/bestiary-types"
 import { ChangelogScreen } from "@/ui/screens/changelog-screen"
 import { DeploymentScreen, type MenuDifficulty } from "@/ui/screens/deployment-screen"
-import { HomeHero, type HeroPreview } from "@/ui/screens/home-hero"
+import { NextUnlockCard } from "@/ui/components/next-unlock-card"
+import { RunInProgress } from "@/ui/components/run-in-progress"
+import { KeepGameScreen } from "@/ui/screens/keep-game-screen"
+import type { DevToolsScreenProps } from "@/ui/screens/dev-tools-screen"
 import { LockerScreen, type LockerScreenProps } from "@/ui/screens/locker-screen"
 import { MultiplayerScreen, type MultiplayerScreenProps } from "@/ui/screens/multiplayer-screen"
-import { SavedGamesScreen, type SavedGamesScreenProps } from "@/ui/screens/saved-games-screen"
 import { SettingsScreen } from "@/ui/screens/settings-screen"
 import { ShopScreen, type ShopScreenProps } from "@/ui/screens/shop-screen"
 import { BestScore, StatisticsScreen } from "@/ui/screens/statistics-screen"
@@ -26,11 +32,16 @@ import { WardrobeScreen, type WardrobeScreenProps } from "@/ui/screens/wardrobe-
 export interface MenuScreenProps {
   difficulties: MenuDifficulty[]
   onPlay: (choice: { difficulty: string }) => void
-  savedGames?: SavedGamesScreenProps["games"]
+  /** The solo runs saved on the server, the latest first: none, the one under way, or several to choose from. */
+  savedGames?: readonly SaveEntry[]
   onResumeGame?: (id: string) => void
   onDeleteGame?: (id: string) => void
   multiplayer?: Pick<MultiplayerScreenProps, "onHost" | "onJoin" | "previousCode">
   profile?: Profile
+  /** The difficulties the level of the player opens; absent without a profile. */
+  openDifficulties?: readonly string[]
+  /** The boosts of XP, read on their page of the home, opened by the entry of the home. */
+  boosts?: BoostsScreenProps["boosts"]
   /** Whether the theme of the menus is cut, and what cuts or restores it. */
   menuMuted?: boolean
   onMenuMusic?: () => void
@@ -41,59 +52,71 @@ export interface MenuScreenProps {
   onSettingsChange: (settings: Settings) => void
   shop: Omit<ShopScreenProps, "onBack">
   locker: Omit<LockerScreenProps, "onBack">
+  /** The tools of development, in a development build alone: the standing of the owner and the way to read the profile again. */
+  dev?: Omit<DevToolsScreenProps, "onBack">
+  /** Told the page open of the menu, `home` included: the panorama is drawn behind none of the casier. */
+  onViewChange?: (view: string) => void
   wardrobe: Omit<WardrobeScreenProps, "saved" | "onChange" | "onBack">
-  /** The soldier walking on the home screen, dressed with `savedWardrobe`. */
-  hero?: { createPreview?: (canvas: HTMLCanvasElement) => Promise<HeroPreview> }
+  /** Where the player stands, as the server says it: what comes next on the home; absent for a player not signed in. */
+  standing?: Standing
   savedWardrobe: WardrobeScreenProps["saved"]
   onWardrobeChange: WardrobeScreenProps["onChange"]
 }
 
-/** The home: the ways into a solo run on the left, the soldier of the player on the right. */
-function HomeScreen({
-  hero,
-  look,
-  canResume,
-  update,
-  gift,
-  onStart,
-  onResume,
-}: {
-  hero?: MenuScreenProps["hero"]
-  look: WardrobeScreenProps["saved"]["look"]
-  canResume: boolean
+const DevTools = import.meta.env.DEV ? lazy(() => import("@/ui/screens/dev-tools-screen")) : null
+
+/**
+ * The home: what comes next on the top left, the way into a game on the
+ * bottom left with the salons under it, the boosts on the bottom right. A
+ * run is started when none is under way, taken up again when one is saved,
+ * and chosen among several before either: never both. The soldier is not
+ * shown here.
+ */
+const HomeScreen = ({ standing, saved, update, gift, chip, onStart, onResume, onChoose, onSalons }: {
+  standing?: MenuScreenProps["standing"]
+  saved: readonly SaveEntry[]
   /** A release the player has not read, said under the ways into a game. */
   update?: ReactNode
   /** A skin given, said over the home as a wave is. */
   gift?: ReactNode
+  /** The chip of the XP boost, bottom right. */
+  chip?: ReactNode
   onStart: () => void
   onResume: () => void
-}) {
-  return (
-    <Screen label="Menu principal" className="home-screen">
-      <div className="home-screen__intro">
+  onChoose: () => void
+  /** The salons: the multiplayer page. */
+  onSalons: () => void
+}) => (
+  <Screen label="Menu principal" className="home-screen">
+    <div className="flex min-h-full w-full flex-col items-start justify-between gap-16">
+      {standing && <NextUnlockCard standing={standing} />}
+      <div className="flex w-full max-w-340 flex-col items-start gap-12">
         <h1 className="ui-heading__kicker">Menu principal</h1>
-        <div className="home-screen__actions">
-          {canResume ? (
-            <>
-              <Button variant="primary" onClick={onResume}>
-                REPRENDRE
-              </Button>
-              <Button onClick={onStart}>DÉMARRER UNE PARTIE</Button>
-            </>
-          ) : (
-            <Button variant="primary" onClick={onStart}>
-              DÉMARRER UNE PARTIE
-            </Button>
-          )}
-        </div>
+        {saved.length === 1 && <RunInProgress run={saved[0]!} />}
+        {saved.length > 1 ? (
+          <Button variant="primary" className="w-full" onClick={onChoose}>
+            CHOISIR LA PARTIE À GARDER
+          </Button>
+        ) : saved.length === 1 ? (
+          <Button variant="primary" className="w-full" onClick={onResume}>
+            REPRENDRE MA PARTIE
+          </Button>
+        ) : (
+          <Button variant="primary" className="w-full" onClick={onStart}>
+            DÉMARRER UNE PARTIE
+          </Button>
+        )}
+        <Button size="small" onClick={onSalons}>
+          MULTIJOUEUR
+        </Button>
         {update}
       </div>
-      <HomeHero createPreview={hero?.createPreview} look={look} />
-      <InstallPrompt />
-      {gift}
-    </Screen>
-  )
-}
+    </div>
+    {chip}
+    <InstallPrompt />
+    {gift}
+  </Screen>
+)
 
 /**
  * Main menu flow: home, mode choice, then solo deployment or multiplayer.
@@ -109,6 +132,9 @@ export function MenuScreen({
   onDeleteGame,
   multiplayer,
   profile,
+  standing,
+  openDifficulties,
+  boosts,
   menuMuted,
   onMenuMusic,
   bestScores = [],
@@ -118,14 +144,26 @@ export function MenuScreen({
   onSettingsChange,
   shop,
   locker,
+  dev,
+  onViewChange,
   wardrobe,
-  hero,
   savedWardrobe,
   onWardrobeChange,
 }: MenuScreenProps) {
   const [view, setView] = useState(() => (new URLSearchParams(window.location.search).has("updates") ? "updates" : "home"))
   const [difficulty, setDifficulty] = useState("normal")
   const home = () => setView("home")
+  const boostsLeft = useBoostsLeft(boosts)
+
+  useEffect(() => {
+    onViewChange?.(view)
+  }, [view, onViewChange])
+  /** Counts the entries of the navigation: entered again, a page starts over and the section it had open is closed. */
+  const [visit, setVisit] = useState(0)
+  const go = (view: Parameters<typeof setView>[0]) => {
+    setVisit((count) => count + 1)
+    setView(view)
+  }
 
   useEffect(() => {
     if (window.location.search) window.history.replaceState(null, "", window.location.pathname)
@@ -148,17 +186,17 @@ export function MenuScreen({
     {
       label: "MULTIJOUEUR",
       active: view === "multiplayer",
-      onSelect: () => setView("multiplayer"),
+      onSelect: () => go("multiplayer"),
     },
     {
       label: "VESTIAIRE",
       active: view === "wardrobe",
-      onSelect: () => setView("wardrobe"),
+      onSelect: () => go("wardrobe"),
     },
     {
       label: "CASIER",
       active: view === "locker",
-      onSelect: () => setView("locker"),
+      onSelect: () => go("locker"),
     },
     // Skins are only sold for real ROY.
     ...(canShop
@@ -167,24 +205,34 @@ export function MenuScreen({
             label: "BOUTIQUE",
             active: view === "shop",
             shine: true,
-            onSelect: () => setView("shop"),
+            onSelect: () => go("shop"),
           },
         ]
       : []),
     {
       label: "BESTIAIRE",
       active: view === "bestiary",
-      onSelect: () => setView("bestiary"),
+      onSelect: () => go("bestiary"),
     },
     {
       label: "STATISTIQUES",
       active: view === "statistics",
-      onSelect: () => setView("statistics"),
+      onSelect: () => go("statistics"),
     },
+    // The tools of the owner: a development build alone, and a player signed in.
+    ...(DevTools && dev && profile
+      ? [
+          {
+            label: "DEV",
+            active: view === "dev",
+            onSelect: () => go("dev"),
+          },
+        ]
+      : []),
   ]
 
   const framed = (page: ReactNode) => (
-    <>
+    <Fragment key={visit}>
       <TopNav
         profile={profile}
         items={items}
@@ -196,7 +244,7 @@ export function MenuScreen({
         onMenuMusic={onMenuMusic}
       />
       {page}
-    </>
+    </Fragment>
   )
 
   if (view === "settings") {
@@ -225,17 +273,43 @@ export function MenuScreen({
   }
 
   if (view === "locker") {
-    return framed(<LockerScreen {...locker} onBack={home} />)
+    return framed(<LockerScreen {...locker} createShowcase={locker.createShowcase ?? shop.createShowcase} onBack={home} />)
   }
 
   if (view === "bestiary") {
     return framed(<BestiaryScreen zombies={bestiary} onBack={home} />)
   }
 
+  if (view === "boosts" && boosts) {
+    return framed(<BoostsScreen boosts={boosts} onBack={home} />)
+  }
+
   if (view === "statistics") return framed(<StatisticsScreen difficulties={difficulties} bestScores={bestScores} weapons={trophies} onBack={home} />)
 
-  if (view === "saved" && onResumeGame && onDeleteGame) {
-    return framed(<SavedGamesScreen games={savedGames} difficulties={difficulties} onResume={onResumeGame} onDelete={onDeleteGame} onBack={home} />)
+  if (view === "dev" && DevTools && dev) {
+    return framed(
+      <Suspense fallback={null}>
+        <DevTools {...dev} onBack={home} />
+      </Suspense>,
+    )
+  }
+
+  // Only a home that can take a run up again, and forget one, holds the runs saved.
+  const saved = onResumeGame && onDeleteGame ? savedGames : []
+
+  if (view === "keep" && onDeleteGame && saved.length > 1) {
+    return framed(
+      <KeepGameScreen
+        games={saved}
+        difficulties={difficulties}
+        onKeep={(id) => {
+          for (const { id: other } of saved) if (other !== id) onDeleteGame(other)
+
+          home()
+        }}
+        onBack={home}
+      />,
+    )
   }
 
   if (view === "solo") {
@@ -245,6 +319,7 @@ export function MenuScreen({
         difficulty={difficulty}
         onDifficultyChange={setDifficulty}
         bestScores={bestScores}
+        openDifficulties={openDifficulties}
         onBack={home}
         onDeploy={() => onPlay({ difficulty })}
       />,
@@ -257,12 +332,14 @@ export function MenuScreen({
 
   return framed(
     <HomeScreen
-      hero={hero}
-      look={savedWardrobe.look}
-      canResume={savedGames.length > 0 && !!onResumeGame && !!onDeleteGame}
+      chip={boosts && <BoostChip boosts={boosts} left={boostsLeft} onOpen={() => go("boosts")} />}
+      standing={standing}
+      onSalons={() => go("multiplayer")}
+      saved={saved}
       update={release && prompt ? <UpdatePrompt release={release} onRead={() => setView("updates")} onLater={markLater} /> : undefined}
       onStart={() => setView("solo")}
-      onResume={() => setView("saved")}
+      onResume={() => saved[0] && onResumeGame?.(saved[0].id)}
+      onChoose={() => setView("keep")}
       gift={
         notice.show && gifts.length > 0 ? (
           <GiftAnnouncement

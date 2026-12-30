@@ -9,6 +9,7 @@ import { StatBar } from "@/ui/components/stat-bar"
 import { difficultyImage } from "@/ui/difficulty-image"
 import { useEscape } from "@/ui/hooks/use-escape"
 import { formatNumber } from "@/ui/screens/hud-format"
+import { difficultyLevel, lockedAt } from "@/ui/screens/level-up-wording"
 
 const BRIEFINGS: Readonly<Record<string, string>> = {
   easy: "Reconnaissance. Ennemis fragiles, butin généreux.",
@@ -49,6 +50,12 @@ export interface DeploymentScreenProps {
   bestScores: BestScore[]
   onBack: () => void
   onDeploy: () => void
+  /**
+   * The difficulties the level of the player opens; the others are shown
+   * shut, with the level that opens them, and cannot be deployed on. Absent
+   * without a profile: all of them are open, as before.
+   */
+  openDifficulties?: readonly string[]
 }
 
 /**
@@ -56,10 +63,13 @@ export interface DeploymentScreenProps {
  *
  * `difficulties`: see `menu-screen.tsx`.
  */
-export function DeploymentScreen({ difficulties, difficulty, onDifficultyChange, bestScores, onBack, onDeploy }: DeploymentScreenProps) {
+export function DeploymentScreen({ difficulties, difficulty, onDifficultyChange, bestScores, onBack, onDeploy, openDifficulties }: DeploymentScreenProps) {
   const formRef = useRef<HTMLFormElement>(null)
   const picked = difficulties.find((entry) => entry.id === difficulty)!
   const best = bestScores.find((entry) => entry.difficulty === difficulty)
+  const shut = (id: string) => openDifficulties !== undefined && !openDifficulties.includes(id)
+  const locked = shut(picked.id)
+  const lockNote = locked ? `${lockedAt(difficultyLevel(picked.id) ?? 0)} requis pour ${picked.label.toLowerCase()}.` : undefined
 
   useEffect(() => formRef.current!.querySelector<HTMLElement>("[data-checked]")!.focus(), [])
   useEscape(onBack)
@@ -74,6 +84,9 @@ export function DeploymentScreen({ difficulties, difficulty, onDifficultyChange,
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault()
+
+    if (locked) return
+
     onDeploy()
   }
 
@@ -91,14 +104,29 @@ export function DeploymentScreen({ difficulties, difficulty, onDifficultyChange,
         <Heading title="DÉPLOIEMENT" subtitle="Préparez la mission" />
         <OptionGroup
           legend="Difficulté"
-          options={difficulties.map((entry) => ({ value: entry.id, label: entry.label, image: difficultyImage(entry.id) }))}
+          options={difficulties.map((entry) => {
+            const level = difficultyLevel(entry.id)
+
+            return {
+              value: entry.id,
+              label: entry.label,
+              image: difficultyImage(entry.id),
+              disabled: shut(entry.id),
+              badge: shut(entry.id) && level !== undefined ? lockedAt(level) : undefined,
+            }
+          })}
           value={difficulty}
           onChange={onDifficultyChange}
         />
         <div className="deployment__bar">
-          <Button type="submit" variant="primary">
+          <Button type="submit" variant="primary" disabled={locked}>
             DÉPLOYER
           </Button>
+          {lockNote && (
+            <p className="ui-note" role="status">
+              {lockNote}
+            </p>
+          )}
         </div>
       </form>
       <Panel className="menu-screen__brief">

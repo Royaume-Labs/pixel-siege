@@ -1,6 +1,7 @@
-import { useEffect, useState, type RefObject } from "react"
+import { useEffect, useRef, useState, type RefObject } from "react"
 import { CORE_EVENTS, GAME_STATES, type GameState } from "@/game/core/constants"
 import { Game } from "@/game/core/game"
+import type { DifficultyId } from "@/game/data/difficulties"
 import { DEFAULT_LOOK, WARDROBE_COLLECTIONS, WARDROBE_SLOTS } from "@/game/data/wardrobe"
 import type { RoyWallet } from "@/game/net/roy-wallet"
 import { PROGRESSION_EVENTS } from "@/game/systems/progression/progression-system"
@@ -9,8 +10,10 @@ import type { KingdomMap } from "@/game/world/royaume/kingdom-map"
 import { World } from "@/game/world/world"
 import { saveZombieKill, saveZombieSeen } from "@/ui/hooks/use-bestiary"
 import { createKillReport } from "@/app/kill-report"
+import { progressionKey, type ClassKit, type RunProfile } from "@/app/profile-run"
 import type { PlayerKill, PlayMode } from "@/shared/types/telemetry"
 import { currentSettings, saveSettings } from "@/ui/hooks/use-settings"
+import type { XpGain } from "@/ui/hooks/use-profile"
 import { saveWeaponKill } from "@/ui/hooks/use-weapon-kills"
 import type { HudUpdate } from "@/ui/screens/hud-types"
 import type { Wardrobe } from "@/ui/screens/wardrobe-screen"
@@ -29,6 +32,15 @@ export interface GameParts {
   maps: KingdomMap
   wallet: RoyWallet
   saves: RunSaves
+  /** Whether the profile was read, `null` included: the game waits for it, a short while at most. */
+  profileKnown: boolean
+  /** What the level of the player opens and the class of the next run, read when the game is created. */
+  progression?: {
+    profile?: RunProfile
+    classKit?: ClassKit | null
+  }
+  /** Sends the XP of a cleared wave, the king's fall told with the last one, and answers what the server counted, and whether it counted the run; absent, nothing is sent. */
+  reportXp?: (wave: number, difficulty: DifficultyId, kills: number, king?: { mode: PlayMode }) => Promise<XpGain | null>
 }
 
 function toggleMute() {
@@ -61,19 +73,59 @@ function saveView(view: string) {
   }
 }
 
-/** Creates the game of the page on its canvas, and follows what it publishes. */
-export function useGame(canvasRef: RefObject<HTMLCanvasElement | null>, { maps, wallet, saves }: GameParts) {
+/** How long the page waits for the profile before creating the game: a server that does not answer keeps nobody waiting. */
+export const PROFILE_WAIT_MS = 1500
+
+/**
+ * Creates the game of the page on its canvas, and follows what it publishes.
+ * The game is created once the profile is known, so that it is created with
+ * what the level opens and the class of the player, and never again: a game
+ * swapped under the page would leave every effect and preview of `App` on a
+ * disposed one. What the profile holds is given again to the same game when
+ * it changes; a run under way keeps the kit it started with.
+ */
+export function useGame(canvasRef: RefObject<HTMLCanvasElement | null>, { maps, wallet, saves, profileKnown, progression, reportXp }: GameParts) {
   const [game, setGame] = useState<Game | null>(null)
   const [failed, setFailed] = useState(false)
   const [live, setLive] = useState<HudUpdate | null>(null)
   const [wardrobe, setWardrobe] = useState<Wardrobe | null>(null)
   /** Variants met for the first time, still to be announced, in order. */
   const [discoveries, setDiscoveries] = useState<string[]>([])
+  /** Levels passed, still to be announced, in order. */
+  const [levelUps, setLevelUps] = useState<number[]>([])
+  /** Read at the creation and at each report; never a dependency, since the game is created once. */
+  const latest = useRef({ progression, reportXp })
 
   useEffect(() => {
+    latest.current = { progression, reportXp }
+  }, [progression, reportXp])
+
+  const [waited, setWaited] = useState(false)
+  useEffect(() => {
+    if (profileKnown) return undefined
+
+    const timer = window.setTimeout(() => setWaited(true), PROFILE_WAIT_MS)
+    return () => window.clearTimeout(timer)
+  }, [profileKnown])
+  const ready = profileKnown || waited
+
+  /** What the game holds of the profile: given again when it changes, never by a new game. */
+  const applied = useRef<string | null>(null)
+  const wanted = progressionKey(progression?.profile, progression?.classKit)
+  useEffect(() => {
+    if (!game || applied.current === wanted) return
+
+    applied.current = wanted
+    game.setProgression(progression?.profile, progression?.classKit ?? null)
+  }, [game, wanted, progression?.profile, progression?.classKit])
+
+  useEffect(() => {
+    if (!ready) return undefined
+
     // Developer helpers: `?seed=ABC&overview&hour=22`.
     const params = new URLSearchParams(window.location.search)
     let created: Game
+    const { profile, classKit } = latest.current.progression ?? {}
 
     try {
       created = new Game({
@@ -85,12 +137,17 @@ export function useGame(canvasRef: RefObject<HTMLCanvasElement | null>, { maps, 
         wallet,
         overview: params.has("overview"),
         hour: params.has("hour") ? Number(params.get("hour")) : undefined,
+        profile,
+        classKit: classKit ?? undefined,
       })
     } catch (error) {
       console.error("Cannot start the game", error)
       setFailed(true)
       return undefined
     }
+
+    // Created with what the profile holds: the next change alone is given again.
+    applied.current = progressionKey(profile, classKit)
 
     const unsubscribe = created.events.on(CORE_EVENTS.HUD_UPDATED, setLive)
     // First or third person: kept from one visit to the next, and followed when a run is taken up again.
@@ -106,12 +163,40 @@ export function useGame(canvasRef: RefObject<HTMLCanvasElement | null>, { maps, 
       body: JSON.stringify(body),
     })
 
+    /** The kills gathered since the last report, sent to the telemetry; their count is returned for the XP. */
     const sendKills = () => {
       const kills = report.take()
 
-      if (!kills) return
+      if (!kills) return 0
 
       void fetch("/api/telemetry/kills", json({ ...kills, mode: mode() })).catch(() => undefined)
+      return Object.values(kills.kills).reduce((sum, count) => sum + count, 0)
+    }
+
+    /**
+     * The XP of a cleared wave: the server alone counts it, the replays, the
+     * boost and the first fall of the king. An answer that failed is not sent
+     * again. Answers whether the server counted the run itself, once it was
+     * told, `false` at once when there is nothing to tell.
+     */
+    const sendXp = (wave: number, kills: number, king?: { mode: PlayMode }): Promise<boolean> => {
+      if (wave < 1) return Promise.resolve(false)
+
+      const { reportXp } = latest.current
+
+      if (!reportXp) return Promise.resolve(false)
+
+      return reportXp(wave, created.difficulty.id, kills, king)
+        .then((gain) => {
+          if (gain?.levelUps.length) {
+            // There is no level-up sound yet: the discovery of the bestiary stands in for it.
+            if (created.state === GAME_STATES.PLAYING) created.playInterfaceSound("discovery")
+            setLevelUps((queue) => [...queue, ...gain.levelUps])
+          }
+
+          return gain?.counted === true
+        })
+        .catch(() => false)
     }
 
     /** The wave the run stands on, said once per wave: pausing again and again says nothing more. */
@@ -125,6 +210,9 @@ export function useGame(canvasRef: RefObject<HTMLCanvasElement | null>, { maps, 
       void fetch("/api/telemetry/waves", json({ wave, mode: mode() })).catch(() => undefined)
     }
 
+    /** The last wave cleared, whose XP waits for the start of the next one. */
+    let clearedWave = 0
+
     // The run is kept on the server whole, wherever it may be left.
     const keep = () => {
       const save = created.squad.save()
@@ -134,11 +222,20 @@ export function useGame(canvasRef: RefObject<HTMLCanvasElement | null>, { maps, 
     }
     const unsubscribeSave = created.events.on(PROGRESSION_EVENTS.WAVE_STARTED, () => {
       void wallet.refresh()
-      sendKills()
+      const kills = sendKills()
+
       keep()
+
+      if (clearedWave) {
+        sendXp(clearedWave, kills)
+        clearedWave = 0
+      }
     })
-    // A wave finished is the best the player ever did, said at once.
-    const unsubscribeCleared = created.events.on(PROGRESSION_EVENTS.WAVE_CLEARED, sendWave)
+    // A wave finished is the best the player ever did, said at once; its XP goes at the start of the next one.
+    const unsubscribeCleared = created.events.on(PROGRESSION_EVENTS.WAVE_CLEARED, () => {
+      sendWave()
+      clearedWave = created.progression?.wave ?? 0
+    })
     // A run is kept whole where it may be left from, and once a menu closed on what it decided.
     const unsubscribeWhere = created.events.on(CORE_EVENTS.GAME_STATE_CHANGED, ({ state, previousState }: {
       state: GameState
@@ -167,9 +264,17 @@ export function useGame(canvasRef: RefObject<HTMLCanvasElement | null>, { maps, 
     const unsubscribeEnded = created.events.on("run-ended", ({ victory }: {
       victory: boolean
     }) => {
-      sendKills()
+      // The last wave, cleared or not: its kills are worth XP once the player reached it; the king's fall ends the run.
+      const wave = clearedWave || created.progression?.wave || 0
+      const kills = sendKills()
+      clearedWave = 0
 
-      void fetch("/api/telemetry/runs", json({ wave: created.progression?.wave ?? 1, victory, mode: mode() })).catch(() => undefined)
+      // The king is told first, and the server counts the run it ends when it pays his fall: the game counts it only when the server could not.
+      void sendXp(wave, kills, victory ? { mode: mode() } : undefined).then((counted) => {
+        if (counted) return
+
+        void fetch("/api/telemetry/runs", json({ wave: created.progression?.wave ?? 1, victory, mode: mode() })).catch(() => undefined)
+      })
     })
     const unsubscribeKills = created.events.on(CORE_EVENTS.WEAPON_KILL, ({ weaponId }: { weaponId: string }) => saveWeaponKill(weaponId))
     const unsubscribeSeen = created.events.on(CORE_EVENTS.ZOMBIE_SEEN, ({ kind, wave }: {
@@ -230,7 +335,7 @@ export function useGame(canvasRef: RefObject<HTMLCanvasElement | null>, { maps, 
 
       created.dispose()
     }
-  }, [canvasRef, maps, wallet, saves])
+  }, [canvasRef, maps, wallet, saves, ready])
 
   return {
     game,
@@ -241,5 +346,8 @@ export function useGame(canvasRef: RefObject<HTMLCanvasElement | null>, { maps, 
     wardrobe,
     discovery: discoveries[0],
     nextDiscovery: () => setDiscoveries((queue) => queue.slice(1)),
+    /** The next level to announce, one at a time and in order. */
+    levelUp: levelUps[0],
+    nextLevelUp: () => setLevelUps((queue) => queue.slice(1)),
   }
 }

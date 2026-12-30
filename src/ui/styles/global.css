@@ -54,8 +54,22 @@
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
   --duration: 180ms;
 
-  /* The chamfer cut of a button or a card, in units. */
-  --cut: 10;
+  /* One height for the controls of a default size: a button, a field, a select. */
+  --control-height: calc(44 * var(--ui-unit));
+
+  /* One spacing for the headings: a title over its subtitle, a heading over its page. */
+  --heading-gap: calc(2 * var(--ui-unit));
+  --heading-space: calc(16 * var(--ui-unit));
+
+  /* One layout for the tiles of every home: the padding of a tile, the gap between what it holds, the gap from its title to its description, and the light of its hairline under the pointer. */
+  --tile-pad: calc(16 * var(--ui-unit));
+  --tile-gap: calc(12 * var(--ui-unit));
+  --tile-title-gap: var(--heading-gap);
+  --tile-glow: 0 0 0 1px var(--color-accent) inset;
+
+  /* The plate the menus draw over the scene: translucent, the scene blurred behind it. */
+  --plate: rgb(8 9 11 / 0.78);
+  --plate-blur: blur(calc(6 * var(--ui-unit)));
 }
 
 * {

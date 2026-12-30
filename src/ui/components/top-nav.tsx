@@ -1,12 +1,37 @@
-import { BrandScene } from "@/ui/components/brand-scene"
 import { classNames } from "@/ui/components/class-names"
 import { RoyIcon } from "@/ui/components/roy-icon"
+import { formatNumber, toPercent } from "@/ui/screens/hud-format"
+import { PRESTIGE_READY } from "@/ui/components/vitals"
+import type { Standing } from "@/game/data/progression"
+
+/** The level of the player on the card of the navigation, with the XP of the level as a thin bar; the last level says the prestige is ready. */
+const TopNavLevel = ({ standing }: { standing: Standing }) => (
+  <p className="flex items-center gap-6 text-[length:calc(var(--ui-unit)*11)] text-text-dim">
+    <span className="hud-figure">Niveau {formatNumber(standing.level)}</span>
+    {standing.ready ? (
+      <span className="tracking-wider text-accent">{PRESTIGE_READY}</span>
+    ) : (
+      <span
+        className="border-white/18 bg-black/60 block h-[calc(var(--ui-unit)*3)] w-72 border"
+        role="progressbar"
+        aria-label={`Expérience du niveau ${formatNumber(standing.level)}`}
+        aria-valuemin={0}
+        aria-valuemax={standing.needed}
+        aria-valuenow={Math.min(standing.into, standing.needed)}
+      >
+        <span className="block h-full bg-accent" style={{ width: `${toPercent(standing.into, standing.needed)}%` }} />
+      </span>
+    )}
+  </p>
+)
 
 export interface Profile {
   name: string
   avatarUrl: string
   /** ROY balance, `null` when unknown. */
   roy: number | null
+  /** Where the player stands, as the server says it; absent for a player not signed in. */
+  standing?: Standing
 }
 
 export interface NavItem {
@@ -44,16 +69,16 @@ const UPDATES = "M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"
 const GEAR =
   "M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"
 
+/** The logo of the game, as the owner drew it: decorative inside a button that says where it goes. */
+export function BrandLogo({ named }: { named: boolean }) {
+  return <img className="top-nav__logo" src="/assets/ui/brand/logo.png" alt={named ? "Pixel Siege 3D" : ""} width={640} height={320} />
+}
+
 /** The name of the game, its kingdom under siege; a way home when `onHome` is given. */
 const Brand = ({ onHome }: {
   onHome?: () => void
 }) => {
-  const content = (
-    <>
-      Pixel <b>Siege</b>
-      <BrandScene />
-    </>
-  )
+  const content = <BrandLogo named={!onHome} />
   return onHome ? (
     <button type="button" className="top-nav__brand" aria-label="Accueil" onClick={onHome}>
       {content}
@@ -131,6 +156,7 @@ export function TopNav({ profile, items = [], unreadUpdates = 0, onHome, onSetti
                   {new Intl.NumberFormat("fr-FR").format(profile.roy)} ROY
                 </p>
               )}
+              {profile.standing && <TopNavLevel standing={profile.standing} />}
             </div>
           </div>
         )}

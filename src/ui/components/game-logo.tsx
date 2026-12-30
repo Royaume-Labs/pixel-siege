@@ -1,4 +1,4 @@
-/** Logo of the current chapter, used as the heading of the title screens. */
+/** The logo of the game, the image the owner gave: « PIXEL » over « SIEGE », on a transparent ground. */
 export function GameLogo() {
-  return <img className="game-logo" src="/assets/ui/royaume-logo.png" alt="Pixel Siege 3D, Opération Royaume" width={1086} height={362} />
+  return <img className="game-logo" src="/assets/ui/brand/logo-large.png" alt="Pixel Siege 3D" width={1086} height={543} />
 }

@@ -4,12 +4,16 @@ import { renderElement } from "@/ui/test-helpers/render-element"
 import { WeaponPanel } from "@/ui/components/weapon-panel"
 
 const PISTOL = {
+  id: "pistol",
   name: "PIOCHE-9",
   type: "PISTOLET",
   model: "pistol",
   rarity: { name: "COMMUN", color: "#cfc7e6" },
   magazine: 12,
   reserve: 0,
+  skin: "base",
+  tunes: {},
+  tuneLevels: 1,
 }
 
 const RIFLE = { ...PISTOL, name: "PULSE-R", model: "m4a1", magazine: 30, reserve: 120 }

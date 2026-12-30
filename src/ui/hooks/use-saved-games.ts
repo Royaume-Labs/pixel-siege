@@ -48,6 +48,13 @@ function write(entries: SaveEntry[]) {
 
 const others = (id: string) => parseSaveEntries(read()).filter((entry) => entry.id !== id)
 
+/** The server keeps one save per player: it refuses another and says which one the player holds. */
+export class SaveHeld extends Error {
+  constructor(readonly held: SaveEntry) {
+    super("A save is held already")
+  }
+}
+
 /** Write the game over the one `id`, or as a new one. @returns Its id. */
 async function send(id: string | null, game: SavedGame) {
   const body = JSON.stringify(game)
@@ -62,6 +69,18 @@ async function send(id: string | null, game: SavedGame) {
 
   if (!saved) {
     const response = await fetch("/api/games", { method: "POST", body })
+
+    if (response.status === 409) {
+      // The save the player holds is listed here and now: the home offers to resume it.
+      const held = ((await response.json()) as { game?: Omit<SaveEntry, "savedAt"> }).game
+
+      if (held && typeof held.id === "string") {
+        const entry = { ...held, savedAt: Date.now() }
+
+        write([entry, ...others(entry.id)])
+        throw new SaveHeld(entry)
+      }
+    }
 
     if (!response.ok) throw new Error(`Save failed: ${response.status}`)
 

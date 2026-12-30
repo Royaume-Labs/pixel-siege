@@ -18,7 +18,7 @@
 }
 
 .menu-screen__column .ui-heading {
-  margin-bottom: calc(28 * var(--ui-unit));
+  margin-bottom: var(--heading-space);
 }
 
 .menu-screen__column .ui-heading__title {
@@ -145,13 +145,13 @@
 .menu-screen__column--page {
   width: min(calc(480 * var(--ui-unit)), 100%);
   padding: calc(20 * var(--ui-unit)) calc(24 * var(--ui-unit)) calc(24 * var(--ui-unit)) calc(22 * var(--ui-unit));
-  background: rgb(8 9 11 / 0.78);
+  background: var(--plate);
   border-left: 3px solid var(--color-accent);
-  backdrop-filter: blur(calc(6 * var(--ui-unit)));
+  backdrop-filter: var(--plate-blur);
 }
 
 .menu-screen__column--page .ui-heading {
-  margin-bottom: calc(16 * var(--ui-unit));
+  margin-bottom: var(--heading-space);
 }
 
 /* Inside such a page, RETOUR follows the content instead of floating over it. */
@@ -230,6 +230,84 @@ html:not(.phone) .menu-screen__column--page .ui-back {
   color: var(--color-accent-ink);
   background: var(--color-accent);
   border-color: var(--color-accent);
+}
+
+/* MULTIJOUEUR: a way in on each tile of the row, its controls under its title. The tiles are those of every home: no spacing of their own. */
+.multiplayer__sections {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 2fr);
+}
+
+@media (max-width: 1000px) {
+  .multiplayer__sections {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* The radio as the difficulties are: two tiles side by side, its legend said over them. */
+.ui-home-tile .ui-options {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--tile-gap);
+  margin: 0;
+}
+
+/* The games of the server, in their card alone: a line each under the title, the separator between them, the list scrolls inside. */
+.multiplayer__games {
+  min-height: 0;
+}
+
+.multiplayer__games .rooms {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-height: 0;
+  max-height: none;
+  margin: 0 calc(-1 * var(--tile-pad)) calc(-1 * var(--tile-pad));
+  overflow-y: auto;
+}
+
+/* A line of the list is no card: the players and the state on the left, the way in on the right, no hover. */
+.multiplayer__games .rooms__room {
+  grid-template-columns: minmax(0, 1fr) auto;
+  padding: var(--tile-gap) var(--tile-pad);
+}
+
+.multiplayer__games .rooms__room:hover {
+  background: none;
+  border-left-color: transparent;
+}
+
+.multiplayer__games .rooms__room:last-child {
+  border-bottom: 0;
+}
+
+/* Nothing to join: said in the content of the tile, as the rest. */
+.multiplayer__empty {
+  margin: 0;
+  font-size: calc(28 * var(--ui-unit));
+  text-align: center;
+}
+
+.multiplayer__join {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--tile-gap);
+  margin: 0;
+}
+
+.multiplayer__join .ui-field {
+  flex: 1;
+  min-width: 0;
+}
+
+.multiplayer__join .ui-field__input {
+  text-transform: uppercase;
+}
+
+.multiplayer__crowd {
+  font-family: var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-accent);
 }
 
 /* End of run: a mission report. */
@@ -379,73 +457,3 @@ html:not(.phone) .menu-screen__column--page .ui-back {
   }
 }
 
-/* Home: the soldier walks on the right, the ways into the game on the left. */
-.home-screen .ui-screen__body {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  align-items: center;
-  gap: calc(32 * var(--ui-unit));
-}
-
-/* A named column of ways in, each as wide as the others. */
-.home-screen__intro {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: calc(14 * var(--ui-unit));
-  width: min(calc(340 * var(--ui-unit)), 100%);
-}
-
-.home-screen__actions {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: calc(10 * var(--ui-unit));
-}
-
-.home-screen__actions .ui-button {
-  min-height: calc(52 * var(--ui-unit));
-  font-size: calc(17 * var(--ui-unit));
-}
-
-.home-screen__actions .ui-button--primary {
-  min-height: calc(64 * var(--ui-unit));
-  font-size: calc(22 * var(--ui-unit));
-}
-
-.home-screen__hero {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  align-self: stretch;
-  min-height: calc(380 * var(--ui-unit));
-  margin: 0;
-  padding: calc(16 * var(--ui-unit)) calc(20 * var(--ui-unit)) calc(18 * var(--ui-unit));
-  background: radial-gradient(ellipse at 50% 35%, rgb(240 180 60 / 0.1), transparent 58%), linear-gradient(180deg, rgb(24 27 31 / 0.55), rgb(8 9 11 / 0.35));
-  border: 1px solid var(--color-line);
-  border-left: 3px solid var(--color-accent);
-}
-
-.home-screen__canvas {
-  width: 100%;
-  height: calc(480 * var(--ui-unit));
-  max-height: 62vh;
-}
-
-.home-screen__hero-tag {
-  position: absolute;
-  right: calc(16 * var(--ui-unit));
-  bottom: calc(12 * var(--ui-unit));
-  font-family: var(--font-mono);
-  font-size: calc(12 * var(--ui-unit));
-  letter-spacing: var(--track-wide);
-  text-transform: uppercase;
-  color: var(--color-text-dim);
-}
-
-.home-screen__hero-error {
-  margin: 0;
-  color: var(--color-text-dim);
-}

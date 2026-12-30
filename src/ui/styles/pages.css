@@ -122,8 +122,9 @@
   background: var(--tier, var(--color-line-strong));
 }
 
-/* Saved games: one line per game, the actions on its right. */
-.saved-game {
+/* Saved games, and the boosts: one line per thing, the actions on its right. */
+.saved-game,
+.boost-row {
   display: grid;
   grid-template-columns: 1fr auto;
   align-items: center;
@@ -131,7 +132,8 @@
   padding: calc(12 * var(--ui-unit)) calc(16 * var(--ui-unit));
 }
 
-.saved-game__actions {
+.saved-game__actions,
+.boost-row__actions {
   display: flex;
   grid-row: 1 / -1;
   gap: calc(8 * var(--ui-unit));
@@ -204,14 +206,6 @@ html:not(.phone) .install-prompt {
   display: flex;
   gap: calc(10 * var(--ui-unit));
   margin-top: calc(14 * var(--ui-unit));
-}
-
-/* The ROY coin, sized by the text around it. */
-.roy-icon {
-  width: 1.1em;
-  height: 1.1em;
-  margin-right: 0.3em;
-  vertical-align: -0.2em;
 }
 
 /* Mises à jour: the versions on the left, the notes of the picked one on the right. */

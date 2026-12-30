@@ -5,6 +5,8 @@ export type BaseSelectProps = Omit<Select.Root.Props<string>, "items"> & {
   items: {
     value: string
     label: string
+    /** A picture beside the name, in the list. */
+    image?: string
   }[]
 }
 
@@ -20,6 +22,7 @@ export function BaseSelect({ label, items, ...rest }: BaseSelectProps) {
             <Select.List>
               {items.map((item) => (
                 <Select.Item key={item.value} value={item.value} className="bui-item">
+                  {item.image && <img className="bui-item__image" src={item.image} alt="" loading="lazy" />}
                   <Select.ItemText>{item.label}</Select.ItemText>
                   <Select.ItemIndicator>■</Select.ItemIndicator>
                 </Select.Item>

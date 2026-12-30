@@ -80,6 +80,16 @@
   color: var(--color-accent);
 }
 
+/* What a shut difficulty waits for: over the picture, top left. */
+.deployment .ui-option__badge {
+  position: absolute;
+  top: calc(12 * var(--ui-unit));
+  left: calc(12 * var(--ui-unit));
+  padding: calc(3 * var(--ui-unit)) calc(6 * var(--ui-unit));
+  color: var(--color-text);
+  background: rgb(6 7 9 / 0.8);
+}
+
 .deployment .menu-screen__brief {
   grid-column: 2;
   grid-row: 2 / 4;
@@ -324,37 +334,135 @@
   text-align: center;
 }
 
-/* Inventory: the weapons on the left, the picked one in large on the right. */
-.arsenal {
+/*
+ * The inventory: the page of a weapon of the casier, read only, its three rows
+ * kept as they are: the title with the tabs, the weapon on its stage and its
+ * card, the tiles under on the whole width. The weapons carried stand in a
+ * column on the left of the stage, what the run carries at their foot. The
+ * tabs and their page are laid out by the page itself.
+ */
+.ui-page:has(.weapon-page.inventory) {
+  grid-template-columns: minmax(calc(190 * var(--ui-unit)), 0.6fr) minmax(0, 1.3fr) minmax(0, 0.9fr);
+  grid-template-areas:
+    "heading heading tabs"
+    "carried stage   side"
+    "bottom  bottom  bottom";
+}
+
+.inventory__carried {
+  grid-area: carried;
+  display: flex;
+  flex-direction: column;
+  gap: calc(8 * var(--ui-unit));
+  min-height: 0;
+  overflow-y: auto;
+}
+
+/* A weapon carried: the card of the casier, its silhouette beside its name, its rarity and its ammunition; the key of the slot in hand. */
+.inventory__carried .ui-card {
+  position: relative;
   display: grid;
-  grid-template-columns: calc(240 * var(--ui-unit)) minmax(0, 1fr);
-  gap: calc(16 * var(--ui-unit));
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto auto auto;
+  align-items: center;
+  column-gap: calc(10 * var(--ui-unit));
+  min-height: var(--control-height);
+  text-align: left;
 }
 
-.arsenal__list {
-  display: flex;
-  flex-direction: column;
-  gap: calc(6 * var(--ui-unit));
-}
-
-.arsenal__list [aria-pressed="true"],
-.arsenal__detail {
-  padding: calc(14 * var(--ui-unit)) calc(16 * var(--ui-unit));
-}
-
-.arsenal__detail {
-  display: flex;
-  flex-direction: column;
-  gap: calc(6 * var(--ui-unit));
-}
-
-.arsenal__preview {
-  display: block;
-  width: 100%;
-  height: calc(150 * var(--ui-unit));
+.inventory__icon {
+  grid-row: 1 / 4;
+  width: calc(84 * var(--ui-unit));
+  height: calc(36 * var(--ui-unit));
   object-fit: contain;
   image-rendering: pixelated;
-  filter: drop-shadow(0 calc(6 * var(--ui-unit)) calc(10 * var(--ui-unit)) rgb(0 0 0 / 0.6));
+  /* The icons are dark: a white silhouette reads on the card. */
+  filter: brightness(0) invert(1);
+}
+
+.inventory__carried .ui-card__title,
+.inventory__carried .ui-card__description {
+  grid-column: 2;
+}
+
+.inventory__carried .ui-kbd {
+  position: absolute;
+  top: calc(6 * var(--ui-unit));
+  right: calc(6 * var(--ui-unit));
+}
+
+/* What the run carries, at the foot of the column: a thin panel a supply, as the HUD counts them. */
+.inventory__supplies {
+  display: flex;
+  gap: calc(6 * var(--ui-unit));
+  margin-top: auto;
+}
+
+.inventory__supply {
+  display: flex;
+  align-items: center;
+  gap: calc(6 * var(--ui-unit));
+  padding: calc(4 * var(--ui-unit)) calc(8 * var(--ui-unit)) calc(4 * var(--ui-unit)) calc(4 * var(--ui-unit));
+  font-size: calc(16 * var(--ui-unit));
+}
+
+.inventory__supply img {
+  width: calc(30 * var(--ui-unit));
+  height: calc(22 * var(--ui-unit));
+  object-fit: contain;
+}
+
+/* The mods take the room of the stage and of the card: a card each, read only. */
+.inventory__mods {
+  grid-column: 2 / 4;
+  grid-row: 2 / 4;
+  min-height: 0;
+  padding: calc(4 * var(--ui-unit)) 0;
+  overflow-y: auto;
+}
+
+.inventory__mods .ui-card-grid {
+  margin-top: 0;
+}
+
+.inventory__mod.ui-card {
+  cursor: default;
+}
+
+.inventory__mod .ui-card__description {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(4 * var(--ui-unit));
+}
+
+@media (max-width: 1000px) {
+  .ui-page:has(.weapon-page.inventory) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto auto auto auto;
+    grid-template-areas:
+      "heading"
+      "tabs"
+      "carried"
+      "stage"
+      "side"
+      "bottom";
+  }
+
+  .inventory__carried {
+    flex-direction: row;
+    flex-wrap: wrap;
+    overflow: auto;
+  }
+
+  .inventory__supplies {
+    margin-top: 0;
+  }
+
+  .inventory__mods {
+    grid-column: 1;
+    grid-row: 4 / 7;
+  }
 }
 
 @media (max-width: 1000px) {

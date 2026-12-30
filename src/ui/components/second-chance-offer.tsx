@@ -17,8 +17,8 @@ const formatNumber = new Intl.NumberFormat("fr-FR").format
 
 /**
  * The player is down: a few seconds to buy the second chance of the run, or
- * to give the run up. The keyboard decides as well as the buttons,
- * since the mouse is still held by the game.
+ * to give the run up. The keyboard decides as well as the buttons: the game
+ * lets the pointer go while the offer stands.
  */
 export function SecondChanceOffer({ offer, buyKey, declineKey, onBuy, onDecline }: SecondChanceOfferProps) {
   return (

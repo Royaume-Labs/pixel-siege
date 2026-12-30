@@ -16,10 +16,11 @@ export function useLivePreview<T extends { dispose(): void }>(
   useEffect(() => {
     if (!create) return undefined
 
+    const canvas = canvasRef.current!
     let created: T | null = null
     let left = false
 
-    create(canvasRef.current!)
+    create(canvas)
       .then(async (value) => {
         if (left) return value.dispose()
 
@@ -29,11 +30,16 @@ export function useLivePreview<T extends { dispose(): void }>(
       })
       .catch((error: unknown) => {
         console.warn("Cannot show the picture", error)
-        if (!left) setFailed(true)
+        // A canvas nothing is drawn on is a blank square: the page shows what stands around it instead.
+        if (!left) {
+          canvas.style.visibility = "hidden"
+          setFailed(true)
+        }
       })
     return () => {
       left = true
       created?.dispose()
+      canvas.style.visibility = ""
       setPreview(null)
     }
   }, [create, canvasRef])

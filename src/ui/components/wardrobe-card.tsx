@@ -1,40 +1,37 @@
 import type { ButtonHTMLAttributes } from "react"
 import { CardButton } from "@/ui/components/card-button"
-import { PadlockIcon } from "@/ui/components/padlock-icon"
+import { classNames } from "@/ui/components/class-names"
+import { PictureLayers } from "@/ui/components/picture-layers"
 import { RoyPrice } from "@/ui/components/wardrobe-offer"
 
 export interface WardrobeCardProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   label: string
   /** The piece worn, under the name of its slot. */
   detail?: string
+  /** The picture in layers, a piece each; none, the empty square. */
+  layers?: readonly {
+    src: string
+    fallback?: string
+  }[]
+  /** A class of the picture: `ui-layers--bust` shows a whole soldier by his bust. */
   picture?: string
   selected?: boolean
-  /** Greyed, with a padlock; `price` is then the one to pay. */
-  locked?: boolean
+  /** What the piece costs: said under its name, where it is for sale. */
   price?: number | null
-  /** The picture is still to come: the empty square says so. */
-  loading?: boolean
   onClick: () => void
 }
 
-export function WardrobeCard({ label, detail, picture, selected, locked, price, loading, onClick, ...rest }: WardrobeCardProps) {
+export function WardrobeCard({ label, detail, layers = [], picture, selected, price, onClick, ...rest }: WardrobeCardProps) {
   return (
     <CardButton
-      className={`wardrobe__card${locked ? " wardrobe__card--locked" : ""}`}
-      title={picture ? <img src={picture} alt="" /> : <span className={`wardrobe__blank${loading ? " wardrobe__blank--loading" : ""}`} />}
+      className="wardrobe__card"
+      title={layers.length ? <PictureLayers layers={layers} className={classNames("wardrobe__picture", picture)} /> : <span className="wardrobe__blank" />}
       description={
-        locked ? (
-          <>
-            <PadlockIcon />
-            {label}
-            {price != null && <RoyPrice amount={price} />}
-          </>
-        ) : (
-          <>
-            {label}
-            {detail && <small className="wardrobe__piece">{detail}</small>}
-          </>
-        )
+        <>
+          {label}
+          {detail && <small className="wardrobe__piece">{detail}</small>}
+          {price != null && <RoyPrice amount={price} />}
+        </>
       }
       aria-pressed={selected}
       onClick={onClick}

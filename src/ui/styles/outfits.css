@@ -4,35 +4,9 @@
  * holds and what it costs.
  */
 
-/* What is still to come is said at the top of the list, over the cards. */
-.shop__loading {
-  position: sticky;
-  top: 0;
-  z-index: 2;
-  margin: 0 0 calc(8 * var(--ui-unit));
-  padding: calc(6 * var(--ui-unit)) calc(12 * var(--ui-unit));
-  font-family: var(--font-mono);
-  font-size: calc(13 * var(--ui-unit));
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  text-align: center;
-  color: var(--color-accent);
-  background: rgb(8 9 11 / 0.94);
-  border: 1px solid var(--color-line-strong);
-}
-
-/* A picture on its way: the empty place sweeps slowly. */
-.outfit__picture--loading,
-.wardrobe__blank--loading,
-.outfit-page__thumb--loading {
-  background: linear-gradient(100deg, rgb(255 255 255 / 0.03) 30%, rgb(255 255 255 / 0.1) 50%, rgb(255 255 255 / 0.03) 70%) 0 0 / 200% 100%;
-  animation: picture-loading 1.4s linear infinite;
-}
-
-@keyframes picture-loading {
-  to {
-    background-position: -200% 0;
-  }
+/* The head of a shop of skins: as compact as the casier's, for the room of the list. */
+.ui-screen:has(.outfits) .ui-heading__title {
+  font-size: calc(40 * var(--ui-unit));
 }
 
 /* The list of the skins: it takes the height left and scrolls alone. */
@@ -41,6 +15,17 @@
   min-height: 0;
   padding: calc(2 * var(--ui-unit)) calc(6 * var(--ui-unit)) calc(6 * var(--ui-unit)) calc(2 * var(--ui-unit));
   overflow-y: auto;
+}
+
+/* The one canvas of a list's hovers: in the list, never out of it. */
+.list-live {
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.list-live--away {
+  visibility: hidden;
 }
 
 /* The canvas the pictures of the cards are taken through: kept off the screen, never hidden. */
@@ -87,7 +72,7 @@
 
 .outfits__grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(calc(200 * var(--ui-unit)), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(calc(170 * var(--ui-unit)), 1fr));
   gap: calc(10 * var(--ui-unit));
   margin-top: calc(8 * var(--ui-unit));
 }
@@ -127,6 +112,50 @@
   object-fit: cover;
   object-position: 50% 0;
   image-rendering: pixelated;
+}
+
+/* A skin of the soldier: the picture square above, the soldier whole from head to feet, the name and the price under; no taller than that. */
+.outfit--soldier {
+  aspect-ratio: auto;
+}
+
+.outfit--soldier::after {
+  content: none;
+}
+
+.outfit--soldier .outfit__picture {
+  position: relative;
+  inset: auto;
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: contain;
+}
+
+.outfit--soldier .outfit__text {
+  position: relative;
+  inset: auto;
+  padding: calc(2 * var(--ui-unit)) calc(10 * var(--ui-unit)) calc(8 * var(--ui-unit));
+}
+
+.outfit--soldier .outfit__name {
+  font-size: calc(20 * var(--ui-unit));
+  text-shadow: none;
+}
+
+.outfit--soldier .outfit__price {
+  margin-top: calc(2 * var(--ui-unit));
+}
+
+/* How many pieces of the skin are owned: the same tag, at the corner where the glyphs of the weapon skins are. */
+.outfit__rarity--held {
+  left: auto;
+  right: calc(8 * var(--ui-unit));
+  font-family: var(--font-mono);
+  letter-spacing: 0.06em;
+  color: var(--color-text-dim);
+  border-color: var(--color-line-strong);
 }
 
 .outfit__rarity {
@@ -182,16 +211,6 @@
   letter-spacing: var(--track);
   text-transform: uppercase;
   color: var(--color-accent);
-}
-
-.outfit__left {
-  display: block;
-  margin-top: calc(2 * var(--ui-unit));
-  font-size: calc(12 * var(--ui-unit));
-  font-weight: 600;
-  letter-spacing: var(--track);
-  text-transform: uppercase;
-  color: var(--color-text-dim);
 }
 
 .outfit:hover,

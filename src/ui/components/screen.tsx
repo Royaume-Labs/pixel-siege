@@ -1,7 +1,7 @@
 import type { ReactNode } from "react"
 import { classNames } from "@/ui/components/class-names"
 
-export type ScreenVeil = "menu" | "blur" | "dim"
+export type ScreenVeil = "menu" | "blur" | "dim" | "solid"
 
 export interface KeyHint {
   keys: string

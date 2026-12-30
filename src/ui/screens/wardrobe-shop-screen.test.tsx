@@ -6,10 +6,10 @@ import { formatNumber } from "@/ui/screens/hud-format"
 import { renderElement } from "@/ui/test-helpers/render-element"
 import { WardrobeShopScreen, type WardrobeShopScreenProps } from "@/ui/screens/wardrobe-shop-screen"
 
-const KNIGHTS = WARDROBE_COLLECTIONS.find(({ id }) => id === "chevaliers")!
+const KNIGHTS = WARDROBE_COLLECTIONS.find(({ id }) => id === "knights")!
 const BOTS = WARDROBE_COLLECTIONS.find(({ id }) => id === "bots")!
 /** The second skin of the knights, every piece of it for sale. */
-const BLACK = outfitOf("chevaliers", 2)!
+const BLACK = outfitOf("knights", 2)!
 
 const props = (): WardrobeShopScreenProps => ({
   slots: WARDROBE_SLOTS,
@@ -19,10 +19,10 @@ const props = (): WardrobeShopScreenProps => ({
   account: {
     currency: "roy",
     balance: 9000,
-    owned: ["ch_casque_02"],
+    owned: ["knights_helmet_02"],
     gifts: [],
   },
-  owned: new Set(["ch_casque_02"]),
+  owned: new Set(["knights_helmet_02"]),
   onBuy: vi.fn(async () => "paid" as const),
   onBuyOutfit: vi.fn(async () => "paid" as const),
   onClaimGift: vi.fn(async () => "claimed" as const),
@@ -50,10 +50,8 @@ const names = (selector: string) => [...document.querySelectorAll(selector)].map
 
 const card = (text: string) => [...document.querySelectorAll(".outfit")].find((entry) => entry.querySelector(".outfit__name")!.textContent === text)!
 
-const collection = (title: string) => [...document.querySelectorAll(".shop-pieces__collection")].find((entry) => entry.getAttribute("aria-label") === title)!
-
-const cardsOf = (title: string, slot: string) =>
-  [...collection(title)!.querySelectorAll("h3")].find((heading) => heading.textContent === slot)!.nextElementSibling!.querySelectorAll(".ui-card")
+/** The line of a piece on the page of a skin. */
+const rowOf = (name: string) => [...document.querySelectorAll(".outfit-page__row")].find((entry) => entry.textContent!.includes(name))!
 
 describe("WardrobeShopScreen", () => {
   let rendered: ReturnType<typeof renderElement> | null = null
@@ -99,7 +97,7 @@ describe("WardrobeShopScreen", () => {
         .dispatchEvent(new MouseEvent("click", { bubbles: true }))
     })
 
-    expect(onBuyOutfit).toHaveBeenCalledWith("chevaliers", 2)
+    expect(onBuyOutfit).toHaveBeenCalledWith("knights", 2)
     expect(onChange).not.toHaveBeenCalled()
     expect(document.querySelector(".purchase-announcement")!.textContent).toContain("Boutique")
     expect(document.querySelector(".purchase-announcement")!.textContent).toContain("Chevalier Noir")
@@ -117,37 +115,41 @@ describe("WardrobeShopScreen", () => {
     expect(onChange).toHaveBeenCalledWith({ look: BLACK.pieces })
   })
 
-  it("shows the pieces one by one, sells one on a second click, and puts an owned one on", async () => {
-    const { onBuy, onChange } = show()
+  it("lists the skins alone, with no selector and no page of separate pieces", () => {
+    show()
 
-    click(button("PIÈCES SÉPARÉES"))
-    expect(names(".shop-pieces__collection .outfits__name")).toEqual(["Chevaliers", "Bots du Royaume"])
-    // The owned piece first, then the others with a padlock and their price.
-    const helmets = [...cardsOf("Chevaliers", "Casque")]
-    expect(helmets[0]!.textContent).toBe("Heaume noirPossédée")
-    expect(helmets.slice(1).every((entry) => entry.classList.contains("wardrobe__card--locked") && entry.textContent!.endsWith("700"))).toBe(true)
+    expect(document.body.textContent).not.toContain("PIÈCES SÉPARÉES")
+    expect(document.body.textContent).not.toContain("SKINS COMPLETS")
+    expect(document.querySelectorAll(".outfits__grid .outfit--soldier")).toHaveLength(names(".outfit__name").length)
+    // Every skin in its layers: the soldier under its pieces, in colour.
+    expect(document.querySelector(".outfits__grid .ui-layers__locked, .wardrobe__card--locked")).toBeNull()
+    expect(document.querySelectorAll(".outfits__grid .outfit--soldier img").length).toBeGreaterThan(WARDROBE_SLOTS.length)
+  })
 
-    const heaume = helmets.find((entry) => entry.textContent!.startsWith("Heaume du Royaume"))!
-    click(heaume)
-    expect(document.querySelector(".wardrobe__offer")!.textContent).toContain("Épique")
-    expect(onBuy).not.toHaveBeenCalled()
+  it("shows one picture on a card, at rest as under the pointer: no living model takes its place", async () => {
+    const shown = vi.fn(async () => {})
+    rendered = renderElement(
+      <WardrobeShopScreen
+        {...props()}
+        createPreview={async () => ({
+          show: shown,
+          turn: () => {},
+          thumbnail: async () => "",
+          dispose: () => {},
+        })}
+      />,
+    )
+    await act(async () => {})
+    const skin = card("Chevalier Noir")!
+    const pictures = [...skin.querySelectorAll(".outfit__picture img")]
 
-    click(buyFor())
-    expect(onBuy).not.toHaveBeenCalled()
+    await act(async () => skin.dispatchEvent(new PointerEvent("pointerover", { bubbles: true })))
 
-    await act(async () => {
-      ;[...document.querySelectorAll('[role="dialog"] button')]
-        .find((entry) => entry.textContent === "ACHETER")!
-        .dispatchEvent(new MouseEvent("click", { bubbles: true }))
-    })
-
-    expect(onBuy).toHaveBeenCalledWith("ch_casque_01")
-    expect(document.querySelector(".purchase-announcement")!.textContent).toContain("Achat réussi")
-
-    click(helmets[0]!)
-    expect(onChange).toHaveBeenLastCalledWith({
-      look: { ...DEFAULT_LOOK, casque: "ch_casque_02" },
-    })
+    // The same images, and no canvas in the list.
+    expect([...skin.querySelectorAll(".outfit__picture img")]).toEqual(pictures)
+    expect(skin.hasAttribute("data-live")).toBe(false)
+    expect(document.querySelector(".outfits canvas")).toBeNull()
+    expect(shown).not.toHaveBeenCalled()
   })
 
   it("sells one piece from the contents of a skin on a second click, and nothing whole", async () => {
@@ -155,7 +157,7 @@ describe("WardrobeShopScreen", () => {
     const camail = KNIGHTS.pieces.find(({ name }) => name === "Camail noir")!
 
     click(card("Chevalier Noir")!)
-    const row = [...document.querySelectorAll(".outfit-page__row")].find((entry) => entry.textContent!.includes("Camail noir"))!
+    const row = rowOf("Camail noir")
     // The way to its page, and its purchase: nothing else on the line.
     expect(row.querySelectorAll("button")).toHaveLength(2)
     const buy = [...row.querySelectorAll("button")].find((entry) => entry.textContent!.startsWith("ACHETER POUR"))!
@@ -175,17 +177,24 @@ describe("WardrobeShopScreen", () => {
     expect(document.querySelector(".purchase-announcement")!.textContent).toContain("Camail noir")
   })
 
-  it("opens the page of a piece from the contents of a skin", () => {
-    show()
+  it("opens the page of a piece from its skin, and goes back a level on Escape each time", () => {
+    const { onBack } = show()
 
     click(card("Chevalier Noir")!)
-    const face = document.querySelectorAll(".outfit-page__piece")[1]!
-    expect(face.textContent).toContain("Camail noir")
-    click(face)
+    click(rowOf("Camail noir").querySelector(".outfit-page__piece")!)
 
-    expect(document.querySelector(".shop-character")).not.toBeNull()
+    expect(document.querySelector(".ui-heading__title")!.textContent).toBe("Camail noir")
     expect(document.querySelector(".wardrobe__offer")!.textContent).toContain("Camail noir")
     expect(buyFor().textContent).toContain("ACHETER POUR")
+
+    // A piece to its skin, the skin to the list, the list to the shop's home.
+    press("Escape")
+    expect(document.querySelector(".ui-heading__title")!.textContent).toBe("Chevalier Noir")
+    press("Escape")
+    expect(document.querySelector(".outfits")).not.toBeNull()
+    expect(onBack).not.toHaveBeenCalled()
+    press("Escape")
+    expect(onBack).toHaveBeenCalledTimes(1)
   })
 
   it("says so where nothing is for sale", () => {
@@ -221,11 +230,9 @@ describe("WardrobeShopScreen", () => {
     expect(buyFor().disabled).toBe(true)
     expect(document.querySelector(".outfit__deal")!.textContent).toContain("Pas assez de ROY.")
 
-    press("Escape")
-    click(button("PIÈCES SÉPARÉES"))
-    click([...cardsOf("Chevaliers", "Casque")].find((entry) => entry.classList.contains("wardrobe__card--locked"))!)
-    expect(buyFor().disabled).toBe(true)
-    expect(document.querySelector(".wardrobe__offer")!.textContent).toContain("Pas assez de ROY.")
+    const buys = [...document.querySelectorAll<HTMLButtonElement>(".outfit-page__row button")].filter((entry) => entry.textContent!.startsWith("ACHETER POUR"))
+    expect(buys).toHaveLength(WARDROBE_SLOTS.length)
+    expect(buys.every((entry) => entry.disabled)).toBe(true)
   })
 
   it("says a skin is given, and hands it over in one click", async () => {
@@ -233,8 +240,8 @@ describe("WardrobeShopScreen", () => {
       account: {
         currency: "roy",
         balance: 0,
-        owned: ["ch_casque_02"],
-        gifts: ["chevaliers:2"],
+        owned: ["knights_helmet_02"],
+        gifts: ["knights:2"],
       },
     })
 
@@ -248,7 +255,7 @@ describe("WardrobeShopScreen", () => {
     expect(document.querySelector('[role="dialog"]')).toBeNull()
 
     await act(async () => click(button("ACCEPTER LE CADEAU")))
-    expect(onClaimGift).toHaveBeenCalledWith("chevaliers:2")
+    expect(onClaimGift).toHaveBeenCalledWith("knights:2")
     expect(onBuyOutfit).not.toHaveBeenCalled()
     expect(onChange).not.toHaveBeenCalled()
     expect(document.querySelector(".purchase-announcement")!.textContent).toContain("Cadeau reçu")

@@ -5,22 +5,32 @@ one amber accent, display type. Styles: `../styles/ui.css`,
 `../styles/choices.css`, `../styles/pages.css`, `../styles/base-ui.css`. The
 tokens (colours, fonts, motion) are in `../styles/global.css`.
 
-| Component              | Use it for                                                 |
-| ---------------------- | ---------------------------------------------------------- |
-| `Panel`                | a plate of the interface; `as` picks the element           |
-| `Heading`              | a title with a kicker and a subtitle, `victory` / `defeat` |
-| `Button`               | `primary` (one per screen), `secondary`, `nav`, `small`    |
-| `MenuList`             | a vertical stack of actions, numbered, arrow keys          |
-| `Screen`               | full-screen view with a key hint bar                       |
-| `PageScreen`           | a titled page reached from a menu, with RETOUR             |
-| `Dialog`               | modal, or sheet with `placement="right"`, `left`, `bottom` |
-| `ConfirmDialog`        | a question before an action that loses something           |
-| `PurchaseAnnouncement` | the title card of a successful purchase, gone after 1.8 s  |
-| `OptionGroup`          | one choice among a few (difficulty, crosshair)             |
-| `CardButton`           | one-shot picks in a `ui-card-grid` (mods, stations)        |
-| `TextField`            | labelled input (seed, code)                                |
-| `Gauge`                | a bar filled to a share, coloured by the parent's `color`  |
-| `StatBar`              | a labelled value on a gauge                                |
+| Component                 | Use it for                                                                  |
+| ------------------------- | --------------------------------------------------------------------------- |
+| `Panel`                   | a plate of the interface; `as` picks the element                            |
+| `Heading`                 | a title with a kicker and a subtitle, `victory` / `defeat`                  |
+| `Button`                  | `primary` (one per screen), `secondary`, `nav`, `small`                     |
+| `MenuList`                | a vertical stack of actions, numbered, arrow keys                           |
+| `Screen`                  | full-screen view with a key hint bar                                        |
+| `PageScreen`              | a titled page reached from a menu, with RETOUR                              |
+| `Dialog`                  | modal, or sheet with `placement="right"`, `left`, `bottom`                  |
+| `ConfirmDialog`           | a question before an action that loses something                            |
+| `PurchaseAnnouncement`    | the title card of a successful purchase, gone after 1.8 s                   |
+| `OptionGroup`             | one choice among a few (difficulty, crosshair)                              |
+| `CardButton`              | one-shot picks in a `ui-card-grid` (mods, stations)                         |
+| `HomeTile`                | the card of every home: picture, title, description, a button at the bottom |
+| `TextField`               | labelled input (seed, code)                                                 |
+| `Gauge`                   | a bar filled to a share, coloured by the parent's `color`                   |
+| `StatBar`                 | a labelled value on a gauge                                                 |
+| `SkinCard`                | a weapon skin on sale: the weapon whole, glyphs, its name and price         |
+| `BaseSelect` (`../base/`) | one choice among many as a closed control: the weapon of the skins shop     |
+| `ShopGroup`, `ShopCard`   | a group of a shop's lists (name, rarity tag, count) and its card            |
+| `PreviewState`            | the note of a preview still loading, or that failed                         |
+| `PictureLayers`           | the soldier in files, a piece a layer                                       |
+| `WardrobeStage`           | the plate a model is drawn on, turned by dragging                           |
+| `OutfitHeld`              | at the top right of the card of a skin: how many of its pieces are owned    |
+| `SkinOffer`               | the purchase of a weapon skin, under its picture                            |
+| `SkinBadges`              | what a weapon skin does: ANIMÉ, LUMINEUX                                    |
 
 ```tsx
 <Dialog title="PAUSE" subtitle="Partie en cours" onClose={resume}>

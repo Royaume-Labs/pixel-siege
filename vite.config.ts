@@ -1,5 +1,6 @@
 import { fileURLToPath, URL } from "node:url"
 import react from "@vitejs/plugin-react"
+import tailwindcss from "@tailwindcss/vite"
 import { defineConfig } from "vitest/config"
 import { gameApi } from "./server/vite-game-api.ts"
 
@@ -8,6 +9,7 @@ export default defineConfig({
   plugins: [
     react(),
     gameApi(),
+    tailwindcss(),
   ],
   resolve: {
     // Every import of `src/` goes through `@/`: `@/game/core/game` is `src/game/core/game.ts`.

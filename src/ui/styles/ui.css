@@ -15,7 +15,6 @@
 .purchase-announcement,
 .top-nav {
   --ui-unit: clamp(0.75px, min(calc(100vw / 1280), calc(100vh / 720)), 2px);
-  --cut: calc(10 * var(--ui-unit));
 }
 
 /* Panel: a charcoal plate with a hairline, one cut corner, a soft shadow. */
@@ -56,7 +55,7 @@
 
 .ui-heading {
   display: grid;
-  gap: calc(2 * var(--ui-unit));
+  gap: var(--heading-gap);
 }
 
 .ui-heading__kicker {
@@ -506,13 +505,22 @@ body:has(.top-nav) .ui-screen__body {
 
 /* Buttons */
 
+/*
+ * The button of the game: a voxel block. A rectangle with hard edges, as the
+ * world: its top and left edges catch the light, its bottom and right ones
+ * are in the dark, and it stands two units above a dark base. Pressed, it
+ * goes down onto its base and the light inverts. Each colour shades its own
+ * fill for its edges.
+ */
 .ui-button {
+  --edge-light: rgb(255 255 255 / 0.22);
+  --edge-dark: rgb(0 0 0 / 0.6);
   position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.4em;
-  min-height: calc(42 * var(--ui-unit));
+  min-height: var(--control-height);
   padding: calc(7 * var(--ui-unit)) calc(20 * var(--ui-unit));
   font-family: var(--font-body);
   font-size: calc(15 * var(--ui-unit));
@@ -522,33 +530,57 @@ body:has(.top-nav) .ui-screen__body {
   color: var(--color-text);
   background: rgb(255 255 255 / 0.04);
   border: 1px solid var(--color-line-strong);
-  clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, var(--cut) 100%, 0 calc(100% - var(--cut)));
+  box-shadow:
+    inset calc(1 * var(--ui-unit)) calc(1 * var(--ui-unit)) 0 var(--edge-light),
+    inset calc(-1 * var(--ui-unit)) calc(-1 * var(--ui-unit)) 0 var(--edge-dark),
+    0 calc(2 * var(--ui-unit)) 0 var(--edge-dark);
   cursor: pointer;
   transition:
+    transform var(--duration),
+    box-shadow var(--duration),
     background var(--duration),
     color var(--duration),
     border-color var(--duration);
 }
 
-.ui-button:hover {
+/* Pointed, or shown pointed (`is-hover`, on the page of the tools): lit by the accent. */
+.ui-button:is(:hover, .is-hover) {
   color: var(--color-accent);
   border-color: var(--color-accent);
   background: var(--color-accent-soft);
+  --edge-light: rgb(255 255 255 / 0.3);
 }
 
-.ui-button:active {
-  transform: translateY(1px);
+/* Pressed, or shown pressed: sunk onto its base, the light inverted. */
+.ui-button:is(:active, .is-pressed) {
+  transform: translateY(calc(2 * var(--ui-unit)));
+  box-shadow:
+    inset calc(1 * var(--ui-unit)) calc(1 * var(--ui-unit)) 0 var(--edge-dark),
+    inset calc(-1 * var(--ui-unit)) calc(-1 * var(--ui-unit)) 0 var(--edge-light);
+}
+
+/* The keyboard's hand, or shown (`is-focus`): the frame itself turns to the accent, never a ring. */
+.ui-button:is(:focus-visible, .is-focus) {
+  color: var(--color-accent);
+  border-color: var(--color-accent);
+  --edge-light: rgb(255 255 255 / 0.4);
+}
+
+/* On the gold, the hand keeps its dark ink: amber on amber would read nothing. */
+.ui-button--primary:is(:focus-visible, .is-focus) {
+  color: var(--color-accent-ink);
 }
 
 .ui-button--primary {
+  --edge-light: rgb(255 255 255 / 0.42);
+  --edge-dark: rgb(0 0 0 / 0.5);
   color: var(--color-accent-ink);
   background: var(--color-accent);
   border-color: var(--color-accent);
   font-size: calc(17 * var(--ui-unit));
-  min-height: calc(48 * var(--ui-unit));
 }
 
-.ui-button--primary:hover {
+.ui-button--primary:is(:hover, .is-hover) {
   color: #000;
   background: #ffc75a;
   border-color: #ffc75a;
@@ -558,11 +590,13 @@ body:has(.top-nav) .ui-screen__body {
   min-height: calc(32 * var(--ui-unit));
   padding: calc(4 * var(--ui-unit)) calc(12 * var(--ui-unit));
   font-size: calc(13 * var(--ui-unit));
-  --cut: calc(6 * var(--ui-unit));
 }
 
-.ui-button:disabled,
-.ui-button:disabled:hover {
+/* Out of reach: a flat block, its edges barely told, standing still. */
+.ui-button:is(:disabled, .is-disabled),
+.ui-button:is(:disabled, .is-disabled):hover {
+  --edge-light: rgb(255 255 255 / 0.06);
+  --edge-dark: rgb(0 0 0 / 0.4);
   color: var(--color-text-faint);
   background: rgb(255 255 255 / 0.02);
   border-color: var(--color-line);
@@ -570,8 +604,10 @@ body:has(.top-nav) .ui-screen__body {
   transform: none;
 }
 
-/* An action that destroys: the outline turns red. */
+/* An action that destroys: the block turns red. */
 .ui-button--danger {
+  --edge-light: rgb(255 255 255 / 0.25);
+  --edge-dark: rgb(0 0 0 / 0.6);
   color: var(--color-danger);
   border-color: rgb(229 72 77 / 0.5);
 }
@@ -584,9 +620,8 @@ body:has(.top-nav) .ui-screen__body {
 
 /* Square button of an icon. */
 .ui-button--icon {
-  min-width: calc(42 * var(--ui-unit));
+  min-width: var(--control-height);
   padding: 0;
-  --cut: calc(8 * var(--ui-unit));
 }
 
 .ui-button--icon svg {
@@ -685,7 +720,7 @@ body:has(.top-nav) .ui-screen__body {
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: calc(16 * var(--ui-unit));
+  gap: var(--heading-space);
   width: min(calc(560 * var(--ui-unit)), 100%);
 }
 
@@ -723,7 +758,6 @@ html:not(.phone) .ui-screen:has(.ui-back) .ui-screen__body {
 
 /* The lists of skins and of the bestiary take the height left under their page. */
 .ui-screen__body:has(.skin-shop__offers),
-.ui-screen__body:has(.skin-shop__weapons),
 .ui-screen__body:has(.bestiary__grid) {
   display: flex;
   flex-direction: column;
@@ -731,7 +765,6 @@ html:not(.phone) .ui-screen:has(.ui-back) .ui-screen__body {
 }
 
 .skin-shop__offers,
-.skin-shop__weapons,
 .bestiary__grid {
   flex: 1;
   max-height: none;
@@ -989,6 +1022,11 @@ button.top-nav__brand:focus-visible {
   color: var(--color-info);
 }
 
+button.top-nav__brand:hover .top-nav__logo,
+button.top-nav__brand:focus-visible .top-nav__logo {
+  filter: brightness(1.18);
+}
+
 /* The kingdom under siege, in the red of its flag. */
 .top-nav__brand b {
   font-weight: 400;
@@ -999,6 +1037,14 @@ button.top-nav__brand:focus-visible {
 button.top-nav__brand:hover b,
 button.top-nav__brand:focus-visible b {
   color: var(--color-info);
+}
+
+/* The logo at the height the name had, a hairline of room around it. */
+.top-nav__logo {
+  display: block;
+  width: auto;
+  height: calc(32 * var(--ui-unit));
+  transition: filter var(--duration);
 }
 
 .top-nav__links {
@@ -1164,318 +1210,4 @@ button.top-nav__brand:focus-visible b {
 .top-nav__roy {
   font-family: var(--font-mono);
   color: var(--color-accent);
-}
-
-/*
- * Scene of the brand (`brand-scene.tsx`): zombies walk around the name of the
- * kingdom under siege. Pointed, a helicopter lets the squad down and the
- * zombies fall. One pixel of a sprite is `--brand-px`; none of it takes the
- * pointer, so the brand is pointed through its name alone.
- */
-.brand-scene {
-  --brand-px: calc(1.4 * var(--ui-unit));
-  position: absolute;
-  inset: 0 calc(-14 * var(--ui-unit));
-  pointer-events: none;
-}
-
-.brand-sprite {
-  display: block;
-  width: calc(var(--grid-width) * var(--brand-px));
-  height: calc(var(--grid-height) * var(--brand-px));
-}
-
-.brand-sprite--walk {
-  --step: 0.5s;
-}
-
-.brand-sprite--rotor {
-  --step: 0.14s;
-}
-
-.brand-sprite--walk .brand-frame,
-.brand-sprite--rotor .brand-frame {
-  animation: brand-frame var(--step) steps(1) infinite;
-}
-
-.brand-sprite--walk .brand-frame--b,
-.brand-sprite--rotor .brand-frame--b {
-  animation-delay: calc(var(--step) / -2);
-}
-
-/*
- * Zombies hug the name: two walk under the letters, a hair below the baseline,
- * two on top of them. Each starts at an end of its word, 2 units clear of it,
- * and goes back and forth along it.
- */
-.brand-zombie {
-  position: absolute;
-  animation: brand-patrol var(--pace, 7s) linear infinite;
-}
-
-.brand-zombie--under-left,
-.brand-zombie--under-right {
-  bottom: calc(4 * var(--ui-unit));
-}
-
-.brand-zombie--under-left {
-  left: calc(0.8 * var(--ui-unit));
-  --drift: calc(42 * var(--ui-unit));
-  --pace: 8s;
-  --shot: 1.05s;
-}
-
-.brand-zombie--under-right {
-  right: calc(0.8 * var(--ui-unit));
-  --face: -1;
-  --drift: calc(-48 * var(--ui-unit));
-  --pace: 9s;
-  --shot: 0.5s;
-}
-
-.brand-zombie--top-left,
-.brand-zombie--top-right {
-  top: calc(2.5 * var(--ui-unit));
-}
-
-.brand-zombie--top-left {
-  left: calc(14 * var(--ui-unit));
-  --drift: calc(42 * var(--ui-unit));
-  --pace: 7s;
-  --shot: 1.2s;
-}
-
-.brand-zombie--top-right {
-  right: calc(14 * var(--ui-unit));
-  --face: -1;
-  --drift: calc(-48 * var(--ui-unit));
-  --pace: 6s;
-  --shot: 0.25s;
-}
-
-.brand-zombie__body {
-  display: block;
-  transform-origin: 50% 100%;
-  animation: brand-rise 0.6s var(--ease-out) both;
-}
-
-.brand-drop {
-  position: absolute;
-  bottom: calc(4 * var(--ui-unit));
-}
-
-.brand-drop--edge {
-  right: calc(2 * var(--ui-unit));
-  --drop: 0.4s;
-  --shot: 1.05s;
-}
-
-.brand-drop--inner {
-  right: calc(14 * var(--ui-unit));
-  --drop: 0.55s;
-  --shot: 1.2s;
-}
-
-.brand-soldier,
-.brand-rope {
-  display: block;
-  opacity: 0;
-}
-
-/* The soldiers face the zombies of the name. */
-.brand-soldier .brand-sprite {
-  transform: scaleX(-1);
-}
-
-.brand-rope {
-  position: absolute;
-  bottom: 100%;
-  left: calc(50% - 0.5px);
-  width: 1px;
-  height: calc(30 * var(--ui-unit));
-  background: var(--color-text-dim);
-  transform-origin: 50% 0;
-}
-
-.brand-flash {
-  opacity: 0;
-}
-
-.brand-heli {
-  --shot: 0.2s;
-  position: absolute;
-  top: calc(1 * var(--ui-unit));
-  right: calc(5 * var(--ui-unit));
-  opacity: 0;
-}
-
-.brand-heli__body {
-  display: block;
-}
-
-/* The squad takes the kingdom back: each zombie falls when it is shot. */
-button.top-nav__brand:is(:hover, :focus-visible) .brand-zombie__body {
-  animation: brand-die 0.4s steps(3) var(--shot, 0.3s) forwards;
-}
-
-button.top-nav__brand:is(:hover, :focus-visible) .brand-soldier {
-  animation: brand-drop 0.55s var(--drop) var(--ease-out) both;
-}
-
-button.top-nav__brand:is(:hover, :focus-visible) .brand-rope {
-  animation: brand-rope 0.85s var(--drop) var(--ease-out) both;
-}
-
-button.top-nav__brand:is(:hover, :focus-visible) .brand-heli {
-  animation: brand-heli 2.1s linear forwards;
-}
-
-button.top-nav__brand:is(:hover, :focus-visible) .brand-heli__body {
-  animation: brand-bob 0.5s steps(1) infinite;
-}
-
-button.top-nav__brand:is(:hover, :focus-visible) .brand-flash {
-  animation: brand-flash 0.16s steps(1) var(--shot, 0.3s) 2;
-}
-
-@keyframes brand-frame {
-  0% {
-    opacity: 1;
-  }
-
-  50% {
-    opacity: 0;
-  }
-
-  100% {
-    opacity: 1;
-  }
-}
-
-/* There and back, turned round at each end. */
-@keyframes brand-patrol {
-  0% {
-    transform: translateX(0) scaleX(var(--face, 1));
-  }
-
-  49.99% {
-    transform: translateX(var(--drift)) scaleX(var(--face, 1));
-  }
-
-  50% {
-    transform: translateX(var(--drift)) scaleX(calc(var(--face, 1) * -1));
-  }
-
-  99.99% {
-    transform: translateX(0) scaleX(calc(var(--face, 1) * -1));
-  }
-
-  100% {
-    transform: translateX(0) scaleX(var(--face, 1));
-  }
-}
-
-/* Zombies come out of the ground. */
-@keyframes brand-rise {
-  from {
-    opacity: 0;
-    translate: 0 calc(6 * var(--ui-unit));
-  }
-}
-
-/* Hit, then fallen on its back. */
-@keyframes brand-die {
-  0% {
-    opacity: 1;
-    translate: 0 0;
-    rotate: 0deg;
-    filter: brightness(1);
-  }
-
-  30% {
-    opacity: 1;
-    translate: 0 0;
-    rotate: 0deg;
-    filter: brightness(3);
-  }
-
-  100% {
-    opacity: 0.45;
-    translate: 0 calc(2 * var(--ui-unit));
-    rotate: -85deg;
-    filter: brightness(1);
-  }
-}
-
-@keyframes brand-drop {
-  0% {
-    opacity: 0;
-    translate: 0 calc(-30 * var(--ui-unit));
-  }
-
-  1% {
-    opacity: 1;
-  }
-
-  100% {
-    opacity: 1;
-    translate: 0 0;
-  }
-}
-
-/* The rope unrolls as the soldier goes down it, then is let go. */
-@keyframes brand-rope {
-  0% {
-    opacity: 1;
-    scale: 1 0;
-  }
-
-  65% {
-    opacity: 1;
-    scale: 1 1;
-  }
-
-  100% {
-    opacity: 0;
-    scale: 1 1;
-  }
-}
-
-@keyframes brand-flash {
-  0%,
-  100% {
-    opacity: 0;
-  }
-
-  50% {
-    opacity: 1;
-  }
-}
-
-@keyframes brand-heli {
-  0% {
-    opacity: 1;
-    translate: calc(56 * var(--ui-unit)) calc(-34 * var(--ui-unit));
-  }
-
-  19%,
-  71% {
-    translate: 0 0;
-  }
-
-  100% {
-    opacity: 1;
-    translate: calc(-60 * var(--ui-unit)) calc(-40 * var(--ui-unit));
-  }
-}
-
-@keyframes brand-bob {
-  0%,
-  100% {
-    translate: 0 0;
-  }
-
-  50% {
-    translate: 0 calc(-1.5 * var(--ui-unit));
-  }
 }

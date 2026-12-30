@@ -1,0 +1,338 @@
+/*
+ * BOUTIQUE: a tile whose picture the game could not draw; the caisses: three
+ * crates sold side by side on the tile of every home, the page of one; and
+ * the opening of one, a black room over the whole window, then the ribbon of
+ * its cards.
+ */
+
+/* A tile whose picture the game cannot draw: a sentence where the picture would be. */
+.preview-missing {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: calc(16 * var(--ui-unit));
+  font-size: calc(15 * var(--ui-unit));
+  text-align: center;
+  color: var(--color-text-dim);
+}
+
+/* The tiles of the crates are the tile of every home (`HomeTile`): the places and the gaps are its tokens, nothing of their own. */
+
+/* The page of a crate: what it is and what it holds on the left, the crate on the stage on the right. */
+.crate-page {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  grid-template-rows: minmax(0, 1fr);
+  gap: calc(14 * var(--ui-unit));
+  flex: 1;
+  min-height: 0;
+}
+
+.crate-page__card {
+  min-height: 0;
+  padding: calc(12 * var(--ui-unit)) calc(16 * var(--ui-unit));
+  overflow-y: auto;
+}
+
+.crate-page__name {
+  margin-top: 0;
+}
+
+.crate-page__card .ui-label {
+  margin-bottom: calc(6 * var(--ui-unit));
+}
+
+.crate-page__card .ui-note {
+  margin-bottom: calc(10 * var(--ui-unit));
+}
+
+.crate-page__odds {
+  margin: 0 0 calc(10 * var(--ui-unit));
+  padding: 0;
+  list-style: none;
+}
+
+.crate-page__odds .ui-label {
+  color: var(--rarity);
+}
+
+/* What an opening is worth: three short lines, small and muted. */
+.crate-contents__worth {
+  padding-top: calc(10 * var(--ui-unit));
+  border-top: 1px solid var(--color-line);
+  font-size: calc(13 * var(--ui-unit));
+  color: var(--color-text-dim);
+}
+
+.crate-contents__worth p {
+  margin: 0 0 calc(2 * var(--ui-unit));
+}
+
+.crate-contents__foot {
+  margin: calc(8 * var(--ui-unit)) 0 0;
+  font-size: calc(12 * var(--ui-unit));
+  color: var(--color-text-faint);
+}
+
+.crate-page__stage {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.crate-page__stage > .wardrobe__stage {
+  flex: 1;
+  min-height: 0;
+}
+
+@media (max-width: 1000px) {
+  .crate-page {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+}
+
+/* The opening: the interface fades out under the room, which takes the whole window, above the whole site. The room's canvas is clear where it draws nothing: this dark is what shows there. */
+.crate-opening {
+  --ui-unit: clamp(0.75px, min(calc(100vw / 1280), calc(100vh / 720)), 2px);
+
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 50;
+  overflow: hidden;
+  background: var(--color-bg-sunken);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  outline: none;
+  animation: crate-opening-in 300ms linear both;
+}
+
+/* RÉCUPÉRER was pressed: the room fades away, and the shop is back under it. */
+.crate-opening--out {
+  pointer-events: none;
+  animation-name: crate-opening-out;
+}
+
+/* The arc between two rounds: the stage flashes with it. */
+.crate-opening--arc::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: rgb(220 235 255 / 0.4);
+  pointer-events: none;
+  animation: crate-arc 600ms ease-out both;
+}
+
+@keyframes crate-arc {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes crate-opening-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes crate-opening-out {
+  to {
+    opacity: 0;
+  }
+}
+
+/* The stage of the room: the canvas of the crate and its light, and the ribbon of cards before it. */
+.crate-opening__stage {
+  --ribbon-card: calc(100 * var(--ui-unit));
+  --ribbon-card-high: calc(118 * var(--ui-unit));
+  /* A card and the gap between two: six pixels, whatever the width of the page. */
+  --ribbon-step: calc(var(--ribbon-card) + 6px);
+
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* The room, where the game puts the canvas it draws the crate on. It takes the pointer, that the scene reads it against the crate. */
+.crate-opening__room,
+.crate-opening__room canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.crate-opening__room canvas {
+  display: block;
+  pointer-events: auto;
+}
+
+/* The ribbon: a window as wide as the stage, under the crate (its feet stand at 565 units while it waits, higher once open), so the crate stays whole above it, and above the button; it cuts every card that enters or leaves at its edges. Unseen until the crate is open. */
+.crate-ribbon {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(528 * var(--ui-unit));
+  height: calc(176 * var(--ui-unit));
+  overflow: hidden;
+  visibility: hidden;
+}
+
+.crate-opening--sliding .crate-ribbon {
+  visibility: visible;
+}
+
+/* The strip: every card at its place in it, a step from the next; the hook slides the strip alone, the marker (the middle, before the crate) at its left. */
+.crate-ribbon__track {
+  position: absolute;
+  left: 50%;
+  top: calc(18 * var(--ui-unit));
+  width: 0;
+  height: var(--ribbon-card-high);
+  transform: translateX(0);
+  will-change: transform;
+}
+
+/* A card: a fixed size, upright at its place in the strip, its picture whole over its name. */
+.crate-item {
+  --slot: 0;
+
+  position: absolute;
+  left: calc(var(--i, 0) * var(--ribbon-step) - var(--ribbon-card) / 2);
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(3 * var(--ui-unit));
+  width: var(--ribbon-card);
+  height: var(--ribbon-card-high);
+  padding: calc(4 * var(--ui-unit));
+  background: linear-gradient(180deg, var(--color-bg-overlay), var(--color-bg-raised));
+  border-top: 3px solid var(--rarity);
+  box-shadow: 0 0 calc(10 * var(--ui-unit)) rgb(0 0 0 / 0.8);
+}
+
+.crate-item--won {
+  border-top-color: var(--rarity);
+  box-shadow: 0 0 calc(18 * var(--ui-unit)) var(--rarity);
+}
+
+/* The frame of the picture: a box of a fixed height, the picture centred in it. Not a grid: a picture's share of a grid row set by its content resolves differently from one card to the next. */
+.crate-item__frame {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: calc(58 * var(--ui-unit));
+  background: rgb(0 0 0 / 0.35);
+}
+
+/* The picture whole in its frame, never larger than it, never cut: its box is the frame itself, on every card, and the picture is contained in that box. */
+.crate-item__frame img {
+  display: block;
+  flex: 1 1 auto;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  padding: calc(3 * var(--ui-unit));
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+/* A piece, in layers over the bare soldier: the component of the vestiaire, sized to the frame as the picture is. */
+.crate-item__frame .ui-layers {
+  flex: 1 1 auto;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  aspect-ratio: auto;
+}
+
+.crate-item__frame--empty {
+  background: none;
+}
+
+/* The name under the picture, in full: smaller when it is long. */
+.crate-item__name {
+  display: block;
+  width: 100%;
+  font-family: var(--font-display);
+  font-size: calc(15 * var(--ui-unit));
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: 0.04em;
+  text-align: center;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+  color: var(--color-text);
+}
+
+.crate-item__name--long {
+  font-size: calc(12 * var(--ui-unit));
+  letter-spacing: 0.02em;
+}
+
+/* What was won: a card a drop, as small as the cards of the skins shop, side by side in the upper third. They appear one by one, as each round ends. */
+.crate-opening__won {
+  position: absolute;
+  top: calc(20 * var(--ui-unit));
+  left: 50%;
+  translate: -50% 0;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  gap: calc(8 * var(--ui-unit));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.crate-opening__won:empty {
+  display: none;
+}
+
+.crate-opening__won li {
+  flex: 0 0 calc(160 * var(--ui-unit));
+}
+
+.crate-opening__won .outfit {
+  width: 100%;
+  cursor: default;
+  animation: crate-won-in 300ms var(--ease-out) both;
+}
+
+/* A boost and a piece have no picture: the empty half of the card says so, and does not pretend to load one. */
+.crate-opening__won .outfit__picture--loading {
+  background: radial-gradient(circle at 50% 40%, rgb(255 255 255 / 0.06), transparent 70%);
+  animation: none;
+}
+
+/* The picture of a finish, a landscape: centred in the half of the card, whole, as the weapon is whole there. */
+.crate-opening__won .outfit__picture--icon {
+  object-position: 50% 50%;
+}
+
+@keyframes crate-won-in {
+  from {
+    opacity: 0;
+    transform: translateY(calc(-12 * var(--ui-unit)));
+  }
+}
+
+/* OUVRIR, then RÉCUPÉRER: one button under the ribbon, in the middle of the foot of the stage, in the same place all along. */
+.crate-opening__action {
+  position: absolute;
+  bottom: calc(6 * var(--ui-unit));
+  left: 50%;
+  translate: -50% 0;
+  z-index: 4;
+}

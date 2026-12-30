@@ -3,6 +3,7 @@ import type { CSSProperties } from "react"
 import { DEFAULT_SETTINGS } from "@/shared/constants/settings"
 import type { HudSettings } from "@/shared/types/settings"
 import { BossBar } from "@/ui/components/boss-bar"
+import { BoostBadge, type BoostBadgeProps } from "@/ui/components/boost-badge"
 import { CompassBar } from "@/ui/components/compass-bar"
 import { DamageOverlay } from "@/ui/components/damage-overlay"
 import { Crosshair } from "@/ui/components/crosshair"
@@ -11,7 +12,7 @@ import { InteractPrompt } from "@/ui/components/interact-prompt"
 import { LifeStatus } from "@/ui/components/life-status"
 import { Minimap } from "@/ui/components/minimap"
 import { SupplyCounts } from "@/ui/components/supply-counts"
-import { Vitals } from "@/ui/components/vitals"
+import { Vitals, type VitalsProps } from "@/ui/components/vitals"
 import { WaveAnnouncement } from "@/ui/components/wave-announcement"
 import { WaveStatus } from "@/ui/components/wave-status"
 import { WeaponPanel } from "@/ui/components/weapon-panel"
@@ -24,6 +25,14 @@ export interface HudProps {
   snapshot: Readonly<HudSnapshot>
   /** Name on the player card. */
   playerName?: string
+  /** The portrait of the player in the look they wear, as their browser drew it. */
+  portrait?: string
+  /** Where the player stands, as the server says it; absent when not signed in. */
+  standing?: VitalsProps["standing"]
+  /** The boost running, `null` without one; the clock it is read on, and what to do once it is over. */
+  boost?: BoostBadgeProps["boost"] | null
+  boostClock?: BoostBadgeProps["now"]
+  boostEnd?: BoostBadgeProps["onEnd"]
   settings?: Readonly<HudSettings>
   /** Name of the key that picks up and opens chests. */
   interactKey?: string
@@ -47,6 +56,11 @@ export interface HudProps {
 export function Hud({
   snapshot,
   playerName = "Soldat",
+  portrait,
+  standing,
+  boost,
+  boostClock,
+  boostEnd,
   settings = DEFAULT_SETTINGS.hud,
   interactKey = "F",
   stationKey = "U",
@@ -93,15 +107,18 @@ export function Hud({
           VOUS ÊTES MORT
         </p>
       )}
+      {boost && <BoostBadge boost={boost} now={boostClock} onEnd={boostEnd} />}
       <Vitals
         name={playerName}
+        portrait={portrait}
+        standing={standing}
         health={vitals.health}
         guard={vitals.guard}
         stamina={vitals.stamina}
         credits={snapshot.credits}
         winds={run ? snapshot.life?.winds : undefined}
       />
-      {run && snapshot.life && <LifeStatus {...snapshot.life} />}
+      {run && snapshot.life && !snapshot.life.offer && <LifeStatus {...snapshot.life} />}
       <WeaponPanel {...weapons} onSelect={onSelectWeapon} />
       {snapshot.supplies && <SupplyCounts {...snapshot.supplies} grenadeKey={grenadeKey} medkitKey={medkitKey} />}
       {settings.crosshair !== "none" && !snapshot.scope && <Crosshair />}

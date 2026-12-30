@@ -1,22 +1,28 @@
 /*
  * BOUTIQUE, skins personnage: every skin complete, to buy at once with a
- * share off, or its pieces one by one; and the skins given, to take. The
- * page of a skin shows it on the soldier with what it holds.
+ * share off; and the skins given, to take. The page of a skin shows it on
+ * the soldier with what it holds, its pieces to buy one by one; the page of
+ * a piece, that piece on the soldier. Escape goes back a level at each page.
  */
 import { useEffect, useState } from "react"
-import { OUTFIT_DISCOUNTS, outfitByKey, outfitKey, WARDROBE_SLOTS, type Outfit } from "@/game/data/wardrobe"
-import type { WardrobePurchase } from "@/shared/types/wardrobe"
+import { outfitByKey, outfitKey, WARDROBE_SLOTS, type Outfit } from "@/game/data/wardrobe"
+import type { WardrobeAccount, WardrobePurchase } from "@/shared/types/wardrobe"
 import { Button } from "@/ui/components/button"
 import { PageScreen } from "@/ui/components/page-screen"
 import { OutfitGrid } from "@/ui/screens/outfit-grid"
 import { OutfitPage, type PieceRef } from "@/ui/screens/outfit-page"
-import { PiecesShop } from "@/ui/screens/pieces-shop"
+import { PiecePage } from "@/ui/screens/piece-page"
 import type { WardrobeScreenProps } from "@/ui/screens/wardrobe-screen"
 import { soldCollections } from "@/ui/screens/wardrobe-wording"
 
 /** The shop sells what the wardrobe dresses the soldier with, whole outfits, and hands the gifts over. */
 export type WardrobeShopScreenProps = WardrobeScreenProps & {
+  /** `null` until the server has answered, or where nothing is sold. */
+  account: WardrobeAccount | null
+  onRefresh: () => void
   onBuyOutfit: (collection: string, number: number) => Promise<WardrobePurchase | "failed">
+  /** Buys one piece, from the page of its skin or from its own page. */
+  onBuy: (piece: string) => Promise<WardrobePurchase | "failed">
   /** Takes a skin the player was given, as `collection:number`. */
   onClaimGift: (gift: string) => Promise<WardrobePurchase | "failed">
   /** The gifts were said on the home and put off: the home says them no more. */
@@ -25,24 +31,11 @@ export type WardrobeShopScreenProps = WardrobeScreenProps & {
   opened?: string
 }
 
-type Mode = "outfits" | "pieces"
-
-const SHARES = Object.values(OUTFIT_DISCOUNTS)
-const MOST = Math.round(Math.max(...SHARES) * 100)
-const LEAST = Math.round(Math.min(...SHARES) * 100)
-const NOTES: Readonly<Record<Mode, string>> = {
-  outfits: `Skin complet : ${MOST}\u00a0% de moins sur les plus communs, ${LEAST}\u00a0% sur les plus rares.`,
-  pieces: "Chaque pièce à son prix ; le skin complet en prend une part, plus grande quand il est commun.",
-}
-
 export function WardrobeShopScreen({ collections, onBuyOutfit, onClaimGift, opened: first, onRefresh, onBack, ...rest }: WardrobeShopScreenProps) {
-  const [mode, setMode] = useState<Mode>("outfits")
-  /** The collection to show first in the pieces, after leaving a skin's page. */
-  const [focus, setFocus] = useState<string | undefined>()
-  /** The piece to try on first in the pieces, asked from the contents of a skin. */
-  const [picked, setPicked] = useState<PieceRef | null>(null)
   /** The skin whose page is open, `null` while the list is shown. */
   const [opened, setOpened] = useState<Outfit | null>(() => (first ? (outfitByKey(first) ?? null) : null))
+  /** The piece of that skin whose page is open, `null` while the skin's page is shown. */
+  const [piece, setPiece] = useState<PieceRef | null>(null)
   const sold = soldCollections(collections)
   const look = { ...rest.defaults, ...rest.saved.look }
   // Nothing is owned until the server has said so: the prices are shown, the purchase waits.
@@ -65,6 +58,24 @@ export function WardrobeShopScreen({ collections, onBuyOutfit, onClaimGift, open
     )
   }
 
+  // A level back each: a piece to its skin, a skin to the list, the list to the shop's home.
+  if (opened && piece) {
+    return (
+      <PiecePage
+        piece={piece}
+        skin={opened.name}
+        owned={owned}
+        account={rest.account}
+        createPreview={rest.createPreview}
+        defaults={rest.defaults}
+        saved={rest.saved}
+        onChange={rest.onChange}
+        onBuy={rest.onBuy}
+        onBack={() => setPiece(null)}
+      />
+    )
+  }
+
   if (opened) {
     const collection = sold.find(({ id }) => id === opened.collection) ?? sold[0]!
 
@@ -81,12 +92,7 @@ export function WardrobeShopScreen({ collections, onBuyOutfit, onClaimGift, open
         onBuyPiece={rest.onBuy}
         onClaim={() => onClaimGift(outfitKey(opened))}
         onWear={() => rest.onChange({ ...rest.saved, look: opened.pieces })}
-        onPiece={(piece) => {
-          setPicked(piece)
-          setFocus(undefined)
-          setMode("pieces")
-          setOpened(null)
-        }}
+        onPiece={setPiece}
         onBack={() => setOpened(null)}
       />
     )
@@ -107,41 +113,7 @@ export function WardrobeShopScreen({ collections, onBuyOutfit, onClaimGift, open
           ))}
         </div>
       )}
-      <div className="shop-character__bar">
-        <div className="rooms__privacy" role="group" aria-label="Affichage">
-          <Button aria-pressed={mode === "outfits"} onClick={() => setMode("outfits")}>
-            SKINS COMPLETS
-          </Button>
-          <Button
-            aria-pressed={mode === "pieces"}
-            onClick={() => {
-              setPicked(null)
-              setFocus(undefined)
-              setMode("pieces")
-            }}
-          >
-            PIÈCES SÉPARÉES
-          </Button>
-        </div>
-        <p className="ui-note">{NOTES[mode]}</p>
-      </div>
-      {mode === "outfits" ? (
-        <OutfitGrid collections={sold} owned={owned} look={look} createPreview={rest.createPreview} gifts={given} onOpen={setOpened} />
-      ) : (
-        <PiecesShop
-          slots={rest.slots}
-          collections={sold}
-          defaults={rest.defaults}
-          account={rest.account}
-          owned={owned}
-          createPreview={rest.createPreview}
-          saved={rest.saved}
-          onChange={rest.onChange}
-          onBuy={rest.onBuy}
-          focus={focus}
-          picked={picked}
-        />
-      )}
+      <OutfitGrid collections={sold} owned={rest.account ? owned : null} look={look} gifts={given} onOpen={setOpened} />
     </PageScreen>
   )
 }

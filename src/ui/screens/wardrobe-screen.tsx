@@ -1,25 +1,31 @@
 /*
- * Wardrobe of the soldier: a square for each part around them opens its grid
- * of pieces, and the collections offer whole outfits. A piece the player
- * does not own is tried on, and bought from there.
+ * Wardrobe of the soldier, in three columns: on the left the elements to
+ * change, the slots and the outfits, as the game's lists; in the middle the
+ * soldier on its stage, turned by dragging; on the right what the element
+ * chosen offers. Only what the player owns is there: the vestiaire is where
+ * one wears what one has, the shop where one buys the rest.
  */
-import { useEffect, useRef, useState } from "react"
-import { canWear, piecePrice, rarityOfPiece } from "@/game/data/wardrobe"
-import type { WardrobeAccount, WardrobePurchase } from "@/shared/types/wardrobe"
+import { useRef, useState } from "react"
+import { canWear, fullLook } from "@/game/data/wardrobe"
+import { closeUpLayers, lookLayers } from "@/game/data/wardrobe-pictures"
+import { BaseTabs } from "@/ui/base/tabs"
 import { Button } from "@/ui/components/button"
+import { ConfirmDialog } from "@/ui/components/confirm-dialog"
 import { PageScreen } from "@/ui/components/page-screen"
-import { PadlockIcon } from "@/ui/components/padlock-icon"
-import { WardrobeCard } from "@/ui/components/wardrobe-card"
-import { WardrobeOffer } from "@/ui/components/wardrobe-offer"
+import { PictureLayers } from "@/ui/components/picture-layers"
+import { PreviewState } from "@/ui/components/preview-state"
 import { WardrobeStage } from "@/ui/components/wardrobe-stage"
-import { useSoldierPictures, useSoldierPreview, type PictureShot, type SoldierPreview } from "@/ui/hooks/use-soldier-preview"
 import { useLookSync } from "@/ui/hooks/use-look-sync"
+import { useSoldierPreview, type SoldierPreview } from "@/ui/hooks/use-soldier-preview"
 import type { Look, SavedWardrobe } from "@/ui/hooks/use-wardrobe"
+import { WardrobeOutfits, WardrobePieces } from "@/ui/screens/wardrobe-panels"
 import { sortPieces } from "@/ui/screens/wardrobe-order"
 import { shortName, SLOT_LABELS } from "@/ui/screens/wardrobe-wording"
 
 export interface WardrobeCollection {
   id: string
+  /** The file of the collection, which names its pictures. */
+  file?: string
   name: string
   pieces: readonly {
     id: string
@@ -42,218 +48,125 @@ export interface Wardrobe {
 }
 
 export interface WardrobeScreenProps extends Wardrobe {
-  /** `null` until the server has answered, or where nothing is sold. */
-  account: WardrobeAccount | null
   /** What the player may wear: bought, free, or everything where nothing is sold. */
   owned: ReadonlySet<string>
-  onBuy: (piece: string) => Promise<WardrobePurchase | "failed">
-  onRefresh: () => void
   saved: SavedWardrobe
   onChange: (saved: SavedWardrobe) => void
   onBack: () => void
 }
 
-/** Where the player is: around the soldier, or in one of the grids. */
-type View =
-  { name: "home" } | {
-    name: "slot"
-    slot: string
-  } | { name: "collections" } | {
-    name: "outfits"
-    collection: string
-  }
+/** The whole outfit worn, in the list after the slots and a separator. */
+const OUTFITS = "outfits"
+const OUTFITS_LABEL = "Ma tenue"
 
-const HOME: View = { name: "home" }
-
-/**
- * Wardrobe of the soldier: a square for each part around them opens its grid
- * of pieces, and the collections offer whole outfits. A piece the player
- * does not own is tried on, and bought from there.
- */
-export function WardrobeScreen({
-  slots,
-  collections,
-  defaults,
-  createPreview,
-  account,
-  owned: ownedPieces,
-  onBuy,
-  onRefresh,
-  saved,
-  onChange,
-  onBack,
-}: WardrobeScreenProps) {
-  const [view, setView] = useState<View>(HOME)
-  /** A look with pieces not owned: seen, never saved. */
-  const [trial, setTrial] = useState<Look | null>(null)
-  /** The piece for sale shown under the soldier. */
-  const [offer, setOffer] = useState<{
-    slot: string
-    piece: string
-  } | null>(null)
+export function WardrobeScreen({ slots, collections, defaults, createPreview, owned, saved, onChange, onBack }: WardrobeScreenProps) {
+  /** The element chosen on the left: a slot, or the outfits. */
+  const [element, setElement] = useState(slots[0] ?? OUTFITS)
+  /** In the outfits, the collection opened; `null` while they are listed. */
+  const [openedId, setOpenedId] = useState<string | null>(null)
+  /** Whether taking everything off is asked of the player. */
+  const [asked, setAsked] = useState(false)
   const canvas = useRef<HTMLCanvasElement>(null)
 
-  const look: Look = trial ?? { ...defaults, ...saved.look }
-  const pieces = collections.flatMap((c) => c.pieces)
-
-  useEffect(() => {
-    // The casino moves the balance too.
-    onRefresh()
-  }, [onRefresh])
-
-  const { preview, failed } = useSoldierPreview(createPreview, look, canvas)
-  // What the player settled on goes to the server with its picture: a try-on never leaves the browser.
-  useLookSync(preview, trial ? null : look)
-
-  const opened = view.name === "outfits" ? collections.find((c) => c.id === view.collection) : undefined
-  const owned = ownedPieces
-  const lockedPiece = (piece: string) => !canWear(piece, owned)
-  const isLocked = (worn: Look) => Object.values(worn).some((piece) => lockedPiece(piece))
+  const look: Look = { ...defaults, ...saved.look }
+  const owns = (piece: string) => canWear(piece, owned)
   const same = (other: Look) => slots.every((slot) => other[slot] === look[slot])
 
-  function wear(next: Look) {
-    setOffer(null)
+  /** The slot chosen on the left, `null` for the outfits: the soldier is framed on it. */
+  const slot = element === OUTFITS ? null : element
 
-    if (isLocked(next)) return setTrial(next)
+  const { preview, failed } = useSoldierPreview(createPreview, look, canvas, slot)
+  // What the player settled on goes to the server with its picture.
+  useLookSync(preview, look)
 
-    setTrial(null)
-    onChange({ ...saved, look: next })
-  }
+  const pieces = collections.flatMap((c) => c.pieces)
+  const mine = pieces.filter(({ id }) => owns(id))
+  const myCollections = collections.filter(({ pieces: ofCollection }) => ofCollection.some(({ id }) => owns(id)))
 
   /** The bare soldier: nothing in any slot. */
   const empty = (): Look => Object.fromEntries(slots.map((id) => [id, ""]))
-  /** A piece alone on the bare soldier. */
-  const alone = (slot: string, piece: string): Look => ({ ...empty(), [slot]: piece })
-  const pieceShot = (slot: string, piece: string): PictureShot => ({ key: piece, look: alone(slot, piece), slot })
-  const outfitShot = (collection: WardrobeCollection, outfit: WardrobeCollection["outfits"][number]): PictureShot => ({
-    key: `${collection.id}:${outfit.number}`,
-    look: outfit.pieces,
-    slot: null,
-  })
+  const bare = same(empty())
+  const wear = (slot: string, piece: string) =>
+    onChange({
+      ...saved,
+      look: { ...look, [slot]: piece },
+    })
+  const takeAll = () => onChange({ ...saved, look: empty() })
 
-  const choices =
-    view.name === "slot"
-      ? sortPieces(
-          pieces.filter((p) => p.slot === view.slot),
-          { slot: view.slot, defaults, owned },
-        )
-      : []
-  const shots: PictureShot[] =
-    view.name === "home"
-      ? slots.filter((slot) => look[slot]).map((slot) => pieceShot(slot, look[slot]!))
-      : view.name === "slot"
-        ? choices.map(({ id }) => pieceShot(view.slot, id))
-        : view.name === "collections"
-          ? collections.map((c) => outfitShot(c, c.outfits[0]!))
-          : (opened?.outfits ?? []).map((o) => outfitShot(opened!, o))
-  const { pictures } = useSoldierPictures(preview, shots)
+  const opened = openedId ? (myCollections.find((c) => c.id === openedId) ?? null) : null
+  // The title says where one stands: the element chosen, and the collection opened in the outfits.
+  const heading = slot ? (SLOT_LABELS[slot] ?? slot) : opened ? `${OUTFITS_LABEL} · ${shortName(opened.name)}` : OUTFITS_LABEL
 
-  function back() {
-    if (view.name === "home") return onBack()
+  const tabs = [
+    ...slots.map((id) => {
+      const label = SLOT_LABELS[id] ?? id
+      const worn = fullLook(look)[id]!
 
-    // What was tried on is left behind with its grid.
-    setTrial(null)
-    setOffer(null)
-    setView(view.name === "outfits" ? { name: "collections" } : HOME)
-  }
-
-  const squares = (side: readonly string[]) => (
-    <div className="wardrobe__squares">
-      {side.map((slot) => (
-        <WardrobeCard
-          key={slot}
-          label={SLOT_LABELS[slot] ?? slot}
-          detail={pieces.find(({ id }) => id === look[slot])?.name}
-          picture={look[slot] ? pictures[look[slot]] : undefined}
-          onClick={() => setView({ name: "slot", slot })}
+      return {
+        value: id,
+        label,
+        icon: look[id] ? <PictureLayers className="ui-layers--small" layers={closeUpLayers(id, worn)} /> : <span className="wardrobe__blank" />,
+        content: (
+          <WardrobePieces
+            slot={id}
+            worn={look[id] ?? ""}
+            pieces={sortPieces(
+              mine.filter(({ slot }) => slot === id),
+              { slot: id, defaults, owned },
+            )}
+            createPreview={createPreview}
+            onWear={(piece) => wear(id, piece)}
+          />
+        ),
+      }
+    }),
+    {
+      value: OUTFITS,
+      label: OUTFITS_LABEL,
+      icon: <PictureLayers className="ui-layers--small ui-layers--bust" layers={lookLayers(look)} />,
+      content: (
+        <WardrobeOutfits
+          slots={slots}
+          collections={myCollections}
+          opened={opened}
+          owned={owned}
+          look={look}
+          onOpen={setOpenedId}
+          onWear={(worn) => onChange({ ...saved, look: worn })}
         />
-      ))}
-    </div>
-  )
-  const half = Math.ceil(slots.length / 2)
-  const heading =
-    view.name === "slot" ? (SLOT_LABELS[view.slot] ?? view.slot) : view.name === "collections" ? "Collections" : opened ? shortName(opened.name) : ""
-  const bare = slots.every((slot) => !look[slot])
-  const shown = offer ? pieces.find(({ id }) => id === offer.piece) : undefined
-  const shownRarity = shown ? rarityOfPiece(shown.id) : null
+      ),
+    },
+  ]
 
   return (
-    <PageScreen title="VESTIAIRE" subtitle={heading} full onBack={back}>
-      <div className={`wardrobe wardrobe--${view.name === "home" ? "home" : "grid"}`}>
-        {view.name === "home" && squares(slots.slice(0, half))}
+    <PageScreen title="VESTIAIRE" subtitle={heading} full fill onBack={() => (opened ? setOpenedId(null) : onBack())}>
+      <div className="dressing-room">
         <WardrobeStage canvasRef={canvas} onTurn={(angle) => preview?.turn(angle)}>
-          {failed && <p className="wardrobe__note">Aperçu indisponible.</p>}
-          {trial && !shown && (
-            <p className="wardrobe__note" role="status">
-              <PadlockIcon /> Essai seulement : achetez la pièce à son emplacement, ou le skin complet à la boutique.
-            </p>
-          )}
-          {shown && shownRarity && (
-            <WardrobeOffer
-              key={shown.id}
-              name={shown.name}
-              rarity={shownRarity}
-              price={piecePrice(shown.id)!}
-              balance={account?.balance ?? null}
-              owned={canWear(shown.id, owned)}
-              ready={account !== null}
-              onBuy={() => onBuy(shown.id)}
-              onWear={() => wear({ ...look, [offer!.slot]: shown.id })}
-            />
-          )}
-          {view.name === "home" && (
-            <div className="wardrobe__actions">
-              <Button className="wardrobe__collections" onClick={() => setView({ name: "collections" })}>
-                COLLECTIONS
-              </Button>
-              <Button className="wardrobe__collections" aria-label="Tout retirer" disabled={bare} onClick={() => wear(empty())}>
-                TOUT RETIRER
-              </Button>
-            </div>
-          )}
+          <PreviewState state={failed ? "failed" : preview ? "ready" : "loading"} />
         </WardrobeStage>
-        {view.name === "home" ? (
-          squares(slots.slice(half))
-        ) : (
-          <div key={`${view.name}:${heading}`} className="wardrobe__grid">
-            {view.name === "slot" && (
-              <>
-                <WardrobeCard label="Aucun" selected={!look[view.slot]} onClick={() => wear({ ...look, [view.slot]: "" })} />
-                {choices.map(({ id, name }) => (
-                  <WardrobeCard
-                    key={id}
-                    label={name}
-                    picture={pictures[id]}
-                    selected={look[view.slot] === id}
-                    locked={lockedPiece(id)}
-                    price={piecePrice(id)}
-                    onClick={() =>
-                      lockedPiece(id) ? (setTrial({ ...look, [view.slot]: id }), setOffer({ slot: view.slot, piece: id })) : wear({ ...look, [view.slot]: id })
-                    }
-                  />
-                ))}
-              </>
-            )}
-            {view.name === "collections" &&
-              collections.map((c) => (
-                <WardrobeCard
-                  key={c.id}
-                  label={shortName(c.name)}
-                  picture={pictures[`${c.id}:${c.outfits[0]!.number}`]}
-                  onClick={() => setView({ name: "outfits", collection: c.id })}
-                />
-              ))}
-            {opened?.outfits.map((outfit) => (
-              <WardrobeCard
-                key={outfit.number}
-                label={outfit.name}
-                picture={pictures[`${opened.id}:${outfit.number}`]}
-                selected={same(outfit.pieces)}
-                locked={isLocked(outfit.pieces)}
-                onClick={() => wear(outfit.pieces)}
-              />
-            ))}
-          </div>
+        <BaseTabs
+          tabs={tabs}
+          value={element}
+          onValueChange={(value) => {
+            setElement(value)
+            setOpenedId(null)
+          }}
+        />
+        {/* Under the list, after « Ma tenue »: the whole outfit comes off, once the player has said so. */}
+        <Button className="dressing-room__take-all" disabled={bare} onClick={() => setAsked(true)}>
+          TOUT RETIRER
+        </Button>
+        {asked && (
+          <ConfirmDialog
+            title="TOUT RETIRER ?"
+            message="Chaque pièce de votre tenue sera retirée : il restera le soldat sans rien sur lui."
+            confirmLabel="TOUT RETIRER"
+            onConfirm={() => {
+              setAsked(false)
+              takeAll()
+            }}
+            onCancel={() => setAsked(false)}
+          />
         )}
       </div>
     </PageScreen>

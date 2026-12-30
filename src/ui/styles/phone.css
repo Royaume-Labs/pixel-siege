@@ -26,6 +26,10 @@ html.phone .top-nav__brand {
   font-size: 20px;
 }
 
+html.phone .top-nav__logo {
+  height: 22px;
+}
+
 html.phone .top-nav__link {
   font-size: 12px;
   padding: 0 7px;
@@ -300,8 +304,4 @@ html.phone .ui-station__change {
 html.phone .ui-station .ui-shop__price {
   font-size: 13px;
   white-space: nowrap;
-}
-
-html.phone .locker {
-  height: calc(100dvh - 130px);
 }

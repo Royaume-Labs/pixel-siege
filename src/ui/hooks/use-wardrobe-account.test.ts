@@ -54,7 +54,7 @@ test("reads what the server owns, and buys through it", async () => {
       body: {
         currency: "roy",
         balance: 4000,
-        owned: ["casque_02"],
+        owned: ["helmet_02"],
       },
     },
     "/api/wardrobe/purchases": {
@@ -70,18 +70,18 @@ test("reads what the server owns, and buys through it", async () => {
   expect(hook.get().account).toEqual({
     currency: "roy",
     balance: 4000,
-    owned: ["casque_02"],
+    owned: ["helmet_02"],
     gifts: [],
     unsaid: [],
   })
-  expect(hook.get().owned.has("casque_02")).toBe(true)
+  expect(hook.get().owned.has("helmet_02")).toBe(true)
 
-  const result = await act(async () => hook.get().buy("haut_02"))
+  const result = await act(async () => hook.get().buy("top_02"))
 
   expect(result).toBe("paid")
   expect(calls.at(-2)).toMatchObject({
     url: "/api/wardrobe/purchases",
-    init: { method: "POST", body: JSON.stringify({ piece: "haut_02" }) },
+    init: { method: "POST", body: JSON.stringify({ piece: "top_02" }) },
   })
   // The account is read again once bought.
   expect(calls.at(-1)!.url).toBe("/api/wardrobe")
@@ -131,8 +131,8 @@ test("gives everything where no server sells, and says a failed purchase", async
   expect(hook.get().selling).toBe(false)
   expect(hook.get().account).toBeNull()
   // Everything is the player's where nothing is sold.
-  expect(hook.get().owned.has("casque_02")).toBe(true)
-  expect(await act(async () => hook.get().buy("casque_02"))).toBe("failed")
+  expect(hook.get().owned.has("helmet_02")).toBe(true)
+  expect(await act(async () => hook.get().buy("helmet_02"))).toBe("failed")
   hook.unmount()
   consoleError.mockRestore()
 })

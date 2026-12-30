@@ -1,157 +1,158 @@
 /*
- * CASIER: pick a weapon, or all of them, then one of the skins owned. It is
- * put on at once and shown on the right as its owner will see it in game.
+ * CASIER: the classes of the player; the weapons of the class chosen, and
+ * the page that changes one; the page of a weapon, its workbench, its looks
+ * and its attachments. Without a profile, the page says so: nothing of the
+ * game is drawn behind them.
  */
-import { useEffect, useRef, useState, type CSSProperties } from "react"
-import { armIcon, KINGDOM_ARMS } from "@/game/data/kingdom-arms"
-import { ALL_WEAPONS, COMMON_SKIN, SKIN_RARITIES, skinFile, skinKey, skinsOf } from "@/game/data/skins"
+import { useState } from "react"
+import type { ModelShowcase } from "@/game/render/model-showcase"
 import type { SkinAccount } from "@/shared/types/skins"
-import { Button } from "@/ui/components/button"
-import { CardButton } from "@/ui/components/card-button"
+import type { ClassBlockProps } from "@/ui/components/class-block"
+import type { AttachmentOrder, AttachmentPurchase, ProfileAnswer } from "@/ui/hooks/use-profile"
 import { PageScreen } from "@/ui/components/page-screen"
-import type { SkinPreview } from "@/ui/screens/skin-shop-screen"
+import { LockerArmoury, type TuneOrder, type TunePurchase } from "@/ui/screens/locker-armoury"
+import { LockerClasses } from "@/ui/screens/locker-classes"
+import { LockerWeaponChoice } from "@/ui/screens/locker-weapon-choice"
+import { LockerWeapons } from "@/ui/screens/locker-weapons"
+import type { Place } from "@/ui/screens/locker-places"
 
 export interface LockerScreenProps {
   account: SkinAccount | null
-  /** The first-person view drawn by the game. */
-  createPreview: (canvas: HTMLCanvasElement) => SkinPreview
+  /** A weapon in its skin, shown on a tile or on the stage; absent where the game draws nothing. */
+  createShowcase?: (canvas: HTMLCanvasElement) => Promise<ModelShowcase>
   onWear: (weapon: string, skin: string) => void
   onBack: () => void
+  /** The classes of the player; absent for a player without a profile. */
+  classes?: ClassBlockProps
+  /** The finishes of a shot the player owns and the one worn. */
+  finishes?: {
+    owned: readonly string[]
+    worn: string | null
+  }
+  /** Puts a finish of shot on, or none with `null`, as `POST /api/profile/finish` takes both. */
+  onWearFinish?: (finish: string | null) => void
+  /** Buys one more level of a tune for a weapon of a class, as `POST /api/shop/tunes` does. */
+  onBuyTune?: (order: TuneOrder) => Promise<TunePurchase>
+  /** The attachments the player bought with ROY. */
+  attachments?: readonly string[]
+  /** Puts an attachment on a weapon of a class, or takes it off, as `POST /api/profile/attachments` does. */
+  onMountAttachment?: (order: AttachmentOrder) => Promise<ProfileAnswer>
+  /** Buys an attachment for ROY, as `POST /api/shop/attachments` does. */
+  onBuyAttachment?: (attachment: string) => Promise<AttachmentPurchase>
 }
 
-/** How long each weapon is shown when all of them are dressed at once. */
-export const SHOWN_MS = 2000
-const WEAPONS = Object.keys(KINGDOM_ARMS)
-
-const tint = (color: string) => ({ "--rarity": color }) as CSSProperties
-
-export function LockerScreen({ account, createPreview, onWear, onBack }: LockerScreenProps) {
-  const [target, setTarget] = useState<string | null>(null)
-  const [picked, setPicked] = useState(COMMON_SKIN)
-  const [turn, setTurn] = useState(0)
-  const canvas = useRef<HTMLCanvasElement>(null)
-  const preview = useRef<SkinPreview | null>(null)
-
-  const open = target !== null
-  const every = target === ALL_WEAPONS
-  const shown = every ? WEAPONS[turn % WEAPONS.length]! : target
-
-  useEffect(() => {
-    if (!open) return
-
-    preview.current = createPreview(canvas.current!)
-    return () => {
-      preview.current?.dispose()
-      preview.current = null
-    }
-  }, [open, createPreview])
-
-  useEffect(() => {
-    if (shown === null) return
-
-    preview.current?.show(shown, picked).catch((error: unknown) => console.error("Cannot show a skin", error))
-  }, [shown, picked])
-
-  useEffect(() => {
-    if (!every) return
-
-    const timer = setInterval(() => setTurn((count) => count + 1), SHOWN_MS)
-    return () => clearInterval(timer)
-  }, [every])
-
-  const wornOn = (weapon: string) => account?.equipped[weapon] ?? COMMON_SKIN
-  /** From one weapon to the next without going back to the list; `ALL_WEAPONS` lands on a weapon. */
-  const step = (way: number) => {
-    const at = WEAPONS.indexOf(target!)
-    const next = at < 0 ? (way > 0 ? 0 : WEAPONS.length - 1) : (at + way + WEAPONS.length) % WEAPONS.length
-    const id = WEAPONS[next]!
-    setTarget(id)
-    setPicked(wornOn(id))
-    setTurn(0)
+/** Where the player is. */
+type View =
+  { name: "classes" } | {
+    name: "weapons"
+    slot: number
+  } | {
+    name: "choice"
+    slot: number
+    place: Place
+  } | {
+    name: "weapon"
+    slot: number
+    place: Place
   }
 
-  if (target === null) {
-    const pick = (weapon: string) => {
-      setTarget(weapon)
-      setTurn(0)
-      setPicked(weapon === ALL_WEAPONS ? COMMON_SKIN : wornOn(weapon))
-    }
+const CLASSES: View = { name: "classes" }
+
+export function LockerScreen({
+  account,
+  createShowcase,
+  onWear,
+  onBack,
+  classes,
+  finishes,
+  onWearFinish,
+  onBuyTune,
+  attachments,
+  onMountAttachment,
+  onBuyAttachment,
+}: LockerScreenProps) {
+  const [view, setView] = useState<View>(CLASSES)
+  /** The slot entered, which may be the one just chosen and not yet answered. */
+  const entered = view.name === "classes" ? (classes?.classSlot ?? 1) : view.slot
+  const held = classes?.classes[entered - 1] ?? null
+
+  if (!classes) {
     return (
-      <PageScreen title="CASIER" subtitle="Vos skins d’armes" full onBack={onBack}>
-        <div className="skin-shop__weapons">
-          <CardButton title="APPLIQUER À TOUTES" description="Un skin sur chaque arme" onClick={() => pick(ALL_WEAPONS)} />
-          {WEAPONS.map((id) => {
-            const worn = skinsOf(id).find((skin) => skin.id === wornOn(id))!
-            const { color } = SKIN_RARITIES[worn.rarity]
-            return (
-              <CardButton
-                key={id}
-                className="skin-shop__card"
-                style={tint(color)}
-                title={
-                  <>
-                    <img className="locker__icon" src={armIcon(KINGDOM_ARMS[id]!.model)} alt="" />
-                    {KINGDOM_ARMS[id]!.name}
-                  </>
-                }
-                description={<b className="skin-shop__rarity">{worn.name}</b>}
-                onClick={() => pick(id)}
-              />
-            )
-          })}
-        </div>
+      <PageScreen title="CASIER" subtitle="Vos classes" veil="solid" onBack={onBack}>
+        <p className="ui-note casier" role="status">
+          Profil indisponible.
+        </p>
       </PageScreen>
     )
   }
 
-  // What is owned and can go there: universal skins only, for all weapons.
-  const owned = skinsOf(shown!).filter((skin) => skin.id === COMMON_SKIN || ((!every || skin.universal) && account?.owned.includes(skinKey(shown!, skin.id))))
+  if (view.name === "classes" || !held) {
+    return (
+      <LockerClasses
+        level={classes.level}
+        ready={classes.ready}
+        classes={classes.classes}
+        classSlot={classes.classSlot}
+        onPrestige={classes.onPrestige}
+        error={classes.error}
+        account={account}
+        createShowcase={createShowcase}
+        onEnter={(slot) => {
+          // Another class than the one in use is asked of the server, then entered.
+          if (slot !== classes.classSlot) classes.onChooseSlot(slot)
+          setView({ name: "weapons", slot })
+        }}
+        onBack={onBack}
+      />
+    )
+  }
 
-  const worn = (skin: string) => (every ? WEAPONS.every((id) => wornOn(id) === skin) : wornOn(target) === skin)
+  if (view.name === "weapons") {
+    return (
+      <LockerWeapons
+        held={held}
+        slot={entered}
+        account={account}
+        createShowcase={createShowcase}
+        onOpen={(place) => setView({ name: "weapon", slot: entered, place })}
+        onChange={(place) => setView({ name: "choice", slot: entered, place })}
+        onBack={() => setView(CLASSES)}
+      />
+    )
+  }
+
+  if (view.name === "choice") {
+    return (
+      <LockerWeaponChoice
+        place={view.place}
+        held={held}
+        slot={entered}
+        unlocked={classes.unlocked}
+        account={account}
+        onChangeWeapons={classes.onChangeWeapons}
+        onBack={() => setView({ name: "weapons", slot: entered })}
+      />
+    )
+  }
 
   return (
-    <PageScreen
-      title={every ? "TOUTES LES ARMES" : KINGDOM_ARMS[target]!.name}
-      subtitle={every ? KINGDOM_ARMS[shown!]!.name : "Skins possédés"}
-      full
-      onBack={() => setTarget(null)}
-    >
-      <div className="locker">
-        <div className="locker__skins">
-          {owned.map((skin) => {
-            const { color, name } = SKIN_RARITIES[skin.rarity]
-            return (
-              <CardButton
-                key={skin.id}
-                className="skin-shop__card"
-                style={tint(color)}
-                aria-pressed={skin.id === picked}
-                title={skin.name}
-                description={
-                  <>
-                    {skin.id !== COMMON_SKIN && <img className="skin-shop__icon" src={skinFile(shown!, skin.id, "-icon")} alt="" loading="lazy" />}
-                    <b className="skin-shop__rarity">{name}</b>
-                    {worn(skin.id) && " · Équipé"}
-                  </>
-                }
-                onClick={() => {
-                  setPicked(skin.id)
-                  onWear(target, skin.id)
-                }}
-              />
-            )
-          })}
-          <div className="skin-shop__nav locker__nav" role="group" aria-label="Parcourir les armes">
-            <Button size="small" onClick={() => step(-1)}>
-              PRÉCÉDENT
-            </Button>
-            <Button size="small" onClick={() => step(1)}>
-              SUIVANT
-            </Button>
-          </div>
-        </div>
-        <canvas ref={canvas} className="live-preview" role="img" aria-label={`Vue à la première personne, ${KINGDOM_ARMS[shown!]!.name}`} />
-      </div>
-    </PageScreen>
+    <LockerArmoury
+      key={`${view.slot}:${view.place}:${held[view.place].id}`}
+      weapon={held[view.place]}
+      place={view.place}
+      classLabel={held.name}
+      slot={entered}
+      level={classes.level}
+      account={account}
+      finishes={finishes}
+      attachments={attachments}
+      createShowcase={createShowcase}
+      onBuyTune={onBuyTune}
+      onWear={onWear}
+      onWearFinish={onWearFinish}
+      onMountAttachment={onMountAttachment}
+      onBuyAttachment={onBuyAttachment}
+      onBack={() => setView({ name: "weapons", slot: entered })}
+    />
   )
 }

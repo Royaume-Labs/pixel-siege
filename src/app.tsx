@@ -1,22 +1,30 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { bestiaryEntries } from "@/app/bestiary-view"
-import { hudSnapshot, NO_RUN } from "@/app/hud-snapshot"
+import { hudSnapshot } from "@/app/hud-snapshot"
 import { MAP_SEED, MENU_DIFFICULTIES } from "@/app/menu-data"
+import { devToolsProps, lockerProps, shopProps } from "@/app/menu-props"
+import { carriedOn, classKitOf, runProfileOf } from "@/app/profile-run"
+import { RunEnd } from "@/app/run-end"
+import { RunPause } from "@/app/run-pause"
 import { reportSaveError, RunSaves } from "@/app/run-saves"
 import { TalkLayer } from "@/app/talk-layer"
-import { useFullscreen } from "@/app/use-fullscreen"
 import { useGame } from "@/app/use-game"
+import { useGameSettings } from "@/app/use-game-settings"
+import { useProgression } from "@/app/use-progression"
+import { DROP_SEEN, useRunFlow } from "@/app/use-run-flow"
+import { useRunRecords } from "@/app/use-run-records"
+import { useRoomCode } from "@/app/use-room-code"
 import { useTalk } from "@/app/use-talk"
+import { useWardrobeSale } from "@/app/use-wardrobe-sale"
 import { GAME_STATES } from "@/game/core/constants"
-import { DIFFICULTIES, squadDifficulty } from "@/game/data/difficulties"
+import { DIFFICULTIES, difficultyAbove, squadDifficulty } from "@/game/data/difficulties"
 import { WEAPONS } from "@/game/data/weapons"
-import { ownedLook } from "@/game/data/wardrobe"
 import { createModelShowcase } from "@/game/render/model-showcase"
 import { RoyWallet } from "@/game/net/roy-wallet"
 import { KingdomMap } from "@/game/world/royaume/kingdom-map"
 import type { BindableAction } from "@/shared/constants/controls"
-import type { SavedGame } from "@/shared/types/saved-game"
 import { DiscoveryPopup } from "@/ui/components/discovery-popup"
+import { LevelUpPopup } from "@/ui/components/level-up-popup"
 import { DropOverlay, NightVision } from "@/ui/components/drop-overlay"
 import { Panorama } from "@/ui/components/panorama"
 import { RotateScreen } from "@/ui/components/rotate-screen"
@@ -26,39 +34,36 @@ import { UpdateBanner } from "@/ui/components/update-banner"
 import { MousePrompt } from "@/ui/components/mouse-prompt"
 import { usePointerLocked } from "@/ui/hooks/use-pointer-locked"
 import { TouchControls } from "@/ui/components/touch-controls"
-import { saveBestScore, useBestScores } from "@/ui/hooks/use-best-scores"
+import { useBestScores } from "@/ui/hooks/use-best-scores"
 import { useBestiary } from "@/ui/hooks/use-bestiary"
-import { saveChapterProgress } from "@/ui/hooks/use-chapter-progress"
-import { useProgressReport } from "@/ui/hooks/use-chapter-stats"
+import { useCrates } from "@/ui/hooks/use-crates"
+import { useBoosts } from "@/ui/hooks/use-boosts"
 import type { DiscordProfile } from "@/ui/hooks/use-discord-session"
-import { loadDropTrack, useDropMusic } from "@/ui/hooks/use-drop-music"
+import { useDropMusic } from "@/ui/hooks/use-drop-music"
 import { useGameState } from "@/ui/hooks/use-game-state"
-import { useInterfaceSounds } from "@/ui/hooks/use-interface-sounds"
 import { useKeyLabels } from "@/ui/hooks/use-key-labels"
-import { lastCode, useLobby } from "@/ui/hooks/use-lobby"
+import { lastCode } from "@/ui/hooks/use-lobby"
 import { useMaintenance } from "@/ui/hooks/use-maintenance"
+import { useProfile } from "@/ui/hooks/use-profile"
 import { useUpdateNotice } from "@/ui/hooks/use-update-notice"
-import { deleteGame, loadGame, useSavedGames } from "@/ui/hooks/use-saved-games"
+import { deleteGame, useSavedGames } from "@/ui/hooks/use-saved-games"
 import { useSettings } from "@/ui/hooks/use-settings"
 import { useSkins } from "@/ui/hooks/use-skins"
 import { enterLandscape, useTouchScreen } from "@/ui/hooks/use-touch-screen"
 import { saveWardrobe, useWardrobe } from "@/ui/hooks/use-wardrobe"
 import { useWardrobeAccount } from "@/ui/hooks/use-wardrobe-account"
 import { useWeaponKills } from "@/ui/hooks/use-weapon-kills"
-import { EndScreen } from "@/ui/screens/end-screen"
 import { Hud } from "@/ui/screens/hud"
 import { LoadingScreen } from "@/ui/screens/loading-screen"
 import { LobbyScreen } from "@/ui/screens/lobby-screen"
 import { MaintenanceScreen } from "@/ui/screens/maintenance-screen"
 import { MenuScreen } from "@/ui/screens/menu-screen"
 import { ModsScreen } from "@/ui/screens/mods-screen"
-import { PauseScreen } from "@/ui/screens/pause-screen"
 import { StationScreen } from "@/ui/screens/station-screen"
-import { standingLine } from "@/ui/screens/stats-wording"
 import { WebglScreen } from "@/ui/screens/webgl-screen"
 
-/** Set once an arrival has been watched: it can then be skipped. */
-const DROP_SEEN = "pixel-siege:arrival-seen"
+/** The page that renders the pictures of the wardrobe once: development alone, left out of the production bundle. */
+const PicturesExport = import.meta.env.DEV ? lazy(async () => ({ default: (await import("@/ui/screens/pictures-export")).PicturesExport })) : null
 
 export function App({ profile }: { profile: DiscordProfile | null }) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -67,28 +72,42 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
   const [maps] = useState(() => new KingdomMap())
   const [mapError, setMapError] = useState(false)
   const [lostGame, setLostGame] = useState(false)
+  /** The page open on the home: the panorama is drawn behind none of the casier. */
+  const [menuView, setMenuView] = useState("home")
   const [loading, setLoading] = useState(false)
   const [saves] = useState(() => new RunSaves())
-  const { game, failed, live, clearLive, wardrobe, discovery, nextDiscovery } = useGame(canvasRef, { maps, wallet, saves })
-  /** A run started over is not flown in again. */
-  const onFoot = useRef(false)
-  /** Save the next run starts from. */
-  const resumed = useRef<{
-    id: string
-    game: SavedGame
-  } | null>(null)
+  // The standing of the player, as the server keeps it: the game shows what it opens.
+  const player = useProfile()
+  const { game, failed, live, clearLive, wardrobe, discovery, nextDiscovery, levelUp, nextLevelUp } = useGame(canvasRef, {
+    maps,
+    wallet,
+    saves,
+    progression: { profile: runProfileOf(player.profile), classKit: classKitOf(player.profile) },
+    profileKnown: !player.pending,
+    reportXp: player.profile ? player.reportXp : undefined,
+  })
   const [settings, setSettings] = useSettings()
   const keyLabel = useKeyLabels()
   const savedWardrobe = useWardrobe()
   const skins = useSkins()
   const wardrobeAccount = useWardrobeAccount()
+  const crates = useCrates()
+  const boosts = useBoosts()
   // A piece the player does not own never leaves the shop, not even one kept in the saved look: what is worn is read through what is owned.
-  const worn = useMemo(() => ({ look: ownedLook(savedWardrobe.look, wardrobeAccount.owned) }), [savedWardrobe.look, wardrobeAccount.owned])
+  const { worn, sale: wardrobeSale } = useWardrobeSale(wardrobe!, savedWardrobe, wardrobeAccount)
+  // The portrait of the player follows the look worn: the server keeps the one their browser drew with it.
+  const portrait = useMemo(() => {
+    if (!profile) return undefined
+
+    const key = JSON.stringify(worn.look)
+    let at = 0
+
+    for (let index = 0; index < key.length; index++) at = (at * 31 + key.charCodeAt(index)) >>> 0
+
+    return `/api/portraits/${profile.id}.png?v=${at.toString(36)}`
+  }, [profile, worn.look])
   const createHandsPreview = useCallback((canvas: HTMLCanvasElement) => game!.createHandsPreview(canvas), [game])
   const createShowcase = useCallback((canvas: HTMLCanvasElement) => createModelShowcase(canvas, game!.modelFactory), [game])
-  const heroSkins = skins.account?.equipped
-  const createHeroPreview = useCallback((canvas: HTMLCanvasElement) => game!.createHeroPreview(canvas, heroSkins ?? {}), [game, heroSkins])
-  const [difficulty, setDifficulty] = useState("normal")
   const state = useGameState(game)
   const bestiary = bestiaryEntries(useBestiary())
   const maintenance = useMaintenance()
@@ -104,156 +123,50 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
 
   const savedGames = useSavedGames()
 
-  useEffect(() => {
-    if (state === GAME_STATES.END) saves.forget()
-  }, [state, saves])
+  // The classes, the boost and the class of a run that ended: every answer is the server's.
+  const { classOffer, answerClassOffer, forgetClassOffer, locker: casier, openDifficulties } = useProgression(player, { game, state, savedGames })
 
-  const score = live?.run?.score
-  useEffect(() => {
-    if (state === GAME_STATES.END && score) saveBestScore(difficulty, score)
-  }, [state, score, difficulty])
-  const wave = live?.run?.wave
-  const victory = state === GAME_STATES.END && !!live?.run?.victory
-  useEffect(() => {
-    if (wave) saveChapterProgress(wave, victory)
-  }, [wave, victory])
-  const stats = useProgressReport(wave, victory)
-  const standing = stats && wave ? standingLine(stats, wave, victory) : undefined
-  const { session, lobby, error, host, join, leave, dismissError } = useLobby((message) => {
-    if (message.type === "start-run") {
-      // Still on the end screen of the previous run.
-      if (game!.state === GAME_STATES.END) game!.returnToMenu()
-      void play(message.seed, message.difficulty)
-    } else if (message.type === "closed") {
-      quitRun()
-    }
+  const flow = useRunFlow({
+    game,
+    state,
+    maps,
+    saves,
+    screen,
+    player,
+    worn,
+    owned: wardrobeAccount.owned,
+    skins,
+    forgetClassOffer,
+    setMapError,
+    setLostGame,
+    setLoading,
+    clearLive,
   })
+  const { session, lobby, error, host, join, leave, resumeGame, resume, replay, raiseDifficulty, difficulty } = flow
+  // Where the player stands among the others, once the run ends.
+  const standing = useRunRecords(state, live, difficulty)
+  // The difficulty of a run only rises: to the next one, among those the level of the player opens.
+  const above = game ? difficultyAbove(game.difficulty.id) : undefined
+  const raise = above && (!openDifficulties || openDifficulties.includes(above.id)) ? above : undefined
 
-  // A room said by the Discord bot brings its code in the address: join it at once.
-  const joined = useRef(false)
-  useEffect(() => {
-    if (joined.current) return
-
-    joined.current = true
-
-    const code = new URLSearchParams(window.location.search).get("code")
-
-    if (!code || !/^[A-Z2-9]{5}$/i.test(code)) return
-    // The link must not rejoin on every refresh.
-    window.history.replaceState(null, "", window.location.pathname)
-    void join(code.toUpperCase())
-  }, [join])
+  // A room said by the Discord bot brings its code in the address: it is joined at once.
+  useRoomCode(join)
 
   // Chat and voice only exist between players.
   const online = lobby ? session : null
   const mouseHeld = usePointerLocked()
   const talk = useTalk({ game, online, state, settings, setSettings })
 
-  /** Back to the menu from wherever the run of a session stands. */
-  function quitRun() {
-    if (game!.state === GAME_STATES.MODS) game!.closeMods()
-    if (game!.state === GAME_STATES.SHOP) game!.closeShop()
-    if (game!.state === GAME_STATES.PLAYING) game!.pause()
-    if (game!.state === GAME_STATES.PAUSED) game!.abandonRun()
-    if (game!.state === GAME_STATES.END) game!.returnToMenu()
-  }
+  /** The ROY of the bar: the casino moves the balance too. Read again on every return to the menu, and after a crate or a gift is paid. */
+  const readRoy = useCallback(() => void wallet.refresh().then(() => setRoy(wallet.balance)), [wallet])
 
-  // The casino moves the balance too: read again on every return to the menu.
   useEffect(() => {
     if (state !== GAME_STATES.MENU) return
 
-    void wallet.refresh().then(() => setRoy(wallet.balance))
-  }, [wallet, state])
+    readRoy()
+  }, [readRoy, state])
 
-  useEffect(() => {
-    if (game) game.input.setTouch(screen.touch)
-  }, [game, screen.touch])
-
-  // An upright screen is covered: the run waits under it.
-  useEffect(() => {
-    if (screen.portrait && state === GAME_STATES.PLAYING) game!.pause()
-  }, [game, state, screen.portrait])
-
-  useEffect(() => {
-    game?.applySettings(settings, window.devicePixelRatio)
-  }, [game, settings])
-
-  useFullscreen(settings.display.fullscreen)
-  useInterfaceSounds(game)
-
-  // A menu over the run needs the mouse back.
-  useEffect(() => {
-    if (state === GAME_STATES.PAUSED || state === GAME_STATES.MODS || state === GAME_STATES.END) {
-      game!.input.exitPointerLock()
-    }
-  }, [game, state])
-
-  async function play(seed: string, chosen = difficulty) {
-    clearLive()
-    setDifficulty(chosen)
-    setMapError(false)
-    setLostGame(false)
-    setLoading(true)
-    // Asked now: the browser only grants it right after the click.
-    if (screen.touch) enterLandscape()
-    game!.input.requestPointerLock()
-
-    try {
-      maps.load()
-      // The soldier never wears a piece its player does not own.
-      game!.setLook(worn.look, wardrobeAccount.owned)
-      game!.setSkins(skins.account?.equipped ?? {})
-      const save = resumed.current
-      const flown = !onFoot.current && !save
-      onFoot.current = false
-      // Only a run taken from the plane waits for its track.
-      if (flown) await loadDropTrack()
-      game!.startRun(seed, {
-        drop: flown ? { skippable: localStorage.getItem(DROP_SEEN) !== null } : null,
-        difficulty: chosen as keyof typeof DIFFICULTIES,
-        session,
-      })
-      resumed.current = null
-      saves.start(save?.id ?? null)
-      // The wave starts once the soldier and the weapon exist: a resumed run
-      // must not be attacked behind the loading screen.
-      await Promise.all([game!.views.characterReady, game!.views.weaponReady])
-      game!.startWaves(save?.game)
-    } catch (error) {
-      console.error("Cannot start the run", error)
-      game!.input.exitPointerLock()
-      setMapError(true)
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  async function resumeGame(id: string) {
-    try {
-      const saved = await loadGame(id)
-      // Gone from the server: said, or the list would just empty itself.
-      setLostGame(!saved)
-
-      if (!saved) return
-
-      resumed.current = { id, game: saved }
-      // An online run goes back to its room, where the others find it again.
-      if (saved.code && (await join(saved.code))) return
-
-      // The room is gone: the run goes on alone.
-      dismissError()
-      resumed.current = { id, game: saved }
-      session.send({ type: "start-run", seed: saved.seed, difficulty: saved.difficulty })
-    } catch (error) {
-      reportSaveError(error)
-    }
-  }
-
-  function resume() {
-    if (screen.touch) enterLandscape()
-    game!.resume()
-    game!.input.requestPointerLock()
-  }
+  useGameSettings(game, settings, screen, state)
 
   const inRun = state === GAME_STATES.PLAYING || state === GAME_STATES.PAUSED || state === GAME_STATES.MODS || state === GAME_STATES.SHOP
   const arriving = inRun && !!live?.drop
@@ -270,7 +183,7 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
   useDropMusic(game, live?.drop ?? null, settings.audio, state === GAME_STATES.PAUSED)
 
   const { bindings } = settings.controls
-  const badge = profile ? { ...profile, roy } : undefined
+  const badge = profile ? { ...profile, roy, standing: player.profile?.standing } : undefined
   // The theme of the menus alone: a run keeps its music, and the choice outlives a reload.
   const toggleMenuMusic = () =>
     setSettings({
@@ -279,17 +192,17 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
     })
   const firstKey = (codes: readonly string[]) => (codes[0] ? keyLabel(codes[0]).toUpperCase() : "Aucune")
   const snapshot = live && hudSnapshot(live, standing)
-  // The wardrobe sells and dresses the soldier with the same pieces.
-  const wardrobeSale = {
-    ...wardrobe!,
-    account: wardrobeAccount.account,
-    owned: wardrobeAccount.owned,
-    onBuy: wardrobeAccount.buy,
-    onRefresh: wardrobeAccount.refresh,
-  }
 
   if (failed) return <WebglScreen />
   if (maintenance) return <MaintenanceScreen />
+  // The models come with the game: until they are there, the home draws, and brings them.
+  if (PicturesExport && game?.modelFactory && new URLSearchParams(window.location.search).has("pictures")) {
+    return (
+      <Suspense fallback={null}>
+        <PicturesExport createPreview={wardrobe?.createPreview} createShowcase={createShowcase} />
+      </Suspense>
+    )
+  }
 
   return (
     <>
@@ -311,6 +224,11 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
           <Hud
             snapshot={snapshot}
             playerName={profile?.name}
+            portrait={portrait}
+            standing={player.profile?.standing}
+            boost={player.profile?.boosts.running ?? null}
+            boostClock={player.clock}
+            boostEnd={player.refresh}
             settings={settings.hud}
             interactKey={firstKey(bindings.interact)}
             stationKey={firstKey(bindings["use-station"])}
@@ -345,6 +263,9 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
           }}
         />
       )}
+      {levelUp !== undefined && (state === GAME_STATES.PLAYING || state === GAME_STATES.MENU || state === GAME_STATES.END) && (
+        <LevelUpPopup key={levelUp} level={levelUp} onClose={nextLevelUp} />
+      )}
       {!screen.touch && state === GAME_STATES.PLAYING && !mouseHeld && !talk.chatOpen && !snapshot?.life?.offer && <MousePrompt />}
       {screen.touch && state === GAME_STATES.PLAYING && live && (
         <TouchControls
@@ -365,7 +286,7 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
           onClose={() => game!.closeShop()}
         />
       )}
-      {state === GAME_STATES.MENU && !lobby && <Panorama />}
+      {state === GAME_STATES.MENU && !lobby && menuView !== "locker" && <Panorama />}
       {state === GAME_STATES.MENU && game && lobby && (
         <LobbyScreen
           lobby={lobby}
@@ -383,12 +304,15 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
       )}
       {state === GAME_STATES.MENU && game && !lobby && (
         <MenuScreen
+          onViewChange={setMenuView}
           bestiary={bestiary}
           multiplayer={{ onHost: host, onJoin: join, previousCode: lastCode() }}
           profile={badge}
           menuMuted={settings.audio.menuMuted}
           onMenuMusic={toggleMenuMusic}
           difficulties={MENU_DIFFICULTIES}
+          openDifficulties={openDifficulties}
+          boosts={boosts}
           bestScores={bestScores}
           trophies={trophies}
           settings={settings}
@@ -397,71 +321,46 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
           savedGames={savedGames}
           onResumeGame={resumeGame}
           onDeleteGame={(id) => deleteGame(id).catch(reportSaveError)}
-          shop={{
-            weapons: {
-              account: skins.account,
-              createPreview: createHandsPreview,
-              onBuy: skins.buy,
-              onWear: (weapon, skin) => void skins.wear(weapon, skin),
-              onRefresh: skins.refresh,
-            },
-            character: {
-              ...wardrobeSale,
-              saved: worn,
-              onChange: saveWardrobe,
-              onBuyOutfit: wardrobeAccount.buyOutfit,
-              onClaimGift: wardrobeAccount.claimGift,
-              onSeeGifts: () => void wardrobeAccount.seeGifts(),
-            },
+          shop={shopProps({
+            skins,
+            crates,
+            worn,
+            sale: wardrobeSale,
+            account: wardrobeAccount,
+            onChange: saveWardrobe,
+            game,
+            createHandsPreview,
             createShowcase,
-          }}
-          locker={{
-            account: skins.account,
-            createPreview: createHandsPreview,
-            onWear: (weapon, skin) => void skins.wear(weapon, skin),
-          }}
+            readRoy,
+            carries: carriedOn(player.profile),
+          })}
+          locker={lockerProps(casier, skins, createShowcase)}
+          dev={devToolsProps(player, createShowcase, readRoy, flow.playDev)}
           wardrobe={wardrobeSale}
-          hero={{ createPreview: createHeroPreview }}
+          standing={player.profile?.standing}
           savedWardrobe={worn}
           onWardrobeChange={saveWardrobe}
         />
       )}
       {state === GAME_STATES.PAUSED && (
-        <PauseScreen
-          bestiary={bestiary}
-          focusZombie={focusZombie}
-          // Empty weapon slots are not listed.
-          weapons={snapshot?.weapons.items.filter((item) => !!item) ?? []}
-          run={snapshot?.run}
-          mods={live?.run?.mods ?? []}
+        <RunPause
+          game={game!}
+          snapshot={snapshot ?? null}
+          live={live ?? null}
+          inSession={!!lobby}
+          level={player.profile?.standing.level}
+          createShowcase={createShowcase}
           trophies={trophies}
           settings={settings}
           onSettingsChange={setSettings}
           profile={badge}
-          onResume={resume}
-          multiplayer={!!lobby}
-          onQuit={() => {
-            game!.flushCheckpoint()
-            game!.abandonRun()
-            if (lobby) leave()
-          }}
-          onAbandon={() => {
-            game!.abandonRun()
-            // After the save in flight, which would bring the game back.
-            saves.forget()
-          }}
-          onChangeView={() => {
-            game!.toggleView()
-            resume()
-          }}
-          onRestart={() => {
-            const seed = live!.run!.seed
-            onFoot.current = true
-            game!.abandonRun()
-            // The confirmation said the run is lost: its save goes with it, after the save in flight.
-            saves.forget()
-            session.send({ type: "start-run", seed, difficulty })
-          }}
+          boosts={boosts}
+          bestiary={bestiary}
+          focusZombie={focusZombie}
+          resume={resume}
+          leave={leave}
+          raise={raise}
+          onRaiseDifficulty={raiseDifficulty}
         />
       )}
       {state === GAME_STATES.MODS && live?.run && (
@@ -476,21 +375,15 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
         />
       )}
       {state === GAME_STATES.END && (
-        <EndScreen
+        <RunEnd
+          game={game!}
+          run={live?.run}
+          inSession={!!lobby}
           standing={standing}
-          result={{ ...(live?.run ?? { ...NO_RUN, victory: false }), ownKills: lobby ? live?.run?.ownKills : undefined, time: game!.time }}
-          onReplay={() => {
-            game!.returnToMenu()
-            // A session goes back to its lobby, where the host restarts.
-            if (!lobby) {
-              onFoot.current = true
-              session.send({ type: "start-run", seed: MAP_SEED, difficulty })
-            }
-          }}
-          onMenu={() => {
-            game!.returnToMenu()
-            if (lobby) leave()
-          }}
+          classOffer={classOffer}
+          onClassOffer={answerClassOffer}
+          replay={replay}
+          leave={leave}
         />
       )}
       {online && <TalkLayer talk={talk} settings={settings} playing={state === GAME_STATES.PLAYING} firstKey={firstKey} />}

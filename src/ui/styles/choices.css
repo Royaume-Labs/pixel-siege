@@ -17,7 +17,6 @@
 
 .ui-menu .ui-button {
   width: 100%;
-  --cut: 0;
 }
 
 .ui-menu .ui-button--nav::before {
@@ -89,6 +88,31 @@
   font-weight: 700;
   letter-spacing: var(--track);
   text-transform: uppercase;
+}
+
+/* A tile shut until a level: dim, with what it waits for. */
+.ui-option[data-disabled] {
+  color: var(--color-text-faint);
+  cursor: not-allowed;
+  filter: grayscale(0.8);
+}
+
+.ui-option__badge {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: calc(4 * var(--ui-unit));
+  font-family: var(--font-mono);
+  font-size: calc(12 * var(--ui-unit));
+  letter-spacing: var(--track-wide);
+  text-transform: uppercase;
+}
+
+.ui-option__badge .wardrobe__lock {
+  width: calc(12 * var(--ui-unit));
+  height: calc(12 * var(--ui-unit));
+  fill: currentColor;
 }
 
 .ui-option__description,
@@ -175,64 +199,91 @@
   border-left-width: 3px;
 }
 
-/* A way into a shop: a picture drawn behind its title, the whole tile one button. */
-.ui-preview-tile {
+/*
+ * The tile of every home, the card of the shop as it was: it takes the height
+ * of its row; its picture has all the room above the title; the title and its
+ * description sit under the picture, the content under them, the button at
+ * the very bottom. The ground is the plate of the menus, one from the top to
+ * the bottom, the scene blurred behind it, and the picture is drawn over it.
+ */
+.ui-home-tile {
   position: relative;
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
+  align-items: stretch;
+  align-self: stretch;
+  gap: var(--tile-gap);
   width: 100%;
-  min-height: calc(300 * var(--ui-unit));
-  padding: 0;
+  min-height: 0;
+  padding: var(--tile-pad);
   overflow: hidden;
   font-family: var(--font-body);
   text-align: left;
   color: var(--color-text);
-  background: radial-gradient(ellipse at 50% 38%, rgb(240 180 60 / 0.1), transparent 62%), linear-gradient(180deg, #1a1d21, #0a0b0d);
+  background: var(--plate);
+  backdrop-filter: var(--plate-blur);
   border: 1px solid var(--color-line-strong);
+}
+
+/* The way in inside a tile that carries a button too: nothing of a button but its hand and its focus; the tile's ground stays the tile's. */
+.ui-home-tile__way {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
   cursor: pointer;
-  transition:
-    border-color var(--duration),
-    box-shadow var(--duration);
+  font: inherit;
+  text-align: left;
+  color: inherit;
+  background: none;
+  border: 0;
 }
 
-/* The title reads over the picture: dark under it, the text above all. */
-.ui-preview-tile::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 0;
-  height: 62%;
-  background: linear-gradient(180deg, transparent, rgb(6 7 9 / 0.98) 60%);
-  pointer-events: none;
+.ui-home-tile--way {
+  cursor: pointer;
 }
 
-.ui-preview-tile__stage,
-.ui-preview-tile__stage canvas {
+.ui-home-tile__way {
+  flex: 1;
+  min-height: 0;
+  gap: var(--tile-gap);
+  margin: calc(-1 * var(--tile-pad)) calc(-1 * var(--tile-pad)) 0;
+  padding: var(--tile-pad) var(--tile-pad) 0;
+}
+
+/* The picture: all the room left above the title, edge to edge, the canvas drawn over the tile's ground. */
+.ui-home-tile__stage {
+  position: relative;
+  display: block;
+  flex: 1;
+  min-height: 0;
+  margin: calc(-1 * var(--tile-pad)) calc(-1 * var(--tile-pad)) 0;
+  overflow: hidden;
+}
+
+.ui-home-tile__stage canvas {
   position: absolute;
   inset: 0;
+  display: block;
   width: 100%;
   height: 100%;
 }
 
-.ui-preview-tile__stage canvas {
-  display: block;
-}
-
-.ui-preview-tile__tag {
+.ui-home-tile__tag {
   position: absolute;
-  top: calc(12 * var(--ui-unit));
-  right: calc(12 * var(--ui-unit));
+  top: var(--tile-pad);
+  right: var(--tile-pad);
   z-index: 2;
   margin: 0;
 }
 
-.ui-preview-tile__text {
-  position: relative;
-  z-index: 1;
-  padding: calc(14 * var(--ui-unit)) calc(18 * var(--ui-unit)) calc(18 * var(--ui-unit));
+.ui-home-tile__head {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: var(--tile-title-gap);
 }
 
-.ui-preview-tile__title {
+.ui-home-tile__title {
   display: block;
   font-family: var(--font-display);
   font-size: calc(36 * var(--ui-unit));
@@ -242,37 +293,71 @@
   transition: color var(--duration);
 }
 
-.ui-preview-tile__subtitle {
+.ui-home-tile__description {
   display: block;
-  margin-top: calc(4 * var(--ui-unit));
   font-size: calc(14 * var(--ui-unit));
   letter-spacing: 0.01em;
   color: var(--color-text-dim);
 }
 
-.ui-preview-tile:hover,
-.ui-preview-tile:focus-visible {
-  border-color: var(--color-accent);
-  outline: none;
-  box-shadow: 0 0 0 1px var(--color-accent) inset;
+.ui-home-tile__content {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: var(--tile-gap);
 }
 
-.ui-preview-tile:hover .ui-preview-tile__title,
-.ui-preview-tile:focus-visible .ui-preview-tile__title {
+/* The button at the bottom, full width: on one line from a tile to the other. */
+.ui-home-tile__action {
+  flex: none;
+  margin-top: auto;
+}
+
+.ui-home-tile__action > .ui-button,
+.ui-home-tile__content > .ui-button:last-child {
+  width: 100%;
+}
+
+/* Lit from side to side: the hairline of the whole card turns to the accent. */
+.ui-home-tile--way {
+  transition:
+    border-color var(--duration),
+    box-shadow var(--duration);
+}
+
+.ui-home-tile--way:hover,
+.ui-home-tile--way:focus-visible,
+.ui-home-tile:has(.ui-home-tile__way:hover),
+.ui-home-tile:has(.ui-home-tile__way:focus-visible) {
+  border-color: var(--color-accent);
+  outline: none;
+  box-shadow: var(--tile-glow);
+}
+
+.ui-home-tile--way:hover .ui-home-tile__title,
+.ui-home-tile--way:focus-visible .ui-home-tile__title,
+.ui-home-tile:has(.ui-home-tile__way:hover) .ui-home-tile__title,
+.ui-home-tile:has(.ui-home-tile__way:focus-visible) .ui-home-tile__title {
   color: var(--color-accent);
 }
 
-/* Still to come: the plate stays opaque, the picture darker, the title dimmed. Nothing opens. */
-.ui-preview-tile:disabled {
-  border-color: var(--color-line);
+.ui-home-tile__way:focus-visible {
+  outline: none;
+}
+
+/* Still to come: nothing opens, the title is dimmed. */
+.ui-home-tile:disabled,
+.ui-home-tile:has(.ui-home-tile__way:disabled) {
   cursor: default;
 }
 
-.ui-preview-tile:disabled .ui-preview-tile__stage {
+.ui-home-tile:disabled .ui-home-tile__stage,
+.ui-home-tile:has(.ui-home-tile__way:disabled) .ui-home-tile__stage {
   filter: brightness(0.7);
 }
 
-.ui-preview-tile:disabled .ui-preview-tile__title {
+.ui-home-tile:disabled .ui-home-tile__title,
+.ui-home-tile:has(.ui-home-tile__way:disabled) .ui-home-tile__title {
   color: var(--color-text-dim);
 }
 
@@ -318,7 +403,7 @@
 }
 
 .ui-field__input {
-  height: calc(44 * var(--ui-unit));
+  height: var(--control-height);
   min-width: 0;
   padding: 0 calc(12 * var(--ui-unit));
   font-family: var(--font-mono);

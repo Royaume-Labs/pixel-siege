@@ -57,6 +57,35 @@ describe("the save of a run on the server", () => {
     vi.restoreAllMocks()
   })
 
+  it("gives way to the save the player holds when the server refuses this run", async () => {
+    const held = { id: "held-1", difficulty: "hard", wave: 30, score: 12_000 }
+    const asked = server((url) => (url === "/api/games" ? answer(409, { error: "already-held", game: held }) : answer(204)))
+    const saves = new RunSaves()
+    const onHeld = vi.fn()
+    saves.whenHeld(onHeld)
+
+    saves.keep(game)
+    await settles(1)
+    await started()
+
+    // The save held is listed in the browser: the home offers to resume it.
+    expect(JSON.parse(window.localStorage.getItem(LIST)!)[0]).toMatchObject({ ...held, savedAt: expect.any(Number) })
+    expect(onHeld).toHaveBeenCalledWith(expect.objectContaining(held))
+
+    // The run is kept no more: nothing else is asked of the server.
+    saves.keep({ ...game, wave: 3 })
+    saves.keep({ ...game, wave: 4 })
+    await started()
+    expect(asked).toHaveLength(1)
+
+    // The next run starts clean.
+    saves.start(null)
+    await started()
+    saves.keep(game)
+    await settles(2)
+    expect(asked.map(({ method }) => method)).toEqual(["POST", "POST"])
+  })
+
   it("is kept over one game, listed in the browser, and sent whole", async () => {
     const asked = server((url) => (url === "/api/games" ? answer(201, { id: "game-1" }) : answer(204)))
     const saves = new RunSaves()
