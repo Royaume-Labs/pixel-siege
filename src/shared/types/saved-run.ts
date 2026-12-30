@@ -243,7 +243,8 @@ export const isWeapon: Check = (value) => {
     isShape({ id: name, rarity: isCount, mag: nullable(isCount), ammo: nullable(isCount) }, ["tunes", "attachments", "tags", "magSize", "ammoMax"])(value) &&
     (weapon.tunes === undefined || isTags(weapon.tunes)) &&
     // A mount names an attachment: short keys, short values.
-    (weapon.attachments === undefined || isRecord(8, 16, isText(48, false))(weapon.attachments)) &&
+    // An attachment a mount at the most: the eleven of the game, and room for those to come.
+    (weapon.attachments === undefined || isRecord(16, 16, isText(48, false))(weapon.attachments)) &&
     (weapon.tags === undefined || isTags(weapon.tags)) &&
     (weapon.magSize === undefined || nullable(isCount)(weapon.magSize)) &&
     (weapon.ammoMax === undefined || nullable(isCount)(weapon.ammoMax))

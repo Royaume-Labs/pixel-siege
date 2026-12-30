@@ -76,6 +76,30 @@ describe.skipIf(!TEST_DATABASE_URL)("saved games", () => {
     expect((await send("POST", "/api/games", huge)).status).toBe(400)
   })
 
+  it("keeps a game whose weapon carries an attachment on each of the mounts of the game, and gives it back whole", async () => {
+    const attachments = {
+      sight: "scope-x2",
+      muzzle: "suppressor",
+      barrel: "long-barrel",
+      underbarrel: "vertical-grip",
+      magazine: "drum-magazine",
+      "rear-grip": "weighted-grip",
+      stock: "folding-stock",
+      side: "laser",
+      fire: "burst-selector",
+      buttplate: "recoil-pad",
+    }
+    const created = await send("POST", "/api/games", {
+      ...game,
+      weapons: [{ id: "heavy-assault-rifle", rarity: 2, mag: 68, ammo: 240, attachments }, ...game.weapons],
+    })
+    expect(created.status).toBe(201)
+
+    const { id } = (await created.json()) as { id: string }
+    expect(((await (await send("GET", `/api/games/${id}`)).json()) as SavedGame).weapons[0]).toMatchObject({ attachments })
+    expect((await send("DELETE", `/api/games/${id}`)).status).toBe(204)
+  })
+
   it("refuses a game larger than 256 KiB", async () => {
     const huge = { ...game, seed: "x".repeat(256 * 1024) }
     expect((await send("POST", "/api/games", huge)).status).toBe(400)
