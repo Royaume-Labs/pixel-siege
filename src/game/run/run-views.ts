@@ -70,6 +70,9 @@ class ShownAim implements WeaponAim {
   yaw = 0
   pitch = 0
   attachments: AttachmentLoadout = {}
+  moving = false
+  airborne = false
+  aiming = false
   /** The weapon as drawn, whose parts are located; `null` when none is shown. */
   drawn: { locate(part: string, out: THREE.Vector3): THREE.Vector3 | null } | null = null
 
@@ -277,6 +280,9 @@ export class RunViews {
     aim.yaw = who.yaw
     aim.pitch = who.pitch
     aim.attachments = who.weaponry.current?.attachments ?? {}
+    aim.moving = who.moving
+    aim.airborne = !who.grounded
+    aim.aiming = who.handling.aiming
     aim.drawn = drawn
   }
 

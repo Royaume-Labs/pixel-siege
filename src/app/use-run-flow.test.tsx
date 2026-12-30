@@ -7,6 +7,7 @@ import type { Game } from "@/game/core/game"
 import { MAP_SEED } from "@/app/menu-data"
 import type { ClassKit } from "@/app/profile-run"
 import type { RunSaves } from "@/app/run-saves"
+import { RoyWallet } from "@/game/net/roy-wallet"
 import { useRunFlow, type RunFlowParts } from "@/app/use-run-flow"
 
 const { loadGame, loadDropTrack, sockets } = vi.hoisted(() => ({
@@ -75,6 +76,7 @@ const parts = (over: Partial<RunFlowParts> = {}): RunFlowParts => ({
   state: GAME_STATES.PLAYING,
   maps: { load: vi.fn() },
   saves: { forget: vi.fn(), whenHeld: vi.fn(), start: vi.fn() } as unknown as RunSaves,
+  wallet: new RoyWallet(vi.fn(async () => new Response("{}"))),
   screen: { touch: false, portrait: false },
   player: { failed: false, refresh: vi.fn(async () => null) } as unknown as RunFlowParts["player"],
   worn: {
@@ -204,6 +206,57 @@ test("plays a run of the tools of development on foot, untracked before it start
   expect(game.setProgression).toHaveBeenLastCalledWith(undefined, own)
   expect(p.saves.start).not.toHaveBeenCalled()
   unmount()
+})
+
+test("a run of the tools of development earns and buys nothing: the wallet is shut with it, and opens again once the run is over", async () => {
+  const send = vi.fn(async () => new Response(JSON.stringify({ enabled: true, balance: 500 })))
+  const wallet = new RoyWallet(send)
+  await wallet.refresh()
+  const { game, show, unmount } = mount({ wallet })
+  Object.assign(game, {
+    classKit: {},
+  })
+
+  await act(async () =>
+    flow().playDev({
+      weapon: "smg",
+      attachments: {},
+    }),
+  )
+  expect(wallet.enabled).toBe(false)
+  expect(await wallet.pay("second-chance", 1)).toBe("unavailable")
+
+  // The run ends, or is left for the menu: open again.
+  show(GAME_STATES.END)
+  expect(wallet.enabled).toBe(true)
+  wallet.close()
+  await act(async () =>
+    flow().playDev({
+      weapon: "smg",
+      attachments: {},
+    }),
+  )
+  show(GAME_STATES.MENU)
+  expect(wallet.enabled).toBe(true)
+  unmount()
+
+  // A run that does not start shuts the wallet for nobody.
+  const idle = mount({ wallet, game: fakeGame(GAME_STATES.MENU) as unknown as Game })
+  Object.assign(idle.game, {
+    classKit: {},
+  })
+  idle.game.startRun.mockImplementation(() => {
+    throw new Error("no map")
+  })
+  await act(async () =>
+    flow().playDev({
+      weapon: "smg",
+      attachments: {},
+    }),
+  )
+  expect(idle.p.setMapError).toHaveBeenCalledWith(true)
+  expect(wallet.enabled).toBe(true)
+  idle.unmount()
 })
 
 test("plays a run from the plane the first time, and on foot after a replay", async () => {

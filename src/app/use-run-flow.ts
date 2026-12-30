@@ -4,6 +4,7 @@ import { reportSaveError, type RunSaves } from "@/app/run-saves"
 import { GAME_STATES, type GameState } from "@/game/core/constants"
 import type { Game } from "@/game/core/game"
 import { DIFFICULTIES } from "@/game/data/difficulties"
+import type { RoyWallet } from "@/game/net/roy-wallet"
 import type { AttachmentLoadout } from "@/game/weapons/attachments"
 import type { SavedGame } from "@/shared/types/saved-game"
 import { loadDropTrack } from "@/ui/hooks/use-drop-music"
@@ -24,6 +25,8 @@ export interface RunFlowParts {
   state: GameState
   maps: { load(): void }
   saves: RunSaves
+  /** The wallet of the page: a run of the tools of development shuts it until that run is over. */
+  wallet: RoyWallet
   screen: ReturnType<typeof useTouchScreen>
   player: ReturnType<typeof useProfile>
   /** The look worn and the pieces owned: the soldier never wears a piece its player does not own. */
@@ -48,6 +51,7 @@ export function useRunFlow({
   state,
   maps,
   saves,
+  wallet,
   screen,
   player,
   worn,
@@ -68,10 +72,11 @@ export function useRunFlow({
   } | null>(null)
   /** The difficulty of the run under way. */
   const [difficulty, setDifficulty] = useState("normal")
-
   useEffect(() => {
     if (state === GAME_STATES.END) saves.forget()
-  }, [state, saves])
+    // However a run of the tools of development ends, by its end or left, its wallet opens again.
+    if (state === GAME_STATES.END || state === GAME_STATES.MENU) wallet.open()
+  }, [state, saves, wallet])
 
   // One save per player: a run the server refuses to keep gives way to it, and the home offers to resume that one.
   useEffect(() => {
@@ -143,12 +148,16 @@ export function useRunFlow({
   /**
    * A run for the tools of development: on foot, with no save written, the
    * class of the profile carrying `weapon` with `attachments` in its main
-   * slot for this run alone; the class comes back at once.
+   * slot for this run alone; the class comes back at once. Nothing in it is
+   * bought or earned, a station no more than the second chance or the loot
+   * of a wave: the wallet of the player stays shut until the run is over.
    */
   async function playDev({ weapon, attachments }: { weapon: string; attachments: AttachmentLoadout }) {
     const own = game!.classKit
 
     if (!own) return
+
+    wallet.close()
 
     game!.setProgression(undefined, {
       ...own,
@@ -159,6 +168,8 @@ export function useRunFlow({
       await play(MAP_SEED, difficulty, true)
     } finally {
       game!.setProgression(undefined, own)
+      // A run that did not start shut the wallet for nobody.
+      if (game!.state === GAME_STATES.MENU) wallet.open()
     }
   }
 

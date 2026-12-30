@@ -1,11 +1,12 @@
 /*
  * What the laser and the tactical light show in a run: a thin beam from the
- * device on a weapon to where its shot would land, and a cone of light in
- * front of a lamp. A beam and a cone a weapon shown, made once with the view
- * and moved from frame to frame, never made nor dropped in the loop; one
- * light, for the lamp of the player's own weapon, made with the scene and
- * switched by its intensity alone, for a light added or removed recompiles
- * every shader. Nothing shows without the attachment mounted.
+ * device on a weapon to where its shot would land, from a standstill alone
+ * as a real laser's does, and a cone of light in front of a lamp. A beam and
+ * a cone a weapon shown, made once with the view and moved from frame to
+ * frame, never made nor dropped in the loop; one light, for the lamp of the
+ * player's own weapon, made with the scene and switched by its intensity
+ * alone, for a light added or removed recompiles every shader. Nothing shows
+ * without the attachment mounted.
  */
 import * as THREE from "three"
 
@@ -23,8 +24,25 @@ const LAMP = Object.freeze({ colour: 0xfff1d6, reach: 18, spread: 0.36, candela:
 /** The glow at the end of a beam, where the shot would land. */
 const DOT = 0.035
 
-/** A weapon shown in the run, with who holds it: what is mounted on it, where its devices stand, and where its shot would land. */
-export interface WeaponAim {
+/** What the holder of a weapon does, as the line of a laser reads it. */
+export interface HolderState {
+  /** Walks, runs, sprints or strafes: a movement key held. */
+  moving: boolean
+  /** Off the ground: a jump, a fall. */
+  airborne: boolean
+  /** Aims down the sights. */
+  aiming: boolean
+}
+
+/**
+ * Whether the line of a laser shows, as a real one does: from a standstill
+ * alone, aiming or not. It goes off as soon as its holder walks, runs,
+ * strafes or jumps, and comes back when they stand again.
+ */
+export const laserShown = ({ moving, airborne }: HolderState) => !moving && !airborne
+
+/** A weapon shown in the run, with who holds it: what is mounted on it, where its devices stand, where its shot would land, and what its holder does. */
+export interface WeaponAim extends HolderState {
   /** Where its holder looks from, and how: the ray of the shot starts there. */
   x: number
   y: number
@@ -122,7 +140,8 @@ export class AttachmentEffectsView {
 
   /** @returns Whether the weapon shows a device; false leaves all of its own hidden. */
   #draw(weapon: WeaponAim, at: number, own: boolean, world: AimWorld | null, enemies: readonly EnemyView[]): boolean {
-    const laser = weapon.attachments.side === "laser" ? weapon.locate("laser", this.#from) : null
+    // The laser shows its line from a standstill alone: a holder who moves shows none, and casts no ray for it.
+    const laser = weapon.attachments.side === "laser" && laserShown(weapon) ? weapon.locate("laser", this.#from) : null
     const lamp = weapon.attachments.side === "tactical-light" ? weapon.locate("lamp", this.#from) : null
     if (!laser && !lamp) return false
 
@@ -135,16 +154,17 @@ export class AttachmentEffectsView {
       this.#light.intensity = LAMP.candela
     }
 
+    // The line that goes off takes what it showed the frame before with it: a lamp shown with it leaves its own.
+    const line = this.#beams[at]!
+    const dot = this.#dots[at]!
+    line.visible = dot.visible = laser !== null
+
     if (laser) {
-      const line = this.#beams[at]!
       line.position.copy(this.#from).add(land).multiplyScalar(0.5)
       line.lookAt(land)
       line.scale.set(LASER.width, LASER.width, length)
-      line.visible = true
-      const dot = this.#dots[at]!
       dot.position.copy(land)
       dot.scale.setScalar(DOT)
-      dot.visible = true
     }
 
     if (lamp) {

@@ -133,6 +133,7 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
     state,
     maps,
     saves,
+    wallet,
     screen,
     player,
     worn,
