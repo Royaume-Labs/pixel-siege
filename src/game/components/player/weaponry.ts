@@ -139,8 +139,8 @@ export class Weaponry {
   /**
    * Take a runtime lying on the ground, keeping its ammunition, rarity and
    * everything put into it, and hold it. A duplicate gives its rounds and its
-   * better rarity to the carried weapon; otherwise it takes the place of the
-   * weapon in hand, which is handed back to be left on the ground.
+   * better rarity to the carried weapon; otherwise it goes to the slot of its
+   * size, and the weapon there is handed back to be left on the ground.
    *
    * @returns `taken` is false when a duplicate has nothing to give.
    */
@@ -174,14 +174,10 @@ export class Weaponry {
       }
     }
 
-    // The weapon in hand gives way; with nothing in hand, the first empty slot.
-    const slot = this.current
-      ? this.curW
-      : Math.max(
-          0,
-          this.weapons.findIndex((weapon) => !weapon),
-        )
-    const dropped = this.weapons[slot] ?? null
+    // A pistol thrown away comes back beside the rifle, not in its place: the
+    // slot follows the weapon taken, whatever is in hand.
+    const slot = slotOf(runtime.id)
+    const dropped = this.weapons[slot]
     this.weapons[slot] = runtime
     this.select(slot, { silent: true })
     return { taken: true, dropped }

@@ -96,14 +96,14 @@ describe("RunViews", () => {
     game.arrival.view = arrival as unknown as DropView
 
     game.views.setQuality(QUALITY.high)
-    // The three lamps of the stations, dark until a break.
-    expect(pointLights(sceneManager)).toHaveLength(3)
+    // The four lamps of the stations, dark until a break.
+    expect(pointLights(sceneManager)).toHaveLength(4)
     expect(arrival.setQuality).toHaveBeenCalledWith(QUALITY.high)
     // A light come into the scene, every shader is built again: warmed at once.
     expect(compileAsync).toHaveBeenCalledTimes(3)
 
     game.views.setQuality(QUALITY.high)
-    expect(pointLights(sceneManager)).toHaveLength(3)
+    expect(pointLights(sceneManager)).toHaveLength(4)
     expect(compileAsync).toHaveBeenCalledTimes(4)
 
     game.views.setQuality(QUALITY.low)

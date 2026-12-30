@@ -19,7 +19,7 @@ import { ENEMY_EVENTS } from "@/game/systems/enemies/enemy-system"
 import { INPUT_EVENTS } from "@/game/systems/input/input-system"
 import { LOOT_EVENTS, type Chest } from "@/game/systems/progression/loot-system"
 import { LOOT } from "@/game/data/loot"
-import { PROGRESSION_EVENTS } from "@/game/systems/progression/progression-system"
+import { PROGRESSION_EVENTS, type Storm } from "@/game/systems/progression/progression-system"
 import { resolveDamageAttacker, type DamageSource } from "@/game/weapons/damage"
 import { WEAPON_EVENTS } from "@/game/weapons/weapon-events"
 
@@ -113,6 +113,14 @@ export function wireRunEvents(game: Game) {
     wave: number
   }) => {
     game.announcement = waveAnnouncement(wave)
+    game.hudTimer = 0
+  })
+  // The beacon: the stations stand a moment longer, its light rises, and the thunder comes with the lightning.
+  game.events.on(PROGRESSION_EVENTS.WAVE_CALLED, (storm: Storm) => {
+    game.shop.called()
+    game.views.stations?.use("beacon")
+    game.views.storm?.play(storm)
+    game.audio?.play("beacon", storm.at)
     game.hudTimer = 0
   })
   game.events.on(BOSS_STAGE_CHANGED, ({ stage }: BossStageEvent) => {

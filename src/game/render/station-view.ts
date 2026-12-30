@@ -10,7 +10,7 @@ import type { Quality } from "@/game/render/quality"
 import type { Station } from "@/game/systems/progression/station-system"
 
 const ROOT = "/assets/models/stations"
-const LIGHTS: Record<StationKind, number> = { supply: 0x7dff5a, workbench: 0x4aa8ff, armory: 0xff4a3a }
+const LIGHTS: Record<StationKind, number> = { supply: 0x7dff5a, workbench: 0x4aa8ff, armory: 0xff4a3a, beacon: 0xbfefff }
 /** Reach and strength of the lamp of a station. */
 const LAMP_RANGE = 9
 const LAMP = 12

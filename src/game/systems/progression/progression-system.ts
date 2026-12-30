@@ -1,28 +1,42 @@
-import { composeWave } from "@/game/systems/progression/zombie-spawner"
 import { WAVES } from "@/game/data/waves"
 import { BOSS } from "@/game/data/boss"
 import { MOD_TIMERS } from "@/game/data/loot"
 import { MOD_UPGRADE_WEIGHT, MODS, modOf, modRarityWeight, type ModDefinition } from "@/game/data/mods"
 import { PLAYER_MOVEMENT } from "@/game/entities/player/player-state"
-import { MOD_EFFECTS, bigMagMultiplier, hasMod, modEntry, modLevel } from "@/game/weapons/weapon-modifiers"
+import { hasMod, modEntry, modLevel } from "@/game/weapons/weapon-modifiers"
 import { ENEMY_EVENTS, type EnemySystem } from "@/game/systems/enemies/enemy-system"
+import { growMagazines, ShieldClock } from "@/game/systems/progression/progression-mods"
+import { aroundWhom, standing, waveQueue } from "@/game/systems/progression/wave-queue"
 import { randomSpotInSight } from "@/game/world/spot-in-sight"
 import type { DifficultyDefinition } from "@/game/data/difficulties"
 import type { EventBus } from "@/game/core/event-bus"
 import type { Player } from "@/game/entities/player/player"
 import type { World } from "@/game/world/world"
+import type { Point } from "@/game/world/world-constants"
 import type { Draw } from "@/game/systems/progression/loot-rolls"
 import type { SavedProgression } from "@/shared/types/saved-run"
 
 export const PROGRESSION_EVENTS = Object.freeze({
   WAVE_STARTED: "wave-started",
   WAVE_CLEARED: "wave-cleared",
+  /** The beacon was used: the next wave is on, and the lightning of its `Storm` brings the first zombies. */
+  WAVE_CALLED: "wave-called",
   RUN_COMPLETED: "run-completed",
   MOD_APPLIED: "mod-applied",
   SCORE_CHANGED: "score-changed",
 })
 
 export type WavePhase = "idle" | "fighting" | "choosing" | "break" | "completed"
+
+/** What the beacon raises: the place its light rises from, and the spots its lightning strikes. */
+export interface Storm {
+  at: {
+    x: number
+    y: number
+    z: number
+  }
+  strikes: Point[]
+}
 
 /** What the host tells the others of the vote, in the row of the run. */
 export interface VoteRow {
@@ -56,48 +70,9 @@ export interface ProgressionSystemOptions {
   random: Draw
 }
 
-const playerFactor = (players: number) => 1 + (players - 1) * WAVES.countPerExtraPlayer
-
-/** Rolled enemies of a wave; never shrinks as waves go by. */
-function waveSize(wave: number, factor: number) {
-  const size = WAVES.countBase + (Math.min(wave, WAVES.earlyWaves) - 1) * WAVES.countPerWave + Math.max(0, wave - WAVES.earlyWaves) * WAVES.lateCountPerWave
-  return Math.min(WAVES.maxCount, Math.round(size * factor))
-}
-
-/** Kinds of one wave, in spawn order. */
-export function waveQueue(wave: number, countFactor: number, random: Draw, players = 1, previous?: ReadonlySet<string>) {
-  // The last wave is the king and his tiger alone.
-  if (wave >= WAVES.total) return [BOSS.king, BOSS.tiger]
-
-  const size = waveSize(wave, countFactor * playerFactor(players))
-  return composeWave(wave, size, random, previous)
-}
-
 const join = (values: readonly number[]) => values.join("|")
 
 const split = (text: string | undefined) => (text ? text.split("|").map(Number) : [])
-
-/** How many of `actors` stand: counted where they are, as a list of them would be thrown away at once. */
-const standing = (actors: readonly { alive: boolean }[]) => {
-  let count = 0
-
-  for (let i = 0; i < actors.length; i++) if (actors[i]!.alive) count++
-
-  return count
-}
-
-/** The `n`-th of `actors` that stands, `undefined` without so many. */
-const standingAt = <T extends { alive: boolean }>(actors: readonly T[], n: number): T | undefined => {
-  for (let i = 0; i < actors.length; i++) if (actors[i]!.alive && n-- === 0) return actors[i]!
-}
-
-/** Whom a zombie comes up around: the local player alone, or one at random of those standing when others play. One draw, whoever stands. */
-const aroundWhom = (player: Player, squad: readonly Player[] | undefined, random: Draw): Player => {
-  if (!squad) return player
-
-  const count = standing(squad)
-  return count > 1 ? (standingAt(squad, Math.floor(random() * count)) ?? player) : player
-}
 
 /** Waves, score, mods and shield timers of a run. */
 export class ProgressionSystem {
@@ -123,11 +98,14 @@ export class ProgressionSystem {
   #queue: string[] = []
   #mirroredPending: number | null = null
   #timer = 0
-  #regenT = 0
+  readonly #shield = new ShieldClock()
   /** Seconds left to watch the king die. */
   #victoryLeft = 0
   /** Mean seconds between two spawns of the wave. */
   #pace = 0
+  /** Spots the lightning of a call strikes, and seconds before it does. */
+  #strikes: Point[] = []
+  #strikeLeft = 0
   #options: ProgressionSystemOptions
   #unsubscribe: () => void
 
@@ -275,6 +253,36 @@ export class ProgressionSystem {
     if (this.phase === "idle") this.#startWave(wave)
   }
 
+  /**
+   * The beacon: the next wave starts at once. As many zombies as there are
+   * strikes come up where the lightning lands, `callStrikeDelay` from now;
+   * the others follow one by one, as in any wave. The storm is published
+   * for every machine to draw, and given back to the host of a session.
+   */
+  call(at: Storm["at"]): Storm | null {
+    const target = this.#options.getPlayer()
+
+    if (this.phase !== "break" || !target) return null
+
+    this.#startWave(this.wave + 1)
+    this.#strikes = []
+    const squad = this.#options.getPlayers?.()
+
+    for (let i = 0; i < Math.min(this.#queue.length, WAVES.callStrikes); i++) {
+      const spot = this.#spawnSpot(aroundWhom(target, squad, this.#options.random))
+
+      if (spot) this.#strikes.push(spot)
+    }
+
+    this.#strikeLeft = WAVES.callStrikeDelay
+    const storm: Storm = {
+      at: { x: at.x, y: at.y, z: at.z },
+      strikes: this.#strikes.map(({ x, z }) => ({ x, z })),
+    }
+    this.#options.events.emit(PROGRESSION_EVENTS.WAVE_CALLED, storm)
+    return storm
+  }
+
   addScore(points: number) {
     this.score += Math.round(points * this.#options.difficulty.scoreMul)
     this.#options.events.emit(PROGRESSION_EVENTS.SCORE_CHANGED, { score: this.score })
@@ -303,6 +311,7 @@ export class ProgressionSystem {
     if (this.phase !== "fighting") return
 
     if (this.wave >= WAVES.total) this.#fightTheKing(dt)
+    else if (this.#strikes.length > 0) this.#strike(dt)
     else if (this.#queue.length > 0) this.#spawnNext(target, dt)
     else if (standing(this.#options.enemies.enemies) === 0) {
       this.#clearWave()
@@ -371,7 +380,7 @@ export class ProgressionSystem {
     if (index < 0) player.mods.push(modEntry(id, level))
     else player.mods[index] = modEntry(id, level)
 
-    if (id === "bigmag") this.#growMagazines(player, before)
+    if (id === "bigmag") growMagazines(player, before)
 
     if (id === "dashplus") {
       player.movement.dashCooldown = Math.max(MOD_TIMERS.dashCooldown, PLAYER_MOVEMENT.dashCooldown / 2 ** level)
@@ -385,54 +394,9 @@ export class ProgressionSystem {
     this.#unsubscribe()
   }
 
-  #growMagazines(player: Player, before: number) {
-    const growth = bigMagMultiplier(player.mods) / (1 + MOD_EFFECTS.BIG_MAG_MULTIPLIER * before)
-
-    for (const weapon of player.weaponry.weapons) {
-      if (!weapon) continue
-
-      if (weapon.magSize !== Infinity) {
-        weapon.magSize = weapon.magazine(player.mods)
-        weapon.mag = weapon.magSize
-      }
-
-      if (weapon.ammoMax !== Infinity) {
-        weapon.ammoMax = Math.round(weapon.ammoMax * growth)
-      }
-
-      if (weapon.initialAmmo !== Infinity) {
-        weapon.initialAmmo = Math.round(weapon.initialAmmo * growth)
-      }
-
-      if (weapon.ammo !== Infinity) {
-        weapon.ammo = Math.round(weapon.ammo * growth)
-      }
-    }
-  }
-
+  /** The clocks of the shield and of regeneration; a guest runs them alone, the waves being the host's. */
   tickShield(player: Player, dt: number) {
-    if (player.shieldT > 0) {
-      player.shieldT -= dt
-
-      if (player.shieldT > 0) return
-
-      const cooldown = Math.max(MOD_TIMERS.shieldCooldownMin, MOD_TIMERS.shieldCooldownBase - MOD_TIMERS.shieldCooldownPerWave * this.wave)
-      player.shieldCd = cooldown * MOD_TIMERS.shieldCooldownFactor ** modLevel(player.mods, "shieldplus")
-    } else if (player.shieldCd > 0) {
-      player.shieldCd = Math.max(0, player.shieldCd - dt)
-    }
-
-    // A point of health a second, by level, for whoever stands.
-    const regen = modLevel(player.mods, "regen")
-
-    if (!regen || !player.alive || player.hp >= player.maxHp) return
-
-    this.#regenT += dt
-
-    if (this.#regenT >= 1) {
-      this.#regenT -= 1
-      player.heal(regen)
-    }
+    this.#shield.tick(player, this.wave, dt)
   }
 
   /** The mods to vote for: new ones by rarity, owned ones to improve. */
@@ -505,8 +469,26 @@ export class ProgressionSystem {
     if (wave >= WAVES.total) this.#enthrone()
     this.#victoryLeft = BOSS.victoryDelay
     this.#timer = WAVES.firstSpawnDelay
-    this.#pace = WAVES.spawnSeconds / this.#queue.length
+    // Over `spawnSeconds` a short wave would trickle: none waits more than `spawnEvery`.
+    this.#pace = Math.min(WAVES.spawnSeconds / this.#queue.length, WAVES.spawnEvery)
     events.emit(PROGRESSION_EVENTS.WAVE_STARTED, { wave, total: WAVES.total, enemies: this.#queue.length })
+  }
+
+  /** The lightning of a call lands: a zombie comes up at each spot it struck, and the wave goes on one by one. */
+  #strike(dt: number) {
+    this.#strikeLeft -= dt
+
+    if (this.#strikeLeft > 0) return
+
+    for (const spot of this.#strikes) {
+      const kind = this.#queue.shift()
+
+      if (!kind) break
+
+      this.#options.enemies.spawn(kind, spot, this.wave)
+    }
+
+    this.#strikes = []
   }
 
   #spawnNext(player: Player, dt: number) {

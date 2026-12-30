@@ -13,7 +13,8 @@ import { EnemySystem } from "@/game/systems/enemies/enemy-system"
 import { createBoxWorld } from "@/game/systems/player/player-test-world"
 import { pickWeaponId, rollChestContent, rollEnemyDrop, rollRarity } from "@/game/systems/progression/loot-rolls"
 import { LootSystem } from "@/game/systems/progression/loot-system"
-import { PROGRESSION_EVENTS, ProgressionSystem, waveQueue } from "@/game/systems/progression/progression-system"
+import { PROGRESSION_EVENTS, ProgressionSystem, type Storm } from "@/game/systems/progression/progression-system"
+import { waveQueue } from "@/game/systems/progression/wave-queue"
 
 const DT = 0.05
 
@@ -254,6 +255,53 @@ describe("waves", () => {
     for (let i = 0; i < 5000; i++) progression.update(DT)
 
     expect(enemies.enemies).toHaveLength(WAVES.liveCap)
+  })
+
+  it("brings a short wave in faster than over the whole of its seconds", () => {
+    const { progression, enemies } = setup()
+    progression.start(1)
+
+    // Over `spawnSeconds` the first wave would be one zombie every three seconds: none waits for `spawnEvery`.
+    for (let i = 0; i < 12 / DT; i++) progression.update(DT)
+
+    const spawned = enemies.enemies.length
+    expect(spawned).toBeGreaterThanOrEqual(7)
+    expect(spawned).toBeLessThanOrEqual(16)
+    expect(WAVES.spawnEvery).toBeLessThan(WAVES.spawnSeconds / 60)
+  })
+
+  it("calls the next wave from the beacon: its first zombies come up where the lightning strikes", () => {
+    const { progression, enemies, events, clearWave } = setup()
+    const storms: Storm[] = []
+    events.on(PROGRESSION_EVENTS.WAVE_CALLED, (storm: Storm) => storms.push(storm))
+    progression.start()
+    clearWave()
+    progression.chooseMod(progression.offer[0].id)
+    expect(progression.phase).toBe("break")
+
+    const storm = progression.call({ x: 2, y: 0.5, z: -4 })!
+
+    expect(storm.at).toEqual({ x: 2, y: 0.5, z: -4 })
+    expect(storm.strikes.length).toBeGreaterThan(0)
+    expect(storm.strikes.length).toBeLessThanOrEqual(WAVES.callStrikes)
+    expect(storms).toEqual([storm])
+    expect(progression.phase).toBe("fighting")
+    expect(progression.wave).toBe(2)
+
+    // Nothing comes up before the lightning lands.
+    progression.update(WAVES.callStrikeDelay - DT)
+    expect(enemies.enemies).toHaveLength(0)
+
+    progression.update(2 * DT)
+    expect(enemies.enemies.map(({ position }) => ({ x: position.x, z: position.z }))).toEqual(storm.strikes)
+    // They dig their way out, as any spawn does, and are the first of the wave.
+    for (const enemy of enemies.enemies) expect(enemy.spawnT).toBeGreaterThan(0)
+
+    expect(progression.pending).toBe(waveQueue(2, 1, stream("waves")).length - storm.strikes.length)
+
+    // Outside a break, the beacon calls nothing.
+    expect(progression.call({ x: 0, y: 0, z: 0 })).toBeNull()
+    expect(storms).toHaveLength(1)
   })
 
   it("refuses a mod that is not on offer", () => {

@@ -20,6 +20,7 @@ import type { ModelFactory } from "@/game/render/model-factory"
 import type { GltfResource } from "@/game/render/model-loader"
 import { ProjectileView } from "@/game/render/projectile-view"
 import { ShotEffectsView } from "@/game/render/shot-effects-view"
+import { StormView } from "@/game/render/storm-view"
 import type { Quality } from "@/game/render/quality"
 import { KINGDOM_SKY, SkyView } from "@/game/render/sky-view"
 import { SoldierView } from "@/game/render/soldier-view"
@@ -44,6 +45,7 @@ const DISPOSED = [
   "chestWeapons",
   "enemies",
   "stations",
+  "storm",
   "grenadeArc",
   "explosions",
   "zombieShots",
@@ -81,6 +83,8 @@ export class RunViews {
   chestWeapons: GroundWeaponsView | null = null
   groundWeapons: GroundWeaponsView | null = null
   stations: StationView | null = null
+  /** The light and the lightning of the beacon. */
+  storm: StormView | null = null
   projectiles: ProjectileView | null = null
   grenadeArc: GrenadeArcView | null = null
   explosions: ExplosionView | null = null
@@ -117,6 +121,18 @@ export class RunViews {
     this.enemies = this.#show(new EnemyView({ load: this.modelsOf("enemies"), heightAt }))
     this.enemies.setQuality(quality)
     this.stations = this.#show(new StationView(quality))
+    this.storm = this.#show(
+      new StormView({
+        heightAt,
+        onStrike: (strikes) => {
+          const game = this.#game
+          const first = strikes[0]
+
+          if (first) game.audio?.play("thunder", { x: first.x, y: heightAt(first.x, first.z), z: first.z }, 1.3)
+          game.cameraController?.addShake(0.6)
+        },
+      }),
+    )
     this.grenadeArc = this.#show(new GrenadeArcView())
     this.explosions = this.#show(new ExplosionView())
     this.zombieShots = this.#show(new ZombieShotsView())
@@ -238,6 +254,7 @@ export class RunViews {
     this.enemies?.update(dt, enemySystem!.enemies, this.#game.hunt.glow, player!.position)
     this.zombieShots?.update(dt, enemySystem!.enemies)
     this.stations?.update(dt, shop.stations.stations)
+    this.storm?.update(dt)
     this.explosions?.update(dt)
 
     if (this.loot) {

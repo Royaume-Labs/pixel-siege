@@ -150,11 +150,13 @@ function createProgression(game: Game) {
 
 /** What keys open what: the stations have their own, apart from picking up. */
 function registerInteractions(game: Game) {
+  const stationNear = (player: Player) => (game.shop.calling ? null : game.shop.stations.near(player.position, player.yaw))
+
   game.interaction.register?.("station", {
     action: INPUT_ACTIONS.USE_STATION,
-    enabled: ({ player }) => Boolean(game.shop.stations.near(player.position, player.yaw)),
+    enabled: ({ player }) => Boolean(stationNear(player)),
     interact: ({ player }) => {
-      const station = game.shop.stations.near(player.position, player.yaw)
+      const station = stationNear(player)
 
       if (!station) return false
 

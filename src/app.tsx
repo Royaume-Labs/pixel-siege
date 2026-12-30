@@ -368,6 +368,7 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
           seconds={live.run?.breakSeconds}
           multiplayer={!!lobby}
           onBuy={(order) => void game!.shop.buy(order)}
+          onCall={() => game!.callWave()}
           onClose={() => game!.closeShop()}
         />
       )}

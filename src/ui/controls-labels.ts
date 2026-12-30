@@ -24,7 +24,7 @@ export const CONTROL_GROUPS: {
       ["aim", "Viser"],
       ["reload", "Recharger"],
       ["interact", "Ramasser une arme, ouvrir un coffre"],
-      ["use-station", "Utiliser une station (acheter, améliorer)"],
+      ["use-station", "Utiliser une station (acheter, améliorer, appeler la vague)"],
       ["drop-weapon", "Déposer l’arme en main"],
       ["throw-grenade", "Prendre une grenade"],
       ["use-medkit", "Utiliser un soin"],

@@ -502,6 +502,19 @@ export class Game {
     this.input?.requestPointerLock?.()
   }
 
+  /** The beacon calls the next wave: at once alone, through the host of a session otherwise. The screen of the beacon goes. */
+  callWave() {
+    const beacon = this.shop.stations.stations.find(({ kind }) => kind === "beacon")
+    const at = beacon && { x: beacon.x, y: beacon.y, z: beacon.z }
+
+    if (!at || this.progression?.phase !== "break") return
+
+    if (this.link) this.link.call(at)
+    else this.progression.call(at)
+
+    if (this.state === GAME_STATES.SHOP) this.closeShop()
+  }
+
   /** Starts the waves of the run, at the one of `save` when there is one. */
   startWaves(save?: SavedGame) {
     this.#assertNotDisposed()

@@ -9,8 +9,9 @@ const STATIONS: Station[] = [
   { kind: "supply", x: 10, y: 1, z: -4, yaw: 0.5 },
   { kind: "workbench", x: -8, y: 0, z: 3, yaw: -2 },
   { kind: "armory", x: 0, y: 2, z: 12, yaw: 3 },
+  { kind: "beacon", x: 3, y: 0, z: -5, yaw: 0 },
 ]
-const COLOURS = [0x7dff5a, 0x4aa8ff, 0xff4a3a]
+const COLOURS = [0x7dff5a, 0x4aa8ff, 0xff4a3a, 0xbfefff]
 
 const lamps = (view: StationView) => view.group.children.filter((child) => child instanceof THREE.PointLight)
 
@@ -22,7 +23,7 @@ describe("StationView", () => {
     view.update(0, STATIONS)
 
     const lit = lamps(view)
-    expect(strengths(view)).toEqual([12, 12, 12])
+    expect(strengths(view)).toEqual([12, 12, 12, 12])
     expect(lit.map((lamp) => lamp.color.getHex())).toEqual(COLOURS)
 
     for (const [index, station] of STATIONS.entries()) {
@@ -39,12 +40,12 @@ describe("StationView", () => {
 
   it("keeps every lamp in the scene, dark, between the breaks", () => {
     const view = new StationView(QUALITY.high)
-    expect(strengths(view)).toEqual([0, 0, 0])
+    expect(strengths(view)).toEqual([0, 0, 0, 0])
 
     view.update(0, STATIONS)
     view.update(0, [])
-    expect(lamps(view)).toHaveLength(3)
-    expect(strengths(view)).toEqual([0, 0, 0])
+    expect(lamps(view)).toHaveLength(4)
+    expect(strengths(view)).toEqual([0, 0, 0, 0])
     view.dispose()
   })
 
@@ -58,7 +59,7 @@ describe("StationView", () => {
     expect(lamps(view)).toHaveLength(0)
 
     view.setQuality(QUALITY.high)
-    expect(strengths(view)).toEqual([12, 12, 12])
+    expect(strengths(view)).toEqual([12, 12, 12, 12])
 
     view.setQuality(QUALITY.medium)
     expect(lamps(view)).toHaveLength(0)

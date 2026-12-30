@@ -46,6 +46,9 @@ interface Deal {
   give(receipt: string | null): void
 }
 
+/** Seconds the stations stay after the lightning of a call, for its light to be seen going. */
+const CALLED_LINGER = 1
+
 /** The box a station stops bodies with. */
 function stationBox({ kind, x, y, z, yaw }: Station) {
   const { width, depth, height } = STATIONS[kind]
@@ -75,6 +78,8 @@ export class StationShop {
   #walls: Collider[] = []
   /** Kills of the local player in the wave, by kind of zombie. */
   #killed = new Map<string, number>()
+  /** Game time until which the stations stand after the beacon called the wave. */
+  #calledUntil = 0
   readonly #stopKills: () => void
 
   constructor(game: Game, account?: Wallet) {
@@ -94,6 +99,11 @@ export class StationShop {
     return this.wallet?.balance ?? null
   }
 
+  /** The beacon called the wave: its light rises from the stations still standing, which serve nothing more. */
+  get calling() {
+    return this.#game.time < this.#calledUntil
+  }
+
   /** Stand the stations up for the break, take them away for the wave. */
   update(player: Player) {
     const open = Boolean(this.#game.world.kingdom) && this.#game.progression?.phase === "break"
@@ -102,9 +112,14 @@ export class StationShop {
     if (open && !standing && player.alive) {
       this.stations.deploy(this.#game.world, player.position, player.yaw)
       this.#raise(this.stations.stations)
-    } else if (!open && standing) {
+    } else if (!open && standing && !this.calling) {
       this.close()
     }
+  }
+
+  /** The beacon was used: the stations stay until its lightning lands, then go. */
+  called() {
+    this.#calledUntil = this.#game.time + WAVES.callStrikeDelay + CALLED_LINGER
   }
 
   /** Stands the stations up, with what stops bodies at them. */
@@ -401,6 +416,7 @@ export class StationShop {
 
   reset() {
     this.#walls = []
+    this.#calledUntil = 0
     this.stations.clear()
     this.#killed.clear()
   }

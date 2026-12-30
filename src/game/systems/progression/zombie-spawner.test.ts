@@ -12,7 +12,7 @@ function stream(seed: string) {
 }
 
 describe("zombie spawner", () => {
-  it("keeps seven zombies out of ten on the base one, on every wave", () => {
+  it("keeps four zombies out of ten on the base one, on every wave", () => {
     const random = stream("share")
 
     for (let wave = 1; wave <= WAVES.total; wave++) {
@@ -20,7 +20,7 @@ describe("zombie spawner", () => {
         const queue = composeWave(wave, total, random)
         expect(queue).toHaveLength(total)
         const variants = queue.filter((kind) => kind !== "zombie-standard")
-        expect(variants).toHaveLength(Math.round(total * 0.3))
+        expect(variants).toHaveLength(Math.round(total * 0.6))
       }
     }
   })

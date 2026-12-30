@@ -10,6 +10,33 @@ Une version est annoncée quand son en-tête `## [x.y.z] - AAAA-MM-JJ` est dans 
 fichier : ajoutez-le au moment de la publier, jamais avant. Chaque version n'est
 annoncée qu'une fois.
 
+## [0.6.0] - 2026-12-30
+
+### À retenir
+
+- Une balise d’appel se dresse avec les trois stations pendant la pause : activez-la pour lancer la vague suivante sur-le-champ. Un rayon lumineux monte au ciel, la foudre frappe, et les premiers zombies sortent du sol là où elle est tombée.
+- Les trois stations forment un triangle autour de vous, la balise au milieu.
+- Un pistolet jeté se ramasse : il retourne à sa place et ne remplace plus votre arme principale.
+- Les zombies arrivent plus vite : il ne s’écoule jamais plus d’une seconde et demie entre deux, et jusqu’à 64 peuvent être debout à la fois.
+- Une vague compte 40 % de zombies classiques et 60 % de variants, parmi ceux que la vague débloque.
+
+### Balise d’appel
+
+- La balise apparaît en même temps que le ravitaillement, l’établi et l’armurerie, au milieu des trois, et s’utilise comme eux avec la touche des stations.
+- Son écran n’a qu’un bouton, « Appeler la vague » : la pause s’achève et la vague suivante part à l’instant. En escouade, c’est la vague de tout le monde qui part.
+- À l’appel, un halo lumineux s’élève de la balise jusqu’au ciel ; en le touchant, il déclenche la foudre. Les six premiers zombies de la vague remontent du sol là où elle a frappé, puis les autres arrivent comme dans toute vague.
+- La balise reste allumée le temps de voir son rayon, puis les stations disparaissent avec elle.
+
+### Armes
+
+- Une arme ramassée va toujours dans l’emplacement de sa taille : un pistolet jeté puis repris revient à sa place, et un fusil ramassé remplace le fusil porté, jamais le pistolet.
+
+### Vagues
+
+- Le rythme d’arrivée des zombies double sur les vagues courtes : il ne s’écoule jamais plus d’une seconde et demie entre deux, au lieu de plus de trois sur une vague de soixante. Les vagues longues gardent leur durée.
+- Jusqu’à 64 zombies sont debout en même temps, au lieu de 48.
+- Les vagues comptent 40 % de zombies classiques et 60 % de variants (rapide, hurleur, blindé…), parmi ceux que la vague a débloqués.
+
 ## [0.5.2] - 2026-12-29
 
 ### À retenir

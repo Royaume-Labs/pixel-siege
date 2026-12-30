@@ -244,6 +244,11 @@ export type HudStation = {
   }[]
   /** Tunes of each carried weapon, by slot. */
   tunes: Record<number, HudTune[]>
+} | {
+  /** The beacon calls the next wave: it sells nothing. */
+  kind: "beacon"
+  /** The wave its call starts. */
+  next: number
 }
 
 export interface HudUpdate {

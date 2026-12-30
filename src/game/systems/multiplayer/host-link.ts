@@ -10,7 +10,7 @@ import { chestStyle } from "@/game/data/loot-models"
 import { PROGRESSION_EVENTS } from "@/game/systems/progression/progression-system"
 import type { Player } from "@/game/entities/player/player"
 import type { Link, LinkContext } from "@/game/systems/multiplayer/context"
-import type { GuestMessage, HostEvent, SceneAction } from "@/game/systems/multiplayer/messages"
+import type { GuestMessage, HostEvent, Point, SceneAction } from "@/game/systems/multiplayer/messages"
 import { applyRow, enemyRow, playerRow, remotePlayer, round } from "@/game/systems/multiplayer/rows"
 import { createScene } from "@/game/systems/multiplayer/scene"
 import { parkedPlayer } from "@/game/systems/multiplayer/checkpoint"
@@ -64,6 +64,17 @@ export function createHostLink(context: LinkContext): Link {
     if (saved) outbox.push({ type: "restore", to: id, ...saved })
   }
 
+  /** The next wave is called from the beacon at `at`: the run decides of it here, and every machine draws the storm. */
+  function call(at: Point) {
+    const place = [at?.x, at?.y, at?.z]
+    const storm = place.every((value) => typeof value === "number" && Number.isFinite(value)) ? context.progression().call({ x: at.x, y: at.y, z: at.z }) : null
+
+    if (storm) {
+      outbox.push({ type: "storm", ...storm })
+      publish()
+    }
+  }
+
   function receive(from: number, data: unknown) {
     const message = data as GuestMessage
     const remote = remotes.get(from)
@@ -87,6 +98,10 @@ export function createHostLink(context: LinkContext): Link {
         // Not on offer, or voted twice: the vote of that player is lost.
       }
 
+      return
+    }
+    if (message.type === "call") {
+      call(message.at)
       return
     }
     if (message.type === "pause") {
@@ -242,6 +257,7 @@ export function createHostLink(context: LinkContext): Link {
       // The others show the new count at once.
       publish()
     },
+    call,
     update(dt) {
       scene.watch()
       // The run is lost once nobody stands nor can get back up.
