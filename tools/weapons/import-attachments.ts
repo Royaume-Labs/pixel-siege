@@ -153,12 +153,15 @@ function onBone(
  * the barrel's place plus its muzzle plane, turned as the barrel is, read
  * where the muzzle's own place is.
  */
-const muzzleOf = ({ translation, rotation, muzzle_at }: Entry, gltf: Gltf): number[] => {
+const muzzleOf = (entry: Entry, gltf: Gltf): number[] => {
+  const { translation, rotation, muzzle_at } = entry
   const plane = rotate(muzzle_at!, quaternion(rotation))
 
   return onBone(
     "muzzle",
     {
+      file: entry.file,
+      mount: entry.mount,
       translation: translation.map((value, axis) => value + plane[axis]!),
       rotation: [0, 0, 0],
     },

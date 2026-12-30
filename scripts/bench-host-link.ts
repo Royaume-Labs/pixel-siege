@@ -28,6 +28,7 @@ class FakeSession implements Session {
   bytes = 0
   snapshots = 0
   checkpoints = 0
+  nameOf = (_seat: number): string | null => null
   #listeners = new Set<(message: SessionMessage) => void>()
   readonly #standIns = Array.from({ length: guests }, (_, seat) => {
     const game = new Game({ loop: { start() {}, stop() {} } as unknown as GameLoop, world: new World() })
