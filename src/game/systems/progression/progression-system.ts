@@ -54,6 +54,8 @@ export interface ProgressionSystemOptions {
   difficulty: DifficultyDefinition
   /** Gameplay RNG draw in `[0, 1)`. */
   random: Draw
+  /** The mods that may be offered; every one by default. */
+  unlockedMods?: readonly string[]
 }
 
 const playerFactor = (players: number) => 1 + (players - 1) * WAVES.countPerExtraPlayer
@@ -112,6 +114,11 @@ export class ProgressionSystem {
   constructor(options: ProgressionSystemOptions) {
     this.#options = options
     this.#unsubscribe = options.events.on(ENEMY_EVENTS.KILLED, ({ score }: { score: number }) => this.addScore(score))
+  }
+
+  /** The difficulty the waves to come are sized by, and their points worth; the wave under way keeps its own. */
+  setDifficulty(difficulty: DifficultyDefinition) {
+    this.#options.difficulty = difficulty
   }
 
   /** Enemies of the wave still to spawn. */
@@ -417,8 +424,9 @@ export class ProgressionSystem {
   #rollOffer(random: Draw) {
     const player = this.#options.getPlayer()
     const squad = this.#options.getPlayers?.() ?? (player ? [player] : [])
-    // A mod nobody can improve any more is out of the pool.
-    const pool = MODS.filter((mod) => squad.some(({ mods }) => modLevel(mods, mod.id) < mod.levels))
+    // A mod nobody can improve any more, or one that is not open, is out of the pool.
+    const { unlockedMods = MODS.map(({ id }) => id) } = this.#options
+    const pool = MODS.filter((mod) => unlockedMods.includes(mod.id) && squad.some(({ mods }) => modLevel(mods, mod.id) < mod.levels))
 
     const picked: ModDefinition[] = []
 

@@ -19,7 +19,7 @@ describe("weapon arsenal", () => {
   it("preloads every built-in capability kind", () => {
     const capabilities = createDefaultCapabilityRegistry()
 
-    expect(capabilities.list(CAPABILITY_KINDS.TRIGGER)).toEqual(["tap", "automatic", "knife"])
+    expect(capabilities.list(CAPABILITY_KINDS.TRIGGER)).toEqual(["tap", "automatic", "knife", "burst"])
     expect(capabilities.list(CAPABILITY_KINDS.DELIVERY)).toEqual(["hitscan", "melee", "projectile", "chain-lightning"])
     expect(capabilities.list(CAPABILITY_KINDS.MODIFIER)).toEqual(["pellet-falloff", "pierce", "explosive-round"])
     expect(capabilities.list(CAPABILITY_KINDS.PAYLOAD)).toEqual(["damage", "explode", "knockback"])

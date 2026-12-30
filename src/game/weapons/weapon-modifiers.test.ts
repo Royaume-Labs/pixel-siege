@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { RARITIES } from "@/game/data/rarities"
+import { TUNES } from "@/game/data/stations"
+import { withAttachments } from "@/game/weapons/attachments"
 import { MOD_EFFECTS, damageMultiplier, duplicateAmmoRefill, fireRateMultiplier, hasMod, magazineSize, reloadMultiplier, reserveSize, spreadMultiplier, startingAmmo, weaponDamage } from "@/game/weapons/weapon-modifiers"
 
 describe("weapon modifiers", () => {
@@ -60,10 +62,15 @@ describe("weapon modifiers", () => {
         stats: { damage: 26 },
       },
       damageMul: RARITIES[2].mul,
+      effective: {},
     }
 
     expect(weaponDamage(runtime, [])).toBeCloseTo(26 * 1.26)
     expect(weaponDamage(runtime, ["hawk"])).toBeCloseTo(26 * 1.26 * 1.15)
+    // What is mounted counts as a level of workbench: the handguard adds two.
+    expect(weaponDamage({ ...runtime, effective: withAttachments({ damage: 1 }, { underbarrel: "handguard" }) }, [])).toBeCloseTo(
+      26 * 1.26 * (1 + 3 * TUNES.damage.step),
+    )
   })
 
   it("computes the duplicate pickup refill at 35% of the reserve", () => {

@@ -18,8 +18,8 @@ const COMPLEX_TERNARY_MAX_LENGTH = 100
 
 type Doc = doc.builders.Doc
 
-// `.prettierrc.json` holds the options, for the editors to read them too.
-const { $schema: _, ...options } = config
+// `.prettierrc.json` holds the options, for the editors to read them too. Its plugins are names: `format.ts` passes the objects.
+const { $schema: _, plugins: _names, ...options } = config
 export const projectFormattingOptions = options as Options
 
 const isNode = (value: unknown): value is SyntaxNode => typeof value === "object" && value !== null && "type" in value && typeof value.type === "string"

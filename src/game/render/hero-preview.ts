@@ -12,6 +12,7 @@ import { ArmAnimator, ArmLayer, clipsByName } from "@/game/render/arm-clips"
 import { heldWeapon, type HeldModel } from "@/game/render/arm-weapon"
 import { ASSET_IDS } from "@/game/render/asset-registry"
 import type { ModelSource } from "@/game/render/model-factory"
+import { claimCanvas, NO_CANVAS, releaseRenderer } from "@/game/render/renderer"
 import { ShotEffectsView } from "@/game/render/shot-effects-view"
 import { dressSoldier } from "@/game/render/soldier-look"
 
@@ -30,7 +31,23 @@ interface Step {
   run: () => void
 }
 
-export async function createHeroPreview(canvas: HTMLCanvasElement, models: ModelSource, skins: SkinLoadout = {}) {
+export async function createHeroPreview(canvas: HTMLCanvasElement | null, models: ModelSource, skins: SkinLoadout = {}) {
+  if (!canvas) throw new Error(NO_CANVAS)
+
+  // Before any model is waited for: a canvas given to two renderers gets both before either gives its context back.
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true })
+  claimCanvas(canvas, renderer)
+
+  try {
+    return await dress(renderer, canvas, models, skins)
+  } catch (error) {
+    releaseRenderer(canvas, renderer)
+    throw error
+  }
+}
+
+async function dress(renderer: THREE.WebGLRenderer, canvas: HTMLCanvasElement, models: ModelSource, skins: SkinLoadout) {
+  renderer.setClearAlpha(0)
   const soldier = await models.create(ASSET_IDS.PLAYER_SOLDIER)
 
   const upperClips = await models.create(ASSET_IDS.ARMS_SOLDIER_CLIPS)
@@ -38,8 +55,6 @@ export async function createHeroPreview(canvas: HTMLCanvasElement, models: Model
   const upper = clipsByName(upperClips.animations)
   upperClips.dispose()
 
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true })
-  renderer.setClearAlpha(0)
   const scene = new THREE.Scene()
   scene.add(new THREE.HemisphereLight(0xfff0ea, 0x40161c, 2.2))
   const key = new THREE.DirectionalLight(0xffffff, 1.8)
@@ -276,9 +291,8 @@ export async function createHeroPreview(canvas: HTMLCanvasElement, models: Model
       shots.dispose()
       mixer.stopAllAction()
       soldier.dispose()
-      renderer.dispose()
       // The canvas is leaving: its context goes back now, not when collected.
-      renderer.forceContextLoss()
+      releaseRenderer(canvas, renderer)
     },
   }
 }

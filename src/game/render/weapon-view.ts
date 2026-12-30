@@ -11,6 +11,8 @@ import { ArmAnimator, ArmLayer, clipsByName } from "@/game/render/arm-clips"
 import type { SkinLoadout } from "@/game/data/skins"
 import type { SoldierLook } from "@/game/data/wardrobe"
 import { brighten, heldWeapon, type HeldModel } from "@/game/render/arm-weapon"
+import { partNode } from "@/game/render/attachment-view"
+import { attachmentsKey, type AttachmentLoadout } from "@/game/weapons/attachments"
 import { GRENADE_STEPS, GrenadeProp, grenadeClips } from "@/game/render/grenade-hands"
 import { bareArms, dressArms } from "@/game/render/soldier-look"
 import { WeaponRecoil } from "@/game/render/weapon-recoil"
@@ -99,6 +101,8 @@ export class PlayerWeaponView {
   /** Weapon in hand, by its game id; `null` empties the hands. */
   weaponId: string | null
   held: HeldModel | null = null
+  /** What is mounted on the weapon in hand. */
+  #mounted: AttachmentLoadout = {}
   #skins: SkinLoadout = {}
   /** The look whose sleeves and gloves are worn, once they have arrived. */
   #look: SoldierLook | null = null
@@ -118,9 +122,10 @@ export class PlayerWeaponView {
   readonly #recoil = new WeaponRecoil()
   readonly #sway = new WeaponSway()
 
-  constructor({ modelFactory, weaponId }: { modelFactory: ModelSource; weaponId: string }) {
+  constructor({ modelFactory, weaponId, attachments = {} }: { modelFactory: ModelSource; weaponId: string; attachments?: AttachmentLoadout }) {
     this.#modelFactory = modelFactory
     this.weaponId = weaponId
+    this.#mounted = attachments
     this.group.name = "player-weapon"
     this.anchor.name = "first-person-anchor"
     this.pivot.scale.setScalar(ARMS_SCALE)
@@ -159,7 +164,7 @@ export class PlayerWeaponView {
     this.#hand.add(this.#grenade.object)
     this.pivot.add(arms.object)
     this.#dress()
-    if (this.weaponId) await this.#take(this.weaponId)
+    if (this.weaponId) await this.#take(this.weaponId, this.#mounted)
     this.loaded = !this.disposed
     return this
   }
@@ -182,7 +187,7 @@ export class PlayerWeaponView {
 
     this.held?.object.removeFromParent()
     this.held = null
-    this.#take(id).catch((error: unknown) => console.error("Cannot show a weapon", error))
+    this.#take(id, this.#mounted).catch((error: unknown) => console.error("Cannot show a weapon", error))
   }
 
   /** Wear the sleeves and gloves of this look from now on. */
@@ -211,21 +216,21 @@ export class PlayerWeaponView {
       .catch((error: unknown) => console.warn("Cannot dress the arms", error))
   }
 
-  async #take(id: string) {
+  async #take(id: string, mounted: AttachmentLoadout) {
     const skin = this.#skins[id]
-    const key = `${id}:${skin ?? ""}`
+    const key = `${id}:${skin ?? ""}:${attachmentsKey(mounted)}`
     let carried = this.#carried.get(key)
 
     if (!carried) {
-      carried = heldWeapon(id, this.#modelFactory, skin)
+      carried = heldWeapon(id, this.#modelFactory, skin, mounted)
       this.#carried.set(key, carried)
     }
 
     const held = await carried
 
     if (!held || this.disposed || this.weaponId !== id) return
-    // Another skin may have been asked for while this one loaded.
-    if (this.#skins[id] !== skin) return
+    // Another skin or other attachments may have been asked for while this one loaded.
+    if (this.#skins[id] !== skin || attachmentsKey(this.#mounted) !== attachmentsKey(mounted)) return
 
     this.held = held
     drawOnTop(held.object)
@@ -233,20 +238,21 @@ export class PlayerWeaponView {
     this.animator.draw()
   }
 
-  /** Take another weapon in hand, playing its draw clip. */
-  equip(weaponId: string | null) {
+  /** Take another weapon in hand, playing its draw clip; `mounted` is what is mounted on it. */
+  equip(weaponId: string | null, mounted: AttachmentLoadout = {}) {
     this.#assertNotDisposed()
 
-    if (weaponId === this.weaponId) return
+    if (weaponId === this.weaponId && attachmentsKey(mounted) === attachmentsKey(this.#mounted)) return
 
     this.weaponId = weaponId
+    this.#mounted = mounted
     this.held?.object.removeFromParent()
     this.held = null
     this.animator.stop()
 
     if (!this.arms || weaponId === null) return
 
-    this.#take(weaponId).catch((error: unknown) => console.error("Cannot load a weapon", error))
+    this.#take(weaponId, mounted).catch((error: unknown) => console.error("Cannot load a weapon", error))
   }
 
   /** Show the grenade instead of the weapon; `null` takes the weapon back. */
@@ -274,13 +280,14 @@ export class PlayerWeaponView {
   }
 
   /**
-   * World position of the muzzle of the weapon in view, written into `out`;
-   * the casings leave from its bolt. `null` when the weapon has no such part.
+   * World position of the muzzle of the weapon in view, of its bolt, or of
+   * its laser or its lamp, written into `out`; the casings leave from its
+   * bolt. `null` when the weapon has no such part.
    */
   locate(part: string, out: THREE.Vector3): THREE.Vector3 | null {
     if (!this.held || !this.pivot.visible || this.#grenadePhase) return null
 
-    const node = this.held.object.getObjectByName(part === "muzzle" ? "muzzle_point" : part)
+    const node = partNode(this.held.object, this.held.arm.model, part)
 
     if (!node) return null
 

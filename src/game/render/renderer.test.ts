@@ -2,7 +2,7 @@ import * as THREE from "three"
 import { describe, expect, it, vi } from "vitest"
 import { KINGDOM_THEME } from "@/game/render/theme"
 import { CameraManager } from "@/game/render/camera-manager"
-import { Renderer, clampPixelRatio, MAX_PIXEL_RATIO } from "@/game/render/renderer"
+import { Renderer, claimCanvas, clampPixelRatio, MAX_PIXEL_RATIO, releaseRenderer } from "@/game/render/renderer"
 import { SceneManager } from "@/game/render/scene-manager"
 
 function createFakeWebGL() {
@@ -140,6 +140,58 @@ describe("Renderer", () => {
     const { renderer } = createRenderer()
 
     expect(() => renderer.loseContext()).not.toThrow()
+  })
+
+  it("keeps the context of a canvas a later renderer took, as React runs each effect twice", () => {
+    const canvas = { isConnected: false } as unknown as HTMLCanvasElement
+    const first = { dispose: vi.fn(), forceContextLoss: vi.fn() }
+    const second = { dispose: vi.fn(), forceContextLoss: vi.fn() }
+
+    claimCanvas(canvas, first)
+    claimCanvas(canvas, second)
+    releaseRenderer(canvas, first)
+
+    expect(first.dispose).toHaveBeenCalledTimes(1)
+    expect(first.forceContextLoss).not.toHaveBeenCalled()
+
+    releaseRenderer(canvas, second)
+
+    expect(second.forceContextLoss).toHaveBeenCalledTimes(1)
+  })
+
+  it("keeps a context while its canvas is on the page, and one already lost", () => {
+    const page = { isConnected: true } as unknown as HTMLCanvasElement
+    const shown = { dispose: vi.fn(), forceContextLoss: vi.fn() }
+    claimCanvas(page, shown)
+    releaseRenderer(page, shown)
+
+    expect(shown.forceContextLoss).not.toHaveBeenCalled()
+
+    const lost = {
+      dispose: vi.fn(),
+      forceContextLoss: vi.fn(),
+      getContext: () => ({
+        isContextLost: () => true,
+      }),
+    }
+    releaseRenderer({ isConnected: false } as unknown as HTMLCanvasElement, lost)
+
+    expect(lost.forceContextLoss).not.toHaveBeenCalled()
+  })
+
+  it("gives the game's context back when asked, unless a later renderer took its canvas", () => {
+    const canvas = { isConnected: false } as unknown as HTMLCanvasElement
+    const webgl = { ...createFakeWebGL(), forceContextLoss: vi.fn() }
+    const renderer = new Renderer({ canvas, createWebGLRenderer: vi.fn(() => webgl) })
+
+    renderer.loseContext()
+    expect(webgl.forceContextLoss).toHaveBeenCalledTimes(1)
+
+    const taken = { dispose: vi.fn(), forceContextLoss: vi.fn() }
+    claimCanvas(canvas, taken)
+    renderer.loseContext()
+    expect(webgl.forceContextLoss).toHaveBeenCalledTimes(1)
+    expect(taken.forceContextLoss).not.toHaveBeenCalled()
   })
 
   it("leaves an externally owned scene manager open on dispose", () => {

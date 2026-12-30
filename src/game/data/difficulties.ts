@@ -77,6 +77,14 @@ export const DIFFICULTIES: Readonly<Record<DifficultyId, DifficultyDefinition>> 
   },
 })
 
+/** The difficulty above `id`, the next one from the easiest to the hardest; `undefined` on the last. */
+export const difficultyAbove = (id: DifficultyId): DifficultyDefinition | undefined => {
+  const steps = Object.keys(DIFFICULTIES) as DifficultyId[]
+  const above = steps[steps.indexOf(id) + 1]
+
+  return above ? DIFFICULTIES[above] : undefined
+}
+
 /** Difficulty of a session, set by how many play it. */
 export function squadDifficulty(players: number): keyof typeof DIFFICULTIES {
   if (players > 3) return "nightmare"

@@ -24,6 +24,11 @@ export class Teammates {
     this.#game = game
   }
 
+  /** The players of the other machines as this one draws them, with their characters. */
+  get views() {
+    return this.#views
+  }
+
   /** Characters of the players on the other machines. */
   update(dt: number) {
     const others = this.#game.link?.others ?? []

@@ -1,34 +1,27 @@
 /*
  * The store of `game-store.ts`, in PostgreSQL through Drizzle. Every call runs
  * alone: a cap is read before the row that fills it is written, and two callers
- * must not both find room for one more.
+ * must not both find room for one more. The statistics live in
+ * `telemetry-store.ts` and the progression in `progression-store.ts`, on the
+ * same queue.
  */
-import { createHmac, randomBytes } from "node:crypto"
-import { and, count, desc, eq, gt, isNull, like, lt, min, sql, type SQL } from "drizzle-orm"
+import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes } from "node:crypto"
+import { and, count, desc, eq, isNull, lt, min, or, sql } from "drizzle-orm"
 import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres"
-import { type AnyPgColumn, union } from "drizzle-orm/pg-core"
 import { Pool } from "pg"
 import type { ChapterStats } from "@/shared/types/stats"
-import type { KillDetail, ZoneKind } from "@/shared/types/telemetry"
-import { DAY, MAX_GAMES, MAX_KILL_ROWS, MAX_PLAYERS, MAX_PURCHASE_ROWS, MAX_ROOMS, MAX_SKIN_ROWS, type GameStore, type GameStoreOptions } from "./game-store.ts"
+import { DAY, MAX_GAMES, MAX_PLAYERS, MAX_PURCHASE_ROWS, MAX_ROOMS, MAX_SKIN_ROWS, type GameStore, type GameStoreOptions } from "./game-store.ts"
 import { CREATE_TABLES, MIGRATE_TABLES } from "./postgres-schema.ts"
-import { games, killDetails, kills, maintenance, meta, portraits, progress, rooms, royBudget, royDays, royOrders, royPurchases, royRuns, runs, skins, wardrobe, wardrobeGifts, worn, wornLook } from "./schema.ts"
+import { progressionStore } from "./progression-store.ts"
+import { questStore } from "./quest-store.ts"
+import { games, maintenance, meta, portraits, progress, rooms, royBudget, royDays, royOrders, royPurchases, royRuns, skins, wardrobe, wardrobeGifts, worn, wornLook } from "./schema.ts"
+import { greatest, type StoreContext } from "./store-tools.ts"
+import { telemetryStore } from "./telemetry-store.ts"
 
 /** The database may still be starting when the server comes up. */
 const CONNECT_ATTEMPTS = 30
 const CONNECT_DELAY_MS = 2000
 const CONNECT_TIMEOUT_MS = 5000
-
-/** The greater of what is kept and of what comes: PostgreSQL has no two-argument `max`, so its `greatest` is written by hand. */
-const greatest = (kept: AnyPgColumn, incoming: number) => sql<number>`greatest(${kept}, ${incoming})`
-
-// Sums over a whole table, named once: `pg` answers a sum as text, so each one is read as a number.
-const KILLS = sql<number>`sum(${kills.count})`.mapWith(Number)
-const PLAYED = sql<number>`sum(${runs.runs})`.mapWith(Number)
-const VICTORIES = sql<number>`sum(${runs.victories})`.mapWith(Number)
-
-/** A sum over no row is `0`, not `null`. */
-const totalOf = (summed: SQL<number>) => sql<number>`coalesce(${summed}, 0)`.mapWith(Number)
 
 export interface PostgresStoreOptions extends GameStoreOptions {
   /** Where the tables live when several stores share a database: a schema of its own. */
@@ -38,7 +31,7 @@ export interface PostgresStoreOptions extends GameStoreOptions {
 }
 
 /** Creates the tables, asking again while the database refuses the connection. */
-async function createTables(db: NodePgDatabase, attempts: number, delayMs: number) {
+const createTables = async (db: NodePgDatabase, attempts: number, delayMs: number) => {
   for (let attempt = 1; ; attempt++) {
     try {
       // Drizzle leaves the creation of a table to `drizzle-kit`, a migration tool the server does without: `postgres-schema.ts` holds the statements.
@@ -55,7 +48,7 @@ async function createTables(db: NodePgDatabase, attempts: number, delayMs: numbe
   }
 }
 
-export async function openPostgresStore(url: string, options: PostgresStoreOptions = {}): Promise<GameStore> {
+export const openPostgresStore = async (url: string, options: PostgresStoreOptions = {}): Promise<GameStore> => {
   const { now = Date.now, secret = "", schema, connectAttempts = CONNECT_ATTEMPTS, connectDelayMs = CONNECT_DELAY_MS } = options
   const pool = new Pool({ connectionString: url, max: 1, connectionTimeoutMillis: CONNECT_TIMEOUT_MS, ...(schema && { options: `-c search_path=${schema}` }) })
   const db = drizzle({ client: pool })
@@ -72,6 +65,35 @@ export async function openPostgresStore(url: string, options: PostgresStoreOptio
 
   // The file alone does not give the ids that open the games.
   const key = (id: string) => createHmac("sha256", secret).update(id).digest("hex")
+
+  /**
+   * The id of a game sealed for the store, to be told back to the player who
+   * holds it. The ids are drawn at random, so one fixed initial vector is
+   * safe: the same id always seals alike, and the seal opens with the key alone.
+   */
+  const TOKEN_KEY = createHash("sha256").update(`token:${secret}`).digest()
+  const TOKEN_IV = createHash("sha256").update(`iv:${secret}`).digest().subarray(0, 12)
+
+  const seal = (id: string) => {
+    const cipher = createCipheriv("aes-256-gcm", TOKEN_KEY, TOKEN_IV)
+
+    return Buffer.concat([
+      cipher.update(id),
+      cipher.final(),
+      cipher.getAuthTag(),
+    ]).toString("base64url")
+  }
+
+  const unseal = (token: string) => {
+    const sealed = Buffer.from(token, "base64url")
+    const decipher = createDecipheriv("aes-256-gcm", TOKEN_KEY, TOKEN_IV)
+
+    decipher.setAuthTag(sealed.subarray(sealed.length - 16))
+    return Buffer.concat([
+      decipher.update(sealed.subarray(0, -16)),
+      decipher.final(),
+    ]).toString()
+  }
 
   let queue: Promise<unknown> = Promise.resolve()
 
@@ -92,13 +114,35 @@ export async function openPostgresStore(url: string, options: PostgresStoreOptio
   /** The row used least recently, which gives way when the table is full. */
   const leastRecentlyUsed = (table: typeof games | typeof rooms) => db.select({ usedAt: min(table.usedAt) }).from(table)
 
+  /** A game as the browser lists it, from what it saved and the id its player can read it by. */
+  const listed = (token: string | null, data: string) => {
+    const { difficulty, wave, score } = JSON.parse(data) as {
+      difficulty: string
+      wave: number
+      score: number
+    }
+
+    return {
+      id: token ? unseal(token) : "",
+      difficulty,
+      wave,
+      score,
+    }
+  }
+
+  /** A game belongs to `player`, or to nobody when it was saved before the server knew whose it was. */
+  const ofPlayer = (player: string | null | undefined) =>
+    player === undefined ? undefined : player === null ? isNull(games.player) : or(isNull(games.player), eq(games.player, player))
+
   /** The purchase kept first, the one a full table forgets. */
   const oldestPurchase = () => db.select({ transaction: royPurchases.transaction }).from(royPurchases).orderBy(royPurchases.at).limit(1)
 
-  /** Every player the game counted, once: who killed and who ran is one player. */
-  const everyPlayer = () => union(db.select({ player: kills.player }).from(kills), db.select({ player: runs.player }).from(runs)).as("players")
+  const context: StoreContext = { db, now, key, alone, write, changed }
 
   return {
+    ...telemetryStore(context),
+    ...progressionStore(context),
+    ...questStore(context),
     skins: (player, currency) =>
       alone(async () =>
         (
@@ -247,25 +291,42 @@ export async function openPostgresStore(url: string, options: PostgresStoreOptio
       ),
     // The clock is read when the call comes, not when its turn comes: calls
     // made in order are used in order, whoever is late to answer.
-    create: (data) => {
+    create: (data, player = null) => {
       const at = now()
 
       return alone(async () => {
+        // A run is never silently deleted nor replaced: one save per player.
+        if (player && (await db.$count(games, and(eq(games.player, player)))) > 0) return null
+
         if ((await db.$count(games)) >= MAX_GAMES) await db.delete(games).where(eq(games.usedAt, leastRecentlyUsed(games)))
 
         // Unguessable: knowing it is what gives access to the game.
         const id = randomBytes(16).toString("hex")
 
-        await db.insert(games).values({ id: key(id), data, usedAt: at })
+        await db.insert(games).values({ id: key(id), data, usedAt: at, player, token: seal(id) })
         return id
       })
     },
-    read: (id) => {
+    heldGame: (player) =>
+      alone(async () => {
+        const row = (
+          await db.select({ token: games.token, data: games.data }).from(games).where(eq(games.player, player)).orderBy(desc(games.usedAt)).limit(1)
+        )[0]
+
+        // The id on disk is hashed: the browser is told the one it can read.
+        return row?.token ? listed(row.token, row.data) : null
+      }),
+    read: (id, player) => {
       const at = now()
       const stored = key(id)
 
       return alone(async () => {
-        const row = (await db.select({ data: games.data }).from(games).where(eq(games.id, stored)))[0]
+        const row = (
+          await db
+            .select({ data: games.data })
+            .from(games)
+            .where(and(eq(games.id, stored), ofPlayer(player) ?? sql`true`))
+        )[0]
 
         if (row === undefined) return null
 
@@ -273,17 +334,17 @@ export async function openPostgresStore(url: string, options: PostgresStoreOptio
         return row.data
       })
     },
-    update: (id, data) => {
+    update: (id, data, player) => {
       const at = now()
 
       return changed(() =>
         db
           .update(games)
           .set({ data, usedAt: at })
-          .where(eq(games.id, key(id))),
+          .where(and(eq(games.id, key(id)), ofPlayer(player) ?? sql`true`)),
       ).then((rows) => rows > 0)
     },
-    remove: (id) => write(() => db.delete(games).where(eq(games.id, key(id)))),
+    remove: (id, player) => changed(() => db.delete(games).where(and(eq(games.id, key(id)), ofPlayer(player) ?? sql`true`))).then((rows) => rows > 0),
     purge: (days) => {
       const before = now() - days * DAY
 
@@ -423,158 +484,6 @@ export async function openPostgresStore(url: string, options: PostgresStoreOptio
       alone(async () => {
         await db.insert(meta).values({ name, value }).onConflictDoNothing({ target: meta.name })
         return (await db.select({ value: meta.value }).from(meta).where(eq(meta.name, name)))[0]!.value
-      }),
-    recordKills: (player, mode, kind, killed) =>
-      alone(async () => {
-        if (
-          (await db.$count(kills, and(eq(kills.player, player), eq(kills.mode, mode), eq(kills.kind, kind)))) === 0 &&
-          (await db.$count(kills)) >= MAX_KILL_ROWS
-        ) return
-
-        await db
-          .insert(kills)
-          .values({ player, mode, kind, count: killed })
-          .onConflictDoUpdate({
-            target: [kills.player, kills.mode, kills.kind],
-            set: { count: sql`${kills.count} + ${killed}` },
-          })
-      }),
-    recordRun: (player, mode, wave, victory) =>
-      alone(async () => {
-        if ((await db.$count(runs, and(eq(runs.player, player), eq(runs.mode, mode)))) === 0 && (await db.$count(runs)) >= MAX_PLAYERS) return
-
-        await db
-          .insert(runs)
-          .values({ player, mode, runs: 1, victories: Number(victory), wave })
-          .onConflictDoUpdate({
-            target: [runs.player, runs.mode],
-            set: { runs: sql`${runs.runs} + 1`, victories: sql`${runs.victories} + ${Number(victory)}`, wave: greatest(runs.wave, wave) },
-          })
-      }),
-    // The run goes on: only the best wave moves, never the count of runs.
-    reachWave: (player, mode, wave) =>
-      write(() =>
-        db
-          .insert(runs)
-          .values({ player, mode, runs: 0, victories: 0, wave })
-          .onConflictDoUpdate({
-            target: [runs.player, runs.mode],
-            set: { wave: greatest(runs.wave, wave) },
-          }),
-      ),
-    recordKillDetails: (day, player, details) =>
-      write(async () => {
-        for (const { kind, weapon, zone, critical, count } of details) {
-          await db
-            .insert(killDetails)
-            .values({ day, player, kind, weapon, zone, critical: Number(critical), count })
-            .onConflictDoUpdate({
-              target: [killDetails.day, killDetails.player, killDetails.kind, killDetails.weapon, killDetails.zone, killDetails.critical],
-              set: { count: sql`${killDetails.count} + ${count}` },
-            })
-        }
-      }),
-    killDetails: (day, player) =>
-      alone(async () =>
-        (
-          await db
-            .select({ kind: killDetails.kind, weapon: killDetails.weapon, zone: killDetails.zone, critical: killDetails.critical, count: killDetails.count })
-            .from(killDetails)
-            .where(and(eq(killDetails.day, day), eq(killDetails.player, player)))
-        ).map(({ critical, ...row }): KillDetail => ({ ...row, zone: row.zone as ZoneKind, critical: Boolean(critical) })),
-      ),
-    purgeKillDetails: (days) => {
-      const before = new Date(now() - days * DAY).toISOString().slice(0, 10)
-
-      return changed(() => db.delete(killDetails).where(lt(killDetails.day, before)))
-    },
-    telemetryTotals: () =>
-      alone(async () => {
-        const [played] = await db.select({ runs: totalOf(PLAYED), victories: totalOf(VICTORIES) }).from(runs)
-
-        const [counted] = await db.select({ players: count() }).from(everyPlayer())
-
-        const [killed] = await db.select({ kills: totalOf(KILLS) }).from(kills)
-
-        return { players: counted!.players, runs: played!.runs, victories: played!.victories, kills: killed!.kills }
-      }),
-    topKills: (players, mode) =>
-      alone(() =>
-        db
-          .select({ player: kills.player, kills: KILLS })
-          .from(kills)
-          .where(and(like(kills.player, "discord:%"), eq(kills.mode, mode)))
-          .groupBy(kills.player)
-          .orderBy(desc(KILLS))
-          .limit(players),
-      ),
-    topWaves: (players, mode) =>
-      alone(() =>
-        db
-          .select({ player: runs.player, wave: runs.wave })
-          .from(runs)
-          .where(and(gt(runs.wave, 0), like(runs.player, "discord:%"), eq(runs.mode, mode)))
-          .orderBy(desc(runs.wave))
-          .limit(players),
-      ),
-    topVictories: (players, mode) =>
-      alone(() =>
-        db
-          .select({ player: runs.player, victories: runs.victories })
-          .from(runs)
-          .where(and(like(runs.player, "discord:%"), eq(runs.mode, mode)))
-          .orderBy(desc(runs.victories))
-          .limit(players),
-      ),
-    playerCounters: (player, mode) =>
-      alone(async () => {
-        const [killed] = await db
-          .select({ kills: totalOf(KILLS) })
-          .from(kills)
-          .where(and(eq(kills.player, player), eq(kills.mode, mode)))
-
-        const played = (
-          await db
-            .select({ runs: runs.runs, victories: runs.victories, bestWave: runs.wave })
-            .from(runs)
-            .where(and(eq(runs.player, player), eq(runs.mode, mode)))
-        )[0]
-
-        return {
-          kills: killed!.kills,
-          runs: played?.runs ?? 0,
-          victories: played?.victories ?? 0,
-          bestWave: played?.bestWave ?? 0,
-        }
-      }),
-    playerRanks: (player, mode) =>
-      alone(async () => {
-        const [killed] = await db
-          .select({ kills: totalOf(KILLS) })
-          .from(kills)
-          .where(and(eq(kills.player, player), eq(kills.mode, mode)))
-
-        const played = (
-          await db
-            .select({ runs: runs.runs, victories: runs.victories, bestWave: runs.wave })
-            .from(runs)
-            .where(and(eq(runs.player, player), eq(runs.mode, mode)))
-        )[0]
-        /** 1 plus however many Discord players did better than `better` says, in the mode. */
-        const rank = (better: SQL) => db.execute(sql`select count(*) + 1 as rank from (${better}) as ahead`).then(({ rows }) => Number(rows[0]!.rank))
-        const inMode = sql`mode = ${mode}`
-
-        return {
-          kills:
-            killed!.kills > 0
-              ? await rank(sql`select player from kills where player like 'discord:%' and ${inMode} group by player having sum(count) > ${killed!.kills}`)
-              : 0,
-          wave:
-            played && played.bestWave > 0
-              ? await rank(sql`select player from runs where player like 'discord:%' and ${inMode} and wave > ${played.bestWave}`)
-              : 0,
-          victories: played ? await rank(sql`select player from runs where player like 'discord:%' and ${inMode} and victories > ${played.victories}`) : 0,
-        }
       }),
     recordProgress: (chapter, player, wave, completed) =>
       alone(async () => {

@@ -6,12 +6,19 @@ import { fileURLToPath } from "node:url"
 import { createGzip } from "node:zlib"
 import { createDiscordAuth, discordConfig } from "./discord-auth.ts"
 import { createDiscordBot } from "./discord-bot.ts"
-import { handleGameRequest, openConfiguredStore, serverSecret } from "./games-api.ts"
+import { createBoostsApi } from "./boosts-api.ts"
+import { createAttachmentsApi } from "./attachments-api.ts"
+import { createCratesApi } from "./crates-api.ts"
+import { gamePlayerOf, handleGameRequest, openConfiguredStore, serverSecret } from "./games-api.ts"
 import { log } from "./log.ts"
 import { createPortraitApi } from "./portrait-api.ts"
+import { createProfileApi } from "./profile-api.ts"
+import { createQuestsApi, type QuestReports } from "./quests-api.ts"
 import { createRoyApi, royConfig } from "./roy.ts"
 import { createSkinsApi } from "./skins-api.ts"
+import { createShopTill } from "./shop-till.ts"
 import { createStatsApi } from "./stats-api.ts"
+import { createTunesApi } from "./tunes-api.ts"
 import { createTelemetryApi } from "./telemetry-api.ts"
 import { createWardrobeApi } from "./wardrobe-api.ts"
 import { attachSessionRelay } from "./session-relay.ts"
@@ -77,8 +84,23 @@ const handleRoyRequest = createRoyApi(roy, auth.userOf, games, { secret: serverS
 const skins = createSkinsApi(games, auth.userOf, signIn !== null, roy)
 
 const handleStatsRequest = createStatsApi(games, auth.userOf, signIn !== null)
-const handleTelemetryRequest = createTelemetryApi(games, auth.userOf, signIn !== null)
 const wardrobe = createWardrobeApi(games, auth.userOf, signIn !== null, roy)
+
+// The shop of the progression pays through one till: a crate and a boost are never paid at once by one player.
+const till = createShopTill(games)
+const crates = createCratesApi(games, auth.userOf, signIn !== null, roy, { till })
+const boosts = createBoostsApi(games, auth.userOf, signIn !== null, roy, { till })
+const attachments = createAttachmentsApi(games, auth.userOf, signIn !== null, roy, { till })
+// The quests count a cleared wave the profile accepted, and the profile tells the game what they finished: bound once both exist.
+let onWaveCleared: QuestReports["waveCleared"] | undefined
+const profile = createProfileApi(games, auth.userOf, signIn !== null, {
+  currency: roy ? "roy" : "test",
+  onWaveCleared: (player, report) => onWaveCleared!(player, report),
+})
+const quests = createQuestsApi(games, auth.userOf, signIn !== null, profile, { roy })
+onWaveCleared = quests.reports.waveCleared
+const handleTelemetryRequest = createTelemetryApi(games, auth.userOf, signIn !== null, quests.reports)
+const tunes = createTunesApi(games, auth.userOf, signIn !== null, roy, profile, { till })
 
 // Nothing depends on the answer: the bot starts on its own.
 void bot.start()
@@ -96,7 +118,13 @@ const server = createServer((request, response) => {
   if (handleTelemetryRequest(request, response)) return
   if (skins.handle(request, response)) return
   if (wardrobe.handle(request, response)) return
-  if (handleGameRequest(games, request, response)) return
+  if (profile.handle(request, response)) return
+  if (quests.handle(request, response)) return
+  if (crates.handle(request, response)) return
+  if (tunes.handle(request, response)) return
+  if (attachments.handle(request, response)) return
+  if (boosts.handle(request, response)) return
+  if (handleGameRequest(games, request, response, gamePlayerOf(auth.userOf, signIn !== null))) return
 
   const { pathname } = new URL(request.url ?? "/", "http://localhost")
 

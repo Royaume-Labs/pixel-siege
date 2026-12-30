@@ -2,6 +2,9 @@ import type { SavedGame, SavedKit } from "@/shared/types/saved-game"
 import { GAME_STATES } from "@/game/core/constants"
 import type { Game } from "@/game/core/game"
 import { DEFAULT_SHOT_EFFECTS, SHOT_EFFECTS } from "@/game/data/shot-effects"
+import type { SoundDefinition } from "@/game/data/sounds"
+import { attachmentsKey, type AttachmentLoadout } from "@/game/weapons/attachments"
+import { shotSound } from "@/game/weapons/attachment-sounds"
 import { captureRun, parkedPlayer, placePlayer, restoreRun, type Checkpoint, type CheckpointRun, type Parked } from "@/game/systems/multiplayer/checkpoint"
 import type { LinkContext } from "@/game/systems/multiplayer/context"
 import { createGuestLink } from "@/game/systems/multiplayer/guest-link"
@@ -19,9 +22,24 @@ export class Squad {
   /** Players who left the session, by seat. */
   #parked = new Map<number, Parked>()
   #stopTakeOver: (() => void) | null = null
+  /** The sound of a shot as the sender's attachments make it, by weapon and loadout: derived once. */
+  readonly #shots = new Map<string, SoundDefinition | undefined>()
 
   constructor(game: Game) {
     this.#game = game
+  }
+
+  /** The sound of the shot of `weapon` carrying `attachments`, as another machine says it fires. */
+  #shotOf(weapon: string, attachments: AttachmentLoadout): SoundDefinition | undefined {
+    const key = `${weapon}:${attachmentsKey(attachments)}`
+    let sound = this.#shots.get(key)
+
+    if (sound === undefined && !this.#shots.has(key)) {
+      sound = shotSound(weapon, attachments)
+      this.#shots.set(key, sound)
+    }
+
+    return sound
   }
 
   /** Plays the run with the others of its session, if it has one. */
@@ -31,14 +49,14 @@ export class Squad {
     if (!session?.code || session.code === "LOCAL") return
 
     const context: LinkContext = {
-      gunfire: ({ weapon, aim, beams, particles }) => {
+      gunfire: ({ weapon, attachments, aim, beams, particles }) => {
         // Sent by another machine: only lists are drawn, and short ones.
         if (!Array.isArray(beams) || !Array.isArray(particles)) return
 
         const from = beams[0]?.from ?? particles[0]
 
         if (from && [from.x, from.y, from.z].every(Number.isFinite)) {
-          this.#game.audio?.play(`shot-${weapon}`, from, 0.8)
+          this.#game.audio?.weapon(this.#shotOf(weapon, attachments ?? {}), `shot-${weapon}`, from, 0.8)
         }
 
         this.#game.views.remoteShots?.fire({

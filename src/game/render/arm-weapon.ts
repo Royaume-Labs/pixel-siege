@@ -4,10 +4,12 @@
  */
 import * as THREE from "three"
 
+import { composeWeapon, type Theme } from "@/game/render/attachment-view"
 import { armAssetId, KINGDOM_ARMS, type KingdomArm } from "@/game/data/kingdom-arms"
 import { COMMON_SKIN, skinFile, skinOf, type SkinDefinition } from "@/game/data/skins"
 import { ArmLayer, clipsByName } from "@/game/render/arm-clips"
 import type { ModelSource } from "@/game/render/model-factory"
+import type { AttachmentLoadout } from "@/game/weapons/attachments"
 
 /** How much of their own colour the hands and weapons keep in the dark. */
 const GLOW = 0.35
@@ -92,11 +94,23 @@ export async function wearSkin(object: THREE.Object3D, weapon: string, { id, glo
   return materials
 }
 
+/** The image of the texture a weapon is painted with, before any skin covers it; every mesh of a weapon shares it. */
+const baseImage = (object: THREE.Object3D): Theme["base"] | null => {
+  let image: Theme["base"] | null = null
+  object.traverse((node) => {
+    const map = ((node as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined)?.map
+    if (!image && map?.image) image = map.image as Theme["base"]
+  })
+  return image
+}
+
 /**
- * `null` for a weapon with no model. `skinId`
- * names one of the skins of the weapon; an unknown one keeps the base look.
+ * `null` for a weapon with no model. `skinId` names one of the skins of the
+ * weapon; an unknown one keeps the base look. `attachments` are hung on the
+ * weapon after its skin: its parts wear the skin as the base does, and what
+ * is mounted takes the colours the skin gives to the colours of the base.
  */
-export async function heldWeapon(id: string, models: ModelSource, skinId?: string): Promise<HeldModel | null> {
+export async function heldWeapon(id: string, models: ModelSource, skinId?: string, attachments: AttachmentLoadout = {}): Promise<HeldModel | null> {
   const arm = KINGDOM_ARMS[id]
 
   if (!arm) return null
@@ -108,16 +122,40 @@ export async function heldWeapon(id: string, models: ModelSource, skinId?: strin
   // hands: turned back, the barrel points ahead and the sights are on top.
   object.rotation.x = Math.PI
   brighten(object)
+  const base = baseImage(object)
   const skin = skinOf(id, skinId ?? COMMON_SKIN)
+  const skinned = !!skin && skin.id !== COMMON_SKIN
+  /** Lays the skin over a thing of the weapon; a skin that cannot load leaves it in its base look. */
+  const wornOf = (thing: THREE.Object3D) =>
+    skinned
+      ? wearSkin(thing, id, skin!).catch((error: unknown) => {
+          console.warn("Cannot load a skin", error)
+          return []
+        })
+      : Promise.resolve([])
   let worn: THREE.Material[] = []
+  let theme: Theme | null = null
 
-  if (skin && skin.id !== COMMON_SKIN) {
-    // A skin that cannot load leaves the weapon in its base look.
-    worn = await wearSkin(object, id, skin).catch((error: unknown) => {
-      console.warn("Cannot load a skin", error)
-      return []
-    })
+  if (skinned) {
+    worn = await wornOf(object)
+    // The table of the skin is read off its texture and the base's: what it makes of each colour.
+    theme = base
+      ? await skinTexture(skinFile(id, skin!.id), skin!.anim?.[2] ?? 1)
+          .then((map) => ({ base, worn: map.image as Theme["worn"] }))
+          .catch(() => null)
+      : null
   }
+
+  const mounted = await composeWeapon(object, id, attachments, models, {
+    theme,
+    dress: async (part) => {
+      // A part of the base is painted as the base is: the skin over its own texture.
+      brighten(part)
+      return wornOf(part)
+    },
+  })
+
+  for (const hung of mounted.objects) brighten(hung)
 
   const mixer = new THREE.AnimationMixer(object)
   return {
@@ -131,6 +169,7 @@ export async function heldWeapon(id: string, models: ModelSource, skinId?: strin
 
       for (const material of worn) material.dispose()
 
+      mounted.dispose()
       instance.dispose()
     },
   }

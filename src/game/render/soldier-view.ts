@@ -11,6 +11,8 @@ import { PLAYER_DIMENSIONS } from "@/game/entities/player/player-state"
 import { ASSET_IDS } from "@/game/render/asset-registry"
 import { ArmAnimator, ArmLayer, clipsByName, type ArmPose } from "@/game/render/arm-clips"
 import { heldWeapon, type HeldModel } from "@/game/render/arm-weapon"
+import { partNode } from "@/game/render/attachment-view"
+import { attachmentsKey, type AttachmentLoadout } from "@/game/weapons/attachments"
 import { selectCharacterClip, slideTurn } from "@/game/render/soldier-clips"
 import { dressSoldier } from "@/game/render/soldier-look"
 import { RemotePose } from "@/game/render/remote-pose"
@@ -219,7 +221,7 @@ export class SoldierView {
     const evade = player.movement.evade
     // A roll puts the weapon away.
     const rolling = evade?.kind.startsWith("roll") ?? false
-    this.#hold(player.weaponry.current?.id ?? null)
+    this.#hold(player.weaponry.current)
     const armed = !!this.held && !rolling && player.alive && player.posture !== PLAYER_POSTURES.PRONE
     this.arms.stance = player.handling.aiming ? "aim" : player.movement.sprinting ? "sprint" : "hold"
     const pose = this.arms.update(dt)
@@ -256,10 +258,17 @@ export class SoldierView {
     return (this.#remotePose ??= new RemotePose()).update(dt, player, where)
   }
 
-  /** Put the weapon of this id in the right hand, loading it the first time. */
-  #hold(id: string | null) {
+  /** Put the weapon in the right hand, loading it the first time; `weapon` is what the player carries, its attachments with it. */
+  #hold(
+    weapon: {
+      id: string
+      attachments: AttachmentLoadout
+    } | null,
+  ) {
+    const id = weapon?.id ?? null
+    const mounted = weapon?.attachments ?? {}
     const skin = id === null ? undefined : this.skins[id]
-    const key = id === null ? null : `${id}:${skin ?? ""}`
+    const key = id === null ? null : `${id}:${skin ?? ""}:${attachmentsKey(mounted)}`
 
     if (key === this.#weaponId) return
 
@@ -273,7 +282,7 @@ export class SoldierView {
     let carried = this.#carried.get(key!)
 
     if (!carried) {
-      carried = heldWeapon(id, this.#modelFactory, skin)
+      carried = heldWeapon(id, this.#modelFactory, skin, mounted)
       this.#carried.set(key!, carried)
     }
 
@@ -296,13 +305,13 @@ export class SoldierView {
     if (pose) held!.layer.show(pose.action, pose)
   }
 
-  /** World position of the muzzle or bolt of the weapon seen in third person. */
+  /** World position of the muzzle or bolt of the weapon seen in third person, or of its laser or its lamp. */
   locate(part: string, out: THREE.Vector3): THREE.Vector3 | null {
     const held = this.held
 
     if (!held?.object.visible || !this.thirdPerson?.root.visible) return null
 
-    const node = held.object.getObjectByName(part === "muzzle" ? "muzzle_point" : part)
+    const node = partNode(held.object, held.arm.model, part)
 
     if (!node) return null
 

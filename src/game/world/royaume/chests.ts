@@ -2,13 +2,12 @@
 import type { ChestStyle } from "@/game/data/loot-models"
 import { zoneAt } from "@/game/world/royaume/zones"
 
-/** By the name of the quarter as the minimap shows it, the French the game keeps for its players; the rest of the town has the common chest. */
+/** By the name of the quarter as the minimap shows it, the French the game keeps for its players; the rest of the town has the common chest. The crates the shop sells are never met here. */
 const QUARTER_CHESTS: Readonly<Record<string, ChestStyle>> = Object.freeze({
-  "Place du Lion": "kingdom",
-  "Marché royal": "kingdom",
-  "Château royal": "royal",
-  "Arène des tournois": "royal",
-  Cathédrale: "noble",
+  "Marché royal": "supply",
+  "Château royal": "military",
+  "Arène des tournois": "military",
+  Cathédrale: "supply",
   Cimetière: "zombie",
   "Usine des Forges": "zombie",
   "Zone militaire A-3": "military",

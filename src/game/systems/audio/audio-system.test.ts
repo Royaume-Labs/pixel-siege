@@ -9,6 +9,9 @@ import { World } from "@/game/world/world"
 import { AudioSystem, hear, type Scene } from "@/game/systems/audio/audio-system"
 import type { SoundOutput } from "@/game/systems/audio/synth"
 import { DEFAULT_SETTINGS } from "@/shared/constants/settings"
+import { buildWeaponDefinition } from "@/game/weapons/weapon-arsenal"
+import { shotSound } from "@/game/weapons/attachment-sounds"
+import { WeaponRuntime } from "@/game/weapons/weapon-runtime"
 
 function fakeOutput() {
   return {
@@ -103,6 +106,25 @@ describe("AudioSystem", () => {
     events.emit("weapon-fired", { weaponId: "rifle" })
     events.emit("player-jumped", {})
     expect(played()).toEqual([SOUNDS["shot-rifle"], SOUNDS.jump])
+  })
+
+  it("sounds a weapon as what it carries makes it: the shot of a suppressed rifle through a low-pass, its reload its own", () => {
+    const { events, played } = setup()
+    const rifle = new WeaponRuntime({ definition: buildWeaponDefinition(WEAPONS.find(({ id }) => id === "rifle")!) })
+    const holder = {
+      weaponry: { current: rifle },
+    }
+
+    rifle.attachments = { muzzle: "suppressor" }
+    events.emit("weapon-fired", { weaponId: "rifle", player: holder })
+    events.emit("weapon-reload-started", { weaponId: "rifle", player: holder })
+    expect(played()).toEqual([shotSound("rifle", { muzzle: "suppressor" }), SOUNDS["reload-rifle"]])
+    expect(played()[0]).not.toBe(SOUNDS["shot-rifle"])
+
+    // The weapon's own sounds again once the suppressor comes off.
+    rifle.attachments = {}
+    events.emit("weapon-fired", { weaponId: "rifle", player: holder })
+    expect(played()[2]).toBe(SOUNDS["shot-rifle"])
   })
 
   it("places the sound of a projectile where it hit", () => {

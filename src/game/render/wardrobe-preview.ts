@@ -8,29 +8,111 @@ import type { SoldierLook } from "@/game/data/wardrobe"
 import { ASSET_IDS } from "@/game/render/asset-registry"
 import { dressSoldier } from "@/game/render/soldier-look"
 import type { ModelSource } from "@/game/render/model-factory"
+import { claimCanvas, NO_CANVAS, releaseRenderer } from "@/game/render/renderer"
 
 const FOV = 30
 const TURNED = 0.45
 /** Wide enough for the cards of the shop, where the soldier is shown whole. */
 const THUMBNAIL = 256
-/** Room around a piece pictured close, and the closest framing, in metres. */
-const CLOSE_MARGIN = 1.35
-const CLOSEST = 0.55
-/** Height framed around the soldier, its hats and capes, in metres. */
-const SPAN = 2.75
-const CENTER = 1.1
+/**
+ * Height framed around the soldier, its hats and capes, in metres: the
+ * tallest piece of the catalogue, the flames of `elementals_helmet_01`, ends
+ * at 2.44.
+ */
+const SPAN = 3.1
+const CENTER = 1.2
+
+/** Where the soldier is looked from: the point looked at, in his frame, and the height framed, in metres. */
+interface View {
+  center: [number, number, number]
+  span: number
+}
+
+const WHOLE: View = {
+  center: [0, CENTER, 0],
+  span: SPAN,
+}
+
+/**
+ * Each slot close: solved once from every piece of the catalogue, so that
+ * each stands whole with ten pixels around it over the part of the soldier
+ * it covers, the back from behind, framed as `top` is: a frame holding every
+ * long cape of the back would be the whole soldier again. The pieces of the
+ * back standing outside that frame have no close-up, and the vestiaire shows
+ * them on the whole soldier: the wings of `guardians_back_01`, the banner of
+ * `samurai_back_03`, and the long capes. A piece added since that stands
+ * outside the frame of its slot is cut by its picture: solve the slot again.
+ */
+const SLOT_VIEWS: Readonly<Record<string, View>> = {
+  helmet: {
+    center: [-0.069, 1.828, -0.033],
+    span: 1.431,
+  },
+  face: {
+    center: [-0.074, 1.551, -0.036],
+    span: 1.031,
+  },
+  top: {
+    center: [0.032, 0.943, 0.015],
+    span: 1.66,
+  },
+  pants: {
+    center: [0.003, 0.525, 0.002],
+    span: 1.011,
+  },
+  gloves: {
+    center: [-0.032, 0.862, -0.015],
+    span: 1.374,
+  },
+  boots: {
+    center: [-0.085, 0.174, -0.041],
+    span: 1.022,
+  },
+  back: {
+    center: [0.15, 0.98, 0.04],
+    span: 1.66,
+  },
+  patch: {
+    center: [0.024, 1.197, 0.012],
+    span: 1.157,
+  },
+}
+
+const viewOf = (slot: string | null): View => (slot ? (SLOT_VIEWS[slot] ?? WHOLE) : WHOLE)
+
+const UP = new THREE.Vector3(0, 1, 0)
 
 /** Every picture taken on the page, by what the soldier wore: a preview that reopens does not take them again. */
 const taken = new Map<string, string>()
 
-export async function createWardrobePreview(canvas: HTMLCanvasElement, models: ModelSource) {
+/** Whether the piece drawn is looked at from behind: the slot framed is the back, or a layer holds the back alone. */
+const fromBehind = (look: SoldierLook, slot: string | null, alone: boolean) =>
+  slot === "back" || (alone && slot === null && Object.entries(look).every(([at, piece]) => !piece || at === "back"))
+
+const turnOf = (behind: boolean) => TURNED + (behind ? Math.PI : 0)
+
+export async function createWardrobePreview(canvas: HTMLCanvasElement | null, models: ModelSource) {
+  if (!canvas) throw new Error(NO_CANVAS)
+
+  // Before any model is waited for: a canvas given to two renderers gets both before either gives its context back.
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true })
+  claimCanvas(canvas, renderer)
+
+  try {
+    return await dress(renderer, canvas, models)
+  } catch (error) {
+    releaseRenderer(canvas, renderer)
+    throw error
+  }
+}
+
+async function dress(renderer: THREE.WebGLRenderer, canvas: HTMLCanvasElement, models: ModelSource) {
   // One soldier to look at, one to picture: a square never changes the former.
   const [soldier, model] = await Promise.all([
     models.create(ASSET_IDS.PLAYER_SOLDIER),
     models.create(ASSET_IDS.PLAYER_SOLDIER),
   ])
 
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true })
   const scene = new THREE.Scene()
   scene.add(new THREE.HemisphereLight(0xfff0ea, 0x40161c, 2.2))
   const key = new THREE.DirectionalLight(0xffffff, 1.8)
@@ -61,14 +143,49 @@ export async function createWardrobePreview(canvas: HTMLCanvasElement, models: M
   let yaw = TURNED
   let disposed = false
   let pictures: Promise<unknown> = Promise.resolve()
-  function draw(subject: THREE.Object3D, width: number, height: number) {
+
+  /** A mesh of the soldier set for a layer, and its material to come back. */
+  type Bared = [mesh: THREE.Mesh, own: THREE.Material | THREE.Material[]]
+
+  function draw(subject: THREE.Object3D, width: number, height: number, bared: Bared[] = []) {
     renderer.setSize(width, height, false)
     camera.aspect = width / height
     camera.updateProjectionMatrix()
     shown.visible = subject === shown
     pictured.visible = subject === pictured
+
+    if (bared.length) return layer(bared)
+
     renderer.render(scene, camera)
   }
+
+  /**
+   * A layer in two passes: the soldier's depth alone, the piece hidden, then
+   * the piece over it, the colour alone cleared between the two. Over the
+   * soldier's picture, the layer then shows what the game shows: the face in
+   * the opening of a hood, not the inside of the hood.
+   */
+  function layer(bared: Bared[]) {
+    const worn = (pictured.userData.worn ?? []) as THREE.Object3D[]
+
+    for (const node of worn) node.visible = false
+
+    renderer.render(scene, camera)
+
+    for (const node of worn) node.visible = true
+
+    for (const [mesh] of bared) mesh.visible = false
+
+    renderer.autoClear = false
+    renderer.clear(true, false, false)
+    renderer.render(scene, camera)
+    renderer.autoClear = true
+
+    for (const [mesh] of bared) mesh.visible = true
+  }
+
+  /** The slot the stage is on, `null` for the whole soldier. */
+  let focused: string | null = null
 
   function render() {
     const { clientWidth, clientHeight } = canvas
@@ -77,25 +194,58 @@ export async function createWardrobePreview(canvas: HTMLCanvasElement, models: M
 
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
     shown.rotation.y = yaw
-    frame(0, CENTER, 0, SPAN)
+
+    // A stage narrower than tall frames wider, so that the square of the slot's pictures fits across.
+    if (focused) aim(viewOf(focused), yaw, clientWidth / clientHeight)
+    else frame(0, CENTER, 0, SPAN)
     draw(shown, clientWidth, clientHeight)
   }
 
-  /** Frame the meshes of one piece, or the whole soldier. */
-  function aim(slot: string | null) {
-    const worn = slot ? ((pictured.userData.worn ?? []) as THREE.Object3D[]) : []
+  /** Frame a view of the soldier turned by `yaw`: the point looked at turns with him. */
+  function aim(view: View, yaw: number, aspect = 1) {
+    const center = new THREE.Vector3(...view.center).applyAxisAngle(UP, yaw)
 
-    if (!worn.length) return frame(0, CENTER, 0, SPAN)
+    frame(center.x, center.y, center.z, view.span / Math.min(1, aspect))
+  }
 
-    pictured.updateMatrixWorld(true)
-    const box = new THREE.Box3()
+  /** The materials of the soldier with their colour off, once per material: they hide as they do and show nothing. */
+  const colourless = new Map<THREE.Material, THREE.Material>()
 
-    for (const node of worn) box.expandByObject(node)
+  const colourOff = (material: THREE.Material) => {
+    let found = colourless.get(material)
 
-    const center = box.getCenter(new THREE.Vector3())
-    const size = box.getSize(new THREE.Vector3())
-    const span = Math.max(size.x, size.y, size.z) * CLOSE_MARGIN
-    frame(center.x, center.y, center.z, Math.max(span, CLOSEST))
+    if (!found) {
+      found = material.clone()
+      found.colorWrite = false
+      colourless.set(material, found)
+    }
+
+    return found
+  }
+
+  /**
+   * Takes the colour off every mesh of the soldier that no piece hangs off
+   * the picture, and keeps its depth: the piece is drawn alone, on a
+   * transparent ground, over it. Some are what the pieces hang under, so
+   * their material goes, not the meshes. What went, to come back.
+   */
+  function bare(root: THREE.Object3D) {
+    const worn = new Set((root.userData.worn ?? []) as THREE.Object3D[])
+    const gone: Bared[] = []
+
+    root.traverse((node) => {
+      let under = false
+
+      for (let up: THREE.Object3D | null = node; up; up = up.parent) if (worn.has(up)) under = true
+
+      if (under || !(node instanceof THREE.Mesh) || !node.visible) return
+
+      const own = node.material
+      gone.push([node, own])
+      node.material = Array.isArray(own) ? own.map(colourOff) : colourOff(own)
+    })
+
+    return gone
   }
 
   const resize = new ResizeObserver(render)
@@ -110,9 +260,25 @@ export async function createWardrobePreview(canvas: HTMLCanvasElement, models: M
       yaw += angle
       render()
     },
-    /** Picture of the soldier wearing `look`, `''` once nobody waits. */
-    thumbnail(look: SoldierLook, slot: string | null, wanted: () => boolean): Promise<string> {
-      const key = `${slot ?? ""}:${JSON.stringify(look)}`
+    /**
+     * The stage on a slot: the soldier turned to where the slot is seen from,
+     * the back from behind, and the camera close on it, as the pictures of
+     * the slot are taken. `null`, or a slot unknown: the whole soldier again.
+     */
+    focus(slot: string | null) {
+      focused = slot && SLOT_VIEWS[slot] ? slot : null
+      if (focused) yaw = turnOf(focused === "back")
+      render()
+    },
+    /**
+     * Picture of the soldier wearing `look`, `''` once nobody waits. Alone,
+     * the pieces are drawn without the soldier under them, over his depth: a
+     * layer of a card, put over the picture of the bare soldier. `slot`
+     * framed, the soldier is looked at from where that slot is seen: the
+     * pictures of a slot stack, its bare soldier under its pieces.
+     */
+    thumbnail(look: SoldierLook, slot: string | null, wanted: () => boolean, alone = false): Promise<string> {
+      const key = `${alone ? "+" : ""}${slot ?? ""}:${JSON.stringify(look)}`
       // One after the other: they share the soldier.
       const picture = pictures.then(async () => {
         const known = taken.get(key)
@@ -123,11 +289,15 @@ export async function createWardrobePreview(canvas: HTMLCanvasElement, models: M
         await dressSoldier(pictured, look, models)
 
         if (disposed) return ""
-        // What is carried on the back is seen from behind.
-        pictured.rotation.y = slot === "dos" ? TURNED + Math.PI : TURNED
-        aim(slot)
+        // What is carried on the back is seen from behind: the slot framed, or the piece of a layer worn there alone.
+        pictured.rotation.y = turnOf(fromBehind(look, slot, alone))
+        const under = alone ? bare(pictured) : []
+        aim(viewOf(slot), pictured.rotation.y)
         renderer.setPixelRatio(1)
-        draw(pictured, THUMBNAIL, THUMBNAIL)
+        draw(pictured, THUMBNAIL, THUMBNAIL, under)
+
+        for (const [mesh, material] of under) mesh.material = material
+
         const data = canvas.toDataURL()
         taken.set(key, data)
         render()
@@ -142,11 +312,12 @@ export async function createWardrobePreview(canvas: HTMLCanvasElement, models: M
 
       for (const mixer of mixers) mixer.stopAllAction()
 
+      for (const material of colourless.values()) material.dispose()
+
       soldier.dispose()
       model.dispose()
-      renderer.dispose()
       // The canvas is leaving: its context goes back now, not when collected.
-      renderer.forceContextLoss()
+      releaseRenderer(canvas, renderer)
     },
   }
 }

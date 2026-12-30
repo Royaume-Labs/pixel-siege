@@ -6,7 +6,7 @@
 import * as THREE from "three"
 
 import { brighten } from "@/game/render/arm-weapon"
-import { fileOfPiece, fullLook, type SoldierLook } from "@/game/data/wardrobe"
+import { collectionOfPiece, fullLook, type SoldierLook } from "@/game/data/wardrobe"
 import { wardrobeAssetId } from "@/game/render/asset-registry"
 import type { ModelSource } from "@/game/render/model-factory"
 
@@ -84,7 +84,7 @@ const armState = (root: THREE.Object3D) =>
 async function collectionsOf(look: SoldierLook, models: ModelSource, castShadow: boolean) {
   const pieces = Object.values(fullLook(look)).filter(Boolean)
 
-  const files = [...new Set(pieces.map((piece) => fileOfPiece(piece)!))]
+  const files = [...new Set(pieces.map((piece) => collectionOfPiece(piece)!))]
 
   return new Map(
     await Promise.all(
@@ -113,7 +113,7 @@ export async function dressSoldier(root: THREE.Object3D, look: SoldierLook, mode
   const head = root.getObjectByName("head")
 
   for (const piece of pieces) {
-    for (const node of collections.get(fileOfPiece(piece)!)!) {
+    for (const node of collections.get(collectionOfPiece(piece)!)!) {
       const [name, bone] = node.name.split("__")
 
       if (name !== piece) continue
@@ -161,7 +161,7 @@ export async function dressArms(root: THREE.Object3D, look: SoldierLook, models:
   const covered = new Set<string>()
 
   for (const piece of Object.values(fullLook(look))) {
-    for (const node of collections.get(fileOfPiece(piece)!) ?? []) {
+    for (const node of collections.get(collectionOfPiece(piece)!) ?? []) {
       const [name, bone] = node.name.split("__")
 
       if (name !== piece) continue

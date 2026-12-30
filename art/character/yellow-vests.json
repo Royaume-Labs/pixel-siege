@@ -1,0 +1,65 @@
+{
+  "id": "yellow-vests",
+  "name": "Gilets jaunes",
+  "category": "Événements",
+  "source": "art/character/yellow-vests.gltf",
+  "patches": [],
+  "pieces": [
+    {
+      "id": "yellow_vests_helmet_01",
+      "slot": "helmet",
+      "name": "Cheveux courts"
+    },
+    {
+      "id": "yellow_vests_face_01",
+      "slot": "face",
+      "name": "Barbe de trois jours"
+    },
+    {
+      "id": "yellow_vests_top_01",
+      "slot": "top",
+      "name": "Gilet fluo sur veste"
+    },
+    {
+      "id": "yellow_vests_pants_01",
+      "slot": "pants",
+      "name": "Jean et ceinture"
+    },
+    {
+      "id": "yellow_vests_gloves_01",
+      "slot": "gloves",
+      "name": "Mains nues, poignets de veste"
+    },
+    {
+      "id": "yellow_vests_boots_01",
+      "slot": "boots",
+      "name": "Baskets"
+    },
+    {
+      "id": "yellow_vests_back_01",
+      "slot": "back",
+      "name": "Pancarte"
+    },
+    {
+      "id": "yellow_vests_patch_01",
+      "slot": "patch",
+      "name": "Écusson tricolore"
+    }
+  ],
+  "outfits": [
+    {
+      "number": 1,
+      "name": "Gilet jaune",
+      "pieces": {
+        "helmet": "yellow_vests_helmet_01",
+        "face": "yellow_vests_face_01",
+        "top": "yellow_vests_top_01",
+        "pants": "yellow_vests_pants_01",
+        "gloves": "yellow_vests_gloves_01",
+        "boots": "yellow_vests_boots_01",
+        "back": "yellow_vests_back_01",
+        "patch": "yellow_vests_patch_01"
+      }
+    }
+  ]
+}

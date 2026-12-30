@@ -160,6 +160,10 @@ export class Weaponry {
       const tuned = Object.entries(merged).some(([stat, level]) => level > (same.tunes[stat as TuneStat] ?? 0))
       const magazineUp = (merged.magazine ?? 0) > (same.tunes.magazine ?? 0)
       same.tunes = merged
+      // What the duplicate has mounted goes to the empty mounts of the carried one.
+      const mounted = { ...runtime.attachments, ...same.attachments }
+      const fitted = Object.keys(mounted).length > Object.keys(same.attachments).length
+      same.attachments = mounted
 
       if (magazineUp && Number.isFinite(same.magSize)) {
         same.magSize = same.magazine(mods)
@@ -169,7 +173,7 @@ export class Weaponry {
       const rounds = runtime.ammo + runtime.mag
       const added = Number.isFinite(rounds) ? same.addAmmo(rounds) : 0
       return {
-        taken: upgraded || tuned || added > 0,
+        taken: upgraded || tuned || fitted || added > 0,
         dropped: null,
       }
     }

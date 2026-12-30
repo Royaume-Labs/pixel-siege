@@ -85,9 +85,9 @@ describe("SocketSession", () => {
     socket.hear({
       type: "peer-skins",
       id: 1,
-      skins: { pistol: "classique" },
+      skins: { pistol: "classic" },
     })
-    expect(session.skinsOf(1)).toEqual({ pistol: "classique" })
+    expect(session.skinsOf(1)).toEqual({ pistol: "classic" })
 
     session.leave()
     expect(session.skinsOf(0)).toEqual({})
@@ -104,9 +104,9 @@ describe("SocketSession", () => {
     old.hear({
       type: "peer-skins",
       id: 1,
-      skins: { rifle: "rubis" },
+      skins: { rifle: "ruby" },
     })
-    expect(session.skinsOf(1)).toEqual({ rifle: "rubis" })
+    expect(session.skinsOf(1)).toEqual({ rifle: "ruby" })
 
     const second = session.join("abcde")
     const fresh = FakeSocket.opened[1]!
@@ -119,16 +119,16 @@ describe("SocketSession", () => {
     old.hear({
       type: "peer-skins",
       id: 0,
-      skins: { rifle: "rubis" },
+      skins: { rifle: "ruby" },
     })
     expect(session.skinsOf(0)).toEqual({})
 
     fresh.hear({
       type: "peer-skins",
       id: 0,
-      skins: { rifle: "emeraude" },
+      skins: { rifle: "emerald" },
     })
-    expect(session.skinsOf(0)).toEqual({ rifle: "emeraude" })
+    expect(session.skinsOf(0)).toEqual({ rifle: "emerald" })
 
     session.leave()
     delete (globalThis as { WebSocket?: unknown }).WebSocket

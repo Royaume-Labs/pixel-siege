@@ -1,6 +1,7 @@
 /* A weapon as a save keeps it, and back. */
 import type { SavedWeapon } from "@/shared/types/saved-run"
 import { count } from "@/shared/utils/math"
+import { attachmentOf } from "@/game/weapons/attachments"
 import type { WeaponRegistry } from "@/game/weapons/weapon-registry"
 import type { WeaponRuntime } from "@/game/weapons/weapon-runtime"
 
@@ -14,6 +15,10 @@ export function savedWeapon(weapon: WeaponRuntime): SavedWeapon {
     magSize: count(weapon.magSize),
     ammoMax: count(weapon.ammoMax),
     tunes: { ...weapon.tunes },
+    // Nothing mounted is left out, as saves from before the attachments are read without it.
+    ...(Object.keys(weapon.attachments).length && {
+      attachments: { ...weapon.attachments },
+    }),
     tags: { ...weapon.tags },
   }
 }
@@ -25,6 +30,12 @@ export function weaponBack(registry: WeaponRegistry, saved: SavedWeapon, mods: r
   const weapon = registry.createInstance(saved.id, { rarityIdx: saved.rarity, mods })
   weapon.tunes = { ...(saved.tunes ?? {}) }
   weapon.tags = { ...(saved.tags ?? {}) }
+
+  // An attachment the game no longer has is not mounted back.
+  for (const [mount, id] of Object.entries(saved.attachments ?? {})) {
+    if (attachmentOf(id)) weapon.attachments = { ...weapon.attachments, [mount]: id }
+  }
+
   weapon.magSize = saved.magSize === undefined ? weapon.magazine(mods) : (saved.magSize ?? Infinity)
   weapon.ammoMax = saved.ammoMax === undefined ? weapon.ammoMax : (saved.ammoMax ?? Infinity)
   weapon.mag = saved.mag ?? Infinity

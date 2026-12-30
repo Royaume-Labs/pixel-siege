@@ -247,6 +247,32 @@ describe("waves", () => {
     expect(progression.wave).toBe(2)
   })
 
+  it("follows a difficulty set during the run: the wave under way keeps its own, the next one and the points are the new one's", () => {
+    const { progression, events, clearWave } = setup()
+    const sizes: number[] = []
+    events.on(PROGRESSION_EVENTS.WAVE_STARTED, (payload) => {
+      sizes.push((payload as { enemies: number }).enemies)
+    })
+
+    progression.start()
+    progression.setDifficulty(DIFFICULTIES.hard)
+    clearWave()
+    progression.chooseMod(progression.offer[0].id)
+
+    for (let i = 0; i <= WAVES.breakTime / DT; i++) progression.update(DT)
+    for (let i = 0; i < 2 / DT; i++) progression.update(DT)
+
+    expect(progression.wave).toBe(2)
+    // Wave 1 was drawn under Normal, wave 2 under Hard: a quarter more enemies than that wave under Normal.
+    expect(sizes).toHaveLength(2)
+    expect(sizes[0]).toBe(waveQueue(1, DIFFICULTIES.normal.count, stream("size")).length)
+    expect(sizes[1]).toBe(Math.round(waveQueue(2, DIFFICULTIES.normal.count, stream("size")).length * DIFFICULTIES.hard.count))
+
+    const before = progression.score
+    progression.addScore(100)
+    expect(progression.score - before).toBe(150)
+  })
+
   it("keeps at most the live cap of enemies alive", () => {
     const { progression, enemies } = setup()
     progression.start(100)

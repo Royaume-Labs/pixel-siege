@@ -3,7 +3,7 @@ import * as THREE from "three"
 import { describe, expect, it } from "vitest"
 import { LOOT_CONTAINERS } from "@/game/data/loot-containers"
 import { CHEST_SHAPE, CHEST_STYLES, chestModel, chestStyle, ITEM_MODELS, type ChestStyle } from "@/game/data/loot-models"
-import { LootView } from "@/game/render/loot-view"
+import { glow, GLOW, LootView } from "@/game/render/loot-view"
 
 const FOLDER = "public/assets/models/loot/"
 const SOURCES = "art/loot/chests"
@@ -41,6 +41,19 @@ function loadedChest() {
   ]
 
   return { scene, animations }
+}
+
+/** The crates the shop sells, the light of the seam under their lid. */
+const CRATES: ChestStyle[] = ["kingdom", "noble", "royal"]
+
+/** A chest of the owner with the glow of a crate under its body, as the importer writes it: a material that glows. */
+function loadedCrate() {
+  const chest = loadedChest()
+  const glow = new THREE.Mesh(new THREE.BoxGeometry(1, 0.1, 1), new THREE.MeshStandardMaterial({ emissive: 0xffffff, emissiveIntensity: 3 }))
+
+  glow.name = "glow"
+  chest.scene.getObjectByName("body")!.add(glow)
+  return chest
 }
 
 /** The view once the model it asked for is in. */
@@ -101,13 +114,57 @@ describe("loot models", () => {
     }
   })
 
+  it("keep the glow of a crate as a node of its own over a material that glows past its texture", () => {
+    for (const style of CHEST_STYLES) {
+      const glb = readFileSync(`${FOLDER}${chestModel(style)}.glb`)
+      const json = JSON.parse(glb.toString("utf8", 20, 20 + glb.readUInt32LE(12))) as {
+        extensionsUsed?: string[]
+        nodes: {
+          name: string
+          mesh?: number
+          children?: number[]
+        }[]
+        meshes: { primitives: { material: number }[] }[]
+        materials: {
+          name: string
+          emissiveFactor?: number[]
+          extensions?: Record<string, { emissiveStrength?: number }>
+        }[]
+      }
+      const glow = json.nodes.find(({ name }) => name === GLOW)
+
+      // A chest of the map has none, and the materials of the pieces alone.
+      if (!CRATES.includes(style)) {
+        expect(glow, style).toBeUndefined()
+        expect(
+          json.materials.map(({ name }) => name),
+          style,
+        ).toEqual(["solid", "glow", "ghost"])
+        expect(json.extensionsUsed, style).toBeUndefined()
+        continue
+      }
+
+      // Under the body, where the lid turns without it: a mesh of its own, the last material, the one that glows.
+      expect(json.nodes[json.nodes.findIndex(({ name }) => name === "body")]!.children, style).toContain(json.nodes.indexOf(glow!))
+      expect(glow!.mesh, style).toBeDefined()
+      const light = json.materials[json.meshes[glow!.mesh!]!.primitives[0]!.material!]!
+
+      expect(light.name, style).toBe("seam")
+      expect(light.emissiveFactor, style).toEqual([1, 1, 1])
+      expect(light.extensions!.KHR_materials_emissive_strength!.emissiveStrength, style).toBeGreaterThan(1)
+      expect(json.extensionsUsed, style).toEqual(["KHR_materials_emissive_strength"])
+    }
+  })
+
   it("name the style of a chest from whatever a checkpoint or a session row held", () => {
-    expect(chestStyle("royal")).toBe("royal")
-    expect(chestStyle("bank")).toBe("noble")
+    expect(chestStyle("military")).toBe("military")
+    expect(chestStyle("medical")).toBe("supply")
     expect(chestStyle("farm")).toBe("ordinary")
     expect(chestStyle(undefined)).toBe("ordinary")
     expect(chestStyle("something-else")).toBe("ordinary")
     expect(CHEST_STYLES).toContain(chestStyle("home"))
+    // A crate of the shop never comes back on the map, whatever named it.
+    for (const style of [...CRATES, "shop", "bank"]) expect(chestStyle(style), style).toBe("ordinary")
   })
 })
 
@@ -264,5 +321,55 @@ describe("LootView", () => {
     const mesh = view.group.getObjectByName("body")!.children[0]!
     expect(mesh.frustumCulled).toBe(false)
     expect(mesh.castShadow).toBe(true)
+  })
+
+  it("lights the glow of a crate under any node of it, its own to each clone", async () => {
+    const crate = loadedCrate()
+    const view = new LootView({
+      heightAt: () => 0,
+      load: () => Promise.resolve(crate),
+    })
+    const chests = [
+      chest("closed"),
+      { ...chest("closed"), id: 3 },
+    ]
+    view.update(
+      0,
+      {
+        pickups: [],
+        chests,
+      },
+      viewer,
+    )
+    await settled()
+    view.update(
+      0,
+      {
+        pickups: [],
+        chests,
+      },
+      viewer,
+    )
+
+    const light = (shown: THREE.Object3D) => (shown.getObjectByName(GLOW) as THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>).material
+    const [first, second] = view.group.children
+    // Both clones hold the material of the model, at the light it keeps.
+    expect(light(first!).emissiveIntensity).toBe(3)
+    expect(light(second!)).toBe(light(first!))
+
+    // Lit through the body of the second: its clone gets a material of its own, the first and the model keep theirs.
+    glow(second!.getObjectByName("body")!, 1.5)
+    expect(light(second!).emissiveIntensity).toBe(1.5)
+    expect(light(second!)).not.toBe(light(first!))
+    expect(light(first!).emissiveIntensity).toBe(3)
+    expect(light(crate.scene).emissiveIntensity).toBe(3)
+
+    // Lit again, the material stays; a node with no glow under it is left alone.
+    const own = light(second!)
+    glow(second!, 0)
+    expect(light(second!)).toBe(own)
+    expect(light(second!).emissiveIntensity).toBe(0)
+    glow(first!.getObjectByName("lid")!, 4)
+    expect(light(first!).emissiveIntensity).toBe(3)
   })
 })

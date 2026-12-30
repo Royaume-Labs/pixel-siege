@@ -37,7 +37,7 @@ describe("restoreRun", () => {
       ground: null,
       weapons: undefined!,
     }
-    // A checkpoint of before the chests of the owner names their styles of then.
+    // A checkpoint of before the crates left the map names a style the shop keeps; one of before the chests of the owner, their names of then.
     const saved = {
       difficulty: "normal",
       progression: {} as Checkpoint["progression"],
@@ -76,7 +76,8 @@ describe("restoreRun", () => {
 
     restoreRun(run, saved)
 
-    expect(loot.chests.map(({ style }) => style)).toEqual(["noble", "ordinary", "royal"])
+    // None of them was a chest of the map: all three stand as the common one.
+    expect(loot.chests.map(({ style }) => style)).toEqual(["ordinary", "ordinary", "ordinary"])
     // One caught open had already paid out.
     expect(loot.chests.map(({ container }) => container.state)).toEqual(["closed", "emptied", "emptied"])
   })

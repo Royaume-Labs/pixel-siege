@@ -9,7 +9,7 @@ import type { RunOptions } from "@/game/core/game-options"
 import type { Game } from "@/game/core/game"
 import { BRIEFING, DROP } from "@/game/data/drop"
 import { BASE_ZOMBIE } from "@/game/data/zombies/spawn-rules"
-import { PLAYER_LOOK } from "@/game/entities/player/player-state"
+import { PLAYER_LOOK, PLAYER_VIEWS } from "@/game/entities/player/player-state"
 import { DropView } from "@/game/render/drop-view"
 import { DropSystem } from "@/game/systems/drop/drop-system"
 import { ASK_GRACE } from "@/game/systems/drop/drop-system"
@@ -182,6 +182,9 @@ export class Arrival {
 
     const { stage } = drop.stage(drop.localId)
 
+    // Under the canopy the view is the player's, switched by its key as on the ground.
+    if ((stage === "canopy" || stage === "landing") && input?.wasPressed?.(INPUT_ACTIONS.TOGGLE_VIEW)) this.#game.toggleView()
+
     if (stage === "canopy" && input) {
       const held = (action: string) => (input.isDown?.(action) ? 1 : 0)
       const side = held(INPUT_ACTIONS.RIGHT) - held(INPUT_ACTIONS.LEFT)
@@ -209,6 +212,7 @@ export class Arrival {
       ],
       this.#look,
       this.#game.cameraManager!.camera,
+      player.view === PLAYER_VIEWS.FIRST_PERSON,
     )
     const flying = !drop.grounded
     if (this.#game.views.character) this.#game.views.character.group.visible = !flying

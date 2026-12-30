@@ -264,6 +264,29 @@ describe("Weaponry", () => {
     expect(carried.mag).toBe(carried.magSize)
   })
 
+  it("keeps what the carried weapon has mounted, and takes what a duplicate has on its empty mounts", () => {
+    const { registry, weaponry } = setup()
+    weaponry.giveWeapon(registry, "pistol")
+    const carried = weaponry.current!
+    carried.attachments = { muzzle: "compensator" }
+    const ground = registry.createInstance("pistol")
+    ground.attachments = { muzzle: "suppressor", side: "laser" }
+    ground.mag = 0
+    ground.ammo = 0
+
+    // Nothing to give but a laser: the duplicate is taken for it.
+    expect(weaponry.take(ground)).toEqual({ taken: true, dropped: null })
+    expect(carried.attachments).toEqual({ muzzle: "compensator", side: "laser" })
+    expect(carried.effective).toEqual({ accuracy: 1, reload: -1, rate: 1, damage: -1 })
+
+    // The same mounts, nothing more to give: not taken.
+    const same = registry.createInstance("pistol")
+    same.attachments = { muzzle: "compensator", side: "laser" }
+    same.mag = 0
+    same.ammo = 0
+    expect(weaponry.take(same)).toEqual({ taken: false, dropped: null })
+  })
+
   it("resets every field", () => {
     const { registry, weaponry } = setup()
     weaponry.pushStartingWeapon(registry.createInstance("pistol"))

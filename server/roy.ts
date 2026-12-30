@@ -11,10 +11,13 @@
  * nor priced. Payouts are spaced, capped per member and capped against the
  * bank, a refund like a wave: it cannot serve to farm. The caps and the
  * counted waves live in the store, not in memory: a restart must not reset
- * them.
+ * them. Each payout comes in the share of the cap of the player's level,
+ * prestige included, and under that cap: a beginner takes 200 ROY a day, not
+ * 12 000.
  */
 import { randomUUID } from "node:crypto"
 import type { IncomingMessage, ServerResponse } from "node:http"
+import { royCap, royShare, type Standing } from "@/game/data/progression"
 import { purchasePrice, waveReward } from "@/game/data/pricing"
 import { WAVES } from "@/game/data/waves"
 import { GOLD_ZOMBIE_KIND } from "@/game/data/zombies/gold"
@@ -26,13 +29,14 @@ import type { GameStore } from "./game-store.ts"
 import { readBody } from "./games-api.ts"
 import { log } from "./log.ts"
 import { openReceipt, sealReceipt } from "./roy-receipt.ts"
+import { standingOf } from "./standing.ts"
 
 const DEFAULT_URL = "https://roy.leroyaume.fun"
 /** The two addresses of the ROY API: the dev one goes with the dev keys. */
 const API_URLS: Readonly<Record<string, string>> = { roy: "https://roy.leroyaume.fun", "dev-roy": "https://dev-roy.leroyaume.fun" }
 const TIMEOUT_MS = 8000
-/** ROY one player can win in the game per UTC day. */
-const DAILY_REWARD = 12_000
+/** The ceiling of a ROY day for one player, whatever the level: the greatest cap of the table. The cap of a level is `royCap`. */
+const DAILY_REWARD = 15_000
 /** Share of the bank all the players together can win per UTC day. */
 const BANK_SHARE = 0.02
 /** A wave and the break after it take longer than this. */
@@ -93,8 +97,11 @@ export const lootShare = (wave: number) => (wave <= 10 ? 1 : Math.max(0.08, (10 
 const gildedRoy = (roll: number, share: number) =>
   roll < GILDED_JACKPOT_CHANCE ? GILDED_JACKPOT_ROY : lootRoy((roll - GILDED_JACKPOT_CHANCE) / (1 - GILDED_JACKPOT_CHANCE), share)
 
+/** The ceiling of a day for a member: the cap of their level, prestige included, under the ceiling of the installation when it is lower. */
+const capOf = (settings: RoyConfig, standing: Standing) => Math.min(settings.dailyReward, royCap(standing.level, standing.prestige))
+
 /** The zombies a run may claim, or `null` when the report cannot be true. */
-function lootIn(value: unknown, wave: number): Record<string, number> | null {
+const lootIn = (value: unknown, wave: number): Record<string, number> | null => {
   if (value === undefined || value === null) return {}
 
   if (typeof value !== "object" || Array.isArray(value)) return null
@@ -118,7 +125,7 @@ function lootIn(value: unknown, wave: number): Record<string, number> | null {
 }
 
 /** The ROY the zombies of one wave are worth: every kill is a roll, the gilded body included. */
-function lootOf(kills: Record<string, number>, roll: () => number, wave: number) {
+const lootOf = (kills: Record<string, number>, roll: () => number, wave: number) => {
   const share = lootShare(wave)
 
   return Object.entries(kills).reduce(
@@ -129,7 +136,7 @@ function lootOf(kills: Record<string, number>, roll: () => number, wave: number)
 }
 
 /** @returns `null` when ROY is not set up: nothing can then be bought or paid. */
-export function royConfig(env: Record<string, string | undefined>, signInConfigured: boolean): RoyConfig | null {
+export const royConfig = (env: Record<string, string | undefined>, signInConfigured: boolean): RoyConfig | null => {
   if (!env.ROY_API_KEY) return null
   // Nobody to debit without knowing who plays.
   if (!signInConfigured) throw new Error("ROY_API_KEY needs Discord sign-in")
@@ -150,7 +157,7 @@ export function royConfig(env: Record<string, string | undefined>, signInConfigu
 }
 
 /** The calls to the ROY API, the key with them. */
-export function createRoyBank(send: typeof fetch = fetch) {
+export const createRoyBank = (send: typeof fetch = fetch) => {
   const call = ({ apiKey, url }: RoyConfig, path: string, body?: object) =>
     send(url + path, {
       method: body ? "POST" : "GET",
@@ -159,7 +166,7 @@ export function createRoyBank(send: typeof fetch = fetch) {
       signal: AbortSignal.timeout(TIMEOUT_MS),
     })
 
-  async function balanceOf(settings: RoyConfig, discordId: string) {
+  const balanceOf = async (settings: RoyConfig, discordId: string) => {
     const response = await call(settings, `/players/${discordId}`)
 
     if (!response.ok) return null
@@ -167,7 +174,7 @@ export function createRoyBank(send: typeof fetch = fetch) {
     return ((await response.json()) as { balance: number }).balance
   }
 
-  async function pay(
+  const pay = async (
     settings: RoyConfig,
     discordId: string,
     amount: number,
@@ -177,7 +184,7 @@ export function createRoyBank(send: typeof fetch = fetch) {
   ): Promise<{
     result: PaymentResult
     balance: number | null
-  }> {
+  }> => {
     // The same id is sent again: the API applies it once.
     const payment = { transactionID, discordID: discordId, amount, reason }
     const attempt = () => call(settings, "/bank/payments", payment)
@@ -200,12 +207,12 @@ export function createRoyBank(send: typeof fetch = fetch) {
   return { call, balanceOf, pay }
 }
 
-export function createRoyApi(
+export const createRoyApi = (
   config: RoyConfig | null,
   userOf: ReturnType<typeof createDiscordAuth>["userOf"],
   store: GameStore,
   { fetch: send = fetch, now = Date.now, random = Math.random, secret = "" } = {},
-) {
+) => {
   /** The UTC day of `now`: the key of the daily caps. */
   const utcDay = () => new Date(now()).toISOString().slice(0, 10)
   /** Members with a reward under way: one payout at a time. */
@@ -221,12 +228,14 @@ export function createRoyApi(
    * open order, before either wrote it.
    */
   const alone = <T>(discordId: string, ask: () => Promise<T>): Promise<T> => {
+    // A call that failed must not fail the next one: only its turn is kept.
     const run = (asking.get(discordId) ?? Promise.resolve()).then(ask)
+    const turn = run.catch(() => undefined)
 
     asking.set(
       discordId,
-      run.finally(() => {
-        if (asking.get(discordId) === run) asking.delete(discordId)
+      turn.finally(() => {
+        if (asking.get(discordId) === turn) asking.delete(discordId)
       }),
     )
     return run
@@ -271,7 +280,7 @@ export function createRoyApi(
 
   const { call, balanceOf, pay } = createRoyBank(send)
 
-  async function purchase(settings: RoyConfig, discordId: string, text: string | null) {
+  const purchase = async (settings: RoyConfig, discordId: string, text: string | null) => {
     let order: {
       item?: unknown
       wave?: unknown
@@ -332,14 +341,14 @@ export function createRoyApi(
   }
 
   /** A weapon sold back during its break: paid out of the bank like a wave, against the receipt of its purchase. */
-  async function refund(
+  const refund = async (
     settings: RoyConfig,
     discordId: string,
     text: string | null,
   ): Promise<{
     result: PaymentResult
     balance: number | null
-  } | null> {
+  } | null> => {
     let sealed: unknown
 
     try {
@@ -377,7 +386,9 @@ export function createRoyApi(
       const budget = await budgetOf(settings, day)
 
       if (budget === null) return refused("no-budget")
-      if ((await store.royEarned(day, discordId)) + purchase.price > settings.dailyReward) return refused("daily-cap")
+      // A weapon sold back is paid what it cost, under the cap of the day like any payout.
+      if ((await store.royEarned(day, discordId)) + purchase.price > capOf(settings, await standingOf(store, `discord:${discordId}`)))
+        return refused("daily-cap")
       if (purchase.price > budget) return refused("bank-cap")
       // Marked before the payout, and unmarked if the bank pays nothing: two
       // refunds of one purchase are never both paid.
@@ -428,7 +439,7 @@ export function createRoyApi(
     return budget
   }
 
-  async function reward(settings: RoyConfig, discordId: string, text: string | null) {
+  const reward = async (settings: RoyConfig, discordId: string, text: string | null) => {
     let body: {
       wave?: unknown
       kills?: unknown
@@ -466,14 +477,18 @@ export function createRoyApi(
     // Loot only follows a wave the run reaches for the first time: a wave the
     // player goes back to is neither paid again nor claimed again.
     const loot = run.reached > reached ? lootOf(kills, random, Number(wave)) : 0
-    const amount = waveReward(run.tracked) + loot
+    // Every payout comes under the cap of the player's level, prestige included, and in its share.
+    const standing = await standingOf(store, `discord:${discordId}`)
+
+    const cap = capOf(settings, standing)
+    const amount = Math.round((waveReward(run.tracked) + loot) * royShare(royCap(standing.level, standing.prestige)))
     const kept = (reason: string) => {
-      log("roy reward", { discord: discordId, wave: run.tracked, loot, result: reason })
+      log("roy reward", { discord: discordId, wave: run.tracked, loot, level: standing.level, prestige: standing.prestige, amount, result: reason })
       return { amount: 0, balance: null }
     }
 
     if (run.rewardedAt && now() - run.rewardedAt < REWARD_SPACING_MS) return kept("too-soon")
-    if ((await store.royEarned(utcDay(), discordId)) + amount > settings.dailyReward) return kept("daily-cap")
+    if ((await store.royEarned(utcDay(), discordId)) + amount > cap) return kept("daily-cap")
     if (paying.has(discordId)) return kept("under-way")
 
     paying.add(discordId)
@@ -510,7 +525,7 @@ export function createRoyApi(
     response.writeHead(status, { "Content-Type": "application/json", "Cache-Control": "no-store" }).end(body && JSON.stringify(body))
   }
 
-  async function answer(request: IncomingMessage, response: ServerResponse, pathname: string) {
+  const answer = async (request: IncomingMessage, response: ServerResponse, pathname: string) => {
     const user = userOf(request)
 
     if (pathname === "/api/roy/wallet" && request.method === "GET") {

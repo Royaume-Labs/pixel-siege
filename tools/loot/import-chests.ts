@@ -16,6 +16,11 @@
  * `open` is the pose it ends on, so that a chest first seen open stands open at
  * once. `idle` is kept for the closed chest. An export without the lid or
  * without the clip is refused.
+ *
+ * The `glow` element of a crate, the light between its body and its lid, is
+ * kept whole: a node of that name where it stood, over a material of its own
+ * that glows past what the texture holds. A chest without one is imported all
+ * the same: those of the map have none.
  */
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { join, resolve } from "node:path"
@@ -47,6 +52,14 @@ const MEASURES = "src/game/data/chest-models.json"
 const LID = "lid"
 const OPENS = "open"
 const IDLE = "idle"
+/** The element of a crate that glows between its body and its lid, kept whole. */
+const GLOW = "glow"
+/** The material of that glow in the glb, after the ones of the pieces, which `Glb` writes alone. */
+const SEAM = "seam"
+const GLOW_MATERIAL = KINDS.length
+/** How far the glow gives light past what its texture holds: the game plays from there. */
+const GLOW_STRENGTH = 3
+const STRENGTH = "KHR_materials_emissive_strength"
 /** Seconds a held pose lasts: a clip needs two keys. */
 const HELD = 0.1
 const PNG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
@@ -114,13 +127,34 @@ function checked(gltf: Gltf, folder: string): Clip {
 /**
  * The tree of an export, its nodes renamed, the cubes under each node merged
  * into one mesh of its own. A node a clip moves keeps its own mesh, under the
- * node.
+ * node, and so does the glow: its node holds its cube, for the material the
+ * glb gains once written.
  */
 function convert(gltf: Gltf, data: Buffer, folder: string) {
   const glb = new Glb()
   const nodes: Node[] = []
   const kept = new Map<number, number>()
   const moved = new Set(gltf.animations.flatMap(({ channels }) => channels.map(({ target }) => target.node)))
+  const keepGlow = (index: number): number => {
+    const node = gltf.nodes[index]!
+    const copy: Node = {
+      ...node,
+      name: english(node.name, folder),
+      children: [],
+    }
+    const shapes = [...KINDS.map(emptyShape), emptyShape()]
+
+    // The cube stays in the space of its node, which keeps its place in the tree.
+    append(shapes[GLOW_MATERIAL]!, gltf, data, { name: copy.name, mesh: node.mesh! })
+    copy.mesh = glb.mesh(copy.name, shapes)!
+
+    for (const child of node.children ?? []) copy.children!.push(keep(child))
+
+    if (!copy.children!.length) delete copy.children
+    kept.set(index, nodes.length)
+
+    return nodes.push(copy) - 1
+  }
   const keep = (index: number): number => {
     const node = gltf.nodes[index]!
     const copy: Node = {
@@ -140,7 +174,8 @@ function convert(gltf: Gltf, data: Buffer, folder: string) {
       const next = gltf.nodes[child]!
       const name = english(next.name, folder)
 
-      if (next.mesh === undefined || next.children?.length || moved.has(child)) copy.children!.push(keep(child))
+      if (name === GLOW) copy.children!.push(keepGlow(child))
+      else if (next.mesh === undefined || next.children?.length || moved.has(child)) copy.children!.push(keep(child))
       else append(shapes[kindOf(name)]!, gltf, data, { ...next, name })
     }
 
@@ -150,9 +185,43 @@ function convert(gltf: Gltf, data: Buffer, folder: string) {
     if (!copy.children!.length) delete copy.children
     return at
   }
-  const roots = gltf.scenes[0]!.nodes.map(keep)
+  const roots = gltf.scenes[0]!.nodes.map((index) => (english(gltf.nodes[index]!.name, folder) === GLOW ? keepGlow(index) : keep(index)))
 
   return { glb, nodes, roots, kept }
+}
+
+/**
+ * The material of the glow, added to the glb written: `Glb` writes those of
+ * the pieces, the same for every importer, and none glows past its texture.
+ * The JSON chunk grows: the file is written again around it, the lengths of
+ * the chunk and of the file set anew in the header (`rest` is the binary
+ * chunk, from its own header on).
+ */
+function glowMaterial(path: string) {
+  const file = readFileSync(path)
+  const length = file.readUInt32LE(12)
+  const json = JSON.parse(file.toString("utf8", 20, 20 + length)) as {
+    materials: Record<string, unknown>[]
+    extensionsUsed?: string[]
+  }
+
+  // The material of the cubes that glow, the same light, brighter.
+  json.materials[GLOW_MATERIAL] = {
+    ...json.materials[kindOf(GLOW)]!,
+    name: SEAM,
+    extensions: {
+      [STRENGTH]: { emissiveStrength: GLOW_STRENGTH },
+    },
+  }
+  json.extensionsUsed = [STRENGTH]
+  const text = Buffer.from(JSON.stringify(json))
+  const chunk = Buffer.concat([text, Buffer.alloc((4 - (text.length % 4)) % 4, " ")])
+  const rest = file.subarray(20 + length)
+  const header = Buffer.from(file.subarray(0, 20))
+
+  header.writeUInt32LE(20 + chunk.length + rest.length, 8)
+  header.writeUInt32LE(chunk.length, 12)
+  writeFileSync(path, Buffer.concat([header, chunk, rest]))
 }
 
 /** The clips the game plays: `opening`, the `open` it ends on, and `idle` when the export has one. */
@@ -260,14 +329,16 @@ export function importChests(root: string, { models = MODELS, art = ART, measure
     const { gltf, data } = load(join(source, `${folder}.gltf`))
     const opening = checked(gltf, folder)
     const { glb, nodes, roots, kept } = convert(gltf, data, folder)
+    const written = join(models, `${model}.glb`)
 
-    glb.write(join(models, `${model}.glb`), {
+    glb.write(written, {
       nodes,
       roots,
       image: decode(gltf.images[0]!.uri),
       sampler: gltf.samplers[0],
       animations: clips(gltf, data, kept, glb, opening, folder),
     })
+    if (nodes.some(({ name }) => name === GLOW)) glowMaterial(written)
     measures[style] = measuresOf(gltf, data)
   }
 

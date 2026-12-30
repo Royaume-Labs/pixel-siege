@@ -16,6 +16,7 @@ import type { createDiscordAuth } from "./discord-auth.ts"
 import type { GameStore } from "./game-store.ts"
 import { readBody } from "./games-api.ts"
 import { log } from "./log.ts"
+import type { QuestReports } from "./quests-api.ts"
 import { anonymousId, PLAYER_COOKIE, PLAYER_SECONDS } from "./stats-api.ts"
 
 const KILLS_ROUTE = /^\/api\/telemetry\/kills$/
@@ -27,7 +28,13 @@ const REPORT_BURST = 30
 /** More zombies of one kind than a wave can hold: the report cannot be true. */
 const MAX_KILLED_PER_KIND = 10_000
 
-export function createTelemetryApi(store: GameStore, userOf: ReturnType<typeof createDiscordAuth>["userOf"], signInConfigured: boolean) {
+export function createTelemetryApi(
+  store: GameStore,
+  userOf: ReturnType<typeof createDiscordAuth>["userOf"],
+  signInConfigured: boolean,
+  /** The quests of the player, told of the kills and of the end of a run; `undefined` where there are none. */
+  quests?: QuestReports,
+) {
   /** Reports of each player within the window: each one writes to the store. */
   const hits = new Map<string, number[]>()
 
@@ -154,6 +161,7 @@ export function createTelemetryApi(store: GameStore, userOf: ReturnType<typeof c
       for (const [kind, count] of Object.entries(kills)) await store.recordKills(player, mode, kind, count)
 
       await store.recordKillDetails(new Date().toISOString().slice(0, 10), player, details)
+      await quests?.kills({ key: player, discordId: player.startsWith("discord:") ? player.slice("discord:".length) : null }, details)
 
       log("telemetry written", { kind: "kills", player, mode, kills: Object.values(kills).reduce((sum, count) => sum + count, 0) })
     } else if (pathname === "/api/telemetry/runs") {
@@ -162,6 +170,7 @@ export function createTelemetryApi(store: GameStore, userOf: ReturnType<typeof c
       if (!ending) return reply(400)
 
       await store.recordRun(player, mode, ending.wave, ending.victory)
+      await quests?.runEnded({ key: player, discordId: player.startsWith("discord:") ? player.slice("discord:".length) : null })
       log("telemetry written", { kind: "run", player, mode, wave: ending.wave, victory: ending.victory })
     } else {
       const wave = standingIn(body)

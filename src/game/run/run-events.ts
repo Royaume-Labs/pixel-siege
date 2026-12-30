@@ -5,6 +5,7 @@ import { CORE_EVENTS, GAME_STATES } from "@/game/core/constants"
 import type { Game } from "@/game/core/game"
 import { KINGDOM_ARMS } from "@/game/data/kingdom-arms"
 import { DEFAULT_SHOT_EFFECTS, SHOT_EFFECTS } from "@/game/data/shot-effects"
+import { finishOf, finishedEffects } from "@/game/data/shot-finishes"
 import { WAVES } from "@/game/data/waves"
 import { zoneAt } from "@/game/world/royaume/zones"
 import { WEAPONS } from "@/game/data/weapons"
@@ -46,9 +47,10 @@ const HURT_SHAKE = 0.35
 
 /** Subscribes for the life of the game: the bus is cleared with it. */
 export function wireRunEvents(game: Game) {
-  // Losing the pointer lock during a run opens the pause screen.
+  // Losing the pointer lock during a run opens the pause screen, unless the
+  // game let it go itself for the buttons of the second chance.
   game.events.on(INPUT_EVENTS.POINTER_LOCK_LOST, () => {
-    if (game.state === GAME_STATES.PLAYING) game.pause()
+    if (game.state === GAME_STATES.PLAYING && !game.chances.offer) game.pause()
   })
 
   game.events.on(PLAYER_EVENTS.SHIELD_BROKEN, () => {
@@ -127,7 +129,7 @@ export function wireRunEvents(game: Game) {
   game.events.on(WEAPON_EVENTS.SWITCHED, ({ weaponId }: {
     weaponId: string | null
   }) => {
-    game.views.weapon?.equip(weaponId)
+    game.views.weapon?.equip(weaponId, game.player?.weaponry.current?.attachments ?? {})
     game.hudTimer = 0
   })
   game.events.on(WEAPON_EVENTS.FIRED, ({ weaponId, attack, fx }: {
@@ -153,7 +155,10 @@ export function wireRunEvents(game: Game) {
 
     if (row?.melee) return
 
-    const effects = SHOT_EFFECTS[weaponId] ?? DEFAULT_SHOT_EFFECTS
+    // The shot takes the colours of the finish the player wears, the look of the base without one.
+    const base = SHOT_EFFECTS[weaponId] ?? DEFAULT_SHOT_EFFECTS
+    const finish = finishOf(game.runFinish ?? "")
+    const effects = finish ? finishedEffects(base, finish) : base
     const shooter = game.player
     game.views.weapon?.kick(effects.kick, game.views.weaponState.aiming, shooter?.recoilSide, shooter?.recoilUp)
 
@@ -162,7 +167,13 @@ export function wireRunEvents(game: Game) {
     const cos = Math.cos(shooter.pitch)
     const aim = { x: -Math.sin(shooter.yaw) * cos, y: Math.sin(shooter.pitch), z: -Math.cos(shooter.yaw) * cos }
     game.views.shots?.fire({ effects, aim, ...fx })
-    game.link?.act({ type: "gunfire", weapon: weaponId, aim, ...fx })
+    game.link?.act({
+      type: "gunfire",
+      weapon: weaponId,
+      attachments: { ...shooter.weaponry.current?.attachments },
+      aim,
+      ...fx,
+    })
   })
   game.events.on(WEAPON_EVENTS.RELOAD_STARTED, ({ weaponId, duration }: {
     weaponId: string

@@ -50,6 +50,22 @@ function baseContext(overrides = {}) {
 }
 
 describe("WeaponExecutor", () => {
+  it("builds the shot with what the attachments change: a tighter spread, a weaker shot, a slower cadence, as levels of workbench would", () => {
+    const { registry, executor } = createExecutor()
+    const runtime = createRuntime(registry)
+    runtime.attachments = { muzzle: "suppressor" }
+
+    const shot = executor.buildShot(runtime, baseContext())
+
+    expect(shot.damage).toBeCloseTo(20 * (1 - 0.12))
+    expect(shot.spread).toBeCloseTo(0.04 * (1 - 0.08))
+    // The levels alone stay those of the workbench: nothing is bought by an attachment.
+    expect(runtime.tunes).toEqual({})
+
+    runtime.tunes = { damage: 2 }
+    expect(executor.buildShot(runtime, baseContext()).damage).toBeCloseTo(20 * (1 + 0.12))
+  })
+
   it("requires a registry", () => {
     expect(() => new WeaponExecutor()).toThrow(TypeError)
   })

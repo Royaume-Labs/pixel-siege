@@ -1,0 +1,307 @@
+/*
+ * A weapon redone with its parts, as the game draws it: the parts of its
+ * base that no attachment hides, each on its bone, wearing the skin of the
+ * weapon as the base does; and the attachments mounted, made for the weapon
+ * in its own style, each where `parts.json` has it, recoloured by the table
+ * of the skin worn. The table is read off the textures themselves: a colour
+ * of the weapon's base, and what the skin makes of it where it lays. A skin
+ * without a texture, or the look of the base, leaves the attachments as
+ * delivered.
+ */
+import * as THREE from "three"
+
+import { KINGDOM_ARMS } from "@/game/data/kingdom-arms"
+import { attachmentAssetId, partAssetId } from "@/game/render/asset-registry"
+import type { ModelInstance, ModelSource } from "@/game/render/model-factory"
+import { ATTACHMENT_PALETTE, attachmentOf, BONE_OF, styleOfWeapon, type AttachmentLoadout, type AttachmentMount, type Placed } from "@/game/weapons/attachments"
+
+/** What a weapon holds besides its base: the models hung, freed together. */
+export interface Mounted {
+  objects: THREE.Object3D[]
+  dispose(): void
+}
+
+/** The name of the model of each weapon, as its parts and attachments are filed. */
+const KINGDOM_MODEL: Readonly<Record<string, string>> = Object.fromEntries(Object.entries(KINGDOM_ARMS).map(([weapon, { model }]) => [weapon, model]))
+
+/** The two images a skin's table is read from: the texture of the base, and the skin worn. */
+export interface Theme {
+  base: ImageSource
+  worn: ImageSource
+}
+
+/** What an image holds, as a canvas reads it. */
+export interface ImageSource {
+  readonly width: number
+  readonly height: number
+}
+
+/** A colour as `#rrggbb`. */
+const hex = (red: number, green: number, blue: number) => `#${[red, green, blue].map((channel) => channel.toString(16).padStart(2, "0")).join("")}`
+
+const rgb = (colour: string) => [1, 3, 5].map((at) => Number.parseInt(colour.slice(at, at + 2), 16))
+
+/** The table of a skin: each colour of the base, and the colour the skin gives it. */
+export type Table = ReadonlyMap<string, string>
+
+/**
+ * The table of a skin from the pixels of the base and of the skin, read
+ * together: a colour takes what the skin makes of it most often. A colour
+ * of the palette the base never shows takes the lot of the nearest colour it
+ * shows, so that an attachment painted with the palette is whole in the skin.
+ */
+export function tableFromPixels(base: Uint8ClampedArray | Uint8Array, worn: Uint8ClampedArray | Uint8Array, palette: readonly string[]): Table {
+  const counts = new Map<string, Map<string, number>>()
+  const length = Math.min(base.length, worn.length)
+
+  for (let at = 0; at + 3 < length; at += 4) {
+    if (base[at + 3] === 0 || worn[at + 3] === 0) continue
+
+    const from = hex(base[at]!, base[at + 1]!, base[at + 2]!)
+    const to = hex(worn[at]!, worn[at + 1]!, worn[at + 2]!)
+    let seen = counts.get(from)
+
+    if (!seen) counts.set(from, (seen = new Map()))
+    seen.set(to, (seen.get(to) ?? 0) + 1)
+  }
+
+  const table = new Map<string, string>()
+
+  for (const [from, seen] of counts) table.set(from, [...seen].sort((a, b) => b[1] - a[1])[0]![0])
+
+  // A colour of the palette the base never shows takes the lot of the nearest colour it shows.
+  const shown = [...table.keys()]
+  const distance = (a: string, b: string) => Math.hypot(...rgb(a).map((channel, axis) => channel - rgb(b)[axis]!))
+
+  for (const colour of palette) {
+    if (table.has(colour) || !shown.length) continue
+
+    table.set(colour, table.get(shown.reduce((near, candidate) => (distance(candidate, colour) < distance(near, colour) ? candidate : near)))!)
+  }
+
+  return table
+}
+
+/** The pixels of a texture of an attachment under the table of a skin: a colour the table names takes the skin's; the others stay. */
+export function tinted(data: Uint8ClampedArray | Uint8Array, table: Table): Uint8Array {
+  const out = new Uint8Array(data)
+
+  for (let at = 0; at < out.length; at += 4) {
+    if (out[at + 3] === 0) continue
+
+    const colour = table.get(hex(out[at]!, out[at + 1]!, out[at + 2]!))
+
+    if (!colour) continue
+
+    const [red, green, blue] = rgb(colour)
+    out[at] = red!
+    out[at + 1] = green!
+    out[at + 2] = blue!
+  }
+
+  return out
+}
+
+/** The pixels of an image, where a canvas can be drawn on; `null` in Node. */
+function pixelsOf(image: ImageSource): Uint8ClampedArray | null {
+  if (typeof document === "undefined") return null
+
+  const canvas = document.createElement("canvas")
+  canvas.width = image.width
+  canvas.height = image.height
+  const context = canvas.getContext("2d")
+
+  if (!context) return null
+
+  context.drawImage(image as CanvasImageSource, 0, 0)
+  return context.getImageData(0, 0, image.width, image.height).data
+}
+
+/** The table a theme makes, read once; `null` where no canvas can read it, or where the skin has no texture. */
+export function tableOf(theme: Theme): Table | null {
+  if (!(theme.worn as { width?: number }).width) return null
+
+  const base = pixelsOf(theme.base)
+  const worn = pixelsOf(theme.worn)
+
+  return base && worn ? tableFromPixels(base, worn, Object.values(ATTACHMENT_PALETTE)) : null
+}
+
+const painted = new Map<THREE.Texture, THREE.Texture>()
+
+/** The map of an attachment in the colours of the skin's table, drawn once for a texture and a table. */
+async function recoloured(map: THREE.Texture, table: Table): Promise<THREE.Texture | null> {
+  const known = painted.get(map)
+  const pixels = pixelsOf(map.image as ImageSource)
+
+  if (!pixels) return known ?? null
+
+  if (known) return known
+  if (typeof document === "undefined") return null
+
+  const { width, height } = map.image as {
+    width: number
+    height: number
+  }
+  const canvas = document.createElement("canvas")
+  canvas.width = width
+  canvas.height = height
+  const context = canvas.getContext("2d")
+
+  if (!context) return null
+
+  const picture = context.createImageData(width, height)
+  picture.data.set(tinted(pixels, table))
+  context.putImageData(picture, 0, 0)
+
+  const texture = new THREE.CanvasTexture(canvas)
+  texture.flipY = map.flipY
+  texture.colorSpace = map.colorSpace
+  texture.magFilter = map.magFilter
+  texture.minFilter = map.minFilter
+  texture.generateMipmaps = map.generateMipmaps
+  painted.set(map, texture)
+  return texture
+}
+
+/** Gives the meshes of an attachment the colours of the skin's table. The materials are copied: the model cache shares its own between every holder. */
+async function wearTable(object: THREE.Object3D, table: Table): Promise<THREE.Material[]> {
+  const meshes: THREE.Mesh[] = []
+  const worn: THREE.Material[] = []
+  object.traverse((node) => (node as THREE.Mesh).isMesh && meshes.push(node as THREE.Mesh))
+
+  for (const mesh of meshes) {
+    const material = mesh.material as THREE.MeshStandardMaterial
+    const map = material.map ? await recoloured(material.map, table) : null
+
+    if (!map) continue
+
+    const copy = material.clone()
+    copy.map = map
+    copy.emissiveMap = material.emissiveMap ? map : null
+    mesh.material = copy
+    worn.push(copy)
+  }
+
+  return worn
+}
+
+/** Hangs a model on the bone of a weapon at its place, turned as its turn says, named after its asset and marked with its mount; `null` without a bone to hang it on. */
+async function hang(
+  bone: THREE.Object3D | null,
+  asset: string,
+  { at, turn }: Placed,
+  models: ModelSource,
+  mount: AttachmentMount,
+): Promise<ModelInstance | null> {
+  if (!bone) return null
+
+  const instance = await models.create(asset, { castShadow: true })
+  instance.object.name = asset
+  instance.object.userData.mount = mount
+  // Where the device looks out of, for the beam of a laser and the cone of a lamp: the middle of its front face.
+  const front = new THREE.Box3().setFromObject(instance.object)
+  const device = new THREE.Object3D()
+  device.name = DEVICE
+  device.position.set((front.min.x + front.max.x) / 2, (front.min.y + front.max.y) / 2, front.min.z)
+  instance.object.add(device)
+  instance.object.position.set(...at)
+  if (turn) instance.object.quaternion.set(...turn)
+  bone.add(instance.object)
+  return instance
+}
+
+/** The name of the node a device looks out of, under the attachment hung on a weapon. */
+const DEVICE = "device"
+
+/**
+ * Where the device of an attachment stands on a weapon drawn by
+ * `composeWeapon`, by the name of the weapon's model: the node a beam or a
+ * cone leaves from; `null` without one mounted.
+ */
+export function deviceOf(object: THREE.Object3D, model: string, id: string): THREE.Object3D | null {
+  return object.getObjectByName(attachmentAssetId(model, id))?.getObjectByName(DEVICE) ?? null
+}
+
+/** The names a view gives the devices of a weapon: its laser, its lamp. */
+export type DevicePart = "laser" | "lamp"
+
+/**
+ * The node of a weapon drawn by `heldWeapon` that a view names: its muzzle
+ * point, its bolt, or the device of its laser or of its lamp; `undefined`
+ * without one.
+ */
+export function partNode(object: THREE.Object3D, model: string, part: string): THREE.Object3D | undefined {
+  if (part === "laser" || part === "lamp") return deviceOf(object, model, part === "lamp" ? "tactical-light" : "laser") ?? undefined
+  return object.getObjectByName(part === "muzzle" ? "muzzle_point" : part)
+}
+
+/** What the weapon wears: the parts of its base dressed as the base is, and the attachments recoloured by the table of its skin. */
+export interface Worn {
+  /** Lays the skin over a part of the base; its copied materials are given back to be freed. */
+  dress?: (part: THREE.Object3D) => Promise<THREE.Material[]>
+  theme?: Theme | null
+}
+
+/**
+ * Composes the weapon `object` stands for, redone with its parts: the parts
+ * no mounted attachment hides, each on its bone; then the attachments
+ * mounted, those the weapon holds in its style alone. Nothing for a weapon
+ * whose model is whole.
+ */
+export async function composeWeapon(
+  object: THREE.Object3D,
+  weapon: string,
+  mounted: AttachmentLoadout,
+  models: ModelSource,
+  { dress, theme }: Worn = {},
+): Promise<Mounted> {
+  const style = styleOfWeapon(weapon)
+  const model = KINGDOM_MODEL[weapon]
+
+  if (!style || !model) return {
+    objects: [],
+    dispose: () => {},
+  }
+
+  const hidden = new Set(
+    Object.entries(mounted).flatMap(([mount, id]) => (attachmentOf(id)?.mount === mount && style.attachments[id] ? style.attachments[id]!.hides : [])),
+  )
+  const instances: ModelInstance[] = []
+  const worn: THREE.Material[] = []
+
+  for (const [id, placed] of Object.entries(style.parts)) {
+    if (hidden.has(id)) continue
+
+    const part = await hang(object.getObjectByName(BONE_OF[placed.mount]) ?? null, partAssetId(model, id), placed, models, placed.mount)
+
+    if (!part) continue
+
+    instances.push(part)
+    if (dress) worn.push(...(await dress(part.object)))
+  }
+
+  const table = theme ? tableOf(theme) : null
+
+  for (const [mount, id] of Object.entries(mounted) as [keyof typeof BONE_OF, string][]) {
+    const placed = style.attachments[id]
+
+    if (!placed || attachmentOf(id)?.mount !== mount) continue
+
+    const hung = await hang(object.getObjectByName(BONE_OF[mount]) ?? null, attachmentAssetId(model, id), placed, models, mount)
+
+    if (!hung) continue
+
+    instances.push(hung)
+    if (table) worn.push(...(await wearTable(hung.object, table)))
+  }
+
+  return {
+    objects: instances.map(({ object: hung }) => hung),
+    dispose: () => {
+      for (const material of worn) material.dispose()
+
+      for (const instance of instances) instance.dispose()
+    },
+  }
+}

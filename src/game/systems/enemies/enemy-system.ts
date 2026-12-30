@@ -111,6 +111,11 @@ export class EnemySystem {
     this.#unsubscribe = options.events.on(ACTOR_EVENTS.KILLED, (event: ActorKilledEvent) => this.#onKilled(event))
   }
 
+  /** The difficulty of the enemies to come; those already standing stay as they were made. */
+  setDifficulty(difficulty: DifficultyDefinition) {
+    this.#difficulty = difficulty
+  }
+
   /** Live enemies. Dead ones leave at the end of the next update. */
   get enemies(): readonly Enemy[] {
     return this.#enemies

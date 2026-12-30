@@ -1,11 +1,26 @@
 import * as THREE from "three"
 import { describe, expect, it, vi } from "vitest"
 
+// No image loader in Node: a skin file loads as a texture that remembers its file.
+vi.mock("three", async (original) => {
+  const actual = await original<typeof import("three")>()
+
+  return {
+    ...actual,
+    TextureLoader: class {
+      loadAsync(url: string) {
+        return Promise.resolve(new actual.Texture(url))
+      }
+    },
+  }
+})
+
+import { COMMON_SKIN, skinFile, skinsOf } from "@/game/data/skins"
 import { DEFAULT_LOOK, WARDROBE_COLLECTIONS } from "@/game/data/wardrobe"
 import { ASSET_IDS } from "@/game/render/asset-registry"
 import { createTestModelFactory } from "@/game/render/model-test-helper"
 import { dressArms } from "@/game/render/soldier-look"
-import { drawOnTop, reachOffScreen } from "@/game/render/weapon-view"
+import { PlayerWeaponView, drawOnTop, reachOffScreen } from "@/game/render/weapon-view"
 
 describe("reachOffScreen", () => {
   /** The bone of an arm, with a sleeve mesh under it. */
@@ -51,7 +66,7 @@ describe("reachOffScreen", () => {
     new THREE.Group().add(
       ...["solid", "glow"].map((kind) => {
         const mesh = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.3, 0.2).translate(0, -0.1, 0))
-        mesh.name = `haut_01__arm_left_${kind}`
+        mesh.name = `top_01__arm_left_${kind}`
         return mesh
       }),
     )
@@ -59,7 +74,7 @@ describe("reachOffScreen", () => {
   it("lengthens a sleeve of several materials, every mesh of it", () => {
     const { mesh, arms } = arm("arm_left_cubes")
     const sleeve = sleeveOfSeveralMaterials()
-    sleeve.name = "haut_01__arm_left"
+    sleeve.name = "top_01__arm_left"
     mesh.visible = false
     arms.getObjectByName("arm_left")!.add(sleeve)
 
@@ -78,12 +93,12 @@ describe("the sleeves of the looks on the real arms", () => {
     const { modelFactory } = await createTestModelFactory()
 
     const arms = await modelFactory.create(ASSET_IDS.ARMS_FPS!, { castShadow: false })
-    const tops = WARDROBE_COLLECTIONS.flatMap(({ pieces }) => pieces.filter(({ slot }) => slot === "haut"))
+    const tops = WARDROBE_COLLECTIONS.flatMap(({ pieces }) => pieces.filter(({ slot }) => slot === "top"))
 
     expect(tops.length).toBeGreaterThan(0)
 
     for (const { id, name } of tops) {
-      await dressArms(arms.object, { ...DEFAULT_LOOK, haut: id }, modelFactory)
+      await dressArms(arms.object, { ...DEFAULT_LOOK, top: id }, modelFactory)
       reachOffScreen(arms.object, "arm_left")
       reachOffScreen(arms.object, "arm_right")
 
@@ -126,5 +141,41 @@ describe("drawOnTop", () => {
       [0, 0.05],
       [0, 1],
     ])
+  })
+})
+
+describe("the weapon in the hands of the player", () => {
+  const RIFLE = "rifle"
+  const filesOf = (object: THREE.Object3D) => {
+    const files: string[] = []
+    object.traverse((node) => {
+      const mesh = node as THREE.Mesh
+      if (mesh.isMesh) files.push(String((mesh.material as THREE.MeshStandardMaterial).map?.source.data))
+    })
+    return files
+  }
+
+  it("takes the skin worn for it, and the next one chosen", async () => {
+    const { modelFactory, assetManager } = await createTestModelFactory()
+    const [PLAIN, OTHER] = skinsOf(RIFLE)
+      .filter((skin) => skin.id !== COMMON_SKIN && !skin.glow)
+      .map(({ id }) => id)
+
+    const view = new PlayerWeaponView({ modelFactory, weaponId: RIFLE })
+
+    view.setSkins({ [RIFLE]: PLAIN })
+    await view.load()
+    await vi.waitFor(() => expect(view.held?.object.parent).toBeTruthy())
+
+    expect(new Set(filesOf(view.held!.object))).toEqual(new Set([skinFile(RIFLE, PLAIN!)]))
+
+    view.setSkins({ [RIFLE]: OTHER })
+    await vi.waitFor(() => {
+      expect(view.held?.object.parent).toBeTruthy()
+      expect(new Set(filesOf(view.held!.object))).toEqual(new Set([skinFile(RIFLE, OTHER!)]))
+    })
+
+    view.dispose()
+    assetManager.dispose()
   })
 })

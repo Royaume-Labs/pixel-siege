@@ -4,9 +4,13 @@
  */
 import * as THREE from "three"
 import type { Game } from "@/game/core/game"
+import { PLAYER_DIMENSIONS } from "@/game/entities/player/player-state"
+import type { Player } from "@/game/entities/player/player"
 import type { ScopeKind } from "@/game/data/kingdom-arms"
 import { KingZombie } from "@/game/entities/enemy/zombies/index"
+import type { AttachmentLoadout } from "@/game/weapons/attachments"
 import type { ArmAnimator } from "@/game/render/arm-clips"
+import { AttachmentEffectsView, type WeaponAim } from "@/game/render/attachment-effects-view"
 import { DamageNumbersView } from "@/game/render/damage-numbers-view"
 import { EnemyView } from "@/game/render/enemy-view"
 import { ExplosionView } from "@/game/render/explosion-view"
@@ -25,6 +29,7 @@ import { StationView } from "@/game/render/station-view"
 import { KINGDOM_THEME } from "@/game/render/theme"
 import { PlayerWeaponView } from "@/game/render/weapon-view"
 import { ZombieShotsView } from "@/game/render/zombie-shots-view"
+import { MAX_PLAYERS } from "@/game/net/protocol"
 import type { Vec3 } from "@/game/weapons/types"
 import { atmosphereAt } from "@/game/world/environment/atmosphere"
 
@@ -44,6 +49,7 @@ const DISPOSED = [
   "damageNumbers",
   "shots",
   "remoteShots",
+  "attachmentEffects",
   "projectiles",
   "sky",
   "weapon",
@@ -53,6 +59,24 @@ const DISPOSED = [
 ] as const
 
 const createWeaponState = () => ({ action: null, aiming: false, sprinting: false })
+
+const EMPTY_VIEWS: readonly never[] = []
+
+/** A weapon shown with who holds it, as the devices of the attachments read it; filled from frame to frame, never made in the loop. */
+class ShownAim implements WeaponAim {
+  x = 0
+  y = 0
+  z = 0
+  yaw = 0
+  pitch = 0
+  attachments: AttachmentLoadout = {}
+  /** The weapon as drawn, whose parts are located; `null` when none is shown. */
+  drawn: { locate(part: string, out: THREE.Vector3): THREE.Vector3 | null } | null = null
+
+  locate(part: string, out: THREE.Vector3) {
+    return this.drawn?.locate(part, out) ?? null
+  }
+}
 
 export class RunViews {
   world: KingdomView | null = null
@@ -82,10 +106,14 @@ export class RunViews {
   shots: ShotEffectsView | null = null
   /** The same effects for the shots of the other players. */
   remoteShots: ShotEffectsView | null = null
+  /** The beams of the lasers and the cones and the light of the lamps mounted on the weapons shown. */
+  attachmentEffects: AttachmentEffectsView | null = null
   /** The weapon on screen, whose barrel the shot effects start from. */
   readonly shownWeapon = {
     locate: (part: string, out: THREE.Vector3) => this.weapon?.locate(part, out) ?? this.character?.locate(part, out) ?? null,
   }
+  /** Where the player and the other players look, and what their weapons carry, a weapon a seat: the devices of the attachments are drawn from it. */
+  readonly #aims: ShownAim[] = Array.from({ length: MAX_PLAYERS }, () => new ShownAim())
   readonly #game: Game
   #liberation = new Liberation()
 
@@ -114,6 +142,7 @@ export class RunViews {
       this.shots = this.#show(new ShotEffectsView({ surfaceAt, heightAt }))
       this.remoteShots = this.#show(new ShotEffectsView({ surfaceAt, heightAt }))
       this.damageNumbers = this.#show(new DamageNumbersView())
+      this.attachmentEffects = this.#show(new AttachmentEffectsView())
     }
 
     this.#showWorld()
@@ -145,7 +174,9 @@ export class RunViews {
         this.characterLoadError = error
       },
     )
-    const weapon = this.#show(new PlayerWeaponView({ modelFactory, weaponId: player!.weaponry.current!.id }))
+    const weapon = this.#show(
+      new PlayerWeaponView({ modelFactory, weaponId: player!.weaponry.current!.id, attachments: player!.weaponry.current!.attachments }),
+    )
     weapon.setSkins(skins)
     weapon.setLook(player!.look)
     this.weapon = weapon
@@ -216,6 +247,37 @@ export class RunViews {
     this.shots?.update(dt, this.shownWeapon, rounds)
     // No held weapon: each shot leaves from where it was fired.
     this.remoteShots?.update(dt, null)
+    this.#showDevices()
+  }
+
+  /** The beams of the lasers and the lamps mounted on the weapons shown: the player's own, which lights the scene, then the other players'. */
+  #showDevices() {
+    const view = this.attachmentEffects
+    if (!view) return
+
+    const player = this.#game.player!
+    const aims = this.#aims
+    this.#aimAt(aims[0]!, player, this.shownWeapon)
+    let count = 1
+
+    for (const [other, soldier] of this.#game.teammates.views) {
+      if (count === aims.length) break
+      this.#aimAt(aims[count++]!, other, soldier)
+    }
+
+    const combat = this.#game.combatSystem
+    view.update(aims, count, 0, this.#game.world, combat ? combat.collectEnemyViews() : EMPTY_VIEWS)
+  }
+
+  #aimAt(aim: ShownAim, who: Player, drawn: ShownAim["drawn"]) {
+    const { x, y, z } = who.position
+    aim.x = x
+    aim.y = y + PLAYER_DIMENSIONS.eyeHeight
+    aim.z = z
+    aim.yaw = who.yaw
+    aim.pitch = who.pitch
+    aim.attachments = who.weaponry.current?.attachments ?? {}
+    aim.drawn = drawn
   }
 
   /** The town and the sky around the camera. */

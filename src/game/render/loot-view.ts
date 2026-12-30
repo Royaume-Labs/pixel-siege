@@ -1,6 +1,8 @@
 /*
  * Chests, what lies in them and the pickups, drawn from their models. A box
  * stands in for a model that is still loading. Read-only over what it is given.
+ * The glow of a crate, the light the opening of a crate plays, is lit by
+ * `glow` under any chest shown, here or elsewhere.
  */
 import * as THREE from "three"
 import { clone } from "three/examples/jsm/utils/SkeletonUtils.js"
@@ -12,6 +14,27 @@ import { chestFloor } from "@/game/world/loot-ground"
 /** Past this distance loot is not worth a draw call. */
 const VIEW_DISTANCE = 60
 const SPIN_SPEED = 1.5
+/** The element of a crate that glows between its lid and its body, as the importer keeps it; a chest of the map has none. */
+export const GLOW = "glow"
+
+/** The material of the glow under each mesh that got its own: a clone shares it with its model and every other clone. */
+const owned = new WeakMap<THREE.Mesh, THREE.Material>()
+
+/**
+ * Lights the glow under a chest, `intensity` being what its material gives
+ * off, 0 putting it out. `node` is the chest or anything under it; a chest
+ * without a glow is left as it is.
+ */
+export function glow(node: THREE.Object3D, intensity: number) {
+  node.getObjectByName(GLOW)?.traverse((child) => {
+    const mesh = child as THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>
+
+    if (!mesh.isMesh) return
+
+    if (owned.get(mesh) !== mesh.material) owned.set(mesh, (mesh.material = mesh.material.clone()))
+    mesh.material.emissiveIntensity = intensity
+  })
+}
 
 export interface LootViewSource {
   /** Vending machines, standing for the whole run. */

@@ -273,7 +273,7 @@ describe.skipIf(!TEST_DATABASE_URL)("the Discord bot", () => {
     await store.recordKills("discord:7", "solo", "zombie-standard", 3)
     await store.wearLook("discord:42", encodeLook(outfitOf("pirates", 1)!.pieces))
     await store.savePortrait("discord:42", picture())
-    await store.wearSkin("discord:42", "rifle", "foret-ancienne")
+    await store.wearSkin("discord:42", "rifle", "ancient-forest")
     const url = await served(bot)
 
     const self = await answered(

@@ -25,6 +25,20 @@ export interface SoundDefinition {
   jitter: number
   /** Recording played instead of the layers once it is loaded. */
   sample?: string
+  /** What its recording goes through before it is heard: the mark of an attachment on the sound of its weapon. */
+  through?: Through
+}
+
+/** What the recording of a sound goes through: a filter, a share of its gain, a share of its length. */
+export interface Through {
+  filter: "lowpass" | "highpass"
+  /** Hz. */
+  cutoff: number
+  q: number
+  /** Share of the gain. */
+  gain: number
+  /** Share of the length: under 1, the sound dies down sooner. */
+  decay: number
 }
 
 export interface LoopDefinition {

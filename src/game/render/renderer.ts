@@ -63,6 +63,53 @@ export interface RendererOptions {
   createWebGLRenderer?: (options: THREE.WebGLRendererParameters) => WebGLRendererLike
 }
 
+/** A renderer of the page that Three.js draws with, as its release needs it. */
+export interface PageRendererLike {
+  dispose?(): void
+  forceContextLoss?(): void
+  getContext?(): { isContextLost(): boolean } | null
+}
+
+/**
+ * The renderer that draws on each canvas. React runs each effect twice in
+ * development, so one canvas is given to two renderers: the first one out
+ * must not lose the context under the second.
+ */
+const drawing = new WeakMap<HTMLCanvasElement, object>()
+
+/** A canvas that left the page before a preview was asked for: said to the caller, not thrown by Three.js. */
+export const NO_CANVAS = "No canvas to draw the soldier on"
+
+/** Say that `renderer` draws on `canvas` from now on. */
+export function claimCanvas(canvas: HTMLCanvasElement, renderer: object): void {
+  drawing.set(canvas, renderer)
+}
+
+/**
+ * Give the WebGL context of a canvas back to the browser at once, instead of
+ * after the canvas is collected: each context the page keeps is one the game
+ * may need. Nothing happens when a later renderer took the canvas, when the
+ * canvas is still on the page (React runs each effect twice in development,
+ * and a hot reload re-runs them: the next renderer takes the context as it
+ * is, where a lost one would never come back), or when the context is
+ * already lost.
+ */
+export function releaseContext(canvas: HTMLCanvasElement, renderer: PageRendererLike): void {
+  if (drawing.get(canvas) !== renderer) return
+
+  drawing.delete(canvas)
+
+  if (canvas.isConnected || renderer.getContext?.()?.isContextLost()) return
+
+  renderer.forceContextLoss?.()
+}
+
+/** Give a renderer of the page back: what Three.js holds of it, then its context. */
+export function releaseRenderer(canvas: HTMLCanvasElement, renderer: PageRendererLike): void {
+  renderer.dispose?.()
+  releaseContext(canvas, renderer)
+}
+
 /** Theme values the renderer applies (from `data/themes.ts`). */
 /**
  * Three.js rendering infrastructure.
@@ -83,6 +130,8 @@ export class Renderer {
   declare fog: THREE.FogExp2
   declare scene: THREE.Scene
   declare webgl: WebGLRendererLike
+  /** The canvas given to the renderer, which it may hand back. */
+  #canvas: HTMLCanvasElement | null
   constructor({
     canvas = null,
     width = 1,
@@ -96,7 +145,9 @@ export class Renderer {
     this.sceneManager = sceneManager ?? new SceneManager()
     this.scene = this.sceneManager.scene
 
+    this.#canvas = canvas
     this.webgl = createWebGLRenderer(canvas ? { canvas, ...WEBGL_OPTIONS } : { ...WEBGL_OPTIONS })
+    if (canvas) claimCanvas(canvas, this.webgl)
     this.webgl.setPixelRatio(clampPixelRatio(pixelRatio))
     this.webgl.setSize(width, height, false)
     this.webgl.outputColorSpace = THREE.SRGBColorSpace
@@ -182,14 +233,13 @@ export class Renderer {
   }
 
   /**
-   * Give the WebGL context of the canvas back to the browser at once,
-   * instead of after the canvas is collected: each context the page keeps
-   * is one the game may need. For the canvas of a preview, which is
-   * leaving; the canvas of the game may be taken back by a later renderer,
-   * and a lost context cannot be.
+   * Give the WebGL context of the canvas back to the browser at once: for
+   * the canvas of a preview, which is leaving. The canvas of the game may
+   * be taken back by a later renderer, and a lost context cannot be.
    */
   loseContext() {
-    this.webgl.forceContextLoss?.()
+    if (this.#canvas) releaseContext(this.#canvas, this.webgl)
+    else this.webgl.forceContextLoss?.()
   }
 
   /**

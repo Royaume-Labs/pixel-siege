@@ -111,16 +111,16 @@ export function startingAmmo(baseAmmoMax: number, startAmmo: number, mods: reado
   return Math.round(baseAmmoMax * startAmmo * bigMagMultiplier(mods))
 }
 
-/** Damage of one hit, with the rarity, the mods and the tunes. */
+/** Damage of one hit, with the rarity, the mods, the levels of workbench and what the attachments add. */
 export function weaponDamage(
   runtime: {
     definition: { stats: { damage: number } }
     damageMul: number
-    tunes?: Tunes
+    effective: Tunes
   },
   mods: readonly string[],
 ): number {
-  return runtime.definition.stats.damage * runtime.damageMul * damageMultiplier(mods) * tuneFactor(runtime.tunes, "damage")
+  return runtime.definition.stats.damage * runtime.damageMul * damageMultiplier(mods) * tuneFactor(runtime.effective, "damage")
 }
 
 /** Ammunition a duplicate of a carried weapon gives. */

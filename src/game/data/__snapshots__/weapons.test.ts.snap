@@ -603,7 +603,7 @@ exports[`WEAPONS > keeps the definitions unchanged 1`] = `
     "cd": 1.1,
     "color": "#e6e0d0",
     "dmg": 70,
-    "id": "hache",
+    "id": "battle-axe",
     "mag": Infinity,
     "melee": {
       "arc": 1.4,

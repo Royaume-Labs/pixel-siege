@@ -115,7 +115,27 @@ export class Synth implements SoundOutput {
     source.playbackRate.value = rate
     const level = context.createGain()
     level.gain.value = gain
-    source.connect(level).connect(out)
+    const through = sound.through
+
+    if (through) {
+      // The mark of an attachment on the recording: a filter, less gain, a shorter decay.
+      const filter = context.createBiquadFilter()
+      filter.type = through.filter
+      filter.frequency.value = through.cutoff
+      filter.Q.value = through.q
+      level.gain.value = gain * through.gain
+      source.connect(filter).connect(level)
+
+      if (through.decay < 1) {
+        const now = context.currentTime
+        level.gain.setValueAtTime(gain * through.gain, now)
+        level.gain.exponentialRampToValueAtTime(Math.max(0.001, gain * through.gain * 0.02), now + (recording.duration / rate) * through.decay)
+      }
+    } else {
+      source.connect(level)
+    }
+
+    level.connect(out)
     this.voices++
     source.onended = () => {
       this.voices--

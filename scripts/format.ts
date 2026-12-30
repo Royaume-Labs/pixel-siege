@@ -9,7 +9,9 @@ import { execFileSync } from "node:child_process"
 import { existsSync } from "node:fs"
 import { readFile, writeFile } from "node:fs/promises"
 import { relative, resolve } from "node:path"
+import { fileURLToPath } from "node:url"
 import * as prettier from "prettier"
+import * as tailwind from "prettier-plugin-tailwindcss"
 import { createProjectStylePlugin, projectFormattingOptions } from "./format-style.ts"
 
 const MODES = ["--check", "--write", "--dry-run"]
@@ -29,8 +31,10 @@ const files = (requested.length > 0 ? requested : listed())
   .filter((file) => file && existsSync(file))
   .map((file) => relative(process.cwd(), resolve(file)).replaceAll("\\", "/"))
 
-const plugin = createProjectStylePlugin()
 const changed: string[] = []
+
+// `.prettierrc.json` names it from the repository: a file formatted from elsewhere finds it from here too.
+const tailwindStylesheet = fileURLToPath(new URL("../src/ui/styles/tailwind.css", import.meta.url))
 
 for (const file of files) {
   const { ignored, inferredParser } = await prettier.getFileInfo(file, { ignorePath: ".prettierignore" })
@@ -39,8 +43,9 @@ for (const file of files) {
 
   const source = await readFile(file, "utf8")
 
-  const plugins = inferredParser === "typescript" ? [plugin] : []
-  const formatted = await prettier.format(source, { ...projectFormattingOptions, filepath: file, plugins }).catch((error: Error) => {
+  // The Tailwind plugin sorts the classes of a JSX file, the project's style lays out the code.
+  const plugins: prettier.Plugin[] = inferredParser === "typescript" ? [createProjectStylePlugin(), tailwind as unknown as prettier.Plugin] : []
+  const formatted = await prettier.format(source, { ...projectFormattingOptions, filepath: file, plugins, tailwindStylesheet }).catch((error: Error) => {
     // The stack would print the whole parser.
     process.stderr.write(`${file}: ${error.message}\n`)
     process.exit(1)

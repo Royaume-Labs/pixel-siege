@@ -65,6 +65,8 @@ export interface LootSystemOptions {
   random: Draw
   /** Current wave, which weighs the weapon rolls. */
   wave: () => number
+  /** The weapons a chest may hold; every one in play by default. */
+  unlockedWeapons?: readonly string[]
   /** Whether the chest model has a clip; none has one by default. */
   hasAnimation?: (name: string) => boolean
 }
@@ -175,7 +177,7 @@ export class LootSystem {
       id: this.#nextId++,
       x,
       z,
-      content: rollChestContent(random, { loot: difficulty.loot, wave: wave(), weapon, style }),
+      content: rollChestContent(random, { loot: difficulty.loot, wave: wave(), weapon, style, unlocked: this.#options.unlockedWeapons }),
       container: new LootContainer(LOOT_CONTAINERS.chest),
       style,
     }

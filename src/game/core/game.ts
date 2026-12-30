@@ -2,9 +2,9 @@ import { DEFAULT_SETTINGS } from "@/shared/constants/settings"
 import type { HudAnnouncement } from "@/shared/types/hud"
 import type { SavedGame } from "@/shared/types/saved-game"
 import type { Settings } from "@/shared/types/settings"
-import type { VoiceScene } from "@/shared/types/voice"
-import { DIFFICULTIES, type DifficultyDefinition } from "@/game/data/difficulties"
+import { DIFFICULTIES, difficultyAbove, type DifficultyDefinition } from "@/game/data/difficulties"
 import type { SkinLoadout } from "@/game/data/skins"
+import { finishOf } from "@/game/data/shot-finishes"
 import { ownedLook, type SoldierLook } from "@/game/data/wardrobe"
 import { Player, type PlayerView } from "@/game/entities/player/player"
 import { PLAYER_VIEWS } from "@/game/entities/player/player-state"
@@ -12,19 +12,17 @@ import type { Wallet } from "@/shared/types/wallet"
 import type { Session } from "@/game/net/session"
 import type { AssetManager } from "@/game/render/asset-manager"
 import type { CameraManager } from "@/game/render/camera-manager"
-import { createHandsPreview } from "@/game/render/hands-preview"
-import { createHeroPreview } from "@/game/render/hero-preview"
 import type { ModelFactory } from "@/game/render/model-factory"
 import type { Renderer } from "@/game/render/renderer"
 import type { SceneManager } from "@/game/render/scene-manager"
-import { createWardrobePreview } from "@/game/render/wardrobe-preview"
 import { Arrival } from "@/game/run/arrival"
 import { hudReport } from "@/game/run/hud-report"
-import { announceWeapon } from "@/game/run/kit"
+import { announceWeapon, classChange } from "@/game/run/kit"
+import { handsPreview, heroPreview, voiceSceneOf, wardrobePreview } from "@/game/core/off-run-views"
 import { wireRunEvents } from "@/game/run/run-events"
 import { updateRun } from "@/game/run/run-frame"
 import { RunSound } from "@/game/run/run-sound"
-import { prepareRun, teardownRun } from "@/game/run/run-lifecycle"
+import { enterRun, startWavesOf, teardownRun } from "@/game/run/run-lifecycle"
 import { RunViews } from "@/game/run/run-views"
 import type { RunStreams } from "@/game/run/run-systems"
 import { SecondChance } from "@/game/run/second-chance"
@@ -43,7 +41,6 @@ import type { ProjectileSystem } from "@/game/systems/combat/projectile-system"
 import type { EnemySystem } from "@/game/systems/enemies/enemy-system"
 import { INPUT_ACTIONS } from "@/game/systems/input/input-bindings"
 import { InputSystem } from "@/game/systems/input/input-system"
-import type { Checkpoint } from "@/game/systems/multiplayer/checkpoint"
 import type { Link } from "@/game/systems/multiplayer/context"
 import { PlayerInteractionSystem } from "@/game/systems/player/player-interaction-system"
 import type { PlayerMovementSystem } from "@/game/systems/player/player-movement-system"
@@ -51,16 +48,17 @@ import { PlayerPhysicsSystem } from "@/game/systems/player/player-physics-system
 import type { LootSystem } from "@/game/systems/progression/loot-system"
 import type { ProgressionSystem } from "@/game/systems/progression/progression-system"
 import { createWeaponRegistry } from "@/game/weapons/weapon-arsenal"
+import { EVERYTHING_OPEN } from "@/game/data/unlocks"
 import { hashSeed, SeededRandom } from "@/game/core/rng"
 import type { GroundWeaponSystem } from "@/game/systems/ground-weapon-system"
 import type { WeaponRegistry } from "@/game/weapons/weapon-registry"
 import { DEFAULT_SEED } from "@/game/world/world-constants"
 import { World } from "@/game/world/world"
 import { CORE_EVENTS, GAME_STATES, HUD_INTERVAL, type GameState } from "@/game/core/constants"
-import { applyRunSettings, applySettings } from "@/game/core/apply-settings"
+import { applySettings } from "@/game/core/apply-settings"
 import { EventBus } from "@/game/core/event-bus"
 import { GameLoop } from "@/game/core/game-loop"
-import type { GameOptions, Owned, RunOptions } from "@/game/core/game-options"
+import { type ClassKit, type GameOptions, type Owned, type RunOptions, type RunProfile } from "@/game/core/game-options"
 import { createRenderingStack } from "@/game/core/rendering-stack"
 import { TRANSITIONS } from "@/game/core/transitions"
 
@@ -109,15 +107,36 @@ export class Game {
   /** What the player wears and carries on the weapons, kept between runs. */
   look: SoldierLook = {}
   skins: SkinLoadout = {}
+  /** The finish of shot the player wears, kept between runs; `null` is the look of the base. */
+  runFinish: string | null = null
   /** First or third person, kept from one run to the next. */
   viewMode: PlayerView = PLAYER_VIEWS.FIRST_PERSON
   /** ROY of the player; `undefined` without a wallet, when nothing can be bought. */
   wallet: Wallet | undefined
-
   seed: string
   /** The loadout given to the game, or `null` for the one of each difficulty. */
   readonly startingWeapons: readonly string[] | null
   runWeapons: readonly string[]
+  /** What the player's level opens: everything without a profile. */
+  /** The unlocks and the class of the player, for the next run; a run under way keeps the ones it started with. */
+  #unlocks: RunProfile["unlocks"]
+  #classKit: ClassKit | null
+  get unlocks() {
+    return this.#unlocks
+  }
+  get classKit() {
+    return this.#classKit
+  }
+  /** What the run under way was given at its start. */
+  runUnlocks: RunProfile["unlocks"] = EVERYTHING_OPEN
+  runClassKit: ClassKit | null = null
+  /** For the next run: a run under way keeps the unlocks and the class it started with. */
+  readonly setProgression = (profile?: RunProfile, classKit?: ClassKit | null) => {
+    if (profile) this.#unlocks = profile.unlocks
+    if (classKit !== undefined) this.#classKit = classKit
+  }
+  /** The main weapon of the current or ended run when it is no more the one of the class; the class itself is not changed. */
+  readonly runClassChange = () => classChange(this)
   difficulty: DifficultyDefinition = DIFFICULTIES.normal
   /** Gameplay draws of the current run, `null` outside a run. */
   rng: SeededRandom | null = null
@@ -155,7 +174,6 @@ export class Game {
   watching = 0
   /** Mods were offered while a menu was open. */
   pendingMods = false
-
   readonly views = new RunViews(this)
   readonly sound = new RunSound(this)
   readonly arrival = new Arrival(this)
@@ -166,7 +184,6 @@ export class Game {
   readonly teammates = new Teammates(this)
   readonly supplies = new Supplies(this)
   readonly shop: StationShop
-
   constructor({
     eventBus,
     loop,
@@ -192,12 +209,15 @@ export class Game {
     weaponRegistry = null,
     sound,
     wallet,
+    profile,
+    classKit = null,
   }: GameOptions = {}) {
     this.events = eventBus ?? new EventBus()
     this.loop = loop ?? new GameLoop(this)
     this.shop = new StationShop(this, wallet)
     this.wallet = wallet
-
+    this.#unlocks = profile?.unlocks ?? EVERYTHING_OPEN
+    this.#classKit = classKit
     const output = sound === undefined ? (canvas ? new Synth() : null) : sound
     // Its own stream: the gameplay RNG is never consumed by sound.
     const noise = new SeededRandom(hashSeed("audio"))
@@ -208,7 +228,6 @@ export class Game {
         output,
         random: () => noise.next(),
       })
-
     const stack = createRenderingStack({ canvas, width, height, pixelRatio, renderer, sceneManager, cameraManager, assetManager, modelFactory })
     this.renderer = stack.renderer
     this.sceneManager = stack.sceneManager
@@ -217,7 +236,6 @@ export class Game {
     this.modelFactory = stack.modelFactory
     this.owned = { ...stack.owned, world: !world, weaponRegistry: !weaponRegistry }
     this.drawn = Boolean(canvas)
-
     this.seed = seed
     this.startingWeapons = loadout ?? null
     this.runWeapons = loadout ?? DIFFICULTIES.normal.start
@@ -293,7 +311,6 @@ export class Game {
       this.openMods()
       return
     }
-
     if (playing && (this.#pressed(INPUT_ACTIONS.PAUSE) || this.#pressed(INPUT_ACTIONS.TOGGLE_PAUSE))) {
       this.pause()
       return
@@ -331,7 +348,6 @@ export class Game {
 
     if (this.player && this.arrival.underway) this.arrival.update(dt)
     else if (this.player && !updateRun(this, dt)) return
-
     this.input?.endFrame?.()
   }
 
@@ -351,6 +367,26 @@ export class Game {
 
   publishHud() {
     this.events.emit(CORE_EVENTS.HUD_UPDATED, hudReport(this))
+  }
+
+  /**
+   * Raises the difficulty of the run one step: it is never lowered. The
+   * enemies to come are those of the new difficulty, and the waves and their
+   * points follow it; those already standing stay as they were made. Nothing
+   * on the last one.
+   *
+   * @returns The difficulty the run now stands at, `undefined` on the last one.
+   */
+  raiseDifficulty(): DifficultyDefinition | undefined {
+    const above = difficultyAbove(this.difficulty.id)
+
+    if (!above) return undefined
+
+    this.difficulty = above
+    this.enemySystem?.setDifficulty(above)
+    this.progression?.setDifficulty(above)
+    this.publishHud()
+    return above
   }
 
   /** A short message over the run. */
@@ -392,26 +428,21 @@ export class Game {
     if (this.views.character) this.views.character.skins = skins
   }
 
+  /** The finish of shot the player wears, as the server gave it; a name the game has none for is the look of the base. */
+  setFinish(finish: string | null) {
+    this.#assertNotDisposed()
+    this.runFinish = finishOf(finish ?? "")?.id ?? null
+  }
+
   createHandsPreview(canvas: HTMLCanvasElement) {
-    if (!this.modelFactory) throw new Error("No models to show")
-
-    return createHandsPreview(canvas, this.modelFactory, this.look)
+    return handsPreview(this, canvas)
   }
-
-  createWardrobePreview(canvas: HTMLCanvasElement) {
-    if (!this.modelFactory) {
-      return Promise.reject(new Error("No models to show"))
-    }
-
-    return createWardrobePreview(canvas, this.modelFactory)
+  createWardrobePreview(canvas: HTMLCanvasElement | null) {
+    return wardrobePreview(this, canvas)
   }
-
-  createHeroPreview(canvas: HTMLCanvasElement, skins: SkinLoadout = {}) {
-    return this.modelFactory
-      ? createHeroPreview(canvas, this.modelFactory, skins)
-      : Promise.reject(new Error("No models to show"))
+  createHeroPreview(canvas: HTMLCanvasElement | null, skins: SkinLoadout = {}) {
+    return heroPreview(this, canvas, skins)
   }
-
   /** Draws the frame, in every state. */
   render() {
     if (this.disposed) return
@@ -428,20 +459,9 @@ export class Game {
   }
 
   /** Starts a run from the menu, on the world of `seed`. */
-  startRun(seed: string = this.seed, { weapons, difficulty = "normal", session = null, drop = null }: RunOptions = {}) {
+  startRun(seed: string = this.seed, options: RunOptions = {}) {
     this.#assertTransition("startRun")
-    this.seed = seed
-    teardownRun(this)
-    this.session = session
-    this.time = 0
-    this.difficulty = DIFFICULTIES[difficulty]
-    this.notice = null
-    this.announcement = null
-    this.runWeapons = weapons ?? this.startingWeapons ?? this.difficulty.start
-    prepareRun(this, seed)
-    this.arrival.arm(seed, drop)
-    applyRunSettings(this)
-    this.applyState(TRANSITIONS.startRun.to)
+    enterRun(this, seed, options)
   }
 
   pause() {
@@ -471,21 +491,7 @@ export class Game {
   }
 
   /** Where the local player hears from, and where the others speak from. */
-  voiceScene(): VoiceScene {
-    const { player, link } = this
-
-    if (!player || !link) return {
-      listener: null,
-      speakers: [],
-    }
-
-    return {
-      listener: { ...player.position, yaw: player.yaw },
-      // A remote player is numbered after its place in the session, from 1.
-      speakers: link.others.map((other) => ({ id: other.id - 1, ...other.position })),
-    }
-  }
-
+  readonly voiceScene = () => voiceSceneOf(this)
   /** Switch between the first and third person views; the choice stays for the next runs. */
   toggleView() {
     this.viewMode = this.player?.toggleView() ?? this.viewMode
@@ -519,24 +525,7 @@ export class Game {
   /** Starts the waves of the run, at the one of `save` when there is one. */
   startWaves(save?: SavedGame) {
     this.#assertNotDisposed()
-    // The waves of a guest are those of its host.
-    if (this.link?.role === "guest") return
-    if (!this.progression || this.progression.phase !== "idle") return
-    // A run everybody had left is taken up where it stood.
-    const checkpoint = this.link && this.session?.takeCheckpoint()
-
-    if (checkpoint) return this.squad.resume(checkpoint as Checkpoint)
-    // The first wave waits for the squad to be on the ground.
-    if (this.arrival.underway) {
-      this.arrival.wavesDue = { save }
-      return
-    }
-    // A run saved whole goes on from where it was left.
-    if (save?.state) return this.squad.takeUp(save)
-
-    this.loot!.placeChests(1 + (this.link?.others.length ?? 0))
-    if (save) this.squad.restore(save)
-    this.progression.start(save?.wave)
+    startWavesOf(this, save)
   }
 
   /** Keep the run on the server now, before leaving an online game. */
@@ -547,7 +536,6 @@ export class Game {
   /** Vote for an offered mod; the break starts once the whole squad voted. */
   chooseMod(id: string) {
     this.#assertTransition("closeMods")
-
     if (this.link) this.link.vote(id)
     else this.progression!.chooseMod(id)
 
@@ -588,7 +576,6 @@ export class Game {
     const previousState = this.state
     this.state = nextState
     this.input?.setActive?.(nextState === GAME_STATES.PLAYING)
-
     this.events.emit(CORE_EVENTS.GAME_STATE_CHANGED, { state: nextState, previousState })
   }
 

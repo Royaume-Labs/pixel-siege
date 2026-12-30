@@ -90,11 +90,11 @@ export const TUNES: Readonly<
 
 export type Tunes = Partial<Record<TuneStat, number>>
 
-/** Chance of a critical blow, by the level bought: a quarter of the levels, so 40% at most. */
-export const critChance = (tunes: Tunes | undefined) => Math.min(0.4, (tunes?.crit ?? 0) * TUNES.crit.step)
+/** Chance of a critical blow, by the level bought: a quarter of the levels, so 40% at most. An attachment that takes a level off never takes it under none. */
+export const critChance = (tunes: Tunes | undefined) => Math.max(0, Math.min(0.4, (tunes?.crit ?? 0) * TUNES.crit.step))
 
 /** Chance that a bullet goes on through a zombie, by the level bought: a quarter a level, so certain at the fourth. */
-export const pierceChance = (tunes: Tunes | undefined) => Math.min(1, (tunes?.pierce ?? 0) * TUNES.pierce.step)
+export const pierceChance = (tunes: Tunes | undefined) => Math.max(0, Math.min(1, (tunes?.pierce ?? 0) * TUNES.pierce.step))
 
 /** What a critical blow deals, as a multiple of a plain one. */
 export const CRITICAL_MULTIPLIER = 2

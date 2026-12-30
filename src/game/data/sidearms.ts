@@ -10,6 +10,6 @@ export const SIDEARMS: ReadonlySet<string> = new Set([
   "axe",
   "machette",
   "katana",
-  "hache",
+  "battle-axe",
   "grenade",
 ])

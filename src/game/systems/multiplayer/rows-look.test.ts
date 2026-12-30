@@ -14,7 +14,7 @@ const outfitOf = (collection: (typeof WARDROBE_COLLECTIONS)[number]) =>
   Object.fromEntries(WARDROBE_SLOTS.map((slot) => [slot, collection.pieces.find(({ slot: of }) => of === slot)!.id]))
 
 /** One piece of each of three collections: a look mixed as the wardrobe allows. */
-const MIXED: SoldierLook = { ...outfitOf(GENDARMERIE!), haut: outfitOf(BOTS)!.haut!, casque: outfitOf(KINGDOM)!.casque! }
+const MIXED: SoldierLook = { ...outfitOf(GENDARMERIE!), top: outfitOf(BOTS)!.top!, helmet: outfitOf(KINGDOM)!.helmet! }
 
 function local() {
   const registry = createWeaponRegistry()
@@ -56,7 +56,7 @@ describe("the look of a player, sent to the others", () => {
     applyRow(standIn, playerRow(player))
     expect(standIn.look).toBe(before)
 
-    player.look = { ...MIXED, casque: outfitOf(KINGDOM!).casque, gants: "" }
+    player.look = { ...MIXED, helmet: outfitOf(KINGDOM!).helmet, gloves: "" }
     applyRow(standIn, playerRow(player))
     expect(standIn.look).not.toBe(before)
     expect(standIn.look).toEqual(fullLook(player.look))

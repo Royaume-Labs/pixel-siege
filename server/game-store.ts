@@ -3,8 +3,12 @@
  * statistics. PostgreSQL serves it (`postgres-store.ts`), and every call
  * answers a promise.
  */
+import type { BoostId } from "@/game/data/boosts"
+import type { Tunes } from "@/game/data/stations"
 import type { ChapterStats } from "@/shared/types/stats"
 import type { KillDetail, PlayMode } from "@/shared/types/telemetry"
+import type { QuestTier } from "@/shared/types/quests"
+import type { AttachmentLoadout } from "@/game/weapons/attachments"
 
 /** Refuse new rooms past this. */
 export const MAX_ROOMS = 2_000
@@ -52,7 +56,124 @@ export interface PurchaseRow {
   refundedAt: number
 }
 
+/** The progression of a player, as it is kept. */
+export interface ProgressRow {
+  /** Earned since the last prestige. */
+  xp: number
+  prestiges: number
+  /** The UTC day `xpToday` was earned on. */
+  xpTodayDay: string
+  xpToday: number
+  /** Whether the counters of before the progression were turned into XP already. */
+  converted: boolean
+  /** The class chosen for the next run, 1 to 3. */
+  classSlot: number
+  /** The least wave never cleared by a report: a wave strictly below it is a replay. */
+  reached: number
+}
+
+/** A boost of the stock of a player: which one, and how many. */
+export interface BoostStock {
+  id: BoostId
+  count: number
+}
+
+export interface FinishRow {
+  finish: string
+  price: number
+  /** The payment sent to the bank, kept to be sent again if unanswered. */
+  transaction: string
+  owned: boolean
+}
+
+/** An attachment bought, as a class may mount it on any weapon it fits. */
+export interface AttachmentRow {
+  attachment: string
+  price: number
+  /** The payment the bank took. */
+  transaction: string
+  owned: boolean
+}
+
+/** A weapon as a class holds it. */
+export interface ClassWeapon {
+  id: string
+  /** Index in `RARITIES`. */
+  rarity: number
+  tunes: Tunes
+  /** What is mounted on it, by mount; what the game draws and counts. */
+  attachments: AttachmentLoadout
+}
+
+export interface ClassRow {
+  /** 1 to 3. */
+  slot: number
+  name: string
+  main: ClassWeapon
+  side: ClassWeapon
+}
+
+/** A quest drawn to a player, as it is kept. A time of 0 never came. */
+export interface QuestDrawRow {
+  series: number
+  quest: string
+  tier: QuestTier
+  goal: number
+  progress: number
+  drawnAt: number
+  doneAt: number
+  /** When the notice of the quest done was sent to the game. */
+  saidAt: number
+  claimedAt: number
+}
+
+/** The kills of the wave under way, by family and by weapon. */
+export interface QuestTally {
+  total: number
+  families: Record<string, number>
+  weapons: Record<string, number>
+}
+
 export interface GameStore {
+  /** The progression of a player, `null` until it is written. */
+  progress(player: string): Promise<ProgressRow | null>
+  /** Keeps the progression of a player; one row per player. */
+  saveProgress(player: string, row: ProgressRow): Promise<void>
+  /** The boosts a player holds, by id. */
+  boosts(player: string): Promise<BoostStock[]>
+  /** Adds `count` boosts to the stock; one at zero is forgotten. */
+  addBoost(player: string, boost: BoostId, count: number): Promise<void>
+  /** The boost a player started, `null` until one is. */
+  boostRunning(player: string): Promise<{
+    boost: BoostId
+    endsAt: number
+  } | null>
+  startBoost(player: string, boost: BoostId, endsAt: number): Promise<void>
+  endBoost(player: string): Promise<void>
+  /** Bought, won and pending finishes of a player, never purged. */
+  finishes(player: string, currency: string): Promise<FinishRow[]>
+  /** @returns False when the store is full. */
+  saveFinish(player: string, currency: string, row: FinishRow): Promise<boolean>
+  /** The finish worn by a player, `null` until one is. */
+  wornFinish(player: string): Promise<string | null>
+  /** `null` wears none. */
+  wearFinish(player: string, finish: string | null): Promise<void>
+  /** The attachments a player bought, never purged. */
+  attachments(player: string, currency: string): Promise<AttachmentRow[]>
+  /** Keeps an attachment as bought; one bought already stays as it is. @returns False when the store is full. */
+  ownAttachment(player: string, currency: string, row: AttachmentRow): Promise<boolean>
+  /** The classes of a player, by slot; a slot with no class is left out. */
+  classes(player: string): Promise<ClassRow[]>
+  saveClass(player: string, row: ClassRow): Promise<void>
+  /** Counts one more return to a wave. @returns How many that makes. */
+  replayWave(player: string, wave: number): Promise<number>
+  /** The shop order of a player whose answer is missing. */
+  shopOrder(player: string): Promise<{
+    key: string
+    transaction: string
+  } | null>
+  shopRememberOrder(player: string, key: string, transaction: string): Promise<void>
+  shopForgetOrder(player: string): Promise<void>
   /** Bought and pending skins of a player, never purged. */
   skins(player: string, currency: string): Promise<SkinRow[]>
   /** @returns False when the store is full. */
@@ -89,13 +210,28 @@ export interface GameStore {
   takeWardrobeGift(player: string, currency: string, gift: string): Promise<void>
   /** The gift was said on the home: it is not said again, taken or not. */
   sayWardrobeGift(player: string, currency: string, gift: string): Promise<void>
-  /** @returns The id of the new game: when the store is full, the least recently used one gives way. */
-  create(data: string): Promise<string>
-  /** Reading a game counts as using it. */
-  read(id: string): Promise<string | null>
-  /** @returns False for a game that is not there. */
-  update(id: string, data: string): Promise<boolean>
-  remove(id: string): Promise<void>
+  /**
+   * Keeps a new game. A player holds one save at a time: @returns `null` when
+   * `player` holds one already. When the store is full, the least recently
+   * used game gives way.
+   */
+  create(data: string, player?: string | null): Promise<string | null>
+  /** The save a player holds, the latest used, as the browser lists it, its id readable by the browser; `null` when they hold none. */
+  heldGame(player: string): Promise<{
+    id: string
+    difficulty: string
+    wave: number
+    score: number
+  } | null>
+  /**
+   * Reading a game counts as using it. @returns `null` for a game that is not
+   * there, and for one held by another player: `player` left out reads any.
+   */
+  read(id: string, player?: string | null): Promise<string | null>
+  /** @returns False for a game that is not there or held by another player. */
+  update(id: string, data: string, player?: string | null): Promise<boolean>
+  /** @returns False for a game that is not there or held by another player. */
+  remove(id: string, player?: string | null): Promise<boolean>
   /** Delete the games unused for more than `days`. */
   purge(days: number): Promise<number>
   /** Online runs, kept under the code that joins them. */
@@ -207,6 +343,19 @@ export interface GameStore {
     wave: number
     victories: number
   }>
+  /** Every quest drawn to a player, the oldest first. */
+  questDraws(player: string): Promise<QuestDrawRow[]>
+  /** Draws the quests of a series; one row per quest, nothing done yet. */
+  addQuestDraws(player: string, rows: Omit<QuestDrawRow, "progress" | "doneAt" | "saidAt" | "claimedAt">[]): Promise<void>
+  /** Keeps a drawn quest as it stands. */
+  saveQuestDraw(player: string, row: QuestDrawRow): Promise<void>
+  /** Delete the quests drawn before `before`. @returns How many went. */
+  forgetQuestDraws(before: number): Promise<number>
+  /** The kills of the wave under way, `null` until one is reported. */
+  questTally(player: string): Promise<QuestTally | null>
+  saveQuestTally(player: string, tally: QuestTally): Promise<void>
+  /** The kinds of zombies a player ever killed, with how many, every mode together. */
+  killedKinds(player: string): Promise<Record<string, number>>
   /** Keep the best a player ever did in a chapter; never purged. */
   recordProgress(chapter: string, player: string, wave: number, completed: boolean): Promise<void>
   chapterStats(chapter: string): Promise<ChapterStats>

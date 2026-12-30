@@ -10,7 +10,7 @@ import type { SkinLoadout } from "@/game/data/skins"
 import type { SoldierLook } from "@/game/data/wardrobe"
 import type { DropStage, DropSystem, Point } from "@/game/systems/drop/drop-system"
 import { ASSET_IDS } from "@/game/render/asset-registry"
-import { doorYaw, film, follow, see, type DropLook } from "@/game/render/drop-camera"
+import { chase, doorYaw, film, follow, see, type DropLook } from "@/game/render/drop-camera"
 import { DropFlare } from "@/game/render/drop-flare"
 import { bakeZombie, DropHorde } from "@/game/render/drop-horde"
 import { DropModels, LEAVE, pose, smooth, SOLDIER_SCALE, type Anchor, type Model, type Rig } from "@/game/render/drop-rigs"
@@ -65,6 +65,8 @@ export class DropView {
   #lamp = new THREE.PointLight(0xff3020, 6, 14, 1.2)
   #fill = new THREE.PointLight(0x9fb4d8, 2.2, 16, 1.1)
   #clock = 0
+  /** Whether the local player looks through their own eyes this frame. */
+  #eyes = false
 
   constructor({
     modelFactory,
@@ -183,11 +185,14 @@ export class DropView {
     this.#craft.add(rig.root)
   }
 
-  update(dt: number, actors: readonly DropActor[], look: DropLook, camera: THREE.PerspectiveCamera) {
+  /** `firstPerson`: the view the local player chose, followed under the canopy alone. */
+  update(dt: number, actors: readonly DropActor[], look: DropLook, camera: THREE.PerspectiveCamera, firstPerson: boolean) {
     if (!this.loaded) return
 
     const system = this.#system
     this.#clock += dt
+    const { stage } = system.stage(system.localId)
+    const hanging = stage === "canopy" || stage === "landing"
 
     for (const { id } of actors) void this.#addRig(id)
 
@@ -202,6 +207,7 @@ export class DropView {
     this.#craft.position.set(at.x, at.y, at.z)
     this.#flyAircraft(dt, opening)
     this.#dressCrew()
+    this.#eyes = !opening && !this.#filmed(system.localId) && (!hanging || firstPerson)
 
     for (const actor of actors) {
       const rig = this.#rigs.get(actor.id)
@@ -230,6 +236,8 @@ export class DropView {
     const shot = { system, craft: this.#craft, rig: this.#rigs.get(system.localId)!, exit: this.#anchors.get("jump_point")! }
     if (opening) film(shot, camera)
     else if (this.#filmed(system.localId)) follow(shot, look, camera)
+    // Hanging under the canopy, the player who chose the third person sees themselves.
+    else if (hanging && !firstPerson) chase(shot, look, camera)
     else see(shot, look, camera)
     // A short cut through black around the boarding and at the start.
     this.fade = Math.max(0, 1 - system.time / 0.8, 1 - Math.abs(system.cabinTime) / 0.5)
@@ -441,16 +449,12 @@ export class DropView {
     const onBoard = stage === "seated" || stage === "standing" || stage === "queued"
     this.#models.showSidearm(rig, onBoard)
     rig.pack!.visible = !(stage === "canopy" || stage === "landing")
-    const eyes = local && !this.#filmed(id)
+    const eyes = local && this.#eyes
     rig.goggles!.visible = !eyes && !(stage === "seated" && system.light === "red")
     if (rig.head) rig.head.visible = !eyes
-    // Hanging, the eyes sit among the shoulders and arms: only the canopy shows.
+    // So close to the eyes, the lines and risers are beams across the view.
     const hanging = eyes && (stage === "canopy" || stage === "landing")
 
-    for (const part of rig.root.children) {
-      if (part !== rig.chute!.root) part.visible = !hanging
-    }
-    // So close to the eyes, the lines and risers are beams across the view.
     rig.chute!.root.traverse((part) => {
       if (/^(lines$|riser_)/.test(part.name)) part.visible = !hanging
     })

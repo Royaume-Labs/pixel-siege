@@ -2,11 +2,13 @@ import { WAVES } from "@/game/data/waves"
 import { describe, expect, it, vi } from "vitest"
 import { CORE_EVENTS, GAME_STATES } from "@/game/core/constants"
 import type { HudUpdate } from "@/shared/types/hud"
+import type { Wallet } from "@/shared/types/wallet"
 import { Game } from "@/game/core/game"
 import { World } from "@/game/world/world"
 import { hashSeed, SeededRandom } from "@/game/core/rng"
 import { WEAPON_EVENTS } from "@/game/weapons/weapon-events"
 import { INPUT_ACTIONS } from "@/game/systems/input/input-bindings"
+import { INPUT_EVENTS } from "@/game/systems/input/input-system"
 import { createBoxWorld, createStubInput } from "@/game/systems/player/player-test-world"
 import type { StubInput } from "@/game/systems/player/player-test-world"
 import type { CameraController } from "@/game/systems/camera/camera-controller"
@@ -19,15 +21,7 @@ function createInput() {
 }
 
 function createCameraController() {
-  return {
-    reset: vi.fn(),
-    setWorld: vi.fn(),
-    setPlayer: vi.fn(),
-    setZoom: vi.fn(),
-    update: vi.fn(),
-    addShake: vi.fn(),
-    dispose: vi.fn(),
-  }
+  return { reset: vi.fn(), setWorld: vi.fn(), setPlayer: vi.fn(), setZoom: vi.fn(), update: vi.fn(), addShake: vi.fn(), dispose: vi.fn() }
 }
 
 function createGame(world = new World()) {
@@ -344,6 +338,55 @@ describe("Game run flow", () => {
 
     expect(game.state).toBe(GAME_STATES.END)
     expect(huds.at(-1)!.run).toMatchObject({ victory: false, wave: 1 })
+  })
+
+  it("lets the pointer go while the second chance is on offer, and takes it back once paid", async () => {
+    const { game, input } = startWaves()
+    const exitPointerLock = vi.fn()
+    const requestPointerLock = vi.fn()
+    Object.assign(input, { exitPointerLock, requestPointerLock })
+
+    game.player!.isAttacked(1e6)
+    for (let i = 0; i < 90; i++) game.update(0.05)
+    expect(game.chances.offer).not.toBeNull()
+    expect(exitPointerLock).toHaveBeenCalledTimes(1)
+
+    // The lock the game let go does not open the pause screen.
+    game.events.emit(INPUT_EVENTS.POINTER_LOCK_LOST, {})
+    expect(game.state).toBe(GAME_STATES.PLAYING)
+
+    const pay = vi.fn(async () => "paid" as const)
+    game.wallet = { enabled: true, pay } as unknown as Wallet
+
+    // The key buys as the button does.
+    input.pressed.add(INPUT_ACTIONS.JUMP)
+    game.update(0.05)
+    await vi.waitFor(() => expect(game.chances.offer).toBeNull())
+
+    expect(pay).toHaveBeenCalledTimes(1)
+    expect(game.player!.alive).toBe(true)
+    expect(game.state).toBe(GAME_STATES.PLAYING)
+    expect(requestPointerLock).toHaveBeenCalledTimes(1)
+
+    // Down again: nothing left to buy, the run ends with the pointer free.
+    game.player!.invuln = 0
+    game.player!.isAttacked(1e6)
+    for (let i = 0; i < 400 && game.state === GAME_STATES.PLAYING; i++) game.update(0.05)
+
+    expect(game.state).toBe(GAME_STATES.END)
+    expect(exitPointerLock).toHaveBeenCalledTimes(1)
+  })
+
+  it("keeps the run on the keys: reload gives the chance up", () => {
+    const { game, input } = startWaves()
+    game.player!.isAttacked(1e6)
+    for (let i = 0; i < 90; i++) game.update(0.05)
+
+    input.pressed.add(INPUT_ACTIONS.RELOAD)
+    game.update(0.05)
+
+    expect(game.chances.offer).toBeNull()
+    expect(game.chances.left).toBe(0)
   })
 })
 

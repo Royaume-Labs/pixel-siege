@@ -54,12 +54,12 @@ export const KINGDOM_ARMS: Readonly<Record<string, KingdomArm>> = deepFreeze({
   "compact-pistol": arm("p226", "P226"),
   rocket: arm("rpg7", "RPG-7"),
   "explosive-grenade-launcher": arm("m320", "M320"),
-  railgun: arm("arbalete", "ARBALÈTE", { type: "ARBALÈTE", zoom: 2.2, scope: "crossbow" }),
-  tesla: arm("impulsion", "CANON À IMPULSION"),
-  axe: arm("couteau", "COUTEAU", { melee: true }),
+  railgun: arm("crossbow", "ARBALÈTE", { type: "ARBALÈTE", zoom: 2.2, scope: "crossbow" }),
+  tesla: arm("impulse", "CANON À IMPULSION"),
+  axe: arm("knife", "COUTEAU", { melee: true }),
   machette: arm("machette", "MACHETTE", { melee: true }),
   katana: arm("katana", "KATANA", { melee: true }),
-  hache: arm("hache", "HACHE", { melee: true }),
+  "battle-axe": arm("axe", "HACHE", { melee: true }),
 })
 
 /** Asset of the model of a weapon, `undefined` for one that has none. */

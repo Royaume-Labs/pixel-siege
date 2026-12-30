@@ -103,7 +103,7 @@ describe("a soldier seen by the others", () => {
     await vi.waitFor(() => expect(wornOn(body)).toEqual(new Set(Object.values(player.look))))
     expect(wornOn(view.firstPerson!.root)).toEqual(new Set(Object.values(player.look)))
 
-    player.look = { ...player.look, casque: kingdom!.pieces.find(({ slot }) => slot === "casque")!.id }
+    player.look = { ...player.look, helmet: kingdom!.pieces.find(({ slot }) => slot === "helmet")!.id }
     view.update(0.016, player)
     await vi.waitFor(() => expect(wornOn(body)).toEqual(new Set(Object.values(player.look))))
 

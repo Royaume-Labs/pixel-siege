@@ -13,6 +13,8 @@ export interface SavedWeapon {
   ammo: number | null
   /** Levels bought at the workbench. */
   tunes?: Record<string, number>
+  /** What is mounted on it, by mount; a weapon saved before any gives none. */
+  attachments?: Record<string, string>
   /** What the weapon went through, as the weapon carries it. */
   tags?: Record<string, number | string>
   /** The magazine and the reserve as the mods of its carrier made them; absent, the mods alone give them. */
@@ -238,8 +240,10 @@ export const isWeapon: Check = (value) => {
   const weapon = value as SavedWeapon
 
   return (
-    isShape({ id: name, rarity: isCount, mag: nullable(isCount), ammo: nullable(isCount) }, ["tunes", "tags", "magSize", "ammoMax"])(value) &&
+    isShape({ id: name, rarity: isCount, mag: nullable(isCount), ammo: nullable(isCount) }, ["tunes", "attachments", "tags", "magSize", "ammoMax"])(value) &&
     (weapon.tunes === undefined || isTags(weapon.tunes)) &&
+    // A mount names an attachment: short keys, short values.
+    (weapon.attachments === undefined || isRecord(8, 16, isText(48, false))(weapon.attachments)) &&
     (weapon.tags === undefined || isTags(weapon.tags)) &&
     (weapon.magSize === undefined || nullable(isCount)(weapon.magSize)) &&
     (weapon.ammoMax === undefined || nullable(isCount)(weapon.ammoMax))

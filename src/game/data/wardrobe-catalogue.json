@@ -1,419 +1,418 @@
 {
   "slots": [
-    "casque",
-    "visage",
-    "haut",
-    "pantalon",
-    "gants",
-    "bottes",
-    "dos",
-    "ecusson"
+    "helmet",
+    "face",
+    "top",
+    "pants",
+    "gloves",
+    "boots",
+    "back",
+    "patch"
   ],
   "collections": [
     {
-      "id": "royaume",
-      "file": "kingdom",
+      "id": "kingdom",
       "name": "Royaume (les 10 soldats)",
       "category": "Militaire",
       "pieces": [
         {
-          "id": "casque_01",
-          "slot": "casque",
+          "id": "helmet_01",
+          "slot": "helmet",
           "name": "Casque tactique"
         },
         {
-          "id": "casque_02",
-          "slot": "casque",
+          "id": "helmet_02",
+          "slot": "helmet",
           "name": "Casque SWAT"
         },
         {
-          "id": "casque_03",
-          "slot": "casque",
+          "id": "helmet_03",
+          "slot": "helmet",
           "name": "Casquette désert"
         },
         {
-          "id": "casque_04",
-          "slot": "casque",
+          "id": "helmet_04",
+          "slot": "helmet",
           "name": "Capuche ghillie"
         },
         {
-          "id": "casque_05",
-          "slot": "casque",
+          "id": "helmet_05",
+          "slot": "helmet",
           "name": "Casque médecin"
         },
         {
-          "id": "casque_06",
-          "slot": "casque",
+          "id": "helmet_06",
+          "slot": "helmet",
           "name": "Casque lourd"
         },
         {
-          "id": "casque_07",
-          "slot": "casque",
+          "id": "helmet_07",
+          "slot": "helmet",
           "name": "Casque crane"
         },
         {
-          "id": "casque_08",
-          "slot": "casque",
+          "id": "helmet_08",
+          "slot": "helmet",
           "name": "Casquette couronne"
         },
         {
-          "id": "casque_09",
-          "slot": "casque",
+          "id": "helmet_09",
+          "slot": "helmet",
           "name": "Coiffure de l'Exécuteur"
         },
         {
-          "id": "casque_10",
-          "slot": "casque",
+          "id": "helmet_10",
+          "slot": "helmet",
           "name": "Casque couronne"
         },
         {
-          "id": "visage_01",
-          "slot": "visage",
+          "id": "face_01",
+          "slot": "face",
           "name": "Cagoule noire"
         },
         {
-          "id": "visage_02",
-          "slot": "visage",
+          "id": "face_02",
+          "slot": "face",
           "name": "Lunettes balistiques"
         },
         {
-          "id": "visage_03",
-          "slot": "visage",
+          "id": "face_03",
+          "slot": "face",
           "name": "Foulard désert"
         },
         {
-          "id": "visage_04",
-          "slot": "visage",
+          "id": "face_04",
+          "slot": "face",
           "name": "Cagoule camouflage"
         },
         {
-          "id": "visage_05",
-          "slot": "visage",
+          "id": "face_05",
+          "slot": "face",
           "name": "Masque chirurgical"
         },
         {
-          "id": "visage_06",
-          "slot": "visage",
+          "id": "face_06",
+          "slot": "face",
           "name": "Masque a gaz"
         },
         {
-          "id": "visage_07",
-          "slot": "visage",
+          "id": "face_07",
+          "slot": "face",
           "name": "Masque crane"
         },
         {
-          "id": "visage_08",
-          "slot": "visage",
+          "id": "face_08",
+          "slot": "face",
           "name": "Tour de cou urbain"
         },
         {
-          "id": "visage_09",
-          "slot": "visage",
+          "id": "face_09",
+          "slot": "face",
           "name": "Barbe courte"
         },
         {
-          "id": "visage_10",
-          "slot": "visage",
+          "id": "face_10",
+          "slot": "face",
           "name": "Masque royal"
         },
         {
-          "id": "haut_01",
-          "slot": "haut",
+          "id": "top_01",
+          "slot": "top",
           "name": "Gilet de combat"
         },
         {
-          "id": "haut_02",
-          "slot": "haut",
+          "id": "top_02",
+          "slot": "top",
           "name": "Gilet SWAT"
         },
         {
-          "id": "haut_03",
-          "slot": "haut",
+          "id": "top_03",
+          "slot": "top",
           "name": "Gilet désert"
         },
         {
-          "id": "haut_04",
-          "slot": "haut",
+          "id": "top_04",
+          "slot": "top",
           "name": "Veste ghillie"
         },
         {
-          "id": "haut_05",
-          "slot": "haut",
+          "id": "top_05",
+          "slot": "top",
           "name": "Gilet de secours"
         },
         {
-          "id": "haut_06",
-          "slot": "haut",
+          "id": "top_06",
+          "slot": "top",
           "name": "Armure lourde"
         },
         {
-          "id": "haut_07",
-          "slot": "haut",
+          "id": "top_07",
+          "slot": "top",
           "name": "Gilet crane"
         },
         {
-          "id": "haut_08",
-          "slot": "haut",
+          "id": "top_08",
+          "slot": "top",
           "name": "Sweat a capuche"
         },
         {
-          "id": "haut_09",
-          "slot": "haut",
+          "id": "top_09",
+          "slot": "top",
           "name": "Costume noir"
         },
         {
-          "id": "haut_10",
-          "slot": "haut",
+          "id": "top_10",
+          "slot": "top",
           "name": "Tenue de commandant"
         },
         {
-          "id": "pantalon_01",
-          "slot": "pantalon",
+          "id": "pants_01",
+          "slot": "pants",
           "name": "Treillis"
         },
         {
-          "id": "pantalon_02",
-          "slot": "pantalon",
+          "id": "pants_02",
+          "slot": "pants",
           "name": "Pantalon SWAT"
         },
         {
-          "id": "pantalon_03",
-          "slot": "pantalon",
+          "id": "pants_03",
+          "slot": "pants",
           "name": "Pantalon désert"
         },
         {
-          "id": "pantalon_04",
-          "slot": "pantalon",
+          "id": "pants_04",
+          "slot": "pants",
           "name": "Pantalon ghillie"
         },
         {
-          "id": "pantalon_05",
-          "slot": "pantalon",
+          "id": "pants_05",
+          "slot": "pants",
           "name": "Pantalon médecin"
         },
         {
-          "id": "pantalon_06",
-          "slot": "pantalon",
+          "id": "pants_06",
+          "slot": "pants",
           "name": "Pantalon lourd"
         },
         {
-          "id": "pantalon_07",
-          "slot": "pantalon",
+          "id": "pants_07",
+          "slot": "pants",
           "name": "Pantalon commando"
         },
         {
-          "id": "pantalon_08",
-          "slot": "pantalon",
+          "id": "pants_08",
+          "slot": "pants",
           "name": "Jogging urbain"
         },
         {
-          "id": "pantalon_09",
-          "slot": "pantalon",
+          "id": "pants_09",
+          "slot": "pants",
           "name": "Pantalon de costume"
         },
         {
-          "id": "pantalon_10",
-          "slot": "pantalon",
+          "id": "pants_10",
+          "slot": "pants",
           "name": "Pantalon royal"
         },
         {
-          "id": "gants_01",
-          "slot": "gants",
+          "id": "gloves_01",
+          "slot": "gloves",
           "name": "Gants tactiques"
         },
         {
-          "id": "gants_02",
-          "slot": "gants",
+          "id": "gloves_02",
+          "slot": "gloves",
           "name": "Gants SWAT"
         },
         {
-          "id": "gants_03",
-          "slot": "gants",
+          "id": "gloves_03",
+          "slot": "gloves",
           "name": "Mitaines désert"
         },
         {
-          "id": "gants_04",
-          "slot": "gants",
+          "id": "gloves_04",
+          "slot": "gloves",
           "name": "Gants camouflage"
         },
         {
-          "id": "gants_05",
-          "slot": "gants",
+          "id": "gloves_05",
+          "slot": "gloves",
           "name": "Gants medicaux"
         },
         {
-          "id": "gants_06",
-          "slot": "gants",
+          "id": "gloves_06",
+          "slot": "gloves",
           "name": "Gantelets lourds"
         },
         {
-          "id": "gants_07",
-          "slot": "gants",
+          "id": "gloves_07",
+          "slot": "gloves",
           "name": "Gants coques"
         },
         {
-          "id": "gants_08",
-          "slot": "gants",
+          "id": "gloves_08",
+          "slot": "gloves",
           "name": "Gants urbains"
         },
         {
-          "id": "gants_09",
-          "slot": "gants",
+          "id": "gloves_09",
+          "slot": "gloves",
           "name": "Gants de cuir"
         },
         {
-          "id": "gants_10",
-          "slot": "gants",
+          "id": "gloves_10",
+          "slot": "gloves",
           "name": "Gants royaux"
         },
         {
-          "id": "bottes_01",
-          "slot": "bottes",
+          "id": "boots_01",
+          "slot": "boots",
           "name": "Rangers marron"
         },
         {
-          "id": "bottes_02",
-          "slot": "bottes",
+          "id": "boots_02",
+          "slot": "boots",
           "name": "Bottes SWAT"
         },
         {
-          "id": "bottes_03",
-          "slot": "bottes",
+          "id": "boots_03",
+          "slot": "boots",
           "name": "Bottes désert"
         },
         {
-          "id": "bottes_04",
-          "slot": "bottes",
+          "id": "boots_04",
+          "slot": "boots",
           "name": "Bottes camouflage"
         },
         {
-          "id": "bottes_05",
-          "slot": "bottes",
+          "id": "boots_05",
+          "slot": "boots",
           "name": "Bottes blanches"
         },
         {
-          "id": "bottes_06",
-          "slot": "bottes",
+          "id": "boots_06",
+          "slot": "boots",
           "name": "Bottes blindees"
         },
         {
-          "id": "bottes_07",
-          "slot": "bottes",
+          "id": "boots_07",
+          "slot": "boots",
           "name": "Bottes commando"
         },
         {
-          "id": "bottes_08",
-          "slot": "bottes",
+          "id": "boots_08",
+          "slot": "boots",
           "name": "Baskets dorees"
         },
         {
-          "id": "bottes_09",
-          "slot": "bottes",
+          "id": "boots_09",
+          "slot": "boots",
           "name": "Chaussures vernies"
         },
         {
-          "id": "bottes_10",
-          "slot": "bottes",
+          "id": "boots_10",
+          "slot": "boots",
           "name": "Bottes royales"
         },
         {
-          "id": "dos_01",
-          "slot": "dos",
+          "id": "back_01",
+          "slot": "back",
           "name": "Sac de combat"
         },
         {
-          "id": "dos_02",
-          "slot": "dos",
+          "id": "back_02",
+          "slot": "back",
           "name": "Radio SWAT"
         },
         {
-          "id": "dos_03",
-          "slot": "dos",
+          "id": "back_03",
+          "slot": "back",
           "name": "Sac désert"
         },
         {
-          "id": "dos_04",
-          "slot": "dos",
+          "id": "back_04",
+          "slot": "back",
           "name": "Fagot ghillie"
         },
         {
-          "id": "dos_05",
-          "slot": "dos",
+          "id": "back_05",
+          "slot": "back",
           "name": "Sac medical"
         },
         {
-          "id": "dos_06",
-          "slot": "dos",
+          "id": "back_06",
+          "slot": "back",
           "name": "Paquetage lourd"
         },
         {
-          "id": "dos_07",
-          "slot": "dos",
+          "id": "back_07",
+          "slot": "back",
           "name": "Sac radio commando"
         },
         {
-          "id": "dos_08",
-          "slot": "dos",
+          "id": "back_08",
+          "slot": "back",
           "name": "Sac urbain"
         },
         {
-          "id": "dos_09",
-          "slot": "dos",
+          "id": "back_09",
+          "slot": "back",
           "name": "Sacoche discrete"
         },
         {
-          "id": "dos_10",
-          "slot": "dos",
+          "id": "back_10",
+          "slot": "back",
           "name": "Cape royale"
         },
         {
-          "id": "ecusson_01",
-          "slot": "ecusson",
+          "id": "patch_01",
+          "slot": "patch",
           "name": "Couronne bleue"
         },
         {
-          "id": "ecusson_02",
-          "slot": "ecusson",
+          "id": "patch_02",
+          "slot": "patch",
           "name": "Ecusson SWAT"
         },
         {
-          "id": "ecusson_03",
-          "slot": "ecusson",
+          "id": "patch_03",
+          "slot": "patch",
           "name": "Grade désert"
         },
         {
-          "id": "ecusson_04",
-          "slot": "ecusson",
+          "id": "patch_04",
+          "slot": "patch",
           "name": "Viseur"
         },
         {
-          "id": "ecusson_05",
-          "slot": "ecusson",
+          "id": "patch_05",
+          "slot": "patch",
           "name": "Croix rouge"
         },
         {
-          "id": "ecusson_06",
-          "slot": "ecusson",
+          "id": "patch_06",
+          "slot": "patch",
           "name": "Bouclier dore"
         },
         {
-          "id": "ecusson_07",
-          "slot": "ecusson",
+          "id": "patch_07",
+          "slot": "patch",
           "name": "Insigne crane"
         },
         {
-          "id": "ecusson_08",
-          "slot": "ecusson",
+          "id": "patch_08",
+          "slot": "patch",
           "name": "Couronne urbaine"
         },
         {
-          "id": "ecusson_09",
-          "slot": "ecusson",
+          "id": "patch_09",
+          "slot": "patch",
           "name": "Cravate"
         },
         {
-          "id": "ecusson_10",
-          "slot": "ecusson",
+          "id": "patch_10",
+          "slot": "patch",
           "name": "Lauriers royaux"
         }
       ],
@@ -422,548 +421,547 @@
           "number": 1,
           "name": "Soldat de base",
           "pieces": {
-            "casque": "casque_01",
-            "visage": "visage_01",
-            "haut": "haut_01",
-            "pantalon": "pantalon_01",
-            "gants": "gants_01",
-            "bottes": "bottes_01",
-            "dos": "dos_01",
-            "ecusson": "ecusson_01"
+            "helmet": "helmet_01",
+            "face": "face_01",
+            "top": "top_01",
+            "pants": "pants_01",
+            "gloves": "gloves_01",
+            "boots": "boots_01",
+            "back": "back_01",
+            "patch": "patch_01"
           }
         },
         {
           "number": 2,
           "name": "SWAT",
           "pieces": {
-            "casque": "casque_02",
-            "visage": "visage_02",
-            "haut": "haut_02",
-            "pantalon": "pantalon_02",
-            "gants": "gants_02",
-            "bottes": "bottes_02",
-            "dos": "dos_02",
-            "ecusson": "ecusson_02"
+            "helmet": "helmet_02",
+            "face": "face_02",
+            "top": "top_02",
+            "pants": "pants_02",
+            "gloves": "gloves_02",
+            "boots": "boots_02",
+            "back": "back_02",
+            "patch": "patch_02"
           }
         },
         {
           "number": 3,
           "name": "Opérateur désert",
           "pieces": {
-            "casque": "casque_03",
-            "visage": "visage_03",
-            "haut": "haut_03",
-            "pantalon": "pantalon_03",
-            "gants": "gants_03",
-            "bottes": "bottes_03",
-            "dos": "dos_03",
-            "ecusson": "ecusson_03"
+            "helmet": "helmet_03",
+            "face": "face_03",
+            "top": "top_03",
+            "pants": "pants_03",
+            "gloves": "gloves_03",
+            "boots": "boots_03",
+            "back": "back_03",
+            "patch": "patch_03"
           }
         },
         {
           "number": 4,
           "name": "Sniper ghillie",
           "pieces": {
-            "casque": "casque_04",
-            "visage": "visage_04",
-            "haut": "haut_04",
-            "pantalon": "pantalon_04",
-            "gants": "gants_04",
-            "bottes": "bottes_04",
-            "dos": "dos_04",
-            "ecusson": "ecusson_04"
+            "helmet": "helmet_04",
+            "face": "face_04",
+            "top": "top_04",
+            "pants": "pants_04",
+            "gloves": "gloves_04",
+            "boots": "boots_04",
+            "back": "back_04",
+            "patch": "patch_04"
           }
         },
         {
           "number": 5,
           "name": "Médecin de combat",
           "pieces": {
-            "casque": "casque_05",
-            "visage": "visage_05",
-            "haut": "haut_05",
-            "pantalon": "pantalon_05",
-            "gants": "gants_05",
-            "bottes": "bottes_05",
-            "dos": "dos_05",
-            "ecusson": "ecusson_05"
+            "helmet": "helmet_05",
+            "face": "face_05",
+            "top": "top_05",
+            "pants": "pants_05",
+            "gloves": "gloves_05",
+            "boots": "boots_05",
+            "back": "back_05",
+            "patch": "patch_05"
           }
         },
         {
           "number": 6,
           "name": "Lourd",
           "pieces": {
-            "casque": "casque_06",
-            "visage": "visage_06",
-            "haut": "haut_06",
-            "pantalon": "pantalon_06",
-            "gants": "gants_06",
-            "bottes": "bottes_06",
-            "dos": "dos_06",
-            "ecusson": "ecusson_06"
+            "helmet": "helmet_06",
+            "face": "face_06",
+            "top": "top_06",
+            "pants": "pants_06",
+            "gloves": "gloves_06",
+            "boots": "boots_06",
+            "back": "back_06",
+            "patch": "patch_06"
           }
         },
         {
           "number": 7,
           "name": "Forces spéciales",
           "pieces": {
-            "casque": "casque_07",
-            "visage": "visage_07",
-            "haut": "haut_07",
-            "pantalon": "pantalon_07",
-            "gants": "gants_07",
-            "bottes": "bottes_07",
-            "dos": "dos_07",
-            "ecusson": "ecusson_07"
+            "helmet": "helmet_07",
+            "face": "face_07",
+            "top": "top_07",
+            "pants": "pants_07",
+            "gloves": "gloves_07",
+            "boots": "boots_07",
+            "back": "back_07",
+            "patch": "patch_07"
           }
         },
         {
           "number": 8,
           "name": "Agent urbain",
           "pieces": {
-            "casque": "casque_08",
-            "visage": "visage_08",
-            "haut": "haut_08",
-            "pantalon": "pantalon_08",
-            "gants": "gants_08",
-            "bottes": "bottes_08",
-            "dos": "dos_08",
-            "ecusson": "ecusson_08"
+            "helmet": "helmet_08",
+            "face": "face_08",
+            "top": "top_08",
+            "pants": "pants_08",
+            "gloves": "gloves_08",
+            "boots": "boots_08",
+            "back": "back_08",
+            "patch": "patch_08"
           }
         },
         {
           "number": 9,
           "name": "L'Exécuteur",
           "pieces": {
-            "casque": "casque_09",
-            "visage": "visage_09",
-            "haut": "haut_09",
-            "pantalon": "pantalon_09",
-            "gants": "gants_09",
-            "bottes": "bottes_09",
-            "dos": "dos_09",
-            "ecusson": "ecusson_09"
+            "helmet": "helmet_09",
+            "face": "face_09",
+            "top": "top_09",
+            "pants": "pants_09",
+            "gloves": "gloves_09",
+            "boots": "boots_09",
+            "back": "back_09",
+            "patch": "patch_09"
           }
         },
         {
           "number": 10,
           "name": "Commandant royal",
           "pieces": {
-            "casque": "casque_10",
-            "visage": "visage_10",
-            "haut": "haut_10",
-            "pantalon": "pantalon_10",
-            "gants": "gants_10",
-            "bottes": "bottes_10",
-            "dos": "dos_10",
-            "ecusson": "ecusson_10"
+            "helmet": "helmet_10",
+            "face": "face_10",
+            "top": "top_10",
+            "pants": "pants_10",
+            "gloves": "gloves_10",
+            "boots": "boots_10",
+            "back": "back_10",
+            "patch": "patch_10"
           }
         }
       ]
     },
     {
       "id": "gendarmerie",
-      "file": "gendarmerie",
       "name": "Gendarmerie (force française)",
       "category": "Militaire",
       "pieces": [
         {
-          "id": "gn_casque_01",
-          "slot": "casque",
+          "id": "gendarmerie_helmet_01",
+          "slot": "helmet",
           "name": "Casque intervention a visiere"
         },
         {
-          "id": "gn_casque_02",
-          "slot": "casque",
+          "id": "gendarmerie_helmet_02",
+          "slot": "helmet",
           "name": "Casque maintien de l'ordre"
         },
         {
-          "id": "gn_casque_03",
-          "slot": "casque",
+          "id": "gendarmerie_helmet_03",
+          "slot": "helmet",
           "name": "Casque routier"
         },
         {
-          "id": "gn_casque_04",
-          "slot": "casque",
+          "id": "gendarmerie_helmet_04",
+          "slot": "helmet",
           "name": "Casque de terrain"
         },
         {
-          "id": "gn_casque_05",
-          "slot": "casque",
+          "id": "gendarmerie_helmet_05",
+          "slot": "helmet",
           "name": "Casque montagne"
         },
         {
-          "id": "gn_casque_06",
-          "slot": "casque",
+          "id": "gendarmerie_helmet_06",
+          "slot": "helmet",
           "name": "Casque fluvial"
         },
         {
-          "id": "gn_casque_07",
-          "slot": "casque",
+          "id": "gendarmerie_helmet_07",
+          "slot": "helmet",
           "name": "Kepi de ceremonie"
         },
         {
-          "id": "gn_casque_08",
-          "slot": "casque",
+          "id": "gendarmerie_helmet_08",
+          "slot": "helmet",
           "name": "Casque balistique lunettes jaunes"
         },
         {
-          "id": "gn_casque_09",
-          "slot": "casque",
+          "id": "gendarmerie_helmet_09",
+          "slot": "helmet",
           "name": "Beret"
         },
         {
-          "id": "gn_casque_10",
-          "slot": "casque",
+          "id": "gendarmerie_helmet_10",
+          "slot": "helmet",
           "name": "Casquette gendarmerie"
         },
         {
-          "id": "gn_visage_01",
-          "slot": "visage",
+          "id": "gendarmerie_face_01",
+          "slot": "face",
           "name": "Cagoule noire"
         },
         {
-          "id": "gn_visage_02",
-          "slot": "visage",
+          "id": "gendarmerie_face_02",
+          "slot": "face",
           "name": "Lunettes d'intervention"
         },
         {
-          "id": "gn_visage_03",
-          "slot": "visage",
+          "id": "gendarmerie_face_03",
+          "slot": "face",
           "name": "Masque crane"
         },
         {
-          "id": "gn_visage_04",
-          "slot": "visage",
+          "id": "gendarmerie_face_04",
+          "slot": "face",
           "name": "Cheche de terrain"
         },
         {
-          "id": "gn_visage_05",
-          "slot": "visage",
+          "id": "gendarmerie_face_05",
+          "slot": "face",
           "name": "Cagoule montagne"
         },
         {
-          "id": "gn_visage_06",
-          "slot": "visage",
+          "id": "gendarmerie_face_06",
+          "slot": "face",
           "name": "Masque a gaz"
         },
         {
-          "id": "gn_visage_07",
-          "slot": "visage",
+          "id": "gendarmerie_face_07",
+          "slot": "face",
           "name": "Moustache d'adjudant"
         },
         {
-          "id": "gn_visage_08",
-          "slot": "visage",
+          "id": "gendarmerie_face_08",
+          "slot": "face",
           "name": "Masque de protection"
         },
         {
-          "id": "gn_visage_09",
-          "slot": "visage",
+          "id": "gendarmerie_face_09",
+          "slot": "face",
           "name": "Cagoule tricolore"
         },
         {
-          "id": "gn_visage_10",
-          "slot": "visage",
+          "id": "gendarmerie_face_10",
+          "slot": "face",
           "name": "Barbe de montagnard"
         },
         {
-          "id": "gn_haut_01",
-          "slot": "haut",
+          "id": "gendarmerie_top_01",
+          "slot": "top",
           "name": "Gilet d'intervention"
         },
         {
-          "id": "gn_haut_02",
-          "slot": "haut",
+          "id": "gendarmerie_top_02",
+          "slot": "top",
           "name": "Gilet maintien de l'ordre"
         },
         {
-          "id": "gn_haut_03",
-          "slot": "haut",
+          "id": "gendarmerie_top_03",
+          "slot": "top",
           "name": "Gilet fluo routier"
         },
         {
-          "id": "gn_haut_04",
-          "slot": "haut",
+          "id": "gendarmerie_top_04",
+          "slot": "top",
           "name": "Tenue de terrain"
         },
         {
-          "id": "gn_haut_05",
-          "slot": "haut",
+          "id": "gendarmerie_top_05",
+          "slot": "top",
           "name": "Tenue montagne"
         },
         {
-          "id": "gn_haut_06",
-          "slot": "haut",
+          "id": "gendarmerie_top_06",
+          "slot": "top",
           "name": "Gilet de sauvetage fluvial"
         },
         {
-          "id": "gn_haut_07",
-          "slot": "haut",
+          "id": "gendarmerie_top_07",
+          "slot": "top",
           "name": "Grande tenue"
         },
         {
-          "id": "gn_haut_08",
-          "slot": "haut",
+          "id": "gendarmerie_top_08",
+          "slot": "top",
           "name": "Gilet pare-balles"
         },
         {
-          "id": "gn_haut_09",
-          "slot": "haut",
+          "id": "gendarmerie_top_09",
+          "slot": "top",
           "name": "Pull de service"
         },
         {
-          "id": "gn_haut_10",
-          "slot": "haut",
+          "id": "gendarmerie_top_10",
+          "slot": "top",
           "name": "Parka de pluie"
         },
         {
-          "id": "gn_pantalon_01",
-          "slot": "pantalon",
+          "id": "gendarmerie_pants_01",
+          "slot": "pants",
           "name": "Pantalon d'intervention"
         },
         {
-          "id": "gn_pantalon_02",
-          "slot": "pantalon",
+          "id": "gendarmerie_pants_02",
+          "slot": "pants",
           "name": "Pantalon a bandes"
         },
         {
-          "id": "gn_pantalon_03",
-          "slot": "pantalon",
+          "id": "gendarmerie_pants_03",
+          "slot": "pants",
           "name": "Pantalon renforce"
         },
         {
-          "id": "gn_pantalon_04",
-          "slot": "pantalon",
+          "id": "gendarmerie_pants_04",
+          "slot": "pants",
           "name": "Pantalon de terrain"
         },
         {
-          "id": "gn_pantalon_05",
-          "slot": "pantalon",
+          "id": "gendarmerie_pants_05",
+          "slot": "pants",
           "name": "Pantalon montagne"
         },
         {
-          "id": "gn_pantalon_06",
-          "slot": "pantalon",
+          "id": "gendarmerie_pants_06",
+          "slot": "pants",
           "name": "Pantalon fluvial"
         },
         {
-          "id": "gn_pantalon_07",
-          "slot": "pantalon",
+          "id": "gendarmerie_pants_07",
+          "slot": "pants",
           "name": "Pantalon de ceremonie"
         },
         {
-          "id": "gn_pantalon_08",
-          "slot": "pantalon",
+          "id": "gendarmerie_pants_08",
+          "slot": "pants",
           "name": "Pantalon motard"
         },
         {
-          "id": "gn_pantalon_09",
-          "slot": "pantalon",
+          "id": "gendarmerie_pants_09",
+          "slot": "pants",
           "name": "Bermuda outre-mer"
         },
         {
-          "id": "gn_pantalon_10",
-          "slot": "pantalon",
+          "id": "gendarmerie_pants_10",
+          "slot": "pants",
           "name": "Treillis noir"
         },
         {
-          "id": "gn_gants_01",
-          "slot": "gants",
+          "id": "gendarmerie_gloves_01",
+          "slot": "gloves",
           "name": "Gants d'intervention"
         },
         {
-          "id": "gn_gants_02",
-          "slot": "gants",
+          "id": "gendarmerie_gloves_02",
+          "slot": "gloves",
           "name": "Gants coques"
         },
         {
-          "id": "gn_gants_03",
-          "slot": "gants",
+          "id": "gendarmerie_gloves_03",
+          "slot": "gloves",
           "name": "Gants renforces"
         },
         {
-          "id": "gn_gants_04",
-          "slot": "gants",
+          "id": "gendarmerie_gloves_04",
+          "slot": "gloves",
           "name": "Gants de terrain"
         },
         {
-          "id": "gn_gants_05",
-          "slot": "gants",
+          "id": "gendarmerie_gloves_05",
+          "slot": "gloves",
           "name": "Gants de montagne"
         },
         {
-          "id": "gn_gants_06",
-          "slot": "gants",
+          "id": "gendarmerie_gloves_06",
+          "slot": "gloves",
           "name": "Gants fluviaux"
         },
         {
-          "id": "gn_gants_07",
-          "slot": "gants",
+          "id": "gendarmerie_gloves_07",
+          "slot": "gloves",
           "name": "Gants blancs de ceremonie"
         },
         {
-          "id": "gn_gants_08",
-          "slot": "gants",
+          "id": "gendarmerie_gloves_08",
+          "slot": "gloves",
           "name": "Gants de circulation"
         },
         {
-          "id": "gn_gants_09",
-          "slot": "gants",
+          "id": "gendarmerie_gloves_09",
+          "slot": "gloves",
           "name": "Mitaines noires"
         },
         {
-          "id": "gn_gants_10",
-          "slot": "gants",
+          "id": "gendarmerie_gloves_10",
+          "slot": "gloves",
           "name": "Gantelets anti-emeute"
         },
         {
-          "id": "gn_bottes_01",
-          "slot": "bottes",
+          "id": "gendarmerie_boots_01",
+          "slot": "boots",
           "name": "Rangers d'intervention"
         },
         {
-          "id": "gn_bottes_02",
-          "slot": "bottes",
+          "id": "gendarmerie_boots_02",
+          "slot": "boots",
           "name": "Bottes lacees"
         },
         {
-          "id": "gn_bottes_03",
-          "slot": "bottes",
+          "id": "gendarmerie_boots_03",
+          "slot": "boots",
           "name": "Bottes brunes a lacets"
         },
         {
-          "id": "gn_bottes_04",
-          "slot": "bottes",
+          "id": "gendarmerie_boots_04",
+          "slot": "boots",
           "name": "Rangers de terrain"
         },
         {
-          "id": "gn_bottes_05",
-          "slot": "bottes",
+          "id": "gendarmerie_boots_05",
+          "slot": "boots",
           "name": "Bottes de neige"
         },
         {
-          "id": "gn_bottes_06",
-          "slot": "bottes",
+          "id": "gendarmerie_boots_06",
+          "slot": "boots",
           "name": "Bottes aquatiques"
         },
         {
-          "id": "gn_bottes_07",
-          "slot": "bottes",
+          "id": "gendarmerie_boots_07",
+          "slot": "boots",
           "name": "Souliers de parade"
         },
         {
-          "id": "gn_bottes_08",
-          "slot": "bottes",
+          "id": "gendarmerie_boots_08",
+          "slot": "boots",
           "name": "Bottes de motard"
         },
         {
-          "id": "gn_bottes_09",
-          "slot": "bottes",
+          "id": "gendarmerie_boots_09",
+          "slot": "boots",
           "name": "Chaussures de sport"
         },
         {
-          "id": "gn_bottes_10",
-          "slot": "bottes",
+          "id": "gendarmerie_boots_10",
+          "slot": "boots",
           "name": "Bottes anti-emeute"
         },
         {
-          "id": "gn_dos_01",
-          "slot": "dos",
+          "id": "gendarmerie_back_01",
+          "slot": "back",
           "name": "Sac gendarmerie"
         },
         {
-          "id": "gn_dos_02",
-          "slot": "dos",
+          "id": "gendarmerie_back_02",
+          "slot": "back",
           "name": "Radio"
         },
         {
-          "id": "gn_dos_03",
-          "slot": "dos",
+          "id": "gendarmerie_back_03",
+          "slot": "back",
           "name": "Trousse de secours"
         },
         {
-          "id": "gn_dos_04",
-          "slot": "dos",
+          "id": "gendarmerie_back_04",
+          "slot": "back",
           "name": "Sac de terrain"
         },
         {
-          "id": "gn_dos_05",
-          "slot": "dos",
+          "id": "gendarmerie_back_05",
+          "slot": "back",
           "name": "Sac de montagne avec corde"
         },
         {
-          "id": "gn_dos_06",
-          "slot": "dos",
+          "id": "gendarmerie_back_06",
+          "slot": "back",
           "name": "Bouee fluviale"
         },
         {
-          "id": "gn_dos_07",
-          "slot": "dos",
+          "id": "gendarmerie_back_07",
+          "slot": "back",
           "name": "Fourragere et baudrier"
         },
         {
-          "id": "gn_dos_08",
-          "slot": "dos",
+          "id": "gendarmerie_back_08",
+          "slot": "back",
           "name": "Bouclier dorsal"
         },
         {
-          "id": "gn_dos_09",
-          "slot": "dos",
+          "id": "gendarmerie_back_09",
+          "slot": "back",
           "name": "Poche a eau"
         },
         {
-          "id": "gn_dos_10",
-          "slot": "dos",
+          "id": "gendarmerie_back_10",
+          "slot": "back",
           "name": "Extincteur"
         },
         {
-          "id": "gn_ecusson_01",
-          "slot": "ecusson",
+          "id": "gendarmerie_patch_01",
+          "slot": "patch",
           "name": "Drapeau francais"
         },
         {
-          "id": "gn_ecusson_02",
-          "slot": "ecusson",
+          "id": "gendarmerie_patch_02",
+          "slot": "patch",
           "name": "Grenade"
         },
         {
-          "id": "gn_ecusson_03",
-          "slot": "ecusson",
+          "id": "gendarmerie_patch_03",
+          "slot": "patch",
           "name": "Bande GN"
         },
         {
-          "id": "gn_ecusson_04",
-          "slot": "ecusson",
+          "id": "gendarmerie_patch_04",
+          "slot": "patch",
           "name": "Groupe sanguin"
         },
         {
-          "id": "gn_ecusson_05",
-          "slot": "ecusson",
+          "id": "gendarmerie_patch_05",
+          "slot": "patch",
           "name": "Grade chevrons"
         },
         {
-          "id": "gn_ecusson_06",
-          "slot": "ecusson",
+          "id": "gendarmerie_patch_06",
+          "slot": "patch",
           "name": "Secours montagne"
         },
         {
-          "id": "gn_ecusson_07",
-          "slot": "ecusson",
+          "id": "gendarmerie_patch_07",
+          "slot": "patch",
           "name": "Brigade fluviale"
         },
         {
-          "id": "gn_ecusson_08",
-          "slot": "ecusson",
+          "id": "gendarmerie_patch_08",
+          "slot": "patch",
           "name": "Brigade routiere"
         },
         {
-          "id": "gn_ecusson_09",
-          "slot": "ecusson",
+          "id": "gendarmerie_patch_09",
+          "slot": "patch",
           "name": "Etoile doree"
         },
         {
-          "id": "gn_ecusson_10",
-          "slot": "ecusson",
+          "id": "gendarmerie_patch_10",
+          "slot": "patch",
           "name": "Tricolore vertical"
         }
       ],
@@ -972,266 +970,265 @@
           "number": 1,
           "name": "Intervention PSIG GIGN",
           "pieces": {
-            "casque": "gn_casque_01",
-            "visage": "gn_visage_01",
-            "haut": "gn_haut_01",
-            "pantalon": "gn_pantalon_01",
-            "gants": "gn_gants_01",
-            "bottes": "gn_bottes_01",
-            "dos": "gn_dos_01",
-            "ecusson": "gn_ecusson_01"
+            "helmet": "gendarmerie_helmet_01",
+            "face": "gendarmerie_face_01",
+            "top": "gendarmerie_top_01",
+            "pants": "gendarmerie_pants_01",
+            "gloves": "gendarmerie_gloves_01",
+            "boots": "gendarmerie_boots_01",
+            "back": "gendarmerie_back_01",
+            "patch": "gendarmerie_patch_01"
           }
         },
         {
           "number": 2,
           "name": "Maintien de l'ordre",
           "pieces": {
-            "casque": "gn_casque_02",
-            "visage": "gn_visage_01",
-            "haut": "gn_haut_02",
-            "pantalon": "gn_pantalon_02",
-            "gants": "gn_gants_02",
-            "bottes": "gn_bottes_02",
-            "dos": "gn_dos_02",
-            "ecusson": "gn_ecusson_01"
+            "helmet": "gendarmerie_helmet_02",
+            "face": "gendarmerie_face_01",
+            "top": "gendarmerie_top_02",
+            "pants": "gendarmerie_pants_02",
+            "gloves": "gendarmerie_gloves_02",
+            "boots": "gendarmerie_boots_02",
+            "back": "gendarmerie_back_02",
+            "patch": "gendarmerie_patch_01"
           }
         },
         {
           "number": 3,
           "name": "Routier",
           "pieces": {
-            "casque": "gn_casque_03",
-            "visage": "gn_visage_01",
-            "haut": "gn_haut_03",
-            "pantalon": "gn_pantalon_03",
-            "gants": "gn_gants_03",
-            "bottes": "gn_bottes_03",
-            "dos": "gn_dos_01",
-            "ecusson": "gn_ecusson_01"
+            "helmet": "gendarmerie_helmet_03",
+            "face": "gendarmerie_face_01",
+            "top": "gendarmerie_top_03",
+            "pants": "gendarmerie_pants_03",
+            "gloves": "gendarmerie_gloves_03",
+            "boots": "gendarmerie_boots_03",
+            "back": "gendarmerie_back_01",
+            "patch": "gendarmerie_patch_01"
           }
         },
         {
           "number": 4,
           "name": "Terrain",
           "pieces": {
-            "casque": "gn_casque_04",
-            "visage": "gn_visage_04",
-            "haut": "gn_haut_04",
-            "pantalon": "gn_pantalon_04",
-            "gants": "gn_gants_04",
-            "bottes": "gn_bottes_04",
-            "dos": "gn_dos_04",
-            "ecusson": "gn_ecusson_01"
+            "helmet": "gendarmerie_helmet_04",
+            "face": "gendarmerie_face_04",
+            "top": "gendarmerie_top_04",
+            "pants": "gendarmerie_pants_04",
+            "gloves": "gendarmerie_gloves_04",
+            "boots": "gendarmerie_boots_04",
+            "back": "gendarmerie_back_04",
+            "patch": "gendarmerie_patch_01"
           }
         },
         {
           "number": 5,
           "name": "Montagne",
           "pieces": {
-            "casque": "gn_casque_05",
-            "visage": "gn_visage_05",
-            "haut": "gn_haut_05",
-            "pantalon": "gn_pantalon_05",
-            "gants": "gn_gants_05",
-            "bottes": "gn_bottes_05",
-            "dos": "gn_dos_05",
-            "ecusson": "gn_ecusson_01"
+            "helmet": "gendarmerie_helmet_05",
+            "face": "gendarmerie_face_05",
+            "top": "gendarmerie_top_05",
+            "pants": "gendarmerie_pants_05",
+            "gloves": "gendarmerie_gloves_05",
+            "boots": "gendarmerie_boots_05",
+            "back": "gendarmerie_back_05",
+            "patch": "gendarmerie_patch_01"
           }
         },
         {
           "number": 6,
           "name": "Fluvial",
           "pieces": {
-            "casque": "gn_casque_06",
-            "visage": "gn_visage_01",
-            "haut": "gn_haut_06",
-            "pantalon": "gn_pantalon_06",
-            "gants": "gn_gants_06",
-            "bottes": "gn_bottes_06",
-            "dos": "gn_dos_09",
-            "ecusson": "gn_ecusson_01"
+            "helmet": "gendarmerie_helmet_06",
+            "face": "gendarmerie_face_01",
+            "top": "gendarmerie_top_06",
+            "pants": "gendarmerie_pants_06",
+            "gloves": "gendarmerie_gloves_06",
+            "boots": "gendarmerie_boots_06",
+            "back": "gendarmerie_back_09",
+            "patch": "gendarmerie_patch_01"
           }
         },
         {
           "number": 7,
           "name": "Cérémoniel",
           "pieces": {
-            "casque": "gn_casque_07",
-            "visage": "gn_visage_07",
-            "haut": "gn_haut_07",
-            "pantalon": "gn_pantalon_07",
-            "gants": "gn_gants_07",
-            "bottes": "gn_bottes_07",
-            "dos": "gn_dos_07",
-            "ecusson": "gn_ecusson_09"
+            "helmet": "gendarmerie_helmet_07",
+            "face": "gendarmerie_face_07",
+            "top": "gendarmerie_top_07",
+            "pants": "gendarmerie_pants_07",
+            "gloves": "gendarmerie_gloves_07",
+            "boots": "gendarmerie_boots_07",
+            "back": "gendarmerie_back_07",
+            "patch": "gendarmerie_patch_09"
           }
         }
       ]
     },
     {
       "id": "bots",
-      "file": "bots",
       "name": "Bots du Royaume",
       "category": "Bots Discord",
       "pieces": [
         {
-          "id": "bot_casque_01",
-          "slot": "casque",
+          "id": "bots_helmet_01",
+          "slot": "helmet",
           "name": "Tête écran Archive-9"
         },
         {
-          "id": "bot_casque_02",
-          "slot": "casque",
+          "id": "bots_helmet_02",
+          "slot": "helmet",
           "name": "Casque Bloop a casque audio"
         },
         {
-          "id": "bot_casque_03",
-          "slot": "casque",
+          "id": "bots_helmet_03",
+          "slot": "helmet",
           "name": "Couronne du boss"
         },
         {
-          "id": "bot_casque_04",
-          "slot": "casque",
+          "id": "bots_helmet_04",
+          "slot": "helmet",
           "name": "Capuche Glitch"
         },
         {
-          "id": "bot_visage_01",
-          "slot": "visage",
+          "id": "bots_face_01",
+          "slot": "face",
           "name": "Ecran pixel rouge"
         },
         {
-          "id": "bot_visage_02",
-          "slot": "visage",
+          "id": "bots_face_02",
+          "slot": "face",
           "name": "Col montant Bloop"
         },
         {
-          "id": "bot_visage_03",
-          "slot": "visage",
+          "id": "bots_face_03",
+          "slot": "face",
           "name": "Lunettes pixel et langue"
         },
         {
-          "id": "bot_visage_04",
-          "slot": "visage",
+          "id": "bots_face_04",
+          "slot": "face",
           "name": "Masque fantome aux yeux rouges"
         },
         {
-          "id": "bot_haut_01",
-          "slot": "haut",
+          "id": "bots_top_01",
+          "slot": "top",
           "name": "Armure Archive-9"
         },
         {
-          "id": "bot_haut_02",
-          "slot": "haut",
+          "id": "bots_top_02",
+          "slot": "top",
           "name": "Tenue Bloop"
         },
         {
-          "id": "bot_haut_03",
-          "slot": "haut",
+          "id": "bots_top_03",
+          "slot": "top",
           "name": "Tenue royale du boss"
         },
         {
-          "id": "bot_haut_04",
-          "slot": "haut",
+          "id": "bots_top_04",
+          "slot": "top",
           "name": "Tunique Glitch"
         },
         {
-          "id": "bot_pantalon_01",
-          "slot": "pantalon",
+          "id": "bots_pants_01",
+          "slot": "pants",
           "name": "Jambieres Archive-9"
         },
         {
-          "id": "bot_pantalon_02",
-          "slot": "pantalon",
+          "id": "bots_pants_02",
+          "slot": "pants",
           "name": "Pantalon Bloop"
         },
         {
-          "id": "bot_pantalon_03",
-          "slot": "pantalon",
+          "id": "bots_pants_03",
+          "slot": "pants",
           "name": "Pantalon du boss"
         },
         {
-          "id": "bot_pantalon_04",
-          "slot": "pantalon",
+          "id": "bots_pants_04",
+          "slot": "pants",
           "name": "Pantalon Glitch"
         },
         {
-          "id": "bot_gants_01",
-          "slot": "gants",
+          "id": "bots_gloves_01",
+          "slot": "gloves",
           "name": "Gants Archive-9"
         },
         {
-          "id": "bot_gants_02",
-          "slot": "gants",
+          "id": "bots_gloves_02",
+          "slot": "gloves",
           "name": "Gants Bloop"
         },
         {
-          "id": "bot_gants_03",
-          "slot": "gants",
+          "id": "bots_gloves_03",
+          "slot": "gloves",
           "name": "Gants du boss"
         },
         {
-          "id": "bot_gants_04",
-          "slot": "gants",
+          "id": "bots_gloves_04",
+          "slot": "gloves",
           "name": "Gants Glitch"
         },
         {
-          "id": "bot_bottes_01",
-          "slot": "bottes",
+          "id": "bots_boots_01",
+          "slot": "boots",
           "name": "Bottes Archive-9"
         },
         {
-          "id": "bot_bottes_02",
-          "slot": "bottes",
+          "id": "bots_boots_02",
+          "slot": "boots",
           "name": "Bottes Bloop"
         },
         {
-          "id": "bot_bottes_03",
-          "slot": "bottes",
+          "id": "bots_boots_03",
+          "slot": "boots",
           "name": "Bottes du boss"
         },
         {
-          "id": "bot_bottes_04",
-          "slot": "bottes",
+          "id": "bots_boots_04",
+          "slot": "boots",
           "name": "Bottes Glitch"
         },
         {
-          "id": "bot_dos_01",
-          "slot": "dos",
+          "id": "bots_back_01",
+          "slot": "back",
           "name": "Unité d'archivage"
         },
         {
-          "id": "bot_dos_02",
-          "slot": "dos",
+          "id": "bots_back_02",
+          "slot": "back",
           "name": "Sac Bloop"
         },
         {
-          "id": "bot_dos_03",
-          "slot": "dos",
+          "id": "bots_back_03",
+          "slot": "back",
           "name": "Cape du boss"
         },
         {
-          "id": "bot_dos_04",
-          "slot": "dos",
+          "id": "bots_back_04",
+          "slot": "back",
           "name": "Cape Glitch"
         },
         {
-          "id": "bot_ecusson_01",
-          "slot": "ecusson",
+          "id": "bots_patch_01",
+          "slot": "patch",
           "name": "Couronne Archive"
         },
         {
-          "id": "bot_ecusson_02",
-          "slot": "ecusson",
+          "id": "bots_patch_02",
+          "slot": "patch",
           "name": "Smiley Bloop"
         },
         {
-          "id": "bot_ecusson_03",
-          "slot": "ecusson",
+          "id": "bots_patch_03",
+          "slot": "patch",
           "name": "Couronne doree"
         },
         {
-          "id": "bot_ecusson_04",
-          "slot": "ecusson",
+          "id": "bots_patch_04",
+          "slot": "patch",
           "name": "Spirale Glitch"
         }
       ],
@@ -1240,224 +1237,223 @@
           "number": 1,
           "name": "Archive-9",
           "pieces": {
-            "casque": "bot_casque_01",
-            "visage": "bot_visage_01",
-            "haut": "bot_haut_01",
-            "pantalon": "bot_pantalon_01",
-            "gants": "bot_gants_01",
-            "bottes": "bot_bottes_01",
-            "dos": "bot_dos_01",
-            "ecusson": "bot_ecusson_01"
+            "helmet": "bots_helmet_01",
+            "face": "bots_face_01",
+            "top": "bots_top_01",
+            "pants": "bots_pants_01",
+            "gloves": "bots_gloves_01",
+            "boots": "bots_boots_01",
+            "back": "bots_back_01",
+            "patch": "bots_patch_01"
           }
         },
         {
           "number": 2,
           "name": "Bloop",
           "pieces": {
-            "casque": "bot_casque_02",
-            "visage": "bot_visage_02",
-            "haut": "bot_haut_02",
-            "pantalon": "bot_pantalon_02",
-            "gants": "bot_gants_02",
-            "bottes": "bot_bottes_02",
-            "dos": "bot_dos_02",
-            "ecusson": "bot_ecusson_02"
+            "helmet": "bots_helmet_02",
+            "face": "bots_face_02",
+            "top": "bots_top_02",
+            "pants": "bots_pants_02",
+            "gloves": "bots_gloves_02",
+            "boots": "bots_boots_02",
+            "back": "bots_back_02",
+            "patch": "bots_patch_02"
           }
         },
         {
           "number": 3,
           "name": "Cûm Slayer",
           "pieces": {
-            "casque": "bot_casque_03",
-            "visage": "bot_visage_03",
-            "haut": "bot_haut_03",
-            "pantalon": "bot_pantalon_03",
-            "gants": "bot_gants_03",
-            "bottes": "bot_bottes_03",
-            "dos": "bot_dos_03",
-            "ecusson": "bot_ecusson_03"
+            "helmet": "bots_helmet_03",
+            "face": "bots_face_03",
+            "top": "bots_top_03",
+            "pants": "bots_pants_03",
+            "gloves": "bots_gloves_03",
+            "boots": "bots_boots_03",
+            "back": "bots_back_03",
+            "patch": "bots_patch_03"
           }
         },
         {
           "number": 4,
           "name": "Glitch",
           "pieces": {
-            "casque": "bot_casque_04",
-            "visage": "bot_visage_04",
-            "haut": "bot_haut_04",
-            "pantalon": "bot_pantalon_04",
-            "gants": "bot_gants_04",
-            "bottes": "bot_bottes_04",
-            "dos": "bot_dos_04",
-            "ecusson": "bot_ecusson_04"
+            "helmet": "bots_helmet_04",
+            "face": "bots_face_04",
+            "top": "bots_top_04",
+            "pants": "bots_pants_04",
+            "gloves": "bots_gloves_04",
+            "boots": "bots_boots_04",
+            "back": "bots_back_04",
+            "patch": "bots_patch_04"
           }
         }
       ]
     },
     {
-      "id": "chevaliers",
-      "file": "knights",
+      "id": "knights",
       "name": "Chevaliers",
       "category": "Historique",
       "pieces": [
         {
-          "id": "ch_casque_01",
-          "slot": "casque",
+          "id": "knights_helmet_01",
+          "slot": "helmet",
           "name": "Heaume du Royaume"
         },
         {
-          "id": "ch_casque_02",
-          "slot": "casque",
+          "id": "knights_helmet_02",
+          "slot": "helmet",
           "name": "Heaume noir"
         },
         {
-          "id": "ch_casque_03",
-          "slot": "casque",
+          "id": "knights_helmet_03",
+          "slot": "helmet",
           "name": "Heaume de croisé"
         },
         {
-          "id": "ch_casque_04",
-          "slot": "casque",
+          "id": "knights_helmet_04",
+          "slot": "helmet",
           "name": "Heaume royal"
         },
         {
-          "id": "ch_visage_01",
-          "slot": "visage",
+          "id": "knights_face_01",
+          "slot": "face",
           "name": "Camail du Royaume"
         },
         {
-          "id": "ch_visage_02",
-          "slot": "visage",
+          "id": "knights_face_02",
+          "slot": "face",
           "name": "Camail noir"
         },
         {
-          "id": "ch_visage_03",
-          "slot": "visage",
+          "id": "knights_face_03",
+          "slot": "face",
           "name": "Camail de croisé"
         },
         {
-          "id": "ch_visage_04",
-          "slot": "visage",
+          "id": "knights_face_04",
+          "slot": "face",
           "name": "Camail royal"
         },
         {
-          "id": "ch_haut_01",
-          "slot": "haut",
+          "id": "knights_top_01",
+          "slot": "top",
           "name": "Armure du Royaume"
         },
         {
-          "id": "ch_haut_02",
-          "slot": "haut",
+          "id": "knights_top_02",
+          "slot": "top",
           "name": "Armure noir"
         },
         {
-          "id": "ch_haut_03",
-          "slot": "haut",
+          "id": "knights_top_03",
+          "slot": "top",
           "name": "Armure de croisé"
         },
         {
-          "id": "ch_haut_04",
-          "slot": "haut",
+          "id": "knights_top_04",
+          "slot": "top",
           "name": "Armure royal"
         },
         {
-          "id": "ch_pantalon_01",
-          "slot": "pantalon",
+          "id": "knights_pants_01",
+          "slot": "pants",
           "name": "Cuissardes du Royaume"
         },
         {
-          "id": "ch_pantalon_02",
-          "slot": "pantalon",
+          "id": "knights_pants_02",
+          "slot": "pants",
           "name": "Cuissardes noir"
         },
         {
-          "id": "ch_pantalon_03",
-          "slot": "pantalon",
+          "id": "knights_pants_03",
+          "slot": "pants",
           "name": "Cuissardes de croisé"
         },
         {
-          "id": "ch_pantalon_04",
-          "slot": "pantalon",
+          "id": "knights_pants_04",
+          "slot": "pants",
           "name": "Cuissardes royal"
         },
         {
-          "id": "ch_gants_01",
-          "slot": "gants",
+          "id": "knights_gloves_01",
+          "slot": "gloves",
           "name": "Gantelets du Royaume"
         },
         {
-          "id": "ch_gants_02",
-          "slot": "gants",
+          "id": "knights_gloves_02",
+          "slot": "gloves",
           "name": "Gantelets noir"
         },
         {
-          "id": "ch_gants_03",
-          "slot": "gants",
+          "id": "knights_gloves_03",
+          "slot": "gloves",
           "name": "Gantelets de croisé"
         },
         {
-          "id": "ch_gants_04",
-          "slot": "gants",
+          "id": "knights_gloves_04",
+          "slot": "gloves",
           "name": "Gantelets royal"
         },
         {
-          "id": "ch_bottes_01",
-          "slot": "bottes",
+          "id": "knights_boots_01",
+          "slot": "boots",
           "name": "Solerets du Royaume"
         },
         {
-          "id": "ch_bottes_02",
-          "slot": "bottes",
+          "id": "knights_boots_02",
+          "slot": "boots",
           "name": "Solerets noir"
         },
         {
-          "id": "ch_bottes_03",
-          "slot": "bottes",
+          "id": "knights_boots_03",
+          "slot": "boots",
           "name": "Solerets de croisé"
         },
         {
-          "id": "ch_bottes_04",
-          "slot": "bottes",
+          "id": "knights_boots_04",
+          "slot": "boots",
           "name": "Solerets royal"
         },
         {
-          "id": "ch_dos_01",
-          "slot": "dos",
+          "id": "knights_back_01",
+          "slot": "back",
           "name": "Cape du Royaume"
         },
         {
-          "id": "ch_dos_02",
-          "slot": "dos",
+          "id": "knights_back_02",
+          "slot": "back",
           "name": "Cape noir"
         },
         {
-          "id": "ch_dos_03",
-          "slot": "dos",
+          "id": "knights_back_03",
+          "slot": "back",
           "name": "Cape de croisé"
         },
         {
-          "id": "ch_dos_04",
-          "slot": "dos",
+          "id": "knights_back_04",
+          "slot": "back",
           "name": "Cape royal"
         },
         {
-          "id": "ch_ecusson_01",
-          "slot": "ecusson",
+          "id": "knights_patch_01",
+          "slot": "patch",
           "name": "Couronne"
         },
         {
-          "id": "ch_ecusson_02",
-          "slot": "ecusson",
+          "id": "knights_patch_02",
+          "slot": "patch",
           "name": "Croix sombre"
         },
         {
-          "id": "ch_ecusson_03",
-          "slot": "ecusson",
+          "id": "knights_patch_03",
+          "slot": "patch",
           "name": "Croix du croisé"
         },
         {
-          "id": "ch_ecusson_04",
-          "slot": "ecusson",
+          "id": "knights_patch_04",
+          "slot": "patch",
           "name": "Couronne royale"
         }
       ],
@@ -1466,184 +1462,183 @@
           "number": 1,
           "name": "Chevalier du Royaume",
           "pieces": {
-            "casque": "ch_casque_01",
-            "visage": "ch_visage_01",
-            "haut": "ch_haut_01",
-            "pantalon": "ch_pantalon_01",
-            "gants": "ch_gants_01",
-            "bottes": "ch_bottes_01",
-            "dos": "ch_dos_01",
-            "ecusson": "ch_ecusson_01"
+            "helmet": "knights_helmet_01",
+            "face": "knights_face_01",
+            "top": "knights_top_01",
+            "pants": "knights_pants_01",
+            "gloves": "knights_gloves_01",
+            "boots": "knights_boots_01",
+            "back": "knights_back_01",
+            "patch": "knights_patch_01"
           }
         },
         {
           "number": 2,
           "name": "Chevalier Noir",
           "pieces": {
-            "casque": "ch_casque_02",
-            "visage": "ch_visage_02",
-            "haut": "ch_haut_02",
-            "pantalon": "ch_pantalon_02",
-            "gants": "ch_gants_02",
-            "bottes": "ch_bottes_02",
-            "dos": "ch_dos_02",
-            "ecusson": "ch_ecusson_02"
+            "helmet": "knights_helmet_02",
+            "face": "knights_face_02",
+            "top": "knights_top_02",
+            "pants": "knights_pants_02",
+            "gloves": "knights_gloves_02",
+            "boots": "knights_boots_02",
+            "back": "knights_back_02",
+            "patch": "knights_patch_02"
           }
         },
         {
           "number": 3,
           "name": "Croisé",
           "pieces": {
-            "casque": "ch_casque_03",
-            "visage": "ch_visage_03",
-            "haut": "ch_haut_03",
-            "pantalon": "ch_pantalon_03",
-            "gants": "ch_gants_03",
-            "bottes": "ch_bottes_03",
-            "dos": "ch_dos_03",
-            "ecusson": "ch_ecusson_03"
+            "helmet": "knights_helmet_03",
+            "face": "knights_face_03",
+            "top": "knights_top_03",
+            "pants": "knights_pants_03",
+            "gloves": "knights_gloves_03",
+            "boots": "knights_boots_03",
+            "back": "knights_back_03",
+            "patch": "knights_patch_03"
           }
         },
         {
           "number": 4,
           "name": "Chevalier Royal",
           "pieces": {
-            "casque": "ch_casque_04",
-            "visage": "ch_visage_04",
-            "haut": "ch_haut_04",
-            "pantalon": "ch_pantalon_04",
-            "gants": "ch_gants_04",
-            "bottes": "ch_bottes_04",
-            "dos": "ch_dos_04",
-            "ecusson": "ch_ecusson_04"
+            "helmet": "knights_helmet_04",
+            "face": "knights_face_04",
+            "top": "knights_top_04",
+            "pants": "knights_pants_04",
+            "gloves": "knights_gloves_04",
+            "boots": "knights_boots_04",
+            "back": "knights_back_04",
+            "patch": "knights_patch_04"
           }
         }
       ]
     },
     {
-      "id": "romains",
-      "file": "romans",
+      "id": "romans",
       "name": "Romains",
       "category": "Historique",
       "pieces": [
         {
-          "id": "ro_casque_01",
-          "slot": "casque",
+          "id": "romans_helmet_01",
+          "slot": "helmet",
           "name": "Galea de légionnaire"
         },
         {
-          "id": "ro_casque_02",
-          "slot": "casque",
+          "id": "romans_helmet_02",
+          "slot": "helmet",
           "name": "Galea de centurion"
         },
         {
-          "id": "ro_casque_03",
-          "slot": "casque",
+          "id": "romans_helmet_03",
+          "slot": "helmet",
           "name": "Galea de prétorien"
         },
         {
-          "id": "ro_visage_01",
-          "slot": "visage",
+          "id": "romans_face_01",
+          "slot": "face",
           "name": "Foulard rouge"
         },
         {
-          "id": "ro_visage_02",
-          "slot": "visage",
+          "id": "romans_face_02",
+          "slot": "face",
           "name": "Cagoule de centurion"
         },
         {
-          "id": "ro_visage_03",
-          "slot": "visage",
+          "id": "romans_face_03",
+          "slot": "face",
           "name": "Cagoule pretorienne"
         },
         {
-          "id": "ro_haut_01",
-          "slot": "haut",
+          "id": "romans_top_01",
+          "slot": "top",
           "name": "Cuirasse de légionnaire"
         },
         {
-          "id": "ro_haut_02",
-          "slot": "haut",
+          "id": "romans_top_02",
+          "slot": "top",
           "name": "Cuirasse de centurion"
         },
         {
-          "id": "ro_haut_03",
-          "slot": "haut",
+          "id": "romans_top_03",
+          "slot": "top",
           "name": "Cuirasse de prétorien"
         },
         {
-          "id": "ro_pantalon_01",
-          "slot": "pantalon",
+          "id": "romans_pants_01",
+          "slot": "pants",
           "name": "Pteruges de légionnaire"
         },
         {
-          "id": "ro_pantalon_02",
-          "slot": "pantalon",
+          "id": "romans_pants_02",
+          "slot": "pants",
           "name": "Pteruges de centurion"
         },
         {
-          "id": "ro_pantalon_03",
-          "slot": "pantalon",
+          "id": "romans_pants_03",
+          "slot": "pants",
           "name": "Pteruges de prétorien"
         },
         {
-          "id": "ro_gants_01",
-          "slot": "gants",
+          "id": "romans_gloves_01",
+          "slot": "gloves",
           "name": "Brassards de légionnaire"
         },
         {
-          "id": "ro_gants_02",
-          "slot": "gants",
+          "id": "romans_gloves_02",
+          "slot": "gloves",
           "name": "Brassards de centurion"
         },
         {
-          "id": "ro_gants_03",
-          "slot": "gants",
+          "id": "romans_gloves_03",
+          "slot": "gloves",
           "name": "Brassards de prétorien"
         },
         {
-          "id": "ro_bottes_01",
-          "slot": "bottes",
+          "id": "romans_boots_01",
+          "slot": "boots",
           "name": "Caliges de légionnaire"
         },
         {
-          "id": "ro_bottes_02",
-          "slot": "bottes",
+          "id": "romans_boots_02",
+          "slot": "boots",
           "name": "Caliges de centurion"
         },
         {
-          "id": "ro_bottes_03",
-          "slot": "bottes",
+          "id": "romans_boots_03",
+          "slot": "boots",
           "name": "Caliges de prétorien"
         },
         {
-          "id": "ro_dos_01",
-          "slot": "dos",
+          "id": "romans_back_01",
+          "slot": "back",
           "name": "Cape de légionnaire"
         },
         {
-          "id": "ro_dos_02",
-          "slot": "dos",
+          "id": "romans_back_02",
+          "slot": "back",
           "name": "Cape de centurion"
         },
         {
-          "id": "ro_dos_03",
-          "slot": "dos",
+          "id": "romans_back_03",
+          "slot": "back",
           "name": "Cape de prétorien"
         },
         {
-          "id": "ro_ecusson_01",
-          "slot": "ecusson",
+          "id": "romans_patch_01",
+          "slot": "patch",
           "name": "Aigle"
         },
         {
-          "id": "ro_ecusson_02",
-          "slot": "ecusson",
+          "id": "romans_patch_02",
+          "slot": "patch",
           "name": "Lauriers"
         },
         {
-          "id": "ro_ecusson_03",
-          "slot": "ecusson",
+          "id": "romans_patch_03",
+          "slot": "patch",
           "name": "Foudre pretorienne"
         }
       ],
@@ -1652,170 +1647,169 @@
           "number": 1,
           "name": "Légionnaire",
           "pieces": {
-            "casque": "ro_casque_01",
-            "visage": "ro_visage_01",
-            "haut": "ro_haut_01",
-            "pantalon": "ro_pantalon_01",
-            "gants": "ro_gants_01",
-            "bottes": "ro_bottes_01",
-            "dos": "ro_dos_01",
-            "ecusson": "ro_ecusson_01"
+            "helmet": "romans_helmet_01",
+            "face": "romans_face_01",
+            "top": "romans_top_01",
+            "pants": "romans_pants_01",
+            "gloves": "romans_gloves_01",
+            "boots": "romans_boots_01",
+            "back": "romans_back_01",
+            "patch": "romans_patch_01"
           }
         },
         {
           "number": 2,
           "name": "Centurion",
           "pieces": {
-            "casque": "ro_casque_02",
-            "visage": "ro_visage_02",
-            "haut": "ro_haut_02",
-            "pantalon": "ro_pantalon_02",
-            "gants": "ro_gants_02",
-            "bottes": "ro_bottes_02",
-            "dos": "ro_dos_02",
-            "ecusson": "ro_ecusson_02"
+            "helmet": "romans_helmet_02",
+            "face": "romans_face_02",
+            "top": "romans_top_02",
+            "pants": "romans_pants_02",
+            "gloves": "romans_gloves_02",
+            "boots": "romans_boots_02",
+            "back": "romans_back_02",
+            "patch": "romans_patch_02"
           }
         },
         {
           "number": 3,
           "name": "Prétorien",
           "pieces": {
-            "casque": "ro_casque_03",
-            "visage": "ro_visage_03",
-            "haut": "ro_haut_03",
-            "pantalon": "ro_pantalon_03",
-            "gants": "ro_gants_03",
-            "bottes": "ro_bottes_03",
-            "dos": "ro_dos_03",
-            "ecusson": "ro_ecusson_03"
+            "helmet": "romans_helmet_03",
+            "face": "romans_face_03",
+            "top": "romans_top_03",
+            "pants": "romans_pants_03",
+            "gloves": "romans_gloves_03",
+            "boots": "romans_boots_03",
+            "back": "romans_back_03",
+            "patch": "romans_patch_03"
           }
         }
       ]
     },
     {
-      "id": "samourais",
-      "file": "samurai",
+      "id": "samurai",
       "name": "Samouraïs",
       "category": "Historique",
       "pieces": [
         {
-          "id": "sa_casque_01",
-          "slot": "casque",
+          "id": "samurai_helmet_01",
+          "slot": "helmet",
           "name": "Kabuto de samouraï"
         },
         {
-          "id": "sa_casque_02",
-          "slot": "casque",
+          "id": "samurai_helmet_02",
+          "slot": "helmet",
           "name": "Chapeau de paille"
         },
         {
-          "id": "sa_casque_03",
-          "slot": "casque",
+          "id": "samurai_helmet_03",
+          "slot": "helmet",
           "name": "Kabuto du shogun"
         },
         {
-          "id": "sa_visage_01",
-          "slot": "visage",
+          "id": "samurai_face_01",
+          "slot": "face",
           "name": "Menpo noir"
         },
         {
-          "id": "sa_visage_02",
-          "slot": "visage",
+          "id": "samurai_face_02",
+          "slot": "face",
           "name": "Foulard de ronin"
         },
         {
-          "id": "sa_visage_03",
-          "slot": "visage",
+          "id": "samurai_face_03",
+          "slot": "face",
           "name": "Menpo rouge"
         },
         {
-          "id": "sa_haut_01",
-          "slot": "haut",
+          "id": "samurai_top_01",
+          "slot": "top",
           "name": "Armure de samouraï"
         },
         {
-          "id": "sa_haut_02",
-          "slot": "haut",
+          "id": "samurai_top_02",
+          "slot": "top",
           "name": "Kimono de ronin"
         },
         {
-          "id": "sa_haut_03",
-          "slot": "haut",
+          "id": "samurai_top_03",
+          "slot": "top",
           "name": "Armure du shogun"
         },
         {
-          "id": "sa_pantalon_01",
-          "slot": "pantalon",
+          "id": "samurai_pants_01",
+          "slot": "pants",
           "name": "Haidate de samouraï"
         },
         {
-          "id": "sa_pantalon_02",
-          "slot": "pantalon",
+          "id": "samurai_pants_02",
+          "slot": "pants",
           "name": "Hakama de ronin"
         },
         {
-          "id": "sa_pantalon_03",
-          "slot": "pantalon",
+          "id": "samurai_pants_03",
+          "slot": "pants",
           "name": "Haidate du shogun"
         },
         {
-          "id": "sa_gants_01",
-          "slot": "gants",
+          "id": "samurai_gloves_01",
+          "slot": "gloves",
           "name": "Kote de samouraï"
         },
         {
-          "id": "sa_gants_02",
-          "slot": "gants",
+          "id": "samurai_gloves_02",
+          "slot": "gloves",
           "name": "Bandages de ronin"
         },
         {
-          "id": "sa_gants_03",
-          "slot": "gants",
+          "id": "samurai_gloves_03",
+          "slot": "gloves",
           "name": "Kote du shogun"
         },
         {
-          "id": "sa_bottes_01",
-          "slot": "bottes",
+          "id": "samurai_boots_01",
+          "slot": "boots",
           "name": "Kogake noirs"
         },
         {
-          "id": "sa_bottes_02",
-          "slot": "bottes",
+          "id": "samurai_boots_02",
+          "slot": "boots",
           "name": "Waraji de ronin"
         },
         {
-          "id": "sa_bottes_03",
-          "slot": "bottes",
+          "id": "samurai_boots_03",
+          "slot": "boots",
           "name": "Kogake du shogun"
         },
         {
-          "id": "sa_dos_01",
-          "slot": "dos",
+          "id": "samurai_back_01",
+          "slot": "back",
           "name": "Katana"
         },
         {
-          "id": "sa_dos_02",
-          "slot": "dos",
+          "id": "samurai_back_02",
+          "slot": "back",
           "name": "Sabre et balluchon"
         },
         {
-          "id": "sa_dos_03",
-          "slot": "dos",
+          "id": "samurai_back_03",
+          "slot": "back",
           "name": "Banniere du shogun"
         },
         {
-          "id": "sa_ecusson_01",
-          "slot": "ecusson",
+          "id": "samurai_patch_01",
+          "slot": "patch",
           "name": "Mon bleu"
         },
         {
-          "id": "sa_ecusson_02",
-          "slot": "ecusson",
+          "id": "samurai_patch_02",
+          "slot": "patch",
           "name": "Lune de ronin"
         },
         {
-          "id": "sa_ecusson_03",
-          "slot": "ecusson",
+          "id": "samurai_patch_03",
+          "slot": "patch",
           "name": "Mon du shogun"
         }
       ],
@@ -1824,170 +1818,169 @@
           "number": 1,
           "name": "Samouraï",
           "pieces": {
-            "casque": "sa_casque_01",
-            "visage": "sa_visage_01",
-            "haut": "sa_haut_01",
-            "pantalon": "sa_pantalon_01",
-            "gants": "sa_gants_01",
-            "bottes": "sa_bottes_01",
-            "dos": "sa_dos_01",
-            "ecusson": "sa_ecusson_01"
+            "helmet": "samurai_helmet_01",
+            "face": "samurai_face_01",
+            "top": "samurai_top_01",
+            "pants": "samurai_pants_01",
+            "gloves": "samurai_gloves_01",
+            "boots": "samurai_boots_01",
+            "back": "samurai_back_01",
+            "patch": "samurai_patch_01"
           }
         },
         {
           "number": 2,
           "name": "Ronin",
           "pieces": {
-            "casque": "sa_casque_02",
-            "visage": "sa_visage_02",
-            "haut": "sa_haut_02",
-            "pantalon": "sa_pantalon_02",
-            "gants": "sa_gants_02",
-            "bottes": "sa_bottes_02",
-            "dos": "sa_dos_02",
-            "ecusson": "sa_ecusson_02"
+            "helmet": "samurai_helmet_02",
+            "face": "samurai_face_02",
+            "top": "samurai_top_02",
+            "pants": "samurai_pants_02",
+            "gloves": "samurai_gloves_02",
+            "boots": "samurai_boots_02",
+            "back": "samurai_back_02",
+            "patch": "samurai_patch_02"
           }
         },
         {
           "number": 3,
           "name": "Shogun",
           "pieces": {
-            "casque": "sa_casque_03",
-            "visage": "sa_visage_03",
-            "haut": "sa_haut_03",
-            "pantalon": "sa_pantalon_03",
-            "gants": "sa_gants_03",
-            "bottes": "sa_bottes_03",
-            "dos": "sa_dos_03",
-            "ecusson": "sa_ecusson_03"
+            "helmet": "samurai_helmet_03",
+            "face": "samurai_face_03",
+            "top": "samurai_top_03",
+            "pants": "samurai_pants_03",
+            "gloves": "samurai_gloves_03",
+            "boots": "samurai_boots_03",
+            "back": "samurai_back_03",
+            "patch": "samurai_patch_03"
           }
         }
       ]
     },
     {
       "id": "pirates",
-      "file": "pirates",
       "name": "Pirates",
       "category": "Historique",
       "pieces": [
         {
-          "id": "pi_casque_01",
-          "slot": "casque",
+          "id": "pirates_helmet_01",
+          "slot": "helmet",
           "name": "Tricorne de corsaire"
         },
         {
-          "id": "pi_casque_02",
-          "slot": "casque",
+          "id": "pirates_helmet_02",
+          "slot": "helmet",
           "name": "Tricorne de capitaine"
         },
         {
-          "id": "pi_casque_03",
-          "slot": "casque",
+          "id": "pirates_helmet_03",
+          "slot": "helmet",
           "name": "Capuche de flibustier"
         },
         {
-          "id": "pi_visage_01",
-          "slot": "visage",
+          "id": "pirates_face_01",
+          "slot": "face",
           "name": "Foulard noir"
         },
         {
-          "id": "pi_visage_02",
-          "slot": "visage",
+          "id": "pirates_face_02",
+          "slot": "face",
           "name": "Barbe et cache-œil"
         },
         {
-          "id": "pi_visage_03",
-          "slot": "visage",
+          "id": "pirates_face_03",
+          "slot": "face",
           "name": "Foulard de flibustier"
         },
         {
-          "id": "pi_haut_01",
-          "slot": "haut",
+          "id": "pirates_top_01",
+          "slot": "top",
           "name": "Manteau de corsaire"
         },
         {
-          "id": "pi_haut_02",
-          "slot": "haut",
+          "id": "pirates_top_02",
+          "slot": "top",
           "name": "Manteau de capitaine"
         },
         {
-          "id": "pi_haut_03",
-          "slot": "haut",
+          "id": "pirates_top_03",
+          "slot": "top",
           "name": "Gilet de flibustier"
         },
         {
-          "id": "pi_pantalon_01",
-          "slot": "pantalon",
+          "id": "pirates_pants_01",
+          "slot": "pants",
           "name": "Culotte de corsaire"
         },
         {
-          "id": "pi_pantalon_02",
-          "slot": "pantalon",
+          "id": "pirates_pants_02",
+          "slot": "pants",
           "name": "Culotte de capitaine"
         },
         {
-          "id": "pi_pantalon_03",
-          "slot": "pantalon",
+          "id": "pirates_pants_03",
+          "slot": "pants",
           "name": "Braies de flibustier"
         },
         {
-          "id": "pi_gants_01",
-          "slot": "gants",
+          "id": "pirates_gloves_01",
+          "slot": "gloves",
           "name": "Gants de corsaire"
         },
         {
-          "id": "pi_gants_02",
-          "slot": "gants",
+          "id": "pirates_gloves_02",
+          "slot": "gloves",
           "name": "Gants de capitaine"
         },
         {
-          "id": "pi_gants_03",
-          "slot": "gants",
+          "id": "pirates_gloves_03",
+          "slot": "gloves",
           "name": "Mitaines de flibustier"
         },
         {
-          "id": "pi_bottes_01",
-          "slot": "bottes",
+          "id": "pirates_boots_01",
+          "slot": "boots",
           "name": "Bottes de corsaire"
         },
         {
-          "id": "pi_bottes_02",
-          "slot": "bottes",
+          "id": "pirates_boots_02",
+          "slot": "boots",
           "name": "Bottes de capitaine"
         },
         {
-          "id": "pi_bottes_03",
-          "slot": "bottes",
+          "id": "pirates_boots_03",
+          "slot": "boots",
           "name": "Bottes de flibustier"
         },
         {
-          "id": "pi_dos_01",
-          "slot": "dos",
+          "id": "pirates_back_01",
+          "slot": "back",
           "name": "Sabre d'abordage"
         },
         {
-          "id": "pi_dos_02",
-          "slot": "dos",
+          "id": "pirates_back_02",
+          "slot": "back",
           "name": "Perroquet du capitaine"
         },
         {
-          "id": "pi_dos_03",
-          "slot": "dos",
+          "id": "pirates_back_03",
+          "slot": "back",
           "name": "Baril de rhum"
         },
         {
-          "id": "pi_ecusson_01",
-          "slot": "ecusson",
+          "id": "pirates_patch_01",
+          "slot": "patch",
           "name": "Ancre"
         },
         {
-          "id": "pi_ecusson_02",
-          "slot": "ecusson",
+          "id": "pirates_patch_02",
+          "slot": "patch",
           "name": "Tête de mort"
         },
         {
-          "id": "pi_ecusson_03",
-          "slot": "ecusson",
+          "id": "pirates_patch_03",
+          "slot": "patch",
           "name": "Sabres croises"
         }
       ],
@@ -1996,170 +1989,169 @@
           "number": 1,
           "name": "Corsaire",
           "pieces": {
-            "casque": "pi_casque_01",
-            "visage": "pi_visage_01",
-            "haut": "pi_haut_01",
-            "pantalon": "pi_pantalon_01",
-            "gants": "pi_gants_01",
-            "bottes": "pi_bottes_01",
-            "dos": "pi_dos_01",
-            "ecusson": "pi_ecusson_01"
+            "helmet": "pirates_helmet_01",
+            "face": "pirates_face_01",
+            "top": "pirates_top_01",
+            "pants": "pirates_pants_01",
+            "gloves": "pirates_gloves_01",
+            "boots": "pirates_boots_01",
+            "back": "pirates_back_01",
+            "patch": "pirates_patch_01"
           }
         },
         {
           "number": 2,
           "name": "Capitaine",
           "pieces": {
-            "casque": "pi_casque_02",
-            "visage": "pi_visage_02",
-            "haut": "pi_haut_02",
-            "pantalon": "pi_pantalon_02",
-            "gants": "pi_gants_02",
-            "bottes": "pi_bottes_02",
-            "dos": "pi_dos_02",
-            "ecusson": "pi_ecusson_02"
+            "helmet": "pirates_helmet_02",
+            "face": "pirates_face_02",
+            "top": "pirates_top_02",
+            "pants": "pirates_pants_02",
+            "gloves": "pirates_gloves_02",
+            "boots": "pirates_boots_02",
+            "back": "pirates_back_02",
+            "patch": "pirates_patch_02"
           }
         },
         {
           "number": 3,
           "name": "Flibustier",
           "pieces": {
-            "casque": "pi_casque_03",
-            "visage": "pi_visage_03",
-            "haut": "pi_haut_03",
-            "pantalon": "pi_pantalon_03",
-            "gants": "pi_gants_03",
-            "bottes": "pi_bottes_03",
-            "dos": "pi_dos_03",
-            "ecusson": "pi_ecusson_03"
+            "helmet": "pirates_helmet_03",
+            "face": "pirates_face_03",
+            "top": "pirates_top_03",
+            "pants": "pirates_pants_03",
+            "gloves": "pirates_gloves_03",
+            "boots": "pirates_boots_03",
+            "back": "pirates_back_03",
+            "patch": "pirates_patch_03"
           }
         }
       ]
     },
     {
-      "id": "alchimistes",
-      "file": "alchemists",
+      "id": "alchemists",
       "name": "Alchimistes",
       "category": "Originales",
       "pieces": [
         {
-          "id": "al_casque_01",
-          "slot": "casque",
+          "id": "alchemists_helmet_01",
+          "slot": "helmet",
           "name": "Alchimiste au capuchon"
         },
         {
-          "id": "al_visage_01",
-          "slot": "visage",
+          "id": "alchemists_face_01",
+          "slot": "face",
           "name": "Alchimiste au capuchon"
         },
         {
-          "id": "al_haut_01",
-          "slot": "haut",
+          "id": "alchemists_top_01",
+          "slot": "top",
           "name": "Alchimiste au capuchon"
         },
         {
-          "id": "al_pantalon_01",
-          "slot": "pantalon",
+          "id": "alchemists_pants_01",
+          "slot": "pants",
           "name": "Alchimiste au capuchon"
         },
         {
-          "id": "al_gants_01",
-          "slot": "gants",
+          "id": "alchemists_gloves_01",
+          "slot": "gloves",
           "name": "Alchimiste au capuchon"
         },
         {
-          "id": "al_bottes_01",
-          "slot": "bottes",
+          "id": "alchemists_boots_01",
+          "slot": "boots",
           "name": "Alchimiste au capuchon"
         },
         {
-          "id": "al_dos_01",
-          "slot": "dos",
+          "id": "alchemists_back_01",
+          "slot": "back",
           "name": "Alchimiste au capuchon"
         },
         {
-          "id": "al_ecusson_01",
-          "slot": "ecusson",
+          "id": "alchemists_patch_01",
+          "slot": "patch",
           "name": "Alchimiste au capuchon"
         },
         {
-          "id": "al_casque_02",
-          "slot": "casque",
+          "id": "alchemists_helmet_02",
+          "slot": "helmet",
           "name": "Docteur de la peste"
         },
         {
-          "id": "al_visage_02",
-          "slot": "visage",
+          "id": "alchemists_face_02",
+          "slot": "face",
           "name": "Docteur de la peste"
         },
         {
-          "id": "al_haut_02",
-          "slot": "haut",
+          "id": "alchemists_top_02",
+          "slot": "top",
           "name": "Docteur de la peste"
         },
         {
-          "id": "al_pantalon_02",
-          "slot": "pantalon",
+          "id": "alchemists_pants_02",
+          "slot": "pants",
           "name": "Docteur de la peste"
         },
         {
-          "id": "al_gants_02",
-          "slot": "gants",
+          "id": "alchemists_gloves_02",
+          "slot": "gloves",
           "name": "Docteur de la peste"
         },
         {
-          "id": "al_bottes_02",
-          "slot": "bottes",
+          "id": "alchemists_boots_02",
+          "slot": "boots",
           "name": "Docteur de la peste"
         },
         {
-          "id": "al_dos_02",
-          "slot": "dos",
+          "id": "alchemists_back_02",
+          "slot": "back",
           "name": "Docteur de la peste"
         },
         {
-          "id": "al_ecusson_02",
-          "slot": "ecusson",
+          "id": "alchemists_patch_02",
+          "slot": "patch",
           "name": "Docteur de la peste"
         },
         {
-          "id": "al_casque_03",
-          "slot": "casque",
+          "id": "alchemists_helmet_03",
+          "slot": "helmet",
           "name": "Savant fou"
         },
         {
-          "id": "al_visage_03",
-          "slot": "visage",
+          "id": "alchemists_face_03",
+          "slot": "face",
           "name": "Savant fou"
         },
         {
-          "id": "al_haut_03",
-          "slot": "haut",
+          "id": "alchemists_top_03",
+          "slot": "top",
           "name": "Savant fou"
         },
         {
-          "id": "al_pantalon_03",
-          "slot": "pantalon",
+          "id": "alchemists_pants_03",
+          "slot": "pants",
           "name": "Savant fou"
         },
         {
-          "id": "al_gants_03",
-          "slot": "gants",
+          "id": "alchemists_gloves_03",
+          "slot": "gloves",
           "name": "Savant fou"
         },
         {
-          "id": "al_bottes_03",
-          "slot": "bottes",
+          "id": "alchemists_boots_03",
+          "slot": "boots",
           "name": "Savant fou"
         },
         {
-          "id": "al_dos_03",
-          "slot": "dos",
+          "id": "alchemists_back_03",
+          "slot": "back",
           "name": "Savant fou"
         },
         {
-          "id": "al_ecusson_03",
-          "slot": "ecusson",
+          "id": "alchemists_patch_03",
+          "slot": "patch",
           "name": "Savant fou"
         }
       ],
@@ -2168,170 +2160,169 @@
           "number": 1,
           "name": "Alchimiste au capuchon",
           "pieces": {
-            "casque": "al_casque_01",
-            "visage": "al_visage_01",
-            "haut": "al_haut_01",
-            "pantalon": "al_pantalon_01",
-            "gants": "al_gants_01",
-            "bottes": "al_bottes_01",
-            "dos": "al_dos_01",
-            "ecusson": "al_ecusson_01"
+            "helmet": "alchemists_helmet_01",
+            "face": "alchemists_face_01",
+            "top": "alchemists_top_01",
+            "pants": "alchemists_pants_01",
+            "gloves": "alchemists_gloves_01",
+            "boots": "alchemists_boots_01",
+            "back": "alchemists_back_01",
+            "patch": "alchemists_patch_01"
           }
         },
         {
           "number": 2,
           "name": "Docteur de la peste",
           "pieces": {
-            "casque": "al_casque_02",
-            "visage": "al_visage_02",
-            "haut": "al_haut_02",
-            "pantalon": "al_pantalon_02",
-            "gants": "al_gants_02",
-            "bottes": "al_bottes_02",
-            "dos": "al_dos_02",
-            "ecusson": "al_ecusson_02"
+            "helmet": "alchemists_helmet_02",
+            "face": "alchemists_face_02",
+            "top": "alchemists_top_02",
+            "pants": "alchemists_pants_02",
+            "gloves": "alchemists_gloves_02",
+            "boots": "alchemists_boots_02",
+            "back": "alchemists_back_02",
+            "patch": "alchemists_patch_02"
           }
         },
         {
           "number": 3,
           "name": "Savant fou",
           "pieces": {
-            "casque": "al_casque_03",
-            "visage": "al_visage_03",
-            "haut": "al_haut_03",
-            "pantalon": "al_pantalon_03",
-            "gants": "al_gants_03",
-            "bottes": "al_bottes_03",
-            "dos": "al_dos_03",
-            "ecusson": "al_ecusson_03"
+            "helmet": "alchemists_helmet_03",
+            "face": "alchemists_face_03",
+            "top": "alchemists_top_03",
+            "pants": "alchemists_pants_03",
+            "gloves": "alchemists_gloves_03",
+            "boots": "alchemists_boots_03",
+            "back": "alchemists_back_03",
+            "patch": "alchemists_patch_03"
           }
         }
       ]
     },
     {
-      "id": "mecaniciens",
-      "file": "mechanics",
+      "id": "mechanics",
       "name": "Mécaniciens",
       "category": "Originales",
       "pieces": [
         {
-          "id": "me_casque_01",
-          "slot": "casque",
+          "id": "mechanics_helmet_01",
+          "slot": "helmet",
           "name": "Ingénieur"
         },
         {
-          "id": "me_visage_01",
-          "slot": "visage",
+          "id": "mechanics_face_01",
+          "slot": "face",
           "name": "Ingénieur"
         },
         {
-          "id": "me_haut_01",
-          "slot": "haut",
+          "id": "mechanics_top_01",
+          "slot": "top",
           "name": "Ingénieur"
         },
         {
-          "id": "me_pantalon_01",
-          "slot": "pantalon",
+          "id": "mechanics_pants_01",
+          "slot": "pants",
           "name": "Ingénieur"
         },
         {
-          "id": "me_gants_01",
-          "slot": "gants",
+          "id": "mechanics_gloves_01",
+          "slot": "gloves",
           "name": "Ingénieur"
         },
         {
-          "id": "me_bottes_01",
-          "slot": "bottes",
+          "id": "mechanics_boots_01",
+          "slot": "boots",
           "name": "Ingénieur"
         },
         {
-          "id": "me_dos_01",
-          "slot": "dos",
+          "id": "mechanics_back_01",
+          "slot": "back",
           "name": "Ingénieur"
         },
         {
-          "id": "me_ecusson_01",
-          "slot": "ecusson",
+          "id": "mechanics_patch_01",
+          "slot": "patch",
           "name": "Ingénieur"
         },
         {
-          "id": "me_casque_02",
-          "slot": "casque",
+          "id": "mechanics_helmet_02",
+          "slot": "helmet",
           "name": "Bricoleur"
         },
         {
-          "id": "me_visage_02",
-          "slot": "visage",
+          "id": "mechanics_face_02",
+          "slot": "face",
           "name": "Bricoleur"
         },
         {
-          "id": "me_haut_02",
-          "slot": "haut",
+          "id": "mechanics_top_02",
+          "slot": "top",
           "name": "Bricoleur"
         },
         {
-          "id": "me_pantalon_02",
-          "slot": "pantalon",
+          "id": "mechanics_pants_02",
+          "slot": "pants",
           "name": "Bricoleur"
         },
         {
-          "id": "me_gants_02",
-          "slot": "gants",
+          "id": "mechanics_gloves_02",
+          "slot": "gloves",
           "name": "Bricoleur"
         },
         {
-          "id": "me_bottes_02",
-          "slot": "bottes",
+          "id": "mechanics_boots_02",
+          "slot": "boots",
           "name": "Bricoleur"
         },
         {
-          "id": "me_dos_02",
-          "slot": "dos",
+          "id": "mechanics_back_02",
+          "slot": "back",
           "name": "Bricoleur"
         },
         {
-          "id": "me_ecusson_02",
-          "slot": "ecusson",
+          "id": "mechanics_patch_02",
+          "slot": "patch",
           "name": "Bricoleur"
         },
         {
-          "id": "me_casque_03",
-          "slot": "casque",
+          "id": "mechanics_helmet_03",
+          "slot": "helmet",
           "name": "Soudeur"
         },
         {
-          "id": "me_visage_03",
-          "slot": "visage",
+          "id": "mechanics_face_03",
+          "slot": "face",
           "name": "Soudeur"
         },
         {
-          "id": "me_haut_03",
-          "slot": "haut",
+          "id": "mechanics_top_03",
+          "slot": "top",
           "name": "Soudeur"
         },
         {
-          "id": "me_pantalon_03",
-          "slot": "pantalon",
+          "id": "mechanics_pants_03",
+          "slot": "pants",
           "name": "Soudeur"
         },
         {
-          "id": "me_gants_03",
-          "slot": "gants",
+          "id": "mechanics_gloves_03",
+          "slot": "gloves",
           "name": "Soudeur"
         },
         {
-          "id": "me_bottes_03",
-          "slot": "bottes",
+          "id": "mechanics_boots_03",
+          "slot": "boots",
           "name": "Soudeur"
         },
         {
-          "id": "me_dos_03",
-          "slot": "dos",
+          "id": "mechanics_back_03",
+          "slot": "back",
           "name": "Soudeur"
         },
         {
-          "id": "me_ecusson_03",
-          "slot": "ecusson",
+          "id": "mechanics_patch_03",
+          "slot": "patch",
           "name": "Soudeur"
         }
       ],
@@ -2340,170 +2331,169 @@
           "number": 1,
           "name": "Ingénieur",
           "pieces": {
-            "casque": "me_casque_01",
-            "visage": "me_visage_01",
-            "haut": "me_haut_01",
-            "pantalon": "me_pantalon_01",
-            "gants": "me_gants_01",
-            "bottes": "me_bottes_01",
-            "dos": "me_dos_01",
-            "ecusson": "me_ecusson_01"
+            "helmet": "mechanics_helmet_01",
+            "face": "mechanics_face_01",
+            "top": "mechanics_top_01",
+            "pants": "mechanics_pants_01",
+            "gloves": "mechanics_gloves_01",
+            "boots": "mechanics_boots_01",
+            "back": "mechanics_back_01",
+            "patch": "mechanics_patch_01"
           }
         },
         {
           "number": 2,
           "name": "Bricoleur",
           "pieces": {
-            "casque": "me_casque_02",
-            "visage": "me_visage_02",
-            "haut": "me_haut_02",
-            "pantalon": "me_pantalon_02",
-            "gants": "me_gants_02",
-            "bottes": "me_bottes_02",
-            "dos": "me_dos_02",
-            "ecusson": "me_ecusson_02"
+            "helmet": "mechanics_helmet_02",
+            "face": "mechanics_face_02",
+            "top": "mechanics_top_02",
+            "pants": "mechanics_pants_02",
+            "gloves": "mechanics_gloves_02",
+            "boots": "mechanics_boots_02",
+            "back": "mechanics_back_02",
+            "patch": "mechanics_patch_02"
           }
         },
         {
           "number": 3,
           "name": "Soudeur",
           "pieces": {
-            "casque": "me_casque_03",
-            "visage": "me_visage_03",
-            "haut": "me_haut_03",
-            "pantalon": "me_pantalon_03",
-            "gants": "me_gants_03",
-            "bottes": "me_bottes_03",
-            "dos": "me_dos_03",
-            "ecusson": "me_ecusson_03"
+            "helmet": "mechanics_helmet_03",
+            "face": "mechanics_face_03",
+            "top": "mechanics_top_03",
+            "pants": "mechanics_pants_03",
+            "gloves": "mechanics_gloves_03",
+            "boots": "mechanics_boots_03",
+            "back": "mechanics_back_03",
+            "patch": "mechanics_patch_03"
           }
         }
       ]
     },
     {
-      "id": "explorateurs",
-      "file": "explorers",
+      "id": "explorers",
       "name": "Explorateurs",
       "category": "Originales",
       "pieces": [
         {
-          "id": "ex_casque_01",
-          "slot": "casque",
+          "id": "explorers_helmet_01",
+          "slot": "helmet",
           "name": "Aventurier"
         },
         {
-          "id": "ex_visage_01",
-          "slot": "visage",
+          "id": "explorers_face_01",
+          "slot": "face",
           "name": "Aventurier"
         },
         {
-          "id": "ex_haut_01",
-          "slot": "haut",
+          "id": "explorers_top_01",
+          "slot": "top",
           "name": "Aventurier"
         },
         {
-          "id": "ex_pantalon_01",
-          "slot": "pantalon",
+          "id": "explorers_pants_01",
+          "slot": "pants",
           "name": "Aventurier"
         },
         {
-          "id": "ex_gants_01",
-          "slot": "gants",
+          "id": "explorers_gloves_01",
+          "slot": "gloves",
           "name": "Aventurier"
         },
         {
-          "id": "ex_bottes_01",
-          "slot": "bottes",
+          "id": "explorers_boots_01",
+          "slot": "boots",
           "name": "Aventurier"
         },
         {
-          "id": "ex_dos_01",
-          "slot": "dos",
+          "id": "explorers_back_01",
+          "slot": "back",
           "name": "Aventurier"
         },
         {
-          "id": "ex_ecusson_01",
-          "slot": "ecusson",
+          "id": "explorers_patch_01",
+          "slot": "patch",
           "name": "Aventurier"
         },
         {
-          "id": "ex_casque_02",
-          "slot": "casque",
+          "id": "explorers_helmet_02",
+          "slot": "helmet",
           "name": "Archéologue"
         },
         {
-          "id": "ex_visage_02",
-          "slot": "visage",
+          "id": "explorers_face_02",
+          "slot": "face",
           "name": "Archéologue"
         },
         {
-          "id": "ex_haut_02",
-          "slot": "haut",
+          "id": "explorers_top_02",
+          "slot": "top",
           "name": "Archéologue"
         },
         {
-          "id": "ex_pantalon_02",
-          "slot": "pantalon",
+          "id": "explorers_pants_02",
+          "slot": "pants",
           "name": "Archéologue"
         },
         {
-          "id": "ex_gants_02",
-          "slot": "gants",
+          "id": "explorers_gloves_02",
+          "slot": "gloves",
           "name": "Archéologue"
         },
         {
-          "id": "ex_bottes_02",
-          "slot": "bottes",
+          "id": "explorers_boots_02",
+          "slot": "boots",
           "name": "Archéologue"
         },
         {
-          "id": "ex_dos_02",
-          "slot": "dos",
+          "id": "explorers_back_02",
+          "slot": "back",
           "name": "Archéologue"
         },
         {
-          "id": "ex_ecusson_02",
-          "slot": "ecusson",
+          "id": "explorers_patch_02",
+          "slot": "patch",
           "name": "Archéologue"
         },
         {
-          "id": "ex_casque_03",
-          "slot": "casque",
+          "id": "explorers_helmet_03",
+          "slot": "helmet",
           "name": "Cartographe mineur"
         },
         {
-          "id": "ex_visage_03",
-          "slot": "visage",
+          "id": "explorers_face_03",
+          "slot": "face",
           "name": "Cartographe mineur"
         },
         {
-          "id": "ex_haut_03",
-          "slot": "haut",
+          "id": "explorers_top_03",
+          "slot": "top",
           "name": "Cartographe mineur"
         },
         {
-          "id": "ex_pantalon_03",
-          "slot": "pantalon",
+          "id": "explorers_pants_03",
+          "slot": "pants",
           "name": "Cartographe mineur"
         },
         {
-          "id": "ex_gants_03",
-          "slot": "gants",
+          "id": "explorers_gloves_03",
+          "slot": "gloves",
           "name": "Cartographe mineur"
         },
         {
-          "id": "ex_bottes_03",
-          "slot": "bottes",
+          "id": "explorers_boots_03",
+          "slot": "boots",
           "name": "Cartographe mineur"
         },
         {
-          "id": "ex_dos_03",
-          "slot": "dos",
+          "id": "explorers_back_03",
+          "slot": "back",
           "name": "Cartographe mineur"
         },
         {
-          "id": "ex_ecusson_03",
-          "slot": "ecusson",
+          "id": "explorers_patch_03",
+          "slot": "patch",
           "name": "Cartographe mineur"
         }
       ],
@@ -2512,170 +2502,169 @@
           "number": 1,
           "name": "Aventurier",
           "pieces": {
-            "casque": "ex_casque_01",
-            "visage": "ex_visage_01",
-            "haut": "ex_haut_01",
-            "pantalon": "ex_pantalon_01",
-            "gants": "ex_gants_01",
-            "bottes": "ex_bottes_01",
-            "dos": "ex_dos_01",
-            "ecusson": "ex_ecusson_01"
+            "helmet": "explorers_helmet_01",
+            "face": "explorers_face_01",
+            "top": "explorers_top_01",
+            "pants": "explorers_pants_01",
+            "gloves": "explorers_gloves_01",
+            "boots": "explorers_boots_01",
+            "back": "explorers_back_01",
+            "patch": "explorers_patch_01"
           }
         },
         {
           "number": 2,
           "name": "Archéologue",
           "pieces": {
-            "casque": "ex_casque_02",
-            "visage": "ex_visage_02",
-            "haut": "ex_haut_02",
-            "pantalon": "ex_pantalon_02",
-            "gants": "ex_gants_02",
-            "bottes": "ex_bottes_02",
-            "dos": "ex_dos_02",
-            "ecusson": "ex_ecusson_02"
+            "helmet": "explorers_helmet_02",
+            "face": "explorers_face_02",
+            "top": "explorers_top_02",
+            "pants": "explorers_pants_02",
+            "gloves": "explorers_gloves_02",
+            "boots": "explorers_boots_02",
+            "back": "explorers_back_02",
+            "patch": "explorers_patch_02"
           }
         },
         {
           "number": 3,
           "name": "Cartographe mineur",
           "pieces": {
-            "casque": "ex_casque_03",
-            "visage": "ex_visage_03",
-            "haut": "ex_haut_03",
-            "pantalon": "ex_pantalon_03",
-            "gants": "ex_gants_03",
-            "bottes": "ex_bottes_03",
-            "dos": "ex_dos_03",
-            "ecusson": "ex_ecusson_03"
+            "helmet": "explorers_helmet_03",
+            "face": "explorers_face_03",
+            "top": "explorers_top_03",
+            "pants": "explorers_pants_03",
+            "gloves": "explorers_gloves_03",
+            "boots": "explorers_boots_03",
+            "back": "explorers_back_03",
+            "patch": "explorers_patch_03"
           }
         }
       ]
     },
     {
-      "id": "survivants",
-      "file": "survivors",
+      "id": "survivors",
       "name": "Survivants",
       "category": "Originales",
       "pieces": [
         {
-          "id": "su_casque_01",
-          "slot": "casque",
+          "id": "survivors_helmet_01",
+          "slot": "helmet",
           "name": "Survivant masque"
         },
         {
-          "id": "su_visage_01",
-          "slot": "visage",
+          "id": "survivors_face_01",
+          "slot": "face",
           "name": "Survivant masque"
         },
         {
-          "id": "su_haut_01",
-          "slot": "haut",
+          "id": "survivors_top_01",
+          "slot": "top",
           "name": "Survivant masque"
         },
         {
-          "id": "su_pantalon_01",
-          "slot": "pantalon",
+          "id": "survivors_pants_01",
+          "slot": "pants",
           "name": "Survivant masque"
         },
         {
-          "id": "su_gants_01",
-          "slot": "gants",
+          "id": "survivors_gloves_01",
+          "slot": "gloves",
           "name": "Survivant masque"
         },
         {
-          "id": "su_bottes_01",
-          "slot": "bottes",
+          "id": "survivors_boots_01",
+          "slot": "boots",
           "name": "Survivant masque"
         },
         {
-          "id": "su_dos_01",
-          "slot": "dos",
+          "id": "survivors_back_01",
+          "slot": "back",
           "name": "Survivant masque"
         },
         {
-          "id": "su_ecusson_01",
-          "slot": "ecusson",
+          "id": "survivors_patch_01",
+          "slot": "patch",
           "name": "Survivant masque"
         },
         {
-          "id": "su_casque_02",
-          "slot": "casque",
+          "id": "survivors_helmet_02",
+          "slot": "helmet",
           "name": "Éclaireur des ruines"
         },
         {
-          "id": "su_visage_02",
-          "slot": "visage",
+          "id": "survivors_face_02",
+          "slot": "face",
           "name": "Éclaireur des ruines"
         },
         {
-          "id": "su_haut_02",
-          "slot": "haut",
+          "id": "survivors_top_02",
+          "slot": "top",
           "name": "Éclaireur des ruines"
         },
         {
-          "id": "su_pantalon_02",
-          "slot": "pantalon",
+          "id": "survivors_pants_02",
+          "slot": "pants",
           "name": "Éclaireur des ruines"
         },
         {
-          "id": "su_gants_02",
-          "slot": "gants",
+          "id": "survivors_gloves_02",
+          "slot": "gloves",
           "name": "Éclaireur des ruines"
         },
         {
-          "id": "su_bottes_02",
-          "slot": "bottes",
+          "id": "survivors_boots_02",
+          "slot": "boots",
           "name": "Éclaireur des ruines"
         },
         {
-          "id": "su_dos_02",
-          "slot": "dos",
+          "id": "survivors_back_02",
+          "slot": "back",
           "name": "Éclaireur des ruines"
         },
         {
-          "id": "su_ecusson_02",
-          "slot": "ecusson",
+          "id": "survivors_patch_02",
+          "slot": "patch",
           "name": "Éclaireur des ruines"
         },
         {
-          "id": "su_casque_03",
-          "slot": "casque",
+          "id": "survivors_helmet_03",
+          "slot": "helmet",
           "name": "Récupérateur"
         },
         {
-          "id": "su_visage_03",
-          "slot": "visage",
+          "id": "survivors_face_03",
+          "slot": "face",
           "name": "Récupérateur"
         },
         {
-          "id": "su_haut_03",
-          "slot": "haut",
+          "id": "survivors_top_03",
+          "slot": "top",
           "name": "Récupérateur"
         },
         {
-          "id": "su_pantalon_03",
-          "slot": "pantalon",
+          "id": "survivors_pants_03",
+          "slot": "pants",
           "name": "Récupérateur"
         },
         {
-          "id": "su_gants_03",
-          "slot": "gants",
+          "id": "survivors_gloves_03",
+          "slot": "gloves",
           "name": "Récupérateur"
         },
         {
-          "id": "su_bottes_03",
-          "slot": "bottes",
+          "id": "survivors_boots_03",
+          "slot": "boots",
           "name": "Récupérateur"
         },
         {
-          "id": "su_dos_03",
-          "slot": "dos",
+          "id": "survivors_back_03",
+          "slot": "back",
           "name": "Récupérateur"
         },
         {
-          "id": "su_ecusson_03",
-          "slot": "ecusson",
+          "id": "survivors_patch_03",
+          "slot": "patch",
           "name": "Récupérateur"
         }
       ],
@@ -2684,170 +2673,169 @@
           "number": 1,
           "name": "Survivant masque",
           "pieces": {
-            "casque": "su_casque_01",
-            "visage": "su_visage_01",
-            "haut": "su_haut_01",
-            "pantalon": "su_pantalon_01",
-            "gants": "su_gants_01",
-            "bottes": "su_bottes_01",
-            "dos": "su_dos_01",
-            "ecusson": "su_ecusson_01"
+            "helmet": "survivors_helmet_01",
+            "face": "survivors_face_01",
+            "top": "survivors_top_01",
+            "pants": "survivors_pants_01",
+            "gloves": "survivors_gloves_01",
+            "boots": "survivors_boots_01",
+            "back": "survivors_back_01",
+            "patch": "survivors_patch_01"
           }
         },
         {
           "number": 2,
           "name": "Éclaireur des ruines",
           "pieces": {
-            "casque": "su_casque_02",
-            "visage": "su_visage_02",
-            "haut": "su_haut_02",
-            "pantalon": "su_pantalon_02",
-            "gants": "su_gants_02",
-            "bottes": "su_bottes_02",
-            "dos": "su_dos_02",
-            "ecusson": "su_ecusson_02"
+            "helmet": "survivors_helmet_02",
+            "face": "survivors_face_02",
+            "top": "survivors_top_02",
+            "pants": "survivors_pants_02",
+            "gloves": "survivors_gloves_02",
+            "boots": "survivors_boots_02",
+            "back": "survivors_back_02",
+            "patch": "survivors_patch_02"
           }
         },
         {
           "number": 3,
           "name": "Récupérateur",
           "pieces": {
-            "casque": "su_casque_03",
-            "visage": "su_visage_03",
-            "haut": "su_haut_03",
-            "pantalon": "su_pantalon_03",
-            "gants": "su_gants_03",
-            "bottes": "su_bottes_03",
-            "dos": "su_dos_03",
-            "ecusson": "su_ecusson_03"
+            "helmet": "survivors_helmet_03",
+            "face": "survivors_face_03",
+            "top": "survivors_top_03",
+            "pants": "survivors_pants_03",
+            "gloves": "survivors_gloves_03",
+            "boots": "survivors_boots_03",
+            "back": "survivors_back_03",
+            "patch": "survivors_patch_03"
           }
         }
       ]
     },
     {
-      "id": "cultes",
-      "file": "cults",
+      "id": "cults",
       "name": "Cultes et sectes",
       "category": "Originales",
       "pieces": [
         {
-          "id": "cu_casque_01",
-          "slot": "casque",
+          "id": "cults_helmet_01",
+          "slot": "helmet",
           "name": "Secte de l'œil"
         },
         {
-          "id": "cu_visage_01",
-          "slot": "visage",
+          "id": "cults_face_01",
+          "slot": "face",
           "name": "Secte de l'œil"
         },
         {
-          "id": "cu_haut_01",
-          "slot": "haut",
+          "id": "cults_top_01",
+          "slot": "top",
           "name": "Secte de l'œil"
         },
         {
-          "id": "cu_pantalon_01",
-          "slot": "pantalon",
+          "id": "cults_pants_01",
+          "slot": "pants",
           "name": "Secte de l'œil"
         },
         {
-          "id": "cu_gants_01",
-          "slot": "gants",
+          "id": "cults_gloves_01",
+          "slot": "gloves",
           "name": "Secte de l'œil"
         },
         {
-          "id": "cu_bottes_01",
-          "slot": "bottes",
+          "id": "cults_boots_01",
+          "slot": "boots",
           "name": "Secte de l'œil"
         },
         {
-          "id": "cu_dos_01",
-          "slot": "dos",
+          "id": "cults_back_01",
+          "slot": "back",
           "name": "Secte de l'œil"
         },
         {
-          "id": "cu_ecusson_01",
-          "slot": "ecusson",
+          "id": "cults_patch_01",
+          "slot": "patch",
           "name": "Secte de l'œil"
         },
         {
-          "id": "cu_casque_02",
-          "slot": "casque",
+          "id": "cults_helmet_02",
+          "slot": "helmet",
           "name": "Ordre de la couronne noire"
         },
         {
-          "id": "cu_visage_02",
-          "slot": "visage",
+          "id": "cults_face_02",
+          "slot": "face",
           "name": "Ordre de la couronne noire"
         },
         {
-          "id": "cu_haut_02",
-          "slot": "haut",
+          "id": "cults_top_02",
+          "slot": "top",
           "name": "Ordre de la couronne noire"
         },
         {
-          "id": "cu_pantalon_02",
-          "slot": "pantalon",
+          "id": "cults_pants_02",
+          "slot": "pants",
           "name": "Ordre de la couronne noire"
         },
         {
-          "id": "cu_gants_02",
-          "slot": "gants",
+          "id": "cults_gloves_02",
+          "slot": "gloves",
           "name": "Ordre de la couronne noire"
         },
         {
-          "id": "cu_bottes_02",
-          "slot": "bottes",
+          "id": "cults_boots_02",
+          "slot": "boots",
           "name": "Ordre de la couronne noire"
         },
         {
-          "id": "cu_dos_02",
-          "slot": "dos",
+          "id": "cults_back_02",
+          "slot": "back",
           "name": "Ordre de la couronne noire"
         },
         {
-          "id": "cu_ecusson_02",
-          "slot": "ecusson",
+          "id": "cults_patch_02",
+          "slot": "patch",
           "name": "Ordre de la couronne noire"
         },
         {
-          "id": "cu_casque_03",
-          "slot": "casque",
+          "id": "cults_helmet_03",
+          "slot": "helmet",
           "name": "Clergé écarlate"
         },
         {
-          "id": "cu_visage_03",
-          "slot": "visage",
+          "id": "cults_face_03",
+          "slot": "face",
           "name": "Clergé écarlate"
         },
         {
-          "id": "cu_haut_03",
-          "slot": "haut",
+          "id": "cults_top_03",
+          "slot": "top",
           "name": "Clergé écarlate"
         },
         {
-          "id": "cu_pantalon_03",
-          "slot": "pantalon",
+          "id": "cults_pants_03",
+          "slot": "pants",
           "name": "Clergé écarlate"
         },
         {
-          "id": "cu_gants_03",
-          "slot": "gants",
+          "id": "cults_gloves_03",
+          "slot": "gloves",
           "name": "Clergé écarlate"
         },
         {
-          "id": "cu_bottes_03",
-          "slot": "bottes",
+          "id": "cults_boots_03",
+          "slot": "boots",
           "name": "Clergé écarlate"
         },
         {
-          "id": "cu_dos_03",
-          "slot": "dos",
+          "id": "cults_back_03",
+          "slot": "back",
           "name": "Clergé écarlate"
         },
         {
-          "id": "cu_ecusson_03",
-          "slot": "ecusson",
+          "id": "cults_patch_03",
+          "slot": "patch",
           "name": "Clergé écarlate"
         }
       ],
@@ -2856,170 +2844,169 @@
           "number": 1,
           "name": "Secte de l'œil",
           "pieces": {
-            "casque": "cu_casque_01",
-            "visage": "cu_visage_01",
-            "haut": "cu_haut_01",
-            "pantalon": "cu_pantalon_01",
-            "gants": "cu_gants_01",
-            "bottes": "cu_bottes_01",
-            "dos": "cu_dos_01",
-            "ecusson": "cu_ecusson_01"
+            "helmet": "cults_helmet_01",
+            "face": "cults_face_01",
+            "top": "cults_top_01",
+            "pants": "cults_pants_01",
+            "gloves": "cults_gloves_01",
+            "boots": "cults_boots_01",
+            "back": "cults_back_01",
+            "patch": "cults_patch_01"
           }
         },
         {
           "number": 2,
           "name": "Ordre de la couronne noire",
           "pieces": {
-            "casque": "cu_casque_02",
-            "visage": "cu_visage_02",
-            "haut": "cu_haut_02",
-            "pantalon": "cu_pantalon_02",
-            "gants": "cu_gants_02",
-            "bottes": "cu_bottes_02",
-            "dos": "cu_dos_02",
-            "ecusson": "cu_ecusson_02"
+            "helmet": "cults_helmet_02",
+            "face": "cults_face_02",
+            "top": "cults_top_02",
+            "pants": "cults_pants_02",
+            "gloves": "cults_gloves_02",
+            "boots": "cults_boots_02",
+            "back": "cults_back_02",
+            "patch": "cults_patch_02"
           }
         },
         {
           "number": 3,
           "name": "Clergé écarlate",
           "pieces": {
-            "casque": "cu_casque_03",
-            "visage": "cu_visage_03",
-            "haut": "cu_haut_03",
-            "pantalon": "cu_pantalon_03",
-            "gants": "cu_gants_03",
-            "bottes": "cu_bottes_03",
-            "dos": "cu_dos_03",
-            "ecusson": "cu_ecusson_03"
+            "helmet": "cults_helmet_03",
+            "face": "cults_face_03",
+            "top": "cults_top_03",
+            "pants": "cults_pants_03",
+            "gloves": "cults_gloves_03",
+            "boots": "cults_boots_03",
+            "back": "cults_back_03",
+            "patch": "cults_patch_03"
           }
         }
       ]
     },
     {
-      "id": "gardiens",
-      "file": "guardians",
+      "id": "guardians",
       "name": "Gardiens du Royaume",
       "category": "Originales",
       "pieces": [
         {
-          "id": "ga_casque_01",
-          "slot": "casque",
+          "id": "guardians_helmet_01",
+          "slot": "helmet",
           "name": "Gardien ailé"
         },
         {
-          "id": "ga_visage_01",
-          "slot": "visage",
+          "id": "guardians_face_01",
+          "slot": "face",
           "name": "Gardien ailé"
         },
         {
-          "id": "ga_haut_01",
-          "slot": "haut",
+          "id": "guardians_top_01",
+          "slot": "top",
           "name": "Gardien ailé"
         },
         {
-          "id": "ga_pantalon_01",
-          "slot": "pantalon",
+          "id": "guardians_pants_01",
+          "slot": "pants",
           "name": "Gardien ailé"
         },
         {
-          "id": "ga_gants_01",
-          "slot": "gants",
+          "id": "guardians_gloves_01",
+          "slot": "gloves",
           "name": "Gardien ailé"
         },
         {
-          "id": "ga_bottes_01",
-          "slot": "bottes",
+          "id": "guardians_boots_01",
+          "slot": "boots",
           "name": "Gardien ailé"
         },
         {
-          "id": "ga_dos_01",
-          "slot": "dos",
+          "id": "guardians_back_01",
+          "slot": "back",
           "name": "Gardien ailé"
         },
         {
-          "id": "ga_ecusson_01",
-          "slot": "ecusson",
+          "id": "guardians_patch_01",
+          "slot": "patch",
           "name": "Gardien ailé"
         },
         {
-          "id": "ga_casque_02",
-          "slot": "casque",
+          "id": "guardians_helmet_02",
+          "slot": "helmet",
           "name": "Gardien couronne"
         },
         {
-          "id": "ga_visage_02",
-          "slot": "visage",
+          "id": "guardians_face_02",
+          "slot": "face",
           "name": "Gardien couronne"
         },
         {
-          "id": "ga_haut_02",
-          "slot": "haut",
+          "id": "guardians_top_02",
+          "slot": "top",
           "name": "Gardien couronne"
         },
         {
-          "id": "ga_pantalon_02",
-          "slot": "pantalon",
+          "id": "guardians_pants_02",
+          "slot": "pants",
           "name": "Gardien couronne"
         },
         {
-          "id": "ga_gants_02",
-          "slot": "gants",
+          "id": "guardians_gloves_02",
+          "slot": "gloves",
           "name": "Gardien couronne"
         },
         {
-          "id": "ga_bottes_02",
-          "slot": "bottes",
+          "id": "guardians_boots_02",
+          "slot": "boots",
           "name": "Gardien couronne"
         },
         {
-          "id": "ga_dos_02",
-          "slot": "dos",
+          "id": "guardians_back_02",
+          "slot": "back",
           "name": "Gardien couronne"
         },
         {
-          "id": "ga_ecusson_02",
-          "slot": "ecusson",
+          "id": "guardians_patch_02",
+          "slot": "patch",
           "name": "Gardien couronne"
         },
         {
-          "id": "ga_casque_03",
-          "slot": "casque",
+          "id": "guardians_helmet_03",
+          "slot": "helmet",
           "name": "Gardien de lumière"
         },
         {
-          "id": "ga_visage_03",
-          "slot": "visage",
+          "id": "guardians_face_03",
+          "slot": "face",
           "name": "Gardien de lumière"
         },
         {
-          "id": "ga_haut_03",
-          "slot": "haut",
+          "id": "guardians_top_03",
+          "slot": "top",
           "name": "Gardien de lumière"
         },
         {
-          "id": "ga_pantalon_03",
-          "slot": "pantalon",
+          "id": "guardians_pants_03",
+          "slot": "pants",
           "name": "Gardien de lumière"
         },
         {
-          "id": "ga_gants_03",
-          "slot": "gants",
+          "id": "guardians_gloves_03",
+          "slot": "gloves",
           "name": "Gardien de lumière"
         },
         {
-          "id": "ga_bottes_03",
-          "slot": "bottes",
+          "id": "guardians_boots_03",
+          "slot": "boots",
           "name": "Gardien de lumière"
         },
         {
-          "id": "ga_dos_03",
-          "slot": "dos",
+          "id": "guardians_back_03",
+          "slot": "back",
           "name": "Gardien de lumière"
         },
         {
-          "id": "ga_ecusson_03",
-          "slot": "ecusson",
+          "id": "guardians_patch_03",
+          "slot": "patch",
           "name": "Gardien de lumière"
         }
       ],
@@ -3028,170 +3015,169 @@
           "number": 1,
           "name": "Gardien ailé",
           "pieces": {
-            "casque": "ga_casque_01",
-            "visage": "ga_visage_01",
-            "haut": "ga_haut_01",
-            "pantalon": "ga_pantalon_01",
-            "gants": "ga_gants_01",
-            "bottes": "ga_bottes_01",
-            "dos": "ga_dos_01",
-            "ecusson": "ga_ecusson_01"
+            "helmet": "guardians_helmet_01",
+            "face": "guardians_face_01",
+            "top": "guardians_top_01",
+            "pants": "guardians_pants_01",
+            "gloves": "guardians_gloves_01",
+            "boots": "guardians_boots_01",
+            "back": "guardians_back_01",
+            "patch": "guardians_patch_01"
           }
         },
         {
           "number": 2,
           "name": "Gardien couronne",
           "pieces": {
-            "casque": "ga_casque_02",
-            "visage": "ga_visage_02",
-            "haut": "ga_haut_02",
-            "pantalon": "ga_pantalon_02",
-            "gants": "ga_gants_02",
-            "bottes": "ga_bottes_02",
-            "dos": "ga_dos_02",
-            "ecusson": "ga_ecusson_02"
+            "helmet": "guardians_helmet_02",
+            "face": "guardians_face_02",
+            "top": "guardians_top_02",
+            "pants": "guardians_pants_02",
+            "gloves": "guardians_gloves_02",
+            "boots": "guardians_boots_02",
+            "back": "guardians_back_02",
+            "patch": "guardians_patch_02"
           }
         },
         {
           "number": 3,
           "name": "Gardien de lumière",
           "pieces": {
-            "casque": "ga_casque_03",
-            "visage": "ga_visage_03",
-            "haut": "ga_haut_03",
-            "pantalon": "ga_pantalon_03",
-            "gants": "ga_gants_03",
-            "bottes": "ga_bottes_03",
-            "dos": "ga_dos_03",
-            "ecusson": "ga_ecusson_03"
+            "helmet": "guardians_helmet_03",
+            "face": "guardians_face_03",
+            "top": "guardians_top_03",
+            "pants": "guardians_pants_03",
+            "gloves": "guardians_gloves_03",
+            "boots": "guardians_boots_03",
+            "back": "guardians_back_03",
+            "patch": "guardians_patch_03"
           }
         }
       ]
     },
     {
-      "id": "elementaires",
-      "file": "elementals",
+      "id": "elementals",
       "name": "Élémentaires",
       "category": "Originales",
       "pieces": [
         {
-          "id": "el_casque_01",
-          "slot": "casque",
+          "id": "elementals_helmet_01",
+          "slot": "helmet",
           "name": "Feu"
         },
         {
-          "id": "el_visage_01",
-          "slot": "visage",
+          "id": "elementals_face_01",
+          "slot": "face",
           "name": "Feu"
         },
         {
-          "id": "el_haut_01",
-          "slot": "haut",
+          "id": "elementals_top_01",
+          "slot": "top",
           "name": "Feu"
         },
         {
-          "id": "el_pantalon_01",
-          "slot": "pantalon",
+          "id": "elementals_pants_01",
+          "slot": "pants",
           "name": "Feu"
         },
         {
-          "id": "el_gants_01",
-          "slot": "gants",
+          "id": "elementals_gloves_01",
+          "slot": "gloves",
           "name": "Feu"
         },
         {
-          "id": "el_bottes_01",
-          "slot": "bottes",
+          "id": "elementals_boots_01",
+          "slot": "boots",
           "name": "Feu"
         },
         {
-          "id": "el_dos_01",
-          "slot": "dos",
+          "id": "elementals_back_01",
+          "slot": "back",
           "name": "Feu"
         },
         {
-          "id": "el_ecusson_01",
-          "slot": "ecusson",
+          "id": "elementals_patch_01",
+          "slot": "patch",
           "name": "Feu"
         },
         {
-          "id": "el_casque_02",
-          "slot": "casque",
+          "id": "elementals_helmet_02",
+          "slot": "helmet",
           "name": "Glace"
         },
         {
-          "id": "el_visage_02",
-          "slot": "visage",
+          "id": "elementals_face_02",
+          "slot": "face",
           "name": "Glace"
         },
         {
-          "id": "el_haut_02",
-          "slot": "haut",
+          "id": "elementals_top_02",
+          "slot": "top",
           "name": "Glace"
         },
         {
-          "id": "el_pantalon_02",
-          "slot": "pantalon",
+          "id": "elementals_pants_02",
+          "slot": "pants",
           "name": "Glace"
         },
         {
-          "id": "el_gants_02",
-          "slot": "gants",
+          "id": "elementals_gloves_02",
+          "slot": "gloves",
           "name": "Glace"
         },
         {
-          "id": "el_bottes_02",
-          "slot": "bottes",
+          "id": "elementals_boots_02",
+          "slot": "boots",
           "name": "Glace"
         },
         {
-          "id": "el_dos_02",
-          "slot": "dos",
+          "id": "elementals_back_02",
+          "slot": "back",
           "name": "Glace"
         },
         {
-          "id": "el_ecusson_02",
-          "slot": "ecusson",
+          "id": "elementals_patch_02",
+          "slot": "patch",
           "name": "Glace"
         },
         {
-          "id": "el_casque_03",
-          "slot": "casque",
+          "id": "elementals_helmet_03",
+          "slot": "helmet",
           "name": "Nature"
         },
         {
-          "id": "el_visage_03",
-          "slot": "visage",
+          "id": "elementals_face_03",
+          "slot": "face",
           "name": "Nature"
         },
         {
-          "id": "el_haut_03",
-          "slot": "haut",
+          "id": "elementals_top_03",
+          "slot": "top",
           "name": "Nature"
         },
         {
-          "id": "el_pantalon_03",
-          "slot": "pantalon",
+          "id": "elementals_pants_03",
+          "slot": "pants",
           "name": "Nature"
         },
         {
-          "id": "el_gants_03",
-          "slot": "gants",
+          "id": "elementals_gloves_03",
+          "slot": "gloves",
           "name": "Nature"
         },
         {
-          "id": "el_bottes_03",
-          "slot": "bottes",
+          "id": "elementals_boots_03",
+          "slot": "boots",
           "name": "Nature"
         },
         {
-          "id": "el_dos_03",
-          "slot": "dos",
+          "id": "elementals_back_03",
+          "slot": "back",
           "name": "Nature"
         },
         {
-          "id": "el_ecusson_03",
-          "slot": "ecusson",
+          "id": "elementals_patch_03",
+          "slot": "patch",
           "name": "Nature"
         }
       ],
@@ -3200,170 +3186,169 @@
           "number": 1,
           "name": "Feu",
           "pieces": {
-            "casque": "el_casque_01",
-            "visage": "el_visage_01",
-            "haut": "el_haut_01",
-            "pantalon": "el_pantalon_01",
-            "gants": "el_gants_01",
-            "bottes": "el_bottes_01",
-            "dos": "el_dos_01",
-            "ecusson": "el_ecusson_01"
+            "helmet": "elementals_helmet_01",
+            "face": "elementals_face_01",
+            "top": "elementals_top_01",
+            "pants": "elementals_pants_01",
+            "gloves": "elementals_gloves_01",
+            "boots": "elementals_boots_01",
+            "back": "elementals_back_01",
+            "patch": "elementals_patch_01"
           }
         },
         {
           "number": 2,
           "name": "Glace",
           "pieces": {
-            "casque": "el_casque_02",
-            "visage": "el_visage_02",
-            "haut": "el_haut_02",
-            "pantalon": "el_pantalon_02",
-            "gants": "el_gants_02",
-            "bottes": "el_bottes_02",
-            "dos": "el_dos_02",
-            "ecusson": "el_ecusson_02"
+            "helmet": "elementals_helmet_02",
+            "face": "elementals_face_02",
+            "top": "elementals_top_02",
+            "pants": "elementals_pants_02",
+            "gloves": "elementals_gloves_02",
+            "boots": "elementals_boots_02",
+            "back": "elementals_back_02",
+            "patch": "elementals_patch_02"
           }
         },
         {
           "number": 3,
           "name": "Nature",
           "pieces": {
-            "casque": "el_casque_03",
-            "visage": "el_visage_03",
-            "haut": "el_haut_03",
-            "pantalon": "el_pantalon_03",
-            "gants": "el_gants_03",
-            "bottes": "el_bottes_03",
-            "dos": "el_dos_03",
-            "ecusson": "el_ecusson_03"
+            "helmet": "elementals_helmet_03",
+            "face": "elementals_face_03",
+            "top": "elementals_top_03",
+            "pants": "elementals_pants_03",
+            "gloves": "elementals_gloves_03",
+            "boots": "elementals_boots_03",
+            "back": "elementals_back_03",
+            "patch": "elementals_patch_03"
           }
         }
       ]
     },
     {
-      "id": "esprits",
-      "file": "spirits",
+      "id": "spirits",
       "name": "Esprits et fantômes",
       "category": "Originales",
       "pieces": [
         {
-          "id": "es_casque_01",
-          "slot": "casque",
+          "id": "spirits_helmet_01",
+          "slot": "helmet",
           "name": "Spectre azur"
         },
         {
-          "id": "es_visage_01",
-          "slot": "visage",
+          "id": "spirits_face_01",
+          "slot": "face",
           "name": "Spectre azur"
         },
         {
-          "id": "es_haut_01",
-          "slot": "haut",
+          "id": "spirits_top_01",
+          "slot": "top",
           "name": "Spectre azur"
         },
         {
-          "id": "es_pantalon_01",
-          "slot": "pantalon",
+          "id": "spirits_pants_01",
+          "slot": "pants",
           "name": "Spectre azur"
         },
         {
-          "id": "es_gants_01",
-          "slot": "gants",
+          "id": "spirits_gloves_01",
+          "slot": "gloves",
           "name": "Spectre azur"
         },
         {
-          "id": "es_bottes_01",
-          "slot": "bottes",
+          "id": "spirits_boots_01",
+          "slot": "boots",
           "name": "Spectre azur"
         },
         {
-          "id": "es_dos_01",
-          "slot": "dos",
+          "id": "spirits_back_01",
+          "slot": "back",
           "name": "Spectre azur"
         },
         {
-          "id": "es_ecusson_01",
-          "slot": "ecusson",
+          "id": "spirits_patch_01",
+          "slot": "patch",
           "name": "Spectre azur"
         },
         {
-          "id": "es_casque_02",
-          "slot": "casque",
+          "id": "spirits_helmet_02",
+          "slot": "helmet",
           "name": "Âme du néant"
         },
         {
-          "id": "es_visage_02",
-          "slot": "visage",
+          "id": "spirits_face_02",
+          "slot": "face",
           "name": "Âme du néant"
         },
         {
-          "id": "es_haut_02",
-          "slot": "haut",
+          "id": "spirits_top_02",
+          "slot": "top",
           "name": "Âme du néant"
         },
         {
-          "id": "es_pantalon_02",
-          "slot": "pantalon",
+          "id": "spirits_pants_02",
+          "slot": "pants",
           "name": "Âme du néant"
         },
         {
-          "id": "es_gants_02",
-          "slot": "gants",
+          "id": "spirits_gloves_02",
+          "slot": "gloves",
           "name": "Âme du néant"
         },
         {
-          "id": "es_bottes_02",
-          "slot": "bottes",
+          "id": "spirits_boots_02",
+          "slot": "boots",
           "name": "Âme du néant"
         },
         {
-          "id": "es_dos_02",
-          "slot": "dos",
+          "id": "spirits_back_02",
+          "slot": "back",
           "name": "Âme du néant"
         },
         {
-          "id": "es_ecusson_02",
-          "slot": "ecusson",
+          "id": "spirits_patch_02",
+          "slot": "patch",
           "name": "Âme du néant"
         },
         {
-          "id": "es_casque_03",
-          "slot": "casque",
+          "id": "spirits_helmet_03",
+          "slot": "helmet",
           "name": "Revenant pâle"
         },
         {
-          "id": "es_visage_03",
-          "slot": "visage",
+          "id": "spirits_face_03",
+          "slot": "face",
           "name": "Revenant pâle"
         },
         {
-          "id": "es_haut_03",
-          "slot": "haut",
+          "id": "spirits_top_03",
+          "slot": "top",
           "name": "Revenant pâle"
         },
         {
-          "id": "es_pantalon_03",
-          "slot": "pantalon",
+          "id": "spirits_pants_03",
+          "slot": "pants",
           "name": "Revenant pâle"
         },
         {
-          "id": "es_gants_03",
-          "slot": "gants",
+          "id": "spirits_gloves_03",
+          "slot": "gloves",
           "name": "Revenant pâle"
         },
         {
-          "id": "es_bottes_03",
-          "slot": "bottes",
+          "id": "spirits_boots_03",
+          "slot": "boots",
           "name": "Revenant pâle"
         },
         {
-          "id": "es_dos_03",
-          "slot": "dos",
+          "id": "spirits_back_03",
+          "slot": "back",
           "name": "Revenant pâle"
         },
         {
-          "id": "es_ecusson_03",
-          "slot": "ecusson",
+          "id": "spirits_patch_03",
+          "slot": "patch",
           "name": "Revenant pâle"
         }
       ],
@@ -3372,170 +3357,169 @@
           "number": 1,
           "name": "Spectre azur",
           "pieces": {
-            "casque": "es_casque_01",
-            "visage": "es_visage_01",
-            "haut": "es_haut_01",
-            "pantalon": "es_pantalon_01",
-            "gants": "es_gants_01",
-            "bottes": "es_bottes_01",
-            "dos": "es_dos_01",
-            "ecusson": "es_ecusson_01"
+            "helmet": "spirits_helmet_01",
+            "face": "spirits_face_01",
+            "top": "spirits_top_01",
+            "pants": "spirits_pants_01",
+            "gloves": "spirits_gloves_01",
+            "boots": "spirits_boots_01",
+            "back": "spirits_back_01",
+            "patch": "spirits_patch_01"
           }
         },
         {
           "number": 2,
           "name": "Âme du néant",
           "pieces": {
-            "casque": "es_casque_02",
-            "visage": "es_visage_02",
-            "haut": "es_haut_02",
-            "pantalon": "es_pantalon_02",
-            "gants": "es_gants_02",
-            "bottes": "es_bottes_02",
-            "dos": "es_dos_02",
-            "ecusson": "es_ecusson_02"
+            "helmet": "spirits_helmet_02",
+            "face": "spirits_face_02",
+            "top": "spirits_top_02",
+            "pants": "spirits_pants_02",
+            "gloves": "spirits_gloves_02",
+            "boots": "spirits_boots_02",
+            "back": "spirits_back_02",
+            "patch": "spirits_patch_02"
           }
         },
         {
           "number": 3,
           "name": "Revenant pâle",
           "pieces": {
-            "casque": "es_casque_03",
-            "visage": "es_visage_03",
-            "haut": "es_haut_03",
-            "pantalon": "es_pantalon_03",
-            "gants": "es_gants_03",
-            "bottes": "es_bottes_03",
-            "dos": "es_dos_03",
-            "ecusson": "es_ecusson_03"
+            "helmet": "spirits_helmet_03",
+            "face": "spirits_face_03",
+            "top": "spirits_top_03",
+            "pants": "spirits_pants_03",
+            "gloves": "spirits_gloves_03",
+            "boots": "spirits_boots_03",
+            "back": "spirits_back_03",
+            "patch": "spirits_patch_03"
           }
         }
       ]
     },
     {
       "id": "steampunk",
-      "file": "steampunk",
       "name": "Steampunk",
       "category": "Originales",
       "pieces": [
         {
-          "id": "st_casque_01",
-          "slot": "casque",
+          "id": "steampunk_helmet_01",
+          "slot": "helmet",
           "name": "Aéronaute"
         },
         {
-          "id": "st_visage_01",
-          "slot": "visage",
+          "id": "steampunk_face_01",
+          "slot": "face",
           "name": "Aéronaute"
         },
         {
-          "id": "st_haut_01",
-          "slot": "haut",
+          "id": "steampunk_top_01",
+          "slot": "top",
           "name": "Aéronaute"
         },
         {
-          "id": "st_pantalon_01",
-          "slot": "pantalon",
+          "id": "steampunk_pants_01",
+          "slot": "pants",
           "name": "Aéronaute"
         },
         {
-          "id": "st_gants_01",
-          "slot": "gants",
+          "id": "steampunk_gloves_01",
+          "slot": "gloves",
           "name": "Aéronaute"
         },
         {
-          "id": "st_bottes_01",
-          "slot": "bottes",
+          "id": "steampunk_boots_01",
+          "slot": "boots",
           "name": "Aéronaute"
         },
         {
-          "id": "st_dos_01",
-          "slot": "dos",
+          "id": "steampunk_back_01",
+          "slot": "back",
           "name": "Aéronaute"
         },
         {
-          "id": "st_ecusson_01",
-          "slot": "ecusson",
+          "id": "steampunk_patch_01",
+          "slot": "patch",
           "name": "Aéronaute"
         },
         {
-          "id": "st_casque_02",
-          "slot": "casque",
+          "id": "steampunk_helmet_02",
+          "slot": "helmet",
           "name": "Gentleman a vapeur"
         },
         {
-          "id": "st_visage_02",
-          "slot": "visage",
+          "id": "steampunk_face_02",
+          "slot": "face",
           "name": "Gentleman a vapeur"
         },
         {
-          "id": "st_haut_02",
-          "slot": "haut",
+          "id": "steampunk_top_02",
+          "slot": "top",
           "name": "Gentleman a vapeur"
         },
         {
-          "id": "st_pantalon_02",
-          "slot": "pantalon",
+          "id": "steampunk_pants_02",
+          "slot": "pants",
           "name": "Gentleman a vapeur"
         },
         {
-          "id": "st_gants_02",
-          "slot": "gants",
+          "id": "steampunk_gloves_02",
+          "slot": "gloves",
           "name": "Gentleman a vapeur"
         },
         {
-          "id": "st_bottes_02",
-          "slot": "bottes",
+          "id": "steampunk_boots_02",
+          "slot": "boots",
           "name": "Gentleman a vapeur"
         },
         {
-          "id": "st_dos_02",
-          "slot": "dos",
+          "id": "steampunk_back_02",
+          "slot": "back",
           "name": "Gentleman a vapeur"
         },
         {
-          "id": "st_ecusson_02",
-          "slot": "ecusson",
+          "id": "steampunk_patch_02",
+          "slot": "patch",
           "name": "Gentleman a vapeur"
         },
         {
-          "id": "st_casque_03",
-          "slot": "casque",
+          "id": "steampunk_helmet_03",
+          "slot": "helmet",
           "name": "Automate"
         },
         {
-          "id": "st_visage_03",
-          "slot": "visage",
+          "id": "steampunk_face_03",
+          "slot": "face",
           "name": "Automate"
         },
         {
-          "id": "st_haut_03",
-          "slot": "haut",
+          "id": "steampunk_top_03",
+          "slot": "top",
           "name": "Automate"
         },
         {
-          "id": "st_pantalon_03",
-          "slot": "pantalon",
+          "id": "steampunk_pants_03",
+          "slot": "pants",
           "name": "Automate"
         },
         {
-          "id": "st_gants_03",
-          "slot": "gants",
+          "id": "steampunk_gloves_03",
+          "slot": "gloves",
           "name": "Automate"
         },
         {
-          "id": "st_bottes_03",
-          "slot": "bottes",
+          "id": "steampunk_boots_03",
+          "slot": "boots",
           "name": "Automate"
         },
         {
-          "id": "st_dos_03",
-          "slot": "dos",
+          "id": "steampunk_back_03",
+          "slot": "back",
           "name": "Automate"
         },
         {
-          "id": "st_ecusson_03",
-          "slot": "ecusson",
+          "id": "steampunk_patch_03",
+          "slot": "patch",
           "name": "Automate"
         }
       ],
@@ -3544,170 +3528,169 @@
           "number": 1,
           "name": "Aéronaute",
           "pieces": {
-            "casque": "st_casque_01",
-            "visage": "st_visage_01",
-            "haut": "st_haut_01",
-            "pantalon": "st_pantalon_01",
-            "gants": "st_gants_01",
-            "bottes": "st_bottes_01",
-            "dos": "st_dos_01",
-            "ecusson": "st_ecusson_01"
+            "helmet": "steampunk_helmet_01",
+            "face": "steampunk_face_01",
+            "top": "steampunk_top_01",
+            "pants": "steampunk_pants_01",
+            "gloves": "steampunk_gloves_01",
+            "boots": "steampunk_boots_01",
+            "back": "steampunk_back_01",
+            "patch": "steampunk_patch_01"
           }
         },
         {
           "number": 2,
           "name": "Gentleman a vapeur",
           "pieces": {
-            "casque": "st_casque_02",
-            "visage": "st_visage_02",
-            "haut": "st_haut_02",
-            "pantalon": "st_pantalon_02",
-            "gants": "st_gants_02",
-            "bottes": "st_bottes_02",
-            "dos": "st_dos_02",
-            "ecusson": "st_ecusson_02"
+            "helmet": "steampunk_helmet_02",
+            "face": "steampunk_face_02",
+            "top": "steampunk_top_02",
+            "pants": "steampunk_pants_02",
+            "gloves": "steampunk_gloves_02",
+            "boots": "steampunk_boots_02",
+            "back": "steampunk_back_02",
+            "patch": "steampunk_patch_02"
           }
         },
         {
           "number": 3,
           "name": "Automate",
           "pieces": {
-            "casque": "st_casque_03",
-            "visage": "st_visage_03",
-            "haut": "st_haut_03",
-            "pantalon": "st_pantalon_03",
-            "gants": "st_gants_03",
-            "bottes": "st_bottes_03",
-            "dos": "st_dos_03",
-            "ecusson": "st_ecusson_03"
+            "helmet": "steampunk_helmet_03",
+            "face": "steampunk_face_03",
+            "top": "steampunk_top_03",
+            "pants": "steampunk_pants_03",
+            "gloves": "steampunk_gloves_03",
+            "boots": "steampunk_boots_03",
+            "back": "steampunk_back_03",
+            "patch": "steampunk_patch_03"
           }
         }
       ]
     },
     {
       "id": "cyberpunk",
-      "file": "cyberpunk",
       "name": "Cyberpunk",
       "category": "Originales",
       "pieces": [
         {
-          "id": "cy_casque_01",
-          "slot": "casque",
+          "id": "cyberpunk_helmet_01",
+          "slot": "helmet",
           "name": "Ombre néon"
         },
         {
-          "id": "cy_visage_01",
-          "slot": "visage",
+          "id": "cyberpunk_face_01",
+          "slot": "face",
           "name": "Ombre néon"
         },
         {
-          "id": "cy_haut_01",
-          "slot": "haut",
+          "id": "cyberpunk_top_01",
+          "slot": "top",
           "name": "Ombre néon"
         },
         {
-          "id": "cy_pantalon_01",
-          "slot": "pantalon",
+          "id": "cyberpunk_pants_01",
+          "slot": "pants",
           "name": "Ombre néon"
         },
         {
-          "id": "cy_gants_01",
-          "slot": "gants",
+          "id": "cyberpunk_gloves_01",
+          "slot": "gloves",
           "name": "Ombre néon"
         },
         {
-          "id": "cy_bottes_01",
-          "slot": "bottes",
+          "id": "cyberpunk_boots_01",
+          "slot": "boots",
           "name": "Ombre néon"
         },
         {
-          "id": "cy_dos_01",
-          "slot": "dos",
+          "id": "cyberpunk_back_01",
+          "slot": "back",
           "name": "Ombre néon"
         },
         {
-          "id": "cy_ecusson_01",
-          "slot": "ecusson",
+          "id": "cyberpunk_patch_01",
+          "slot": "patch",
           "name": "Ombre néon"
         },
         {
-          "id": "cy_casque_02",
-          "slot": "casque",
+          "id": "cyberpunk_helmet_02",
+          "slot": "helmet",
           "name": "Netrunner"
         },
         {
-          "id": "cy_visage_02",
-          "slot": "visage",
+          "id": "cyberpunk_face_02",
+          "slot": "face",
           "name": "Netrunner"
         },
         {
-          "id": "cy_haut_02",
-          "slot": "haut",
+          "id": "cyberpunk_top_02",
+          "slot": "top",
           "name": "Netrunner"
         },
         {
-          "id": "cy_pantalon_02",
-          "slot": "pantalon",
+          "id": "cyberpunk_pants_02",
+          "slot": "pants",
           "name": "Netrunner"
         },
         {
-          "id": "cy_gants_02",
-          "slot": "gants",
+          "id": "cyberpunk_gloves_02",
+          "slot": "gloves",
           "name": "Netrunner"
         },
         {
-          "id": "cy_bottes_02",
-          "slot": "bottes",
+          "id": "cyberpunk_boots_02",
+          "slot": "boots",
           "name": "Netrunner"
         },
         {
-          "id": "cy_dos_02",
-          "slot": "dos",
+          "id": "cyberpunk_back_02",
+          "slot": "back",
           "name": "Netrunner"
         },
         {
-          "id": "cy_ecusson_02",
-          "slot": "ecusson",
+          "id": "cyberpunk_patch_02",
+          "slot": "patch",
           "name": "Netrunner"
         },
         {
-          "id": "cy_casque_03",
-          "slot": "casque",
+          "id": "cyberpunk_helmet_03",
+          "slot": "helmet",
           "name": "Punk"
         },
         {
-          "id": "cy_visage_03",
-          "slot": "visage",
+          "id": "cyberpunk_face_03",
+          "slot": "face",
           "name": "Punk"
         },
         {
-          "id": "cy_haut_03",
-          "slot": "haut",
+          "id": "cyberpunk_top_03",
+          "slot": "top",
           "name": "Punk"
         },
         {
-          "id": "cy_pantalon_03",
-          "slot": "pantalon",
+          "id": "cyberpunk_pants_03",
+          "slot": "pants",
           "name": "Punk"
         },
         {
-          "id": "cy_gants_03",
-          "slot": "gants",
+          "id": "cyberpunk_gloves_03",
+          "slot": "gloves",
           "name": "Punk"
         },
         {
-          "id": "cy_bottes_03",
-          "slot": "bottes",
+          "id": "cyberpunk_boots_03",
+          "slot": "boots",
           "name": "Punk"
         },
         {
-          "id": "cy_dos_03",
-          "slot": "dos",
+          "id": "cyberpunk_back_03",
+          "slot": "back",
           "name": "Punk"
         },
         {
-          "id": "cy_ecusson_03",
-          "slot": "ecusson",
+          "id": "cyberpunk_patch_03",
+          "slot": "patch",
           "name": "Punk"
         }
       ],
@@ -3716,170 +3699,169 @@
           "number": 1,
           "name": "Ombre néon",
           "pieces": {
-            "casque": "cy_casque_01",
-            "visage": "cy_visage_01",
-            "haut": "cy_haut_01",
-            "pantalon": "cy_pantalon_01",
-            "gants": "cy_gants_01",
-            "bottes": "cy_bottes_01",
-            "dos": "cy_dos_01",
-            "ecusson": "cy_ecusson_01"
+            "helmet": "cyberpunk_helmet_01",
+            "face": "cyberpunk_face_01",
+            "top": "cyberpunk_top_01",
+            "pants": "cyberpunk_pants_01",
+            "gloves": "cyberpunk_gloves_01",
+            "boots": "cyberpunk_boots_01",
+            "back": "cyberpunk_back_01",
+            "patch": "cyberpunk_patch_01"
           }
         },
         {
           "number": 2,
           "name": "Netrunner",
           "pieces": {
-            "casque": "cy_casque_02",
-            "visage": "cy_visage_02",
-            "haut": "cy_haut_02",
-            "pantalon": "cy_pantalon_02",
-            "gants": "cy_gants_02",
-            "bottes": "cy_bottes_02",
-            "dos": "cy_dos_02",
-            "ecusson": "cy_ecusson_02"
+            "helmet": "cyberpunk_helmet_02",
+            "face": "cyberpunk_face_02",
+            "top": "cyberpunk_top_02",
+            "pants": "cyberpunk_pants_02",
+            "gloves": "cyberpunk_gloves_02",
+            "boots": "cyberpunk_boots_02",
+            "back": "cyberpunk_back_02",
+            "patch": "cyberpunk_patch_02"
           }
         },
         {
           "number": 3,
           "name": "Punk",
           "pieces": {
-            "casque": "cy_casque_03",
-            "visage": "cy_visage_03",
-            "haut": "cy_haut_03",
-            "pantalon": "cy_pantalon_03",
-            "gants": "cy_gants_03",
-            "bottes": "cy_bottes_03",
-            "dos": "cy_dos_03",
-            "ecusson": "cy_ecusson_03"
+            "helmet": "cyberpunk_helmet_03",
+            "face": "cyberpunk_face_03",
+            "top": "cyberpunk_top_03",
+            "pants": "cyberpunk_pants_03",
+            "gloves": "cyberpunk_gloves_03",
+            "boots": "cyberpunk_boots_03",
+            "back": "cyberpunk_back_03",
+            "patch": "cyberpunk_patch_03"
           }
         }
       ]
     },
     {
-      "id": "biomecaniques",
-      "file": "biomechanics",
+      "id": "biomechanics",
       "name": "Biomécaniques",
       "category": "Originales",
       "pieces": [
         {
-          "id": "bm_casque_01",
-          "slot": "casque",
+          "id": "biomechanics_helmet_01",
+          "slot": "helmet",
           "name": "Cyborg noir"
         },
         {
-          "id": "bm_visage_01",
-          "slot": "visage",
+          "id": "biomechanics_face_01",
+          "slot": "face",
           "name": "Cyborg noir"
         },
         {
-          "id": "bm_haut_01",
-          "slot": "haut",
+          "id": "biomechanics_top_01",
+          "slot": "top",
           "name": "Cyborg noir"
         },
         {
-          "id": "bm_pantalon_01",
-          "slot": "pantalon",
+          "id": "biomechanics_pants_01",
+          "slot": "pants",
           "name": "Cyborg noir"
         },
         {
-          "id": "bm_gants_01",
-          "slot": "gants",
+          "id": "biomechanics_gloves_01",
+          "slot": "gloves",
           "name": "Cyborg noir"
         },
         {
-          "id": "bm_bottes_01",
-          "slot": "bottes",
+          "id": "biomechanics_boots_01",
+          "slot": "boots",
           "name": "Cyborg noir"
         },
         {
-          "id": "bm_dos_01",
-          "slot": "dos",
+          "id": "biomechanics_back_01",
+          "slot": "back",
           "name": "Cyborg noir"
         },
         {
-          "id": "bm_ecusson_01",
-          "slot": "ecusson",
+          "id": "biomechanics_patch_01",
+          "slot": "patch",
           "name": "Cyborg noir"
         },
         {
-          "id": "bm_casque_02",
-          "slot": "casque",
+          "id": "biomechanics_helmet_02",
+          "slot": "helmet",
           "name": "Androïde blanc"
         },
         {
-          "id": "bm_visage_02",
-          "slot": "visage",
+          "id": "biomechanics_face_02",
+          "slot": "face",
           "name": "Androïde blanc"
         },
         {
-          "id": "bm_haut_02",
-          "slot": "haut",
+          "id": "biomechanics_top_02",
+          "slot": "top",
           "name": "Androïde blanc"
         },
         {
-          "id": "bm_pantalon_02",
-          "slot": "pantalon",
+          "id": "biomechanics_pants_02",
+          "slot": "pants",
           "name": "Androïde blanc"
         },
         {
-          "id": "bm_gants_02",
-          "slot": "gants",
+          "id": "biomechanics_gloves_02",
+          "slot": "gloves",
           "name": "Androïde blanc"
         },
         {
-          "id": "bm_bottes_02",
-          "slot": "bottes",
+          "id": "biomechanics_boots_02",
+          "slot": "boots",
           "name": "Androïde blanc"
         },
         {
-          "id": "bm_dos_02",
-          "slot": "dos",
+          "id": "biomechanics_back_02",
+          "slot": "back",
           "name": "Androïde blanc"
         },
         {
-          "id": "bm_ecusson_02",
-          "slot": "ecusson",
+          "id": "biomechanics_patch_02",
+          "slot": "patch",
           "name": "Androïde blanc"
         },
         {
-          "id": "bm_casque_03",
-          "slot": "casque",
+          "id": "biomechanics_helmet_03",
+          "slot": "helmet",
           "name": "Greffe rouille"
         },
         {
-          "id": "bm_visage_03",
-          "slot": "visage",
+          "id": "biomechanics_face_03",
+          "slot": "face",
           "name": "Greffe rouille"
         },
         {
-          "id": "bm_haut_03",
-          "slot": "haut",
+          "id": "biomechanics_top_03",
+          "slot": "top",
           "name": "Greffe rouille"
         },
         {
-          "id": "bm_pantalon_03",
-          "slot": "pantalon",
+          "id": "biomechanics_pants_03",
+          "slot": "pants",
           "name": "Greffe rouille"
         },
         {
-          "id": "bm_gants_03",
-          "slot": "gants",
+          "id": "biomechanics_gloves_03",
+          "slot": "gloves",
           "name": "Greffe rouille"
         },
         {
-          "id": "bm_bottes_03",
-          "slot": "bottes",
+          "id": "biomechanics_boots_03",
+          "slot": "boots",
           "name": "Greffe rouille"
         },
         {
-          "id": "bm_dos_03",
-          "slot": "dos",
+          "id": "biomechanics_back_03",
+          "slot": "back",
           "name": "Greffe rouille"
         },
         {
-          "id": "bm_ecusson_03",
-          "slot": "ecusson",
+          "id": "biomechanics_patch_03",
+          "slot": "patch",
           "name": "Greffe rouille"
         }
       ],
@@ -3888,170 +3870,169 @@
           "number": 1,
           "name": "Cyborg noir",
           "pieces": {
-            "casque": "bm_casque_01",
-            "visage": "bm_visage_01",
-            "haut": "bm_haut_01",
-            "pantalon": "bm_pantalon_01",
-            "gants": "bm_gants_01",
-            "bottes": "bm_bottes_01",
-            "dos": "bm_dos_01",
-            "ecusson": "bm_ecusson_01"
+            "helmet": "biomechanics_helmet_01",
+            "face": "biomechanics_face_01",
+            "top": "biomechanics_top_01",
+            "pants": "biomechanics_pants_01",
+            "gloves": "biomechanics_gloves_01",
+            "boots": "biomechanics_boots_01",
+            "back": "biomechanics_back_01",
+            "patch": "biomechanics_patch_01"
           }
         },
         {
           "number": 2,
           "name": "Androïde blanc",
           "pieces": {
-            "casque": "bm_casque_02",
-            "visage": "bm_visage_02",
-            "haut": "bm_haut_02",
-            "pantalon": "bm_pantalon_02",
-            "gants": "bm_gants_02",
-            "bottes": "bm_bottes_02",
-            "dos": "bm_dos_02",
-            "ecusson": "bm_ecusson_02"
+            "helmet": "biomechanics_helmet_02",
+            "face": "biomechanics_face_02",
+            "top": "biomechanics_top_02",
+            "pants": "biomechanics_pants_02",
+            "gloves": "biomechanics_gloves_02",
+            "boots": "biomechanics_boots_02",
+            "back": "biomechanics_back_02",
+            "patch": "biomechanics_patch_02"
           }
         },
         {
           "number": 3,
           "name": "Greffe rouille",
           "pieces": {
-            "casque": "bm_casque_03",
-            "visage": "bm_visage_03",
-            "haut": "bm_haut_03",
-            "pantalon": "bm_pantalon_03",
-            "gants": "bm_gants_03",
-            "bottes": "bm_bottes_03",
-            "dos": "bm_dos_03",
-            "ecusson": "bm_ecusson_03"
+            "helmet": "biomechanics_helmet_03",
+            "face": "biomechanics_face_03",
+            "top": "biomechanics_top_03",
+            "pants": "biomechanics_pants_03",
+            "gloves": "biomechanics_gloves_03",
+            "boots": "biomechanics_boots_03",
+            "back": "biomechanics_back_03",
+            "patch": "biomechanics_patch_03"
           }
         }
       ]
     },
     {
-      "id": "saisonniers",
-      "file": "seasonal",
+      "id": "seasonal",
       "name": "Saisonniers et événements",
       "category": "Événements",
       "pieces": [
         {
-          "id": "sn_casque_01",
-          "slot": "casque",
+          "id": "seasonal_helmet_01",
+          "slot": "helmet",
           "name": "Halloween"
         },
         {
-          "id": "sn_visage_01",
-          "slot": "visage",
+          "id": "seasonal_face_01",
+          "slot": "face",
           "name": "Halloween"
         },
         {
-          "id": "sn_haut_01",
-          "slot": "haut",
+          "id": "seasonal_top_01",
+          "slot": "top",
           "name": "Halloween"
         },
         {
-          "id": "sn_pantalon_01",
-          "slot": "pantalon",
+          "id": "seasonal_pants_01",
+          "slot": "pants",
           "name": "Halloween"
         },
         {
-          "id": "sn_gants_01",
-          "slot": "gants",
+          "id": "seasonal_gloves_01",
+          "slot": "gloves",
           "name": "Halloween"
         },
         {
-          "id": "sn_bottes_01",
-          "slot": "bottes",
+          "id": "seasonal_boots_01",
+          "slot": "boots",
           "name": "Halloween"
         },
         {
-          "id": "sn_dos_01",
-          "slot": "dos",
+          "id": "seasonal_back_01",
+          "slot": "back",
           "name": "Halloween"
         },
         {
-          "id": "sn_ecusson_01",
-          "slot": "ecusson",
+          "id": "seasonal_patch_01",
+          "slot": "patch",
           "name": "Halloween"
         },
         {
-          "id": "sn_casque_02",
-          "slot": "casque",
+          "id": "seasonal_helmet_02",
+          "slot": "helmet",
           "name": "Hiver"
         },
         {
-          "id": "sn_visage_02",
-          "slot": "visage",
+          "id": "seasonal_face_02",
+          "slot": "face",
           "name": "Hiver"
         },
         {
-          "id": "sn_haut_02",
-          "slot": "haut",
+          "id": "seasonal_top_02",
+          "slot": "top",
           "name": "Hiver"
         },
         {
-          "id": "sn_pantalon_02",
-          "slot": "pantalon",
+          "id": "seasonal_pants_02",
+          "slot": "pants",
           "name": "Hiver"
         },
         {
-          "id": "sn_gants_02",
-          "slot": "gants",
+          "id": "seasonal_gloves_02",
+          "slot": "gloves",
           "name": "Hiver"
         },
         {
-          "id": "sn_bottes_02",
-          "slot": "bottes",
+          "id": "seasonal_boots_02",
+          "slot": "boots",
           "name": "Hiver"
         },
         {
-          "id": "sn_dos_02",
-          "slot": "dos",
+          "id": "seasonal_back_02",
+          "slot": "back",
           "name": "Hiver"
         },
         {
-          "id": "sn_ecusson_02",
-          "slot": "ecusson",
+          "id": "seasonal_patch_02",
+          "slot": "patch",
           "name": "Hiver"
         },
         {
-          "id": "sn_casque_03",
-          "slot": "casque",
+          "id": "seasonal_helmet_03",
+          "slot": "helmet",
           "name": "Noël"
         },
         {
-          "id": "sn_visage_03",
-          "slot": "visage",
+          "id": "seasonal_face_03",
+          "slot": "face",
           "name": "Noël"
         },
         {
-          "id": "sn_haut_03",
-          "slot": "haut",
+          "id": "seasonal_top_03",
+          "slot": "top",
           "name": "Noël"
         },
         {
-          "id": "sn_pantalon_03",
-          "slot": "pantalon",
+          "id": "seasonal_pants_03",
+          "slot": "pants",
           "name": "Noël"
         },
         {
-          "id": "sn_gants_03",
-          "slot": "gants",
+          "id": "seasonal_gloves_03",
+          "slot": "gloves",
           "name": "Noël"
         },
         {
-          "id": "sn_bottes_03",
-          "slot": "bottes",
+          "id": "seasonal_boots_03",
+          "slot": "boots",
           "name": "Noël"
         },
         {
-          "id": "sn_dos_03",
-          "slot": "dos",
+          "id": "seasonal_back_03",
+          "slot": "back",
           "name": "Noël"
         },
         {
-          "id": "sn_ecusson_03",
-          "slot": "ecusson",
+          "id": "seasonal_patch_03",
+          "slot": "patch",
           "name": "Noël"
         }
       ],
@@ -4060,370 +4041,369 @@
           "number": 1,
           "name": "Halloween",
           "pieces": {
-            "casque": "sn_casque_01",
-            "visage": "sn_visage_01",
-            "haut": "sn_haut_01",
-            "pantalon": "sn_pantalon_01",
-            "gants": "sn_gants_01",
-            "bottes": "sn_bottes_01",
-            "dos": "sn_dos_01",
-            "ecusson": "sn_ecusson_01"
+            "helmet": "seasonal_helmet_01",
+            "face": "seasonal_face_01",
+            "top": "seasonal_top_01",
+            "pants": "seasonal_pants_01",
+            "gloves": "seasonal_gloves_01",
+            "boots": "seasonal_boots_01",
+            "back": "seasonal_back_01",
+            "patch": "seasonal_patch_01"
           }
         },
         {
           "number": 2,
           "name": "Hiver",
           "pieces": {
-            "casque": "sn_casque_02",
-            "visage": "sn_visage_02",
-            "haut": "sn_haut_02",
-            "pantalon": "sn_pantalon_02",
-            "gants": "sn_gants_02",
-            "bottes": "sn_bottes_02",
-            "dos": "sn_dos_02",
-            "ecusson": "sn_ecusson_02"
+            "helmet": "seasonal_helmet_02",
+            "face": "seasonal_face_02",
+            "top": "seasonal_top_02",
+            "pants": "seasonal_pants_02",
+            "gloves": "seasonal_gloves_02",
+            "boots": "seasonal_boots_02",
+            "back": "seasonal_back_02",
+            "patch": "seasonal_patch_02"
           }
         },
         {
           "number": 3,
           "name": "Noël",
           "pieces": {
-            "casque": "sn_casque_03",
-            "visage": "sn_visage_03",
-            "haut": "sn_haut_03",
-            "pantalon": "sn_pantalon_03",
-            "gants": "sn_gants_03",
-            "bottes": "sn_bottes_03",
-            "dos": "sn_dos_03",
-            "ecusson": "sn_ecusson_03"
+            "helmet": "seasonal_helmet_03",
+            "face": "seasonal_face_03",
+            "top": "seasonal_top_03",
+            "pants": "seasonal_pants_03",
+            "gloves": "seasonal_gloves_03",
+            "boots": "seasonal_boots_03",
+            "back": "seasonal_back_03",
+            "patch": "seasonal_patch_03"
           }
         }
       ]
     },
     {
       "id": "rainette",
-      "file": "rainette",
       "name": "Capitaine Rainette (mascotte)",
       "category": "Mascotte",
       "pieces": [
         {
-          "id": "rn_casque_01",
-          "slot": "casque",
+          "id": "rainette_helmet_01",
+          "slot": "helmet",
           "name": "Coiffe Opérateur"
         },
         {
-          "id": "rn_visage_01",
-          "slot": "visage",
+          "id": "rainette_face_01",
+          "slot": "face",
           "name": "Tête de Rainette Opérateur"
         },
         {
-          "id": "rn_haut_01",
-          "slot": "haut",
+          "id": "rainette_top_01",
+          "slot": "top",
           "name": "Tenue Opérateur"
         },
         {
-          "id": "rn_pantalon_01",
-          "slot": "pantalon",
+          "id": "rainette_pants_01",
+          "slot": "pants",
           "name": "Bas Opérateur"
         },
         {
-          "id": "rn_gants_01",
-          "slot": "gants",
+          "id": "rainette_gloves_01",
+          "slot": "gloves",
           "name": "Palmes Opérateur"
         },
         {
-          "id": "rn_bottes_01",
-          "slot": "bottes",
+          "id": "rainette_boots_01",
+          "slot": "boots",
           "name": "Pattes Opérateur"
         },
         {
-          "id": "rn_dos_01",
-          "slot": "dos",
+          "id": "rainette_back_01",
+          "slot": "back",
           "name": "Sac Opérateur"
         },
         {
-          "id": "rn_ecusson_01",
-          "slot": "ecusson",
+          "id": "rainette_patch_01",
+          "slot": "patch",
           "name": "Ecusson Opérateur"
         },
         {
-          "id": "rn_casque_02",
-          "slot": "casque",
+          "id": "rainette_helmet_02",
+          "slot": "helmet",
           "name": "Coiffe Étudiant"
         },
         {
-          "id": "rn_visage_02",
-          "slot": "visage",
+          "id": "rainette_face_02",
+          "slot": "face",
           "name": "Tête de Rainette Étudiant"
         },
         {
-          "id": "rn_haut_02",
-          "slot": "haut",
+          "id": "rainette_top_02",
+          "slot": "top",
           "name": "Tenue Étudiant"
         },
         {
-          "id": "rn_pantalon_02",
-          "slot": "pantalon",
+          "id": "rainette_pants_02",
+          "slot": "pants",
           "name": "Bas Étudiant"
         },
         {
-          "id": "rn_gants_02",
-          "slot": "gants",
+          "id": "rainette_gloves_02",
+          "slot": "gloves",
           "name": "Palmes Étudiant"
         },
         {
-          "id": "rn_bottes_02",
-          "slot": "bottes",
+          "id": "rainette_boots_02",
+          "slot": "boots",
           "name": "Pattes Étudiant"
         },
         {
-          "id": "rn_dos_02",
-          "slot": "dos",
+          "id": "rainette_back_02",
+          "slot": "back",
           "name": "Sac Étudiant"
         },
         {
-          "id": "rn_ecusson_02",
-          "slot": "ecusson",
+          "id": "rainette_patch_02",
+          "slot": "patch",
           "name": "Ecusson Étudiant"
         },
         {
-          "id": "rn_casque_03",
-          "slot": "casque",
+          "id": "rainette_helmet_03",
+          "slot": "helmet",
           "name": "Coiffe Samouraï"
         },
         {
-          "id": "rn_visage_03",
-          "slot": "visage",
+          "id": "rainette_face_03",
+          "slot": "face",
           "name": "Tête de Rainette Samouraï"
         },
         {
-          "id": "rn_haut_03",
-          "slot": "haut",
+          "id": "rainette_top_03",
+          "slot": "top",
           "name": "Tenue Samouraï"
         },
         {
-          "id": "rn_pantalon_03",
-          "slot": "pantalon",
+          "id": "rainette_pants_03",
+          "slot": "pants",
           "name": "Bas Samouraï"
         },
         {
-          "id": "rn_gants_03",
-          "slot": "gants",
+          "id": "rainette_gloves_03",
+          "slot": "gloves",
           "name": "Palmes Samouraï"
         },
         {
-          "id": "rn_bottes_03",
-          "slot": "bottes",
+          "id": "rainette_boots_03",
+          "slot": "boots",
           "name": "Pattes Samouraï"
         },
         {
-          "id": "rn_dos_03",
-          "slot": "dos",
+          "id": "rainette_back_03",
+          "slot": "back",
           "name": "Sac Samouraï"
         },
         {
-          "id": "rn_ecusson_03",
-          "slot": "ecusson",
+          "id": "rainette_patch_03",
+          "slot": "patch",
           "name": "Ecusson Samouraï"
         },
         {
-          "id": "rn_casque_04",
-          "slot": "casque",
+          "id": "rainette_helmet_04",
+          "slot": "helmet",
           "name": "Coiffe Alchimiste"
         },
         {
-          "id": "rn_visage_04",
-          "slot": "visage",
+          "id": "rainette_face_04",
+          "slot": "face",
           "name": "Tête de Rainette Alchimiste"
         },
         {
-          "id": "rn_haut_04",
-          "slot": "haut",
+          "id": "rainette_top_04",
+          "slot": "top",
           "name": "Tenue Alchimiste"
         },
         {
-          "id": "rn_pantalon_04",
-          "slot": "pantalon",
+          "id": "rainette_pants_04",
+          "slot": "pants",
           "name": "Bas Alchimiste"
         },
         {
-          "id": "rn_gants_04",
-          "slot": "gants",
+          "id": "rainette_gloves_04",
+          "slot": "gloves",
           "name": "Palmes Alchimiste"
         },
         {
-          "id": "rn_bottes_04",
-          "slot": "bottes",
+          "id": "rainette_boots_04",
+          "slot": "boots",
           "name": "Pattes Alchimiste"
         },
         {
-          "id": "rn_dos_04",
-          "slot": "dos",
+          "id": "rainette_back_04",
+          "slot": "back",
           "name": "Sac Alchimiste"
         },
         {
-          "id": "rn_ecusson_04",
-          "slot": "ecusson",
+          "id": "rainette_patch_04",
+          "slot": "patch",
           "name": "Ecusson Alchimiste"
         },
         {
-          "id": "rn_casque_05",
-          "slot": "casque",
+          "id": "rainette_helmet_05",
+          "slot": "helmet",
           "name": "Coiffe Cyber"
         },
         {
-          "id": "rn_visage_05",
-          "slot": "visage",
+          "id": "rainette_face_05",
+          "slot": "face",
           "name": "Tête de Rainette Cyber"
         },
         {
-          "id": "rn_haut_05",
-          "slot": "haut",
+          "id": "rainette_top_05",
+          "slot": "top",
           "name": "Tenue Cyber"
         },
         {
-          "id": "rn_pantalon_05",
-          "slot": "pantalon",
+          "id": "rainette_pants_05",
+          "slot": "pants",
           "name": "Bas Cyber"
         },
         {
-          "id": "rn_gants_05",
-          "slot": "gants",
+          "id": "rainette_gloves_05",
+          "slot": "gloves",
           "name": "Palmes Cyber"
         },
         {
-          "id": "rn_bottes_05",
-          "slot": "bottes",
+          "id": "rainette_boots_05",
+          "slot": "boots",
           "name": "Pattes Cyber"
         },
         {
-          "id": "rn_dos_05",
-          "slot": "dos",
+          "id": "rainette_back_05",
+          "slot": "back",
           "name": "Sac Cyber"
         },
         {
-          "id": "rn_ecusson_05",
-          "slot": "ecusson",
+          "id": "rainette_patch_05",
+          "slot": "patch",
           "name": "Ecusson Cyber"
         },
         {
-          "id": "rn_casque_06",
-          "slot": "casque",
+          "id": "rainette_helmet_06",
+          "slot": "helmet",
           "name": "Coiffe Royal"
         },
         {
-          "id": "rn_visage_06",
-          "slot": "visage",
+          "id": "rainette_face_06",
+          "slot": "face",
           "name": "Tête de Rainette Royal"
         },
         {
-          "id": "rn_haut_06",
-          "slot": "haut",
+          "id": "rainette_top_06",
+          "slot": "top",
           "name": "Tenue Royal"
         },
         {
-          "id": "rn_pantalon_06",
-          "slot": "pantalon",
+          "id": "rainette_pants_06",
+          "slot": "pants",
           "name": "Bas Royal"
         },
         {
-          "id": "rn_gants_06",
-          "slot": "gants",
+          "id": "rainette_gloves_06",
+          "slot": "gloves",
           "name": "Palmes Royal"
         },
         {
-          "id": "rn_bottes_06",
-          "slot": "bottes",
+          "id": "rainette_boots_06",
+          "slot": "boots",
           "name": "Pattes Royal"
         },
         {
-          "id": "rn_dos_06",
-          "slot": "dos",
+          "id": "rainette_back_06",
+          "slot": "back",
           "name": "Sac Royal"
         },
         {
-          "id": "rn_ecusson_06",
-          "slot": "ecusson",
+          "id": "rainette_patch_06",
+          "slot": "patch",
           "name": "Ecusson Royal"
         },
         {
-          "id": "rn_casque_07",
-          "slot": "casque",
+          "id": "rainette_helmet_07",
+          "slot": "helmet",
           "name": "Coiffe Pirate"
         },
         {
-          "id": "rn_visage_07",
-          "slot": "visage",
+          "id": "rainette_face_07",
+          "slot": "face",
           "name": "Tête de Rainette Pirate"
         },
         {
-          "id": "rn_haut_07",
-          "slot": "haut",
+          "id": "rainette_top_07",
+          "slot": "top",
           "name": "Tenue Pirate"
         },
         {
-          "id": "rn_pantalon_07",
-          "slot": "pantalon",
+          "id": "rainette_pants_07",
+          "slot": "pants",
           "name": "Bas Pirate"
         },
         {
-          "id": "rn_gants_07",
-          "slot": "gants",
+          "id": "rainette_gloves_07",
+          "slot": "gloves",
           "name": "Palmes Pirate"
         },
         {
-          "id": "rn_bottes_07",
-          "slot": "bottes",
+          "id": "rainette_boots_07",
+          "slot": "boots",
           "name": "Pattes Pirate"
         },
         {
-          "id": "rn_dos_07",
-          "slot": "dos",
+          "id": "rainette_back_07",
+          "slot": "back",
           "name": "Sac Pirate"
         },
         {
-          "id": "rn_ecusson_07",
-          "slot": "ecusson",
+          "id": "rainette_patch_07",
+          "slot": "patch",
           "name": "Ecusson Pirate"
         },
         {
-          "id": "rn_casque_08",
-          "slot": "casque",
+          "id": "rainette_helmet_08",
+          "slot": "helmet",
           "name": "Coiffe Spatial"
         },
         {
-          "id": "rn_visage_08",
-          "slot": "visage",
+          "id": "rainette_face_08",
+          "slot": "face",
           "name": "Tête de Rainette Spatial"
         },
         {
-          "id": "rn_haut_08",
-          "slot": "haut",
+          "id": "rainette_top_08",
+          "slot": "top",
           "name": "Tenue Spatial"
         },
         {
-          "id": "rn_pantalon_08",
-          "slot": "pantalon",
+          "id": "rainette_pants_08",
+          "slot": "pants",
           "name": "Bas Spatial"
         },
         {
-          "id": "rn_gants_08",
-          "slot": "gants",
+          "id": "rainette_gloves_08",
+          "slot": "gloves",
           "name": "Palmes Spatial"
         },
         {
-          "id": "rn_bottes_08",
-          "slot": "bottes",
+          "id": "rainette_boots_08",
+          "slot": "boots",
           "name": "Pattes Spatial"
         },
         {
-          "id": "rn_dos_08",
-          "slot": "dos",
+          "id": "rainette_back_08",
+          "slot": "back",
           "name": "Sac Spatial"
         },
         {
-          "id": "rn_ecusson_08",
-          "slot": "ecusson",
+          "id": "rainette_patch_08",
+          "slot": "patch",
           "name": "Ecusson Spatial"
         }
       ],
@@ -4432,160 +4412,159 @@
           "number": 1,
           "name": "Rainette Opérateur",
           "pieces": {
-            "casque": "rn_casque_01",
-            "visage": "rn_visage_01",
-            "haut": "rn_haut_01",
-            "pantalon": "rn_pantalon_01",
-            "gants": "rn_gants_01",
-            "bottes": "rn_bottes_01",
-            "dos": "rn_dos_01",
-            "ecusson": "rn_ecusson_01"
+            "helmet": "rainette_helmet_01",
+            "face": "rainette_face_01",
+            "top": "rainette_top_01",
+            "pants": "rainette_pants_01",
+            "gloves": "rainette_gloves_01",
+            "boots": "rainette_boots_01",
+            "back": "rainette_back_01",
+            "patch": "rainette_patch_01"
           }
         },
         {
           "number": 2,
           "name": "Rainette Étudiant",
           "pieces": {
-            "casque": "rn_casque_02",
-            "visage": "rn_visage_02",
-            "haut": "rn_haut_02",
-            "pantalon": "rn_pantalon_02",
-            "gants": "rn_gants_02",
-            "bottes": "rn_bottes_02",
-            "dos": "rn_dos_02",
-            "ecusson": "rn_ecusson_02"
+            "helmet": "rainette_helmet_02",
+            "face": "rainette_face_02",
+            "top": "rainette_top_02",
+            "pants": "rainette_pants_02",
+            "gloves": "rainette_gloves_02",
+            "boots": "rainette_boots_02",
+            "back": "rainette_back_02",
+            "patch": "rainette_patch_02"
           }
         },
         {
           "number": 3,
           "name": "Rainette Samouraï",
           "pieces": {
-            "casque": "rn_casque_03",
-            "visage": "rn_visage_03",
-            "haut": "rn_haut_03",
-            "pantalon": "rn_pantalon_03",
-            "gants": "rn_gants_03",
-            "bottes": "rn_bottes_03",
-            "dos": "rn_dos_03",
-            "ecusson": "rn_ecusson_03"
+            "helmet": "rainette_helmet_03",
+            "face": "rainette_face_03",
+            "top": "rainette_top_03",
+            "pants": "rainette_pants_03",
+            "gloves": "rainette_gloves_03",
+            "boots": "rainette_boots_03",
+            "back": "rainette_back_03",
+            "patch": "rainette_patch_03"
           }
         },
         {
           "number": 4,
           "name": "Rainette Alchimiste",
           "pieces": {
-            "casque": "rn_casque_04",
-            "visage": "rn_visage_04",
-            "haut": "rn_haut_04",
-            "pantalon": "rn_pantalon_04",
-            "gants": "rn_gants_04",
-            "bottes": "rn_bottes_04",
-            "dos": "rn_dos_04",
-            "ecusson": "rn_ecusson_04"
+            "helmet": "rainette_helmet_04",
+            "face": "rainette_face_04",
+            "top": "rainette_top_04",
+            "pants": "rainette_pants_04",
+            "gloves": "rainette_gloves_04",
+            "boots": "rainette_boots_04",
+            "back": "rainette_back_04",
+            "patch": "rainette_patch_04"
           }
         },
         {
           "number": 5,
           "name": "Rainette Cyber",
           "pieces": {
-            "casque": "rn_casque_05",
-            "visage": "rn_visage_05",
-            "haut": "rn_haut_05",
-            "pantalon": "rn_pantalon_05",
-            "gants": "rn_gants_05",
-            "bottes": "rn_bottes_05",
-            "dos": "rn_dos_05",
-            "ecusson": "rn_ecusson_05"
+            "helmet": "rainette_helmet_05",
+            "face": "rainette_face_05",
+            "top": "rainette_top_05",
+            "pants": "rainette_pants_05",
+            "gloves": "rainette_gloves_05",
+            "boots": "rainette_boots_05",
+            "back": "rainette_back_05",
+            "patch": "rainette_patch_05"
           }
         },
         {
           "number": 6,
           "name": "Rainette Royal",
           "pieces": {
-            "casque": "rn_casque_06",
-            "visage": "rn_visage_06",
-            "haut": "rn_haut_06",
-            "pantalon": "rn_pantalon_06",
-            "gants": "rn_gants_06",
-            "bottes": "rn_bottes_06",
-            "dos": "rn_dos_06",
-            "ecusson": "rn_ecusson_06"
+            "helmet": "rainette_helmet_06",
+            "face": "rainette_face_06",
+            "top": "rainette_top_06",
+            "pants": "rainette_pants_06",
+            "gloves": "rainette_gloves_06",
+            "boots": "rainette_boots_06",
+            "back": "rainette_back_06",
+            "patch": "rainette_patch_06"
           }
         },
         {
           "number": 7,
           "name": "Rainette Pirate",
           "pieces": {
-            "casque": "rn_casque_07",
-            "visage": "rn_visage_07",
-            "haut": "rn_haut_07",
-            "pantalon": "rn_pantalon_07",
-            "gants": "rn_gants_07",
-            "bottes": "rn_bottes_07",
-            "dos": "rn_dos_07",
-            "ecusson": "rn_ecusson_07"
+            "helmet": "rainette_helmet_07",
+            "face": "rainette_face_07",
+            "top": "rainette_top_07",
+            "pants": "rainette_pants_07",
+            "gloves": "rainette_gloves_07",
+            "boots": "rainette_boots_07",
+            "back": "rainette_back_07",
+            "patch": "rainette_patch_07"
           }
         },
         {
           "number": 8,
           "name": "Rainette Spatial",
           "pieces": {
-            "casque": "rn_casque_08",
-            "visage": "rn_visage_08",
-            "haut": "rn_haut_08",
-            "pantalon": "rn_pantalon_08",
-            "gants": "rn_gants_08",
-            "bottes": "rn_bottes_08",
-            "dos": "rn_dos_08",
-            "ecusson": "rn_ecusson_08"
+            "helmet": "rainette_helmet_08",
+            "face": "rainette_face_08",
+            "top": "rainette_top_08",
+            "pants": "rainette_pants_08",
+            "gloves": "rainette_gloves_08",
+            "boots": "rainette_boots_08",
+            "back": "rainette_back_08",
+            "patch": "rainette_patch_08"
           }
         }
       ]
     },
     {
-      "id": "giletsjaunes",
-      "file": "yellow-vests",
+      "id": "yellow-vests",
       "name": "Gilets jaunes",
       "category": "Événements",
       "pieces": [
         {
-          "id": "gj_casque_01",
-          "slot": "casque",
+          "id": "yellow_vests_helmet_01",
+          "slot": "helmet",
           "name": "Cheveux courts"
         },
         {
-          "id": "gj_visage_01",
-          "slot": "visage",
+          "id": "yellow_vests_face_01",
+          "slot": "face",
           "name": "Barbe de trois jours"
         },
         {
-          "id": "gj_haut_01",
-          "slot": "haut",
+          "id": "yellow_vests_top_01",
+          "slot": "top",
           "name": "Gilet fluo sur veste"
         },
         {
-          "id": "gj_pantalon_01",
-          "slot": "pantalon",
+          "id": "yellow_vests_pants_01",
+          "slot": "pants",
           "name": "Jean et ceinture"
         },
         {
-          "id": "gj_gants_01",
-          "slot": "gants",
+          "id": "yellow_vests_gloves_01",
+          "slot": "gloves",
           "name": "Mains nues, poignets de veste"
         },
         {
-          "id": "gj_bottes_01",
-          "slot": "bottes",
+          "id": "yellow_vests_boots_01",
+          "slot": "boots",
           "name": "Baskets"
         },
         {
-          "id": "gj_dos_01",
-          "slot": "dos",
+          "id": "yellow_vests_back_01",
+          "slot": "back",
           "name": "Pancarte"
         },
         {
-          "id": "gj_ecusson_01",
-          "slot": "ecusson",
+          "id": "yellow_vests_patch_01",
+          "slot": "patch",
           "name": "Écusson tricolore"
         }
       ],
@@ -4594,14 +4573,14 @@
           "number": 1,
           "name": "Gilet jaune",
           "pieces": {
-            "casque": "gj_casque_01",
-            "visage": "gj_visage_01",
-            "haut": "gj_haut_01",
-            "pantalon": "gj_pantalon_01",
-            "gants": "gj_gants_01",
-            "bottes": "gj_bottes_01",
-            "dos": "gj_dos_01",
-            "ecusson": "gj_ecusson_01"
+            "helmet": "yellow_vests_helmet_01",
+            "face": "yellow_vests_face_01",
+            "top": "yellow_vests_top_01",
+            "pants": "yellow_vests_pants_01",
+            "gloves": "yellow_vests_gloves_01",
+            "boots": "yellow_vests_boots_01",
+            "back": "yellow_vests_back_01",
+            "patch": "yellow_vests_patch_01"
           }
         }
       ]

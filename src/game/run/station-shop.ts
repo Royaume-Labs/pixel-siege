@@ -6,7 +6,8 @@ import { hashSeed, SeededRandom } from "@/game/core/rng"
 import { KINGDOM_ARMS } from "@/game/data/kingdom-arms"
 import { weaponPrice } from "@/game/data/pricing"
 import { RARITIES } from "@/game/data/rarities"
-import { STATION, STATIONS, SUPPLIES, tuneCap, tunesOf, type StationKind } from "@/game/data/stations"
+import { STATION, STATIONS, SUPPLIES, tuneCap, tunesOf, type StationKind, type SupplyKind } from "@/game/data/stations"
+import { hasFeature, isUnlocked } from "@/game/data/unlocks"
 import { WAVES } from "@/game/data/waves"
 import { GOLD_ZOMBIE_KIND } from "@/game/data/zombies/gold"
 import { SPAWN_RULES } from "@/game/data/zombies/spawn-rules"
@@ -17,7 +18,11 @@ import { StationSystem, type Station } from "@/game/systems/progression/station-
 import { Collider } from "@/game/world/collision/collider"
 import type { WeaponRuntime } from "@/game/weapons/weapon-runtime"
 import type { SavedRun, SavedStation } from "@/shared/types/saved-run"
+import type { FeatureId } from "@/game/data/progression"
 import { announceWeapon, KNIFE_ID } from "@/game/run/kit"
+
+/** What a supply needs to be open before it is sold. */
+export const SUPPLY_FEATURE: Readonly<Partial<Record<SupplyKind, FeatureId>>> = { medkit: "medkits", grenade: "grenades" }
 
 const NOTICE: Readonly<Record<PaymentResult | "bought back", string>> = {
   paid: "ACHETÉ",
@@ -277,9 +282,11 @@ export class StationShop {
     if (order.type === "tune") {
       const weapon = player.weaponry.weapons[order.slot]
       const level = weapon?.tunes[order.stat] ?? 0
+      const { runUnlocks: unlocks } = this.#game
 
       // The knife is a start, not a weapon to work on; each rarity opens a tier.
-      if (!weapon || weapon.id === KNIFE_ID || !tunesOf(weapon).includes(order.stat) || level >= tuneCap(weapon.rarityIdx)) return null
+      if (!weapon || weapon.id === KNIFE_ID || !isUnlocked(unlocks, weapon.id)) return null
+      if (!unlocks.tunes.includes(order.stat) || !tunesOf(weapon).includes(order.stat) || level >= tuneCap(weapon.rarityIdx)) return null
 
       return {
         item: `tune-${order.stat}`,
@@ -290,7 +297,9 @@ export class StationShop {
     if (order.type === "rarity") {
       const weapon = player.weaponry.weapons[order.slot]
 
+      // Forging is a feature of the level, as selling the levels is.
       if (!weapon || weapon.id === KNIFE_ID || weapon.rarityIdx >= RARITIES.length - 1) return null
+      if (!hasFeature(this.#game.runUnlocks, "forge") || !isUnlocked(this.#game.runUnlocks, weapon.id)) return null
 
       const priced = { id: weapon.id, rarity: weapon.rarityIdx }
       return {
@@ -338,6 +347,9 @@ export class StationShop {
     }
     if (order.type === "reroll") {
       const { wave } = this.#game.progression!
+
+      if (!hasFeature(this.#game.runUnlocks, "armory-reroll")) return null
+
       return {
         item: "reroll",
         give: () => {
@@ -348,6 +360,9 @@ export class StationShop {
 
     const kind = order.type
     const { carried } = SUPPLIES[kind]
+
+    // Medkits and grenades open with the level; ammunition is always sold.
+    if (SUPPLY_FEATURE[kind] && !hasFeature(this.#game.runUnlocks, SUPPLY_FEATURE[kind]!)) return null
 
     if (kind === "ammo") {
       const weapon = player.weaponry.current
@@ -382,14 +397,14 @@ export class StationShop {
     return this.#rerolls.wave === wave ? this.#rerolls.count : 0
   }
 
-  /** The weapons on sale during this break, the same for the whole of it. */
+  /** The weapons on sale during this break, the same for the whole of it: the open ones alone. */
   armoryOffers(player: Player) {
     const wave = this.#game.progression!.wave
     const random = new SeededRandom(hashSeed(`armory:${this.#game.seed}:${wave}:${this.#rerollCount(wave)}`))
-    const ids = Object.keys(KINGDOM_ARMS).filter((id) => id !== KNIFE_ID)
+    const ids = Object.keys(KINGDOM_ARMS).filter((id) => id !== KNIFE_ID && isUnlocked(this.#game.runUnlocks, id))
 
     const best = Math.min(RARITIES.length - 1, Math.floor(wave / 10))
-    return Array.from({ length: STATION.offers }, () => {
+    return Array.from({ length: Math.min(STATION.offers, ids.length) }, () => {
       const [id] = ids.splice(Math.floor(random.next() * ids.length), 1)
       return {
         id: id!,

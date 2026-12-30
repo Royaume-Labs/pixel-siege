@@ -13,8 +13,8 @@ describe("wardrobe", () => {
   it("has a model on a bone of the soldier for every piece", () => {
     const bones = new Set(nodesOf("character/player-soldier.glb"))
 
-    for (const { file, pieces } of WARDROBE_COLLECTIONS) {
-      const nodes = nodesOf(`wardrobe/${file}.glb`).filter((name) => name.includes("__"))
+    for (const { id, pieces } of WARDROBE_COLLECTIONS) {
+      const nodes = nodesOf(`wardrobe/${id}.glb`).filter((name) => name.includes("__"))
 
       for (const node of nodes) expect(bones).toContain(node.split("__")[1])
 
@@ -60,26 +60,26 @@ describe("wardrobe", () => {
       }
     }
 
-    expect(rarityOfPiece("casque_02")).toBe("common")
-    expect(rarityOfPiece("ch_casque_01")).toBe("epic")
-    expect(rarityOfPiece("bot_casque_01")).toBe("exclusive")
-    expect(rarityOfPiece(DEFAULT_LOOK.casque!)).toBeNull()
+    expect(rarityOfPiece("helmet_02")).toBe("common")
+    expect(rarityOfPiece("knights_helmet_01")).toBe("epic")
+    expect(rarityOfPiece("bots_helmet_01")).toBe("exclusive")
+    expect(rarityOfPiece(DEFAULT_LOOK.helmet!)).toBeNull()
   })
 
   it("keeps the pieces the player does not own off the player", () => {
-    expect(ownedLook({ casque: "casque_06", dos: "" }, new Set()).casque).toBe(DEFAULT_LOOK.casque)
-    expect(ownedLook({ casque: "casque_06" }, new Set(["casque_06"])).casque).toBe("casque_06")
-    expect(ownedLook({ casque: "pi_casque_01", dos: "" }, new Set(["casque_06"])).dos).toBe("")
+    expect(ownedLook({ helmet: "helmet_06", back: "" }, new Set()).helmet).toBe(DEFAULT_LOOK.helmet)
+    expect(ownedLook({ helmet: "helmet_06" }, new Set(["helmet_06"])).helmet).toBe("helmet_06")
+    expect(ownedLook({ helmet: "pirates_helmet_01", back: "" }, new Set(["helmet_06"])).back).toBe("")
     expect(ownedLook({}, new Set())).toEqual(DEFAULT_LOOK)
 
     for (const piece of FREE_PIECES) expect(canWear(piece, new Set())).toBe(true)
 
     expect(canWear("", new Set())).toBe(true)
-    expect(canWear("casque_06", new Set())).toBe(false)
+    expect(canWear("helmet_06", new Set())).toBe(false)
   })
 
   it("carries a look to the other machines", () => {
-    const look = fullLook({ casque: "pi_casque_01", dos: "" })
+    const look = fullLook({ helmet: "pirates_helmet_01", back: "" })
     expect(decodeLook(encodeLook(look))).toEqual(look)
     expect(decodeLook("nonsense")).toEqual({})
     expect(decodeLook("x,x,x,x,x,x,x,x")).toEqual(DEFAULT_LOOK)
@@ -88,7 +88,7 @@ describe("wardrobe", () => {
   it("sells every outfit but the base soldier, the bots of the kingdom included, with a share off the whole", () => {
     const sold = new Set(SOLD_OUTFITS.map(({ collection, number }) => `${collection}:${number}`))
 
-    expect(sold.has("royaume:1")).toBe(false)
+    expect(sold.has("kingdom:1")).toBe(false)
     expect(["bots:1", "bots:4", "pirates:1", "pirates:2", "pirates:3", "rainette:8"].every((key) => sold.has(key))).toBe(true)
 
     const corsair = outfitOf("pirates", 1)!
@@ -105,7 +105,7 @@ describe("wardrobe", () => {
     // The commoner the skin, the larger the share taken off.
     expect(Object.values(OUTFIT_DISCOUNTS)).toEqual([...Object.values(OUTFIT_DISCOUNTS)].sort((a, b) => b - a))
     expect(new Set(Object.values(OUTFIT_DISCOUNTS)).size).toBe(Object.keys(OUTFIT_DISCOUNTS).length)
-    expect(outfitPiecePrice(DEFAULT_LOOK.casque!)).toBeNull()
+    expect(outfitPiecePrice(DEFAULT_LOOK.helmet!)).toBeNull()
 
     const deal = outfitDeal(corsair, new Set())
     expect(deal).toEqual({ missing: pieces, full: alone.reduce((sum, price) => sum + price), price: whole.reduce((sum, price) => sum + price) })

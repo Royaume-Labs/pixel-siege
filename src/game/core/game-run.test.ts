@@ -191,8 +191,8 @@ describe("Game player runtime", () => {
     expect(game.player!.weaponry.current!.id).toBe("axe")
     await vi.waitFor(() => expect(game.views.weapon!.held).not.toBeNull())
     game.update(0.016)
-    expect(game.views.weapon!.held!.arm.model).toBe("couteau")
-    expect(game.views.weapon!.layer!.clip).toBe("couteau__equip")
+    expect(game.views.weapon!.held!.arm.model).toBe("knife")
+    expect(game.views.weapon!.layer!.clip).toBe("knife__equip")
     // The first-person arms follow the camera, pitch included.
     expect(game.views.weapon!.anchor.quaternion.angleTo(cameraManager.camera.quaternion)).toBeCloseTo(0, 6)
     expect(game.views.weapon!.anchor.position.distanceTo(cameraManager.camera.position)).toBeCloseTo(0, 6)
@@ -244,6 +244,12 @@ describe("Game player runtime", () => {
     expect(game.state).toBe(GAME_STATES.PLAYING)
     game.events.emit(INPUT_EVENTS.POINTER_LOCK_LOST, {})
     expect(game.state).toBe(GAME_STATES.PAUSED)
+
+    // A lock the game let go for the second chance is not the player's Escape.
+    game.resume()
+    game.chances.offer = { left: 10, price: 110, paying: false }
+    game.events.emit(INPUT_EVENTS.POINTER_LOCK_LOST, {})
+    expect(game.state).toBe(GAME_STATES.PLAYING)
   })
 
   it("dispatches the interact action to the registered handlers", () => {

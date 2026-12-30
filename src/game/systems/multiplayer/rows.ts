@@ -1,4 +1,5 @@
 import { kitOf } from "@/game/systems/multiplayer/kit"
+import { attachmentsBack, attachmentsKey } from "@/game/weapons/attachments"
 import { decodeLook, encodeLook } from "@/game/data/wardrobe"
 import { KingZombie, Zombie } from "@/game/entities/enemy/zombies/index"
 import { createWounds, type Wounds } from "@/game/entities/enemy/wounds"
@@ -93,8 +94,9 @@ export function playerRow(player: Player): Row {
     reloads: player.handling.reloads,
     reloadSeconds: round(player.handling.reloadSeconds),
     aiming: player.handling.aiming,
-    // The weapon in hand, so that the others draw it, its skin included.
+    // The weapon in hand, so that the others draw it, its skin and its attachments included.
     weapon: player.weaponry.current?.id ?? "",
+    attachments: attachmentsKey(player.weaponry.current?.attachments),
     mods: player.mods.join(","),
   }
 }
@@ -139,11 +141,15 @@ export function applyRow(player: Player, row: Row, weapons?: WeaponRegistry) {
     .split(",")
     .filter(Boolean)
 
-  // A stand-in holds the weapon its player holds: without the registry, it holds nothing.
+  // A stand-in holds the weapon its player holds, with what they mounted on it: without the registry, it holds nothing.
   const held = String(row.weapon ?? "")
+  const mounted = attachmentsBack(String(row.attachments ?? "")) ?? {}
 
   if (weapons && held && player.weaponry.current?.id !== held) {
     player.weaponry.reset()
     player.weaponry.pushStartingWeapon(weapons.createInstance(held, { mods: player.mods }))
   }
+
+  const current = player.weaponry.current
+  if (current && attachmentsKey(current.attachments) !== attachmentsKey(mounted)) current.attachments = mounted
 }

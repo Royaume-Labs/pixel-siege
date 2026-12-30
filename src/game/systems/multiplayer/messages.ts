@@ -1,5 +1,6 @@
 /* What the players of a session tell each other, above the replicated tables. */
 import type { Tunes } from "@/game/data/stations"
+import type { AttachmentLoadout } from "@/game/weapons/attachments"
 import type { Rejoin } from "@/game/systems/multiplayer/checkpoint"
 import type { BodyZone, WoundHit } from "@/game/entities/enemy/wounds"
 import type { ChestContent } from "@/game/systems/progression/loot-rolls"
@@ -19,6 +20,8 @@ export type SceneAction =
   | {
       type: "gunfire"
       weapon: string
+      /** What the weapon carries: its shot sounds as its attachments make it. */
+      attachments?: Record<string, string>
       aim: Point
       beams: readonly BeamFx[]
       particles: readonly ParticleFx[]
@@ -39,6 +42,7 @@ export type SceneAction =
       weapon: string
       rarity: number
       tunes: Tunes
+      attachments: AttachmentLoadout
       tags: Record<string, number | string>
     } & Point)
   | ({

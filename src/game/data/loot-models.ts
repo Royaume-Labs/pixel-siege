@@ -1,7 +1,7 @@
 /*
- * The models of the loot: the chests of the owner, one per place of the
- * kingdom, with what each measures, and the items. `chest-models.json` is
- * written by `tools/loot/import-chests.ts`.
+ * The models of the loot: the chests of the owner, those of the places of the
+ * kingdom and the crates the shop sells, with what each measures, and the
+ * items. `chest-models.json` is written by `tools/loot/import-chests.ts`.
  */
 import { deepFreeze } from "@/shared/utils/deep-freeze"
 import measures from "@/game/data/chest-models.json" with { type: "json" }
@@ -30,15 +30,19 @@ const FORMER_STYLES: Readonly<Record<string, ChestStyle>> = deepFreeze({
   farm: "ordinary",
   military: "military",
   medical: "supply",
-  shop: "kingdom",
-  bank: "noble",
+  shop: "ordinary",
+  bank: "ordinary",
   industrial: "zombie",
 })
 
-/** The style of a chest, whatever a checkpoint or a session row named it: the common one otherwise. */
+/** The crates the shop sells alone: never met on the map, whatever a checkpoint or a session row named. */
+const SHOP_CRATES: readonly ChestStyle[] = deepFreeze(["kingdom", "noble", "royal"])
+
+/** The style of a chest of the map, whatever a checkpoint or a session row named it: the common one otherwise, and for a crate of the shop. */
 export function chestStyle(style: string | undefined): ChestStyle {
-  const former: ChestStyle | undefined = FORMER_STYLES[style ?? ""]
-  return CHEST_STYLES.find((candidate) => candidate === style) ?? former ?? "ordinary"
+  const named = CHEST_STYLES.find((candidate) => candidate === style) ?? FORMER_STYLES[style ?? ""]
+
+  return named === undefined || SHOP_CRATES.includes(named) ? "ordinary" : named
 }
 
 /** Model of each thing picked up or found; a weapon shows its own. */

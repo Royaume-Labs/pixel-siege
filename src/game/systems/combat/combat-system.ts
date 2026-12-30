@@ -5,6 +5,7 @@ import { PLAYER_LOOK } from "@/game/entities/player/player-state"
 import { COMBAT_TUNING } from "@/game/data/weapon-profiles"
 import { CRITICAL_MULTIPLIER, critChance } from "@/game/data/stations"
 import { explosiveRound, modLevel, recoilMultiplier, weaponDamage } from "@/game/weapons/weapon-modifiers"
+import { recoilShare, triggerFor } from "@/game/weapons/attachment-fire"
 import { DAMAGE_TYPES, applyDamage, createDamageSource } from "@/game/weapons/damage"
 import { CAPABILITY_KINDS } from "@/game/weapons/capability-registry"
 import { DELIVERY_DAMAGE_TYPES, WeaponExecutor } from "@/game/weapons/weapon-executor"
@@ -194,13 +195,17 @@ export class CombatSystem {
     const weapon = weaponry.current
 
     if (weapon) {
-      const trigger = this.capabilities!.require(CAPABILITY_KINDS.TRIGGER, weapon.definition.trigger.type)
+      const fired = triggerFor(weapon.definition.trigger, weapon.attachments)
+      const trigger = this.capabilities!.require(CAPABILITY_KINDS.TRIGGER, fired.type)
       const triggerInput = this.triggerInput
       triggerInput.pressed = Boolean(this.input!.wasPressed?.(INPUT_ACTIONS.FIRE))
       triggerInput.held = Boolean(this.input!.isDown?.(INPUT_ACTIONS.FIRE))
       triggerInput.altPressed = Boolean(this.input!.wasPressed?.(INPUT_ACTIONS.AIM))
       triggerInput.dt = dt
-      const requested = trigger.fire(weapon.triggerState, triggerInput, weapon.definition.trigger)
+      // The last shot ages for the trigger of a match, which recoils by how long the weapon rested.
+      const { triggerState } = weapon
+      triggerState.sinceShot = triggerState.sinceShot === undefined ? Infinity : triggerState.sinceShot + dt
+      const requested = trigger.fire(triggerState, triggerInput, fired)
 
       for (let i = 0; i < requested; i++) {
         if (this.#tryFire(mods) !== "fired") break
@@ -457,10 +462,15 @@ export class CombatSystem {
     const { triggerState } = weapon
     weaponry.consumeShot(triggerState.cooldown ?? weapon.shotCooldown(mods))
 
+    // Told to the trigger: a shot went, and how long the weapon had rested before it, for its recoil.
+    const rested = triggerState.sinceShot ?? Infinity
+    triggerState.shots = (triggerState.shots ?? 0) + 1
+    triggerState.sinceShot = 0
+
     // The bullet leaves along the aim, then the kick moves the aim for the
     // next shot: a bullet thrown along its own kick misses whatever is far.
     const context = this.#prepareShot(player, weapon, mods)
-    this.#applyRecoil(player, definition.stats.recoil ?? 0)
+    this.#applyRecoil(player, (definition.stats.recoil ?? 0) * recoilShare(weapon.attachments, rested))
     context.damageScale = triggerState.damageScale
 
     if (definition.delivery.type === "melee") {

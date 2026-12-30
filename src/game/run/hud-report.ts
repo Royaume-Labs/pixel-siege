@@ -7,6 +7,8 @@ import { BOSS } from "@/game/data/boss"
 import { KINGDOM_ARMS } from "@/game/data/kingdom-arms"
 import { MOD_RARITIES, MODS, type ModDefinition } from "@/game/data/mods"
 import { SIDEARMS } from "@/game/data/sidearms"
+import { COMMON_SKIN } from "@/game/data/skins"
+import { tuneCap } from "@/game/data/stations"
 import { WAVES } from "@/game/data/waves"
 import { WEAPONS } from "@/game/data/weapons"
 import type { Enemy } from "@/game/entities/enemy/enemy"
@@ -15,25 +17,6 @@ import { KingZombie } from "@/game/entities/enemy/zombies/index"
 import { minimapAround, minimapPoints, wholeMap } from "@/game/world/hud-minimap"
 import { watchedPlayer } from "@/game/run/revival"
 import { stationHud } from "@/game/run/station-hud"
-
-const bestOf = (measure: (weapon: (typeof WEAPONS)[number]) => number) => Math.max(...WEAPONS.map(measure).filter(Number.isFinite))
-
-const WEAPON_MEASURES = (
-  [
-    ["Dégâts", (w) => w.dmg * Math.max(1, w.pellets)],
-    ["Cadence", (w) => 1 / w.cd],
-    ["Chargeur", (w) => w.mag],
-    ["Recul", (w) => w.recoil],
-    ["Dispersion", (w) => w.spread],
-    ["Rechargement", (w) => w.reload],
-  ] satisfies [string, (weapon: (typeof WEAPONS)[number]) => number][]
-).map(([label, measure]) => ({ label, measure, best: bestOf(measure) }))
-
-/** Bars of the inventory: each characteristic against the whole arsenal. */
-function weaponStats(id: string) {
-  const weapon = WEAPONS.find((entry) => entry.id === id)!
-  return WEAPON_MEASURES.map(({ label, measure, best }) => ({ label, value: Math.min(1, measure(weapon) / best || 0) }))
-}
 
 const isBoss = (enemy: Enemy): enemy is KingZombie =>
   // Nothing is shown of the king before he stands up.
@@ -112,13 +95,18 @@ export function hudReport(game: Game): HudUpdate {
         // The melee weapon has no ammunition counter.
         const counted = weapon.mag !== Infinity
         return {
+          id: weapon.id,
           name,
           type,
           model: KINGDOM_ARMS[weapon.id]?.model ?? weapon.id,
-          stats: weaponStats(weapon.id),
           rarity: { name: weapon.rarity.name, color: weapon.rarity.css },
           magazine: counted ? weapon.mag : undefined,
           reserve: counted ? weapon.ammo : undefined,
+          skin: game.skins[weapon.id] ?? COMMON_SKIN,
+          // Read wherever the player stands, not only at the workbench.
+          tunes: { ...weapon.tunes },
+          attachments: { ...weapon.attachments },
+          tuneLevels: tuneCap(weapon.rarityIdx),
         }
       }),
     },

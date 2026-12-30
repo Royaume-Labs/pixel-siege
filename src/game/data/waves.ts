@@ -33,3 +33,10 @@ export const WAVES = deepFreeze({
   /** Seconds the squad has to vote; then the most voted mod wins alone. */
   choiceSeconds: 30,
 })
+
+/** Zombies of a solo wave before the difficulty, never past `maxCount`. */
+export const zombiesInWave = (wave: number): number =>
+  Math.min(
+    WAVES.maxCount,
+    WAVES.countBase + (Math.min(wave, WAVES.earlyWaves) - 1) * WAVES.countPerWave + Math.max(0, wave - WAVES.earlyWaves) * WAVES.lateCountPerWave,
+  )

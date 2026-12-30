@@ -9,7 +9,14 @@ import { bigint, check, integer, pgTable, primaryKey, text } from "drizzle-orm/p
 /** A moment in milliseconds: `pg` answers a `bigint` as text, so it comes back as a number. */
 const instant = (name: string) => bigint(name, { mode: "number" })
 
-export const games = pgTable("games", { id: text("id").primaryKey(), data: text("data").notNull(), usedAt: instant("used_at").notNull() })
+/** A saved game. `player` is null for a game saved before the server knew whose it was: whoever holds the id plays it. */
+export const games = pgTable("games", {
+  id: text("id").primaryKey(),
+  data: text("data").notNull(),
+  usedAt: instant("used_at").notNull(),
+  player: text("player"),
+  /** The id as the browser holds it, sealed with the key of the installation: to tell a player which save they hold. */ token: text("token"),
+})
 
 export const rooms = pgTable("rooms", { code: text("code").primaryKey(), data: text("data").notNull(), usedAt: instant("used_at").notNull() })
 
@@ -171,3 +178,136 @@ export const wornLook = pgTable("worn_look", { player: text("player").primaryKey
 
 /** The portrait of a player as their browser drew it, a PNG as a data URL. */
 export const portraits = pgTable("portraits", { player: text("player").primaryKey(), portrait: text("portrait").notNull(), at: instant("at").notNull() })
+
+/** The progression of a player: the XP since their last prestige, what the UTC day gave, and the class chosen for the next run. */
+export const playersProgress = pgTable("players_progress", {
+  player: text("player").primaryKey(),
+  xp: integer("xp").notNull(),
+  prestiges: integer("prestiges").notNull(),
+  xpTodayDay: text("xp_today_day").notNull(),
+  xpToday: integer("xp_today").notNull(),
+  converted: integer("converted").notNull(),
+  classSlot: integer("class_slot").notNull().default(1),
+  /** The least wave not cleared yet: a wave below it was cleared before, and is a replay. */
+  reached: integer("reached").notNull().default(0),
+})
+
+/** The XP boosts a player holds, to start when they want. */
+export const playerBoosts = pgTable(
+  "player_boosts",
+  { player: text("player").notNull(), boost: text("boost").notNull(), count: integer("count").notNull() },
+  (table) => [
+    primaryKey({
+      columns: [table.player, table.boost],
+    }),
+  ],
+)
+
+/** The boost a player started, one at a time. */
+export const playerBoostRunning = pgTable("player_boost_running", {
+  player: text("player").primaryKey(),
+  boost: text("boost").notNull(),
+  endsAt: instant("ends_at").notNull(),
+})
+
+/** A finish of shot bought or won: `owned` once it is the player's. */
+export const finishes = pgTable(
+  "finishes",
+  {
+    player: text("player").notNull(),
+    currency: text("currency").notNull(),
+    finish: text("finish").notNull(),
+    price: integer("price").notNull(),
+    transaction: text("tx").notNull(),
+    owned: integer("owned").notNull(),
+  },
+  (table) => [
+    primaryKey({
+      columns: [table.player, table.currency, table.finish],
+    }),
+  ],
+)
+
+export const wornFinishes = pgTable("worn_finishes", { player: text("player").primaryKey(), finish: text("finish").notNull() })
+
+/** An attachment bought for ROY: `owned` once it is the player's, for every weapon it fits. */
+export const attachments = pgTable(
+  "attachments",
+  {
+    player: text("player").notNull(),
+    currency: text("currency").notNull(),
+    attachment: text("attachment").notNull(),
+    price: integer("price").notNull(),
+    transaction: text("tx").notNull(),
+    owned: integer("owned").notNull(),
+  },
+  (table) => [
+    primaryKey({
+      columns: [table.player, table.currency, table.attachment],
+    }),
+  ],
+)
+
+/** A class of a player: the weapons its two slots hold, with their rarity, their levels of workbench and their attachments. */
+export const playerClasses = pgTable(
+  "player_classes",
+  {
+    player: text("player").notNull(),
+    slot: integer("slot").notNull(),
+    name: text("name").notNull(),
+    main: text("main").notNull(),
+    mainRarity: integer("main_rarity").notNull(),
+    /** `{ stat: level }`, as `Tunes` of `stations.ts`. */
+    mainTunes: text("main_tunes").notNull(),
+    /** `{ mount: id }`, as `AttachmentLoadout` of `weapons/attachments.ts`. */
+    mainAttachments: text("main_attachments").notNull(),
+    side: text("side").notNull(),
+    sideRarity: integer("side_rarity").notNull(),
+    sideTunes: text("side_tunes").notNull(),
+    sideAttachments: text("side_attachments").notNull(),
+  },
+  (table) => [
+    primaryKey({
+      columns: [table.player, table.slot],
+    }),
+  ],
+)
+
+/** How many times a player came back to a wave: its XP shrinks with it. */
+export const waveReplays = pgTable(
+  "wave_replays",
+  { player: text("player").notNull(), wave: integer("wave").notNull(), replays: integer("replays").notNull() },
+  (table) => [
+    primaryKey({
+      columns: [table.player, table.wave],
+    }),
+  ],
+)
+
+/** A quest drawn to a player: what it asks, how far it went, when it was done, said and claimed; 0 while never. */
+export const questDraws = pgTable(
+  "quest_draws",
+  {
+    player: text("player").notNull(),
+    series: integer("series").notNull(),
+    quest: text("quest").notNull(),
+    tier: text("tier").notNull(),
+    goal: integer("goal").notNull(),
+    progress: integer("progress").notNull(),
+    drawnAt: instant("drawn_at").notNull(),
+    doneAt: instant("done_at").notNull(),
+    saidAt: instant("said_at").notNull(),
+    claimedAt: instant("claimed_at").notNull(),
+  },
+  (table) => [
+    primaryKey({
+      columns: [table.player, table.series, table.quest],
+    }),
+  ],
+)
+
+/** The kills of the wave under way, by family and by weapon, as the reports carry them: what the quests of waves count their share on. */
+export const questTally = pgTable("quest_tally", { player: text("player").primaryKey(), tally: text("tally").notNull() })
+
+/** The shop order of a player whose answer is missing, kept to be paid once. */
+export const shopOrders = pgTable("shop_orders", { player: text("player").primaryKey(), key: text("key").notNull(), transaction: text("tx").notNull() })

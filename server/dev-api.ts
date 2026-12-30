@@ -4,11 +4,19 @@ import { fileURLToPath } from "node:url"
 import type { Connect, HttpServer } from "vite"
 import { createDiscordAuth, discordConfig } from "./discord-auth.ts"
 import { createDiscordBot } from "./discord-bot.ts"
-import { handleGameRequest, openConfiguredStore, serverSecret } from "./games-api.ts"
+import { createDevProgressionApi } from "./dev-progression.ts"
+import { createAttachmentsApi } from "./attachments-api.ts"
+import { createBoostsApi } from "./boosts-api.ts"
+import { createCratesApi } from "./crates-api.ts"
+import { gamePlayerOf, handleGameRequest, openConfiguredStore, serverSecret } from "./games-api.ts"
 import type { GameStore } from "./game-store.ts"
+import { createProfileApi } from "./profile-api.ts"
+import { createQuestsApi, type QuestReports } from "./quests-api.ts"
 import { createRoyApi, royConfig } from "./roy.ts"
 import { createSkinsApi } from "./skins-api.ts"
+import { createShopTill } from "./shop-till.ts"
 import { createStatsApi } from "./stats-api.ts"
+import { createTunesApi } from "./tunes-api.ts"
 import { createTelemetryApi } from "./telemetry-api.ts"
 import { attachSessionRelay, type RoomHooks } from "./session-relay.ts"
 import { handleSessionList, type SessionRelay } from "./session-list.ts"
@@ -24,14 +32,28 @@ const loadLocalEnv = () => {
 
 type Auth = ReturnType<typeof createDiscordAuth>
 
-function api(auth: Auth, games: GameStore) {
+const api = (auth: Auth, games: GameStore) => {
   const signIn = discordConfig(process.env) !== null
   const roy = royConfig(process.env, signIn)
   const handleRoyRequest = createRoyApi(roy, auth.userOf, games)
   const skins = createSkinsApi(games, auth.userOf, signIn, roy)
   const wardrobe = createWardrobeApi(games, auth.userOf, signIn, roy)
+  const till = createShopTill(games)
+  const crates = createCratesApi(games, auth.userOf, signIn, roy, { till })
+  const boosts = createBoostsApi(games, auth.userOf, signIn, roy, { till })
+  const attachments = createAttachmentsApi(games, auth.userOf, signIn, roy, { till })
+  let onWaveCleared: QuestReports["waveCleared"] | undefined
+  const profile = createProfileApi(games, auth.userOf, signIn, {
+    currency: roy ? "roy" : "test",
+    onWaveCleared: (player, report) => onWaveCleared!(player, report),
+  })
+  const quests = createQuestsApi(games, auth.userOf, signIn, profile, { roy })
+  onWaveCleared = quests.reports.waveCleared
+  const tunes = createTunesApi(games, auth.userOf, signIn, roy, profile, { till })
+  // Development gifts: here and not in `main.ts`, the production server never answers them.
+  const gifts = createDevProgressionApi(games, auth.userOf, signIn, roy, profile)
   const handleStatsRequest = createStatsApi(games, auth.userOf, signIn)
-  const handleTelemetryRequest = createTelemetryApi(games, auth.userOf, signIn)
+  const handleTelemetryRequest = createTelemetryApi(games, auth.userOf, signIn, quests.reports)
   const bot = createDiscordBot(process.env.BOT_TOKEN, process.env.PUBLIC_URL, games)
   const updateNotice = createUpdateNotice()
 
@@ -48,8 +70,15 @@ function api(auth: Auth, games: GameStore) {
     if (handleTelemetryRequest(request, response)) return
     if (skins.handle(request, response)) return
     if (wardrobe.handle(request, response)) return
+    if (profile.handle(request, response)) return
+    if (quests.handle(request, response)) return
+    if (crates.handle(request, response)) return
+    if (tunes.handle(request, response)) return
+    if (attachments.handle(request, response)) return
+    if (boosts.handle(request, response)) return
+    if (gifts.handle(request, response)) return
 
-    if (!handleGameRequest(games, request, response)) next()
+    if (!handleGameRequest(games, request, response, gamePlayerOf(auth.userOf, signIn))) next()
   }
   return { middleware, wornBy: skins.wornBy, relay, bot }
 }
@@ -57,7 +86,9 @@ function api(auth: Auth, games: GameStore) {
 const discordAuth = () => createDiscordAuth(discordConfig(process.env), serverSecret())
 
 /** Answers the requests of a Vite server once its store answers, and attaches the sessions to its HTTP server. */
-export function open(server: { httpServer?: HttpServer | null }): Promise<{ middleware: Connect.NextHandleFunction }> {
+export const open = (server: {
+  httpServer?: HttpServer | null
+}): Promise<{ middleware: Connect.NextHandleFunction }> => {
   // Vitest goes through the dev hooks too: it must neither load secrets, nor call Discord, nor open a store.
   if (process.env.VITEST)
     return Promise.resolve({

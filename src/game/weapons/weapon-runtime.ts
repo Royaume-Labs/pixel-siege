@@ -1,5 +1,8 @@
 import { RARITIES } from "@/game/data/rarities"
 import { tuneCap, tuneFactor, type Tunes, type TuneStat } from "@/game/data/stations"
+import type { SoundDefinition } from "@/game/data/sounds"
+import { reloadSound, shotSound } from "@/game/weapons/attachment-sounds"
+import { withAttachments, type AttachmentLoadout } from "@/game/weapons/attachments"
 import { duplicateAmmoRefill, fireRateMultiplier, magazineSize, reloadMultiplier, reserveSize, startingAmmo } from "@/game/weapons/weapon-modifiers"
 import type { TriggerState, WeaponDefinition } from "@/game/weapons/types"
 
@@ -22,8 +25,15 @@ export class WeaponRuntime {
   declare ammoMax: number
   declare level: number
   declare rarityIdx: number
-  /** Levels bought at the workbench. */
-  tunes: Tunes = {}
+  #tunes: Tunes = {}
+  #attachments: AttachmentLoadout = {}
+  /** The levels and what the attachments add, kept as long as neither changes: nothing is merged in the loop. */
+  #effective: Tunes | null = null
+  /** The sounds of the shot and of the reload as what is mounted makes them, kept as long as it stays the same. */
+  #sounds: {
+    shot: SoundDefinition | undefined
+    reload: SoundDefinition | undefined
+  } | null = null
   /**
    * What the weapon went through, kept with it wherever it travels: picked
    * up, thrown, saved or sent to the server. `boughtWave` and `boughtPrice`
@@ -75,6 +85,44 @@ export class WeaponRuntime {
     this.initialAmmo = this.ammo
     /** Per-instance trigger state (burst counters, toggles…). */
     this.triggerState = {}
+  }
+
+  /** Levels bought at the workbench. */
+  get tunes(): Tunes {
+    return this.#tunes
+  }
+
+  set tunes(tunes: Tunes) {
+    this.#tunes = tunes
+    this.#effective = null
+  }
+
+  /** What is mounted on the weapon, by mount: the class gives them, and a save keeps them. */
+  get attachments(): AttachmentLoadout {
+    return this.#attachments
+  }
+
+  set attachments(mounted: AttachmentLoadout) {
+    this.#attachments = mounted
+    this.#effective = null
+    this.#sounds = null
+  }
+
+  /** The characteristics of the weapon as it fights: its levels of workbench and what its attachments add. */
+  get effective(): Tunes {
+    return (this.#effective ??= withAttachments(this.#tunes, this.#attachments))
+  }
+
+  /** The sound of its shot as what it carries makes it: its own without an attachment that sounds. */
+  get shotSound(): SoundDefinition | undefined {
+    this.#sounds ??= { shot: shotSound(this.id, this.#attachments), reload: reloadSound(this.id, this.#attachments) }
+    return this.#sounds.shot
+  }
+
+  /** The sound of its reload as what it carries makes it: its own without an attachment that sounds. */
+  get reloadSound(): SoundDefinition | undefined {
+    this.#sounds ??= { shot: shotSound(this.id, this.#attachments), reload: reloadSound(this.id, this.#attachments) }
+    return this.#sounds.reload
   }
 
   /**
@@ -140,18 +188,18 @@ export class WeaponRuntime {
    * Cooldown between two shots after the fire rate modifier.
    */
   shotCooldown(mods: readonly string[]): number {
-    return this.definition.stats.cooldown * fireRateMultiplier(mods) * tuneFactor(this.tunes, "rate")
+    return this.definition.stats.cooldown * fireRateMultiplier(mods) * tuneFactor(this.effective, "rate")
   }
 
   /**
    * Reload duration after the fast reload modifier.
    */
   reloadDuration(mods: readonly string[]): number {
-    return (this.definition.stats.reload || 1) * reloadMultiplier(mods) * tuneFactor(this.tunes, "reload")
+    return (this.definition.stats.reload || 1) * reloadMultiplier(mods) * tuneFactor(this.effective, "reload")
   }
 
-  /** Magazine of this weapon with its rarity, the mods and its tunes. */
-  magazine(mods: readonly string[], tunes: Tunes = this.tunes) {
+  /** Magazine of this weapon with its rarity, the mods and what it fights with; `tunes` says what another set of levels would give. */
+  magazine(mods: readonly string[], tunes: Tunes = this.effective) {
     const base = this.definition.stats.mag
 
     if (base === undefined) return this.magSize

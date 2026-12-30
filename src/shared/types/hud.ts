@@ -5,22 +5,29 @@ export interface WeaponRarity {
   color: string
 }
 
-/** A carried weapon. Melee weapons have no `magazine` nor `reserve`. */
-export interface HudWeaponStat {
-  label: string
-  /** From 0 to 1. */
-  value: number
-}
+/** A characteristic a level of workbench can be bought on. */
+export type TuneStat = "damage" | "accuracy" | "magazine" | "rate" | "reload" | "crit" | "pierce"
 
+/**
+ * A carried weapon: what it is, what it wears and what was bought on it.
+ * Melee weapons have no `magazine` nor `reserve`.
+ */
 export interface HudWeapon {
+  id: string
   name: string
   type: string
   model: string
-  /** Characteristics, each against the best of the arsenal. */
-  stats?: readonly HudWeaponStat[]
   rarity: WeaponRarity
   magazine?: number
   reserve?: number
+  /** The skin worn on it. */
+  skin: string
+  /** Levels bought at the workbench, by characteristic. */
+  tunes: Readonly<Partial<Record<TuneStat, number>>>
+  /** What is mounted on it, by mount; nothing when absent. */
+  attachments?: Readonly<Record<string, string>>
+  /** Levels its rarity opens on each characteristic. */
+  tuneLevels: number
 }
 
 export interface MapPosition {
@@ -184,7 +191,7 @@ export interface HudRarity {
 }
 
 export interface HudTune {
-  stat: "damage" | "accuracy" | "magazine" | "rate" | "reload" | "crit" | "pierce"
+  stat: TuneStat
   name: string
   level: number
   /** Levels the rarity of this weapon opens: the last is closed until it is forged. */

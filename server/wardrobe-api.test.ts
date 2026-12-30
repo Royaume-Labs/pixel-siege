@@ -89,7 +89,7 @@ function fakeStore(full = false) {
 }
 
 /** A piece for sale: the second helmet of the kingdom. */
-const SOLD = "casque_02"
+const SOLD = "helmet_02"
 const PRICE = piecePrice(SOLD)!
 /** A piece of the bots of the kingdom: exclusive, and sold like any other. */
 const BOT = WARDROBE_COLLECTIONS.find(({ id }) => id === "bots")!.pieces[0]!.id
@@ -170,7 +170,7 @@ describe("wardrobe shop", () => {
     const shop = await start()
     await shop.account()
     expect((await shop.buy("nope")).status).toBe(400)
-    expect((await shop.buy(DEFAULT_LOOK.casque!)).status).toBe(400)
+    expect((await shop.buy(DEFAULT_LOOK.helmet!)).status).toBe(400)
     expect((await shop.call("/api/wardrobe/purchases", "POST", { piece: 12 })).status).toBe(400)
     expect((await shop.call("/api/wardrobe/purchases", "POST", {})).status).toBe(400)
     expect((await shop.account()).owned).toEqual([])
@@ -272,7 +272,7 @@ describe("wardrobe shop", () => {
     const shop = await start()
     await shop.account()
     // The base soldier is free, and that collection has no fourth outfit.
-    expect((await shop.call("/api/wardrobe/outfits", "POST", { collection: "royaume", number: 1 })).status).toBe(400)
+    expect((await shop.call("/api/wardrobe/outfits", "POST", { collection: "kingdom", number: 1 })).status).toBe(400)
     expect((await shop.call("/api/wardrobe/outfits", "POST", { collection: "nope", number: 1 })).status).toBe(400)
     expect((await shop.call("/api/wardrobe/outfits", "POST", { collection: "pirates" })).status).toBe(400)
     expect((await shop.call("/api/wardrobe/outfits", "POST", { collection: "pirates", number: "1" })).status).toBe(400)
@@ -361,19 +361,19 @@ describe("the worn look", () => {
     await shop.account()
 
     await shop.wear({
-      look: { casque: SOLD, visage: "nope", pantalon: 12 },
+      look: { helmet: SOLD, face: "nope", pants: 12 },
     })
     // Nothing is owned yet: the piece asked for and the unknown one go as the base soldier dresses.
-    expect(shop.worn.get("discord:1")).toBe(encodeLook(ownedLook({ casque: SOLD, visage: "nope" }, new Set())))
+    expect(shop.worn.get("discord:1")).toBe(encodeLook(ownedLook({ helmet: SOLD, face: "nope" }, new Set())))
 
     expect(await (await shop.buy(SOLD)).json()).toEqual({ result: "paid" })
     await shop.wear({
-      look: { casque: SOLD },
+      look: { helmet: SOLD },
     })
-    expect(shop.worn.get("discord:1")).toBe(encodeLook(ownedLook({ casque: SOLD }, new Set([SOLD]))))
+    expect(shop.worn.get("discord:1")).toBe(encodeLook(ownedLook({ helmet: SOLD }, new Set([SOLD]))))
 
     // A look that is not a look of pieces is refused, and a stranger with it.
-    expect((await shop.wear({ look: "casque" })).status).toBe(400)
+    expect((await shop.wear({ look: "helmet" })).status).toBe(400)
     expect((await shop.wear({})).status).toBe(400)
     const stranger = await start({ signIn: false })
     expect(
@@ -415,7 +415,7 @@ describe("the worn look", () => {
     expect(
       (
         await shop.wear({
-          look: { casque: SOLD },
+          look: { helmet: SOLD },
           portrait: drawn,
         })
       ).status,

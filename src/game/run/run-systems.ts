@@ -124,6 +124,7 @@ function createProgression(game: Game) {
     playerCount: () => 1 + (game.link?.others.length ?? 0),
     difficulty,
     random: () => game.streams!.waves.next(),
+    unlockedMods: game.runUnlocks.mods,
   })
   game.progression = progression
   game.loot = new LootSystem({
@@ -131,6 +132,7 @@ function createProgression(game: Game) {
     world: game.world,
     difficulty,
     random: () => game.streams!.loot.next(),
+    unlockedWeapons: game.runUnlocks.weapons,
     // Every chest model has its opening clip.
     hasAnimation: () => true,
     wave: () => progression.wave,

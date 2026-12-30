@@ -1,11 +1,16 @@
 import { describe, expect, it } from "vitest"
-import { DIFFICULTIES } from "@/game/data/difficulties"
+import { DIFFICULTIES, difficultyAbove } from "@/game/data/difficulties"
 import { expectDeeplyFrozen } from "@/game/data/frozen.test-helper"
 import { WEAPONS } from "@/game/data/weapons"
 
 describe("DIFFICULTIES", () => {
   it("contains the four difficulties in order", () => {
     expect(Object.keys(DIFFICULTIES)).toEqual(["easy", "normal", "hard", "nightmare"])
+  })
+
+  it("knows the difficulty above each one, and none above the last", () => {
+    expect((["easy", "normal", "hard"] as const).map((id) => difficultyAbove(id)?.id)).toEqual(["normal", "hard", "nightmare"])
+    expect(difficultyAbove("nightmare")).toBeUndefined()
   })
 
   it("keeps the definitions unchanged", () => {

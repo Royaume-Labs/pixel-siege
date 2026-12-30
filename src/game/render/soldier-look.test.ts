@@ -10,7 +10,7 @@ import type { ModelSource } from "@/game/render/model-factory"
 function collection() {
   const object = new THREE.Group()
 
-  for (const name of ["casque_01__head", "casque_02__head"]) {
+  for (const name of ["helmet_01__head", "helmet_02__head"]) {
     const node = new THREE.Object3D()
     node.name = name
     object.add(node)
@@ -43,18 +43,18 @@ describe("dressSoldier", () => {
     const names = () => head.children.map(({ name }) => name).filter((name) => name !== MOUTH_NAME && name !== "body_head")
 
     await dressSoldier(root, {}, models)
-    expect(names()).toEqual(["casque_01__head"])
-    const slow = dressSoldier(root, { casque: "casque_01" }, models)
-    await dressSoldier(root, { casque: "casque_02" }, models)
+    expect(names()).toEqual(["helmet_01__head"])
+    const slow = dressSoldier(root, { helmet: "helmet_01" }, models)
+    await dressSoldier(root, { helmet: "helmet_02" }, models)
     await slow
-    expect(names()).toEqual(["casque_02__head"])
-    await dressSoldier(root, { casque: "" }, models)
+    expect(names()).toEqual(["helmet_02__head"])
+    await dressSoldier(root, { helmet: "" }, models)
     expect(names()).toEqual([])
   })
 
   it("gives the bare face one mouth under the eyes, wherever the head goes", async () => {
     const { root, head } = soldier()
-    await dressSoldier(root, { casque: "", visage: "" }, models)
+    await dressSoldier(root, { helmet: "", face: "" }, models)
 
     const [mouth, ...others] = mouths(head)
     expect(others).toEqual([])
@@ -67,8 +67,8 @@ describe("dressSoldier", () => {
     expect(mouth!.position.y - MOUTH.height / 2).toBeGreaterThan(0.019)
     expect(mouth!.position.z - MOUTH.depth / 2).toBeLessThan(-0.2969)
 
-    await dressSoldier(root, { casque: "casque_02", visage: "" }, models)
-    await dressSoldier(root, { casque: "", visage: "" }, models)
+    await dressSoldier(root, { helmet: "helmet_02", face: "" }, models)
+    await dressSoldier(root, { helmet: "", face: "" }, models)
     expect(mouths(head)).toEqual([mouth])
     expect(head.children.map(({ name }) => name)).toEqual(["body_head", MOUTH_NAME])
   })
@@ -76,27 +76,27 @@ describe("dressSoldier", () => {
   it("hides the mouth under a piece that has a face of its own there", async () => {
     const { root, head } = soldier()
     const mask = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.14, 0.03))
-    mask.name = "visage_01__head"
+    mask.name = "face_01__head"
     mask.position.set(0, MOUTH.y, -0.32)
     const cap = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.1, 0.5))
-    cap.name = "casque_03__head"
+    cap.name = "helmet_03__head"
     cap.position.y = 0.45
     const dressed = {
       create: async () => ({ object: new THREE.Group().add(mask, cap) }),
     } as unknown as ModelSource
 
-    await dressSoldier(root, { casque: "", visage: "visage_01" }, dressed)
+    await dressSoldier(root, { helmet: "", face: "face_01" }, dressed)
     expect(mouths(head)[0]!.visible).toBe(false)
 
     // A helmet over the eyes leaves the chin bare.
-    await dressSoldier(root, { casque: "casque_03", visage: "" }, dressed)
+    await dressSoldier(root, { helmet: "helmet_03", face: "" }, dressed)
     expect(mouths(head)[0]!.visible).toBe(true)
-    expect(head.children.map(({ name }) => name)).toEqual(["body_head", MOUTH_NAME, "casque_03__head"])
+    expect(head.children.map(({ name }) => name)).toEqual(["body_head", MOUTH_NAME, "helmet_03__head"])
   })
 
   it("follows a head the clips turn", async () => {
     const { root, head } = soldier()
-    await dressSoldier(root, { casque: "", visage: "" }, models)
+    await dressSoldier(root, { helmet: "", face: "" }, models)
     const mouth = mouths(head)[0]!
 
     root.position.set(1, 2, 3)
@@ -126,11 +126,11 @@ describe("the mouth on the real soldier", () => {
 
     // The default cagoule has a band over the chin, so has the surgical mask; the heavy helmet sits above it.
     expect(await shown(DEFAULT_LOOK)).toBe(false)
-    expect(await shown({ casque: "", visage: "" })).toBe(true)
-    expect(await shown({ casque: "casque_01", visage: "" })).toBe(true)
-    expect(await shown({ casque: "casque_06", visage: "" })).toBe(true)
-    expect(await shown({ casque: "", visage: "visage_05" })).toBe(false)
-    expect(await shown({ casque: "", visage: "" })).toBe(true)
+    expect(await shown({ helmet: "", face: "" })).toBe(true)
+    expect(await shown({ helmet: "helmet_01", face: "" })).toBe(true)
+    expect(await shown({ helmet: "helmet_06", face: "" })).toBe(true)
+    expect(await shown({ helmet: "", face: "face_05" })).toBe(false)
+    expect(await shown({ helmet: "", face: "" })).toBe(true)
   })
 })
 
@@ -160,7 +160,7 @@ describe("dressArms", () => {
   const models = {
     create: async () => ({
       object: new THREE.Group().add(
-        ...["haut_01__arm_right", "haut_01__arm_left", "haut_01__torso", "haut_02__torso", "gants_01__hand_right", "gants_02__hand_right"].map((name) => {
+        ...["top_01__arm_right", "top_01__arm_left", "top_01__torso", "top_02__torso", "gloves_01__hand_right", "gloves_02__hand_right"].map((name) => {
           const node = new THREE.Mesh(SHARED.geometry, SHARED.material)
           node.name = name
           return node
@@ -177,8 +177,8 @@ describe("dressArms", () => {
 
     const worn = await dressArms(root, {}, models)
 
-    expect(worn!.map(({ name }) => name)).toEqual(["haut_01__arm_right", "haut_01__arm_left", "gants_01__hand_right"])
-    expect(under(root, "arm_right")).toEqual(["arm_right_cubes", "haut_01__arm_right"])
+    expect(worn!.map(({ name }) => name)).toEqual(["top_01__arm_right", "top_01__arm_left", "gloves_01__hand_right"])
+    expect(under(root, "arm_right")).toEqual(["arm_right_cubes", "top_01__arm_right"])
     expect(visible(root, "arm_right")).toBe(false)
     expect(visible(root, "hand_right")).toBe(false)
     expect(visible(root, "forearm_right")).toBe(true)
@@ -189,7 +189,7 @@ describe("dressArms", () => {
   it("gives the view copies of what it changes, and frees them", async () => {
     const root = arms()
     await dressArms(root, {}, models)
-    const sleeve = root.getObjectByName("haut_01__arm_right") as THREE.Mesh
+    const sleeve = root.getObjectByName("top_01__arm_right") as THREE.Mesh
     const copies = [sleeve.geometry, sleeve.material as THREE.Material]
 
     expect(copies).not.toContain(SHARED.geometry)
@@ -198,7 +198,7 @@ describe("dressArms", () => {
 
     bareArms(root)
 
-    expect(root.getObjectByName("haut_01__arm_right")).toBeUndefined()
+    expect(root.getObjectByName("top_01__arm_right")).toBeUndefined()
     expect(freed.map((spy) => spy.mock.calls.length)).toEqual([1, 1, 0, 0])
     expect(visible(root, "arm_right")).toBe(true)
   })
@@ -206,7 +206,7 @@ describe("dressArms", () => {
   it("leaves the arm as exported where the look has no piece", async () => {
     const root = arms()
 
-    await dressArms(root, { haut: "haut_02", gants: "" }, models)
+    await dressArms(root, { top: "top_02", gloves: "" }, models)
 
     expect(under(root, "arm_right")).toEqual(["arm_right_cubes"])
     expect(visible(root, "arm_right")).toBe(true)
@@ -216,10 +216,10 @@ describe("dressArms", () => {
   it("drops the dressing a newer look replaced", async () => {
     const root = arms()
 
-    const slow = dressArms(root, { gants: "gants_01" }, models)
-    await dressArms(root, { gants: "gants_02" }, models)
+    const slow = dressArms(root, { gloves: "gloves_01" }, models)
+    await dressArms(root, { gloves: "gloves_02" }, models)
     expect(await slow).toBeUndefined()
 
-    expect(under(root, "hand_right")).toEqual(["hand_right_cubes", "gants_02__hand_right"])
+    expect(under(root, "hand_right")).toEqual(["hand_right_cubes", "gloves_02__hand_right"])
   })
 })

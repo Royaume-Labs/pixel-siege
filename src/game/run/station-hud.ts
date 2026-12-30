@@ -4,10 +4,12 @@ import type { Game } from "@/game/core/game"
 import { armIcon, KINGDOM_ARMS } from "@/game/data/kingdom-arms"
 import { rerollPrice, supplyPrice, tunePrice, upgradePrice, weaponPrice } from "@/game/data/pricing"
 import { RARITIES } from "@/game/data/rarities"
+import { hasFeature } from "@/game/data/unlocks"
 import { critChance, pierceChance, SUPPLIES, TUNE_LEVELS, tuneCap, tuneFactor, TUNES, tunesOf, type SupplyKind, type Tunes, type TuneStat } from "@/game/data/stations"
 import { WEAPONS } from "@/game/data/weapons"
 import type { Player } from "@/game/entities/player/player"
 import type { WeaponRuntime } from "@/game/weapons/weapon-runtime"
+import { SUPPLY_FEATURE } from "@/game/run/station-shop"
 import { KNIFE_ID } from "@/game/run/kit"
 
 function weaponIcon(id: string) {
@@ -24,8 +26,8 @@ function hudRarity(index: number) {
   return { name, color: css }
 }
 
-/** Each characteristic of a weapon that has one, now and one level up. */
-function hudTunes(weapon: WeaponRuntime, mods: readonly string[], wave: number): HudTune[] {
+/** Each characteristic of a weapon that has one, now and one level up; the ones not open are left out. */
+function hudTunes(weapon: WeaponRuntime, mods: readonly string[], wave: number, open: readonly TuneStat[]): HudTune[] {
   const value: Record<TuneStat, (tunes: Tunes, current?: boolean) => string> = {
     damage: (tunes) => decimal.format(weapon.definition.stats.damage * weapon.damageMul * tuneFactor(tunes, "damage")),
     accuracy: (tunes) => `${Math.round(tuneFactor(tunes, "accuracy") * 100)} % de dispersion`,
@@ -39,20 +41,24 @@ function hudTunes(weapon: WeaponRuntime, mods: readonly string[], wave: number):
   const cap = tuneCap(weapon.rarityIdx)
   const locked = cap >= TUNE_LEVELS ? "NIVEAU MAXIMUM" : "PALIER DÉBLOQUÉ PAR LA RARETÉ SUIVANTE"
 
-  return tunesOf(weapon).map((stat) => {
-    const level = weapon.tunes[stat] ?? 0
-    const full = level >= cap
-    return {
-      stat,
-      name: TUNES[stat].name,
-      level,
-      levels: cap,
-      locked: full ? locked : null,
-      price: tunePrice(stat, { id: weapon.id, rarity: weapon.rarityIdx }, wave),
-      now: value[stat](weapon.tunes, true),
-      next: value[stat]({ ...weapon.tunes, [stat]: Math.min(TUNE_LEVELS, level + 1) }),
-    }
-  })
+  return tunesOf(weapon)
+    .filter((stat) => open.includes(stat))
+    .map((stat) => {
+      const level = weapon.tunes[stat] ?? 0
+      const full = level >= cap
+      // What the weapon fights with, attachments included: the level bought comes on top of it.
+      const fought = weapon.effective
+      return {
+        stat,
+        name: TUNES[stat].name,
+        level,
+        levels: cap,
+        locked: full ? locked : null,
+        price: tunePrice(stat, { id: weapon.id, rarity: weapon.rarityIdx }, wave),
+        now: value[stat](fought, true),
+        next: value[stat]({ ...fought, [stat]: (fought[stat] ?? 0) + 1 }),
+      }
+    })
 }
 
 export function stationHud(game: Game, player: Player): HudStation | null {
@@ -60,8 +66,11 @@ export function stationHud(game: Game, player: Player): HudStation | null {
 
   if (!station) return null
 
-  // The knife is never worked on.
-  const carried = player.weaponry.weapons.map((weapon) => (weapon?.id === KNIFE_ID ? null : weapon))
+  const { unlocks } = game
+  // The knife is never worked on, nor a weapon that is not open.
+  const carried = player.weaponry.weapons.map((weapon) => (weapon?.id === KNIFE_ID || (weapon && !unlocks.weapons.includes(weapon.id)) ? null : weapon))
+
+  const forge = hasFeature(unlocks, "forge")
 
   if (station.kind === "workbench") {
     return {
@@ -74,14 +83,17 @@ export function stationHud(game: Game, player: Player): HudStation | null {
               image: weaponIcon(weapon.id),
               level: Math.max(0, ...Object.values(weapon.tunes)),
               rarity: hudRarity(weapon.rarityIdx),
+              // Nothing to forge to on the last rarity, nor without the feature.
               upgrade:
-                weapon.rarityIdx < RARITIES.length - 1
+                forge && weapon.rarityIdx < RARITIES.length - 1
                   ? { to: hudRarity(weapon.rarityIdx + 1), price: upgradePrice({ id: weapon.id, rarity: weapon.rarityIdx }, game.progression!.wave) }
                   : null,
             }
           : [],
       ),
-      tunes: Object.fromEntries(carried.flatMap((weapon, slot) => (weapon ? [[slot, hudTunes(weapon, player.mods, game.progression!.wave)]] : []))),
+      tunes: Object.fromEntries(
+        carried.flatMap((weapon, slot) => (weapon ? [[slot, hudTunes(weapon, player.mods, game.progression!.wave, unlocks.tunes)]] : [])),
+      ),
     }
   }
   if (station.kind === "armory") {
@@ -99,7 +111,8 @@ export function stationHud(game: Game, player: Player): HudStation | null {
           sold: offer.owned ? "DÉJÀ SUR VOUS" : null,
         })),
       canThrow: Boolean(game.link),
-      reroll: rerollPrice(wave),
+      // Priced only once the feature is open.
+      ...(hasFeature(unlocks, "armory-reroll") ? { reroll: rerollPrice(wave) } : {}),
       resale: carried.flatMap((weapon, slot) => {
         const price = weapon ? game.shop.resalePrice(weapon, wave) : null
 
@@ -110,17 +123,20 @@ export function stationHud(game: Game, player: Player): HudStation | null {
 
   return {
     kind: station.kind,
-    offers: (Object.keys(SUPPLIES) as SupplyKind[]).map((kind) => {
-      const { name, carried: max } = SUPPLIES[kind]
-      const count = kind === "ammo" ? 0 : player.supplies[kind]
-      return {
-        id: kind,
-        name,
-        detail: max ? `${count} / ${max}` : "",
-        price: supplyPrice(kind, game.progression!.wave),
-        image: `/assets/ui/stations/${kind}.png`,
-        sold: game.shop.deal(player, { type: kind }) ? null : "PLEIN",
-      }
-    }),
+    offers: (Object.keys(SUPPLIES) as SupplyKind[])
+      // A supply that is not open is not on sale.
+      .filter((kind) => !SUPPLY_FEATURE[kind] || hasFeature(unlocks, SUPPLY_FEATURE[kind]!))
+      .map((kind) => {
+        const { name, carried: max } = SUPPLIES[kind]
+        const count = kind === "ammo" ? 0 : player.supplies[kind]
+        return {
+          id: kind,
+          name,
+          detail: max ? `${count} / ${max}` : "",
+          price: supplyPrice(kind, game.progression!.wave),
+          image: `/assets/ui/stations/${kind}.png`,
+          sold: game.shop.deal(player, { type: kind }) ? null : "PLEIN",
+        }
+      }),
   }
 }

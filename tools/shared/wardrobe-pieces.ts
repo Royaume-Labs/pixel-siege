@@ -16,6 +16,8 @@ export function writePieces(
     gltf: Gltf
     data: Buffer
   },
+  /** The id of the game for the id of a piece as the export names it; itself when none. */
+  rename: (piece: string) => string = (piece) => piece,
 ) {
   const { gltf, data } = source
   const glb = new Glb()
@@ -34,8 +36,11 @@ export function writePieces(
       append(shapes[kindOf(cube.name)]!, gltf, data, cube)
     }
 
-    const mesh = glb.mesh(group.name, shapes)
-    if (mesh !== null) nodes.push({ name: group.name, mesh })
+    // A piece is every node named `<piece>__<bone>`: the piece under the name the game gives it.
+    const [piece = "", bone = ""] = group.name.split("__")
+    const name = `${rename(piece)}__${bone}`
+    const mesh = glb.mesh(name, shapes)
+    if (mesh !== null) nodes.push({ name, mesh })
   }
 
   glb.write(path, { nodes, roots: nodes.map((_, i) => i), image: decode(gltf.images[0]!.uri), sampler: gltf.samplers[0] })

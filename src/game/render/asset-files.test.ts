@@ -29,7 +29,8 @@ function readable(path: string) {
 
 describe("supplied asset files", () => {
   it("are all readable models and bitmaps", () => {
-    const files = filesIn("public/assets").filter((path) => /\.(glb|png)$/.test(path))
+    // The pictures the `?pictures` page renders are not tracked: never required of a checkout.
+    const files = filesIn("public/assets").filter((path) => /\.(glb|png)$/.test(path) && !/pictures[\\/](wardrobe|attachments)/.test(path))
     const invalid = files.filter((path) => !readable(path))
 
     expect(files.length).toBeGreaterThan(2000)
