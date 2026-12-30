@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="public/assets/ui/royaume-logo.png" alt="Pixel Siege 3D: Opération Royaume" width="720">
+<img src="public/assets/ui/title-logo.png" alt="Pixel Siege 3D: Opération Royaume" width="720">
 
 **Voxel co-op zombie survival shooter, playable in the browser**
 

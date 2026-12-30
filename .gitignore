@@ -29,3 +29,7 @@ dist-ssr
 # What a local server keeps on disk: its key, the account of the voice relay
 .data
 .env
+
+# The pictures the `?pictures` page renders: the CDN serves them, art/pictures keeps their manifest.
+public/assets/pictures/wardrobe/
+public/assets/pictures/attachments/
