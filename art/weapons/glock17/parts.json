@@ -4,13 +4,14 @@
   "family": "handgun",
   "base": {
     "file": "base.bbmodel",
-    "cubes": 11,
-    "notes": "The frame, the grip and its stripes, the trigger and its guard, the slide with its two serration strips, the red indicator pin, the weapon's six animations and its mount_* nodes. The empty group mag (origin 0, -0.825, 0.8) stays as the magazine's animation slot."
+    "cubes": 6,
+    "notes": "The frame, the trigger guard, the slide with its two serration strips and the red indicator pin, the weapon's six animations and its mount_* nodes. The empty group mag (origin 0, -0.825, 0.8) stays as the magazine's animation slot."
   },
   "conventions": {
     "axes": "the weapon faces -Z, +Y up, +X is its right; Blockbench units",
     "models": "every part and attachment is written with its fixing face at the origin and extends forward (-Z), down (-Y) or back (+Z); the side devices extend toward -X from the left flank; place it at its mount translation with no rotation",
-    "texture": "all files embed the weapon own 512 x 512 texture (same uuid); the attachments only use its existing islands at 4 texels per unit"
+    "texture": "all files embed the weapon own 512 x 512 texture (same uuid); the attachments only use its existing islands at 4 texels per unit",
+    "muzzle_at": "on a barrel, where the muzzle plane of the weapon then stands in the barrel's own frame: the muzzle part and the muzzle attachments take the barrel's translation plus this"
   },
   "mounts": {
     "mount_muzzle": {
@@ -60,6 +61,22 @@
         1.65,
         -2
       ]
+    },
+    "mount_rear-grip": {
+      "origin": [
+        0,
+        0.86,
+        0.173
+      ],
+      "delivered": null
+    },
+    "mount_fire": {
+      "origin": [
+        0,
+        0.7,
+        -1.45
+      ],
+      "delivered": null
     }
   },
   "parts": {
@@ -159,9 +176,108 @@
         ]
       ],
       "animation_slot": "mag"
+    },
+    "grip": {
+      "file": "parts/grip.bbmodel",
+      "mount": "mount_rear-grip",
+      "translation": [
+        0,
+        0.86,
+        0.173
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "cubes": 4,
+      "size": [
+        1.46,
+        2.958,
+        2.012
+      ],
+      "box": [
+        [
+          -0.73,
+          -2.789,
+          -0.679
+        ],
+        [
+          0.73,
+          0.169,
+          1.333
+        ]
+      ]
+    },
+    "trigger": {
+      "file": "parts/trigger.bbmodel",
+      "mount": "mount_fire",
+      "translation": [
+        0,
+        0.7,
+        -1.45
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "cubes": 1,
+      "size": [
+        0.531,
+        0.7,
+        0.3
+      ],
+      "box": [
+        [
+          -0.266,
+          -0.7,
+          -0.15
+        ],
+        [
+          0.266,
+          0,
+          0.15
+        ]
+      ]
     }
   },
   "attachments": {
+    "red-dot-sight": {
+      "file": "attachments/red-dot-sight.bbmodel",
+      "mount": "mount_sight",
+      "translation": [
+        0,
+        2.7,
+        0.7
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "hides": [
+        "sights"
+      ],
+      "cubes": 9,
+      "size": [
+        0.9,
+        1.18,
+        1.1
+      ],
+      "box": [
+        [
+          -0.45,
+          0,
+          -0.55
+        ],
+        [
+          0.45,
+          1.18,
+          0.55
+        ]
+      ]
+    },
     "suppressor": {
       "file": "attachments/suppressor.bbmodel",
       "mount": "mount_muzzle",
@@ -229,41 +345,6 @@
           0.65,
           0.63,
           0
-        ]
-      ]
-    },
-    "red-dot-sight": {
-      "file": "attachments/red-dot-sight.bbmodel",
-      "mount": "mount_sight",
-      "translation": [
-        0,
-        2.7,
-        0.7
-      ],
-      "rotation": [
-        0,
-        0,
-        0
-      ],
-      "hides": [
-        "sights"
-      ],
-      "cubes": 9,
-      "size": [
-        0.9,
-        1.18,
-        1.1
-      ],
-      "box": [
-        [
-          -0.45,
-          0,
-          -0.55
-        ],
-        [
-          0.45,
-          1.18,
-          0.55
         ]
       ]
     },
@@ -365,6 +446,76 @@
           0,
           0.41,
           0.5
+        ]
+      ]
+    },
+    "trigger-job": {
+      "file": "attachments/trigger-job.bbmodel",
+      "mount": "mount_fire",
+      "translation": [
+        0,
+        0.7,
+        -1.45
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "hides": [
+        "trigger"
+      ],
+      "cubes": 1,
+      "size": [
+        0.531,
+        0.7,
+        0.3
+      ],
+      "box": [
+        [
+          -0.266,
+          -0.7,
+          -0.15
+        ],
+        [
+          0.266,
+          0,
+          0.15
+        ]
+      ]
+    },
+    "match-trigger": {
+      "file": "attachments/match-trigger.bbmodel",
+      "mount": "mount_fire",
+      "translation": [
+        0,
+        0.7,
+        -1.45
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "hides": [
+        "trigger"
+      ],
+      "cubes": 2,
+      "size": [
+        0.611,
+        0.7,
+        0.36
+      ],
+      "box": [
+        [
+          -0.305,
+          -0.7,
+          -0.21
+        ],
+        [
+          0.305,
+          0,
+          0.15
         ]
       ]
     }

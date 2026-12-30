@@ -1,16 +1,17 @@
 {
   "weapon": "mp5",
-  "family": "smg",
   "source": "Accessoires/mp5.bbmodel",
+  "family": "smg",
   "base": {
     "file": "base.bbmodel",
-    "cubes": 30,
-    "notes": "The receiver, forend, cocking tube, barrel, grip and trigger detail, the cocking handle, and the weapon's six empty animations. The empty group mag (origin 0, -1.75, -2.9) stays as the magazine's animation slot."
+    "cubes": 23,
+    "notes": "The receiver with its rails, pins and plates, the forend and its sling loops, the cocking tube and handle, the trigger guard, the magazine release, the weapon's six animations and its mount_* nodes. The empty group mag (origin 0, -1.75, -2.9) stays as the magazine's animation slot."
   },
   "conventions": {
     "axes": "the weapon faces -Z, +Y up, +X is its right; Blockbench units",
-    "models": "every part and attachment is written with its fixing face at the origin and extends forward (-Z), down (-Y) or back (+Z); the side devices extend toward -X from the left rail; place it at its mount's translation with no rotation",
-    "texture": "all files embed the weapon's own 512 x 512 texture (same uuid); the attachments only use its existing islands at 4 texels per unit"
+    "models": "every part and attachment is written with its fixing face at the origin and extends forward (-Z), down (-Y) or back (+Z); the side devices extend toward -X from the left flank; place it at its mount translation with no rotation",
+    "texture": "all files embed the weapon own 512 x 512 texture (same uuid); the attachments only use its existing islands at 4 texels per unit",
+    "muzzle_at": "on a barrel, where the muzzle plane of the weapon then stands in the barrel's own frame: the muzzle part and the muzzle attachments take the barrel's translation plus this"
   },
   "mounts": {
     "mount_muzzle": {
@@ -65,7 +66,7 @@
       "origin": [
         0,
         1.95,
-        2.0
+        2
       ],
       "delivered": [
         0,
@@ -84,6 +85,38 @@
         2.06,
         -5.5
       ]
+    },
+    "mount_barrel": {
+      "origin": [
+        0,
+        2.15,
+        -6.4
+      ],
+      "delivered": null
+    },
+    "mount_rear-grip": {
+      "origin": [
+        0,
+        0.861,
+        0.036
+      ],
+      "delivered": null
+    },
+    "mount_fire": {
+      "origin": [
+        0,
+        0.9,
+        -1.55
+      ],
+      "delivered": null
+    },
+    "mount_buttplate": {
+      "origin": [
+        0,
+        1.5,
+        4.6
+      ],
+      "delivered": null
     }
   },
   "parts": {
@@ -102,8 +135,8 @@
       ],
       "cubes": 5,
       "size": [
-        1.242,
-        1.0,
+        1.241,
+        1,
         0.8
       ],
       "box": [
@@ -134,7 +167,7 @@
       ],
       "cubes": 3,
       "size": [
-        1.476,
+        1.475,
         1,
         7.05
       ],
@@ -148,6 +181,38 @@
           0.738,
           1,
           0.3
+        ]
+      ]
+    },
+    "barrel": {
+      "file": "parts/barrel.bbmodel",
+      "mount": "mount_barrel",
+      "translation": [
+        0,
+        2.15,
+        -6.4
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "cubes": 1,
+      "size": [
+        0.826,
+        0.7,
+        1.8
+      ],
+      "box": [
+        [
+          -0.413,
+          -0.35,
+          -1.8
+        ],
+        [
+          0.413,
+          0.35,
+          0
         ]
       ]
     },
@@ -184,40 +249,206 @@
       ],
       "animation_slot": "mag"
     },
-    "stock": {
-      "file": "parts/stock.bbmodel",
-      "mount": "mount_stock",
+    "grip": {
+      "file": "parts/grip.bbmodel",
+      "mount": "mount_rear-grip",
       "translation": [
         0,
-        1.95,
-        2.0
+        0.861,
+        0.036
       ],
       "rotation": [
         0,
         0,
         0
       ],
-      "cubes": 3,
+      "cubes": 4,
+      "size": [
+        1.44,
+        2.837,
+        1.89
+      ],
+      "box": [
+        [
+          -0.72,
+          -2.68,
+          -0.631
+        ],
+        [
+          0.72,
+          0.158,
+          1.259
+        ]
+      ]
+    },
+    "stock": {
+      "file": "parts/stock.bbmodel",
+      "mount": "mount_stock",
+      "translation": [
+        0,
+        1.95,
+        2
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "cubes": 2,
       "size": [
         1.652,
-        2.6,
-        3.2
+        0.5,
+        2.6
       ],
       "box": [
         [
           -0.826,
-          -1.75,
+          -0.25,
           0
         ],
         [
           0.826,
-          0.85,
-          3.2
+          0.25,
+          2.6
+        ]
+      ]
+    },
+    "trigger": {
+      "file": "parts/trigger.bbmodel",
+      "mount": "mount_fire",
+      "translation": [
+        0,
+        0.9,
+        -1.55
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "cubes": 2,
+      "size": [
+        1.335,
+        1.65,
+        2.55
+      ],
+      "box": [
+        [
+          -0.295,
+          -0.9,
+          -0.15
+        ],
+        [
+          1.04,
+          0.75,
+          2.4
+        ]
+      ]
+    },
+    "buttplate": {
+      "file": "parts/buttplate.bbmodel",
+      "mount": "mount_buttplate",
+      "translation": [
+        0,
+        1.5,
+        4.6
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "cubes": 1,
+      "size": [
+        1.534,
+        2.6,
+        0.6
+      ],
+      "box": [
+        [
+          -0.767,
+          -1.3,
+          0
+        ],
+        [
+          0.767,
+          1.3,
+          0.6
         ]
       ]
     }
   },
   "attachments": {
+    "red-dot-sight": {
+      "file": "attachments/red-dot-sight.bbmodel",
+      "mount": "mount_sight",
+      "translation": [
+        0,
+        3,
+        0.3
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "hides": [
+        "sights"
+      ],
+      "cubes": 9,
+      "size": [
+        0.9,
+        1.18,
+        1.1
+      ],
+      "box": [
+        [
+          -0.45,
+          0,
+          -0.55
+        ],
+        [
+          0.45,
+          1.18,
+          0.55
+        ]
+      ]
+    },
+    "scope-x2": {
+      "file": "attachments/scope-x2.bbmodel",
+      "mount": "mount_sight",
+      "translation": [
+        0,
+        3,
+        0.3
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "hides": [
+        "sights"
+      ],
+      "cubes": 7,
+      "size": [
+        1,
+        1.45,
+        3
+      ],
+      "box": [
+        [
+          -0.5,
+          0,
+          -1.5
+        ],
+        [
+          0.5,
+          1.45,
+          1.5
+        ]
+      ]
+    },
     "suppressor": {
       "file": "attachments/suppressor.bbmodel",
       "mount": "mount_muzzle",
@@ -288,13 +519,13 @@
         ]
       ]
     },
-    "red-dot-sight": {
-      "file": "attachments/red-dot-sight.bbmodel",
-      "mount": "mount_sight",
+    "short-barrel": {
+      "file": "attachments/short-barrel.bbmodel",
+      "mount": "mount_barrel",
       "translation": [
         0,
-        3,
-        0.3
+        2.15,
+        -6.4
       ],
       "rotation": [
         0,
@@ -302,59 +533,175 @@
         0
       ],
       "hides": [
-        "sights"
+        "barrel"
       ],
-      "cubes": 9,
+      "cubes": 3,
       "size": [
-        0.9,
-        1.18,
-        1.1
+        0.986,
+        0.88,
+        1.26
       ],
       "box": [
         [
-          -0.45,
-          0,
-          -0.55
+          -0.493,
+          -0.43,
+          -1.26
         ],
         [
+          0.493,
           0.45,
-          1.18,
-          0.55
+          0
+        ]
+      ],
+      "muzzle_at": [
+        0,
+        0,
+        -1.26
+      ]
+    },
+    "long-barrel": {
+      "file": "attachments/long-barrel.bbmodel",
+      "mount": "mount_barrel",
+      "translation": [
+        0,
+        2.15,
+        -6.4
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "hides": [
+        "barrel"
+      ],
+      "cubes": 4,
+      "size": [
+        0.986,
+        0.88,
+        2.43
+      ],
+      "box": [
+        [
+          -0.493,
+          -0.43,
+          -2.43
+        ],
+        [
+          0.493,
+          0.45,
+          0
+        ]
+      ],
+      "muzzle_at": [
+        0,
+        0,
+        -2.43
+      ]
+    },
+    "heavy-barrel": {
+      "file": "attachments/heavy-barrel.bbmodel",
+      "mount": "mount_barrel",
+      "translation": [
+        0,
+        2.15,
+        -6.4
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "hides": [
+        "barrel"
+      ],
+      "cubes": 4,
+      "size": [
+        1.186,
+        1.04,
+        1.8
+      ],
+      "box": [
+        [
+          -0.593,
+          -0.53,
+          -1.8
+        ],
+        [
+          0.593,
+          0.51,
+          0
+        ]
+      ],
+      "muzzle_at": [
+        0,
+        0,
+        -1.8
+      ]
+    },
+    "vertical-grip": {
+      "file": "attachments/vertical-grip.bbmodel",
+      "mount": "mount_underbarrel",
+      "translation": [
+        0,
+        0.8,
+        -5.5
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "hides": [],
+      "cubes": 6,
+      "size": [
+        0.8,
+        1.65,
+        0.94
+      ],
+      "box": [
+        [
+          -0.4,
+          -1.65,
+          -0.49
+        ],
+        [
+          0.4,
+          0,
+          0.45
         ]
       ]
     },
-    "scope-x2": {
-      "file": "attachments/scope-x2.bbmodel",
-      "mount": "mount_sight",
+    "handguard": {
+      "file": "attachments/handguard.bbmodel",
+      "mount": "mount_underbarrel",
       "translation": [
         0,
-        3,
-        0.3
+        0.8,
+        -5.5
       ],
       "rotation": [
         0,
         0,
         0
       ],
-      "hides": [
-        "sights"
-      ],
-      "cubes": 7,
+      "hides": [],
+      "cubes": 5,
       "size": [
-        1.0,
-        1.45,
-        3.0
+        2.366,
+        1.89,
+        3.16
       ],
       "box": [
         [
-          -0.5,
-          0,
-          -1.5
+          -1.183,
+          -0.1,
+          -0.98
         ],
         [
-          0.5,
-          1.45,
-          1.5
+          1.183,
+          1.79,
+          2.18
         ]
       ]
     },
@@ -411,53 +758,125 @@
       ],
       "cubes": 7,
       "size": [
-        1.56,
+        1.618,
         2.5,
         2.09
       ],
       "box": [
         [
-          -0.78,
+          -0.809,
           -2.5,
           -1.09
         ],
         [
-          0.78,
+          0.809,
           0,
           1
         ]
       ]
     },
-    "vertical-grip": {
-      "file": "attachments/vertical-grip.bbmodel",
-      "mount": "mount_underbarrel",
+    "ergonomic-grip": {
+      "file": "attachments/ergonomic-grip.bbmodel",
+      "mount": "mount_rear-grip",
       "translation": [
         0,
-        0.8,
-        -5.5
+        0.861,
+        0.036
       ],
       "rotation": [
         0,
         0,
         0
       ],
-      "hides": [],
-      "cubes": 6,
+      "hides": [
+        "grip"
+      ],
+      "cubes": 7,
       "size": [
-        0.8,
-        1.65,
-        0.94
+        1.597,
+        2.837,
+        1.89
       ],
       "box": [
         [
-          -0.4,
-          -1.65,
-          -0.49
+          -0.798,
+          -2.68,
+          -0.631
         ],
         [
-          0.4,
-          0,
-          0.45
+          0.798,
+          0.158,
+          1.259
+        ]
+      ]
+    },
+    "weighted-grip": {
+      "file": "attachments/weighted-grip.bbmodel",
+      "mount": "mount_rear-grip",
+      "translation": [
+        0,
+        0.861,
+        0.036
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "hides": [
+        "grip"
+      ],
+      "cubes": 6,
+      "size": [
+        1.557,
+        3.153,
+        2.06
+      ],
+      "box": [
+        [
+          -0.778,
+          -2.995,
+          -0.631
+        ],
+        [
+          0.778,
+          0.158,
+          1.429
+        ]
+      ]
+    },
+    "folding-stock": {
+      "file": "attachments/folding-stock.bbmodel",
+      "mount": "mount_stock",
+      "translation": [
+        0,
+        1.95,
+        2
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "hides": [
+        "stock"
+      ],
+      "cubes": 5,
+      "size": [
+        1.452,
+        0.55,
+        2.55
+      ],
+      "box": [
+        [
+          -0.726,
+          -0.25,
+          0
+        ],
+        [
+          0.726,
+          0.3,
+          2.55
         ]
       ]
     },
@@ -527,13 +946,13 @@
         ]
       ]
     },
-    "folding-stock": {
-      "file": "attachments/folding-stock.bbmodel",
-      "mount": "mount_stock",
+    "burst-selector": {
+      "file": "attachments/burst-selector.bbmodel",
+      "mount": "mount_fire",
       "translation": [
         0,
-        1.95,
-        2.0
+        0.9,
+        -1.55
       ],
       "rotation": [
         0,
@@ -541,24 +960,59 @@
         0
       ],
       "hides": [
-        "stock"
+        "trigger"
       ],
-      "cubes": 4,
+      "cubes": 5,
       "size": [
-        1.2,
-        1.3,
-        3
+        1.395,
+        1.65,
+        2.55
       ],
       "box": [
         [
-          -0.6,
-          -0.65,
-          0
+          -0.295,
+          -0.9,
+          -0.15
         ],
         [
-          0.6,
-          0.65,
-          3
+          1.1,
+          0.75,
+          2.4
+        ]
+      ]
+    },
+    "match-trigger": {
+      "file": "attachments/match-trigger.bbmodel",
+      "mount": "mount_fire",
+      "translation": [
+        0,
+        0.9,
+        -1.55
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "hides": [
+        "trigger"
+      ],
+      "cubes": 3,
+      "size": [
+        1.375,
+        1.65,
+        2.61
+      ],
+      "box": [
+        [
+          -0.335,
+          -0.9,
+          -0.21
+        ],
+        [
+          1.04,
+          0.75,
+          2.4
         ]
       ]
     }
