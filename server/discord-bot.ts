@@ -14,7 +14,7 @@ import type { IncomingMessage, ServerResponse } from "node:http"
 import { latestRelease } from "@/shared/changelog"
 import { announcedKey, announceRelease, channelsOf } from "./changelog.ts"
 import { PLAY_MODES, type PlayMode } from "@/shared/types/telemetry"
-import { BOARDS, boardCustom, errorCard, helpCard, leaderboardCard, maintenanceCard, noRoomCard, playCard, PROFILE_CUSTOM, profileCard, roomCard, statsCard, type Board } from "./discord-cards.ts"
+import { BOARDS, boardTab, errorCard, helpCard, leaderboardCard, maintenanceCard, noRoomCard, playCard, PROFILE_CUSTOM, profileCard, roomCard, statsCard, type Board } from "./discord-cards.ts"
 import { readProfile } from "./discord-profile.ts"
 import { createDiscordGateway, type DiscordGateway } from "./discord-gateway.ts"
 import type { GameStore } from "./game-store.ts"
@@ -59,7 +59,7 @@ interface Interaction {
   }
 }
 
-const COMMANDS = [
+export const COMMANDS = [
   { name: "stats", description: "Le jeu en chiffres : joueurs, parties, zombies" },
   { name: "jouer", description: "Créer une partie et la rejoindre" },
   {
@@ -144,10 +144,11 @@ export function createDiscordBot(
   /** Reserves an empty room: wired to the relay once it is up. */
   let reserveRoom = reserve
   let gateway: DiscordGateway | null = null
-  /** The application, once started: its id and the key its interactions are signed with. */
+  /** The application, once started: its id, the key its interactions are signed with, its commands by name. */
   let app: {
     id: string
     key: KeyObject
+    commands: ReadonlyMap<string, string>
   } | null = null
   /** The announcement of each room that has one, by its code. */
   const announced = new Map<string, string>()
@@ -214,7 +215,20 @@ export function createDiscordBot(
 
       if (!declared.ok) throw new Error(`Commands refused: ${declared.status}`)
 
-      app = { id, key }
+      const listed = (await declared.json().catch(() => [])) as unknown
+      const commands = new Map(
+        (Array.isArray(listed)
+          ? (listed as {
+              id?: unknown
+              name?: unknown
+            }[])
+          : []
+        )
+          .filter((entry) => typeof entry.id === "string" && typeof entry.name === "string")
+          .map((entry) => [entry.name as string, entry.id as string] as const),
+      )
+
+      app = { id, key, commands }
       console.log(`Discord bot ready: application ${id}, commands declared`)
 
       await announceChangelog()
@@ -225,6 +239,13 @@ export function createDiscordBot(
     } catch (error) {
       console.error("The Discord bot cannot start", error)
     }
+  }
+
+  /** A command of the bot as a card names it: its clickable mention when its id is known, its name otherwise. */
+  const command = (name: string) => {
+    const id = app?.commands.get(name)
+
+    return id ? `</${name}:${id}>` : `/${name}`
   }
 
   /** Posts a message on a channel, waiting out a rate limit. @returns False when Discord refuses it. */
@@ -317,6 +338,9 @@ export function createDiscordBot(
       wave?: number
     },
   ) => (by === "zombies" ? `${nf.format(counters.kills ?? 0)} zombies` : `vague ${nf.format(counters.wave ?? 0)}`)
+  /** The mark of the first three of a board: beyond, their rank. */
+  const markOf = (rank: number) => ["🥇", "🥈", "🥉"][rank] ?? `${rank + 1}.`
+  const iconOf = (by: Board) => (by === "zombies" ? "🧟" : "🌊")
 
   /** The card of one leaderboard, its members named. */
   async function classementOf(mode: PlayMode, by: Board): Promise<object> {
@@ -325,7 +349,7 @@ export function createDiscordBot(
     const lines = await Promise.all(
       members.map(async ({ player, ...counters }, index) => {
         const { name } = await userOf(player.slice("discord:".length))
-        return `${index + 1}. **${name}** — ${scoreOf(by, counters)}`
+        return `${markOf(index)} **${name}** — ${iconOf(by)} ${scoreOf(by, counters)}`
       }),
     )
 
@@ -338,7 +362,7 @@ export function createDiscordBot(
     const who = name ? { name, avatarUrl: avatarOf(id, given?.avatar) } : await userOf(id)
     const profile = await readProfile(store, currency, roy, gameUrl, id, who, { fetch: send })
 
-    return profileCard(profile, gameUrl)
+    return profileCard(profile, gameUrl, command)
   }
 
   /** The best of one board in a mode, as a line of the numbers of the game. */
@@ -349,8 +373,8 @@ export function createDiscordBot(
 
     const { name } = await userOf(first.player.slice("discord:".length))
 
-    const who = by === "zombies" ? "Tueur" : "Vagues"
-    return `${who} : **${name}** — ${scoreOf(by, first)}`
+    const who = by === "zombies" ? "🎯 Tueur" : "🏅 Vagues"
+    return `${who} : **${name}** — ${iconOf(by)} ${scoreOf(by, first)}`
   }
 
   async function answerCommand(interaction: Interaction): Promise<object> {
@@ -382,7 +406,7 @@ export function createDiscordBot(
 
       return statsCard(totals, bests, gameUrl)
     }
-    if (name === "aide") return helpCard(gameUrl)
+    if (name === "aide") return helpCard(gameUrl, command)
     if (name === "profil") {
       // The member asked about, the one who ran the command otherwise.
       const asked = option(interaction, "membre")
@@ -403,7 +427,7 @@ export function createDiscordBot(
   } | null> {
     const customId = interaction.data?.custom_id ?? ""
     const member = interaction.member?.user ?? interaction.user
-    const clicked = PLAY_MODES.flatMap((mode) => BOARDS.map((by) => ({ mode, by, id: boardCustom(mode, by) }))).find(({ id }) => id === customId)
+    const clicked = PLAY_MODES.flatMap((mode) => BOARDS.map((by) => ({ mode, by, id: boardTab(mode, by) }))).find(({ id }) => customId.startsWith(`${id}:`))
 
     if (clicked) {
       log("bot command", { command: `classement:${clicked.mode}:${clicked.by}`, discord: member?.id })

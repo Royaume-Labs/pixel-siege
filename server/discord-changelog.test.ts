@@ -34,20 +34,32 @@ describe.skipIf(!TEST_DATABASE_URL)("the changelog on Discord", () => {
   const OTHER = "1584032155766497401"
   const ANNOUNCED = [
     {
-      embeds: [
-        {
-          title: "🆕 Pixel Siege 0.2.0",
-          description: "En ligne le 27 décembre 2026 — toutes les nouveautés dans le jeu, page « Mises à jour ».",
-          color: 0xbf1722,
-          fields: [
-            { name: "À retenir", value: "• Reprendre une partie en ligne vous ramène dans votre salon.\n• Pause collective : quand tout le monde met pause." },
-          ],
-        },
-      ],
+      flags: 1 << 15,
       components: [
         {
-          type: 1,
-          components: [{ type: 2, style: 5, label: "Voir le changelog complet", url: "https://play.example/?updates" }],
+          type: 17,
+          accent_color: 0xbf1722,
+          components: [
+            { type: 10, content: "## 🆕 Pixel Siege 0.2.0" },
+            { type: 10, content: "-# En ligne le 27 décembre 2026 — toutes les nouveautés dans le jeu, page « Mises à jour »." },
+            { type: 14, divider: true, spacing: 1 },
+            {
+              type: 10,
+              content: "### À retenir\n• Reprendre une partie en ligne vous ramène dans votre salon.\n• Pause collective : quand tout le monde met pause.",
+            },
+            {
+              type: 1,
+              components: [
+                {
+                  type: 2,
+                  style: 5,
+                  label: "Voir le changelog complet",
+                  url: "https://play.example/?updates",
+                  emoji: { name: "🧾" },
+                },
+              ],
+            },
+          ],
         },
       ],
       allowed_mentions: {
@@ -123,18 +135,29 @@ describe.skipIf(!TEST_DATABASE_URL)("the changelog on Discord", () => {
     await start(store, `## [0.3.0] - 2027-01-04\n\n- Un fusil.\n${CHANGELOG}`)
     expect(contents().slice(1)).toEqual([
       {
-        embeds: [
-          {
-            title: "🆕 Pixel Siege 0.3.0",
-            description: "En ligne le 4 janvier 2027 — toutes les nouveautés dans le jeu, page « Mises à jour ».",
-            color: 0xbf1722,
-            fields: [{ name: "À retenir", value: "• Un fusil." }],
-          },
-        ],
+        flags: 1 << 15,
         components: [
           {
-            type: 1,
-            components: [{ type: 2, style: 5, label: "Voir le changelog complet", url: "https://play.example/?updates" }],
+            type: 17,
+            accent_color: 0xbf1722,
+            components: [
+              { type: 10, content: "## 🆕 Pixel Siege 0.3.0" },
+              { type: 10, content: "-# En ligne le 4 janvier 2027 — toutes les nouveautés dans le jeu, page « Mises à jour »." },
+              { type: 14, divider: true, spacing: 1 },
+              { type: 10, content: "### À retenir\n• Un fusil." },
+              {
+                type: 1,
+                components: [
+                  {
+                    type: 2,
+                    style: 5,
+                    label: "Voir le changelog complet",
+                    url: "https://play.example/?updates",
+                    emoji: { name: "🧾" },
+                  },
+                ],
+              },
+            ],
           },
         ],
         allowed_mentions: {

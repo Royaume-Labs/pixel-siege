@@ -5,14 +5,16 @@
  * once, the first start that sees its heading.
  */
 import { HIGHLIGHTS_TITLE, isHighlights, type Release } from "@/shared/changelog"
+import { block, caption, card, divider, link, row, text, type DiscordCard } from "./discord-v2.ts"
 import type { GameStore } from "./game-store.ts"
 
 /** Discord refuses a longer message. */
 export const MESSAGE_MAX = 2000
-/** Discord limits of an embed and its fields. */
+/** Discord limits of a field of the old embeds, kept so a card stays short. */
 export const FIELD_MAX = 1024
 export const FIELDS_MAX = 25
-const EMBED_MAX = 6000
+/** Discord caps the whole text of a card of Components V2 at 4000 characters. */
+const CARD_TEXT_MAX = 4000
 const TITLE_MAX = 256
 const NAME_MAX = 256
 /** Most bullets the card of a release keeps: the rest is on the page of the game. */
@@ -27,31 +29,8 @@ export interface ChangelogField {
   value: string
 }
 
-export interface ChangelogEmbed {
-  title: string
-  description: string
-  color: number
-  fields: ChangelogField[]
-}
-
-export interface LinkButton {
-  type: 2
-  style: 5
-  label: string
-  url: string
-}
-
-export interface ActionRow {
-  type: 1
-  components: LinkButton[]
-}
-
-/** What is posted to Discord for one release: one compact card. */
-export interface ChangelogMessage {
-  embeds: ChangelogEmbed[]
-  components?: ActionRow[]
-  allowed_mentions: { parse: [] }
-}
+/** What is posted to Discord for one release: one compact card of Components V2. */
+export type ChangelogMessage = DiscordCard
 
 /** `text` in messages of at most `max` characters: cut after a sentence, else after a word. */
 export function messagesOf(text: string, max = MESSAGE_MAX): string[] {
@@ -125,38 +104,33 @@ function sectionFields(title: string, bullets: string[]): ChangelogField[] {
 export function messagesOfRelease(release: Release, changelogUrl?: string): ChangelogMessage[] {
   const highlights = highlightsOf(release)
   const fields = sectionFields(HIGHLIGHTS_TITLE, highlights).slice(0, FIELDS_MAX)
-  const title = `🆕 Pixel Siege ${release.version}`.slice(0, TITLE_MAX)
+  const title = `## 🆕 Pixel Siege ${release.version}`.slice(0, TITLE_MAX)
   const date = `En ligne le ${dayFormat.format(new Date(`${release.date}T00:00:00Z`))} — toutes les nouveautés dans le jeu, page « Mises à jour ».`
   // A release with nothing to highlight still says its version and date.
   if (!fields.length) fields.push({ name: HIGHLIGHTS_TITLE, value: "Toutes les nouveautés dans le jeu." })
 
-  let used = title.length + date.length
+  let used = title.length + date.length + 3
   const kept: ChangelogField[] = []
 
   for (const field of fields) {
-    const cost = field.name.length + field.value.length
+    const cost = 4 + field.name.length + 1 + field.value.length
 
-    if (kept.length > 0 && used + cost > EMBED_MAX) break
+    if (kept.length > 0 && used + cost > CARD_TEXT_MAX) break
 
     kept.push(field)
     used += cost
   }
 
   return [
-    {
-      embeds: [{ title, description: date, color: RELEASE_COLOR, fields: kept }],
-      ...(changelogUrl && {
-        components: [
-          {
-            type: 1 as const,
-            components: [{ type: 2 as const, style: 5 as const, label: "Voir le changelog complet", url: changelogUrl }],
-          },
-        ],
-      }),
-      allowed_mentions: {
-        parse: [],
-      },
-    },
+    card(RELEASE_COLOR, [
+      ...block([
+        text(title),
+        caption(date),
+      ]),
+      divider(),
+      ...kept.map(({ name, value }) => text(`### ${name}\n${value}`)),
+      ...(changelogUrl ? [row([link("Voir le changelog complet", changelogUrl, "🧾")])] : []),
+    ]),
   ]
 }
 
