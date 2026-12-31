@@ -456,4 +456,3 @@ html:not(.phone) .menu-screen__column--page .ui-back {
     transform: translateZ(var(--panorama-half)) rotateY(360deg);
   }
 }
-

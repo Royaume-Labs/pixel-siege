@@ -37,7 +37,7 @@ const CROWN: Partial<Record<TrophyTier, number[][]>> = {
   ],
 }
 
-export function TrophyCup({ tier }: { tier: TrophyTier }) {
+export const TrophyCup = ({ tier }: { tier: TrophyTier }) => {
   const shades = [...METALS[tier], "#ffffff"]
   return (
     <svg className="trophy__cup" viewBox="0 0 16 16" shapeRendering="crispEdges" aria-hidden="true">

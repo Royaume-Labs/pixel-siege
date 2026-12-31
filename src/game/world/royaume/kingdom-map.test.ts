@@ -18,7 +18,7 @@ const CELL = 1.5
 const SIDE = Math.ceil((PLAY * 2) / CELL)
 
 /** Every cell a body can walk to from the spawn. */
-function walk() {
+const walk = () => {
   const seen = new Uint8Array(SIDE * SIDE)
   const centre = (i: number) => (i + 0.5) * CELL - PLAY
   const cell = (at: number) => Math.floor((at + PLAY) / CELL)

@@ -34,12 +34,12 @@ export interface DropShot {
 }
 
 /** The heading from a spot of the cabin to the door. */
-export function doorYaw(from: THREE.Vector3, door: THREE.Vector3) {
+export const doorYaw = (from: THREE.Vector3, door: THREE.Vector3) => {
   return Math.atan2(from.x - door.x, from.z - door.z)
 }
 
 /** A drone circles the aircraft, closes in and goes through its side. */
-export function film(shot: DropShot, camera: THREE.PerspectiveCamera) {
+export const film = (shot: DropShot, camera: THREE.PerspectiveCamera) => {
   const system = shot.system
   const u = system.time / system.opening
   const solo = system.mode === "solo"
@@ -53,14 +53,14 @@ export function film(shot: DropShot, camera: THREE.PerspectiveCamera) {
 }
 
 /** `CHASE` behind a body, around it as the player looks. */
-function behind(body: THREE.Vector3, look: DropLook) {
+const behind = (body: THREE.Vector3, look: DropLook) => {
   const orbit = new THREE.Euler(Math.min(0.6, Math.max(-0.9, look.pitch)), look.yaw, 0, "YXZ")
 
   return new THREE.Vector3(0, CHASE.up, CHASE.back).applyEuler(orbit).add(body)
 }
 
 /** Facing the door while the player leaps, then behind them as they fall. */
-export function follow(shot: DropShot, look: DropLook, camera: THREE.PerspectiveCamera) {
+export const follow = (shot: DropShot, look: DropLook, camera: THREE.PerspectiveCamera) => {
   const rig = shot.rig
   const { stage, t } = shot.system.stage(shot.system.localId)
   const exit = shot.exit
@@ -88,7 +88,7 @@ export function follow(shot: DropShot, look: DropLook, camera: THREE.Perspective
 }
 
 /** Behind the soldier hanging under the canopy, who chose the third person. */
-export function chase(shot: DropShot, look: DropLook, camera: THREE.PerspectiveCamera) {
+export const chase = (shot: DropShot, look: DropLook, camera: THREE.PerspectiveCamera) => {
   const body = shot.rig.root.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0, PLAYER_DIMENSIONS.height * 0.55 + CANOPY_AIM, 0))
 
   camera.position.copy(behind(body, look))
@@ -96,7 +96,7 @@ export function chase(shot: DropShot, look: DropLook, camera: THREE.PerspectiveC
 }
 
 /** Through the eyes of the local player. */
-export function see(shot: DropShot, look: DropLook, camera: THREE.PerspectiveCamera) {
+export const see = (shot: DropShot, look: DropLook, camera: THREE.PerspectiveCamera) => {
   const rig = shot.rig
   const { stage, t } = shot.system.stage(shot.system.localId)
   const head = rig.head ?? rig.root

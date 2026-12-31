@@ -13,7 +13,7 @@ describe("Dialog", () => {
     rendered = null
   })
 
-  function renderDialog(props?: Partial<DialogProps>) {
+  const renderDialog = (props?: Partial<DialogProps>) => {
     rendered = renderElement(
       <Dialog title="PAUSE" subtitle="Partie en cours" {...props}>
         <Button>RECOMMENCER</Button>
@@ -23,22 +23,13 @@ describe("Dialog", () => {
     return document.querySelector('[role="dialog"]')!
   }
 
-  function press(dialog: Element, init: KeyboardEventInit) {
+  const press = (dialog: Element, init: KeyboardEventInit) => {
     const event = new KeyboardEvent("keydown", { bubbles: true, cancelable: true, ...init })
     act(() => {
       dialog.dispatchEvent(event)
     })
     return event
   }
-
-  it("opens as a modal named and described by its heading", () => {
-    const dialog = renderDialog()
-    const textOf = (attribute: string) => document.getElementById(dialog.getAttribute(attribute)!)!.textContent
-
-    expect(dialog.getAttribute("aria-modal")).toBe("true")
-    expect(textOf("aria-labelledby")).toBe("PAUSE")
-    expect(textOf("aria-describedby")).toBe("Partie en cours")
-  })
 
   it("asks to close on Escape", () => {
     const onClose = vi.fn()

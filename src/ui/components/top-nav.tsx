@@ -47,14 +47,12 @@ const GEAR =
   "M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"
 
 /** The logo of the game, as the owner drew it: decorative inside a button that says where it goes. */
-export function BrandLogo({ named }: { named: boolean }) {
+export const BrandLogo = ({ named }: { named: boolean }) => {
   return <img className="top-nav__logo" src="/assets/ui/brand/logo.png" alt={named ? "Pixel Siege 3D" : ""} width={640} height={320} />
 }
 
 /** The name of the game, its kingdom under siege; a way home when `onHome` is given. */
-const Brand = ({ onHome }: {
-  onHome?: () => void
-}) => {
+const Brand = ({ onHome }: { onHome?: () => void }) => {
   const content = <BrandLogo named={!onHome} />
   return onHome ? (
     <button type="button" className="top-nav__brand" aria-label="Accueil" onClick={onHome}>
@@ -69,7 +67,7 @@ const Brand = ({ onHome }: {
  * Bar of the top of every menu: the sections of the game, the updates, the
  * music, the settings, and who is playing.
  */
-export function TopNav({ profile, items = [], unreadUpdates = 0, onHome, onSettings, onUpdates, menuMuted, onMenuMusic }: TopNavProps) {
+export const TopNav = ({ profile, items = [], unreadUpdates = 0, onHome, onSettings, onUpdates, menuMuted, onMenuMusic }: TopNavProps) => {
   return (
     <header className="top-nav">
       <Brand onHome={onHome} />

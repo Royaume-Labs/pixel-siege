@@ -379,6 +379,6 @@ const isRun = isShape({
 })
 
 /** @returns The run, or `null` when `value` is not one. */
-export function parseSavedRun(value: unknown): SavedRun | null {
+export const parseSavedRun = (value: unknown): SavedRun | null => {
   return isRun(value) ? (value as SavedRun) : null
 }

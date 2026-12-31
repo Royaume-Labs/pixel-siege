@@ -51,7 +51,7 @@ export const CAMERA = Object.freeze({
   lookAheadDistance: THIRD_PERSON_CAMERA.LOOK_AHEAD,
 })
 
-function lerp(from: number, to: number, t: number) {
+const lerp = (from: number, to: number, t: number) => {
   return from + (to - from) * t
 }
 

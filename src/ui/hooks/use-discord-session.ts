@@ -10,7 +10,7 @@ export interface DiscordProfile {
 export type DiscordSession = "checking" | "allowed" | "signed-out" | "offline"
 
 /** Whether this browser may play, as the server says. */
-export function useDiscordSession() {
+export const useDiscordSession = () => {
   const [session, setSession] = useState<DiscordSession>("checking")
   const [profile, setProfile] = useState<DiscordProfile | null>(null)
 

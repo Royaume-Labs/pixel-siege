@@ -20,7 +20,7 @@ let environmentInstalled = false
  * and reads `self.URL`; Node exposes neither. The stubs let the real loader
  * parse the `.glb` (geometry, skin, bones, clips, materials) in a test worker.
  */
-export function ensureGlbNodeEnvironment() {
+export const ensureGlbNodeEnvironment = () => {
   if (environmentInstalled) return
 
   if (typeof globalThis.self === "undefined") {
@@ -34,7 +34,7 @@ export function ensureGlbNodeEnvironment() {
   environmentInstalled = true
 }
 
-function readAssetBytes(assetPath: string) {
+const readAssetBytes = (assetPath: string) => {
   const relative = assetPath.replace(/^\/+/, "")
   const filePath = fileURLToPath(new URL(`../../../public/${relative}`, import.meta.url))
   const buffer = readFileSync(filePath)
@@ -46,7 +46,7 @@ function readAssetBytes(assetPath: string) {
  *
  * @param assetPath Resolved asset path, for example `/assets/models/character/player-soldier.glb`.
  */
-export async function parseAssetGlb(assetPath: string) {
+export const parseAssetGlb = async (assetPath: string) => {
   ensureGlbNodeEnvironment()
   const loader = new GLTFLoader()
   return loader.parseAsync(readAssetBytes(assetPath), "")
@@ -55,7 +55,7 @@ export async function parseAssetGlb(assetPath: string) {
 /**
  * Build the real asset pipeline wired to the repository `public/` directory.
  */
-export async function createTestModelFactory() {
+export const createTestModelFactory = async () => {
   ensureGlbNodeEnvironment()
   const modelLoader = new ModelLoader()
   const assetManager = new AssetManager({

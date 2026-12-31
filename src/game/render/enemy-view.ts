@@ -92,7 +92,7 @@ interface View {
 }
 
 /** The stand-in digs its way out, `p` going from 0 to 1. */
-function climb({ box, height }: View, p: number) {
+const climb = ({ box, height }: View, p: number) => {
   if (!box) return
 
   box.position.y = -height * 1.3 * (1 - ramp(p, 0.1, 0.9))

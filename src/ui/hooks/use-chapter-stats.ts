@@ -4,7 +4,7 @@ import { parseChapterStats, type ChapterStats } from "@/shared/types/stats"
 const URL = "/api/stats/royaume"
 
 /** @returns `null` when the server does not answer statistics: nothing is shown then. */
-async function request(init?: RequestInit) {
+const request = async (init?: RequestInit) => {
   try {
     const response = await fetch(URL, init)
     return response.ok ? parseChapterStats(await response.json()) : null
@@ -14,7 +14,7 @@ async function request(init?: RequestInit) {
 }
 
 /** The statistics of the chapter, read once. `undefined` while they load. */
-export function useChapterStats() {
+export const useChapterStats = () => {
   const [stats, setStats] = useState<ChapterStats | null>()
   useEffect(() => {
     void request().then(setStats)
@@ -27,7 +27,7 @@ export function useChapterStats() {
  *
  * @returns The statistics that count this wave, `null` until they are known.
  */
-export function useProgressReport(wave = 0, completed = false) {
+export const useProgressReport = (wave = 0, completed = false) => {
   const [answer, setAnswer] = useState<{
     wave: number
     completed: boolean

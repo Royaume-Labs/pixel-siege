@@ -32,7 +32,7 @@ export interface OutfitOfferProps {
   onWear: () => void
 }
 
-export function OutfitOffer({ outfit, deal, balance, ready, worn, gift = false, onBuy, onWear }: OutfitOfferProps) {
+export const OutfitOffer = ({ outfit, deal, balance, ready, worn, gift = false, onBuy, onWear }: OutfitOfferProps) => {
   const { asking, buying, note, bought, taken, ask, cancel, confirm, dismiss } = usePurchase(onBuy)
   const { missing, full, price } = deal
   const owned = missing.length === 0

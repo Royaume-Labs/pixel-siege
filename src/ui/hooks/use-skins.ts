@@ -11,7 +11,7 @@ const json = (method: string, body: object) => ({
  * The skins of the player, as the server tells them: nothing is kept or
  * decided in the browser.
  */
-export function useSkins() {
+export const useSkins = () => {
   /** `null` until the server has answered. */
   const [account, setAccount] = useState<SkinAccount | null>(null)
 

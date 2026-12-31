@@ -4,7 +4,7 @@ const KEY = "pixel-siege:weapon-kills"
 const listeners = new Set<() => void>()
 
 /** Stored as text so that the snapshot stays stable between renders. */
-function read() {
+const read = () => {
   try {
     return window.localStorage.getItem(KEY) ?? "{}"
   } catch {
@@ -13,7 +13,7 @@ function read() {
   }
 }
 
-export function parseWeaponKills(text: string): Record<string, number> {
+export const parseWeaponKills = (text: string): Record<string, number> => {
   try {
     const kills: unknown = JSON.parse(text)
 
@@ -25,7 +25,7 @@ export function parseWeaponKills(text: string): Record<string, number> {
   }
 }
 
-export function saveWeaponKill(weaponId: string) {
+export const saveWeaponKill = (weaponId: string) => {
   const kills = parseWeaponKills(read())
   kills[weaponId] = (kills[weaponId] ?? 0) + 1
 
@@ -38,12 +38,12 @@ export function saveWeaponKill(weaponId: string) {
   for (const listener of listeners) listener()
 }
 
-function subscribe(listener: () => void) {
+const subscribe = (listener: () => void) => {
   listeners.add(listener)
   return () => listeners.delete(listener)
 }
 
 /** Kills made with each weapon, over every run played in this browser. */
-export function useWeaponKills() {
+export const useWeaponKills = () => {
   return parseWeaponKills(useSyncExternalStore(subscribe, read))
 }

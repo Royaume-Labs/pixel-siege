@@ -14,7 +14,7 @@ export interface GaugeProps {
  *
  * `label` is the French accessible name.
  */
-export function Gauge({ label, current, max, className }: GaugeProps) {
+export const Gauge = ({ label, current, max, className }: GaugeProps) => {
   return (
     <Panel className={classNames("ui-gauge", className)} role="meter" aria-label={label} aria-valuemin={0} aria-valuemax={max} aria-valuenow={current}>
       <span className="ui-gauge__fill" style={{ width: `${toPercent(current, max)}%` }} />

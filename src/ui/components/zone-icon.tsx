@@ -19,7 +19,7 @@ const PATHS: Readonly<Record<HudZone["kind"], string>> = Object.freeze({
 })
 
 /** The emblem of a quarter, in gold. */
-export function ZoneIcon({ kind }: { kind: HudZone["kind"] }) {
+export const ZoneIcon = ({ kind }: { kind: HudZone["kind"] }) => {
   return (
     <svg className="zone-icon" viewBox="-0.5 -0.5 12 9" shapeRendering="crispEdges" aria-hidden="true">
       <path d={PATHS[kind]} />

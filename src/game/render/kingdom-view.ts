@@ -39,7 +39,7 @@ interface Chunk {
   shown: boolean
 }
 
-function group<T>(items: readonly T[], key: (item: T) => string) {
+const group = <T>(items: readonly T[], key: (item: T) => string) => {
   const groups = new Map<string, T[]>()
 
   for (const item of items) {

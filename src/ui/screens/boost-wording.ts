@@ -15,7 +15,7 @@ export const boostSecondsLeft = (id: BoostId, endsAt: number, now: number) =>
  * A countdown as the player reads it: `1 h 29 min` from an hour, `29 min 59 s`
  * under an hour, `59 s` in the last minute.
  */
-export function formatBoostCountdown(seconds: number) {
+export const formatBoostCountdown = (seconds: number) => {
   const whole = Math.max(0, Math.floor(seconds))
   const hours = Math.floor(whole / 3600)
   const minutes = Math.floor((whole % 3600) / 60)

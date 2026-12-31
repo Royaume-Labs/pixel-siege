@@ -12,7 +12,7 @@ export interface VoiceStatusProps {
 }
 
 /** What the voice chat is doing, one line each, in French. */
-export function voiceStatusLines({ state, enabled, pushToTalk, talkKey, toggleKey, playerName }: VoiceStatusProps): string[] {
+export const voiceStatusLines = ({ state, enabled, pushToTalk, talkKey, toggleKey, playerName }: VoiceStatusProps): string[] => {
   const talk = `${talkKey} : PARLER`
   const retry = pushToTalk ? ` · ${talkKey} POUR RÉESSAYER` : ""
   const lines: Record<VoiceState["status"], string> = {

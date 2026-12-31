@@ -31,16 +31,16 @@ const SCALE_MAX = 1
 const PAUSE_MS = 250
 
 /** Clamp a device pixel ratio to what a screen can show and a frame can afford. */
-export function clampPixelRatio(pixelRatio: number) {
+export const clampPixelRatio = (pixelRatio: number) => {
   const value = Number.isFinite(pixelRatio) && pixelRatio > 0 ? pixelRatio : 1
   return Math.min(value, QUALITY.high.pixelRatio)
 }
 
-function defaultPixelRatio() {
+const defaultPixelRatio = () => {
   return typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1
 }
 
-function defaultCreateWebGLRenderer(options: THREE.WebGLRendererParameters) {
+const defaultCreateWebGLRenderer = (options: THREE.WebGLRendererParameters) => {
   return new THREE.WebGLRenderer(options)
 }
 
@@ -88,7 +88,7 @@ const drawing = new WeakMap<HTMLCanvasElement, object>()
 export const NO_CANVAS = "No canvas to draw the soldier on"
 
 /** Say that `renderer` draws on `canvas` from now on. */
-export function claimCanvas(canvas: HTMLCanvasElement, renderer: object): void {
+export const claimCanvas = (canvas: HTMLCanvasElement, renderer: object): void => {
   drawing.set(canvas, renderer)
 }
 
@@ -101,7 +101,7 @@ export function claimCanvas(canvas: HTMLCanvasElement, renderer: object): void {
  * is, where a lost one would never come back), or when the context is
  * already lost.
  */
-export function releaseContext(canvas: HTMLCanvasElement, renderer: PageRendererLike): void {
+export const releaseContext = (canvas: HTMLCanvasElement, renderer: PageRendererLike): void => {
   if (drawing.get(canvas) !== renderer) return
 
   drawing.delete(canvas)
@@ -112,7 +112,7 @@ export function releaseContext(canvas: HTMLCanvasElement, renderer: PageRenderer
 }
 
 /** Give a renderer of the page back: what Three.js holds of it, then its context. */
-export function releaseRenderer(canvas: HTMLCanvasElement, renderer: PageRendererLike): void {
+export const releaseRenderer = (canvas: HTMLCanvasElement, renderer: PageRendererLike): void => {
   renderer.dispose?.()
   releaseContext(canvas, renderer)
 }

@@ -61,7 +61,7 @@ const SHOT_TOWARDS = 0.05
  * level, with a twentieth of its length towards the viewer: it leaves the
  * muzzle to the left and a little forward, where the eye expects it.
  */
-export function stageAim(axis: THREE.Vector3, camera: THREE.Camera) {
+export const stageAim = (axis: THREE.Vector3, camera: THREE.Camera) => {
   const view = camera.getWorldDirection(new THREE.Vector3())
   // The camera's own right: level in the picture.
   const right = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0)
@@ -75,7 +75,7 @@ export function stageAim(axis: THREE.Vector3, camera: THREE.Camera) {
  * `muzzle_point`, the bolt at its `bolt`. A model without them gives the end
  * of its barrel and the top of its body, read from its box.
  */
-export function locatorOf(object: THREE.Object3D, barrel: THREE.Object3D): HeldWeapon {
+export const locatorOf = (object: THREE.Object3D, barrel: THREE.Object3D): HeldWeapon => {
   const box = new THREE.Box3()
   const size = new THREE.Vector3()
 
@@ -102,7 +102,7 @@ export function locatorOf(object: THREE.Object3D, barrel: THREE.Object3D): HeldW
 }
 
 /** Where the showcase's camera stands to look at the pivot from `distance`: a ninth above, as the vignettes were rendered (a pitch of 11°). */
-export function standCamera(camera: THREE.PerspectiveCamera, distance: number) {
+export const standCamera = (camera: THREE.PerspectiveCamera, distance: number) => {
   camera.position.set(0, distance * 0.2, distance)
   camera.lookAt(0, 0, 0)
   camera.updateMatrixWorld(true)
@@ -117,7 +117,7 @@ export function standCamera(camera: THREE.PerspectiveCamera, distance: number) {
  * enough behind that no face of one is inside the other though they overlap
  * in the picture, as two things side by side are seen. Never end to end.
  */
-export function sidearmOffset(main: THREE.Vector3, side: THREE.Object3D, yaw = Math.PI / 2 - HELD.facing) {
+export const sidearmOffset = (main: THREE.Vector3, side: THREE.Object3D, yaw = Math.PI / 2 - HELD.facing) => {
   const sideSize = new THREE.Box3().setFromObject(side).getSize(new THREE.Vector3())
   // Over the stock of the main weapon, the end near the body, passing it a little.
   const rear = main.z / 2 - sideSize.z * 0.25
@@ -145,7 +145,7 @@ export const coverOf = (span: THREE.Box2) => Math.max(span.max.y - span.min.y, s
  * cover `margin` of the stage: every model fills its stage the same, a pistol
  * as a rifle. Measured in the pivot's own space.
  */
-export function poseModel(lean: THREE.Object3D, object: THREE.Object3D, pose: Pose, aspect: number) {
+export const poseModel = (lean: THREE.Object3D, object: THREE.Object3D, pose: Pose, aspect: number) => {
   lean.clear()
   lean.add(object)
   // Where a zoom left the lean is undone before anything is measured: framed from a shifted lean, a model would land off the pivot.
@@ -232,7 +232,7 @@ interface Shown {
 }
 
 /** The muzzle of the weapon shown, as an aim: on its barrel, where the shots leave. */
-function muzzleAim(object: THREE.Object3D, barrel: THREE.Object3D): Aim | null {
+const muzzleAim = (object: THREE.Object3D, barrel: THREE.Object3D): Aim | null => {
   const muzzle = locatorOf(object, barrel).locate("muzzle", new THREE.Vector3())
 
   if (!muzzle) return null
@@ -245,7 +245,7 @@ function muzzleAim(object: THREE.Object3D, barrel: THREE.Object3D): Aim | null {
 }
 
 /** What a model file loaded for one picture holds, freed once it is not shown. */
-function free(root: THREE.Object3D) {
+const free = (root: THREE.Object3D) => {
   root.traverse((node) => {
     const mesh = node as THREE.Mesh
 
@@ -260,7 +260,7 @@ function free(root: THREE.Object3D) {
   })
 }
 
-export async function createModelShowcase(canvas: HTMLCanvasElement, models: ModelSource | null) {
+export const createModelShowcase = async (canvas: HTMLCanvasElement, models: ModelSource | null) => {
   if (!models) throw new Error("No models to show")
 
   const loader = new GLTFLoader()
@@ -314,7 +314,7 @@ export async function createModelShowcase(canvas: HTMLCanvasElement, models: Mod
   let whole = 1
   let extent = 1
 
-  function stand() {
+  const stand = () => {
     pivot.rotation.set(look.pitch, facing + look.yaw, 0)
   }
 
@@ -322,7 +322,7 @@ export async function createModelShowcase(canvas: HTMLCanvasElement, models: Mod
    * Zooms on the mount aimed at: brought to the pivot, the camera stands a
    * third of the weapon away from it. Without an aim, the whole model again.
    */
-  function focus() {
+  const focus = () => {
     lean.position.set(0, 0, 0)
     pivot.updateMatrixWorld(true)
 
@@ -334,7 +334,7 @@ export async function createModelShowcase(canvas: HTMLCanvasElement, models: Mod
     standCamera(camera, zoomDistance(extent, whole))
   }
 
-  function resize() {
+  const resize = () => {
     const { clientWidth, clientHeight } = canvas
 
     if (disposed || !clientWidth || !clientHeight) return
@@ -356,7 +356,7 @@ export async function createModelShowcase(canvas: HTMLCanvasElement, models: Mod
   const size = new THREE.Vector3()
 
   /** Frames the model for the stage as it is now, keeping the turn it was left at. */
-  function reframe(next: Shown, at: Pose) {
+  const reframe = (next: Shown, at: Pose) => {
     // Measured in the pivot's own space, whatever turn it was left at.
     const turn = pivot.rotation.clone()
     pivot.rotation.set(0, 0, 0)
@@ -367,7 +367,7 @@ export async function createModelShowcase(canvas: HTMLCanvasElement, models: Mod
     focus()
   }
 
-  function show(next: Shown, at: Pose, from: THREE.Object3D | null = null, aimed: Aim | null = null) {
+  const show = (next: Shown, at: Pose, from: THREE.Object3D | null = null, aimed: Aim | null = null) => {
     shown?.dispose()
     shown = next
     barrel = from
@@ -389,7 +389,7 @@ export async function createModelShowcase(canvas: HTMLCanvasElement, models: Mod
   /** What the shots read on the model shown: its muzzle and its bolt, in the scene's frame. */
   const heldWeaponShown = (): HeldWeapon | null => (shown && barrel ? locatorOf(shown.object, barrel) : null)
 
-  function tick(now: number) {
+  const tick = (now: number) => {
     if (disposed) return
 
     frame = requestAnimationFrame(tick)
@@ -418,7 +418,7 @@ export async function createModelShowcase(canvas: HTMLCanvasElement, models: Mod
   frame = requestAnimationFrame(tick)
 
   /** A shot leaves the weapon shown where its barrel points: across the stage, and a little towards the viewer, never under the weapon. */
-  function shotOf() {
+  const shotOf = () => {
     const muzzle = heldWeaponShown()?.locate("muzzle", new THREE.Vector3())
 
     if (!shown || !barrel || !muzzle) return null

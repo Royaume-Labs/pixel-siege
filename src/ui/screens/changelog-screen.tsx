@@ -16,7 +16,7 @@ const dayFormat = new Intl.DateTimeFormat("fr-FR", { dateStyle: "long", timeZone
 
 const dayOf = (date: string) => dayFormat.format(new Date(`${date}T00:00:00Z`))
 
-function ReleaseNotes({ release }: { release: Release }) {
+const ReleaseNotes = ({ release }: { release: Release }) => {
   return (
     <div className="changelog">
       <header className="changelog__head">
@@ -27,7 +27,7 @@ function ReleaseNotes({ release }: { release: Release }) {
         {release.sections.map((section, at) => (
           <section
             key={`${section.title ?? "release"}:${at}`}
-            className={`changelog__section${isHighlights(section) ? " changelog__section--highlights" : ""}`}
+            className={`changelog__section ${isHighlights(section) ? "changelog__section--highlights" : ""}`}
           >
             {section.title && <h3 className="changelog__section-title">{section.title}</h3>}
             <ul className="changelog__list">
@@ -43,7 +43,7 @@ function ReleaseNotes({ release }: { release: Release }) {
 }
 
 /** Every release of the game, like the statistics: the versions on the left, the notes on the right. */
-export function ChangelogScreen({ markdown = changelogMarkdown, veil, onBack }: ChangelogScreenProps) {
+export const ChangelogScreen = ({ markdown = changelogMarkdown, veil, onBack }: ChangelogScreenProps) => {
   const releases = releasesOf(markdown)
 
   return (

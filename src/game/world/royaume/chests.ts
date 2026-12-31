@@ -15,7 +15,7 @@ const QUARTER_CHESTS: Readonly<Record<string, ChestStyle>> = Object.freeze({
   "Base d'extraction": "supply",
 })
 
-export function chestStyleAt(x: number, z: number): ChestStyle {
+export const chestStyleAt = (x: number, z: number): ChestStyle => {
   const held: ChestStyle | undefined = QUARTER_CHESTS[zoneAt(x, z).name]
   return held ?? "ordinary"
 }

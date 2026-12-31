@@ -3,7 +3,7 @@ import { voiceStatusLines, type VoiceStatusProps } from "@/ui/components/voice-s
 export type { VoiceStatusProps } from "@/ui/components/voice-status-lines"
 
 /** What the voice chat is doing, in a corner of the screen. */
-export function VoiceStatus(props: VoiceStatusProps) {
+export const VoiceStatus = (props: VoiceStatusProps) => {
   const [status, ...speakers] = voiceStatusLines(props)
   const talking = props.state.talking
 

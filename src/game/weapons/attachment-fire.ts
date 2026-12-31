@@ -16,12 +16,12 @@ export type FireMode = { type: "tap" } | { type: "automatic" } | {
 const modOf = (mounted: AttachmentLoadout) => attachmentOf(mounted.fire)?.fire
 
 /** The trigger a weapon fires with, as the combat system reads it: the one its fire mod gives it, else its own. */
-export function triggerFor(own: Readonly<CapabilityDescriptor>, mounted: AttachmentLoadout): Readonly<CapabilityDescriptor> {
+export const triggerFor = (own: Readonly<CapabilityDescriptor>, mounted: AttachmentLoadout): Readonly<CapabilityDescriptor> => {
   return modOf(mounted)?.trigger ?? own
 }
 
 /** How a weapon fires with a trigger: by its type, a burst by its count. */
-export function fireModeOf(trigger: Readonly<CapabilityDescriptor>): FireMode {
+export const fireModeOf = (trigger: Readonly<CapabilityDescriptor>): FireMode => {
   if (trigger.type === "burst") return {
     type: "burst",
     count: Number(trigger.count ?? 3),
@@ -31,7 +31,7 @@ export function fireModeOf(trigger: Readonly<CapabilityDescriptor>): FireMode {
 }
 
 /** Share of the recoil of a shot fired `sinceShot` seconds after the one before: what the fire mod makes of it, whole without one. */
-export function recoilShare(mounted: AttachmentLoadout, sinceShot: number): number {
+export const recoilShare = (mounted: AttachmentLoadout, sinceShot: number): number => {
   const { match, recoil } = modOf(mounted) ?? {}
 
   if (match) return 1 + (sinceShot >= match.after ? match.rested : match.chained)

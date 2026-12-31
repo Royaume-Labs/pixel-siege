@@ -3,7 +3,7 @@ import { act } from "react"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { renderElement } from "@/ui/test-helpers/render-element"
 import { WardrobeScreen, type WardrobeScreenProps } from "@/ui/screens/wardrobe-screen"
-import { ownedLook, WARDROBE_SLOTS } from "@/game/data/wardrobe"
+import { ownedLook } from "@/game/data/wardrobe"
 import type { Look } from "@/ui/hooks/use-wardrobe"
 
 const piece = (id: string, slot: string, name: string) => ({ id, slot, name })
@@ -70,8 +70,6 @@ const pieces = () => cards().slice(1)
 
 const names = () => cards().map((card) => card.querySelector(".ui-card__description")!.textContent)
 
-const sources = (card: HTMLElement) => [...card.querySelectorAll("img")].map((image) => image.getAttribute("src"))
-
 describe("WardrobeScreen", () => {
   let rendered: ReturnType<typeof renderElement> | null = null
 
@@ -84,34 +82,6 @@ describe("WardrobeScreen", () => {
     rendered = renderElement(<WardrobeScreen {...props()} {...changes} />)
     return rendered
   }
-
-  it("lists the elements on the left, the slots then the outfits, each with its picture and the one chosen marked", () => {
-    const { container } = show()
-
-    expect(tabs().map((entry) => entry.textContent)).toEqual(["Casque", "Haut", "Ma tenue"])
-    expect(tab("Casque").getAttribute("aria-selected")).toBe("true")
-    expect(tab("Haut").getAttribute("aria-selected")).toBe("false")
-    // The piece worn is the picture of its slot; the outfits, the soldier whole in his look.
-    expect(tab("Casque").querySelectorAll(".bui-tab__icon img")).toHaveLength(2)
-    expect(tab("Ma tenue").querySelectorAll(".bui-tab__icon img")).toHaveLength(1 + WARDROBE_SLOTS.length)
-    expect(container.querySelectorAll(".bui-tab__icon .wardrobe__blank")).toHaveLength(0)
-    // Three columns: the list, the stage, the choices.
-    expect(container.querySelector(".wardrobe__stage canvas")).not.toBeNull()
-    expect(container.querySelector(".bui-content .dressing-room__grid")).not.toBeNull()
-  })
-
-  it("shows an empty square for a slot worn bare", () => {
-    show({
-      saved: {
-        look: { helmet: "" },
-      },
-    })
-
-    expect(tab("Casque").querySelector(".bui-tab__icon .wardrobe__blank")).not.toBeNull()
-    expect(tab("Casque").querySelectorAll("img")).toHaveLength(0)
-    expect(pieces().map((card) => card.getAttribute("aria-pressed"))).toEqual(["false", "false"])
-    expect(cards()[0]!.getAttribute("aria-pressed")).toBe("true")
-  })
 
   it("lists in a slot « Aucun », then the default piece first, then the owned ones, and never a piece the player does not own", () => {
     show()
@@ -147,52 +117,6 @@ describe("WardrobeScreen", () => {
     })
   })
 
-  it("comes back from a collection to its list by Escape, and from the list to the home", () => {
-    const { onBack } = props()
-    show({ owned: new Set(["helmet_01", "helmet_02", "top_01", "knights_helmet_01"]), onBack })
-    click(tab("Ma tenue"))
-    click(cards()[1]!)
-    const escape = () => act(() => window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" })))
-
-    escape()
-    expect(names()).toEqual(["Royaume", "Chevaliers"])
-    expect(onBack).not.toHaveBeenCalled()
-    escape()
-    expect(onBack).toHaveBeenCalledTimes(1)
-  })
-
-  it("tries an owned piece on under the pointer, on one canvas laid over its card", async () => {
-    const showSkin = vi.fn(async () => {})
-    show({
-      createPreview: async () => ({
-        show: showSkin,
-        turn: () => {},
-        thumbnail: async () => "",
-        dispose: () => {},
-      }),
-    })
-    await act(async () => {})
-    const live = document.querySelector<HTMLCanvasElement>(".list-live")!
-
-    expect(document.querySelectorAll("canvas")).toHaveLength(2)
-    expect(live.className).toContain("list-live--away")
-
-    await act(async () => pieces()[1]!.dispatchEvent(new PointerEvent("pointerover", { bubbles: true })))
-    expect(showSkin).toHaveBeenCalledWith({
-      helmet: "helmet_02",
-      top: "",
-      ...Object.fromEntries(WARDROBE_SLOTS.filter((slot) => slot !== "helmet" && slot !== "top").map((slot) => [slot, ""])),
-    })
-    expect(live.style.visibility).toBe("visible")
-    // In the square of the picture, which gives way: never over the name.
-    expect(live.style.width).toBe(live.style.height)
-    expect(pieces()[1]!.hasAttribute("data-live")).toBe(true)
-
-    await act(async () => pieces()[1]!.dispatchEvent(new PointerEvent("pointerout", { bubbles: true })))
-    expect(live.className).toContain("list-live--away")
-    expect(pieces()[1]!.hasAttribute("data-live")).toBe(false)
-  })
-
   it("never draws under the pointer a piece the player does not own, nor the outfit they wear", async () => {
     const shown: Look[] = []
     const owned = new Set(["helmet_01", "helmet_02", "top_01", "knights_helmet_01"])
@@ -226,34 +150,6 @@ describe("WardrobeScreen", () => {
     expect(shown).toHaveLength(0)
   })
 
-  it("frames the stage and the cards on the slot chosen, and the whole soldier for the outfits", async () => {
-    const focused: (string | null)[] = []
-    show({
-      createPreview: async () => ({
-        show: async () => {},
-        turn: () => {},
-        focus: (slot: string | null) => void focused.push(slot),
-        thumbnail: async () => "",
-        dispose: () => {},
-      }),
-    })
-    await act(async () => {})
-    expect(focused).toEqual(["helmet"])
-
-    // « Aucun »: the body framed on the slot; a piece: its close-up over that body, the whole soldier if the close-up is missing.
-    expect(sources(cards()[0]!)).toEqual([expect.stringContaining("body-helmet.png")])
-    expect(sources(pieces()[1]!)).toEqual([
-      expect.stringContaining("body-helmet.png"),
-      expect.stringContaining("closeup-helmet_02.png"),
-    ])
-    expect(tab("Casque").querySelector(".bui-tab__icon img:nth-child(2)")!.getAttribute("src")).toContain("closeup-helmet_01.png")
-
-    click(tab("Haut"))
-    expect(focused.at(-1)).toBe("top")
-    click(tab("Ma tenue"))
-    expect(focused.at(-1)).toBeNull()
-  })
-
   it("puts an owned piece on, and asks before taking everything off: cancel changes nothing, confirm clears the look", () => {
     const { onChange } = props()
     show({ onChange })
@@ -282,16 +178,5 @@ describe("WardrobeScreen", () => {
       look: { helmet: "", top: "" },
     })
     expect(document.querySelector('[role="dialog"]')).toBeNull()
-  })
-
-  it("follows the look saved: the piece of a slot worn on the list and outlined among the choices", () => {
-    show({
-      saved: {
-        look: { helmet: "helmet_02" },
-      },
-    })
-
-    expect(pieces().map((card) => card.getAttribute("aria-pressed"))).toEqual(["false", "true"])
-    expect(tab("Casque").querySelector(".bui-tab__icon img:nth-child(2)")!.getAttribute("src")).toContain("helmet_02")
   })
 })

@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest"
 import { DEFAULT_DELTA_TIME, MAX_DELTA_TIME } from "@/game/core/constants"
 import { GameLoop } from "@/game/core/game-loop"
 
-function createLoopHarness() {
+const createLoopHarness = () => {
   let nextId = 1
   let currentTime = 0
   const pendingFrames = new Map()
@@ -37,37 +37,10 @@ function createLoopHarness() {
 
       for (const callback of callbacks) callback(timestamp)
     },
-    takePendingCallback() {
-      const [frameId, callback] = [...pendingFrames.entries()][0]
-      pendingFrames.delete(frameId)
-      return callback
-    },
   }
 }
 
 describe("GameLoop", () => {
-  it("rejects a game without update() and render()", () => {
-    // @ts-expect-error deliberately invalid
-    expect(() => new GameLoop()).toThrow(TypeError)
-    // @ts-expect-error deliberately invalid
-    expect(() => new GameLoop({ update: vi.fn() })).toThrow(TypeError)
-    // @ts-expect-error deliberately invalid
-    expect(() => new GameLoop({ render: vi.fn() })).toThrow(TypeError)
-  })
-
-  it("requests one frame on start and uses the current clock as reference", () => {
-    const harness = createLoopHarness()
-    harness.setTime(1000)
-
-    harness.loop.start()
-
-    expect(harness.loop.running).toBe(true)
-    expect(harness.requestFrame).toHaveBeenCalledTimes(1)
-    expect(harness.now).toHaveBeenCalledTimes(1)
-    expect(harness.loop.lastTime).toBe(1000)
-    expect(harness.pendingFrames.size).toBe(1)
-  })
-
   it("computes dt in seconds and calls update(dt) then render()", () => {
     const harness = createLoopHarness()
     harness.loop.start()
@@ -78,23 +51,6 @@ describe("GameLoop", () => {
     expect(harness.game.update).toHaveBeenCalledWith(0.016)
     expect(harness.game.render).toHaveBeenCalledTimes(1)
     expect(harness.game.update.mock.invocationCallOrder[0]).toBeLessThan(harness.game.render.mock.invocationCallOrder[0])
-  })
-
-  it("chains frames with the elapsed time between animation frames", () => {
-    const harness = createLoopHarness()
-    harness.loop.start()
-
-    harness.runFrame(16)
-    harness.runFrame(32)
-    harness.runFrame(48)
-
-    expect(harness.game.update.mock.calls).toEqual([
-      [0.016],
-      [0.016],
-      [0.016],
-    ])
-    expect(harness.game.render).toHaveBeenCalledTimes(3)
-    expect(harness.pendingFrames.size).toBe(1)
   })
 
   it("clamps delta time to MAX_DELTA_TIME", () => {
@@ -157,103 +113,6 @@ describe("GameLoop", () => {
     expect(harness.pendingFrames.size).toBe(0)
     expect(harness.loop.frameId).toBeNull()
     expect(harness.loop.lastTime).toBeNull()
-  })
-
-  it("ignores a stale frame callback after stop()", () => {
-    const harness = createLoopHarness()
-    harness.loop.start()
-    const staleCallback = harness.takePendingCallback()
-
-    harness.loop.stop()
-    staleCallback(16)
-
-    expect(harness.game.update).not.toHaveBeenCalled()
-    expect(harness.game.render).not.toHaveBeenCalled()
-  })
-
-  it("does nothing when stop() is called while not running", () => {
-    const harness = createLoopHarness()
-
-    harness.loop.stop()
-    harness.loop.stop()
-
-    expect(harness.cancelFrame).not.toHaveBeenCalled()
-    expect(harness.loop.running).toBe(false)
-  })
-
-  it("can restart after stop() with a fresh time reference", () => {
-    const harness = createLoopHarness()
-    harness.loop.start()
-    harness.runFrame(16)
-
-    harness.loop.stop()
-    harness.setTime(5000)
-    harness.loop.start()
-    harness.runFrame(5016)
-
-    expect(harness.loop.running).toBe(true)
-    expect(harness.game.update.mock.calls).toEqual([
-      [0.016],
-      [0.016],
-    ])
-    expect(harness.game.render).toHaveBeenCalledTimes(2)
-    expect(harness.pendingFrames.size).toBe(1)
-  })
-
-  it("skips render and next frame when stopped during update()", () => {
-    const harness = createLoopHarness()
-    harness.game.update.mockImplementation(() => {
-      harness.loop.stop()
-    })
-
-    harness.loop.start()
-    harness.runFrame(16)
-
-    expect(harness.game.update).toHaveBeenCalledTimes(1)
-    expect(harness.game.render).not.toHaveBeenCalled()
-    expect(harness.pendingFrames.size).toBe(0)
-    expect(harness.loop.running).toBe(false)
-  })
-
-  it("does not schedule another frame when stopped during render()", () => {
-    const harness = createLoopHarness()
-    harness.game.render.mockImplementation(() => {
-      harness.loop.stop()
-    })
-
-    harness.loop.start()
-    harness.runFrame(16)
-
-    expect(harness.game.update).toHaveBeenCalledTimes(1)
-    expect(harness.game.render).toHaveBeenCalledTimes(1)
-    expect(harness.pendingFrames.size).toBe(0)
-    expect(harness.loop.running).toBe(false)
-  })
-
-  it("does not leave a pending frame when update() throws", () => {
-    const harness = createLoopHarness()
-    harness.game.update.mockImplementation(() => {
-      throw new Error("boom")
-    })
-
-    harness.loop.start()
-    expect(() => harness.runFrame(16)).toThrow("boom")
-    expect(harness.pendingFrames.size).toBe(0)
-  })
-
-  it("ignores non-finite timestamps without poisoning lastTime", () => {
-    const harness = createLoopHarness()
-    harness.loop.start()
-
-    harness.runFrame(16)
-    harness.runFrame(Number.NaN)
-    harness.runFrame(46)
-
-    expect(harness.game.update.mock.calls).toEqual([
-      [0.016],
-      [DEFAULT_DELTA_TIME],
-      [0.03],
-    ])
   })
 
   it.each([

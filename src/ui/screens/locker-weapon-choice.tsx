@@ -31,7 +31,7 @@ export interface LockerWeaponChoiceProps {
   onBack: () => void
 }
 
-export function LockerWeaponChoice({ place, held, slot, unlocked, account, onChangeWeapons, onBack }: LockerWeaponChoiceProps) {
+export const LockerWeaponChoice = ({ place, held, slot, unlocked, account, onChangeWeapons, onBack }: LockerWeaponChoiceProps) => {
   const label = PLACES.find(({ id }) => id === place)!.label
   const current = held[place].id
   // The weapon held stays in the list, even where the level no longer opens it.

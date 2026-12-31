@@ -20,7 +20,7 @@ const formatNumber = new Intl.NumberFormat("fr-FR").format
  * to give the run up. The keyboard decides as well as the buttons: the game
  * lets the pointer go while the offer stands.
  */
-export function SecondChanceOffer({ offer, buyKey, declineKey, onBuy, onDecline }: SecondChanceOfferProps) {
+export const SecondChanceOffer = ({ offer, buyKey, declineKey, onBuy, onDecline }: SecondChanceOfferProps) => {
   return (
     <Screen
       label="Seconde chance"

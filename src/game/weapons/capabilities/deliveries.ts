@@ -63,7 +63,7 @@ const TAU_DIVISOR = 0.5 // `(random() - 0.5) * 2 * spread`
  * @param spread Radians; `0` gives the exact forward direction.
  * @param random Gameplay RNG draw in `[0, 1)`.
  */
-export function aimDirection(yaw: number, pitch: number, spread: number, random: () => number, out: Vec3 = aimScratch) {
+export const aimDirection = (yaw: number, pitch: number, spread: number, random: () => number, out: Vec3 = aimScratch) => {
   const offsetYaw = spread > 0 ? (random() - TAU_DIVISOR) * 2 * spread : 0
   const offsetPitch = spread > 0 ? (random() - TAU_DIVISOR) * 2 * spread : 0
   const y = yaw + offsetYaw
@@ -79,7 +79,7 @@ export function aimDirection(yaw: number, pitch: number, spread: number, random:
   return out
 }
 
-function beamFor(shot: Pick<Shot, "beam" | "pierce">) {
+const beamFor = (shot: Pick<Shot, "beam" | "pierce">) => {
   const beam: BeamConfig = shot.beam ?? {}
   const color = beam.color ?? DEFAULT_BEAM.color
 
@@ -102,7 +102,7 @@ function beamFor(shot: Pick<Shot, "beam" | "pierce">) {
  * World impact FX and the explosive rounds mod: on the world and on the last
  * zombie the bullet goes through, never for a melee weapon.
  */
-function handleWorldHit(context: CombatContext, shot: Shot, point: Vec3) {
+const handleWorldHit = (context: CombatContext, shot: Shot, point: Vec3) => {
   context.fx.particles.push({ x: point.x, y: point.y, z: point.z, count: 5, color: 0xffd9a0, speed: 3, life: 0.28, gravity: 10 })
 
   if (shot.explosiveRound) {
@@ -119,7 +119,7 @@ function handleWorldHit(context: CombatContext, shot: Shot, point: Vec3) {
 }
 
 /** The blast of an explosive round where the bullet stopped. */
-function detonate(context: CombatContext, shot: Shot, point: Vec3) {
+const detonate = (context: CombatContext, shot: Shot, point: Vec3) => {
   if (!shot.explosiveRound) return
 
   context.explode({
@@ -134,7 +134,7 @@ function detonate(context: CombatContext, shot: Shot, point: Vec3) {
 }
 
 /** One ray: pierce, falloff and impact on the world. */
-function castRay(context: CombatContext, shot: Shot, direction: Vec3) {
+const castRay = (context: CombatContext, shot: Shot, direction: Vec3) => {
   const origin = shot.rayOrigin
   let travelled = 0
   let pierce = shot.pierce

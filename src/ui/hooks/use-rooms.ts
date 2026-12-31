@@ -10,7 +10,7 @@ const EVERY_MS = 5000
  * then again and again while a screen asks for them; a server that cannot be
  * reached leaves the last list.
  */
-export function useRooms(enabled = true) {
+export const useRooms = (enabled = true) => {
   const [rooms, setRooms] = useState<ListedRoom[]>([])
   const [failed, setFailed] = useState(false)
   // Read once: the key is drawn for the browser, never through the render.

@@ -1,7 +1,7 @@
 import type { ZombieAttack, ZombieSpec } from "@/game/data/zombies/index"
 import { MAX_HIT_SHARE } from "@/game/data/zombies/spawn-rules"
 import type { ActorDamageSource } from "@/game/entities/actor"
-import { Enemy, type EnemyOptions } from "@/game/entities/enemy/enemy"
+import { Enemy } from "@/game/entities/enemy/enemy"
 import type { SavedEnemy } from "@/shared/types/saved-run"
 
 /**
@@ -16,10 +16,6 @@ export abstract class Zombie extends Enemy {
   attackSeq = 0
   attackName = ""
   #elapsed = 0
-
-  constructor(options: EnemyOptions) {
-    super(options)
-  }
 
   /** Nothing a player does drops a zombie in one hit. */
   override isAttacked(damage: number, source: ActorDamageSource = null) {

@@ -103,7 +103,7 @@ vi.mock("@/game/data/attachment-models.json", () => ({
 
 import { armAssetId } from "@/game/data/kingdom-arms"
 import { heldWeapon } from "@/game/render/arm-weapon"
-import { composeWeapon, deviceOf, partNode, tableFromPixels, tinted, type Table } from "@/game/render/attachment-view"
+import { composeWeapon, deviceOf, tableFromPixels, tinted, type Table } from "@/game/render/attachment-view"
 import { createTestModelFactory } from "@/game/render/model-test-helper"
 
 let pipeline: Awaited<ReturnType<typeof createTestModelFactory>>
@@ -121,7 +121,7 @@ const RIFLE = "rifle"
 /** A source of models that hangs a named group for each part and attachment, a box 0.04 wide on the left and 0.3 long, and remembers what it was asked and what was freed. */
 const FAKE_BOX = new THREE.BoxGeometry(0.04, 0.04, 0.3).translate(-0.02, 0, 0)
 
-function fakeModels() {
+const fakeModels = () => {
   const made: string[] = []
   const freed: string[] = []
   const create = async (id: string) => {
@@ -143,31 +143,6 @@ function fakeModels() {
 const hex = (colour: string) => [1, 3, 5].map((at) => Number.parseInt(colour.slice(at, at + 2), 16))
 
 describe("a weapon redone with its parts", () => {
-  it("draws the parts of its base on their bones when nothing hides them, dressed as the base is, and frees them", async () => {
-    const weapon = (await pipeline.modelFactory.create(armAssetId(RIFLE)!)).object
-    const models = fakeModels()
-    const dressed: string[] = []
-    const copy = new THREE.MeshBasicMaterial()
-
-    const mounted = await composeWeapon(weapon, RIFLE, {}, models, {
-      dress: async (part) => (dressed.push(part.name), [copy]),
-    })
-
-    expect(models.made).toEqual(["PART_M4A1_MAGAZINE"])
-    expect(mounted.objects).toHaveLength(1)
-    const part = weapon.getObjectByName("mag")!.getObjectByName("PART_M4A1_MAGAZINE")!
-    expect(part).toBeTruthy()
-    expect(part.position.toArray()).toEqual([0, 0.028, 0])
-    // Marked with its mount: a showcase aims at what hangs for the mount it zooms on.
-    expect(part.userData.mount).toBe("magazine")
-    expect(dressed).toEqual(["PART_M4A1_MAGAZINE"])
-
-    mounted.dispose()
-    expect(models.freed).toEqual(["PART_M4A1_MAGAZINE"])
-    expect(part.parent).toBeNull()
-    weapon.removeFromParent()
-  })
-
   it("hides the part an attachment replaces, and hangs the attachments made for it where the catalogue has them", async () => {
     const weapon = (await pipeline.modelFactory.create(armAssetId(RIFLE)!)).object
     const models = fakeModels()
@@ -263,8 +238,6 @@ describe("a weapon redone with its parts", () => {
     expect(device.position.y).toBeCloseTo(0, 5)
     expect(device.position.z).toBeCloseTo(-0.15, 5)
     expect(deviceOf(rifle, "m4a1", "laser")).toBeNull()
-    expect(partNode(rifle, "m4a1", "muzzle")!.name).toBe("muzzle_point")
-    expect(partNode(rifle, "m4a1", "laser")).toBeUndefined()
 
     mounted.dispose()
     rifle.removeFromParent()

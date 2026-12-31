@@ -6,12 +6,12 @@ import type { Settings } from "@/shared/types/settings"
 import type { Game } from "@/game/core/game"
 
 /** The tier the game draws at: the player's word, or what their machine bears. */
-export function qualityTier(game: Game, chosen: Settings["display"]["quality"]): QualityTier {
+export const qualityTier = (game: Game, chosen: Settings["display"]["quality"]): QualityTier => {
   return chosen === "auto" ? game.gpu.tier : chosen
 }
 
 /** `devicePixelRatio` is the one of the screen; the quality caps it, and the frames may scale it. */
-export function applySettings(game: Game, { controls, display, audio }: Readonly<Settings>, devicePixelRatio = 1) {
+export const applySettings = (game: Game, { controls, display, audio }: Readonly<Settings>, devicePixelRatio = 1) => {
   const viewChanged = display.view !== game.display.view
   game.display = display
   game.audio?.setMix(audio)
@@ -35,12 +35,12 @@ export function applySettings(game: Game, { controls, display, audio }: Readonly
 }
 
 /** The same settings, on the views and the player of a new run. */
-export function applyRunSettings(game: Game) {
+export const applyRunSettings = (game: Game) => {
   applyDisplay(game)
   applyView(game)
 }
 
-function applyDisplay({ cameraController, views, display }: Game) {
+const applyDisplay = ({ cameraController, views, display }: Game) => {
   if (views.enemies) views.enemies.gore.bloody = display.blood
   if (!cameraController) return
 
@@ -49,7 +49,7 @@ function applyDisplay({ cameraController, views, display }: Game) {
   cameraController.headBob = display.headBob
 }
 
-function applyView({ player, display }: Game) {
+const applyView = ({ player, display }: Game) => {
   if (!player) return
 
   if ((player.view === PLAYER_VIEWS.FIRST_PERSON) !== (display.view === "first")) {

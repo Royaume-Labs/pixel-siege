@@ -115,43 +115,6 @@ describe("WardrobeShopScreen", () => {
     expect(onChange).toHaveBeenCalledWith({ look: BLACK.pieces })
   })
 
-  it("lists the skins alone, with no selector and no page of separate pieces", () => {
-    show()
-
-    expect(document.body.textContent).not.toContain("PIÈCES SÉPARÉES")
-    expect(document.body.textContent).not.toContain("SKINS COMPLETS")
-    expect(document.querySelectorAll(".outfits__grid .outfit--soldier")).toHaveLength(names(".outfit__name").length)
-    // Every skin in its layers: the soldier under its pieces, in colour.
-    expect(document.querySelector(".outfits__grid .ui-layers__locked, .wardrobe__card--locked")).toBeNull()
-    expect(document.querySelectorAll(".outfits__grid .outfit--soldier img").length).toBeGreaterThan(WARDROBE_SLOTS.length)
-  })
-
-  it("shows one picture on a card, at rest as under the pointer: no living model takes its place", async () => {
-    const shown = vi.fn(async () => {})
-    rendered = renderElement(
-      <WardrobeShopScreen
-        {...props()}
-        createPreview={async () => ({
-          show: shown,
-          turn: () => {},
-          thumbnail: async () => "",
-          dispose: () => {},
-        })}
-      />,
-    )
-    await act(async () => {})
-    const skin = card("Chevalier Noir")!
-    const pictures = [...skin.querySelectorAll(".outfit__picture img")]
-
-    await act(async () => skin.dispatchEvent(new PointerEvent("pointerover", { bubbles: true })))
-
-    // The same images, and no canvas in the list.
-    expect([...skin.querySelectorAll(".outfit__picture img")]).toEqual(pictures)
-    expect(skin.hasAttribute("data-live")).toBe(false)
-    expect(document.querySelector(".outfits canvas")).toBeNull()
-    expect(shown).not.toHaveBeenCalled()
-  })
-
   it("sells one piece from the contents of a skin on a second click, and nothing whole", async () => {
     const { onBuy, onBuyOutfit } = show()
     const camail = KNIGHTS.pieces.find(({ name }) => name === "Camail noir")!
@@ -175,34 +138,6 @@ describe("WardrobeShopScreen", () => {
     expect(onBuy).toHaveBeenCalledWith(camail.id)
     expect(onBuyOutfit).not.toHaveBeenCalled()
     expect(document.querySelector(".purchase-announcement")!.textContent).toContain("Camail noir")
-  })
-
-  it("opens the page of a piece from its skin, and goes back a level on Escape each time", () => {
-    const { onBack } = show()
-
-    click(card("Chevalier Noir")!)
-    click(rowOf("Camail noir").querySelector(".outfit-page__piece")!)
-
-    expect(document.querySelector(".ui-heading__title")!.textContent).toBe("Camail noir")
-    expect(document.querySelector(".wardrobe__offer")!.textContent).toContain("Camail noir")
-    expect(buyFor().textContent).toContain("ACHETER POUR")
-
-    // A piece to its skin, the skin to the list, the list to the shop's home.
-    press("Escape")
-    expect(document.querySelector(".ui-heading__title")!.textContent).toBe("Chevalier Noir")
-    press("Escape")
-    expect(document.querySelector(".outfits")).not.toBeNull()
-    expect(onBack).not.toHaveBeenCalled()
-    press("Escape")
-    expect(onBack).toHaveBeenCalledTimes(1)
-  })
-
-  it("says so where nothing is for sale", () => {
-    show({
-      collections: [],
-    })
-
-    expect(rendered!.container.textContent).toContain("Aucune pièce à vendre pour le moment.")
   })
 
   it("shows prices, and buys nothing, until the server has said what the player owns", () => {

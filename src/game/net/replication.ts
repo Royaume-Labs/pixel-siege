@@ -13,7 +13,7 @@ interface Snapshot {
   events: unknown[]
 }
 
-export function replicationHost(session: Session, onInput: (from: number, data: unknown) => void, onLeft: (id: number) => void = () => {}) {
+export const replicationHost = (session: Session, onInput: (from: number, data: unknown) => void, onLeft: (id: number) => void = () => {}) => {
   let sent = emptyState()
   let full = true
   const stop = session.receive((message) => {
@@ -41,7 +41,7 @@ export function replicationHost(session: Session, onInput: (from: number, data: 
   }
 }
 
-export function replicationClient(session: Session, onEvent: (event: unknown) => void = () => {}) {
+export const replicationClient = (session: Session, onEvent: (event: unknown) => void = () => {}) => {
   let state = emptyState()
   let synced = false
   const stop = session.receive((message) => {

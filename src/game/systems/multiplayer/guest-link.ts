@@ -27,7 +27,7 @@ import { createScene } from "@/game/systems/multiplayer/scene"
 /** Seconds between two reports of the local player. */
 const POSE_INTERVAL = 1 / 20
 
-export function createGuestLink(context: LinkContext): Link {
+export const createGuestLink = (context: LinkContext): Link => {
   const { session, events, player } = context
   const remotes = new Map<number, Player>()
   let others: Player[] = []
@@ -54,7 +54,7 @@ export function createGuestLink(context: LinkContext): Link {
   }
   send({ type: "ready" })
 
-  function receive(event: HostEvent) {
+  const receive = (event: HostEvent) => {
     if ("from" in event) {
       if (event.type === "pause") {
         pause.set(event.from, event.paused)
@@ -75,24 +75,21 @@ export function createGuestLink(context: LinkContext): Link {
     } else if (event.type === "end") {
       over = true
       if (event.victory) context.progression().phase = "completed"
-    } else if (event.to !== session.id) {
-      return
-    } else if (event.type === "restore") {
-      context.restore(event)
-    } else if (event.type === "reward") {
-      context.loot().receive(event.source, event.content)
-    } else if (event.type === "shove") {
-      player.shove(event.x, event.z, event.launch)
-    } else if (player.isAttacked(event.damage, createDamageSource({ damageType: DAMAGE_TYPES.MELEE })) > 0) {
-      player.invuln = ENEMY_TUNING.playerInvulnerability
-      player.hurtT = ENEMY_TUNING.playerHurtTime
-      events.emit(ENEMY_EVENTS.PLAYER_HURT, { damage: event.damage })
+    } else if (event.to === session.id) {
+      if (event.type === "restore") context.restore(event)
+      else if (event.type === "reward") context.loot().receive(event.source, event.content)
+      else if (event.type === "shove") player.shove(event.x, event.z, event.launch)
+      else if (player.isAttacked(event.damage, createDamageSource({ damageType: DAMAGE_TYPES.MELEE })) > 0) {
+        player.invuln = ENEMY_TUNING.playerInvulnerability
+        player.hurtT = ENEMY_TUNING.playerHurtTime
+        events.emit(ENEMY_EVENTS.PLAYER_HURT, { damage: event.damage })
+      }
     }
   }
 
   /** The host owns the death: a hit that should kill counts for trophies. */
   const killed = new Set<number>()
-  function reportKill(
+  const reportKill = (
     enemy: {
       id: number
       hp: number
@@ -105,7 +102,7 @@ export function createGuestLink(context: LinkContext): Link {
     },
     hit: number,
     source: unknown,
-  ) {
+  ) => {
     // The host caps what one hit takes from a zombie.
     const damage = Math.min(hit, enemy.maxHp * MAX_HIT_SHARE)
     const weapon = (source as DamageSource | null)?.weaponId
@@ -124,7 +121,7 @@ export function createGuestLink(context: LinkContext): Link {
   }
 
   /** Damage dealt here is reported: the host owns the health of enemies. */
-  function adopt(id: number, row: Row) {
+  const adopt = (id: number, row: Row) => {
     const enemy = context.enemies().adopt(id, row.kind as string, { x: Number(row.x), y: Number(row.y), z: Number(row.z) }, context.progression().wave || 1)
     enemy.isAttacked = (damage, source) => {
       if (damage > 0) send({ type: "hit", enemy: id, damage })
@@ -142,7 +139,7 @@ export function createGuestLink(context: LinkContext): Link {
     return enemy
   }
 
-  function mirrorEnemies(rows: Readonly<Record<string, Row>>) {
+  const mirrorEnemies = (rows: Readonly<Record<string, Row>>) => {
     for (const [id, enemy] of enemies) {
       if (id in rows) continue
       // Seen dead for one frame, then gone.
@@ -162,7 +159,7 @@ export function createGuestLink(context: LinkContext): Link {
     }
   }
 
-  function mirrorLoot() {
+  const mirrorLoot = () => {
     const loot = context.loot()
     const { chests, pickups } = client.state
     const known = new Map(loot.chests.map((chest) => [chest.id, chest]))
@@ -188,7 +185,7 @@ export function createGuestLink(context: LinkContext): Link {
     }
   }
 
-  function mirrorPlayers() {
+  const mirrorPlayers = () => {
     const { players } = client.state
 
     for (const id of remotes.keys()) {
@@ -208,7 +205,7 @@ export function createGuestLink(context: LinkContext): Link {
     others = [...remotes.values()]
   }
 
-  function mirror() {
+  const mirror = () => {
     const run = client.state.run[0]
 
     if (!run) return

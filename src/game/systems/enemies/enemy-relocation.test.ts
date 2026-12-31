@@ -16,7 +16,7 @@ const DT = 0.05
 const WALL = createBox({ minx: -30, maxx: 30, miny: 0, maxy: 3, minz: 20, maxz: 21 })
 const RING = ENEMY_TUNING.relocateRing
 
-function setup({
+const setup = ({
   box = null,
   others = [],
   random,
@@ -24,7 +24,7 @@ function setup({
   box?: ReturnType<typeof createBox> | null
   others?: Player[]
   random?: () => number
-} = {}) {
+} = {}) => {
   const events = new EventBus()
   const player = new Player({
     events,
@@ -49,7 +49,7 @@ function setup({
 const away = (enemy: Enemy, player: Player) => Math.hypot(enemy.position.x - player.position.x, enemy.position.z - player.position.z)
 
 /** What bringing a zombie back means, wherever it landed. */
-function expectBroughtBack(enemy: Enemy, player: Player, world: World) {
+const expectBroughtBack = (enemy: Enemy, player: Player, world: World) => {
   const { position } = enemy
 
   expect(away(enemy, player)).toBeGreaterThanOrEqual(RING.min)
@@ -72,7 +72,7 @@ function expectBroughtBack(enemy: Enemy, player: Player, world: World) {
 }
 
 /** Steps until `enemy` goes under the ground again, and says how long that took. */
-function untilBroughtBack(enemy: Enemy, step: () => void, limit: number) {
+const untilBroughtBack = (enemy: Enemy, step: () => void, limit: number) => {
   let waited = 0
 
   while (enemy.spawnT <= 0 && waited < limit) {
@@ -85,7 +85,7 @@ function untilBroughtBack(enemy: Enemy, step: () => void, limit: number) {
 }
 
 /** A zombie standing out of reach, its walk frozen: only the rules can move it. */
-function parked(system: EnemySystem, x: number, z: number) {
+const parked = (system: EnemySystem, x: number, z: number) => {
   const zombie = system.spawn("zombie-standard", { x, z })
   zombie.spawnT = 0
   zombie.speed = 0

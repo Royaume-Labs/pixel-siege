@@ -31,7 +31,7 @@ export interface TuneTileProps {
   onBuy?: () => void
 }
 
-export function TuneTile({ name, level, levels, change, locked, full, price, balance = null, ready = false, buying = false, onBuy }: TuneTileProps) {
+export const TuneTile = ({ name, level, levels, change, locked, full, price, balance = null, ready = false, buying = false, onBuy }: TuneTileProps) => {
   const sold = price !== undefined
   const short = price !== undefined && balance !== null && balance < price
 

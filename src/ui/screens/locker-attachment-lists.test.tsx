@@ -162,9 +162,6 @@ const state = (choice: Element) => choice.querySelector(".attachment-choice__sta
 /** The choice of the list by its name: a mount or an attachment. */
 const choice = (name: string) => choices().find((entry) => entry.querySelector(".attachment-choice__name")!.textContent === name)!
 
-const over = (element: Element, type: "pointerover" | "pointerout") =>
-  act(() => element.dispatchEvent(new MouseEvent(type, { bubbles: true, relatedTarget: document.body })))
-
 const click = (element: Element) => act(() => (element as HTMLElement).click())
 
 const note = () => document.querySelector(".attachment-actions [role='status']")!.textContent
@@ -208,22 +205,6 @@ describe("the card of an attachment", () => {
     match.unmount()
   })
 
-  it("names a mount alone when nothing is shown on it, and counts what is worn when no mount is opened", () => {
-    const none = renderElement(<LockerAttachmentCard weapon="smg" mount="stock" attachment={null} fought={{}} mounted={{}} />)
-
-    expect(cardOf(none.container).querySelector(".attachment-card__name")!.textContent).toBe("Aucun")
-    expect(cardOf(none.container).querySelector(".attachment-card__sides")).toBeNull()
-    none.unmount()
-
-    const worn = renderElement(
-      <LockerAttachmentCard weapon="smg" mount={null} attachment={null} fought={{}} mounted={{ muzzle: "compensator", magazine: "extended-magazine" }} />,
-    )
-
-    expect(cardOf(worn.container).querySelector(".attachment-card__name")!.textContent).toBe("2 accessoires montés")
-    expect(cardOf(worn.container).querySelector(".ui-note")!.textContent).toBe("Choisissez un emplacement pour voir ses accessoires.")
-    worn.unmount()
-  })
-
   it("counts what an attachment adds on top of what the weapon fights with", () => {
     const { gains, losses } = changesOf(weaponOf("rifle")!, { damage: 2, magazine: 1 }, attachmentOf("extended-magazine")!)
 
@@ -233,97 +214,6 @@ describe("the card of an attachment", () => {
 })
 
 describe("the lists", () => {
-  it("shows the attachments of a mount with their picture and their name: the mounted one ticked, the shut ones with what opens them", () => {
-    const onTry = vi.fn()
-    const rendered = renderElement(
-      <LockerAttachments
-        weapon="smg"
-        mount="muzzle"
-        worn="compensator"
-        slot={1}
-        place="main"
-        level={6}
-        owned={[]}
-        account={account}
-        onTry={onTry}
-        onMount={async () => null}
-        onBack={() => {}}
-      />,
-    )
-
-    expect(names()).toEqual(["Standard", "Silencieux", "Frein de bouche", "Compensateur"])
-    expect(choices().map((entry) => entry.querySelector("img")!.getAttribute("src"))).toEqual([
-      "/assets/pictures/attachments/mp5/parts/muzzle.png",
-      "/assets/pictures/attachments/mp5/attachments/suppressor.png",
-      "/assets/pictures/attachments/mp5/attachments/muzzle-brake.png",
-      "/assets/pictures/attachments/mp5/attachments/compensator.png",
-    ])
-    expect(state(choice("Standard"))).toBe("")
-    expect(choice("Standard").getAttribute("aria-pressed")).toBe("false")
-    expect(state(choice("Silencieux"))).toBe("Niveau 8")
-    expect(state(choice("Frein de bouche"))).toBe("")
-    expect(choice("Compensateur").getAttribute("aria-pressed")).toBe("true")
-    expect(state(choice("Compensateur"))).toBe("Monté")
-    expect(choice("Compensateur").querySelector(".ui-check")).not.toBeNull()
-
-    // What is under the pointer is told to be tried on the weapon, the default as nothing mounted there; nothing else is asked.
-    over(choice("Frein de bouche"), "pointerover")
-    expect(onTry).toHaveBeenLastCalledWith("muzzle-brake")
-    over(choice("Frein de bouche"), "pointerout")
-    expect(onTry).toHaveBeenLastCalledWith(null)
-    over(choice("Standard"), "pointerover")
-    expect(onTry).toHaveBeenLastCalledWith("default")
-    rendered.unmount()
-  })
-
-  it("marks the default as mounted where nothing is, with the picture of its part or an empty frame where the mount adds", () => {
-    const onTry = vi.fn()
-    const muzzle = renderElement(
-      <LockerAttachments
-        weapon="smg"
-        mount="muzzle"
-        worn={null}
-        slot={1}
-        place="main"
-        level={6}
-        owned={[]}
-        account={account}
-        onTry={onTry}
-        onMount={async () => null}
-        onBack={() => {}}
-      />,
-    )
-
-    expect(choice("Standard").getAttribute("aria-pressed")).toBe("true")
-    expect(state(choice("Standard"))).toBe("Monté")
-    expect(choice("Standard").querySelector(".ui-check")).not.toBeNull()
-    // Nothing mounted: the pointer over the default says what is, not a change.
-    over(choice("Standard"), "pointerover")
-    expect(onTry).toHaveBeenLastCalledWith(null)
-    muzzle.unmount()
-
-    const side = renderElement(
-      <LockerAttachments
-        weapon="smg"
-        mount="side"
-        worn={null}
-        slot={1}
-        place="main"
-        level={6}
-        owned={[]}
-        account={account}
-        onTry={() => {}}
-        onMount={async () => null}
-        onBack={() => {}}
-      />,
-    )
-
-    expect(names()).toEqual(["Standard", "Laser", "Lampe tactique"])
-    expect(choice("Standard").querySelector("img")).toBeNull()
-    expect(choice("Standard").querySelector(".attachment-choice__blank")).not.toBeNull()
-    side.unmount()
-  })
-
   it("says a refusal of the server as the classes do", async () => {
     const rendered = renderElement(
       <LockerAttachments

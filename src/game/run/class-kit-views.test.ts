@@ -34,7 +34,7 @@ const EVERY_MOUNT = {
 }
 
 /** A game with the views of a run and the real models, started from a class customised on every mount of its weapon: as the home starts one. */
-function started() {
+const started = () => {
   const sceneManager = new SceneManager()
   const cameraManager = new CameraManager()
   cameraManager.resize(16, 9)
@@ -78,9 +78,7 @@ function started() {
 }
 
 /** The attachments and the parts of the base a view shows, by their names. */
-const shownOf = (root: {
-  traverse: (visit: (node: { name: string }) => void) => void
-}) => {
+const shownOf = (root: { traverse: (visit: (node: { name: string }) => void) => void }) => {
   const names: string[] = []
   root.traverse((node) => names.push(node.name))
   return names.filter((name) => /^(ATTACHMENT|PART)_/.test(name)).sort()
@@ -90,7 +88,7 @@ const shownOf = (root: {
 const settled = async (game: Game, rounds = 6) => {
   for (let at = 0; at < rounds; at++) {
     game.views.updatePlayer(1 / 60)
-    await new Promise((done) => setTimeout(done, 150))
+    await new Promise((resolve) => setTimeout(resolve, 150))
   }
   return {
     first: shownOf(game.views.weapon!.group),

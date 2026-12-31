@@ -21,7 +21,7 @@ const rarityStyle = (color: string) => ({ "--rarity": color }) as CSSProperties
 const unique = (values: string[]) => [...new Set(values)]
 
 /** Zombies met so far, and the sheet of each one. */
-export function BestiaryScreen({ zombies, initialId, veil, onBack }: BestiaryScreenProps) {
+export const BestiaryScreen = ({ zombies, initialId, veil, onBack }: BestiaryScreenProps) => {
   const [openId, setOpenId] = useState(initialId)
   const [search, setSearch] = useState("")
   const [category, setCategory] = useState("")
@@ -77,7 +77,7 @@ export function BestiaryScreen({ zombies, initialId, veil, onBack }: BestiaryScr
   )
 }
 
-function Filter({ label, value, options, onChange }: { label: string; value: string; options: readonly string[]; onChange: (value: string) => void }) {
+const Filter = ({ label, value, options, onChange }: { label: string; value: string; options: readonly string[]; onChange: (value: string) => void }) => {
   return (
     <label className="ui-field">
       {label}
@@ -91,7 +91,7 @@ function Filter({ label, value, options, onChange }: { label: string; value: str
   )
 }
 
-function Lines({ title, lines }: { title: string; lines: readonly string[] }) {
+const Lines = ({ title, lines }: { title: string; lines: readonly string[] }) => {
   return (
     <section>
       <h3>{title}</h3>
@@ -100,7 +100,7 @@ function Lines({ title, lines }: { title: string; lines: readonly string[] }) {
   )
 }
 
-function ZombieSheet({ zombie, veil, onBack }: { zombie: DiscoveredZombie; veil?: ScreenVeil; onBack: () => void }) {
+const ZombieSheet = ({ zombie, veil, onBack }: { zombie: DiscoveredZombie; veil?: ScreenVeil; onBack: () => void }) => {
   return (
     <PageScreen title={zombie.name.toLocaleUpperCase("fr")} subtitle={`${zombie.rarity} · ${zombie.category}`} veil={veil} full onBack={onBack}>
       <div className="sheet" style={rarityStyle(zombie.color)}>

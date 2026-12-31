@@ -5,7 +5,7 @@ import { formatNumber } from "@/ui/screens/hud-format"
 export const formatShare = (stats: ChapterStats, count: number) => `${formatNumber(shareOfPlayers(stats, count))}\u00a0%`
 
 /** Where the player stands, once they reached `wave` or finished the chapter. */
-export function standingLine(stats: ChapterStats, wave: number, completed = false) {
+export const standingLine = (stats: ChapterStats, wave: number, completed = false) => {
   const count = completed ? stats.completed : playersAtWave(stats, wave)
   const done = completed ? "terminé ce chapitre" : "atteint cette vague"
 

@@ -32,7 +32,7 @@ export const MOD_EFFECTS = Object.freeze({
 export const modEntry = (id: string, level: number) => (level > 1 ? `${id}:${level}` : id)
 
 /** Level of a mod in a list, 0 when it is not there. */
-export function modLevel(mods: readonly string[], id: string): number {
+export const modLevel = (mods: readonly string[], id: string): number => {
   if (!Array.isArray(mods)) return 0
 
   for (const mod of mods) {
@@ -49,22 +49,22 @@ export const hasMod = (mods: readonly string[], id: string): boolean => modLevel
 const grown = (level: number, base: number) => (level > 0 ? base * (1 + 0.5 * (level - 1)) : 0)
 
 /** Factor on the reload time. */
-export function reloadMultiplier(mods: readonly string[]): number {
+export const reloadMultiplier = (mods: readonly string[]): number => {
   return 1 - Math.min(0.85, grown(modLevel(mods, "fastreload"), MOD_EFFECTS.FAST_RELOAD_MULTIPLIER))
 }
 
 /** Factor on the time between two shots. */
-export function fireRateMultiplier(mods: readonly string[]): number {
+export const fireRateMultiplier = (mods: readonly string[]): number => {
   return 1 / (Math.pow(MOD_EFFECTS.RAPID_FIRE_FACTOR, modLevel(mods, "rapidfire")) * Math.pow(MOD_EFFECTS.OVERDRIVE_FACTOR, modLevel(mods, "overdrive")))
 }
 
 /** Factor on the damage. */
-export function damageMultiplier(mods: readonly string[]): number {
+export const damageMultiplier = (mods: readonly string[]): number => {
   return Math.pow(MOD_EFFECTS.HAWK_DAMAGE_MULTIPLIER, modLevel(mods, "hawk")) * Math.pow(MOD_EFFECTS.OVERDRIVE_FACTOR, modLevel(mods, "overdrive"))
 }
 
 /** Factor on the spread. */
-export function spreadMultiplier(mods: readonly string[]): number {
+export const spreadMultiplier = (mods: readonly string[]): number => {
   return Math.pow(MOD_EFFECTS.HAWK_SPREAD_MULTIPLIER, modLevel(mods, "hawk"))
 }
 
@@ -79,7 +79,7 @@ export const reserveSize = (baseAmmoMax: number, mods: readonly string[]) =>
   baseAmmoMax === Infinity ? Infinity : Math.round(baseAmmoMax * bigMagMultiplier(mods))
 
 /** Blast of an explosive round at its level. */
-export function explosiveRound(mods: readonly string[]) {
+export const explosiveRound = (mods: readonly string[]) => {
   const level = modLevel(mods, "explosive")
 
   return {
@@ -93,7 +93,7 @@ export function explosiveRound(mods: readonly string[]) {
  *
  * @param baseMag `Infinity` for melee weapons.
  */
-export function magazineSize(baseMag: number, rarity: { mul: number }, mods: readonly string[]): number {
+export const magazineSize = (baseMag: number, rarity: { mul: number }, mods: readonly string[]): number => {
   if (baseMag === Infinity) return Infinity
 
   return Math.round(baseMag * bigMagMultiplier(mods) * Math.max(1, rarity.mul * 0.5 + 0.5))
@@ -105,26 +105,26 @@ export function magazineSize(baseMag: number, rarity: { mul: number }, mods: rea
  * @param baseAmmoMax `Infinity` for melee weapons.
  * @param startAmmo Factor of the difficulty.
  */
-export function startingAmmo(baseAmmoMax: number, startAmmo: number, mods: readonly string[]): number {
+export const startingAmmo = (baseAmmoMax: number, startAmmo: number, mods: readonly string[]): number => {
   if (baseAmmoMax === Infinity) return Infinity
 
   return Math.round(baseAmmoMax * startAmmo * bigMagMultiplier(mods))
 }
 
 /** Damage of one hit, with the rarity, the mods, the levels of workbench and what the attachments add. */
-export function weaponDamage(
+export const weaponDamage = (
   runtime: {
     definition: { stats: { damage: number } }
     damageMul: number
     effective: Tunes
   },
   mods: readonly string[],
-): number {
+): number => {
   return runtime.definition.stats.damage * runtime.damageMul * damageMultiplier(mods) * tuneFactor(runtime.effective, "damage")
 }
 
 /** Ammunition a duplicate of a carried weapon gives. */
-export function duplicateAmmoRefill(ammoMax: number): number {
+export const duplicateAmmoRefill = (ammoMax: number): number => {
   if (ammoMax === Infinity) return Infinity
 
   return Math.round(ammoMax * MOD_EFFECTS.DUPLICATE_AMMO_REFILL_FACTOR)

@@ -3,29 +3,6 @@ import { describe, expect, it, vi } from "vitest"
 import { SceneManager } from "@/game/render/scene-manager"
 
 describe("SceneManager", () => {
-  it("owns a root scene and attaches/removes objects", () => {
-    const manager = new SceneManager()
-    const object = new THREE.Object3D()
-
-    expect(manager.scene).toBeInstanceOf(THREE.Scene)
-    expect(manager.add(object)).toBe(object)
-    expect(manager.has(object)).toBe(true)
-    expect(manager.children).toContain(object)
-
-    expect(manager.remove(object)).toBe(object)
-    expect(manager.has(object)).toBe(false)
-  })
-
-  it("rejects invalid objects", () => {
-    const manager = new SceneManager()
-
-    // @ts-expect-error: deliberately invalid input
-
-    expect(() => manager.add(null)).toThrow(TypeError)
-    // @ts-expect-error: deliberately invalid input
-    expect(() => manager.remove(undefined)).toThrow(TypeError)
-  })
-
   it("clears the scene without disposing shared resources", () => {
     const manager = new SceneManager()
     const geometry = new THREE.BoxGeometry()

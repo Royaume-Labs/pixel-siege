@@ -28,11 +28,11 @@ const pad = (root: number, intervals: readonly number[], length: number) =>
   intervals.map((interval) => tri(note(root, interval), note(root, interval), length, { gain: 0.07, attack: length * 0.3 }))
 
 /** One note per eighth; `null` is a rest. */
-function line(root: number, pattern: readonly (number | null)[], step: number, voice: (pitch: number, delay: number) => SoundLayer) {
+const line = (root: number, pattern: readonly (number | null)[], step: number, voice: (pitch: number, delay: number) => SoundLayer) => {
   return pattern.flatMap((interval, index) => (interval === null ? [] : [voice(note(root, interval), index * step)]))
 }
 
-function track(tempo: number, chords: readonly number[], write: (root: number, step: number, bar: number) => SoundLayer[]): Track {
+const track = (tempo: number, chords: readonly number[], write: (root: number, step: number, bar: number) => SoundLayer[]): Track => {
   const step = 60 / tempo / 2
   return {
     seconds: step * STEPS,

@@ -112,7 +112,7 @@ const shownWith = (mounted: AttachmentLoadout, mount: AttachmentMount | null, tr
   return shown
 }
 
-export function LockerArmoury({
+export const LockerArmoury = ({
   weapon,
   place,
   classLabel,
@@ -128,7 +128,7 @@ export function LockerArmoury({
   onMountAttachment,
   onBuyAttachment,
   onBack,
-}: LockerArmouryProps) {
+}: LockerArmouryProps) => {
   const { id, tunes } = weapon
   const row = weaponOf(id)
   const rarity = RARITIES[weapon.rarity] ?? RARITIES[0]!

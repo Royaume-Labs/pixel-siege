@@ -20,7 +20,7 @@ export interface PageScreenProps {
  * A titled page reached from a menu: its content, the top navigation bar
  * being its way back. Escape goes back too.
  */
-export function PageScreen({ title, subtitle, veil, wide, full, fill, onBack, children }: PageScreenProps) {
+export const PageScreen = ({ title, subtitle, veil, wide, full, fill, onBack, children }: PageScreenProps) => {
   useEscape(onBack)
 
   return (

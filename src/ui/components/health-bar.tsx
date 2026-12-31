@@ -18,7 +18,7 @@ export interface HealthBarProps {
  * The health as a wide bar with its figure, the shield as a thin bar of its
  * own above while there is one, and the endurance as a thin bar under.
  */
-export function HealthBar({ health, guard, stamina }: HealthBarProps) {
+export const HealthBar = ({ health, guard, stamina }: HealthBarProps) => {
   const scale = Math.max(health.max, health.current, guard, 1)
 
   return (

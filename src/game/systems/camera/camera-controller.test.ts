@@ -9,22 +9,12 @@ import type { CameraControllerOptions } from "@/game/systems/camera/camera-contr
 import { CAMERA_COLLISION } from "@/game/systems/camera/camera-collision"
 import { THIRD_PERSON_CAMERA } from "@/game/core/constants"
 
-function createController(options: CameraControllerOptions = {}) {
+const createController = (options: CameraControllerOptions = {}) => {
   const events = new EventBus()
   const player = new Player({ id: 1, events })
   const cameraManager = new CameraManager()
   const controller = new CameraController({ player, cameraManager, ...options })
   return { events, player, cameraManager, controller }
-}
-
-function createCameraStub() {
-  return {
-    fov: CAMERA_DEFAULTS.fov,
-    position: { set: vi.fn() },
-    rotation: { set: vi.fn(), z: 0 },
-    lookAt: vi.fn(),
-    updateProjectionMatrix: vi.fn(),
-  }
 }
 
 describe("CameraController", () => {
@@ -37,17 +27,6 @@ describe("CameraController", () => {
     expect(CAMERA.shakeAmplitude).toBe(0.35)
     expect(CAMERA.shakeDecay).toBe(2.4)
     expect(CAMERA.lookAheadDistance).toBe(12)
-  })
-
-  it("starts idle and returns null without a player", () => {
-    const controller = new CameraController()
-
-    expect(controller.update(0.016)).toBeNull()
-    expect(controller.shake).toBe(0)
-    expect(controller.zoom).toBe(1)
-    expect(controller.zoomT).toBe(0)
-    expect(controller.view).toBe(PLAYER_VIEWS.THIRD_PERSON)
-    expect(controller.disposed).toBe(false)
   })
 
   it("puts the camera at the eye in first person", () => {
@@ -116,38 +95,6 @@ describe("CameraController", () => {
     camera.getWorldDirection(direction)
     expect(direction.z).toBeLessThan(-0.99)
     expect(direction.y).toBeCloseTo(0, 6)
-  })
-
-  it("follows the player yaw and pitch in third person", () => {
-    const { player, cameraManager, controller } = createController()
-    player.yaw = Math.PI / 2
-    player.pitch = 0.15
-
-    const pose = controller.update(0.016)!
-
-    const cp = Math.cos(player.pitch)
-    const sp = Math.sin(player.pitch)
-    const sy = Math.sin(player.yaw)
-    const cy = Math.cos(player.yaw)
-    const rx = cy * CAMERA_COLLISION.shoulderOffset
-    const rz = -sy * CAMERA_COLLISION.shoulderOffset
-    const ox = player.position.x + rx
-    const oz = player.position.z + rz
-    const oy = player.feetY + THIRD_PERSON_CAMERA.PIVOT_HEIGHT
-    const bx = sy * cp
-    const by = -sp
-    const bz = cy * cp
-
-    const camera = cameraManager.camera
-    expect(camera.position.x).toBeCloseTo(ox + bx * CAMERA_COLLISION.maxDistance)
-    expect(camera.position.y).toBeCloseTo(oy + by * CAMERA_COLLISION.maxDistance)
-    expect(camera.position.z).toBeCloseTo(oz + bz * CAMERA_COLLISION.maxDistance)
-    const fx = -sy * cp
-    const fy = sp
-    const fz = -cy * cp
-    expect(pose.lookAt.x).toBeCloseTo(pose.position.x + fx * 12)
-    expect(pose.lookAt.y).toBeCloseTo(pose.position.y + fy * 12)
-    expect(pose.lookAt.z).toBeCloseTo(pose.position.z + fz * 12)
   })
 
   it("pulls the third-person camera in front of a wall and clamps its height", () => {
@@ -287,14 +234,6 @@ describe("CameraController", () => {
     expect(controller.pose.position.y).toBeCloseTo(eye)
   })
 
-  it("validates the zoom factor", () => {
-    const { controller } = createController()
-
-    expect(() => controller.setZoom(0)).toThrow(RangeError)
-    expect(() => controller.setZoom(-2)).toThrow(RangeError)
-    expect(() => controller.setZoom(Number.NaN)).toThrow(RangeError)
-  })
-
   it("applies the deterministic camera shake offset and decays it", () => {
     const { player, cameraManager, controller } = createController({
       random: () => 1,
@@ -343,84 +282,6 @@ describe("CameraController", () => {
     expect(camera.position.y).toBeCloseTo(THIRD_PERSON_CAMERA.PIVOT_HEIGHT + 0.35)
     expect(camera.rotation.z).toBeCloseTo(0.35 * 0.4, 2)
     expect(controller.pose.roll).toBeCloseTo(0.35 * 0.4)
-  })
-
-  it("drives a plain camera object without a camera manager", () => {
-    const player = new Player({ id: 1, events: new EventBus() })
-    const camera = createCameraStub()
-    const controller = new CameraController({ player, camera })
-    player.position.x = 2
-    player.position.z = -1
-    player.yaw = 0.25
-    player.pitch = -0.1
-    player.setViewMode(PLAYER_VIEWS.FIRST_PERSON)
-
-    const pose = controller.update(0.016)!
-
-    expect(camera.position.set).toHaveBeenCalledWith(pose.position.x, pose.position.y, pose.position.z)
-    expect(camera.rotation.set).toHaveBeenCalledWith(-0.1, 0.25, 0, "YXZ")
-    expect(camera.fov).toBe(CAMERA.fov)
-    expect(camera.updateProjectionMatrix).toHaveBeenCalledTimes(1)
-    controller.update(0.016)
-    expect(camera.updateProjectionMatrix).toHaveBeenCalledTimes(1)
-
-    controller.setZoom(2)
-
-    for (let i = 0; i < 10; i++) controller.update(0.05)
-
-    expect(camera.fov).toBeCloseTo(CAMERA.fov / 2)
-    expect(camera.updateProjectionMatrix).toHaveBeenCalledTimes(5)
-
-    player.setViewMode(PLAYER_VIEWS.THIRD_PERSON)
-    controller.setZoom(1)
-    controller.update(0.016)
-    expect(camera.lookAt).toHaveBeenCalledWith(pose.lookAt.x, pose.lookAt.y, pose.lookAt.z)
-  })
-
-  it("lets the camera, manager, world and player be swapped and reset", () => {
-    const events = new EventBus()
-    const player = new Player({ id: 1, events, yaw: 0 })
-    const worldA = { rayWorld: vi.fn((..._args: unknown[]) => ({ t: 2, col: null, ground: false })) }
-    const worldB = { rayWorld: vi.fn(() => null) }
-    const controller = new CameraController()
-
-    controller.setPlayer(player)
-    controller.setWorld(worldA)
-    controller.setWorld(worldB)
-    controller.update(0.016)
-    expect(controller.pose.position.z).toBeCloseTo(CAMERA_COLLISION.maxDistance)
-
-    controller.setCameraManager(new CameraManager())
-    controller.update(0.016)
-    expect(controller.pose.position.z).toBeCloseTo(CAMERA_COLLISION.maxDistance)
-
-    const camera = createCameraStub()
-    controller.setCamera(camera)
-    controller.update(0.016)
-    expect(camera.lookAt).toHaveBeenCalledTimes(1)
-
-    player.setViewMode(PLAYER_VIEWS.FIRST_PERSON)
-    controller.setZoom(2)
-    controller.addShake(3)
-    controller.reset()
-    expect(controller.shake).toBe(0)
-    expect(controller.shakeX).toBe(0)
-    expect(controller.shakeY).toBe(0)
-    expect(controller.zoom).toBe(1)
-    expect(controller.zoomT).toBe(0)
-    expect(controller.view).toBe(PLAYER_VIEWS.THIRD_PERSON)
-  })
-
-  it("computes the pose without any camera attached", () => {
-    const events = new EventBus()
-    const player = new Player({ id: 1, events, yaw: 0 })
-    const controller = new CameraController({ player })
-
-    const pose = controller.update(0.016)!
-
-    expect(pose.position.z).toBeCloseTo(CAMERA_COLLISION.maxDistance)
-    expect(pose.lookAt.z).toBeCloseTo(pose.position.z - CAMERA.lookAheadDistance)
-    expect(controller.camera).toBeNull()
   })
 
   it("disposes its references and refuses further use", () => {

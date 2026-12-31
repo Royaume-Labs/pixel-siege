@@ -1,7 +1,7 @@
 import { useEffect } from "react"
 import { currentSettings, saveSettings } from "@/ui/hooks/use-settings"
 
-function saveFullscreen(fullscreen: boolean) {
+const saveFullscreen = (fullscreen: boolean) => {
   const settings = currentSettings()
   saveSettings({
     ...settings,
@@ -10,7 +10,7 @@ function saveFullscreen(fullscreen: boolean) {
 }
 
 /** Follows the full screen switch of the settings, and the browser back. */
-export function useFullscreen(fullscreen: boolean) {
+export const useFullscreen = (fullscreen: boolean) => {
   // Asked right after the click on the switch, as the browser requires.
   useEffect(() => {
     if (fullscreen === Boolean(document.fullscreenElement)) return

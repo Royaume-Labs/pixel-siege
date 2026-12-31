@@ -40,7 +40,7 @@ const SCRIPT: readonly (readonly [number, "shot" | "aim" | "hip" | "reload"])[] 
   [5, "reload"],
 ]
 
-export function createHandsPreview(canvas: HTMLCanvasElement, models: ModelSource, look: SoldierLook = {}) {
+export const createHandsPreview = (canvas: HTMLCanvasElement, models: ModelSource, look: SoldierLook = {}) => {
   const renderer = new Renderer({ canvas })
   const map = new KingdomMap()
   const { kingdom, spawn } = map.generate("ROYAUME")
@@ -79,7 +79,7 @@ export function createHandsPreview(canvas: HTMLCanvasElement, models: ModelSourc
   let size = ""
   let frame = 0
 
-  function act(action: (typeof SCRIPT)[number][1]) {
+  const act = (action: (typeof SCRIPT)[number][1]) => {
     const arm = KINGDOM_ARMS[weapon]!
     if (action === "hip") aiming = false
     // A scope would hide the weapon it is all about.
@@ -104,7 +104,7 @@ export function createHandsPreview(canvas: HTMLCanvasElement, models: ModelSourc
     }
   }
 
-  function render(now: number) {
+  const render = (now: number) => {
     frame = requestAnimationFrame(render)
     const dt = Math.min(0.05, last ? (now - last) / 1000 : 0)
     last = now

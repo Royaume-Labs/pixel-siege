@@ -24,7 +24,7 @@ export interface OptionGroupProps {
  * Exclusive choice drawn as square tiles, on a Base UI radio group (arrow keys
  * work). This is the game's radio button: there is no round one.
  */
-export function OptionGroup({ legend, options, value, onChange, onPick }: OptionGroupProps) {
+export const OptionGroup = ({ legend, options, value, onChange, onPick }: OptionGroupProps) => {
   const legendId = useId()
 
   return (

@@ -80,7 +80,7 @@ export const MAX_WEAPON_SLOT = 2
 /**
  * Parse an action into a weapon slot index, or `null`.
  */
-export function parseWeaponSlot(action: string): number | null {
+export const parseWeaponSlot = (action: string): number | null => {
   if (typeof action !== "string" || !action.startsWith(WEAPON_SLOT_PREFIX)) {
     return null
   }

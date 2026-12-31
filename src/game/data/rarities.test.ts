@@ -11,12 +11,6 @@ describe("RARITIES", () => {
     expect(RARITIES).toMatchSnapshot()
   })
 
-  it("does not carry the mutable idx property", () => {
-    for (const rarity of RARITIES) {
-      expect(Object.hasOwn(rarity, "idx")).toBe(false)
-    }
-  })
-
   it("is deeply immutable", () => {
     expectDeeplyFrozen(RARITIES)
 

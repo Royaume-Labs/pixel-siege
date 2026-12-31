@@ -9,7 +9,7 @@ const SECOND_MS = 1000
  * never again once it is over; `null` without a boost. `onEnd` is called
  * while the time is over. `clock` tells the time: the server's when known.
  */
-export function useBoostCountdown(id: BoostId | null, endsAt: number | null, onEnd?: () => void, clock: () => number = Date.now) {
+export const useBoostCountdown = (id: BoostId | null, endsAt: number | null, onEnd?: () => void, clock: () => number = Date.now) => {
   const [now, setNow] = useState(() => clock())
 
   useEffect(() => {

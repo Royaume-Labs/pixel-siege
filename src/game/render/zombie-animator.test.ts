@@ -10,7 +10,7 @@ const ON_ITS_FEET = 1.6
 const FADE_FRAMES = 3
 
 /** A body with a head, and clips: the head rises out of the ground, sways, or is struck down. */
-function body() {
+const body = () => {
   const model = new THREE.Group()
   const head = new THREE.Object3D()
   head.name = "head"
@@ -31,7 +31,7 @@ function body() {
 }
 
 /** A zombie on its feet, swaying: its idle clip has faded in. */
-function standing() {
+const standing = () => {
   const { head, attack, clips } = body()
   const zombie: ZombieSource = { id: 0, hp: 100, spawnT: 0, spawnDuration: ENEMY_TUNING.spawnTime }
   const animator = new ZombieAnimator(head.parent!, clips, ZOMBIES["zombie-standard"], zombie)

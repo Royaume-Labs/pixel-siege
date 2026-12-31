@@ -6,7 +6,7 @@ import { useRoomCode } from "@/app/use-room-code"
 
 let latest: { join: (code: string) => Promise<boolean> } | null = null
 
-function Page({ join }: { join: (code: string) => Promise<boolean> }) {
+const Page = ({ join }: { join: (code: string) => Promise<boolean> }) => {
   useRoomCode(join)
   useEffect(() => {
     latest = { join }

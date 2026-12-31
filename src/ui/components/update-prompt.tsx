@@ -14,7 +14,7 @@ export interface UpdatePromptProps {
 /** What to say of a release in two lines: its highlights, or its first bullets. */
 const shown = (release: Release) => (release.sections.find(isHighlights) ?? release.sections[0])?.bullets.slice(0, 2) ?? []
 
-export function UpdatePrompt({ release, onRead, onLater }: UpdatePromptProps) {
+export const UpdatePrompt = ({ release, onRead, onLater }: UpdatePromptProps) => {
   return (
     <section className="update-prompt" aria-label="Nouvelle mise à jour">
       <p className="ui-heading__kicker">Nouvelle mise à jour</p>

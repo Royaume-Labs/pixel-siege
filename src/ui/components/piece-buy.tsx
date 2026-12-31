@@ -20,7 +20,7 @@ export interface PieceBuyProps {
   onBuy: () => Promise<WardrobePurchase | "failed">
 }
 
-export function PieceBuy({ name, price, balance, ready, onBuy }: PieceBuyProps) {
+export const PieceBuy = ({ name, price, balance, ready, onBuy }: PieceBuyProps) => {
   const { asking, buying, note, bought, ask, cancel, confirm, dismiss } = usePurchase(onBuy)
   const short = balance !== null && balance < price
 

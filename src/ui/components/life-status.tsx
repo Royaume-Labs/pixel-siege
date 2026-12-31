@@ -6,7 +6,7 @@ export type LifeStatusProps = Omit<HudUpdate["life"], "winds">
  * What happens to a player who fell: getting back up, or out until the next
  * wave.
  */
-export function LifeStatus({ reviveIn, out, watching }: LifeStatusProps) {
+export const LifeStatus = ({ reviveIn, out, watching }: LifeStatusProps) => {
   return (
     <>
       {reviveIn !== null && (

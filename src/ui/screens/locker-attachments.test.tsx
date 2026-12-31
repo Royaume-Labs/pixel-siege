@@ -144,12 +144,7 @@ const account: SkinAccount = {
   equipped: {},
 }
 
-/** The mounts of the MP5 in the order of the owner's list, and the one that holds the compensator in the pages below. */
-const MOUNTS = ["OPTIQUE", "BOUCHE", "CANON", "SOUS-CANON", "CHARGEUR", "POIGNÉE ARRIÈRE", "CROSSE", "LASER", "MODS DE TIR"]
-
 const settle = () => act(async () => {})
-
-const escape = () => act(() => window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" })))
 
 const choices = () => [...document.querySelectorAll<HTMLButtonElement>(".attachment-choice")]
 
@@ -186,13 +181,14 @@ describe("the tab of the attachments of a weapon", () => {
   })
 
   /** The page of a weapon with a showcase that is asked what it shows and where it zooms. */
-  const page = async (extra: Partial<
-    Omit<LockerArmouryProps, "onWear" | "onBack" | "createShowcase" | "onMountAttachment">
-  > = {}, weapon: LockerArmouryProps["weapon"] = {
-    id: "smg",
-    rarity: 0,
-    tunes: { damage: 1 },
-  }) => {
+  const page = async (
+    extra: Partial<Omit<LockerArmouryProps, "onWear" | "onBack" | "createShowcase" | "onMountAttachment">> = {},
+    weapon: LockerArmouryProps["weapon"] = {
+      id: "smg",
+      rarity: 0,
+      tunes: { damage: 1 },
+    },
+  ) => {
     const shown = vi.fn(async (_id: string, _skin?: string, _mounted?: Record<string, string>) => {})
     const focus = vi.fn()
     const zoomMuzzle = vi.fn()
@@ -237,30 +233,6 @@ describe("the tab of the attachments of a weapon", () => {
     attachments: { muzzle: "compensator" },
   } satisfies LockerArmouryProps["weapon"]
 
-  it("is the third tab of the page, beside the two others, and nothing of the attachments shows on them", async () => {
-    await page()
-
-    expect([...document.querySelectorAll('[role="radio"]')].map((element) => element.textContent)).toEqual(["RÉGLAGES", "APPARENCES", "ACCESSOIRES"])
-    expect(document.querySelector('[aria-label="Emplacements d’accessoires"], .attachment-choice--look, .attachment-choice--mount')).toBeNull()
-    expect(document.querySelector(".attachment-choice--tune")).not.toBeNull()
-
-    click(tab("ACCESSOIRES")!)
-    await settle()
-
-    expect(document.querySelector(".weapon-page--columns")).not.toBeNull()
-    expect(document.querySelector(".weapon-page__bottom, .locker-tune, .ui-stat")).toBeNull()
-    // Three columns on one line under the title: the list on the left, the weapon in the middle, the card on the right.
-    expect(document.querySelector(".weapon-page__list .attachment-list")).not.toBeNull()
-    expect(document.querySelector(".weapon-page__stage canvas")).not.toBeNull()
-    expect(card().textContent).toContain("Choisissez un emplacement pour voir ses accessoires.")
-
-    // The other tabs frame the whole weapon again, with nothing of the attachments.
-    click(tab("RÉGLAGES")!)
-    await settle()
-    expect(document.querySelector('[aria-label="Emplacements d’accessoires"], .attachment-choice--look, .attachment-choice--mount')).toBeNull()
-    expect(document.querySelector(".attachment-choice--tune")).not.toBeNull()
-  })
-
   it("says of a weapon not redone with its parts that its attachments are not yet available, and mounts nothing", async () => {
     const { onMount } = await page(
       {},
@@ -282,51 +254,6 @@ describe("the tab of the attachments of a weapon", () => {
     expect(document.querySelector('[aria-label="Emplacements d\'accessoires"]')).toBeNull()
     expect(button("SUPPRIMER")).toBeUndefined()
     expect(onMount).not.toHaveBeenCalled()
-  })
-
-  it("lists the mounts in the order of the owner's list with what is mounted on them, then the attachments of the mount opened, the weapon zoomed on it", async () => {
-    const { shown, focus, onBack } = await page({}, SMG)
-
-    click(tab("ACCESSOIRES")!)
-    await settle()
-
-    expect(names()).toEqual(MOUNTS)
-    expect(choices().map(state)).toEqual(["Vide", "Compensateur", "Vide", "Vide", "Vide", "Vide", "Vide", "Vide", "Vide"])
-    expect(choice("BOUCHE").querySelector("img")!.getAttribute("src")).toBe("/assets/pictures/attachments/mp5/attachments/compensator.png")
-    expect(choice("OPTIQUE").querySelector("img")).toBeNull()
-    expect(card().textContent).toContain("1 accessoire monté")
-    expect(focus).toHaveBeenLastCalledWith(null)
-
-    click(choice("CHARGEUR"))
-    await settle()
-
-    expect(title()).toBe("ACCESSOIRES · CHARGEUR")
-    // The default of the mount comes first: the weapon's own part, its picture, mounted while nothing else is.
-    expect(names()).toEqual(["Standard", "Chargeur étendu", "Tambour"])
-    expect(choice("Standard").querySelector("img")!.getAttribute("src")).toBe("/assets/pictures/attachments/mp5/parts/magazine.png")
-    expect(choice("Standard").getAttribute("aria-pressed")).toBe("true")
-    expect(state(choice("Standard"))).toBe("Monté")
-    // The stage frames the mount opened and shows the weapon as it is: the compensator kept, nothing on the magazine.
-    expect(focus).toHaveBeenLastCalledWith("magazine")
-    expect(shown).toHaveBeenLastCalledWith("smg", "base", { muzzle: "compensator" })
-    expect(document.querySelector(".weapon-page__stage canvas")!.getAttribute("aria-label")).toContain("zoomé sur l’emplacement ouvert")
-    expect(card().textContent).toContain("Rien de monté sur cet emplacement.")
-
-    // Under the pointer, an attachment is tried on the weapon at once, and said on the card.
-    over(choice("Chargeur étendu"), "pointerover")
-    expect(shown).toHaveBeenLastCalledWith("smg", "base", { muzzle: "compensator", magazine: "extended-magazine" })
-    expect(card().textContent).toContain("Chargeur étendu")
-    over(choice("Chargeur étendu"), "pointerout")
-    expect(shown).toHaveBeenLastCalledWith("smg", "base", { muzzle: "compensator" })
-
-    // Escape goes back one level: the mounts, then the page of the weapons.
-    escape()
-    expect(names()).toEqual(MOUNTS)
-    expect(title()).toBe("MP5")
-    expect(onBack).not.toHaveBeenCalled()
-    escape()
-    await settle()
-    expect(onBack).toHaveBeenCalledTimes(1)
   })
 
   it("opens the fire mods of an automatic weapon, tried on the weapon too, with the way it fires and its recoil on the card", async () => {

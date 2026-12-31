@@ -12,7 +12,7 @@ import type { WeaponRuntime } from "@/game/weapons/weapon-runtime"
 import { SUPPLY_FEATURE } from "@/game/run/station-shop"
 import { KNIFE_ID } from "@/game/run/kit"
 
-function weaponIcon(id: string) {
+const weaponIcon = (id: string) => {
   const model = KINGDOM_ARMS[id]?.model ?? id
   return armIcon(model)
 }
@@ -21,13 +21,13 @@ const weaponName = (id: string) => Object.values(WEAPONS).find((weapon) => weapo
 
 const decimal = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 1 })
 
-function hudRarity(index: number) {
+const hudRarity = (index: number) => {
   const { name, css } = RARITIES[index]!
   return { name, color: css }
 }
 
 /** Each characteristic of a weapon that has one, now and one level up; the ones not open are left out. */
-function hudTunes(weapon: WeaponRuntime, mods: readonly string[], wave: number, open: readonly TuneStat[]): HudTune[] {
+const hudTunes = (weapon: WeaponRuntime, mods: readonly string[], wave: number, open: readonly TuneStat[]): HudTune[] => {
   const value: Record<TuneStat, (tunes: Tunes, current?: boolean) => string> = {
     damage: (tunes) => decimal.format(weapon.definition.stats.damage * weapon.damageMul * tuneFactor(tunes, "damage")),
     accuracy: (tunes) => `${Math.round(tuneFactor(tunes, "accuracy") * 100)} % de dispersion`,
@@ -61,7 +61,7 @@ function hudTunes(weapon: WeaponRuntime, mods: readonly string[], wave: number, 
     })
 }
 
-export function stationHud(game: Game, player: Player): HudStation | null {
+export const stationHud = (game: Game, player: Player): HudStation | null => {
   // The beacon called the wave: the stations still stand, and serve nothing more.
   if (game.shop.calling) return null
 

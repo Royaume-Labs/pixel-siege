@@ -20,7 +20,7 @@ const ANATOMIES: Readonly<Record<string, Anatomy>> = {
   "zombie-mutant": HEAD_ONLY,
 }
 
-export function anatomyOf(kind: string): Anatomy {
+export const anatomyOf = (kind: string): Anatomy => {
   return ANATOMIES[kind] ?? WHOLE
 }
 

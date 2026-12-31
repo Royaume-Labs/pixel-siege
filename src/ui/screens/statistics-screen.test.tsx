@@ -30,7 +30,7 @@ describe("StatisticsScreen", () => {
     vi.unstubAllGlobals()
   })
 
-  async function render(response: Response) {
+  const render = async (response: Response) => {
     vi.stubGlobal("fetch", async () => response)
     await act(async () => {
       rendered = renderElement(<StatisticsScreen difficulties={difficulties} bestScores={bestScores} weapons={weapons} onBack={() => {}} />)

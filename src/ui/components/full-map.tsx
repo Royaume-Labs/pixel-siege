@@ -19,7 +19,7 @@ const POINTS = [
  * zombies, the squad and the player, north up. Positions are in a 256 x 256
  * space. It only shows what the game publishes.
  */
-export function FullMap({ map, closeKey }: FullMapProps) {
+export const FullMap = ({ map, closeKey }: FullMapProps) => {
   const { walls, chests, enemies, players, player } = map
 
   return (

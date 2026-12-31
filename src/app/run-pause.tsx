@@ -39,40 +39,57 @@ export interface RunPauseProps {
  * the session with it; the view changes and the run goes on; the difficulty
  * rises, one step, and never comes down.
  */
-export const RunPause =
-  ({ game, snapshot, live, inSession, level, createShowcase, trophies, settings, onSettingsChange, profile, boosts, bestiary, focusZombie, resume, leave, raise, onRaiseDifficulty }: RunPauseProps) => (
-    <PauseScreen
-      bestiary={bestiary}
-      focusZombie={focusZombie}
-      // By slot: the inventory shows the key of the weapon in hand.
-      weapons={
-        snapshot?.weapons ?? {
-          activeSlot: 0,
-          items: [],
-        }
+export const RunPause = ({
+  game,
+  snapshot,
+  live,
+  inSession,
+  level,
+  createShowcase,
+  trophies,
+  settings,
+  onSettingsChange,
+  profile,
+  boosts,
+  bestiary,
+  focusZombie,
+  resume,
+  leave,
+  raise,
+  onRaiseDifficulty,
+}: RunPauseProps) => (
+  <PauseScreen
+    bestiary={bestiary}
+    focusZombie={focusZombie}
+    // By slot: the inventory shows the key of the weapon in hand.
+    weapons={
+      snapshot?.weapons ?? {
+        activeSlot: 0,
+        items: [],
       }
-      run={snapshot?.run}
-      mods={live?.run?.mods ?? []}
-      supplies={snapshot?.supplies}
-      level={level}
-      createShowcase={createShowcase}
-      trophies={trophies}
-      settings={settings}
-      onSettingsChange={onSettingsChange}
-      profile={profile}
-      boosts={boosts}
-      onResume={resume}
-      multiplayer={inSession}
-      raise={raise}
-      onRaiseDifficulty={onRaiseDifficulty}
-      onQuit={() => {
-        game.flushCheckpoint()
-        game.abandonRun()
-        if (inSession) leave()
-      }}
-      onChangeView={() => {
-        game.toggleView()
-        resume()
-      }}
-    />
-  )
+    }
+    run={snapshot?.run}
+    mods={live?.run?.mods ?? []}
+    supplies={snapshot?.supplies}
+    level={level}
+    createShowcase={createShowcase}
+    trophies={trophies}
+    settings={settings}
+    onSettingsChange={onSettingsChange}
+    profile={profile}
+    boosts={boosts}
+    onResume={resume}
+    multiplayer={inSession}
+    raise={raise}
+    onRaiseDifficulty={onRaiseDifficulty}
+    onQuit={() => {
+      game.flushCheckpoint()
+      game.abandonRun()
+      if (inSession) leave()
+    }}
+    onChangeView={() => {
+      game.toggleView()
+      resume()
+    }}
+  />
+)

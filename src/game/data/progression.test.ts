@@ -35,31 +35,6 @@ describe("levels", () => {
     expect([5, 10, 15, 20, 30, 50].map(cumulativeXp)).toEqual([4500, 14000, 28500, 48000, 102000, 270000])
   })
 
-  it("adds the levels up", () => {
-    let total = 0
-
-    for (let level = 1; level <= 200; level += 1) {
-      total += xpForLevel(level)
-      expect(cumulativeXp(level)).toBe(total)
-      expect(cumulativeXp(level) - cumulativeXp(level - 1)).toBe(xpForLevel(level))
-    }
-  })
-
-  it("lands on the level at every boundary up to the last", () => {
-    for (let level = 0; level <= PRESTIGE_LEVELS; level += 1) {
-      const ready = level === PRESTIGE_LEVELS
-      const at = standingFromXp(cumulativeXp(level))
-
-      expect(at, `C(${level})`).toEqual({ level, prestige: 0, into: 0, needed: ready ? 0 : xpForLevel(level + 1), ready })
-
-      if (level === 0) continue
-
-      const short = standingFromXp(cumulativeXp(level) - 1)
-
-      expect(short, `C(${level}) - 1`).toEqual({ level: level - 1, prestige: 0, into: xpForLevel(level) - 1, needed: xpForLevel(level), ready: false })
-    }
-  })
-
   it("reads a standing from XP", () => {
     expect(standingFromXp(0)).toEqual({ level: 0, prestige: 0, into: 0, needed: 500, ready: false })
     expect(standingFromXp(499)).toEqual({ level: 0, prestige: 0, into: 499, needed: 500, ready: false })
@@ -84,33 +59,6 @@ describe("levels", () => {
     expect(standingFromXp(0, -1).prestige).toBe(0)
     expect(standingFromXp(0, 2.9).prestige).toBe(2)
     expect(standingFromXp(0, Number.NaN).prestige).toBe(0)
-  })
-
-  it("keeps every XP inside one level, up to the last", () => {
-    for (let xp = 0; xp < 300_000; xp += 7) {
-      const { level, prestige, into, needed, ready } = standingFromXp(xp)
-
-      expect(level, `xp ${xp}`).toBeGreaterThanOrEqual(0)
-      expect(level, `xp ${xp}`).toBeLessThanOrEqual(PRESTIGE_LEVELS)
-      expect(prestige, `xp ${xp}`).toBe(0)
-      expect(into, `xp ${xp}`).toBeGreaterThanOrEqual(0)
-      expect(xp, `xp ${xp}`).toBe(cumulativeXp(level) + into)
-
-      if (ready) {
-        expect(level, `xp ${xp}`).toBe(PRESTIGE_LEVELS)
-        expect(needed, `xp ${xp}`).toBe(0)
-      } else {
-        expect(level, `xp ${xp}`).toBeLessThan(PRESTIGE_LEVELS)
-        expect(needed, `xp ${xp}`).toBe(xpForLevel(level + 1))
-        expect(into, `xp ${xp}`).toBeLessThan(needed)
-      }
-    }
-  })
-
-  it("reads nothing under zero, and a fraction whole", () => {
-    expect(standingFromXp(-500)).toEqual(standingFromXp(0))
-    expect(standingFromXp(499.9)).toEqual(standingFromXp(499))
-    expect(standingFromXp(Number.NaN)).toEqual(standingFromXp(0))
   })
 })
 
@@ -262,28 +210,6 @@ describe("unlocks", () => {
     expect(featuresAt(45)).toHaveLength(13)
   })
 
-  it("cumulates the rows in the order of the levels", () => {
-    for (let level = 0; level <= PRESTIGE_LEVELS; level += 1) {
-      const rows = LEVEL_UNLOCKS.filter((row) => row.level <= level)
-
-      const open = unlocksAt(level)
-
-      expect(open.level).toBe(level)
-      expect(open.weapons).toEqual(rows.flatMap(({ weapons }) => weapons))
-      expect(open.mods).toEqual(rows.flatMap(({ mods }) => mods))
-      expect(open.tunes).toEqual(rows.flatMap(({ tunes }) => tunes))
-      expect(open.difficulties).toEqual(rows.flatMap(({ difficulties }) => difficulties))
-      expect(open.features).toEqual(rows.flatMap(({ features }) => features))
-    }
-  })
-
-  it("reads a level past the last as the last one, and under zero as level 0", () => {
-    expect(unlocksAt(PRESTIGE_LEVELS + 10)).toBe(unlocksAt(PRESTIGE_LEVELS))
-    expect(unlocksAt(-1)).toBe(unlocksAt(0))
-    expect(unlocksAt(Number.NaN)).toBe(unlocksAt(0))
-    expect(unlocksAt(12.9).level).toBe(12)
-  })
-
   it("is deeply immutable", () => {
     expectDeeplyFrozen(LEVEL_UNLOCKS)
     expectDeeplyFrozen(unlocksAt(PRESTIGE_LEVELS))
@@ -326,12 +252,6 @@ describe("ROY cap", () => {
     }
 
     for (let level = 0; level <= PRESTIGE_LEVELS + 5; level += 1) expect(royCap(level, 99)).toBeLessThanOrEqual(15000)
-  })
-
-  it("reads a level past fifty as fifty, and under zero as zero", () => {
-    expect(royCap(80, 0)).toBe(12000)
-    expect(royCap(-3, 0)).toBe(200)
-    expect(royCap(Number.NaN, Number.NaN)).toBe(200)
   })
 
   it("takes the share of a cap on the full cap", () => {

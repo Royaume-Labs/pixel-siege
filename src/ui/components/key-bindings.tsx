@@ -14,7 +14,7 @@ export interface KeyBindingsProps {
 }
 
 /** Actions with their keys; click a key, then press the new one. */
-export function KeyBindings({ bindings, onChange, actions }: KeyBindingsProps) {
+export const KeyBindings = ({ bindings, onChange, actions }: KeyBindingsProps) => {
   const label = useKeyLabels()
   const [capture, setCapture] = useState<{
     action: BindableAction

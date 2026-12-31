@@ -52,7 +52,7 @@ export interface SettingsScreenProps {
   onBack: () => void
 }
 
-function SettingCard({ title, children }: { title: string; children: ReactNode }) {
+const SettingCard = ({ title, children }: { title: string; children: ReactNode }) => {
   return (
     <section className="settings-card ui-panel">
       <h2 className="ui-section">{title}</h2>
@@ -62,10 +62,10 @@ function SettingCard({ title, children }: { title: string; children: ReactNode }
 }
 
 /** Every setting of the player: controls, display, HUD, audio and chat. */
-export function SettingsScreen({ settings, onChange, veil, onBack }: SettingsScreenProps) {
+export const SettingsScreen = ({ settings, onChange, veil, onBack }: SettingsScreenProps) => {
   const gpu = machineGpu()
   /** Fields of one section of the settings. */
-  function section<S extends keyof Settings>(name: S) {
+  const section = <S extends keyof Settings>(name: S) => {
     const values = settings[name]
     const set =
       <K extends keyof Settings[S]>(key: K) =>

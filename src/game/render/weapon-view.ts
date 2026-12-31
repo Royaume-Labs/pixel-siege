@@ -41,7 +41,7 @@ const SLEEVE_END = 0.044
 const UNSTRETCHED = -1
 
 /** Move the shoulder end of the sleeves under the bone `name` off screen: the exported one, or the piece of the look. Safe to repeat. */
-export function reachOffScreen(arms: THREE.Object3D, name: string, reach = SLEEVE_REACH) {
+export const reachOffScreen = (arms: THREE.Object3D, name: string, reach = SLEEVE_REACH) => {
   for (const child of arms.getObjectByName(name)?.children ?? []) {
     // A piece of several materials is a group of one mesh each.
     for (const mesh of child instanceof THREE.Group ? child.children : [child]) {
@@ -67,7 +67,7 @@ const HELD_DEPTH = 0.05
  * else, so neither a wall nor a body covers it. It still hides its own back and
  * what is drawn behind it.
  */
-export function drawOnTop(object: THREE.Object3D) {
+export const drawOnTop = (object: THREE.Object3D) => {
   object.traverse((child) => {
     // A weapon is taken in hand again and again: once is enough.
     if (!(child instanceof THREE.Mesh) || child.userData.onTop) return
@@ -208,7 +208,6 @@ export class PlayerWeaponView {
       .then((worn) => {
         if (this.disposed) return bareArms(object)
 
-        // The new sleeves have not been stretched yet.
         this.#reach = UNSTRETCHED
 
         for (const node of worn ?? []) drawOnTop(node)

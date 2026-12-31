@@ -7,7 +7,7 @@ export interface PreviewStateProps {
   state: "ready" | "loading" | "failed"
 }
 
-export function PreviewState({ state }: PreviewStateProps) {
+export const PreviewState = ({ state }: PreviewStateProps) => {
   if (state === "failed") return (
     <p className="wardrobe__note">
       Aperçu indisponible.

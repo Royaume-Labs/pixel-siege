@@ -5,7 +5,7 @@ import type { HudSnapshot, HudUpdate } from "@/ui/screens/hud-types"
 export const NO_RUN = { wave: 0, waveCount: 0, score: 0, kills: 0, ownKills: 0, difficulty: "", seed: "" }
 
 /** The HUD of a run: only what the game publishes, nothing made up. */
-export function hudSnapshot(live: HudUpdate, standing?: string): HudSnapshot {
+export const hudSnapshot = (live: HudUpdate, standing?: string): HudSnapshot => {
   const {
     heading,
     position,
@@ -17,7 +17,6 @@ export function hudSnapshot(live: HudUpdate, standing?: string): HudSnapshot {
     weapons,
     pickup,
     minimap,
-    wholeMap,
     run,
     players,
     playersShown,

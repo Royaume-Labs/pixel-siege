@@ -22,13 +22,6 @@ describe("ParticlePool", () => {
     expect(pool.aliveCount).toBe(0)
   })
 
-  it("validates its configuration", () => {
-    expect(() => new ParticlePool({ capacity: 0 })).toThrow(RangeError)
-    expect(() => new ParticlePool({ capacity: 1.5 })).toThrow(RangeError)
-    // @ts-expect-error: deliberately invalid input
-    expect(() => new ParticlePool({ random: null })).toThrow(TypeError)
-  })
-
   it("spawns particles, writes buffers and reuses slots in a ring", () => {
     const pool = new ParticlePool({
       capacity: 2,

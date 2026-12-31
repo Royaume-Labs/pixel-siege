@@ -25,7 +25,7 @@ export interface WardrobeStageProps {
   children?: ReactNode
 }
 
-export function WardrobeStage({
+export const WardrobeStage = ({
   canvasRef,
   look = "turn",
   onTurn,
@@ -33,7 +33,7 @@ export function WardrobeStage({
   onRest,
   label = "Aperçu du soldat, à faire tourner en glissant",
   children,
-}: WardrobeStageProps) {
+}: WardrobeStageProps) => {
   /** Where the pointer last stood while held; null when it is not. */
   const dragged = useRef<{
     x: number
@@ -41,7 +41,7 @@ export function WardrobeStage({
   } | null>(null)
   const looked = useRef({ yaw: 0, pitch: 0 })
 
-  function drag(event: PointerEvent<HTMLCanvasElement>) {
+  const drag = (event: PointerEvent<HTMLCanvasElement>) => {
     const last = dragged.current
 
     if (!last) return
@@ -55,7 +55,7 @@ export function WardrobeStage({
     }
   }
 
-  function release() {
+  const release = () => {
     dragged.current = null
     if (look === "free") onRest?.()
   }

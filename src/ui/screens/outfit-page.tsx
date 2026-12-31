@@ -45,7 +45,7 @@ export interface OutfitPageProps {
 
 const tint = (color: string) => ({ "--rarity": color }) as CSSProperties
 
-export function OutfitPage({
+export const OutfitPage = ({
   outfit,
   collection,
   owned,
@@ -59,7 +59,7 @@ export function OutfitPage({
   onWear,
   onPiece,
   onBack,
-}: OutfitPageProps) {
+}: OutfitPageProps) => {
   const canvas = useRef<HTMLCanvasElement>(null)
   const { preview, failed } = useSoldierPreview(createPreview, outfit.pieces, canvas)
   const deal = outfitDeal(outfit, owned)

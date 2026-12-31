@@ -17,7 +17,7 @@ export interface BaseTabsProps {
 
 const keyOf = ({ label, value }: BaseTabsProps["tabs"][number]) => value ?? label
 
-export function BaseTabs({ tabs, value, onValueChange }: BaseTabsProps) {
+export const BaseTabs = ({ tabs, value, onValueChange }: BaseTabsProps) => {
   return (
     <Tabs.Root className="side-nav" orientation="vertical" defaultValue={tabs[0] && keyOf(tabs[0])} value={value} onValueChange={onValueChange}>
       <Tabs.List className="bui-bar ui-panel">

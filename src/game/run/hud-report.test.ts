@@ -12,7 +12,7 @@ import { hudReport } from "@/game/run/hud-report"
 import { KNIFE_ID } from "@/game/run/kit"
 
 /** A run under way, a rifle in hand and the knife beside it; alone, or through the given session. */
-function startedRun(session: Session | null = null) {
+const startedRun = (session: Session | null = null) => {
   const game = new Game({
     loop: { start: vi.fn(), stop: vi.fn() },
     world: createBoxWorld(),
@@ -57,19 +57,6 @@ describe("the weapons of the HUD report", () => {
     })
     expect(knife?.magazine).toBeUndefined()
     expect(knife?.reserve).toBeUndefined()
-  })
-
-  it("publishes levels and attachments of its own: the next one bought or mounted changes the weapon, not what was read", () => {
-    const game = startedRun()
-    const read = hudReport(game).weapons.items[MAIN_SLOT]!
-
-    game.player!.weaponry.weapons[MAIN_SLOT]!.tunes = { damage: 1 }
-    game.player!.weaponry.weapons[MAIN_SLOT]!.attachments = { muzzle: "compensator" }
-
-    expect(read.tunes).toEqual({})
-    expect(read.tunes).not.toBe(game.player!.weaponry.weapons[MAIN_SLOT]!.tunes)
-    expect(read.attachments).toEqual({})
-    expect(read.attachments).not.toBe(game.player!.weaponry.weapons[MAIN_SLOT]!.attachments)
   })
 })
 

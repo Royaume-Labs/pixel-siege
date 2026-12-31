@@ -59,7 +59,7 @@ export interface WardrobeScreenProps extends Wardrobe {
 const OUTFITS = "outfits"
 const OUTFITS_LABEL = "Ma tenue"
 
-export function WardrobeScreen({ slots, collections, defaults, createPreview, owned, saved, onChange, onBack }: WardrobeScreenProps) {
+export const WardrobeScreen = ({ slots, collections, defaults, createPreview, owned, saved, onChange, onBack }: WardrobeScreenProps) => {
   /** The element chosen on the left: a slot, or the outfits. */
   const [element, setElement] = useState(slots[0] ?? OUTFITS)
   /** In the outfits, the collection opened; `null` while they are listed. */

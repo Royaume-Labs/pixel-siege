@@ -91,7 +91,7 @@ const fromBehind = (look: SoldierLook, slot: string | null, alone: boolean) =>
 
 const turnOf = (behind: boolean) => TURNED + (behind ? Math.PI : 0)
 
-export async function createWardrobePreview(canvas: HTMLCanvasElement | null, models: ModelSource) {
+export const createWardrobePreview = async (canvas: HTMLCanvasElement | null, models: ModelSource) => {
   if (!canvas) throw new Error(NO_CANVAS)
 
   // Before any model is waited for: a canvas given to two renderers gets both before either gives its context back.
@@ -106,7 +106,7 @@ export async function createWardrobePreview(canvas: HTMLCanvasElement | null, mo
   }
 }
 
-async function dress(renderer: THREE.WebGLRenderer, canvas: HTMLCanvasElement, models: ModelSource) {
+const dress = async (renderer: THREE.WebGLRenderer, canvas: HTMLCanvasElement, models: ModelSource) => {
   // One soldier to look at, one to picture: a square never changes the former.
   const [soldier, model] = await Promise.all([
     models.create(ASSET_IDS.PLAYER_SOLDIER),
@@ -122,7 +122,7 @@ async function dress(renderer: THREE.WebGLRenderer, canvas: HTMLCanvasElement, m
   scene.add(key, rim)
   const camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 20)
   const tangent = Math.tan(THREE.MathUtils.degToRad(FOV / 2))
-  function frame(x: number, y: number, z: number, span: number) {
+  const frame = (x: number, y: number, z: number, span: number) => {
     // The model faces -Z.
     camera.position.set(x, y, z - span / 2 / tangent)
     camera.lookAt(x, y, z)
@@ -147,7 +147,7 @@ async function dress(renderer: THREE.WebGLRenderer, canvas: HTMLCanvasElement, m
   /** A mesh of the soldier set for a layer, and its material to come back. */
   type Bared = [mesh: THREE.Mesh, own: THREE.Material | THREE.Material[]]
 
-  function draw(subject: THREE.Object3D, width: number, height: number, bared: Bared[] = []) {
+  const draw = (subject: THREE.Object3D, width: number, height: number, bared: Bared[] = []) => {
     renderer.setSize(width, height, false)
     camera.aspect = width / height
     camera.updateProjectionMatrix()
@@ -165,7 +165,7 @@ async function dress(renderer: THREE.WebGLRenderer, canvas: HTMLCanvasElement, m
    * soldier's picture, the layer then shows what the game shows: the face in
    * the opening of a hood, not the inside of the hood.
    */
-  function layer(bared: Bared[]) {
+  const layer = (bared: Bared[]) => {
     const worn = (pictured.userData.worn ?? []) as THREE.Object3D[]
 
     for (const node of worn) node.visible = false
@@ -187,7 +187,7 @@ async function dress(renderer: THREE.WebGLRenderer, canvas: HTMLCanvasElement, m
   /** The slot the stage is on, `null` for the whole soldier. */
   let focused: string | null = null
 
-  function render() {
+  const render = () => {
     const { clientWidth, clientHeight } = canvas
 
     if (disposed || !clientWidth || !clientHeight) return
@@ -202,7 +202,7 @@ async function dress(renderer: THREE.WebGLRenderer, canvas: HTMLCanvasElement, m
   }
 
   /** Frame a view of the soldier turned by `yaw`: the point looked at turns with him. */
-  function aim(view: View, yaw: number, aspect = 1) {
+  const aim = (view: View, yaw: number, aspect = 1) => {
     const center = new THREE.Vector3(...view.center).applyAxisAngle(UP, yaw)
 
     frame(center.x, center.y, center.z, view.span / Math.min(1, aspect))
@@ -229,7 +229,7 @@ async function dress(renderer: THREE.WebGLRenderer, canvas: HTMLCanvasElement, m
    * transparent ground, over it. Some are what the pieces hang under, so
    * their material goes, not the meshes. What went, to come back.
    */
-  function bare(root: THREE.Object3D) {
+  const bare = (root: THREE.Object3D) => {
     const worn = new Set((root.userData.worn ?? []) as THREE.Object3D[])
     const gone: Bared[] = []
 

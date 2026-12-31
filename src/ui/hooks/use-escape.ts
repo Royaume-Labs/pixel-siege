@@ -1,13 +1,13 @@
 import { useEffect, useRef } from "react"
 
 /** Calls `onEscape` when Escape is pressed, while `onEscape` is set. */
-export function useEscape(onEscape: (() => void) | undefined) {
+export const useEscape = (onEscape: (() => void) | undefined) => {
   useEffect(() => {
     if (!onEscape) return undefined
 
     // Narrowed for the closure below.
     const escape: () => void = onEscape
-    function handleKeyDown(event: KeyboardEvent) {
+    const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape" && !event.repeat) escape()
     }
     window.addEventListener("keydown", handleKeyDown)
@@ -19,7 +19,7 @@ export function useEscape(onEscape: (() => void) | undefined) {
  * Same on the release of the key, for what asks the pointer lock back: a lock
  * granted while Escape is still down is taken away by that very press.
  */
-export function useEscapeRelease(onEscape: (() => void) | undefined) {
+export const useEscapeRelease = (onEscape: (() => void) | undefined) => {
   // A ref: the run renders between the press and the release.
   const latest = useRef(onEscape)
 
@@ -33,10 +33,10 @@ export function useEscapeRelease(onEscape: (() => void) | undefined) {
 
     // The release of the press that opened the screen does not count.
     let pressed = false
-    function handleKeyDown(event: KeyboardEvent) {
+    const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape" && !event.repeat) pressed = true
     }
-    function handleKeyUp(event: KeyboardEvent) {
+    const handleKeyUp = (event: KeyboardEvent) => {
       if (event.key !== "Escape" || !pressed) return
 
       pressed = false

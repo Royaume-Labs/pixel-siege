@@ -23,7 +23,6 @@ const INTEGRATED = /intel|hd graphics|uhd|iris|radeon\(tm\) graphics|radeon grap
 /** A phone's, or a tablet's. */
 const PHONE = /mali|adreno|powervr/i
 
-/** One tier lower than `tier`. */
 const below = (tier: QualityTier): QualityTier => (tier === "high" ? "medium" : "low")
 
 /**
@@ -32,7 +31,7 @@ const below = (tier: QualityTier): QualityTier => (tier === "high" ? "medium" : 
  * runs best. A machine with two cores or less goes one tier down, whatever
  * its graphics: the game's frames are made there too.
  */
-export function tierOf(renderer: string, cores = 8): QualityTier {
+export const tierOf = (renderer: string, cores = 8): QualityTier => {
   const name = renderer.toLowerCase()
   let tier: QualityTier = "medium"
 
@@ -46,7 +45,7 @@ export function tierOf(renderer: string, cores = 8): QualityTier {
 }
 
 /** The name of the renderer behind a context, as the driver writes it. */
-function nameOf(gl: WebGLRenderingContext | WebGL2RenderingContext) {
+const nameOf = (gl: WebGLRenderingContext | WebGL2RenderingContext) => {
   const debug = gl.getExtension("WEBGL_debug_renderer_info")
 
   try {
@@ -57,7 +56,7 @@ function nameOf(gl: WebGLRenderingContext | WebGL2RenderingContext) {
 }
 
 /** What the context of the game says of its machine. */
-export function readGpu(gl: WebGLRenderingContext | WebGL2RenderingContext | null, cores = 8): GpuInfo {
+export const readGpu = (gl: WebGLRenderingContext | WebGL2RenderingContext | null, cores = 8): GpuInfo => {
   const renderer = gl ? nameOf(gl) : ""
 
   return {

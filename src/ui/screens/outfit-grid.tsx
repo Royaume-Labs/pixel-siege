@@ -31,7 +31,7 @@ const keyOf = outfitKey
 /** The outfits of the collection, those for sale only. */
 const outfitsOf = (id: string) => SOLD_OUTFITS.filter((outfit) => outfit.collection === id)
 
-export function OutfitGrid({ collections, owned, look, gifts, onOpen }: OutfitGridProps) {
+export const OutfitGrid = ({ collections, owned, look, gifts, onOpen }: OutfitGridProps) => {
   const groups = collections.flatMap((collection) => {
     const outfits = outfitsOf(collection.id)
     return outfits.length ? [{ collection, outfits }] : []

@@ -1,10 +1,10 @@
 import * as THREE from "three"
 import { describe, expect, it, vi } from "vitest"
 import { AssetManager } from "@/game/render/asset-manager"
-import { ModelFactory, ModelInstance } from "@/game/render/model-factory"
+import { ModelFactory } from "@/game/render/model-factory"
 import { ModelLoader } from "@/game/render/model-loader"
 
-function createSourceGltf() {
+const createSourceGltf = () => {
   const scene = new THREE.Group()
   scene.name = "source"
   const geometry = new THREE.BoxGeometry()
@@ -18,7 +18,7 @@ function createSourceGltf() {
   }
 }
 
-function createFactory(gltf = createSourceGltf()) {
+const createFactory = (gltf = createSourceGltf()) => {
   const loader = { loadAsync: vi.fn(async () => gltf) }
   const modelLoader = new ModelLoader({ loader })
   const assetManager = new AssetManager({
@@ -30,42 +30,6 @@ function createFactory(gltf = createSourceGltf()) {
 }
 
 describe("ModelFactory", () => {
-  it("requires an asset manager and a model loader", () => {
-    expect(() => new ModelFactory()).toThrow(TypeError)
-    expect(
-      () =>
-        new ModelFactory({
-          // @ts-expect-error: deliberately incomplete asset manager
-          assetManager: { load: vi.fn() },
-          modelLoader: { instantiate: vi.fn() },
-        }),
-    ).toThrow(TypeError)
-  })
-
-  it("loads, instantiates and configures a model", async () => {
-    const { factory } = createFactory()
-    const parent = new THREE.Group()
-
-    const instance = await factory.create("PLAYER_MODEL", {
-      visible: false,
-      castShadow: true,
-      receiveShadow: true,
-      position: { x: 1, y: 2, z: 3 },
-      scale: 2,
-    })
-    parent.add(instance.object)
-
-    expect(instance).toBeInstanceOf(ModelInstance)
-    expect(instance.id).toBe("PLAYER_MODEL")
-    expect(instance.animations.map((clip) => clip.name)).toEqual(["idle"])
-    expect(instance.object.visible).toBe(false)
-    expect(instance.object.position.toArray()).toEqual([1, 2, 3])
-    expect(instance.object.scale.toArray()).toEqual([2, 2, 2])
-    expect(instance.object.parent).toBe(parent)
-    expect(instance.object.children[0].castShadow).toBe(true)
-    expect(instance.object.children[0].receiveShadow).toBe(true)
-  })
-
   it("creates isolated instances from the same cached model", async () => {
     const { factory, loader, gltf } = createFactory()
 

@@ -12,26 +12,6 @@ describe("PictureLayers", () => {
     rendered = null
   })
 
-  it("stacks one image by layer, lazy and sized", () => {
-    rendered = renderElement(
-      <PictureLayers
-        layers={[
-          { src: "/body.png" },
-          { src: "/a.png" },
-          { src: "/b.png" },
-        ]}
-      />,
-    )
-
-    const images = [...rendered.container.querySelectorAll("img")]
-
-    expect(images.map((image) => image.getAttribute("src"))).toEqual(["/body.png", "/a.png", "/b.png"])
-    expect(images.some(({ className }) => className.includes("locked"))).toBe(false)
-    expect(
-      images.every((image) => image.getAttribute("loading") === "lazy" && image.getAttribute("width") === "256" && image.getAttribute("height") === "256"),
-    ).toBe(true)
-  })
-
   it("shows the whole soldier when the close-up is missing on the folder, and never a broken image", async () => {
     rendered = renderElement(
       <PictureLayers

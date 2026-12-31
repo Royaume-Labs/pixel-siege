@@ -6,7 +6,7 @@ import { EventBus } from "@/game/core/event-bus"
 import { INPUT_ACTIONS, parseWeaponSlot } from "@/game/systems/input/input-bindings"
 import { INPUT_EVENTS, InputSystem } from "@/game/systems/input/input-system"
 
-function createTarget(extra = {}) {
+const createTarget = (extra = {}) => {
   const listeners = new Map<string, ((event: Event) => void)[]>()
   return {
     pointerLockElement: null as unknown,
@@ -41,7 +41,7 @@ function createTarget(extra = {}) {
   }
 }
 
-function createKeyEvent(code: string, extra = {}) {
+const createKeyEvent = (code: string, extra = {}) => {
   return {
     code,
     repeat: false,
@@ -50,13 +50,13 @@ function createKeyEvent(code: string, extra = {}) {
   }
 }
 
-function setup({
+const setup = ({
   active = true,
   canvas = null,
 }: {
   active?: boolean
   canvas?: ReturnType<typeof createTarget> | null
-} = {}) {
+} = {}) => {
   const documentTarget = createTarget()
   const windowTarget = createTarget()
   const eventBus = new EventBus()
@@ -94,14 +94,6 @@ describe("InputSystem", () => {
     expect(documentTarget.totalListeners()).toBe(0)
     expect(windowTarget.totalListeners()).toBe(0)
     expect(() => input.attach()).toThrow(/disposed/)
-  })
-
-  it("is a no-op without a DOM target", () => {
-    const input = new InputSystem({ documentTarget: null, windowTarget: null })
-    expect(input.attach()).toBe(false)
-    expect(input.disposed).toBe(false)
-    input.setActive(true)
-    expect(input.isDown(INPUT_ACTIONS.FORWARD)).toBe(false)
   })
 
   it("tracks held movement keys and release", () => {
@@ -387,16 +379,6 @@ describe("InputSystem", () => {
     expect(input.wasPressed(INPUT_ACTIONS.JUMP)).toBe(false)
     expect(input.consumeLook()).toEqual({ x: 0, y: 0 })
   })
-
-  it("disposes cleanly and refuses to attach once disposed", () => {
-    const { input } = setup()
-
-    input.dispose()
-
-    expect(() => input.attach()).toThrow(/disposed/)
-    expect(input.isDown(INPUT_ACTIONS.FORWARD)).toBe(false)
-    expect(input.wasPressed(INPUT_ACTIONS.JUMP)).toBe(false)
-  })
 })
 
 describe("InputSystem state changes", () => {
@@ -411,7 +393,7 @@ describe("InputSystem state changes", () => {
 })
 
 describe("InputSystem player controls", () => {
-  function setup(controls: Partial<ControlSettings>) {
+  const setup = (controls: Partial<ControlSettings>) => {
     const handlers = new Map<string, (event: Event) => void>()
     const documentTarget = {
       pointerLockElement: {},

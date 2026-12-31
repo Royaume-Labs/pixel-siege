@@ -27,7 +27,7 @@ const formatNumber = new Intl.NumberFormat("fr-FR").format
  * a player gives to whom they want; every game is listed for all, and the
  * games belong to the server, never to the player who opened them.
  */
-export function MultiplayerScreen({ onHost, onJoin, previousCode = "", onBack }: MultiplayerScreenProps) {
+export const MultiplayerScreen = ({ onHost, onJoin, previousCode = "", onBack }: MultiplayerScreenProps) => {
   const [page, setPage] = useState<Page>("menu")
   const back = () => setPage("menu")
 
@@ -60,7 +60,7 @@ export function MultiplayerScreen({ onHost, onJoin, previousCode = "", onBack }:
 }
 
 /** A game of one's own, private unless said otherwise. */
-function HostPage({ onHost, onBack }: Pick<MultiplayerScreenProps, "onHost" | "onBack">) {
+const HostPage = ({ onHost, onBack }: Pick<MultiplayerScreenProps, "onHost" | "onBack">) => {
   const [open, setOpen] = useState(false)
 
   useEscape(onBack)
@@ -92,14 +92,14 @@ function HostPage({ onHost, onBack }: Pick<MultiplayerScreenProps, "onHost" | "o
 }
 
 /** The code a friend gave. */
-function CodePage({ onJoin, previousCode = "", onBack }: Pick<MultiplayerScreenProps, "onJoin" | "previousCode" | "onBack">) {
+const CodePage = ({ onJoin, previousCode = "", onBack }: Pick<MultiplayerScreenProps, "onJoin" | "previousCode" | "onBack">) => {
   const [code, setCode] = useState(previousCode)
   const trimmed = code.trim().toUpperCase()
   const again = trimmed === previousCode
 
   useEscape(onBack)
 
-  function handleJoin(event: FormEvent) {
+  const handleJoin = (event: FormEvent) => {
     event.preventDefault()
     if (trimmed) onJoin?.(trimmed)
   }
@@ -124,7 +124,7 @@ function CodePage({ onJoin, previousCode = "", onBack }: Pick<MultiplayerScreenP
  * Every game of the server: anybody's to look at, the ones of this browser to
  * come back to. A private game keeps its code from whoever never played in it.
  */
-function GamesPage({ onJoin, onBack }: Pick<MultiplayerScreenProps, "onJoin" | "onBack">) {
+const GamesPage = ({ onJoin, onBack }: Pick<MultiplayerScreenProps, "onJoin" | "onBack">) => {
   const { rooms, failed } = useRooms()
   const now = Date.now()
 

@@ -28,13 +28,13 @@ export interface TouchControlsProps {
   online: boolean
 }
 
-function capture(event: PointerEvent) {
+const capture = (event: PointerEvent) => {
   event.preventDefault()
   event.currentTarget.setPointerCapture?.(event.pointerId)
 }
 
 /** Drags of one finger, as moves since the previous event. */
-function useDrag(input: TouchInput) {
+const useDrag = (input: TouchInput) => {
   const last = useRef(
     new Map<
       number,
@@ -63,7 +63,7 @@ function useDrag(input: TouchInput) {
 }
 
 /** The movement stick, centred where the thumb lands. */
-function Stick({ input }: { input: TouchInput }) {
+const Stick = ({ input }: { input: TouchInput }) => {
   const origin = useRef<{
     id: number
     x: number
@@ -72,7 +72,7 @@ function Stick({ input }: { input: TouchInput }) {
   const held = useRef(new Set<BindableAction>())
   const [knob, setKnob] = useState({ x: 0, y: 0 })
 
-  function hold(wanted: Partial<Record<BindableAction, boolean>>) {
+  const hold = (wanted: Partial<Record<BindableAction, boolean>>) => {
     for (const [action, down] of Object.entries(wanted) as [BindableAction, boolean][]) {
       if (down === held.current.has(action)) continue
 
@@ -86,7 +86,7 @@ function Stick({ input }: { input: TouchInput }) {
     }
   }
 
-  function move(event: PointerEvent) {
+  const move = (event: PointerEvent) => {
     const from = origin.current
 
     if (from?.id !== event.pointerId) return
@@ -99,7 +99,7 @@ function Stick({ input }: { input: TouchInput }) {
     hold({ "move-forward": y < -DEAD_ZONE, "move-backward": y > DEAD_ZONE, "move-left": x < -DEAD_ZONE, "move-right": x > DEAD_ZONE })
   }
 
-  function end(event: PointerEvent) {
+  const end = (event: PointerEvent) => {
     if (origin.current?.id !== event.pointerId) return
 
     origin.current = null
@@ -132,14 +132,14 @@ function Stick({ input }: { input: TouchInput }) {
  * On-screen controls of a run: a stick on the left, the view dragged anywhere
  * else and the actions under the right thumb.
  */
-export function TouchControls({ input, arrival, interact, station, online }: TouchControlsProps) {
+export const TouchControls = ({ input, arrival, interact, station, online }: TouchControlsProps) => {
   const drag = useDrag(input)
   const [more, setMore] = useState(false)
   const [aiming, setAiming] = useState(() => input.isDown("aim"))
 
   /** Held while the finger stays; `look` lets the same finger aim around. */
-  function button(action: BindableAction, label: string, name: string = action, look = false) {
-    function end(event: PointerEvent) {
+  const button = (action: BindableAction, label: string, name: string = action, look = false) => {
+    const end = (event: PointerEvent) => {
       drag.stop(event)
       input.releaseTouch(action)
     }

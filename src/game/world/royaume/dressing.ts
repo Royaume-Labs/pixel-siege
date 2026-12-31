@@ -82,13 +82,13 @@ const QUARTERS: Record<string, readonly [number, readonly ModelName[]]> = {
 }
 
 /** A vector of the model turned by quarter turns, as three.js turns it. */
-function turned(x: number, z: number, turn: number): [number, number] {
+const turned = (x: number, z: number, turn: number): [number, number] => {
   for (let k = 0; k < turn % 4; k++) [x, z] = [z, -x]
 
   return [x, z]
 }
 
-function footprint({ name, x, z, turn, scale }: Prop): Rect {
+const footprint = ({ name, x, z, turn, scale }: Prop): Rect => {
   const [x0, x1, , z0, z1] = MODELS[name]
   const [ax, az] = turned(x0, z0, turn)
   const [bx, bz] = turned(x1, z1, turn)
@@ -96,7 +96,7 @@ function footprint({ name, x, z, turn, scale }: Prop): Rect {
 }
 
 /** The footprints standing so far, to keep the decor out of them. */
-function index() {
+const index = () => {
   const cells = new Map<string, Rect[]>()
   const each = ([x0, z0, x1, z1]: Rect, then: (key: string) => boolean | void) => {
     for (let i = Math.floor(x0 / CELL); i <= Math.floor(x1 / CELL); i++)
@@ -121,7 +121,7 @@ function index() {
 
 const isHouse = (name: ModelName) => name.includes("_house") || /_v\d\d$/.test(name)
 
-export function dressKingdom(props: readonly Prop[]) {
+export const dressKingdom = (props: readonly Prop[]) => {
   const taken = index()
 
   for (const prop of props) taken.add(footprint(prop))

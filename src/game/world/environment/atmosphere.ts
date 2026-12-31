@@ -12,7 +12,7 @@ export interface Atmosphere {
 }
 
 /** @param hour Hour to stay at, for development. */
-export function atmosphereAt(time: number, hour?: number): Atmosphere {
+export const atmosphereAt = (time: number, hour?: number): Atmosphere => {
   // The kingdom is reached by night, then the days go by.
   const now = hour ?? (NIGHT_START + (time * 24) / DAY_SECONDS) % 24
   return {

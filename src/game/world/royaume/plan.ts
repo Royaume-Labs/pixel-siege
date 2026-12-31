@@ -50,7 +50,7 @@ const LAMPS = new Set<ModelName>(["iron_street_lamp", "lantern_post"])
 
 const rows = (list: string) => list.split(",").map((row) => row.split(" ").map(Number))
 
-export function planKingdom(): KingdomScene {
+export const planKingdom = (): KingdomScene => {
   const names = Object.keys(MODELS) as ModelName[]
   const glows: Light[] = []
   const pools: Light[] = []

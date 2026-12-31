@@ -24,7 +24,7 @@ import { PlayerWeaponView, drawOnTop, reachOffScreen } from "@/game/render/weapo
 
 describe("reachOffScreen", () => {
   /** The bone of an arm, with a sleeve mesh under it. */
-  function arm(sleeve: string) {
+  const arm = (sleeve: string) => {
     const mesh = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.3, 0.2).translate(0, -0.1, 0))
     mesh.name = sleeve
     const bone = new THREE.Object3D()

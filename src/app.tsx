@@ -68,7 +68,7 @@ import { WebglScreen } from "@/ui/screens/webgl-screen"
 /** The page that renders the pictures of the wardrobe once: development alone, left out of the production bundle. */
 const PicturesExport = import.meta.env.DEV ? lazy(async () => ({ default: (await import("@/ui/screens/pictures-export")).PicturesExport })) : null
 
-export function App({ profile }: { profile: DiscordProfile | null }) {
+export const App = ({ profile }: { profile: DiscordProfile | null }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const [wallet] = useState(() => new RoyWallet())
   const [roy, setRoy] = useState<number | null>(null)

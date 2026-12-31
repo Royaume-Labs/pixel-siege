@@ -12,7 +12,7 @@ export type Environment = Readonly<Record<string, string | undefined>>
  * What `GET /api/webrtc` answers, from `TURN_URLS` (addresses, comma-separated),
  * `TURN_USERNAME` and `TURN_CREDENTIALS`. Only STUN when the TURN is not set.
  */
-export function webrtcConfig(env: Environment): { iceServers: RTCIceServer[] } {
+export const webrtcConfig = (env: Environment): { iceServers: RTCIceServer[] } => {
   const urls = (env.TURN_URLS ?? "")
     .split(",")
     .map((url) => url.trim())
@@ -38,7 +38,7 @@ const withUrls = (server: unknown): server is RTCIceServer => {
 }
 
 /** The list to create a peer connection with: the server's, or STUN alone. */
-export function iceServersFrom(answer: unknown): RTCIceServer[] {
+export const iceServersFrom = (answer: unknown): RTCIceServer[] => {
   const servers = (answer as { iceServers?: unknown } | null)?.iceServers
 
   const kept = Array.isArray(servers) ? servers.filter(withUrls) : []

@@ -51,7 +51,7 @@ const profile: Profile = {
 afterEach(() => vi.unstubAllGlobals())
 
 /** A server answering each route by its status and body. */
-function serve(
+const serve = (
   routes: Record<
     string,
     {
@@ -59,7 +59,7 @@ function serve(
       body?: object
     }
   >,
-) {
+) => {
   const calls: {
     url: string
     init?: RequestInit
@@ -81,7 +81,7 @@ function serve(
   return calls
 }
 
-function mount() {
+const mount = () => {
   let latest: ReturnType<typeof useProfile> | null = null
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true)
   const root = createRoot(document.createElement("div"))

@@ -13,7 +13,7 @@ import { createRunSystems, disposeRunSystems } from "@/game/run/run-systems"
 import type { SavedGame } from "@/shared/types/saved-game"
 
 /** The player, the systems and the views of a run, before its arrival. */
-export function prepareRun(game: Game, seed: string) {
+export const prepareRun = (game: Game, seed: string) => {
   game.squad.clear()
   game.chances.reset()
   game.discoveries.reset()
@@ -43,7 +43,7 @@ export function prepareRun(game: Game, seed: string) {
 }
 
 /** The run is over, or another one starts: nothing of it stays but the main weapon it ended with. */
-export function teardownRun(game: Game) {
+export const teardownRun = (game: Game) => {
   // Read before the player goes: the interface may still ask the class to take it.
   keepClassMain(game)
   game.squad.leave()
@@ -71,7 +71,7 @@ export function teardownRun(game: Game) {
  * is taken here, then the run is prepared, its arrival armed, and the state
  * entered. The state it comes from is checked by the game.
  */
-export function enterRun(game: Game, seed: string, { weapons, difficulty = "normal", session = null, drop = null, profile, classKit }: RunOptions = {}) {
+export const enterRun = (game: Game, seed: string, { weapons, difficulty = "normal", session = null, drop = null, profile, classKit }: RunOptions = {}) => {
   game.seed = seed
   teardownRun(game)
   game.session = session
@@ -91,7 +91,7 @@ export function enterRun(game: Game, seed: string, { weapons, difficulty = "norm
 }
 
 /** Starts the waves of the run, at the one of `save` when there is one. */
-export function startWavesOf(game: Game, save?: SavedGame) {
+export const startWavesOf = (game: Game, save?: SavedGame) => {
   // The waves of a guest are those of its host.
   if (game.link?.role === "guest") return
   if (!game.progression || game.progression.phase !== "idle") return

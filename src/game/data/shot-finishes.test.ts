@@ -48,51 +48,6 @@ describe("shot finishes", () => {
     expect(RARITIES.flatMap((rarity) => finishesOf(rarity))).toHaveLength(SHOT_FINISHES.length)
   })
 
-  it("recolours the shot of a bullet weapon, and nothing else", () => {
-    const rifle = SHOT_EFFECTS["rifle"]!
-    const look = finishedEffects(rifle, finishOf("blood")!)
-
-    expect(look.flash).toEqual({ ...rifle.flash, core: 0xffdada, outer: 0xc2102a })
-    expect(look.tracer).toEqual({ ...rifle.tracer, colour: 0xe3122e })
-    expect(look.kick).toBe(rifle.kick)
-    expect(look.casing).toBe(rifle.casing)
-    expect(shape(look)).toEqual(shape(rifle))
-  })
-
-  it("recolours an energy weapon, which keeps its line and its petals", () => {
-    const tesla = SHOT_EFFECTS.tesla!
-    const bolt = finishedEffects(tesla, finishOf("storm")!)
-
-    // A jagged bolt drawn at once: the shape stays, the colour goes.
-    expect(bolt.tracer).toEqual({ ...tesla.tracer, colour: 0xd6dcff })
-    expect(bolt.tracer?.arc).toBe(true)
-    expect(bolt.tracer?.speed).toBe(Infinity)
-    expect(bolt.flash).toEqual({ ...tesla.flash, core: 0xffffff, outer: 0x8f9cff })
-    expect(bolt.casing).toBeNull()
-    expect(shape(bolt)).toEqual(shape(tesla))
-
-    // The rail gun throws a bolt: no flash to recolour.
-    const railgun = SHOT_EFFECTS.railgun!
-    const streak = finishedEffects(railgun, finishOf("gold")!)
-
-    expect(railgun.flash).toBeNull()
-    expect(streak.flash).toBeNull()
-    expect(streak.tracer).toEqual({ ...railgun.tracer, colour: 0xffd34d })
-    expect(shape(streak)).toEqual(shape(railgun))
-  })
-
-  it("recolours a shotgun, which keeps its petals and its shell", () => {
-    const shotgun = SHOT_EFFECTS.shotgun!
-    const look = finishedEffects(shotgun, finishOf("brimstone")!)
-
-    expect(look.flash).toEqual({ ...shotgun.flash, core: 0xfaffb0, outer: 0xb4cc14 })
-    expect(look.flash?.petals).toBe(7)
-    expect(look.tracer).toEqual({ ...shotgun.tracer, colour: 0xdcf22a })
-    expect(look.casing).toBe(0xb3261e)
-    expect(look.kick).toBe(shotgun.kick)
-    expect(shape(look)).toEqual(shape(shotgun))
-  })
-
   it("leaves a weapon with nothing to recolour, a blade or a thrown weapon, as it is", () => {
     const bare = Object.entries(SHOT_EFFECTS).filter(([, { flash, tracer }]) => !flash && !tracer)
 

@@ -11,7 +11,7 @@ export const PURCHASE_REFUSALS: Readonly<Record<string, string>> = {
  * A purchase in two clicks: the question, then the answer of the server as a
  * note, and the announcement of what was paid. Never in one click.
  */
-export function usePurchase<Result extends string = WardrobePurchase>(buy: () => Promise<Result | "failed">) {
+export const usePurchase = <Result extends string = WardrobePurchase>(buy: () => Promise<Result | "failed">) => {
   const [asking, setAsking] = useState(false)
   const [buying, setBuying] = useState(false)
   const [note, setNote] = useState<ReactNode>("")

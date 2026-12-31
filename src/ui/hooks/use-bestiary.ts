@@ -11,7 +11,7 @@ export interface BestiaryRecord {
 }
 
 /** Stored as text so that the snapshot stays stable between renders. */
-function read() {
+const read = () => {
   try {
     return window.localStorage.getItem(KEY) ?? "{}"
   } catch {
@@ -20,7 +20,7 @@ function read() {
   }
 }
 
-export function parseBestiary(text: string): BestiaryRecord {
+export const parseBestiary = (text: string): BestiaryRecord => {
   try {
     const saved = JSON.parse(text) as Partial<BestiaryRecord> | null
     return {
@@ -35,7 +35,7 @@ export function parseBestiary(text: string): BestiaryRecord {
   }
 }
 
-function write(record: BestiaryRecord) {
+const write = (record: BestiaryRecord) => {
   try {
     window.localStorage.setItem(KEY, JSON.stringify(record))
   } catch {
@@ -46,7 +46,7 @@ function write(record: BestiaryRecord) {
 }
 
 /** Records a zombie met. `true` the very first time only. */
-export function saveZombieSeen(kind: string, wave: number) {
+export const saveZombieSeen = (kind: string, wave: number) => {
   const record = parseBestiary(read())
   const discovery = !(kind in record.kills)
 
@@ -58,17 +58,17 @@ export function saveZombieSeen(kind: string, wave: number) {
   return discovery
 }
 
-export function saveZombieKill(kind: string) {
+export const saveZombieKill = (kind: string) => {
   const record = parseBestiary(read())
   record.kills[kind] = (record.kills[kind] ?? 0) + 1
   write(record)
 }
 
-function subscribe(listener: () => void) {
+const subscribe = (listener: () => void) => {
   listeners.add(listener)
   return () => listeners.delete(listener)
 }
 
-export function useBestiary() {
+export const useBestiary = () => {
   return parseBestiary(useSyncExternalStore(subscribe, read))
 }

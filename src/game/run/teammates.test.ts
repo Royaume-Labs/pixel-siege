@@ -15,7 +15,7 @@ const SEAT_SKINS: Record<number, SkinLoadout> = {
   1: { rifle: "desert-royal", pistol: "classic" },
 }
 
-function standIn(id: number) {
+const standIn = (id: number) => {
   const player = new Player({ id, events: new EventBus() })
   player.look = { helmet: "gendarmerie_helmet_01" }
   return remotePlayer(id - 1, playerRow(player))

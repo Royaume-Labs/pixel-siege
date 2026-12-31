@@ -5,7 +5,7 @@
 import * as THREE from "three"
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js"
 
-export function mergeStatic(root: THREE.Object3D, clips: readonly THREE.AnimationClip[]): THREE.BufferGeometry[] {
+export const mergeStatic = (root: THREE.Object3D, clips: readonly THREE.AnimationClip[]): THREE.BufferGeometry[] => {
   const animated = new Set(clips.flatMap((clip) => clip.tracks.map((track) => THREE.PropertyBinding.parseTrackName(track.name).nodeName)))
   const merged: THREE.BufferGeometry[] = []
   const groups: THREE.Object3D[] = []

@@ -9,13 +9,16 @@ const world = (free: (x: number, z: number) => boolean): StationWorld => ({
 })
 
 /** Whether `point` lies inside the triangle `a b c`. */
-const inside = (point: {
-  x: number
-  z: number
-}, ...[a, b, c]: {
-  x: number
-  z: number
-}[]) => {
+const inside = (
+  point: {
+    x: number
+    z: number
+  },
+  ...[a, b, c]: {
+    x: number
+    z: number
+  }[]
+) => {
   const cross = (
     p: {
       x: number

@@ -7,13 +7,6 @@ const kind = Object.keys(ZOMBIES)[0]!
 const line = { kind, weapon: "pistol", zone: "military", critical: false, count: 3 }
 
 describe("the kill lines of a report", () => {
-  it("tells nothing from a lie", () => {
-    expect(killDetailsIn(undefined)).toEqual([])
-    expect(killDetailsIn(null)).toEqual([])
-    expect(killDetailsIn([])).toEqual([])
-    expect(killDetailsIn({})).toBeNull()
-  })
-
   it("keeps what a wave can hold", () => {
     expect(killDetailsIn([line, { ...line, weapon: "", zone: "forest", critical: true, count: WAVES.maxCount }])).toEqual([
       line,

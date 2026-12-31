@@ -158,7 +158,7 @@ export class EnemyBehaviourRegistry {
   }
 }
 
-export function createEnemyBehaviourRegistry() {
+export const createEnemyBehaviourRegistry = () => {
   const registry = new EnemyBehaviourRegistry()
 
   for (const behaviour of [chase, zombieAttack, separation, avoidObstacles]) {

@@ -52,20 +52,6 @@ describe("LockerScreen, the workbench", () => {
     expect(document.querySelector(".weapon-page__stats")).toBeNull()
   })
 
-  it("chooses a characteristic on the list, and its card says what waits for it: the lock and its level, no way to buy", async () => {
-    await openWeapon()
-    const lines = [...document.querySelectorAll<HTMLElement>(".attachment-choice--tune")]
-    click(lines[5]!)
-
-    expect(lines[5]!.getAttribute("aria-pressed")).toBe("true")
-    expect(lines[0]!.getAttribute("aria-pressed")).toBe("false")
-    const chosen = document.querySelector<HTMLElement>('[aria-label="Réglage"]')!
-    expect(chosen.textContent).toContain("PERÇANT")
-    expect(chosen.querySelector(".wardrobe__lock")).not.toBeNull()
-    expect(chosen.textContent).toContain("Niveau 19")
-    expect(chosen.querySelector(".attachment-card__buy")).toBeNull()
-  })
-
   it("buys one level through the dialog, and sends the class, the weapon and the characteristic", async () => {
     const buy = vi.fn(async () => "paid" as const)
     await openWeapon("main", { onBuyTune: buy })

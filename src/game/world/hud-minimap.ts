@@ -9,7 +9,7 @@ const RADIUS = 48
 const WALL_HEIGHT = 2
 
 /** Positions within the minimap, in its own space. */
-export function minimapPoints<
+export const minimapPoints = <
   T extends {
     x: number
     z: number
@@ -23,14 +23,14 @@ export function minimapPoints<
     x: number
     z: number
   },
-) {
+) => {
   const scale = MAP_SIZE_PX / (RADIUS * 2)
   return points
     .filter((p) => Math.abs(p.x - x) < RADIUS && Math.abs(p.z - z) < RADIUS)
     .map((point) => ({ point, x: Math.round((point.x - x + RADIUS) * scale), y: Math.round((point.z - z + RADIUS) * scale) }))
 }
 
-export function minimapAround(
+export const minimapAround = (
   world: Pick<World, "colliders">,
   {
     x,
@@ -39,7 +39,7 @@ export function minimapAround(
     x: number
     z: number
   },
-): HudSurroundings {
+): HudSurroundings => {
   const scale = MAP_SIZE_PX / (RADIUS * 2)
   const rect = (minx: number, maxx: number, minz: number, maxz: number): MapRect => ({
     x: Math.round((minx - x + RADIUS) * scale),
@@ -69,7 +69,7 @@ export const WHOLE_MAP_SIZE = 256
 const wholeWalls = new WeakMap<object, MapRect[]>()
 
 /** Everything the big map shows: the walls once, and where the run stands. */
-export function wholeMap(
+export const wholeMap = (
   world: Pick<World, "colliders" | "halfExtent">,
   player: {
     x: number
@@ -90,7 +90,7 @@ export function wholeMap(
     z: number
     content: string
   }[],
-): HudWholeMap {
+): HudWholeMap => {
   let walls = wholeWalls.get(world.colliders)
 
   if (!walls) {

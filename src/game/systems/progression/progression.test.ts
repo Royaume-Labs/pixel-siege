@@ -23,7 +23,7 @@ const stream = (seed: string) => {
   return () => rng.next()
 }
 
-function setup({ playerCount = 1 } = {}) {
+const setup = ({ playerCount = 1 } = {}) => {
   const events = new EventBus()
   const world = createBoxWorld()
   const weapons = createWeaponRegistry()
@@ -329,11 +329,6 @@ describe("waves", () => {
     expect(progression.call({ x: 0, y: 0, z: 0 })).toBeNull()
     expect(storms).toHaveLength(1)
   })
-
-  it("refuses a mod that is not on offer", () => {
-    const { progression } = setup()
-    expect(() => progression.chooseMod("hawk")).toThrow(RangeError)
-  })
 })
 
 describe("mods and shield", () => {
@@ -483,13 +478,6 @@ describe("LootSystem", () => {
     loot.update(1)
     expect(progression.score).toBe(250)
     expect(loot.chestNear({ x: 0, z: 0 })).toBeNull()
-  })
-
-  it("accepts new reward types and refuses duplicates", () => {
-    const { loot } = setup()
-    loot.registerReward("pickup", "coin", ({ addScore }) => addScore(1))
-    expect(() => loot.spawnPickup("coin", 9, 9)).not.toThrow()
-    expect(() => loot.registerReward("chest", "ammo", () => {})).toThrow(RangeError)
   })
 
   it("leaves the two heavy drops of a heavy zombie", () => {

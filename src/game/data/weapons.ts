@@ -264,13 +264,13 @@ const MACHINE_GUN: WeaponDefinition = {
 }
 
 /** A catalogue weapon: the numbers of its base, changed by its own. */
-function fromArsenal({ base, ...own }: ArsenalEntry): WeaponDefinition {
+const fromArsenal = ({ base, ...own }: ArsenalEntry): WeaponDefinition => {
   const row = BASE_WEAPONS.find(({ id }) => id === base) ?? MACHINE_GUN
   return { ...row, ...own }
 }
 
 /** A weapon of the kingdom is shown under the name of its model. */
-function inKingdomColours(row: WeaponDefinition): WeaponDefinition {
+const inKingdomColours = (row: WeaponDefinition): WeaponDefinition => {
   const arm = KINGDOM_ARMS[row.id]
 
   if (!arm) return row

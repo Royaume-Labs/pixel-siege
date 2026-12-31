@@ -11,7 +11,7 @@ export interface Heard {
   pan: number
 }
 
-export function spatialize(listener: VoiceScene["listener"], speaker: VoicePosition | undefined, range: number): Heard {
+export const spatialize = (listener: VoiceScene["listener"], speaker: VoicePosition | undefined, range: number): Heard => {
   // Outside a run, or before the speaker is known to the game.
   if (!listener || !speaker)
     return {

@@ -33,7 +33,7 @@ export type Welcome = {
   reason: string
 }
 
-function parseObject(text: string): Record<string, unknown> | null {
+const parseObject = (text: string): Record<string, unknown> | null => {
   try {
     const value: unknown = JSON.parse(text)
     return value !== null && typeof value === "object" ? (value as Record<string, unknown>) : null
@@ -42,7 +42,7 @@ function parseObject(text: string): Record<string, unknown> | null {
   }
 }
 
-export function parseHello(text: string): Hello | null {
+export const parseHello = (text: string): Hello | null => {
   const value = parseObject(text)
   // What lets a player find their seat again.
   const player = typeof value?.player === "string" && /^[0-9a-f]{32}$/.test(value.player) ? value.player : undefined
@@ -60,14 +60,14 @@ export function parseHello(text: string): Hello | null {
 }
 
 /** One line, without control characters. */
-function chatText(text: string) {
+const chatText = (text: string) => {
   return text
     .replace(/\p{Cc}/gu, " ")
     .trim()
     .slice(0, MAX_CHAT_LENGTH)
 }
 
-export function parsePlayerMessage(text: string): PlayerMessage | null {
+export const parsePlayerMessage = (text: string): PlayerMessage | null => {
   const value = parseObject(text)
 
   if (value?.type === "start-run" && typeof value.seed === "string" && typeof value.difficulty === "string") {

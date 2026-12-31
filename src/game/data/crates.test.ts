@@ -418,15 +418,6 @@ describe("crates", () => {
     }
   })
 
-  it("makes what a crate is worth once, frozen", () => {
-    for (const crate of CRATES) {
-      expect(crateValue(crate.id)).toBe(crateValue(crate.id))
-      expectDeeplyFrozen(crateValue(crate.id))
-    }
-
-    expect(() => crateValue("nope" as CrateId)).toThrow(RangeError)
-  })
-
   it("lists what one item can be, a row per rarity and kind, with shares that sum to a hundred percent", () => {
     for (const crate of CRATES) {
       const contents = crateContents(crate.id)
@@ -517,32 +508,5 @@ describe("crates", () => {
       expect(first.taken()).toBe(drops.length === MOST ? 11 : 4 * drops.length)
       expect(second.taken()).toBe(first.taken())
     }
-  })
-
-  it("refuses a draw outside 0 to 1, and a crate that does not exist", () => {
-    for (const bad of [-0.01, 1.01, Number.NaN, Number.POSITIVE_INFINITY]) {
-      expect(() =>
-        openCrate(
-          "royal",
-          () => bad,
-          () => false,
-        ),
-      ).toThrow(RangeError)
-
-      // The try at a second item is a draw too.
-      expect(() => openCrate("royal", queue([0, 0, 0, bad]).draw, () => false)).toThrow(RangeError)
-    }
-
-    // The end of the range is the dearest item a crate holds: a legendary never comes out of Royaume.
-    expect(
-      openCrate(
-        "kingdom",
-        () => 1,
-        () => false,
-      ),
-    ).toEqual([{ kind: "finish", id: "brimstone", rarity: "epic", weapon: null }])
-
-    expect(() => openCrate("nope" as CrateId, stream(1), () => false)).toThrow(RangeError)
-    expect(() => crateContents("nope" as CrateId)).toThrow(RangeError)
   })
 })

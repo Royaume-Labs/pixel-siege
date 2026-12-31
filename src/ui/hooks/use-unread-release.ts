@@ -12,7 +12,7 @@ export const RELEASE_LATER = "pixel-siege:release-later"
  * release has nothing unread; "Plus tard" keeps the home quiet until the
  * next visit, not the way to the notes.
  */
-export function useUnreadRelease(markdown: string = changelogMarkdown) {
+export const useUnreadRelease = (markdown: string = changelogMarkdown) => {
   const latest = useMemo(() => latestRelease(markdown), [markdown])
   const [read, setRead] = useState(() => kept(window.localStorage, RELEASE_READ) ?? latest?.version)
   const [later, setLater] = useState(() => kept(window.sessionStorage, RELEASE_LATER))

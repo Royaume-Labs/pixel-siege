@@ -1,4 +1,4 @@
-function freeze(value: unknown, seen: WeakSet<WeakKey>): unknown {
+const freeze = (value: unknown, seen: WeakSet<WeakKey>): unknown => {
   if (value === null || typeof value !== "object" || seen.has(value)) {
     return value
   }
@@ -17,7 +17,7 @@ function freeze(value: unknown, seen: WeakSet<WeakKey>): unknown {
  * Plain objects and arrays are frozen in place, nested values first, so a
  * definition table cannot be mutated at any depth.
  */
-export function deepFreeze<T>(value: T): T {
+export const deepFreeze = <T>(value: T): T => {
   if (value === null || typeof value !== "object") {
     return value
   }

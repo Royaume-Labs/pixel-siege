@@ -5,7 +5,7 @@ import { atmosphereAt } from "@/game/world/environment/atmosphere"
 import { KINGDOM_SKY, SkyView, type SkyTarget } from "@/game/render/sky-view"
 
 /** What the sky drives, once drawn at `hour`. */
-function drawn(sky: SkyView, hour: number): SkyTarget {
+const drawn = (sky: SkyView, hour: number): SkyTarget => {
   const target: SkyTarget = {
     scene: new Scene(),
     fog: new FogExp2(0x000000, 0.009),

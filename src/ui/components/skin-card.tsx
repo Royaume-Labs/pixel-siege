@@ -18,7 +18,7 @@ export interface SkinCardProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   glow?: boolean
 }
 
-export function SkinCard({ rarity, picture, name, anim, glow, ...rest }: SkinCardProps) {
+export const SkinCard = ({ rarity, picture, name, anim, glow, ...rest }: SkinCardProps) => {
   return (
     <ShopCard
       rarity={rarity}

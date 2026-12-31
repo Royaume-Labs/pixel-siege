@@ -46,7 +46,7 @@ export const REVIVE_GRACE = 5
 const VALID_VIEWS: ReadonlySet<string> = new Set(Object.values(PLAYER_VIEWS))
 const VALID_POSTURES: ReadonlySet<string> = new Set(Object.values(PLAYER_POSTURES))
 
-function validateView(view: PlayerView) {
+const validateView = (view: PlayerView) => {
   if (!VALID_VIEWS.has(view)) {
     throw new RangeError(`Unknown player view: "${String(view)}"`)
   }

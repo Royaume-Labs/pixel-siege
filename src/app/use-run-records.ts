@@ -11,7 +11,7 @@ import { standingLine } from "@/ui/screens/stats-wording"
  * difficulty, the wave it reached in the chapter; and where the player stands
  * among the others once the run ends, said on the end screen.
  */
-export function useRunRecords(state: GameState, live: HudUpdate | null, difficulty: string) {
+export const useRunRecords = (state: GameState, live: HudUpdate | null, difficulty: string) => {
   const score = live?.run?.score
   useEffect(() => {
     if (state === GAME_STATES.END && score) saveBestScore(difficulty, score)

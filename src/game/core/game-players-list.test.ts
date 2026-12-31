@@ -8,7 +8,7 @@ import { hudReport } from "@/game/run/hud-report"
 import type { HudUpdate } from "@/shared/types/hud"
 
 /** A run under way whose key of the players' list is driven by the test, every HUD it publishes kept. */
-function startedRun() {
+const startedRun = () => {
   const game = new Game({
     loop: { start: vi.fn(), stop: vi.fn() },
     world: createBoxWorld(),

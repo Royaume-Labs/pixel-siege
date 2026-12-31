@@ -16,7 +16,7 @@ export interface ChapterStats {
 const isReach: Check = (value) => Array.isArray(value) && value.length === 2 && isCount(value[0]) && isCount(value[1])
 
 /** @returns The statistics of a chapter, or `null` when `value` is not them: a route answering anything else is as one answering nothing, and nothing is shown. */
-export function parseChapterStats(value: unknown): ChapterStats | null {
+export const parseChapterStats = (value: unknown): ChapterStats | null => {
   // A line a wave at the most: the chapter counts five hundred.
   return isShape({ players: isCount, completed: isCount, waves: isList(600, isReach) })(value) ? (value as ChapterStats) : null
 }
@@ -27,7 +27,7 @@ export interface ProgressReport {
 }
 
 /** Players whose best wave is `wave` or later. */
-export function playersAtWave(stats: ChapterStats, wave: number) {
+export const playersAtWave = (stats: ChapterStats, wave: number) => {
   return stats.waves.reduce((total, [best, count]) => (best >= wave ? total + count : total), 0)
 }
 
@@ -35,7 +35,7 @@ export function playersAtWave(stats: ChapterStats, wave: number) {
  * `count` out of the players of the chapter, in percent. Somebody is never
  * shown as nobody: a share above zero is at least 1.
  */
-export function shareOfPlayers(stats: ChapterStats, count: number) {
+export const shareOfPlayers = (stats: ChapterStats, count: number) => {
   if (!stats.players || !count) return 0
 
   return Math.max(1, Math.round((100 * count) / stats.players))

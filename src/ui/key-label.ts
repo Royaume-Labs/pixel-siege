@@ -25,7 +25,7 @@ const NAMES: Readonly<Record<string, string>> = {
 }
 
 /** French name of a `KeyboardEvent.code` or `Mouse<button>`. */
-export function keyLabel(code: string, layout?: KeyLayout) {
+export const keyLabel = (code: string, layout?: KeyLayout) => {
   if (NAMES[code]) return NAMES[code]
   // Digit rows print symbols on some layouts: name them by their number.
   const digit = /^Digit(\d)$/.exec(code)

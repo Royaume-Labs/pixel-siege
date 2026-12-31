@@ -8,7 +8,7 @@ export interface Draws {
   pick<T>(list: readonly T[]): T
 }
 
-export function draws(seed: number): Draws {
+export const draws = (seed: number): Draws => {
   const rng = new SeededRandom(seed >>> 0)
   const next = () => rng.next()
   const range = (min: number, max: number) => min + next() * (max - min)

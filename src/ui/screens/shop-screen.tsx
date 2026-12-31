@@ -51,7 +51,7 @@ interface SectionsProps extends Pick<ShopScreenProps, "character" | "createShowc
 }
 
 /** What a tile says where the game could not draw its picture: the way in stays. */
-function Missing({ sentence }: { sentence: string }) {
+const Missing = ({ sentence }: { sentence: string }) => {
   return (
     <p className="preview-missing">
       {sentence}
@@ -59,7 +59,7 @@ function Missing({ sentence }: { sentence: string }) {
   )
 }
 
-function Sections({ character, createShowcase, carries, onOpen, onBack }: SectionsProps) {
+const Sections = ({ character, createShowcase, carries, onOpen, onBack }: SectionsProps) => {
   const weapon = useRef<HTMLCanvasElement>(null)
   const soldier = useRef<HTMLCanvasElement>(null)
   const chest = useRef<HTMLCanvasElement>(null)
@@ -134,7 +134,7 @@ function Sections({ character, createShowcase, carries, onOpen, onBack }: Sectio
   )
 }
 
-export function ShopScreen({ weapons, character, crates, createShowcase, at, onBack }: ShopScreenProps) {
+export const ShopScreen = ({ weapons, character, crates, createShowcase, at, onBack }: ShopScreenProps) => {
   /** The shop opened, `null` while the ways in are shown. */
   const [section, setSection] = useState<Section | null>(at ? "character" : null)
   const { onRefresh: readSkins } = weapons

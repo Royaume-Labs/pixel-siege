@@ -12,7 +12,7 @@ export type WardrobeParts = NonNullable<ReturnType<typeof useGame>["wardrobe"]>
  * the player does not own never leaves the shop, not even one kept in the
  * saved look), and what the screens sell and dress the soldier with.
  */
-export function useWardrobeSale(wardrobe: WardrobeParts, savedWardrobe: SavedWardrobe, account: WardrobeOwnership) {
+export const useWardrobeSale = (wardrobe: WardrobeParts, savedWardrobe: SavedWardrobe, account: WardrobeOwnership) => {
   const worn = useMemo(() => ({ look: ownedLook(savedWardrobe.look, account.owned) }), [savedWardrobe.look, account.owned])
   // The wardrobe sells and dresses the soldier with the same pieces.
   const sale = { ...wardrobe, account: account.account, owned: account.owned, onBuy: account.buy, onRefresh: account.refresh }

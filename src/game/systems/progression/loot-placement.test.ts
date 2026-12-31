@@ -13,7 +13,7 @@ import { pickWeaponId, rollChestContent, tierCap, type ChestContent } from "@/ga
 import { LootSystem } from "@/game/systems/progression/loot-system"
 
 /** The chests of a map of 640 m without a wall. */
-function place(players: number) {
+const place = (players: number) => {
   const rng = new SeededRandom(1)
   const loot = new LootSystem({
     events: new EventBus(),
@@ -77,7 +77,7 @@ const SUPPLY: Readonly<Record<string, number>> = {
 const value = ({ type, weaponId, rarity }: ChestContent) => (type === "weapon" ? weaponPrice({ id: weaponId!, rarity: rarity! }, 1) : SUPPLY[type]!)
 
 /** Mean value of the chests of a style over ten thousand of them. */
-function average(style: ChestStyle, weapon = false) {
+const average = (style: ChestStyle, weapon = false) => {
   const rng = new SeededRandom(42)
   let sum = 0
 

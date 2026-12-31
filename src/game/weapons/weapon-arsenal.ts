@@ -14,7 +14,7 @@ import { WeaponRegistry } from "@/game/weapons/weapon-registry"
  * Build a capability registry preloaded with every built-in capability
  * (triggers, deliveries, modifiers, payloads).
  */
-export function createDefaultCapabilityRegistry(): CapabilityRegistry {
+export const createDefaultCapabilityRegistry = (): CapabilityRegistry => {
   const capabilities = new CapabilityRegistry()
 
   for (const [id, capability] of Object.entries(BUILTIN_TRIGGERS)) {
@@ -38,7 +38,7 @@ export function createDefaultCapabilityRegistry(): CapabilityRegistry {
 
 type Profile = (typeof WEAPON_PROFILES)[string]
 
-function buildPayload(row: WeaponRow): CapabilityDescriptor[] {
+const buildPayload = (row: WeaponRow): CapabilityDescriptor[] => {
   const damage = { type: "damage" }
 
   if (row.melee) {
@@ -52,7 +52,7 @@ function buildPayload(row: WeaponRow): CapabilityDescriptor[] {
   return [damage, { type: "explode", radius: blast.radius, damagePlayer: 0 }]
 }
 
-function buildDelivery(row: WeaponRow, profile: Profile) {
+const buildDelivery = (row: WeaponRow, profile: Profile) => {
   const delivery: CapabilityDescriptor = { ...profile.delivery }
 
   if (row.rocket) {
@@ -71,7 +71,7 @@ function buildDelivery(row: WeaponRow, profile: Profile) {
   return delivery
 }
 
-function buildModifiers(profile: Profile) {
+const buildModifiers = (profile: Profile) => {
   const modifiers = (profile.modifiers ?? []) as CapabilityDescriptor[]
   return modifiers.map((modifier) => {
     if (modifier.type === "pellet-falloff") {
@@ -83,7 +83,7 @@ function buildModifiers(profile: Profile) {
 }
 
 /** Definition of one weapon, from its row in `data/weapons.ts`. */
-export function buildWeaponDefinition(row: WeaponRow): WeaponDefinition {
+export const buildWeaponDefinition = (row: WeaponRow): WeaponDefinition => {
   const profile = WEAPON_PROFILES[row.id]
 
   if (!profile) {
@@ -122,7 +122,7 @@ export function buildWeaponDefinition(row: WeaponRow): WeaponDefinition {
 }
 
 /** Definitions of every weapon, in the order of the table. */
-export function buildWeaponDefinitions(): WeaponDefinition[] {
+export const buildWeaponDefinitions = (): WeaponDefinition[] => {
   return WEAPONS.map((row) => buildWeaponDefinition(row))
 }
 
@@ -132,7 +132,7 @@ export function buildWeaponDefinitions(): WeaponDefinition[] {
  * @param options.capabilities Capabilities to build them on; the built-in ones by
  *   default.
  */
-export function createWeaponRegistry({ capabilities }: { capabilities?: CapabilityRegistry } = {}): WeaponRegistry {
+export const createWeaponRegistry = ({ capabilities }: { capabilities?: CapabilityRegistry } = {}): WeaponRegistry => {
   const registry = new WeaponRegistry({ capabilities: capabilities ?? createDefaultCapabilityRegistry() })
 
   for (const definition of buildWeaponDefinitions()) {

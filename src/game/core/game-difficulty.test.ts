@@ -6,7 +6,7 @@ import { createBoxWorld } from "@/game/systems/player/player-test-world"
 import type { HudUpdate } from "@/shared/types/hud"
 
 /** A run under way at a difficulty, every HUD it publishes kept. */
-function startedRun(difficulty: keyof typeof DIFFICULTIES = "normal") {
+const startedRun = (difficulty: keyof typeof DIFFICULTIES = "normal") => {
   const game = new Game({
     loop: { start: vi.fn(), stop: vi.fn() },
     world: createBoxWorld(),

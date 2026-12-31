@@ -20,7 +20,7 @@ let held: {
   reported: ReturnType<typeof useProgressReport>
 } | null = null
 
-function Page({ wave = 0 }: { wave?: number }) {
+const Page = ({ wave = 0 }: { wave?: number }) => {
   const read = useChapterStats()
   const reported = useProgressReport(wave)
   useEffect(() => {
@@ -30,7 +30,7 @@ function Page({ wave = 0 }: { wave?: number }) {
 }
 
 /** Shows the page under `answer`, and lets the route answer. */
-async function shown(answer: string, wave?: number) {
+const shown = async (answer: string, wave?: number) => {
   vi.stubGlobal(
     "fetch",
     vi.fn(
@@ -44,7 +44,7 @@ async function shown(answer: string, wave?: number) {
   const root = createRoot(document.createElement("div"))
   await act(async () => {
     root.render(<Page wave={wave} />)
-    await new Promise((done) => setTimeout(done, 0))
+    await new Promise((resolve) => setTimeout(resolve, 0))
   })
   const seen = held
   act(() => root.unmount())

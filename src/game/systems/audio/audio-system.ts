@@ -63,7 +63,7 @@ const WIND = 0.32
 const REPEAT_GAP = 0.04
 
 /** Volume and stereo place of a sound heard from `listener`. */
-export function hear(listener: Listener, at: Position, range = HEARING) {
+export const hear = (listener: Listener, at: Position, range = HEARING) => {
   const dx = at.x - listener.position.x
   const dz = at.z - listener.position.z
   const distance = Math.hypot(dx, at.y - listener.position.y, dz)
@@ -79,7 +79,7 @@ export function hear(listener: Listener, at: Position, range = HEARING) {
   }
 }
 
-export function voiceOf({ definition }: Speaker): Voice {
+export const voiceOf = ({ definition }: Speaker): Voice => {
   if (definition.heavy) return "heavy"
 
   return definition.speed > 4 ? "quick" : "walker"
@@ -94,7 +94,14 @@ export const audioOf = (events: EventBus, sound: SoundOutput | null | undefined,
   const output = sound === undefined ? (drawn ? new Synth() : null) : sound
   const noise = new SeededRandom(hashSeed("audio"))
 
-  return output && new AudioSystem({ events, output, random: () => noise.next() })
+  return (
+    output &&
+    new AudioSystem({
+      events,
+      output,
+      random: () => noise.next(),
+    })
+  )
 }
 
 export class AudioSystem {

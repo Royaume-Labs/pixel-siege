@@ -18,7 +18,7 @@ export interface BoostChipProps {
  * stock. Shown nowhere when nothing is held and nothing runs. A click opens
  * the boosts.
  */
-export function BoostChip({ boosts, left, onOpen }: BoostChipProps) {
+export const BoostChip = ({ boosts, left, onOpen }: BoostChipProps) => {
   const running = boosts.running
   const stock = heldTotal(boosts)
   const held = stock ?? 0

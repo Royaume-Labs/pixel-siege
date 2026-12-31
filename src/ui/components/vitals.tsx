@@ -44,7 +44,7 @@ export const PRESTIGE_READY = "PRESTIGE PRÊT"
  * beside it, the health and the shield, the endurance, the second wind and
  * the ROY.
  */
-export function Vitals({ name, health, guard = 0, stamina, credits, winds, standing, portrait }: VitalsProps) {
+export const Vitals = ({ name, health, guard = 0, stamina, credits = null, winds, standing, portrait }: VitalsProps) => {
   const [unreadable, setUnreadable] = useState(false)
   const shown = portrait && !unreadable ? portrait : SOLDIER
 
@@ -92,7 +92,7 @@ export function Vitals({ name, health, guard = 0, stamina, credits, winds, stand
           )}
           <span className="vitals__credits hud-figure">
             <RoyIcon />
-            {credits == null ? "–" : formatNumber(credits)} <small>ROY</small>
+            {credits === null ? "–" : formatNumber(credits)} <small>ROY</small>
           </span>
         </p>
       </div>

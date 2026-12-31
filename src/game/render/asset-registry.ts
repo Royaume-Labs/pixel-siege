@@ -65,7 +65,7 @@ export interface AssetRegistry {
  *
  * @returns The asset manager.
  */
-export function registerKnownAssets<Registry extends AssetRegistry>(assetManager: Registry) {
+export const registerKnownAssets = <Registry extends AssetRegistry>(assetManager: Registry) => {
   for (const [id, path] of Object.entries(ASSET_PATHS)) {
     if (!assetManager.has(id)) {
       assetManager.register(id, path, { type: ASSET_TYPES.MODEL })

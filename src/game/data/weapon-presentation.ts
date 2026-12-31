@@ -18,11 +18,18 @@ export interface WeaponPresentation {
   beam: BeamStyle
 }
 
-function weaponPresentation({ sfx, beam }: { sfx: string; beam?: Partial<BeamStyle> }): WeaponPresentation {
+const weaponPresentation = ({ sfx, beam }: { sfx: string; beam?: Partial<BeamStyle> }): WeaponPresentation => {
   return {
     sfx,
     beam: { ...DEFAULT_BEAM, ...(beam ?? {}) },
   }
+}
+
+/** A catalogue weapon sounds and shoots like its base. */
+const withArsenal = (presentations: Record<string, WeaponPresentation>) => {
+  for (const { id, base } of ARSENAL) presentations[id] = presentations[base]!
+
+  return presentations
 }
 
 /** How each weapon sounds and what its shots look like. Gameplay never reads it. */
@@ -53,10 +60,3 @@ export const WEAPON_PRESENTATION: Readonly<Record<string, WeaponPresentation>> =
     grenade: weaponPresentation({ sfx: "melee" }),
   }),
 )
-
-/** A catalogue weapon sounds and shoots like its base. */
-function withArsenal(presentations: Record<string, WeaponPresentation>) {
-  for (const { id, base } of ARSENAL) presentations[id] = presentations[base]!
-
-  return presentations
-}

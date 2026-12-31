@@ -11,7 +11,7 @@ export const WEBRTC_ENDPOINT = "/api/webrtc"
 let asked: Promise<RTCIceServer[]> | null = null
 
 /** The servers the server names, STUN alone when it answers nothing usable. */
-export function iceServers(): Promise<RTCIceServer[]> {
+export const iceServers = (): Promise<RTCIceServer[]> => {
   asked ??= fetch(WEBRTC_ENDPOINT, { signal: AbortSignal.timeout(5000) })
     .then((answer) => (answer.ok ? answer.json() : null))
     .then(iceServersFrom)
@@ -40,7 +40,7 @@ const PROCESSING = { echoCancellation: true, noiseSuppression: true, autoGainCon
  * Asks the browser for the microphone called `name`, the system default when
  * empty or unplugged. Kept by name: device ids can change between visits.
  */
-export async function openMicrophone(name: string) {
+export const openMicrophone = async (name: string) => {
   const { mediaDevices } = navigator
   const stream = await mediaDevices.getUserMedia({ audio: PROCESSING })
 
@@ -61,7 +61,7 @@ export async function openMicrophone(name: string) {
 }
 
 /** Reads the loudness of what goes through `source`, 0 to 100. */
-export function createMeter(source: AudioNode) {
+export const createMeter = (source: AudioNode) => {
   const meter = source.context.createAnalyser()
   source.connect(meter)
   const samples = new Float32Array(meter.fftSize)
@@ -71,7 +71,7 @@ export function createMeter(source: AudioNode) {
   }
 }
 
-export async function openBrowserAudio(name: string, servers: RTCIceServer[]): Promise<BrowserAudio> {
+export const openBrowserAudio = async (name: string, servers: RTCIceServer[]): Promise<BrowserAudio> => {
   const microphone = await openMicrophone(name)
 
   const context = new AudioContext()
@@ -141,7 +141,7 @@ export async function openBrowserAudio(name: string, servers: RTCIceServer[]): P
 }
 
 /** Root mean square of `samples` as 0 to 100: -60 dB to full scale. */
-export function loudness(samples: Float32Array): number {
+export const loudness = (samples: Float32Array): number => {
   let sum = 0
 
   for (const sample of samples) sum += sample * sample

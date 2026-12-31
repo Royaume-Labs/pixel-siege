@@ -12,7 +12,7 @@ const WORDS: readonly (readonly [BlowKind, RegExp])[] = [
   ["wave", /onde/],
 ]
 
-export function blowKind(spec: ZombieSpec, clip: string): BlowKind | null {
+export const blowKind = (spec: ZombieSpec, clip: string): BlowKind | null => {
   const text = spec.lore.blows[clip]?.[1]
 
   if (!text) return null
@@ -33,6 +33,6 @@ const COLOURS: readonly (readonly [RegExp, number])[] = [
   [/smoke|ash|steam|breath|gust/, 0x8d8d95],
 ]
 
-export function blowColour(clip: string, otherwise: number) {
+export const blowColour = (clip: string, otherwise: number) => {
   return COLOURS.find(([name]) => name.test(clip))?.[1] ?? otherwise
 }

@@ -2,7 +2,7 @@ import { useInstallPrompt } from "@/ui/hooks/use-install-prompt"
 import { Button } from "@/ui/components/button"
 
 /** Proposes to keep the game on the home screen, where it has all of it. */
-export function InstallPrompt() {
+export const InstallPrompt = () => {
   const { way, install, dismiss } = useInstallPrompt()
 
   if (!way) return null

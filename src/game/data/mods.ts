@@ -87,7 +87,7 @@ export const MODS: readonly ModDefinition[] = deepFreeze([
 export const modOf = (id: string) => MODS.find((mod) => mod.id === id)
 
 /** Weight of a rarity between two waves, following the wave. */
-export function modRarityWeight(rarity: ModRarity, wave: number): number {
+export const modRarityWeight = (rarity: ModRarity, wave: number): number => {
   const [first, last] = MOD_RARITIES[rarity].weight
   const reach = Math.min(1, Math.max(0, (wave - 1) / 199))
 

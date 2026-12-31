@@ -31,7 +31,7 @@ export type WardrobeShopScreenProps = WardrobeScreenProps & {
   opened?: string
 }
 
-export function WardrobeShopScreen({ collections, onBuyOutfit, onClaimGift, opened: first, onRefresh, onBack, ...rest }: WardrobeShopScreenProps) {
+export const WardrobeShopScreen = ({ collections, onBuyOutfit, onClaimGift, opened: first, onRefresh, onBack, ...rest }: WardrobeShopScreenProps) => {
   /** The skin whose page is open, `null` while the list is shown. */
   const [opened, setOpened] = useState<Outfit | null>(() => (first ? (outfitByKey(first) ?? null) : null))
   /** The piece of that skin whose page is open, `null` while the skin's page is shown. */

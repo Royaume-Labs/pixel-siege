@@ -44,7 +44,7 @@ export interface GameParts {
   reportXp?: (wave: number, difficulty: DifficultyId, kills: number, king?: { mode: PlayMode }) => Promise<XpGain | null>
 }
 
-function toggleMute() {
+const toggleMute = () => {
   const settings = currentSettings()
   const { audio } = settings
   saveSettings({
@@ -58,7 +58,7 @@ const VIEW_KEY = "pixel-siege:view"
 const SAVE_EVERY = 20_000
 
 /** The view the player last played in: the eyes, or behind the shoulder. */
-function savedView(): "first-person" | "third-person" {
+const savedView = (): "first-person" | "third-person" => {
   try {
     return window.localStorage.getItem(VIEW_KEY) === "first-person" ? "first-person" : "third-person"
   } catch {
@@ -66,7 +66,7 @@ function savedView(): "first-person" | "third-person" {
   }
 }
 
-function saveView(view: string) {
+const saveView = (view: string) => {
   try {
     window.localStorage.setItem(VIEW_KEY, view)
   } catch {
@@ -85,7 +85,7 @@ export const PROFILE_WAIT_MS = 1500
  * disposed one. What the profile holds is given again to the same game when
  * it changes; a run under way keeps the kit it started with.
  */
-export function useGame(canvasRef: RefObject<HTMLCanvasElement | null>, { maps, wallet, saves, profileKnown, progression, reportXp }: GameParts) {
+export const useGame = (canvasRef: RefObject<HTMLCanvasElement | null>, { maps, wallet, saves, profileKnown, progression, reportXp }: GameParts) => {
   const [game, setGame] = useState<Game | null>(null)
   const [failed, setFailed] = useState(false)
   const [live, setLive] = useState<HudUpdate | null>(null)
@@ -192,7 +192,6 @@ export function useGame(canvasRef: RefObject<HTMLCanvasElement | null>, { maps, 
       return reportXp(wave, created.difficulty.id, kills, king)
         .then((gain) => {
           if (gain?.levelUps.length) {
-            // There is no level-up sound yet: the discovery of the bestiary stands in for it.
             if (created.state === GAME_STATES.PLAYING) created.playInterfaceSound("discovery")
             setLevelUps((queue) => [...queue, ...gain.levelUps])
           }

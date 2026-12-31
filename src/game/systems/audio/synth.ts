@@ -452,7 +452,7 @@ export class Synth implements SoundOutput {
   }
 }
 
-function loopOf(context: BaseAudioContext, recording: AudioBuffer) {
+const loopOf = (context: BaseAudioContext, recording: AudioBuffer) => {
   const source = context.createBufferSource()
   source.buffer = recording
   source.loop = true
@@ -461,7 +461,7 @@ function loopOf(context: BaseAudioContext, recording: AudioBuffer) {
   return source
 }
 
-function sweep(param: AudioParam, from: number, to: number, start: number, end: number) {
+const sweep = (param: AudioParam, from: number, to: number, start: number, end: number) => {
   param.setValueAtTime(from, start)
   param.exponentialRampToValueAtTime(to, end)
 }

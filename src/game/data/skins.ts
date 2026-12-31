@@ -65,7 +65,7 @@ export const skinsOf = (weapon: string): readonly SkinDefinition[] => BY_WEAPON.
 export const skinOf = (weapon: string, id: string) => skinsOf(weapon).find((skin) => skin.id === id)
 
 /** The files of a skin under `public/`, by `tools/weapons/import-skins.ts`. */
-export function skinFile(weapon: string, id: string, kind: "" | "-glow" | "-icon" = "") {
+export const skinFile = (weapon: string, id: string, kind: "" | "-glow" | "-icon" = "") => {
   const { model } = KINGDOM_ARMS[weapon]!
   return `/assets/textures/skins/${model}/${id}${kind}.png`
 }
@@ -77,7 +77,7 @@ export const skinKey = (weapon: string, id: string) => `${skinOf(weapon, id)?.un
  * Price in ROY, or `null` when this skin is not for sale. A skin of one weapon
  * costs more on a stronger type of weapon.
  */
-export function skinPrice(weapon: string, id: string): number | null {
+export const skinPrice = (weapon: string, id: string): number | null => {
   const skin = skinOf(weapon, id)
 
   if (!skin || id === COMMON_SKIN) return null

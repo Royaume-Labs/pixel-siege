@@ -119,7 +119,7 @@ const glow = (colour = 0xffffff) =>
   })
 
 /** A round soft dot: without it a particle is a square. */
-function dotTexture() {
+const dotTexture = () => {
   const size = 16
   const pixels = new Uint8Array(size * size * 4)
 
@@ -138,7 +138,7 @@ function dotTexture() {
 }
 
 /** A blade of flame: a diamond along +Y, one unit long. */
-function petalGeometry() {
+const petalGeometry = () => {
   const geometry = new THREE.BufferGeometry()
   geometry.setAttribute("position", new THREE.Float32BufferAttribute([0, 0, 0, 0.18, 0.35, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, -0.18, 0.35, 0], 3))
   return geometry

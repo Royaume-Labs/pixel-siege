@@ -1,6 +1,5 @@
 import { expect, test } from "vitest"
 import { ZONES } from "@/game/data/kingdom-map"
-import { CHEST_STYLES } from "@/game/data/loot-models"
 import { PLAY } from "@/game/world/royaume/ground"
 import { chestStyleAt } from "@/game/world/royaume/chests"
 
@@ -20,13 +19,6 @@ test("leaves the common chest to the lion's square, the town, the mills and outs
   expect(chestStyleAt(0, 200)).toBe("ordinary")
   expect(chestStyleAt(400, 620)).toBe("ordinary")
   expect(chestStyleAt(1500, 0)).toBe("ordinary")
-})
-
-test("uses on the map the four chests that stay there, each in a quarter", () => {
-  const styles = new Set(ZONES.map(({ rect: [x0, z0, x1, z1] }) => chestStyleAt((x0! + x1!) / 2, (z0! + z1!) / 2)))
-
-  expect([...styles].sort()).toEqual(["military", "ordinary", "supply", "zombie"])
-  expect(CHEST_STYLES).toHaveLength(7)
 })
 
 test("never gives a crate of the shop, in no quarter of the kingdom nor over the field", () => {

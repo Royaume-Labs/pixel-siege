@@ -11,13 +11,13 @@ import type { Draw } from "@/game/systems/progression/loot-rolls"
 const playerFactor = (players: number) => 1 + (players - 1) * WAVES.countPerExtraPlayer
 
 /** Rolled enemies of a wave; never shrinks as waves go by. */
-function waveSize(wave: number, factor: number) {
+const waveSize = (wave: number, factor: number) => {
   const size = WAVES.countBase + (Math.min(wave, WAVES.earlyWaves) - 1) * WAVES.countPerWave + Math.max(0, wave - WAVES.earlyWaves) * WAVES.lateCountPerWave
   return Math.min(WAVES.maxCount, Math.round(size * factor))
 }
 
 /** Kinds of one wave, in spawn order. */
-export function waveQueue(wave: number, countFactor: number, random: Draw, players = 1, previous?: ReadonlySet<string>) {
+export const waveQueue = (wave: number, countFactor: number, random: Draw, players = 1, previous?: ReadonlySet<string>) => {
   // The last wave is the king and his tiger alone.
   if (wave >= WAVES.total) return [BOSS.king, BOSS.tiger]
 

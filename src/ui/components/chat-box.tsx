@@ -21,7 +21,7 @@ export interface ChatBoxProps {
  * back with the text field. Enter sends, Escape leaves, the arrows recall what
  * was sent.
  */
-export function ChatBox({ lines, open, maxLength, settings, onSend, onClose }: ChatBoxProps) {
+export const ChatBox = ({ lines, open, maxLength, settings, onSend, onClose }: ChatBoxProps) => {
   const [draft, setDraft] = useState("")
   const [sent, setSent] = useState<string[]>([])
   /** Place in `sent` while recalling, `sent.length` on the draft. */
@@ -48,12 +48,12 @@ export function ChatBox({ lines, open, maxLength, settings, onSend, onClose }: C
 
   const shown = open ? lines : lines.filter((line) => now - line.at < FADE_AFTER).slice(-CLOSED_LINES)
 
-  function close() {
+  const close = () => {
     setDraft("")
     onClose()
   }
 
-  function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+  const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     // The screen behind must not read what is typed here.
     event.stopPropagation()
     if (event.key === "Escape") close()

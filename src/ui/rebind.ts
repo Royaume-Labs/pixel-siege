@@ -1,7 +1,7 @@
 import type { BindableAction, Bindings } from "@/shared/constants/controls"
 
 /** `code` moves to the slot of `action` and leaves every other action. */
-export function rebind(bindings: Bindings, action: BindableAction, slot: number, code: string | null): Bindings {
+export const rebind = (bindings: Bindings, action: BindableAction, slot: number, code: string | null): Bindings => {
   const next = Object.fromEntries(Object.entries(bindings).map(([name, codes]) => [name, codes.filter((other) => other !== code)])) as Record<
     BindableAction,
     string[]

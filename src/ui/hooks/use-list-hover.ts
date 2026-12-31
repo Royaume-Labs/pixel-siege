@@ -39,14 +39,14 @@ const placed = (list: HTMLElement, box: DOMRect, square: boolean): CSSProperties
  * card: the canvas takes its exact place, never the name nor a tag. `draw`
  * shows on the preview what the card of `key` shows.
  */
-export function useListHover<T extends { dispose(): void }>(
+export const useListHover = <T extends { dispose(): void }>(
   list: RefObject<HTMLElement | null>,
   /** Absent, the cards keep their picture. */
   create: ((canvas: HTMLCanvasElement) => Promise<T>) | undefined,
   picture: string,
   fit: "box" | "square",
   draw: (preview: T, key: string) => void,
-) {
+) => {
   const canvas = useRef<HTMLCanvasElement>(null)
   const [over, setOver] = useState<Over | null>(null)
   const { preview, failed } = useLivePreview(create, canvas, nothing)
@@ -66,7 +66,9 @@ export function useListHover<T extends { dispose(): void }>(
   }, [preview, live, key])
 
   /** On the card showing `key`: the canvas comes over its picture while the pointer stays, which gives way. */
-  const watch = (key: string): HTMLAttributes<HTMLElement> & {
+  const watch = (
+    key: string,
+  ): HTMLAttributes<HTMLElement> & {
     "data-hover": string
     "data-live"?: string
   } => {

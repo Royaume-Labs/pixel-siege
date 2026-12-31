@@ -48,7 +48,7 @@ export const attachmentsKey = (mounted: AttachmentLoadout | undefined): string =
   ATTACHMENT_MOUNTS.flatMap((mount) => (mounted?.[mount] ? [`${mount}:${mounted[mount]}`] : [])).join(",")
 
 /** The line of `attachmentsKey` back, `null` when it is not one. */
-export function attachmentsBack(line: string): AttachmentLoadout | null {
+export const attachmentsBack = (line: string): AttachmentLoadout | null => {
   if (!line) return {}
 
   const loadout: Partial<Record<AttachmentMount, string>> = {}
@@ -66,7 +66,7 @@ export function attachmentsBack(line: string): AttachmentLoadout | null {
 }
 
 /** What the mounted attachments add to the levels of workbench, by characteristic. */
-export function attachmentTunes(mounted: AttachmentLoadout | undefined): Tunes {
+export const attachmentTunes = (mounted: AttachmentLoadout | undefined): Tunes => {
   const added: Tunes = {}
 
   for (const id of Object.values(mounted ?? {})) {
@@ -84,7 +84,7 @@ export function attachmentTunes(mounted: AttachmentLoadout | undefined): Tunes {
  * The characteristics of a weapon as it fights: its levels of workbench and
  * what its attachments add. The levels alone when nothing is mounted.
  */
-export function withAttachments(tunes: Tunes | undefined, mounted: AttachmentLoadout | undefined): Tunes {
+export const withAttachments = (tunes: Tunes | undefined, mounted: AttachmentLoadout | undefined): Tunes => {
   const added = attachmentTunes(mounted)
 
   if (!Object.keys(added).length) return tunes ?? {}

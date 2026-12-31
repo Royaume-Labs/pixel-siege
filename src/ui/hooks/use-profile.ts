@@ -154,7 +154,7 @@ const answerOf = async (response: Response): Promise<ProfileAnswer> => {
  * again; `reportXp` sends a cleared wave and keeps the standing it gives;
  * the class routes answer the profile they changed, kept when they do.
  */
-export function useProfile() {
+export const useProfile = () => {
   const [profile, setProfile] = useState<Profile | null>(null)
   /** The last read failed: the next action of the player reads again. */
   const [failed, setFailed] = useState(false)

@@ -6,7 +6,7 @@ import type { WeaponRegistry } from "@/game/weapons/weapon-registry"
 import type { WeaponRuntime } from "@/game/weapons/weapon-runtime"
 
 /** What a save keeps of a weapon: what it is, what it holds and what was put into it. */
-export function savedWeapon(weapon: WeaponRuntime): SavedWeapon {
+export const savedWeapon = (weapon: WeaponRuntime): SavedWeapon => {
   return {
     id: weapon.id,
     rarity: weapon.rarityIdx,
@@ -24,7 +24,7 @@ export function savedWeapon(weapon: WeaponRuntime): SavedWeapon {
 }
 
 /** The weapon a save names, with what was put into it; `mods` size its magazine and its reserve when the save does not. `null` for one the game no longer has. */
-export function weaponBack(registry: WeaponRegistry, saved: SavedWeapon, mods: readonly string[] = []): WeaponRuntime | null {
+export const weaponBack = (registry: WeaponRegistry, saved: SavedWeapon, mods: readonly string[] = []): WeaponRuntime | null => {
   if (!registry.has(saved.id)) return null
 
   const weapon = registry.createInstance(saved.id, { rarityIdx: saved.rarity, mods })

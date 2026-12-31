@@ -50,7 +50,7 @@ export type Table = ReadonlyMap<string, string>
  * of the palette the base never shows takes the lot of the nearest colour it
  * shows, so that an attachment painted with the palette is whole in the skin.
  */
-export function tableFromPixels(base: Uint8ClampedArray | Uint8Array, worn: Uint8ClampedArray | Uint8Array, palette: readonly string[]): Table {
+export const tableFromPixels = (base: Uint8ClampedArray | Uint8Array, worn: Uint8ClampedArray | Uint8Array, palette: readonly string[]): Table => {
   const counts = new Map<string, Map<string, number>>()
   const length = Math.min(base.length, worn.length)
 
@@ -83,7 +83,7 @@ export function tableFromPixels(base: Uint8ClampedArray | Uint8Array, worn: Uint
 }
 
 /** The pixels of a texture of an attachment under the table of a skin: a colour the table names takes the skin's; the others stay. */
-export function tinted(data: Uint8ClampedArray | Uint8Array, table: Table): Uint8Array {
+export const tinted = (data: Uint8ClampedArray | Uint8Array, table: Table): Uint8Array => {
   const out = new Uint8Array(data)
 
   for (let at = 0; at < out.length; at += 4) {
@@ -103,7 +103,7 @@ export function tinted(data: Uint8ClampedArray | Uint8Array, table: Table): Uint
 }
 
 /** The pixels of an image, where a canvas can be drawn on; `null` in Node. */
-function pixelsOf(image: ImageSource): Uint8ClampedArray | null {
+const pixelsOf = (image: ImageSource): Uint8ClampedArray | null => {
   if (typeof document === "undefined") return null
 
   const canvas = document.createElement("canvas")
@@ -118,7 +118,7 @@ function pixelsOf(image: ImageSource): Uint8ClampedArray | null {
 }
 
 /** The table a theme makes, read once; `null` where no canvas can read it, or where the skin has no texture. */
-export function tableOf(theme: Theme): Table | null {
+export const tableOf = (theme: Theme): Table | null => {
   if (!(theme.worn as { width?: number }).width) return null
 
   const base = pixelsOf(theme.base)
@@ -130,7 +130,7 @@ export function tableOf(theme: Theme): Table | null {
 const painted = new Map<THREE.Texture, THREE.Texture>()
 
 /** The map of an attachment in the colours of the skin's table, drawn once for a texture and a table. */
-async function recoloured(map: THREE.Texture, table: Table): Promise<THREE.Texture | null> {
+const recoloured = async (map: THREE.Texture, table: Table): Promise<THREE.Texture | null> => {
   const known = painted.get(map)
   const pixels = pixelsOf(map.image as ImageSource)
 
@@ -165,7 +165,7 @@ async function recoloured(map: THREE.Texture, table: Table): Promise<THREE.Textu
 }
 
 /** Gives the meshes of an attachment the colours of the skin's table. The materials are copied: the model cache shares its own between every holder. */
-async function wearTable(object: THREE.Object3D, table: Table): Promise<THREE.Material[]> {
+const wearTable = async (object: THREE.Object3D, table: Table): Promise<THREE.Material[]> => {
   const meshes: THREE.Mesh[] = []
   const worn: THREE.Material[] = []
   object.traverse((node) => (node as THREE.Mesh).isMesh && meshes.push(node as THREE.Mesh))
@@ -187,13 +187,13 @@ async function wearTable(object: THREE.Object3D, table: Table): Promise<THREE.Ma
 }
 
 /** Hangs a model on the bone of a weapon at its place, turned as its turn says, named after its asset and marked with its mount; `null` without a bone to hang it on. */
-async function hang(
+const hang = async (
   bone: THREE.Object3D | null,
   asset: string,
   { at, turn }: Placed,
   models: ModelSource,
   mount: AttachmentMount,
-): Promise<ModelInstance | null> {
+): Promise<ModelInstance | null> => {
   if (!bone) return null
 
   const instance = await models.create(asset, { castShadow: true })
@@ -219,7 +219,7 @@ const DEVICE = "device"
  * `composeWeapon`, by the name of the weapon's model: the node a beam or a
  * cone leaves from; `null` without one mounted.
  */
-export function deviceOf(object: THREE.Object3D, model: string, id: string): THREE.Object3D | null {
+export const deviceOf = (object: THREE.Object3D, model: string, id: string): THREE.Object3D | null => {
   return object.getObjectByName(attachmentAssetId(model, id))?.getObjectByName(DEVICE) ?? null
 }
 
@@ -234,7 +234,7 @@ const MUZZLE_POINT = "muzzle_point"
  * point, its bolt, or the device of its laser or of its lamp; `undefined`
  * without one.
  */
-export function partNode(object: THREE.Object3D, model: string, part: string): THREE.Object3D | undefined {
+export const partNode = (object: THREE.Object3D, model: string, part: string): THREE.Object3D | undefined => {
   if (part === "laser" || part === "lamp") return deviceOf(object, model, part === "lamp" ? "tactical-light" : "laser") ?? undefined
   return object.getObjectByName(part === "muzzle" ? MUZZLE_POINT : part)
 }
@@ -252,13 +252,13 @@ export interface Worn {
  * mounted, those the weapon holds in its style alone. Nothing for a weapon
  * whose model is whole.
  */
-export async function composeWeapon(
+export const composeWeapon = async (
   object: THREE.Object3D,
   weapon: string,
   mounted: AttachmentLoadout,
   models: ModelSource,
   { dress, theme }: Worn = {},
-): Promise<Mounted> {
+): Promise<Mounted> => {
   const style = styleOfWeapon(weapon)
   const model = KINGDOM_MODEL[weapon]
 

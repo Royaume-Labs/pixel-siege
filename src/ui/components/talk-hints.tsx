@@ -5,7 +5,7 @@ export interface TalkHintsProps {
 }
 
 /** The keys of the chat and of the voice, small and always there over the run. */
-export function TalkHints({ hints }: TalkHintsProps) {
+export const TalkHints = ({ hints }: TalkHintsProps) => {
   if (!hints.length) return null
 
   return (

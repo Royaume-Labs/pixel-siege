@@ -15,7 +15,6 @@ vi.mock("three", async (original) => {
       }
     },
     WebGLRenderer: class {
-      constructor(_options: { canvas: unknown }) {}
       setClearAlpha() {}
       setPixelRatio() {}
       setSize() {}
@@ -63,14 +62,14 @@ afterAll(() => {
 })
 
 /** The weapon `id` as the showcase shows it, on a lean of its own. */
-async function laidWeapon(id: string) {
+const laidWeapon = async (id: string) => {
   const { object } = await pipeline.modelFactory.create(armAssetId(id)!, {})
   object.rotation.set(Math.PI, 0, Math.PI)
   return object
 }
 
 /** The model turned as the showcase turns it, seen by its camera on a stage of `aspect`: what it covers, in shares of the picture's (2). */
-function pictureOf(object: THREE.Object3D, pose: Parameters<typeof poseModel>[2], aspect: number) {
+const pictureOf = (object: THREE.Object3D, pose: Parameters<typeof poseModel>[2], aspect: number) => {
   const pivot = new THREE.Group()
   const lean = new THREE.Group()
   pivot.add(lean)
@@ -335,7 +334,7 @@ describe("a showcase", () => {
   const canvas = () => ({ clientWidth: 200, clientHeight: 100, isConnected: false }) as unknown as HTMLCanvasElement
   const facing = HELD.facing
 
-  async function opened(): Promise<ModelShowcase> {
+  const opened = async (): Promise<ModelShowcase> => {
     const showcase = await createModelShowcase(canvas(), pipeline.modelFactory)
     await showcase.weapon(RIFLE)
     frame!(clock)

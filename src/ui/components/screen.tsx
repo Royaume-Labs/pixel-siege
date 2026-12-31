@@ -22,7 +22,7 @@ export interface ScreenProps {
  * `label` is the French accessible name. `veil` is what covers the
  *   canvas behind: the menu backdrop, or a blurred or dimmed run.
  */
-export function Screen({ label, hints = [], veil = "menu", className, children }: ScreenProps) {
+export const Screen = ({ label, hints = [], veil = "menu", className, children }: ScreenProps) => {
   return (
     <main className={classNames("ui-screen", veil !== "menu" && `ui-screen--${veil}`, className)} aria-label={label}>
       <div className="ui-screen__body">{children}</div>

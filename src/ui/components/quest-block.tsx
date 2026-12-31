@@ -5,7 +5,6 @@
  */
 import type { QuestSlot } from "@/shared/types/quests"
 import { Button } from "@/ui/components/button"
-import { RoyIcon } from "@/ui/components/roy-icon"
 import { formatNumber } from "@/ui/screens/hud-format"
 
 export interface QuestBlockProps {

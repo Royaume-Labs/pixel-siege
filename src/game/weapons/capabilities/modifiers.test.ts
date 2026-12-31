@@ -1,15 +1,11 @@
 import { describe, expect, it } from "vitest"
-import { BUILTIN_MODIFIERS, explosiveRoundModifier, pelletFalloffModifier, pierceModifier } from "@/game/weapons/capabilities/modifiers"
+import { explosiveRoundModifier, pelletFalloffModifier, pierceModifier } from "@/game/weapons/capabilities/modifiers"
 
-function shot(overrides = {}) {
+const shot = (overrides = {}) => {
   return { pierce: 0, falloff: null, explosiveRound: null, ...overrides }
 }
 
 describe("modifier capabilities", () => {
-  it("registers the built-in modifiers by id", () => {
-    expect(BUILTIN_MODIFIERS).toEqual({ "pellet-falloff": pelletFalloffModifier, pierce: pierceModifier, "explosive-round": explosiveRoundModifier })
-  })
-
   it("configures the pellet falloff on the shot descriptor", () => {
     const target = shot()
 

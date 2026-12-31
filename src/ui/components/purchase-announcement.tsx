@@ -17,7 +17,7 @@ export interface PurchaseAnnouncementProps {
  * a moment, then leaves by itself; the caller keys it per purchase and removes
  * it from `onDone`.
  */
-export function PurchaseAnnouncement({ kicker, title, detail, onDone }: PurchaseAnnouncementProps) {
+export const PurchaseAnnouncement = ({ kicker, title, detail, onDone }: PurchaseAnnouncementProps) => {
   const done = useEffectEvent(onDone)
   useEffect(() => {
     const timer = window.setTimeout(() => done(), PURCHASE_ANNOUNCEMENT_MS)

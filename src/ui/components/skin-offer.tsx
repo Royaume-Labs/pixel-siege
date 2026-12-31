@@ -34,7 +34,7 @@ export interface SkinOfferProps {
 
 const tint = (color: string) => ({ "--rarity": color }) as CSSProperties
 
-export function SkinOffer({ name, scope, rarity, price, balance, owned, ready, worn, onBuy, onWear }: SkinOfferProps) {
+export const SkinOffer = ({ name, scope, rarity, price, balance, owned, ready, worn, onBuy, onWear }: SkinOfferProps) => {
   const { asking, buying, note, bought, ask, cancel, confirm, dismiss } = usePurchase(onBuy)
   const short = balance !== null && balance < price
 

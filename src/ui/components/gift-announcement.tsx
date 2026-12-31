@@ -12,7 +12,7 @@ export interface GiftAnnouncementProps {
   onLater: () => void
 }
 
-export function GiftAnnouncement({ names, onTake, onLater }: GiftAnnouncementProps) {
+export const GiftAnnouncement = ({ names, onTake, onLater }: GiftAnnouncementProps) => {
   return (
     <div className="gift-announcement" role="status" aria-live="polite">
       <div className="gift-announcement__card">

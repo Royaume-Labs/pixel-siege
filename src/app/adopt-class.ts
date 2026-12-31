@@ -36,9 +36,11 @@ export const adoptedKitOf = (game: SavedGame): AdoptedClass | null => {
 }
 
 /** Sends the kit of the last saved game as the first class, once from this browser. */
-export const adoptSavedClass = async (profile: Profile | null, savedGames: readonly SaveEntry[], adopt: (
-  adopted: AdoptedClass,
-) => Promise<ProfileAnswer | false>): Promise<void> => {
+export const adoptSavedClass = async (
+  profile: Profile | null,
+  savedGames: readonly SaveEntry[],
+  adopt: (adopted: AdoptedClass) => Promise<ProfileAnswer | false>,
+): Promise<void> => {
   // A player who changed the class of their first slot keeps it.
   const held = profile?.classes[0]
 

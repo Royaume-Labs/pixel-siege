@@ -42,12 +42,12 @@ const SUMMON_DISTANCE = 2
 const FIRST_ENEMY_ID = 1000
 
 /** Distance from `from` to a player; the downed ones are out of reach. */
-function range({ alive, position }: Player, from: Vector3Like) {
+const range = ({ alive, position }: Player, from: Vector3Like) => {
   return alive ? Math.hypot(position.x - from.x, position.z - from.z) : Infinity
 }
 
 /** The closest living player, any of them when all are down. */
-function nearest(players: readonly Player[], from: Vector3Like) {
+const nearest = (players: readonly Player[], from: Vector3Like) => {
   let best = players[0]!
 
   for (let i = 1; i < players.length; i++) {

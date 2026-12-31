@@ -80,7 +80,7 @@ const actors = (local: SoldierLook, guest: SoldierLook, localSkins?: DropActor["
 
 describe("the arrival", () => {
   /** Plays the arrival frame by frame until `done` holds: a rig is dressed on the frame after it loaded. */
-  async function playUntil(view: DropView, squad: DropActor[], camera: THREE.PerspectiveCamera, done: () => void, firstPerson = true) {
+  const playUntil = async (view: DropView, squad: DropActor[], camera: THREE.PerspectiveCamera, done: () => void, firstPerson = true) => {
     await vi.waitFor(
       () => {
         view.update(0.016, squad, { yaw: 0, pitch: 0 }, camera, firstPerson)
@@ -90,7 +90,7 @@ describe("the arrival", () => {
     )
   }
 
-  async function arrival() {
+  const arrival = async () => {
     const system = new DropSystem({
       mode: "online",
       seed: "kingdom",

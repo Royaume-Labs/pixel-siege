@@ -13,7 +13,7 @@ export interface OutfitPriceProps {
   price: number
 }
 
-export function OutfitPrice({ full, price }: OutfitPriceProps) {
+export const OutfitPrice = ({ full, price }: OutfitPriceProps) => {
   const deal = full > price
   // The share shows as it falls on the pieces, whatever their rarity.
   const off = deal ? `−${Math.round((1 - price / full) * 100)}\u00a0%` : ""
@@ -31,7 +31,7 @@ export function OutfitPrice({ full, price }: OutfitPriceProps) {
 }
 
 /** What a buy button says: "ACHETER POUR", then the amount in figures. */
-export function BuyFor({ amount }: { amount: number }) {
+export const BuyFor = ({ amount }: { amount: number }) => {
   return (
     <span className="buy-for">
       ACHETER POUR

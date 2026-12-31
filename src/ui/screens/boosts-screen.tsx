@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { BOOSTS, type BoostId } from "@/game/data/boosts"
+import { type BoostId } from "@/game/data/boosts"
 import { Button } from "@/ui/components/button"
 import { ConfirmDialog } from "@/ui/components/confirm-dialog"
 import { PageScreen } from "@/ui/components/page-screen"
@@ -43,7 +43,7 @@ export const useBoostsLeft = (boosts: Boosts | undefined) => useBoostCountdown(b
  * stock, and the way to start it or, at zero, to buy it for ROY. Nothing is
  * drawn for a boost but its name. Everything shown is the server's count.
  */
-export function BoostsScreen({ boosts, veil, onBack }: BoostsScreenProps) {
+export const BoostsScreen = ({ boosts, veil, onBack }: BoostsScreenProps) => {
   const { stock, running, prices, buying, starting, error, startError, buy, start } = boosts
   const left = useBoostsLeft(boosts)
   const [asked, setAsked] = useState<BoostId | null>(null)

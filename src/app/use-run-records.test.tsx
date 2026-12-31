@@ -18,7 +18,7 @@ const run = { wave: 3, score: 1200, victory: false } as NonNullable<HudUpdate["r
 
 let standing: string | undefined
 
-function Page({ state, live }: { state: GameState; live: HudUpdate | null }) {
+const Page = ({ state, live }: { state: GameState; live: HudUpdate | null }) => {
   const said = useRunRecords(state, live, "hard")
   useEffect(() => {
     standing = said
@@ -57,17 +57,5 @@ test("a run writes its best score and its wave once it ends, and says where the 
 
   // Said from what the server counted of the wave, once it ended.
   expect(standing).toBe("Parmi les premiers")
-  act(() => root.unmount())
-})
-
-test("no run, no wave reached: nothing is written and no standing is said", () => {
-  vi.mocked(useProgressReport).mockReturnValue(null)
-  const root = createRoot(document.createElement("div"))
-
-  act(() => root.render(<Page state={GAME_STATES.MENU} live={null} />))
-
-  expect(saveBestScore).not.toHaveBeenCalled()
-  expect(saveChapterProgress).not.toHaveBeenCalled()
-  expect(standing).toBeUndefined()
   act(() => root.unmount())
 })

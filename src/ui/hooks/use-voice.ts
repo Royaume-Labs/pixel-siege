@@ -32,7 +32,7 @@ const REFUSED = ["NotAllowedError", "PermissionDeniedError", "SecurityError"]
  * Proximity voice chat of a session, open while `active`. `session` is `null`
  * alone; `attempt` asks for the microphone again when it was refused.
  */
-export function useVoice(game: VoiceSource | null, session: Session | null, settings: Readonly<VoiceSettings>, active: boolean, attempt = 0): VoiceState {
+export const useVoice = (game: VoiceSource | null, session: Session | null, settings: Readonly<VoiceSettings>, active: boolean, attempt = 0): VoiceState => {
   const [status, setStatus] = useState<VoiceState["status"]>("off")
   const [talking, setTalking] = useState(false)
   const [speakers, setSpeakers] = useState<number[]>([])
@@ -52,7 +52,7 @@ export function useVoice(game: VoiceSource | null, session: Session | null, sett
 
     const detect = createVoiceDetector()
 
-    function update() {
+    const update = () => {
       const { mode, threshold, micGain, volume, range } = latest.current
       const speaking =
         mode === "voice-activity"

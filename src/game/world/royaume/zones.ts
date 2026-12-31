@@ -28,7 +28,7 @@ const QUARTERS = ZONES.map(({ name, rect }) => [zone(KINDS.find(([of]) => of.tes
 const TOWN = zone("town", "Centre-ville")
 const FOREST = zone("forest", "Lisière")
 
-export function zoneAt(x: number, z: number): Zone {
+export const zoneAt = (x: number, z: number): Zone => {
   const quarter = QUARTERS.find(([, [x0, z0, x1, z1]]) => x >= x0! && x <= x1! && z >= z0! && z <= z1!)
 
   if (quarter) return quarter[0]

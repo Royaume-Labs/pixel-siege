@@ -6,7 +6,7 @@ export interface RotateScreenProps {
 }
 
 /** Covers an upright screen: the game is only played sideways. */
-export function RotateScreen({ onFullscreen }: RotateScreenProps) {
+export const RotateScreen = ({ onFullscreen }: RotateScreenProps) => {
   return (
     <div className="rotate-screen" role="alertdialog" aria-label="Écran">
       <span className="rotate-screen__phone" aria-hidden="true" />

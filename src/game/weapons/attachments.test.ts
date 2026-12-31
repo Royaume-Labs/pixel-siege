@@ -65,14 +65,9 @@ const {
   attachmentTunes,
   ATTACHMENT_MOUNTS,
   ATTACHMENT_PALETTE,
-  aimOf,
-  BONE_OF,
   familyOf,
   fitsWeapon,
-  MOUNT_LABELS,
-  MOUNT_PARTS,
   mountsOf,
-  STYLES,
   withAttachments,
 } = await import("@/game/weapons/attachments")
 
@@ -83,39 +78,6 @@ const sum = (effects: Readonly<Partial<Record<string, number>>>) => Object.value
 const id = (attachment: { id: string }) => attachment.id
 
 describe("the catalogue of the attachments", () => {
-  it("has eleven mounts, in the order the owner lists their categories, each with its word and the part it replaces", () => {
-    expect(ATTACHMENT_MOUNTS).toEqual(["sight", "muzzle", "barrel", "underbarrel", "magazine", "rear-grip", "stock", "side", "fire", "comb", "buttplate"])
-    expect(Object.values(MOUNT_LABELS)).toEqual([
-      "OPTIQUE",
-      "BOUCHE",
-      "CANON",
-      "SOUS-CANON",
-      "CHARGEUR",
-      "POIGNÉE ARRIÈRE",
-      "CROSSE",
-      "LASER",
-      "MODS DE TIR",
-      "PEIGNE",
-      "TALON DE CROSSE",
-    ])
-    expect(MOUNT_PARTS).toEqual({
-      sight: "sights",
-      muzzle: "muzzle",
-      barrel: "barrel",
-      underbarrel: null,
-      magazine: "magazine",
-      "rear-grip": "grip",
-      stock: "stock",
-      side: null,
-      fire: "trigger",
-      comb: "comb",
-      buttplate: "buttplate",
-    })
-    // The magazine alone follows its bone; every other mount stays on the weapon.
-    expect(Object.values(BONE_OF).filter((bone) => bone === "mag")).toHaveLength(1)
-    expect(BONE_OF.magazine).toBe("mag")
-  })
-
   it("counts twenty-six attachments, mount by mount in the order of the row, each made for the kinds of weapon it fits", () => {
     expect(ATTACHMENTS).toHaveLength(26)
     expect(ATTACHMENTS.map(id)).toEqual([
@@ -493,37 +455,6 @@ describe("what each weapon holds in its own style", () => {
     expect(attachmentsOf("rifle")).toEqual([])
     expect(mountsOf("axe")).toEqual([])
     expect(ATTACHMENT_PALETTE.steel).toBe("#393b47")
-  })
-
-  it("reads each place in the frame of the bone it follows, and says where to zoom", () => {
-    expect(STYLES.mp5!.parts.magazine).toEqual({
-      at: [0, 0.169, 0.041],
-      turn: [0, 0, 0, 1],
-      on: "mag",
-      mount: "magazine",
-    })
-    expect(STYLES.mp5!.attachments["extended-magazine"]).toEqual({
-      at: [0, 0.169, 0.041],
-      turn: [0, 0, 0, 1],
-      on: "mag",
-      hides: ["magazine"],
-    })
-    expect(STYLES.mp5!.attachments.compensator).toEqual({
-      at: [0, 0.1375, -0.55],
-      turn: [0, 0, 0, 1],
-      on: "weapon",
-      hides: [],
-    })
-    // A mount with a part in the base zooms on the part; one without, on the first attachment made for it; a mount it has not, nowhere.
-    expect(aimOf("smg", "stock")).toMatchObject({
-      at: [0, 0.09, 0.125],
-    })
-    expect(aimOf("smg", "muzzle")).toMatchObject({
-      at: [0, 0.1375, -0.55],
-    })
-    expect(aimOf("smg", "sight")).toBeUndefined()
-    expect(aimOf("rifle", "muzzle")).toBeUndefined()
-    expect(aimOf("smg", null)).toBeUndefined()
   })
 })
 

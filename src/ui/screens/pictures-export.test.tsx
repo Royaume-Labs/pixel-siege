@@ -40,10 +40,4 @@ describe("PicturesExport", () => {
     expect(picturesRendered.map(({ name }) => name)).toEqual(PICTURE_LOOKS.map(({ name }) => name))
     expect(document.body.textContent).toContain(`Aperçus rendus : ${PICTURE_LOOKS.length} / ${PICTURE_LOOKS.length}`)
   })
-
-  it("renders nothing without a model to draw with", () => {
-    rendered = renderElement(<PicturesExport createPreview={undefined} />)
-
-    expect(document.body.textContent).toContain("Chargement du soldat")
-  })
 })

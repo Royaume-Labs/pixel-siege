@@ -9,7 +9,7 @@ import type { PlayerPhysicsSystem } from "@/game/systems/player/player-physics-s
 import { boostSlideJump, evadeSpeed, readEvadeTaps, readSlideKey, slideOnLanding } from "@/game/systems/player/player-evade"
 import { PLAYER_POSTURES } from "@/game/core/constants"
 
-function lerp(from: number, to: number, t: number) {
+const lerp = (from: number, to: number, t: number) => {
   return from + (to - from) * t
 }
 
@@ -52,7 +52,7 @@ export interface Body {
  * Stop the player at the bodies it walked into, on the side it came from
  * (`fromX`, `fromZ`), so that no step or dash carries it through one.
  */
-function blockByBodies(player: Player, bodies: readonly Body[], fromX: number, fromZ: number) {
+const blockByBodies = (player: Player, bodies: readonly Body[], fromX: number, fromZ: number) => {
   const { position } = player
 
   for (const body of bodies) {

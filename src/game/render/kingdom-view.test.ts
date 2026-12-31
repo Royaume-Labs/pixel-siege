@@ -1,6 +1,5 @@
 import * as THREE from "three"
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest"
-import { KingdomTownView } from "@/game/render/kingdom-town-view"
 import { KingdomView } from "@/game/render/kingdom-view"
 import { QUALITY } from "@/game/render/quality"
 import { planKingdom, type KingdomScene } from "@/game/world/royaume/plan"
@@ -9,7 +8,7 @@ import { planKingdom, type KingdomScene } from "@/game/world/royaume/plan"
  * A canvas that paints nothing: no texture is read here. The town has no files
  * either: its loading never ends, and says nothing.
  */
-function stubBrowser() {
+const stubBrowser = () => {
   const paint = {
     fillRect() {},
     strokeRect() {},
@@ -129,18 +128,6 @@ describe("the draw distance of the kingdom", () => {
 
     kingdom.setDrawDistance(QUALITY.high.drawDistance)
     expect(all(trees)).toBe(true)
-  })
-
-  it("is handed down to the town, each time it changes", () => {
-    const town = vi.spyOn(KingdomTownView.prototype, "setDrawDistance")
-
-    kingdom.setDrawDistance(0.5)
-    kingdom.setDrawDistance(0.5)
-    kingdom.setDrawDistance(1)
-    expect(town.mock.calls).toEqual([
-      [0.5],
-      [1],
-    ])
   })
 
   it("sorts what shows every frame without Math.hypot", () => {

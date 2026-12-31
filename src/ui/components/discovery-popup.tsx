@@ -21,7 +21,7 @@ const DISCOVERY_KEYS = ["KeyI"]
  * A variant met for the first time. A small banner under the compass: it does not stop
  * the game and leaves by itself.
  */
-export function DiscoveryPopup({ zombie, keyName, onOpen, onClose }: DiscoveryPopupProps) {
+export const DiscoveryPopup = ({ zombie, keyName, onOpen, onClose }: DiscoveryPopupProps) => {
   useKey(DISCOVERY_KEYS, onOpen)
   // HUD updates hand a new `onClose` all the time: the timer must not restart.
   const leave = useEffectEvent(onClose)

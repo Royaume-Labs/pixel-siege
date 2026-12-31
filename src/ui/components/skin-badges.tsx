@@ -20,7 +20,7 @@ const EFFECTS = [
 
 const ofSkin = (skin: SkinBadgesProps) => EFFECTS.filter(({ effect }) => (effect === "anim" ? skin.anim : skin.glow))
 
-export function SkinBadges(skin: SkinBadgesProps) {
+export const SkinBadges = (skin: SkinBadgesProps) => {
   return (
     <>
       {ofSkin(skin).map(({ effect, label, title, path }) => (
@@ -36,7 +36,7 @@ export function SkinBadges(skin: SkinBadgesProps) {
 }
 
 /** The same, as glyphs at the corner of a picture: nothing to read, the name said to whom it is said. */
-export function SkinMarks(skin: SkinBadgesProps) {
+export const SkinMarks = (skin: SkinBadgesProps) => {
   return (
     <span className="skin-card__marks">
       {ofSkin(skin).map(({ effect, title, path }) => (

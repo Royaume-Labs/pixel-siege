@@ -19,7 +19,7 @@ const bodyOf = async (response: Response) => {
   }
 }
 
-export function useQuests(player: { refresh: () => Promise<unknown> }) {
+export const useQuests = (player: { refresh: () => Promise<unknown> }) => {
   const [quests, setQuests] = useState<QuestsAnswer | null>(null)
   /** The last read failed: the next action of the player reads again. */
   const [failed, setFailed] = useState(false)

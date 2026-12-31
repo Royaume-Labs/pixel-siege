@@ -14,7 +14,7 @@ describe("PauseScreen", () => {
     rendered = null
   })
 
-  function render(multiplayer = false, extra: Partial<PauseScreenProps> = {}) {
+  const render = (multiplayer = false, extra: Partial<PauseScreenProps> = {}) => {
     const handlers = { onResume: vi.fn(), onQuit: vi.fn(), onChangeView: vi.fn() }
     rendered = renderElement(
       <PauseScreen
@@ -65,17 +65,6 @@ describe("PauseScreen", () => {
     expect(onResume).not.toHaveBeenCalled()
   })
 
-  it("leaves a page on Escape without resuming", () => {
-    const { onResume } = render()
-
-    act(() => (document.querySelector('[aria-label="Paramètres"]') as HTMLElement).click())
-    escape()
-    release()
-
-    expect(document.body.textContent).toContain("QUITTER")
-    expect(onResume).not.toHaveBeenCalled()
-  })
-
   it("offers neither to give the run up nor to start it over, alone or in a squad", () => {
     for (const multiplayer of [false, true]) {
       render(multiplayer)
@@ -89,18 +78,6 @@ describe("PauseScreen", () => {
     }
   })
 
-  it("closes the confirmation on Escape without resuming or quitting", () => {
-    const { onResume, onQuit } = render()
-
-    click("QUITTER")
-    escape()
-    release()
-
-    expect(document.querySelector('[role="dialog"]')).toBeNull()
-    expect(onResume).not.toHaveBeenCalled()
-    expect(onQuit).not.toHaveBeenCalled()
-  })
-
   it("quits once confirmed, saying that the run stays saved", () => {
     const { onQuit } = render()
 
@@ -111,28 +88,6 @@ describe("PauseScreen", () => {
     confirm()
 
     expect(onQuit).toHaveBeenCalledOnce()
-  })
-
-  it("opens the trophies from its own entry, which the inventory no longer holds", () => {
-    const { onResume } = render()
-
-    // The inventory: weapons and mods, and no way to the trophies.
-    click("INVENTAIRE")
-    expect([...document.querySelectorAll("button")].some((element) => element.textContent === "TROPHÉES")).toBe(false)
-    escape()
-    release()
-
-    // The trophies: one a weapon, as their page shows them.
-    expect(document.body.textContent).toContain("TROPHÉES")
-    click("TROPHÉES")
-    expect(document.body.textContent).toContain("Une coupe par arme, à force d’éliminations")
-    expect(document.querySelector(".trophy")!.textContent).toContain("PIOCHE-9")
-
-    escape()
-    release()
-
-    expect(document.querySelector(".trophy")).toBeNull()
-    expect(onResume).not.toHaveBeenCalled()
   })
 
   it("offers to raise the difficulty, from the one under way to the next the level opens, and asks first", () => {

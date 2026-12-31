@@ -6,7 +6,7 @@ import { createBoxWorld } from "@/game/systems/player/player-test-world"
 import { WEAPON_EVENTS } from "@/game/weapons/weapon-events"
 
 /** A run under way with a rifle in hand, its shots caught before any view draws them. */
-function startedRun() {
+const startedRun = () => {
   const game = new Game({
     loop: { start: vi.fn(), stop: vi.fn() },
     world: createBoxWorld(),

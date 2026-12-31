@@ -155,7 +155,7 @@ export class GroundWeaponsView {
 }
 
 /** Hide the arms and bring the bottom centre of the weapon to the origin. */
-function centred(object: THREE.Object3D): THREE.Object3D {
+const centred = (object: THREE.Object3D): THREE.Object3D => {
   object.traverse((node) => {
     if (ARMS.test(node.name)) node.visible = false
   })

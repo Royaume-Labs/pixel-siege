@@ -13,7 +13,7 @@ export interface HeadingProps {
  * Screen or dialog title with an optional subtitle. Wrap part of `title` in
  * `<span className="ui-title__accent">` for the two-colour logo look.
  */
-export function Heading({ title, subtitle, level = 2, tone = "default", titleId, subtitleId }: HeadingProps) {
+export const Heading = ({ title, subtitle, level = 2, tone = "default", titleId, subtitleId }: HeadingProps) => {
   const Title = `h${level}` as const
 
   return (

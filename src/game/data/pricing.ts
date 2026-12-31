@@ -57,13 +57,13 @@ const waveFactor = (wave: number) => Math.min(MAX_WAVE_FACTOR, 1 + RISE * Math.f
 
 const round = (price: number) => Math.round(price / 10) * 10
 
-export function weaponPrice({ id, rarity }: PricedWeapon, wave: number) {
+export const weaponPrice = ({ id, rarity }: PricedWeapon, wave: number) => {
   const type = Object.values(WEAPONS).find((weapon) => weapon.id === id)?.type
   return round(BASE_PRICE * waveFactor(wave) * (TYPE_FACTORS[type ?? ""] ?? 1) * RARITY_FACTORS[rarity])
 }
 
 /** Price of raising a weapon by one rarity. */
-export function upgradePrice({ id, rarity }: PricedWeapon, wave: number) {
+export const upgradePrice = ({ id, rarity }: PricedWeapon, wave: number) => {
   return round(weaponPrice({ id, rarity: rarity + 1 }, wave) * UPGRADE_SHARE)
 }
 
@@ -83,7 +83,7 @@ export const waveReward = (wave: number) => {
 }
 
 /** Price of one more level of a characteristic of a weapon. */
-export function tunePrice(stat: TuneStat, weapon: PricedWeapon, wave: number) {
+export const tunePrice = (stat: TuneStat, weapon: PricedWeapon, wave: number) => {
   return round(weaponPrice(weapon, wave) * TUNE_SHARES[stat])
 }
 
@@ -96,7 +96,7 @@ export const supplyPrice = (kind: SupplyKind, wave: number) => round(SUPPLIES[ki
 export const secondChancePrice = (wave: number) => round(SECOND_CHANCE_BASE + SECOND_CHANCE_PER_WAVE * Math.max(1, wave) ** SECOND_CHANCE_EXPONENT)
 
 /** Price of `item`, or `null` when it cannot be bought as described. */
-export function purchasePrice(item: string, wave: number, weapon?: PricedWeapon) {
+export const purchasePrice = (item: string, wave: number, weapon?: PricedWeapon) => {
   if (Object.hasOwn(SUPPLIES, item)) {
     return supplyPrice(item as SupplyKind, wave)
   }

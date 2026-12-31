@@ -28,7 +28,7 @@ type Shown = {
   state: GameState
 }
 
-function Page({ game, settings, screen, state }: Shown) {
+const Page = ({ game, settings, screen, state }: Shown) => {
   useGameSettings(game as never, settings, screen as never, state)
   return null
 }

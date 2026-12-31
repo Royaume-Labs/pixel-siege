@@ -67,7 +67,7 @@ const classWeapon = (game: Game, { id, rarity, tunes, attachments }: Carried) =>
 }
 
 /** Give the starting weapons of the run, or the ones of a saved game. */
-export function giveStartingWeapons(game: Game) {
+export const giveStartingWeapons = (game: Game) => {
   const { difficulty } = game
   const player = game.player!
   const weaponry = player.weaponry
@@ -89,7 +89,7 @@ export function giveStartingWeapons(game: Game) {
 }
 
 /** The weapon in hand changed outside the combat system. */
-export function announceWeapon(game: Game) {
+export const announceWeapon = (game: Game) => {
   const { weaponry } = game.player!
   game.combatSystem?.syncSpeedScale()
   game.events.emit(WEAPON_EVENTS.SWITCHED, { player: game.player, weaponId: weaponry.current?.id ?? null, index: weaponry.curW, silent: false })
@@ -108,7 +108,7 @@ const endedMain = new WeakMap<Game, Held>()
  * ended with: `null` when it is still the one of the class. The interface
  * asks the player whether the class takes it; the server keeps the class.
  */
-export function classChange(game: Game): ClassMain | null {
+export const classChange = (game: Game): ClassMain | null => {
   const { runClassKit: classKit } = game
   const main = game.player?.weaponry.weapons[MAIN_SLOT] ?? endedMain.get(game)
 
@@ -131,7 +131,7 @@ export const keepClassMain = (game: Game) => {
  * weapon stays the run's, its rarity, its levels and its rounds with it; its
  * magazine takes the size the attachments give it, the rounds kept within.
  */
-function wearsThatDay(game: Game, weapon: WeaponRuntime, mods: readonly string[]) {
+const wearsThatDay = (game: Game, weapon: WeaponRuntime, mods: readonly string[]) => {
   const kit = game.runClassKit
   const mine = kit?.main.id === weapon.id ? kit.main : kit?.side.id === weapon.id ? kit.side : undefined
 
@@ -142,7 +142,7 @@ function wearsThatDay(game: Game, weapon: WeaponRuntime, mods: readonly string[]
 }
 
 /** Give back to the local player what a save says they carried, `held` being the slot of the weapon they had in hand; the attachments are the class's of that day. */
-export function restoreKit(game: Game, { weapons, mods, guard, supplies }: SavedKit, held?: number) {
+export const restoreKit = (game: Game, { weapons, mods, guard, supplies }: SavedKit, held?: number) => {
   const player = game.player!
   player.supplies = { grenade: 0, medkit: 0, ...supplies }
 

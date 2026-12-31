@@ -12,7 +12,7 @@ export interface PictureLayersProps {
   className?: string
 }
 
-function Layer({ layer }: { layer: PictureLayer }) {
+const Layer = ({ layer }: { layer: PictureLayer }) => {
   const [src, setSrc] = useState(layer.src)
   const [failed, setFailed] = useState(false)
 
@@ -34,7 +34,7 @@ function Layer({ layer }: { layer: PictureLayer }) {
   )
 }
 
-export function PictureLayers({ layers, className }: PictureLayersProps) {
+export const PictureLayers = ({ layers, className }: PictureLayersProps) => {
   return (
     <span className={classNames("ui-layers", className)}>
       {layers.map((layer) => (

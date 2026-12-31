@@ -10,7 +10,7 @@ export interface KillReport {
 }
 
 /** Gathers the kills of the player until a report is taken out. */
-export function createKillReport() {
+export const createKillReport = () => {
   const kills = new Map<string, number>()
   const lines = new Map<string, KillDetail>()
 

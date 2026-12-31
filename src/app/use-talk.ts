@@ -17,7 +17,7 @@ export interface TalkOptions {
 }
 
 /** The text and voice chat of a session, and the keys that open them. */
-export function useTalk({ game, online, state, settings, setSettings }: TalkOptions) {
+export const useTalk = ({ game, online, state, settings, setSettings }: TalkOptions) => {
   const chat = useChat(online)
   const [typingIn, setTypingIn] = useState<string | null>(null)
   // The chat closes by itself when the screen under it changes.
@@ -41,7 +41,7 @@ export function useTalk({ game, online, state, settings, setSettings }: TalkOpti
 
   const voice = useVoice(game, online, settings.voice, settings.voice.enabled && voiceOpened, attempt)
 
-  function toggleVoice() {
+  const toggleVoice = () => {
     const { voice: current } = settings
     const enabled = !current.enabled
     setSettings({
@@ -52,17 +52,17 @@ export function useTalk({ game, online, state, settings, setSettings }: TalkOpti
   }
 
   /** Held to talk: it retries a microphone that failed, but never turns the voice on by itself. */
-  function openVoice() {
+  const openVoice = () => {
     if (voice.status === "refused" || voice.status === "failed") setAttempt(attempt + 1)
     setOpened({ session: online, value: true })
   }
 
-  function openChat() {
+  const openChat = () => {
     game!.setTyping(true)
     setTypingIn(game!.state)
   }
 
-  function closeChat() {
+  const closeChat = () => {
     setTypingIn(null)
   }
 

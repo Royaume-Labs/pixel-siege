@@ -81,7 +81,7 @@ const refusalOf = async (response: Response): Promise<BoostRefusal | null> => {
  * - `buy(boost)`: buys one for ROY; `buying` while asked, `error` says why not.
  * - `start(boost)`: starts one of the stock, one at a time; `starting` while asked, `startError` says why not.
  */
-export function useBoosts() {
+export const useBoosts = () => {
   const [stock, setStock] = useState<BoostStock | null>(null)
   const [running, setRunning] = useState<BoostRunning | null>(null)
   const [prices, setPrices] = useState<Readonly<Record<BoostId, number>> | null>(null)

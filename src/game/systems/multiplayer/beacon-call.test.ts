@@ -19,7 +19,7 @@ const stream = (seed: string) => {
 }
 
 /** Two seats joined by a wire: what a player sends goes to the host, what the host sends to the others. */
-function relay() {
+const relay = () => {
   const seats = new Map<
     number,
     {
@@ -61,7 +61,7 @@ function relay() {
 }
 
 /** What a machine runs: its player, and for the host the waves. */
-function machine(events: EventBus) {
+const machine = (events: EventBus) => {
   const world = createBoxWorld()
   const weapons = createWeaponRegistry()
   const player = new Player({

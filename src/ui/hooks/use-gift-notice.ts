@@ -8,7 +8,7 @@ export const GIFT_LATER = "pixel-siege:gift-later"
  * Whether to say the skins given on the home: until they are taken, or put
  * off until the next visit.
  */
-export function useGiftNotice(gifts: readonly string[]) {
+export const useGiftNotice = (gifts: readonly string[]) => {
   const given = gifts.join(" ")
   const [putOff, setPutOff] = useState(() => kept(window.sessionStorage, GIFT_LATER))
 

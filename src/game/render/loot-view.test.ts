@@ -24,7 +24,7 @@ const nothing = {
 }
 
 /** What a loaded chest of the owner looks like to the view: a `lid` over a `body`, its clips. */
-function loadedChest() {
+const loadedChest = () => {
   const lid = new THREE.Group()
   lid.name = "lid"
   const body = new THREE.Group()
@@ -47,7 +47,7 @@ function loadedChest() {
 const CRATES: ChestStyle[] = ["kingdom", "noble", "royal"]
 
 /** A chest of the owner with the glow of a crate under its body, as the importer writes it: a material that glows. */
-function loadedCrate() {
+const loadedCrate = () => {
   const chest = loadedChest()
   const glow = new THREE.Mesh(new THREE.BoxGeometry(1, 0.1, 1), new THREE.MeshStandardMaterial({ emissive: 0xffffff, emissiveIntensity: 3 }))
 

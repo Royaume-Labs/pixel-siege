@@ -32,7 +32,7 @@ export interface WardrobeOfferProps {
 const tint = (color: string) => ({ "--rarity": color }) as CSSProperties
 
 /** The coin and the amount: how the shop writes a price. */
-export function RoyPrice({ amount, unit }: { amount: number; unit?: string }) {
+export const RoyPrice = ({ amount, unit }: { amount: number; unit?: string }) => {
   return (
     <span className="wardrobe__price">
       <RoyIcon />
@@ -42,7 +42,7 @@ export function RoyPrice({ amount, unit }: { amount: number; unit?: string }) {
   )
 }
 
-export function WardrobeOffer({ name, rarity, price, balance, owned, ready, kicker = "Vestiaire", onBuy, onWear }: WardrobeOfferProps) {
+export const WardrobeOffer = ({ name, rarity, price, balance, owned, ready, kicker = "Vestiaire", onBuy, onWear }: WardrobeOfferProps) => {
   const { asking, buying, note, bought, ask, cancel, confirm, dismiss } = usePurchase(onBuy)
   const { name: label, color } = WARDROBE_RARITIES[rarity]
   const short = balance !== null && balance < price

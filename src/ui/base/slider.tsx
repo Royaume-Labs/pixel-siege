@@ -3,7 +3,7 @@ import { Slider } from "@base-ui/react/slider"
 export type BaseSliderProps = Slider.Root.Props<number> & { label: string }
 
 /** Other props go to the root. */
-export function BaseSlider({ label, ...rest }: BaseSliderProps) {
+export const BaseSlider = ({ label, ...rest }: BaseSliderProps) => {
   return (
     <Slider.Root className="bui-measure" {...rest}>
       <Slider.Label>{label}</Slider.Label>

@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react"
  * A room said by the Discord bot brings its code in the address: it is joined
  * at once, once, and the address is cleared so that a refresh does not rejoin.
  */
-export function useRoomCode(join: (code: string) => Promise<boolean>) {
+export const useRoomCode = (join: (code: string) => Promise<boolean>) => {
   const joined = useRef(false)
 
   useEffect(() => {

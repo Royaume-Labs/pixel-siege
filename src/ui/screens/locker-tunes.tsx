@@ -51,11 +51,7 @@ export interface LockerTuneCardProps {
 const openAt = (stat: TuneStat, level: number) => tunesAt(level).includes(stat)
 
 /** What a line of the list says under a characteristic: the price of the next level, what opens it, or that it is full. */
-const State = ({ stat, weapon, level }: {
-  stat: TuneStat
-  weapon: LockerTunesProps["weapon"]
-  level: number
-}) => {
+const State = ({ stat, weapon, level }: { stat: TuneStat; weapon: LockerTunesProps["weapon"]; level: number }) => {
   const held = weapon.tunes[stat] ?? 0
   const price = homeTunePrice(stat, { id: weapon.id, rarity: weapon.rarity })
 

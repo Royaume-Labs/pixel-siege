@@ -22,7 +22,7 @@ const WHOLE = JSON.stringify({ ...createWounds(), burst: undefined })
 const whole = ({ head, armLeft, armRight, legs, holes, taken }: Wounds) =>
   !head && !armLeft && !armRight && !legs && !holes.length && !taken.armLeft && !taken.armRight && !taken.legs
 
-export function enemyRow(enemy: Enemy): Row {
+export const enemyRow = (enemy: Enemy): Row => {
   const { wounds } = enemy
 
   return {
@@ -44,7 +44,7 @@ export function enemyRow(enemy: Enemy): Row {
   }
 }
 
-export function applyEnemyRow(enemy: Enemy, row: Row) {
+export const applyEnemyRow = (enemy: Enemy, row: Row) => {
   const number = (name: string) => Number(row[name])
   enemy.position.x = number("x")
   enemy.position.y = number("y")
@@ -70,7 +70,7 @@ export function applyEnemyRow(enemy: Enemy, row: Row) {
   }
 }
 
-export function playerRow(player: Player): Row {
+export const playerRow = (player: Player): Row => {
   const { position, movement } = player
   return {
     x: round(position.x),
@@ -102,14 +102,14 @@ export function playerRow(player: Player): Row {
 }
 
 /** Stand-in for a player who plays on another machine. */
-export function remotePlayer(id: number, row: Row, weapons?: WeaponRegistry) {
+export const remotePlayer = (id: number, row: Row, weapons?: WeaponRegistry) => {
   const player = new Player({ id: id + 1, events: new EventBus() })
   applyRow(player, row, weapons)
   player.kit = String(row.kit ?? "")
   return player
 }
 
-export function applyRow(player: Player, row: Row, weapons?: WeaponRegistry) {
+export const applyRow = (player: Player, row: Row, weapons?: WeaponRegistry) => {
   const number = (key: string) => Number(row[key]) || 0
   player.position.x = number("x")
   player.position.y = number("y")

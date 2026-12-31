@@ -6,7 +6,7 @@ export interface UpdateBannerProps {
 }
 
 /** Tells the players in game that a deployment is replacing the server. */
-export function UpdateBanner({ online = false, inGame = false }: UpdateBannerProps) {
+export const UpdateBanner = ({ online = false, inGame = false }: UpdateBannerProps) => {
   const message = online
     ? "Mise à jour du serveur en cours : la partie en ligne va être coupée puis pourra être reprise après rechargement."
     : inGame

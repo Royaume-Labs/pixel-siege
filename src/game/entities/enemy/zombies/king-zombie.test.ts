@@ -9,7 +9,7 @@ import { KingZombie } from "@/game/entities/enemy/zombies/king-zombie"
 import type { SavedEnemy } from "@/shared/types/saved-run"
 
 /** A king already set on his throne, as the last wave places him. */
-function king() {
+const king = () => {
   const boss = new KingZombie({
     id: 1,
     kind: BOSS.king,
@@ -24,7 +24,7 @@ function king() {
 }
 
 /** Let the scenes under way play out. */
-function settle(boss: KingZombie) {
+const settle = (boss: KingZombie) => {
   for (let i = 0; i < 100; i++) boss.advanceAttack(0.1)
 }
 

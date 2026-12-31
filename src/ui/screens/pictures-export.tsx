@@ -28,11 +28,11 @@ export const ATTACHMENTS_FOLDER = "assets/pictures/attachments"
 const ATTACHMENT_SIZE = 256
 
 /** One frame of the page: a showcase draws on its own, before anything of the next frame reads it. */
-const nextFrame = () => new Promise<void>((done) => requestAnimationFrame(() => done()))
+const nextFrame = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
 
 const nothing = () => undefined
 
-export function PicturesExport({ createPreview, createShowcase }: PicturesExportProps) {
+export const PicturesExport = ({ createPreview, createShowcase }: PicturesExportProps) => {
   const canvas = useRef<HTMLCanvasElement>(null)
   const { preview, failed } = useLivePreview(createPreview, canvas, nothing)
   const [state, setState] = useState("")
@@ -106,7 +106,7 @@ export function PicturesExport({ createPreview, createShowcase }: PicturesExport
   }, [showcase])
 
   /** Writes `pictures` into `folder` under the root picked, in the browser where a folder can be. */
-  async function write(folder: string, pictures: RenderedPicture[]) {
+  const write = async (folder: string, pictures: RenderedPicture[]) => {
     const picker = (window as unknown as { showDirectoryPicker?: () => Promise<FileSystemDirectoryHandle> }).showDirectoryPicker
 
     if (!picker) return setState("Ce navigateur ne peut pas écrire un dossier.")

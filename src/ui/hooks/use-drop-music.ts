@@ -25,7 +25,7 @@ let shared: Tracks | null = null
  * The same file twice: the drums wait already cued, so the jump only has to
  * press play instead of seeking through a download.
  */
-function dropTracks() {
+const dropTracks = () => {
   if (!shared) {
     const riff = new Audio(TRACK)
     const drums = new Audio(TRACK)
@@ -38,7 +38,7 @@ function dropTracks() {
 }
 
 /** Resolves once the track can play through, failed or ran out of time. */
-function ready(element: HTMLAudioElement): Promise<void> {
+const ready = (element: HTMLAudioElement): Promise<void> => {
   if (element.readyState >= 4) return Promise.resolve()
 
   return new Promise((resolve) => {
@@ -58,7 +58,7 @@ function ready(element: HTMLAudioElement): Promise<void> {
 }
 
 /** Fetches both cues, to be waited for before the run starts. */
-export async function loadDropTrack(): Promise<void> {
+export const loadDropTrack = async (): Promise<void> => {
   const { riff, drums } = dropTracks()
   await Promise.all([
     ready(riff),
@@ -72,7 +72,7 @@ export async function loadDropTrack(): Promise<void> {
  * player jumps, down to the ground. If the track does not load, the game keeps
  * its own theme.
  */
-export function useDropMusic(game: Game | null, drop: DropHud | null, audio: Settings["audio"], held = false) {
+export const useDropMusic = (game: Game | null, drop: DropHud | null, audio: Settings["audio"], held = false) => {
   const jumped = useRef(false)
   const paused = useRef(held)
   const playing = !!drop && !drop.opening && drop.light !== "red" && drop.stage !== "landed"
@@ -83,7 +83,7 @@ export function useDropMusic(game: Game | null, drop: DropHud | null, audio: Set
 
     const { riff, drums } = dropTracks()
     const found = () => {
-      game.ownMusic = true
+      game.claimOwnMusic()
     }
     if (riff.readyState >= 3) found()
     riff.addEventListener("canplay", found)

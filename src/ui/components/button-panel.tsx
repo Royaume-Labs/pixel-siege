@@ -25,7 +25,7 @@ const STATES = [
 ] as const
 
 /** The button of the game, in every state, colour and size, alone and four together. */
-export function ButtonPanel() {
+export const ButtonPanel = () => {
   return (
     <Panel className="ui-tile button-panel" as="section" aria-label="Forme des boutons">
       <h2 className="ui-section">FORME DES BOUTONS</h2>

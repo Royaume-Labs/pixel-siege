@@ -5,11 +5,8 @@
 import type { LinkContext } from "@/game/systems/multiplayer/context"
 import type { SceneAction } from "@/game/systems/multiplayer/messages"
 
-export function createScene(context: LinkContext, act: (action: SceneAction) => void) {
-  /** Ground weapons every machine knows of. */
-  let known = snapshot()
-
-  function snapshot() {
+export const createScene = (context: LinkContext, act: (action: SceneAction) => void) => {
+  const snapshot = () => {
     const items = context.ground()?.items ?? []
     return new Map(
       items.map(({ runtime, x, y, z }) => [
@@ -18,6 +15,9 @@ export function createScene(context: LinkContext, act: (action: SceneAction) => 
       ]),
     )
   }
+
+  /** Ground weapons every machine knows of. */
+  let known = snapshot()
 
   return {
     /** Report the weapons the local player took or left. */

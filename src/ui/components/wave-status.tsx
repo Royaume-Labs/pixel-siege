@@ -8,7 +8,7 @@ export type WaveStatusProps = Pick<HudRun, "wave" | "waveCount" | "score" | "rem
  * over the count of the chapter, the score, the zombies left (or the seconds
  * before the next wave), the kills of the player and those of the squad.
  */
-export function WaveStatus({ wave, waveCount, score, remaining, kills, ownKills, breakSeconds }: WaveStatusProps) {
+export const WaveStatus = ({ wave, waveCount, score, remaining, kills, ownKills, breakSeconds }: WaveStatusProps) => {
   const breakMinutes = Math.floor((breakSeconds ?? 0) / 60)
 
   return (

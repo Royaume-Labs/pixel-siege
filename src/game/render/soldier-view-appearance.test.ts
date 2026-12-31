@@ -61,7 +61,7 @@ const filesOfHeld = (view: SoldierView) => {
   return files
 }
 
-function playerWith(...weapons: string[]) {
+const playerWith = (...weapons: string[]) => {
   const registry = createWeaponRegistry()
   const player = new Player({ id: 2, events: new EventBus() })
 
@@ -70,7 +70,7 @@ function playerWith(...weapons: string[]) {
   return { player, registry }
 }
 
-async function loadedView(look?: SoldierLook) {
+const loadedView = async (look?: SoldierLook) => {
   const view = new SoldierView({ modelFactory: pipeline.modelFactory, look })
   await view.load()
   return view

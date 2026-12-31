@@ -15,7 +15,7 @@ const SHOWN_MS = 5000
  * A level passed, as the server counted it: the banner of a discovery, under
  * the compass, saying what the level opens. It leaves by itself.
  */
-export function LevelUpPopup({ level, onClose }: LevelUpPopupProps) {
+export const LevelUpPopup = ({ level, onClose }: LevelUpPopupProps) => {
   const leave = useEffectEvent(onClose)
   useEffect(() => {
     const timer = window.setTimeout(() => leave(), SHOWN_MS)

@@ -18,7 +18,7 @@ type OfKind<K extends HudStation["kind"]> = K extends "workbench"
   : Extract<HudStation, { kind: "supply" | "armory" }>
 
 /** Puts one station within reach of the player and reads its screen, as what that station holds. */
-function screen<K extends HudStation["kind"]>(game: Game, player: Player, kind: K): OfKind<K> {
+const screen = <K extends HudStation["kind"]>(game: Game, player: Player, kind: K): OfKind<K> => {
   const { x, y, z } = player.position
   game.shop.stations.stations = [{ kind, x, y, z, yaw: 0 }]
   const hud = stationHud(game, player)

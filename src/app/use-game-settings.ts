@@ -11,7 +11,7 @@ import type { useTouchScreen } from "@/ui/hooks/use-touch-screen"
  * the run waits under, the settings themselves, the full screen and the sounds
  * of the interface; and the mouse given back to a menu over the run.
  */
-export function useGameSettings(game: Game | null, settings: Settings, screen: ReturnType<typeof useTouchScreen>, state: GameState) {
+export const useGameSettings = (game: Game | null, settings: Settings, screen: ReturnType<typeof useTouchScreen>, state: GameState) => {
   useEffect(() => {
     if (game) game.input.setTouch(screen.touch)
   }, [game, screen.touch])

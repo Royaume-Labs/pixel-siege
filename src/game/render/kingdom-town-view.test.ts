@@ -8,7 +8,7 @@ import type { Prop } from "@/game/world/royaume/plan"
 /** A quad as `models.pack` holds one: four vertices, then two triangles, in bytes. */
 const QUAD = 64
 
-function quad(bin: ArrayBuffer, at: number) {
+const quad = (bin: ArrayBuffer, at: number) => {
   // Stored positions are in steps of 2 mm.
   new Int16Array(bin, at, 12).set([-100, 0, 100, 100, 0, 100, 100, 200, 100, -100, 200, 100])
   new Int8Array(bin, at + 24, 12).set([0, 0, 127, 0, 0, 127, 0, 0, 127, 0, 0, 127])
@@ -64,7 +64,7 @@ const town = async () => {
 }
 
 /** Whether the drawing of a prop shows: its model, or the bare shape a house is swapped for. */
-function shown(view: KingdomTownView, { x, z }: Prop, bare = false) {
+const shown = (view: KingdomTownView, { x, z }: Prop, bare = false) => {
   const matrix = new THREE.Matrix4()
 
   for (const node of view.group.children) {

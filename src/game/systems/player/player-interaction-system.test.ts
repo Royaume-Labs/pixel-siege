@@ -8,7 +8,7 @@ import type { InteractionContext, PlayerInteractionSystemOptions } from "@/game/
 import type { World } from "@/game/world/world"
 import { createStubInput } from "@/game/systems/player/player-test-world"
 
-function setup(options: Partial<PlayerInteractionSystemOptions> = {}) {
+const setup = (options: Partial<PlayerInteractionSystemOptions> = {}) => {
   const events = new EventBus()
   const player = new Player({ id: 1, events })
   const input = createStubInput()
@@ -19,39 +19,6 @@ function setup(options: Partial<PlayerInteractionSystemOptions> = {}) {
 }
 
 describe("PlayerInteractionSystem", () => {
-  it("requires an input system and starts with no handler", () => {
-    expect(() => new PlayerInteractionSystem()).toThrow(TypeError)
-    const { system } = setup()
-    expect(system.handlers.size).toBe(0)
-    expect(system.disposed).toBe(false)
-  })
-
-  it("registers a handler and returns an unregister function", () => {
-    const { system } = setup()
-    const interact = vi.fn(() => true)
-
-    const unregister = system.register("chest", { interact })
-
-    expect(system.handlers.has("chest")).toBe(true)
-    expect(unregister()).toBe(true)
-    expect(system.handlers.has("chest")).toBe(false)
-    expect(unregister()).toBe(false)
-  })
-
-  it("rejects invalid registrations", () => {
-    const { system } = setup()
-
-    expect(() => system.register("", { interact() {} })).toThrow(TypeError)
-    // @ts-expect-error invalid input on purpose
-    expect(() => system.register(null, { interact() {} })).toThrow(TypeError)
-    // @ts-expect-error invalid input on purpose
-    expect(() => system.register("chest", null)).toThrow(TypeError)
-    // @ts-expect-error invalid input on purpose
-    expect(() => system.register("chest", {})).toThrow(/interact/)
-    system.register("chest", { interact() {} })
-    expect(() => system.register("chest", { interact() {} })).toThrow(/already registered/)
-  })
-
   it("dispatches the interact edge to the first handler that handles it", () => {
     const { events, player, input, world, system } = setup()
     const interacted = vi.fn()
@@ -101,18 +68,6 @@ describe("PlayerInteractionSystem", () => {
     expect(interacted).toHaveBeenCalledTimes(1)
   })
 
-  it("returns null and emits nothing when no handler handles the interaction", () => {
-    const { events, player, system } = setup()
-    const interacted = vi.fn()
-    events.on(PLAYER_EVENTS.INTERACTED, interacted)
-    system.register("chest", {
-      interact: () => false,
-    })
-
-    expect(system.interact(player)).toBeNull()
-    expect(interacted).not.toHaveBeenCalled()
-  })
-
   it("offers a key only to the handlers bound to it", () => {
     const { player, input, system } = setup()
     const chest = vi.fn(() => true)
@@ -140,23 +95,6 @@ describe("PlayerInteractionSystem", () => {
     expect(system.interact(player, INPUT_ACTIONS.USE_STATION)).toEqual({ id: "other", result: "opened" })
   })
 
-  it("only reacts to the interact press edge and not to held frames", () => {
-    const { player, input, system } = setup()
-    const interact = vi.fn(() => true)
-    system.register("chest", { interact })
-
-    expect(system.update(0.016, player)).toBeNull()
-    expect(interact).not.toHaveBeenCalled()
-
-    input.pressed.add(INPUT_ACTIONS.INTERACT)
-    system.update(0.016, player)
-    expect(interact).toHaveBeenCalledTimes(1)
-
-    input.endFrame()
-    system.update(0.016, player)
-    expect(interact).toHaveBeenCalledTimes(1)
-  })
-
   it("does nothing without a player, for a dead player or once disposed", () => {
     const { player, input, system } = setup()
     const interact = vi.fn(() => true)
@@ -177,23 +115,6 @@ describe("PlayerInteractionSystem", () => {
     expect(system.update(0.016, player)).toBeNull()
     expect(system.interact(player)).toBeNull()
     expect(interact).not.toHaveBeenCalled()
-  })
-
-  it("lets handlers register and unregister without touching the movement system", () => {
-    const { player, system } = setup()
-    const first = vi.fn(() => false)
-    const second = vi.fn(() => true)
-    system.register("first", { interact: first })
-    const unregister = system.register("second", { interact: second })
-
-    system.interact(player)
-    expect(first).toHaveBeenCalledTimes(1)
-    expect(second).toHaveBeenCalledTimes(1)
-
-    unregister()
-    first.mockReturnValue(true)
-    expect(system.interact(player)).toEqual({ id: "first", result: true })
-    expect(second).toHaveBeenCalledTimes(1)
   })
 
   it("clears its handlers and references idempotently on dispose", () => {

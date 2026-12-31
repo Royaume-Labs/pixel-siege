@@ -33,7 +33,7 @@ export interface LobbyScreenProps {
 }
 
 /** Where the squad waits for the host to start, and comes back between runs. */
-export function LobbyScreen({
+export const LobbyScreen = ({
   lobby,
   profile,
   difficulty,
@@ -45,7 +45,7 @@ export function LobbyScreen({
   onLeave,
   menuMuted,
   onMenuMusic,
-}: LobbyScreenProps) {
+}: LobbyScreenProps) => {
   const [page, setPage] = useState<"settings" | "updates" | null>(null)
   useEscape(page ? undefined : onLeave)
   const back = () => setPage(null)

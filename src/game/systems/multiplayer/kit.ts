@@ -3,7 +3,7 @@ import { parseSavedKit, type SavedKit } from "@/shared/types/saved-game"
 import { savedWeapon } from "@/game/weapons/weapon-save"
 
 /** What a player carries, to find it again when the game is resumed. */
-export function kitOf(player: Player): SavedKit {
+export const kitOf = (player: Player): SavedKit => {
   return {
     weapons: player.weaponry.weapons.flatMap((weapon) => (weapon ? [savedWeapon(weapon)] : [])),
     mods: [...player.mods],
@@ -13,7 +13,7 @@ export function kitOf(player: Player): SavedKit {
 }
 
 /** The kit of a stand-in, when its machine sent a sound one. */
-export function sentKit(player: Player): SavedKit | null {
+export const sentKit = (player: Player): SavedKit | null => {
   try {
     return parseSavedKit(JSON.parse(player.kit ?? "null"))
   } catch {

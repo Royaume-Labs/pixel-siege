@@ -16,7 +16,7 @@ const outfitOf = (collection: (typeof WARDROBE_COLLECTIONS)[number]) =>
 /** One piece of each of three collections: a look mixed as the wardrobe allows. */
 const MIXED: SoldierLook = { ...outfitOf(GENDARMERIE!), top: outfitOf(BOTS)!.top!, helmet: outfitOf(KINGDOM)!.helmet! }
 
-function local() {
+const local = () => {
   const registry = createWeaponRegistry()
   const player = new Player({ id: 1, events: new EventBus() })
   player.weaponry.giveWeapon(registry, "rifle")

@@ -27,7 +27,7 @@ const date = (savedAt: number) => new Date(savedAt).toLocaleDateString("fr-FR")
 const lineOf = ({ difficulty, wave, score, savedAt }: SaveEntry, difficulties: KeepGameScreenProps["difficulties"]) =>
   `Vague ${wave} · ${difficulties.find(({ id }) => id === difficulty)?.label ?? difficulty}, score ${formatNumber(score)}, le ${date(savedAt)}`
 
-export function KeepGameScreen({ games, difficulties, onKeep, onBack }: KeepGameScreenProps) {
+export const KeepGameScreen = ({ games, difficulties, onKeep, onBack }: KeepGameScreenProps) => {
   // The run asked to keep, or none.
   const [chosen, setChosen] = useState<SaveEntry | null>(null)
 

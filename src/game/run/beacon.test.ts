@@ -21,7 +21,7 @@ const EMPTY_KINGDOM: KingdomScene = {
   trees: [],
 }
 
-function createGame() {
+const createGame = () => {
   const input = createStubInput()
   input.consumeWeaponSlot = () => null
   input.consumeWheelSteps = () => 0

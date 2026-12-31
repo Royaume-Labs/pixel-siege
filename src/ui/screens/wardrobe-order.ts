@@ -8,7 +8,7 @@ const AT = Object.fromEntries(RANK.map((rarity, at) => [rarity, at]))
  * The pieces of a slot as the player sees them: the default one, then the
  * owned ones, then the others by rarity; each group by name.
  */
-export function sortPieces<
+export const sortPieces = <
   T extends {
     id: string
     name: string
@@ -24,7 +24,7 @@ export function sortPieces<
     defaults: Look
     owned: ReadonlySet<string>
   },
-): T[] {
+): T[] => {
   const group = ({ id }: T) => (id === defaults[slot] ? 0 : canWear(id, owned) ? 1 : 2)
   const rarity = ({ id }: T) => AT[rarityOfPiece(id) ?? "common"]!
 

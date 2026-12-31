@@ -60,7 +60,7 @@ const shaped = ({ wave, from, to, duration, delay, attack, gain, filter, ...rest
 }
 
 /** The sound of the shot of `weapon` as what is mounted on it makes it; its own without an attachment that sounds. */
-export function shotSound(weapon: string, mounted: AttachmentLoadout): SoundDefinition | undefined {
+export const shotSound = (weapon: string, mounted: AttachmentLoadout): SoundDefinition | undefined => {
   const own = SOUNDS[`shot-${weapon}`]
   const shots = profilesOf(mounted).flatMap((sound) => (sound.shot ? [sound.shot] : []))
 
@@ -77,7 +77,7 @@ export function shotSound(weapon: string, mounted: AttachmentLoadout): SoundDefi
 }
 
 /** The sound of the reload of `weapon` as what is mounted on it makes it: lower, longer, louder, clicked more. */
-export function reloadSound(weapon: string, mounted: AttachmentLoadout): SoundDefinition | undefined {
+export const reloadSound = (weapon: string, mounted: AttachmentLoadout): SoundDefinition | undefined => {
   const own = SOUNDS[`reload-${weapon}`]
   const reloads = profilesOf(mounted).flatMap((sound) => (sound.reload ? [sound.reload] : []))
 

@@ -71,7 +71,7 @@ export interface CheckpointRun {
   weapons: WeaponRegistry
 }
 
-export function parkedPlayer(player: Player): Parked {
+export const parkedPlayer = (player: Player): Parked => {
   const { x, y, z } = player.position
   return {
     // A stand-in carries the kit its machine sent; the player of this machine, its own.
@@ -86,7 +86,7 @@ export function parkedPlayer(player: Player): Parked {
   }
 }
 
-export function placePlayer(player: Player, place: Parked) {
+export const placePlayer = (player: Player, place: Parked) => {
   player.position.x = place.x
   player.position.y = place.y
   player.position.z = place.z
@@ -96,7 +96,7 @@ export function placePlayer(player: Player, place: Parked) {
   player.alive = place.alive
 }
 
-export function captureRun(run: CheckpointRun, difficulty: string, players: [number, Parked][]): Checkpoint {
+export const captureRun = (run: CheckpointRun, difficulty: string, players: [number, Parked][]): Checkpoint => {
   const { progression, enemies, loot, ground } = run
   return {
     difficulty,
@@ -130,7 +130,7 @@ export function captureRun(run: CheckpointRun, difficulty: string, players: [num
 }
 
 /** Put the enemies, the waves and the loot of `saved` in the run. */
-export function restoreRun(run: CheckpointRun, saved: Checkpoint) {
+export const restoreRun = (run: CheckpointRun, saved: Checkpoint) => {
   const { progression, enemies, loot, ground, weapons } = run
   progression.restore(saved.progression)
 

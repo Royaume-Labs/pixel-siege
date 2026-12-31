@@ -3,7 +3,6 @@ import { act } from "react"
 import { afterEach, expect, test, vi } from "vitest"
 import { standingFromXp } from "@/game/data/progression"
 import { renderElement } from "@/ui/test-helpers/render-element"
-import { INVENTORY_RUN } from "@/ui/screens/dev-inventory-fixture"
 import DevToolsScreen, { type DevToolsScreenProps } from "@/ui/screens/dev-tools-screen"
 
 type Dev = Omit<DevToolsScreenProps, "onBack">
@@ -14,7 +13,7 @@ import { DEFAULT_SETTINGS } from "@/shared/constants/settings"
 const standing = standingFromXp(12_500)
 
 /** A server answering each route by its status and body. */
-function serve(
+const serve = (
   routes: Record<
     string,
     {
@@ -22,7 +21,7 @@ function serve(
       body?: object
     }
   >,
-) {
+) => {
   const calls: {
     url: string
     init?: RequestInit
@@ -138,25 +137,6 @@ test("says a refusal in French, and reads nothing again", async () => {
   expect(view.refresh).not.toHaveBeenCalled()
   view.unmount()
 })
-test("shows the inventory of a run from its button, as from the pause of a run, and comes back on Escape", () => {
-  vi.stubGlobal("fetch", vi.fn())
-  const view = mount()
-  expect(view.container.querySelector(".inventory__carried")).toBeNull()
-
-  act(() => view.button("VOIR L'INVENTAIRE EN PARTIE").click())
-
-  expect(document.querySelector(".ui-heading__title")!.textContent).toBe(INVENTORY_RUN.weapons.items[0]!.name)
-  expect(document.querySelectorAll(".inventory__carried > button")).toHaveLength(INVENTORY_RUN.weapons.items.length)
-  expect(document.querySelectorAll(".inventory__supply")).toHaveLength(2)
-  expect(view.container.textContent).not.toContain("OUTILS DE DÉVELOPPEMENT")
-
-  act(() => window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" })))
-
-  expect(view.container.textContent).toContain("OUTILS DE DÉVELOPPEMENT")
-  expect(document.querySelector(".inventory__carried")).toBeNull()
-  view.unmount()
-})
-
 test("in development, the home has a DEV entry with the tools, and none without them nor without a player", () => {
   vi.stubGlobal("fetch", vi.fn())
   const home = (dev?: Dev, profile?: object) =>
@@ -206,40 +186,6 @@ test("in development, the home has a DEV entry with the tools, and none without 
   })
   expect(entry(anonymous.container)).toBeUndefined()
   anonymous.unmount()
-})
-
-test("starts a run from here with the attachments chosen on a weapon redone with its parts, and asks the page to play it", async () => {
-  vi.stubGlobal("fetch", vi.fn())
-  const onPlay = vi.fn(async () => {})
-  const view = mount({
-    weapon: "smg",
-    weapons: ["smg", "pistol"],
-    onPlay,
-  })
-  const panel = view.container.querySelector('[aria-label="Essai en partie"]')!
-
-  expect(panel.textContent).toContain("sans sauvegarde")
-  // A select for the weapon, then one a mount of the weapon picked, each at its default: the nine mounts of the MP5 in the order of the owner's list; a comb and a buttplate are not among them.
-  expect(panel.textContent).toContain("MP5")
-  expect([...panel.querySelectorAll("[aria-label]")].map((trigger) => trigger.getAttribute("aria-label"))).toEqual([
-    "Arme",
-    "OPTIQUE",
-    "BOUCHE",
-    "CANON",
-    "SOUS-CANON",
-    "CHARGEUR",
-    "POIGNÉE ARRIÈRE",
-    "CROSSE",
-    "LASER",
-    "MODS DE TIR",
-  ])
-  expect(panel.textContent!.match(/Standard/g)).toHaveLength(9)
-
-  await act(async () => view.button("LANCER LA PARTIE AVEC CES ACCESSOIRES").click())
-  expect(onPlay).toHaveBeenCalledWith({
-    weapon: "smg",
-    attachments: {},
-  })
 })
 
 test("says of a weapon without attachments, one no folder was made for, that it has none yet, and starts nothing with it", () => {

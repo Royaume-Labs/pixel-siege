@@ -18,11 +18,11 @@ import type { useWardrobeSale } from "@/app/use-wardrobe-sale"
 type Preview = (canvas: HTMLCanvasElement) => Promise<ModelShowcase>
 
 /** The casier of the home: the skins worn, the classes, the finishes, the attachments. A level or an attachment bought is read again on the account, the balance shown being the account's. */
-export function lockerProps(
+export const lockerProps = (
   casier: ReturnType<typeof useProgression>["locker"],
   skins: ReturnType<typeof useSkins>,
   createShowcase?: Preview,
-): Omit<LockerScreenProps, "onBack"> {
+): Omit<LockerScreenProps, "onBack"> => {
   return {
     account: skins.account,
     createShowcase,
@@ -47,7 +47,7 @@ export function lockerProps(
 }
 
 /** What the shop of the home sells: the skins of the weapons, the pieces of the soldier, the crates. The arc of an opening is the zap of the tesla. A crate paid for, the ROY of the bar is read again: the casino moves the balance too. */
-export function shopProps({
+export const shopProps = ({
   skins,
   crates,
   worn,
@@ -73,7 +73,7 @@ export function shopProps({
   readRoy: () => void
   /** What the class in use carries on a weapon, for the shop to draw it as the run will; absent, the weapons are bare. */
   carries?: ShopScreenProps["weapons"]["carries"]
-}): Omit<ShopScreenProps, "onBack"> {
+}): Omit<ShopScreenProps, "onBack"> => {
   return {
     weapons: {
       account: skins.account,
@@ -107,10 +107,12 @@ export function shopProps({
 }
 
 /** The tools of the owner: a development build alone, and a player signed in. What they change is read again on the profile, and the ROY of the bar with it: a gift moves the balance. */
-export const devToolsProps = (player: ReturnType<typeof useProfile>, createShowcase?: Preview, readRoy?: () => void, playDev?: (loadout: {
-  weapon: string
-  attachments: AttachmentLoadout
-}) => Promise<void>): MenuScreenProps["dev"] => {
+export const devToolsProps = (
+  player: ReturnType<typeof useProfile>,
+  createShowcase?: Preview,
+  readRoy?: () => void,
+  playDev?: (loadout: { weapon: string; attachments: AttachmentLoadout }) => Promise<void>,
+): MenuScreenProps["dev"] => {
   if (!import.meta.env.DEV || !player.profile) return undefined
 
   const held = player.profile.classes?.[player.profile.classSlot - 1]

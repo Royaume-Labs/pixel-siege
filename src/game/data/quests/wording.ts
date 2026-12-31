@@ -92,6 +92,8 @@ export const questLabel = (quest: Quest, goal: number): string => {
       return `Nettoyer ${plural(goal, "vague")} avec ${share} de ses éliminations d'une arme dont les ${statName(quest.stat!)} sont montés deux fois${difficulty}`
     case "tune-level":
       return `Monter les ${statName(quest.stat!)} d'une arme au niveau ${goal}`
+    default:
+      return ""
   }
 }
 

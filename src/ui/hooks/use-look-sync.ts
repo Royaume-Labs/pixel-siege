@@ -8,7 +8,7 @@ import type { Look } from "@/ui/hooks/use-wardrobe"
  * what is kept there. A look tried on, never saved, says nothing; a server
  * that cannot be reached loses nothing, the game keeps its own look.
  */
-export function useLookSync(preview: SoldierPreview | null, look: Look | null) {
+export const useLookSync = (preview: SoldierPreview | null, look: Look | null) => {
   // As text: the same pieces in another order of keys are the same look.
   const worn = look ? JSON.stringify(look) : null
 

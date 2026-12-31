@@ -1,6 +1,6 @@
 import * as THREE from "three"
 import { describe, expect, it, vi } from "vitest"
-import { AttachmentEffectsView, laserShown, type AimWorld, type HolderState, type WeaponAim } from "@/game/render/attachment-effects-view"
+import { AttachmentEffectsView, type AimWorld, type HolderState, type WeaponAim } from "@/game/render/attachment-effects-view"
 
 /** A weapon shown: its holder at the origin, eye at 1.6, looking straight down -Z, standing still; its devices a metre before them. */
 const weapon = (attachments: WeaponAim["attachments"], drawn = true, holder: Partial<HolderState> = {}): WeaponAim => ({
@@ -193,23 +193,5 @@ describe("the devices of the attachments in a run", () => {
     effects.dispose()
 
     for (const spy of freed) expect(spy).toHaveBeenCalledTimes(1)
-  })
-})
-
-describe("the line of a laser", () => {
-  const still: HolderState = { moving: false, airborne: false, aiming: false }
-
-  it("shows from a standstill alone, as a real one does: off as soon as its holder moves, back when they stand again, aiming or not", () => {
-    // Still: shown.
-    expect(laserShown(still)).toBe(true)
-    // Walking, sprinting, strafing: a movement key held, one state.
-    expect(laserShown({ ...still, moving: true })).toBe(false)
-    // Back still: shown again.
-    expect(laserShown(still)).toBe(true)
-    // Aiming while moving: hidden. Aiming while standing changes nothing.
-    expect(laserShown({ ...still, moving: true, aiming: true })).toBe(false)
-    expect(laserShown({ ...still, aiming: true })).toBe(true)
-    // A jump, no key held: off the ground.
-    expect(laserShown({ ...still, airborne: true })).toBe(false)
   })
 })

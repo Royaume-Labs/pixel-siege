@@ -58,7 +58,11 @@ export class SecondChance {
 
   /** The chances as a save keeps them: those bought, the one given up, and the offer under way. */
   save(): SavedRun["chances"] {
-    return { bought: this.#bought, givenUp: this.#givenUp, offerLeft: this.offer?.left ?? null }
+    return {
+      bought: this.#bought,
+      givenUp: this.#givenUp,
+      offerLeft: this.offer?.left ?? null,
+    }
   }
 
   /** Take them up where a save left them; an offer stands only to a player still down. */

@@ -36,6 +36,9 @@ test("plays the riff in the cabin and the drums the moment of the jump", () => {
   let jump = () => {}
   const game = {
     ownMusic: false,
+    claimOwnMusic() {
+      game.ownMusic = true
+    },
     events: {
       on: (_: string, listener: () => void) => {
         jump = listener
@@ -47,10 +50,7 @@ test("plays the riff in the cabin and the drums the moment of the jump", () => {
   const drop = { light: "green", stage: "seated", opening: false } as DropHud
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true)
   const root = createRoot(document.createElement("div"))
-  const Hud = ({ hud, held }: {
-    hud: DropHud
-    held: boolean
-  }) => {
+  const Hud = ({ hud, held }: { hud: DropHud; held: boolean }) => {
     useDropMusic(game, hud, audio, held)
     return null
   }

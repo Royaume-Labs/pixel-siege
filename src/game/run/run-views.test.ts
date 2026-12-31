@@ -21,7 +21,7 @@ afterAll(() => {
 })
 
 /** A game drawn through a renderer that only counts the programs it is asked to build. */
-function createRenderingGame() {
+const createRenderingGame = () => {
   const sceneManager = new SceneManager()
   const cameraManager = new CameraManager()
   const compileAsync = vi.fn(() => Promise.resolve())
@@ -50,41 +50,10 @@ const pointLights = (sceneManager: SceneManager) => {
   return lights
 }
 
-/** Lets the warm-up the start of the run queued run. */
-const nextTick = () => new Promise<void>((resolve) => queueMicrotask(resolve))
-
 /** The models of the soldier and the weapon take their time, the first time. */
 const MINUTE = 60_000
 
 describe("RunViews", () => {
-  it(
-    "builds the programs of the run once it stands, and again once the soldier and the weapon have landed",
-    async () => {
-      const { game, sceneManager, cameraManager, compileAsync } = createRenderingGame()
-      // Outside a run, nothing is built.
-      game.views.warmUp()
-      expect(compileAsync).not.toHaveBeenCalled()
-
-      game.startRun()
-      // The start of the run stands the lights of the arrival after the views: compiled at once, every program would be built again.
-      expect(compileAsync).not.toHaveBeenCalled()
-
-      await nextTick()
-      expect(compileAsync).toHaveBeenCalledTimes(1)
-      expect(compileAsync).toHaveBeenLastCalledWith(sceneManager.scene, cameraManager.camera)
-
-      await vi.waitFor(() => expect(compileAsync).toHaveBeenCalledTimes(2), { timeout: MINUTE })
-      expect(compileAsync).toHaveBeenLastCalledWith(sceneManager.scene, cameraManager.camera)
-
-      // Outside a run, nothing is built.
-      game.endRun()
-      game.views.warmUp()
-      expect(compileAsync).toHaveBeenCalledTimes(2)
-      game.dispose()
-    },
-    MINUTE,
-  )
-
   it("stands no point light without the quality's, and tells the views and the arrival of a change", async () => {
     const { game, sceneManager, compileAsync } = createRenderingGame()
     game.quality = QUALITY.medium

@@ -13,7 +13,7 @@ export interface TalkHintsOptions {
 }
 
 /** The hints of a settings object; `firstKey` names the first key of a binding. */
-export function talkHintOptions(
+export const talkHintOptions = (
   settings: {
     chat: { enabled: boolean }
     voice: {
@@ -23,7 +23,7 @@ export function talkHintOptions(
     controls: { bindings: Record<string, readonly string[]> }
   },
   firstKey: (codes: readonly string[]) => string,
-): TalkHintsOptions {
+): TalkHintsOptions => {
   const { bindings } = settings.controls
   return {
     chatKey: firstKey(bindings["open-chat"]),
@@ -36,7 +36,7 @@ export function talkHintOptions(
 }
 
 /** The keys of the chat and of the voice, from the real bindings. */
-export function talkHints({ chatKey, talkKey, toggleKey, chatEnabled, voiceEnabled, pushToTalk }: TalkHintsOptions): TalkHint[] {
+export const talkHints = ({ chatKey, talkKey, toggleKey, chatEnabled, voiceEnabled, pushToTalk }: TalkHintsOptions): TalkHint[] => {
   const hints: TalkHint[] = []
   if (chatEnabled) hints.push({ keys: chatKey, label: "Tchat" })
   // Detection of the voice has no key: the voice status says to speak.

@@ -12,7 +12,7 @@ export interface ChestContent {
   rarity?: number
 }
 
-export function rollRarity(draw: Draw, loot: number) {
+export const rollRarity = (draw: Draw, loot: number) => {
   const roll = draw() / Math.max(0.5, loot)
   return CHEST_RARITY_BOUNDS.filter((bound) => roll < bound).length
 }
@@ -28,7 +28,7 @@ const ALL_WEAPONS = Object.keys(KINGDOM_ARMS)
  * tier of the wave are left out and those of the place weigh more. Only the
  * weapons open to the player are drawn: all of them by default.
  */
-export function pickWeaponId(draw: Draw, wave: number, style?: ChestStyle, unlocked: readonly string[] = ALL_WEAPONS) {
+export const pickWeaponId = (draw: Draw, wave: number, style?: ChestStyle, unlocked: readonly string[] = ALL_WEAPONS) => {
   const favoured = style && PLACE_WEAPONS[style]
   const cap = style ? tierCap(wave) : Infinity
   const pool = Object.values(WEAPONS)
@@ -55,7 +55,7 @@ export function pickWeaponId(draw: Draw, wave: number, style?: ChestStyle, unloc
   return pool.at(-1)?.id ?? unlocked[0] ?? LOOT.starterWeapon.id
 }
 
-function rollPlace(roll: number, style: ChestStyle): ChestRewardType {
+const rollPlace = (roll: number, style: ChestStyle): ChestRewardType => {
   const entries = Object.entries(PLACE_LOOT[style]) as [ChestRewardType, number][]
   let left = roll * entries.reduce((sum, [, weight]) => sum + weight, 0)
 
@@ -68,7 +68,7 @@ function rollPlace(roll: number, style: ChestStyle): ChestRewardType {
   return entries[entries.length - 1][0]
 }
 
-export function rollChestContent(
+export const rollChestContent = (
   draw: Draw,
   {
     loot,
@@ -85,7 +85,7 @@ export function rollChestContent(
     unlocked?: readonly string[]
     style: ChestStyle
   },
-): ChestContent {
+): ChestContent => {
   const roll = draw()
   const type = weapon && PLACE_LOOT[style].weapon !== undefined ? "weapon" : rollPlace(roll, style)
 
@@ -99,7 +99,7 @@ export function rollChestContent(
 }
 
 /** Pickup an enemy leaves behind, or `null`. */
-export function rollEnemyDrop(draw: Draw, loot: number): PickupKind | null {
+export const rollEnemyDrop = (draw: Draw, loot: number): PickupKind | null => {
   const roll = draw()
   let bound = 0
 

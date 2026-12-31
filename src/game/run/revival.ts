@@ -8,7 +8,7 @@ import { announceWeapon, giveStartingWeapons } from "@/game/run/kit"
 /** Immunity a level of Dernier souffle adds to the one of every second wind. */
 const LASTSTAND_GRACE = 2
 
-export function updateRespawn(game: Game, dt: number) {
+export const updateRespawn = (game: Game, dt: number) => {
   const player = game.player!
 
   if (player.alive) {
@@ -58,7 +58,7 @@ export function updateRespawn(game: Game, dt: number) {
  * Who the camera follows: the player, or one still standing once they are
  * out. A shot moves on to the next.
  */
-export function watchedPlayer(game: Game) {
+export const watchedPlayer = (game: Game) => {
   const player = game.player!
   const standing = game.link?.others.filter((other) => other.alive) ?? []
 

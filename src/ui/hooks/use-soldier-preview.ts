@@ -16,12 +16,12 @@ export interface SoldierPreview {
  * The soldier on its canvas, dressed with `look`, framed on `focus`: the
  * game draws it, and the preview goes with the screen.
  */
-export function useSoldierPreview(
+export const useSoldierPreview = (
   createPreview: (canvas: HTMLCanvasElement) => Promise<SoldierPreview>,
   look: Look,
   canvasRef: RefObject<HTMLCanvasElement | null>,
   focus: string | null = null,
-) {
+) => {
   const [preview, setPreview] = useState<SoldierPreview | null>(null)
   const [failed, setFailed] = useState(false)
 

@@ -31,7 +31,7 @@ export interface StatisticsScreenProps {
   onBack: () => void
 }
 
-function Share({ label, stats, count }: { label: string; stats: ChapterStats; count: number }) {
+const Share = ({ label, stats, count }: { label: string; stats: ChapterStats; count: number }) => {
   return (
     <li className="stats-row">
       <span>{label}</span>
@@ -48,7 +48,7 @@ function Share({ label, stats, count }: { label: string; stats: ChapterStats; co
  * difficulty and its trophies by weapon), and how far all the players got in
  * the chapter together.
  */
-export function StatisticsScreen({ difficulties, bestScores, weapons, onBack }: StatisticsScreenProps) {
+export const StatisticsScreen = ({ difficulties, bestScores, weapons, onBack }: StatisticsScreenProps) => {
   const stats = useChapterStats()
 
   return (

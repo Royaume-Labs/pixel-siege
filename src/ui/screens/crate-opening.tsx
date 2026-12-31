@@ -73,7 +73,7 @@ const isDrop = (drop: unknown): drop is CrateDrop =>
   !!drop && typeof drop === "object" && typeof (drop as CrateDrop).id === "string" && typeof (drop as CrateDrop).kind === "string"
 
 /** An item as it is said, whatever it looks like. */
-function shownOf(drop: unknown): Shown {
+const shownOf = (drop: unknown): Shown => {
   if (!isDrop(drop)) return unnamed((drop as CrateDrop | null)?.id)
 
   const { kind, rarity, weapon } = drop
@@ -123,7 +123,7 @@ function shownOf(drop: unknown): Shown {
  * for the eye alone by the visual generator, never twice, never a drop. Only
  * the server's cards are granted and stop under the marker.
  */
-function ribbonCards(crate: CrateId, drops: readonly unknown[]): (RibbonItem | null)[] {
+const ribbonCards = (crate: CrateId, drops: readonly unknown[]): (RibbonItem | null)[] => {
   const real = drops.filter(isDrop)
 
   const cards: (RibbonItem | null)[] = Array<RibbonItem | null>(RIBBON_CARDS).fill(null)
@@ -154,14 +154,14 @@ function ribbonCards(crate: CrateId, drops: readonly unknown[]): (RibbonItem | n
 }
 
 /** The picture of a card: asked a second time when the first answer was lost, once; a card keeps its picture through a network's hiccup. */
-function CardPicture({ src }: { src: string }) {
+const CardPicture = ({ src }: { src: string }) => {
   const [tries, setTries] = useState(0)
 
   return <img key={tries} src={src} alt="" loading="lazy" onError={tries ? undefined : () => setTries(1)} />
 }
 
 /** A card of the ribbon: upright at its place in the strip, the picture of the item whole over its name (a piece in layers over the bare soldier). Lit once the ribbon stopped on it; nothing where the item is unknown and nameless. */
-function RibbonCard({ item, at, rounds }: { item: unknown; at: number; rounds: number }) {
+const RibbonCard = ({ item, at, rounds }: { item: unknown; at: number; rounds: number }) => {
   if (!isDrop(item)) return null
 
   const said = shownOf(item)
@@ -192,7 +192,7 @@ function RibbonCard({ item, at, rounds }: { item: unknown; at: number; rounds: n
  * with the one button of the room, and only once the ribbon has stopped on
  * each of them.
  */
-export function CrateOpening({ crate, drops, createScene, onArc, onCollect }: CrateOpeningProps) {
+export const CrateOpening = ({ crate, drops, createScene, onArc, onCollect }: CrateOpeningProps) => {
   const bought = CRATES.find(({ id }) => id === crate)
   const shown = Array.isArray(drops) ? drops : []
   const { phase, won, arc, open, room, ribbon, lit } = useCrateOpening(createScene, bought?.model ?? "kingdom", { drops: shown, onArc })

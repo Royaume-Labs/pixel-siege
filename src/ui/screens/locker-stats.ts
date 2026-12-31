@@ -33,6 +33,8 @@ export const tuneValue = (weapon: WeaponDefinition, tunes: Tunes, stat: TuneStat
       return `${Math.round(critChance(tunes) * 100)} % de coups critiques`
     case "pierce":
       return `${Math.round(pierceChance(tunes) * 100)} % de chance de traverser`
+    default:
+      return ""
   }
 }
 

@@ -27,7 +27,7 @@ const LINGER = 0.6
 const GRAVITY = 12
 
 /** Progress of `value` between `from` and `to`, eased. */
-export function ramp(value: number, from: number, to: number) {
+export const ramp = (value: number, from: number, to: number) => {
   const t = THREE.MathUtils.clamp((value - from) / (to - from), 0, 1)
   return t * t * (3 - 2 * t)
 }

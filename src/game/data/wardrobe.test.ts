@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest"
 
 import { canWear, decodeLook, DEFAULT_LOOK, encodeLook, FREE_PIECES, fullLook, OUTFIT_DISCOUNTS, outfitDeal, outfitDiscount, outfitOf, outfitPiecePrice, ownedLook, piecePrice, rarityOfPiece, SOLD_OUTFITS, WARDROBE_COLLECTIONS, WARDROBE_RARITIES, WARDROBE_SLOTS, type WardrobeRarity } from "@/game/data/wardrobe"
 
-function nodesOf(path: string) {
+const nodesOf = (path: string) => {
   const glb = readFileSync(`public/assets/models/${path}`)
   const json = JSON.parse(glb.subarray(20, 20 + glb.readUInt32LE(12)).toString()) as { nodes: { name: string }[] }
   return json.nodes.map(({ name }) => name)

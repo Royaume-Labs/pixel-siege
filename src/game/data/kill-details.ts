@@ -11,7 +11,7 @@ const MAX_PER_LINE = WAVES.maxCount
 const MAX_LINES = 200
 
 /** The lines of kills of a report, or `null` when one cannot be true. Nothing told is nothing to count. */
-export function killDetailsIn(value: unknown): KillDetail[] | null {
+export const killDetailsIn = (value: unknown): KillDetail[] | null => {
   if (value === undefined || value === null) return []
   if (!Array.isArray(value) || value.length > MAX_LINES) return null
 

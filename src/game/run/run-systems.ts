@@ -25,7 +25,7 @@ const streamsOf = (seed: string): RunStreams => ({
 })
 
 /** The player must exist, with the weapons of the run. */
-export function createRunSystems(game: Game, seed: string) {
+export const createRunSystems = (game: Game, seed: string) => {
   game.streams = streamsOf(seed)
   game.movementSystem = new PlayerMovementSystem({
     player: game.player!,
@@ -46,7 +46,7 @@ export function createRunSystems(game: Game, seed: string) {
  * through the combat system.
  */
 /** The local player and the stand-ins, refilled at each call: the systems read it within a frame. */
-function squadOf(game: Game) {
+const squadOf = (game: Game) => {
   const squad: Player[] = []
 
   return () => {
@@ -64,7 +64,7 @@ function squadOf(game: Game) {
   }
 }
 
-function createCombatSystems(game: Game) {
+const createCombatSystems = (game: Game) => {
   const events = game.events
   const squad = squadOf(game)
   game.explosionSystem = new ExplosionSystem({
@@ -111,7 +111,7 @@ function createCombatSystems(game: Game) {
   })
 }
 
-function createProgression(game: Game) {
+const createProgression = (game: Game) => {
   const { difficulty } = game
   const squad = squadOf(game)
   const progression = new ProgressionSystem({
@@ -151,7 +151,7 @@ function createProgression(game: Game) {
 }
 
 /** What keys open what: the stations have their own, apart from picking up. */
-function registerInteractions(game: Game) {
+const registerInteractions = (game: Game) => {
   const stationNear = (player: Player) => (game.shop.calling ? null : game.shop.stations.near(player.position, player.yaw))
 
   game.interaction.register?.("station", {
@@ -176,7 +176,7 @@ function registerInteractions(game: Game) {
   })
 }
 
-export function disposeRunSystems(game: Game) {
+export const disposeRunSystems = (game: Game) => {
   game.interaction.unregister?.("station")
   game.interaction.unregister?.("loot-chest")
   game.combatSystem?.dispose()

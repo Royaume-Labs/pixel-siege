@@ -10,7 +10,7 @@ export interface StatBarProps {
 /**
  * One labelled value on a gauge, for briefings and summaries.
  */
-export function StatBar({ label, current, max, text }: StatBarProps) {
+export const StatBar = ({ label, current, max, text }: StatBarProps) => {
   return (
     <div className="ui-stat">
       <span className="ui-stat__label">{label}</span>

@@ -31,7 +31,7 @@ const Price = ({ value }: { value: number }) => (
 )
 
 /** The tiers of a characteristic: the ones reached lit. */
-export function Tiers({ level, levels }: { level: number; levels: number }) {
+export const Tiers = ({ level, levels }: { level: number; levels: number }) => {
   return (
     <span className="ui-tiers" role="img" aria-label={`Niveau ${formatNumber(level)} sur ${formatNumber(levels)}`}>
       {Array.from({ length: levels }, (_, index) => (
@@ -46,7 +46,7 @@ export function Tiers({ level, levels }: { level: number; levels: number }) {
  * bought with the button under the cards: nothing is paid on one click. The
  * beacon sells nothing: it calls the next wave.
  */
-export function StationScreen({ station, credits, seconds = null, multiplayer = false, onBuy, onCall, onClose }: StationScreenProps) {
+export const StationScreen = ({ station, credits, seconds = null, multiplayer = false, onBuy, onCall, onClose }: StationScreenProps) => {
   const rootRef = useRef<HTMLDivElement>(null)
   const [picked, setPicked] = useState<string | null>(null)
   const [slot, setSlot] = useState(0)

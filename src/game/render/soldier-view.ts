@@ -72,7 +72,7 @@ interface Body {
   dispose(): void
 }
 
-function play(body: Body, name: string, loop: boolean) {
+const play = (body: Body, name: string, loop: boolean) => {
   const next = body.actions.get(name)
 
   if (!next || next === body.current) return next ?? null

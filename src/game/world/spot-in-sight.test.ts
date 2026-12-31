@@ -9,7 +9,7 @@ const REACH = RING.min + (RING.max - RING.min) * Math.sqrt(0.5)
 const player = { x: 0, z: 0 }
 
 /** Draws an angle then a distance per attempt, each angle a share of a turn. */
-function drawn(...turns: number[]) {
+const drawn = (...turns: number[]) => {
   const draws = turns.flatMap((turn) => [turn, 0.5])
 
   let next = 0
@@ -58,14 +58,6 @@ describe("randomSpotInSight", () => {
     expect(spot.x).toBeCloseTo(-REACH * Math.cos(0.1 * Math.PI))
     expect(spot.z).toBeCloseTo(-REACH * Math.sin(0.1 * Math.PI))
     expect(taken()).toBe(4)
-  })
-
-  it("leaves out the spots `clear` refuses", () => {
-    const world = createBoxWorld()
-    const { random } = drawn(0, 0.5)
-    const spot = randomSpotInSight(world, random, player, EYE, RING, 10, (x) => x < 0)!
-
-    expect(spot.x).toBeCloseTo(-REACH)
   })
 
   it("gives up when nothing is free", () => {

@@ -15,7 +15,7 @@ export interface PauseVote {
   frozen(others: readonly { id: number }[]): boolean
 }
 
-export function createPauseVote(): PauseVote {
+export const createPauseVote = (): PauseVote => {
   const away = new Set<number>()
   let local = false
 

@@ -22,7 +22,7 @@ export interface ShopGroupProps {
 
 const tint = (color: string) => ({ "--rarity": color }) as CSSProperties
 
-export function ShopGroup({ id, className, label, name, tag, tint: colour = tag?.color, count, children }: ShopGroupProps) {
+export const ShopGroup = ({ id, className, label, name, tag, tint: colour = tag?.color, count, children }: ShopGroupProps) => {
   return (
     <section className={className} data-group={id} aria-label={label}>
       <header className="outfits__head" style={colour ? tint(colour) : undefined}>

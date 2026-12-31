@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react"
 
-function subscribe(onChange: () => void) {
+const subscribe = (onChange: () => void) => {
   document.addEventListener("pointerlockchange", onChange)
   return () => document.removeEventListener("pointerlockchange", onChange)
 }
@@ -8,6 +8,6 @@ function subscribe(onChange: () => void) {
 const locked = () => !!document.pointerLockElement
 
 /** Whether the mouse is held by the game. */
-export function usePointerLocked() {
+export const usePointerLocked = () => {
   return useSyncExternalStore(subscribe, locked)
 }

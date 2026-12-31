@@ -31,7 +31,7 @@ interface Step {
   run: () => void
 }
 
-export async function createHeroPreview(canvas: HTMLCanvasElement | null, models: ModelSource, skins: SkinLoadout = {}) {
+export const createHeroPreview = async (canvas: HTMLCanvasElement | null, models: ModelSource, skins: SkinLoadout = {}) => {
   if (!canvas) throw new Error(NO_CANVAS)
 
   // Before any model is waited for: a canvas given to two renderers gets both before either gives its context back.
@@ -46,7 +46,7 @@ export async function createHeroPreview(canvas: HTMLCanvasElement | null, models
   }
 }
 
-async function dress(renderer: THREE.WebGLRenderer, canvas: HTMLCanvasElement, models: ModelSource, skins: SkinLoadout) {
+const dress = async (renderer: THREE.WebGLRenderer, canvas: HTMLCanvasElement, models: ModelSource, skins: SkinLoadout) => {
   renderer.setClearAlpha(0)
   const soldier = await models.create(ASSET_IDS.PLAYER_SOLDIER)
 
@@ -98,7 +98,7 @@ async function dress(renderer: THREE.WebGLRenderer, canvas: HTMLCanvasElement, m
   }
 
   let current: THREE.AnimationAction | null = null
-  function playBody(name: string, loop = true) {
+  const playBody = (name: string, loop = true) => {
     const next = actions.get(name) ?? actions.get("idle") ?? null
 
     if (!next || next === current) return
@@ -135,7 +135,7 @@ async function dress(renderer: THREE.WebGLRenderer, canvas: HTMLCanvasElement, m
     },
   }
 
-  function fire() {
+  const fire = () => {
     if (!held) return
 
     arms.shoot()
@@ -154,7 +154,7 @@ async function dress(renderer: THREE.WebGLRenderer, canvas: HTMLCanvasElement, m
     })
   }
 
-  function equip() {
+  const equip = () => {
     if (!held) return
 
     shown = true
@@ -163,7 +163,7 @@ async function dress(renderer: THREE.WebGLRenderer, canvas: HTMLCanvasElement, m
     arms.draw()
   }
 
-  function holster() {
+  const holster = () => {
     shown = false
     if (held) held.object.visible = false
     arms.stop()
@@ -220,14 +220,14 @@ async function dress(renderer: THREE.WebGLRenderer, canvas: HTMLCanvasElement, m
     },
   ]
 
-  function reset() {
+  const reset = () => {
     elapsed = 0
     step = 0
     holster()
     playBody("walk")
   }
 
-  function resize() {
+  const resize = () => {
     const width = canvas.clientWidth
     const height = canvas.clientHeight
 
@@ -244,7 +244,7 @@ async function dress(renderer: THREE.WebGLRenderer, canvas: HTMLCanvasElement, m
   resize()
   playBody("walk")
 
-  function tick(now: number) {
+  const tick = (now: number) => {
     if (disposed) return
 
     frame = requestAnimationFrame(tick)

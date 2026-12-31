@@ -17,7 +17,7 @@ const SPOT_HEIGHT = 1.2
  * their eye at `eyeY`; the last free one when every one is hidden; null when
  * none is free. `clear` rejects the spots a body may not stand on.
  */
-export function randomSpotInSight(
+export const randomSpotInSight = (
   world: SpotWorld,
   random: () => number,
   around: Readonly<Point>,
@@ -28,7 +28,7 @@ export function randomSpotInSight(
   },
   attempts: number,
   clear?: (x: number, z: number) => boolean,
-): Point | null {
+): Point | null => {
   let spot: Point | null = null
 
   for (let attempt = 0; attempt < attempts; attempt++) {

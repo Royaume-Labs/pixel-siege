@@ -11,7 +11,7 @@ import type { ClassOffer } from "@/ui/screens/end-screen"
 import { classRefusal } from "@/ui/screens/class-wording"
 
 /** What the profile of the player changes in the page: the classes, the boost, the class of a run that ended. */
-export function useProgression(
+export const useProgression = (
   player: ReturnType<typeof useProfile>,
   {
     game,
@@ -22,7 +22,7 @@ export function useProgression(
     state: GameState
     savedGames: readonly SaveEntry[]
   },
-) {
+) => {
   const { profile, adoptClass } = player
 
   // A player of before: the kit of their last saved game becomes their first class, once.

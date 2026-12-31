@@ -89,7 +89,7 @@ interface Arm {
 const ELBOW_AXIS = new THREE.Vector3(1, 0, 0)
 
 /** Turn and place one arm so that its hand is where `to` says. */
-function pose(arms: THREE.Object3D, arm: Arm, to: Hand) {
+const pose = (arms: THREE.Object3D, arm: Arm, to: Hand) => {
   const { shoulder, forearm, grip } = arm
   forearm.quaternion.setFromAxisAngle(ELBOW_AXIS, to.bend ?? 0).premultiply(arm.elbow)
   shoulder.position.set(0, 0, 0)
@@ -105,7 +105,7 @@ function pose(arms: THREE.Object3D, arm: Arm, to: Hand) {
  * The clips of the arms holding a grenade, by action, and the turn that keeps
  * the grenade upright in the hand while it is held.
  */
-export function grenadeClips(arms: THREE.Object3D, clips: ReadonlyMap<string, THREE.AnimationClip>) {
+export const grenadeClips = (arms: THREE.Object3D, clips: ReadonlyMap<string, THREE.AnimationClip>) => {
   const grip = clips.get(GRIP)
   const made = new Map<string, THREE.AnimationClip>()
   const upright = new THREE.Quaternion()

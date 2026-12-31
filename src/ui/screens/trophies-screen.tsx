@@ -18,7 +18,7 @@ export interface TrophiesScreenProps {
 }
 
 /** One trophy per weapon, the most used first. */
-export function TrophyGrid({ weapons }: { weapons: readonly WeaponTrophy[] }) {
+export const TrophyGrid = ({ weapons }: { weapons: readonly WeaponTrophy[] }) => {
   const sorted = [...weapons].sort((a, b) => b.kills - a.kills)
   return (
     <div className="ui-card-grid trophies">
@@ -50,7 +50,7 @@ export function TrophyGrid({ weapons }: { weapons: readonly WeaponTrophy[] }) {
   )
 }
 
-export function TrophiesScreen({ weapons, veil, onBack }: TrophiesScreenProps) {
+export const TrophiesScreen = ({ weapons, veil, onBack }: TrophiesScreenProps) => {
   return (
     <PageScreen title="TROPHÉES" subtitle="Une coupe par arme, à force d’éliminations" veil={veil} full onBack={onBack}>
       <TrophyGrid weapons={weapons} />

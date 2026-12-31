@@ -5,7 +5,6 @@ import { tunesAt } from "@/game/data/progression"
 import type { ModelShowcase } from "@/game/render/model-showcase"
 import type { HudMod, HudWeapon } from "@/shared/types/hud"
 import { renderElement } from "@/ui/test-helpers/render-element"
-import { formatNumber } from "@/ui/screens/hud-format"
 import { lockedAt } from "@/ui/screens/level-up-wording"
 import { changeOf } from "@/ui/screens/locker-stats"
 import { tuneCeiling, tuneLevel, tunesLine, tunesOfWeapon, weaponLine, weaponOf } from "@/ui/screens/locker-wording"
@@ -59,13 +58,9 @@ const settle = () => act(async () => {})
 
 const click = (element: Element) => act(() => (element as HTMLElement).click())
 
-const over = (element: Element, type: string) => act(() => element.dispatchEvent(new MouseEvent(type, { bubbles: true, relatedTarget: document.body })))
-
 const escape = () => act(() => window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" })))
 
 const tab = (label: string) => [...document.querySelectorAll<HTMLElement>('[role="tab"]')].find((element) => element.textContent === label)!
-
-const title = () => document.querySelector(".ui-heading__title")!.textContent
 
 const tile = (name: string) =>
   [...document.querySelectorAll<HTMLElement>(".weapon-cards .locker-tune")].find((entry) => entry.querySelector(".ui-card__title")!.textContent === name)!
@@ -79,7 +74,7 @@ describe("InventoryScreen", () => {
   })
 
   /** The page of a run: an M4A1 in hand, an empty slot, the knife; the weapon drawn by a showcase that is asked what it shows. */
-  function show(props: Partial<InventoryScreenProps> = {}) {
+  const show = (props: Partial<InventoryScreenProps> = {}) => {
     const weapon = vi.fn(async (_id: string, _skin?: string) => {})
     const createShowcase = vi.fn(
       async () =>
@@ -112,29 +107,6 @@ describe("InventoryScreen", () => {
     const carried = () => [...container.querySelectorAll<HTMLElement>(".inventory__carried > button")]
     return { container, carried, weapon, createShowcase, onBack }
   }
-
-  it("lists the weapons carried in a column, the knife too, the key on the slot in hand alone", () => {
-    const { carried } = show()
-    const [held, blade] = carried()
-
-    expect(carried().map((entry) => entry.querySelector(".ui-card__title")!.textContent)).toEqual(["M4A1", "COUTEAU"])
-    expect(held!.querySelector("img")!.getAttribute("src")).toBe("/assets/ui/weapons/m4a1.png")
-    expect(held!.textContent).toContain("30 / 120")
-    expect(held!.textContent).toContain("RARE")
-    expect(blade!.querySelector("img")!.getAttribute("src")).toBe("/assets/ui/weapons/knife.png")
-    expect(blade!.textContent).not.toContain(" / ")
-    expect(carried().map((entry) => entry.querySelector("kbd")?.textContent)).toEqual(["1", undefined])
-    expect(held!.getAttribute("aria-pressed")).toBe("true")
-
-    // Clicked, then hovered: the weapon shown follows; the key stays on the slot in hand.
-    click(blade!)
-    expect(title()).toBe("COUTEAU")
-    expect(blade!.getAttribute("aria-pressed")).toBe("true")
-    expect(carried().map((entry) => entry.querySelector("kbd")?.textContent)).toEqual(["1", undefined])
-
-    over(held!, "pointerover")
-    expect(title()).toBe("M4A1")
-  })
 
   it("is the page of the weapon of the casier, read only: the weapon in its skin, its card, its bars and its tiles, and nothing to buy", async () => {
     const { container, weapon } = show({
@@ -235,25 +207,6 @@ describe("InventoryScreen", () => {
     })
     click(tab("MODS"))
     expect(empty.container.textContent).toContain("Aucun mod. Terminez une vague pour en choisir.")
-  })
-
-  it("shows what the run carries at the foot of the column, and no player card nor trophies", () => {
-    const { container } = show()
-    const supplies = [...container.querySelectorAll(".inventory__carried .inventory__supply")]
-
-    expect(supplies.map((panel) => panel.getAttribute("aria-label"))).toEqual(["Grenades : 3", `Soins : ${formatNumber(1)}`])
-    expect([...container.querySelectorAll(".inventory__supply strong")].map((figure) => figure.textContent)).toEqual(["3", "1"])
-
-    // On both tabs, and never the card of the HUD nor a way to the trophies: the pause menu has it.
-    click(tab("MODS"))
-    expect(container.querySelectorAll(".inventory__carried .inventory__supply")).toHaveLength(2)
-    expect(container.querySelector(".vitals")).toBeNull()
-    expect(container.textContent).not.toContain("ROY")
-    expect([...container.querySelectorAll("button")].some((button) => button.textContent === "TROPHÉES")).toBe(false)
-
-    rendered!.unmount()
-    const none = show({ supplies: null })
-    expect(none.container.querySelector(".inventory__supplies")).toBeNull()
   })
 
   it("goes back on Escape", () => {

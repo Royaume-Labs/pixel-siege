@@ -18,7 +18,7 @@ let cache: {
   settings: Settings
 } | null = null
 
-function read() {
+const read = () => {
   try {
     return window.localStorage.getItem(KEY) ?? text ?? ""
   } catch {
@@ -57,7 +57,7 @@ const CHOICES: Readonly<Record<string, readonly string[]>> = {
 const FREE_TEXT: ReadonlySet<string> = new Set(["microphone"])
 
 /** The stored value when it is usable, the default otherwise. */
-function pick(name: string, stored: unknown, fallback: unknown) {
+const pick = (name: string, stored: unknown, fallback: unknown) => {
   if (typeof stored !== typeof fallback) return fallback
   if (typeof stored === "number") {
     const range = RANGES[name]
@@ -73,7 +73,7 @@ function pick(name: string, stored: unknown, fallback: unknown) {
   return stored
 }
 
-function parseBindings(stored: unknown): Bindings {
+const parseBindings = (stored: unknown): Bindings => {
   const saved = (stored ?? {}) as Record<string, unknown>
   const taken = new Set(Object.values(saved).flatMap((codes) => (Array.isArray(codes) ? codes : [])))
   return Object.fromEntries(
@@ -89,7 +89,7 @@ function parseBindings(stored: unknown): Bindings {
   ) as Record<BindableAction, string[]>
 }
 
-export function parseSettings(source: string): Settings {
+export const parseSettings = (source: string): Settings => {
   let stored: Record<string, Record<string, unknown> | undefined> = {}
 
   try {
@@ -118,7 +118,7 @@ export function parseSettings(source: string): Settings {
 let told = 1
 
 /** The version of the settings saved in this browser, 1 for a save born before any was told. */
-function version(): number {
+const version = (): number => {
   try {
     return Math.max(told, Number(window.localStorage.getItem(VERSION_KEY)) || 1)
   } catch {
@@ -130,7 +130,7 @@ function version(): number {
  * A save born before the auto quality says "high", the default then: it was
  * never a choice, and the machine is read again.
  */
-function migrate(settings: Settings) {
+const migrate = (settings: Settings) => {
   if (version() >= VERSION) return settings
 
   return {
@@ -139,7 +139,7 @@ function migrate(settings: Settings) {
   }
 }
 
-function snapshot() {
+const snapshot = () => {
   const current = read()
 
   if (cache?.text !== current) {
@@ -149,7 +149,7 @@ function snapshot() {
   return cache.settings
 }
 
-export function saveSettings(settings: Readonly<Settings>) {
+export const saveSettings = (settings: Readonly<Settings>) => {
   text = JSON.stringify(settings)
   told = VERSION
 
@@ -166,12 +166,12 @@ export function saveSettings(settings: Readonly<Settings>) {
 /** The latest settings, for callbacks outside React rendering. */
 export const currentSettings = snapshot
 
-function subscribe(listener: () => void) {
+const subscribe = (listener: () => void) => {
   listeners.add(listener)
   return () => listeners.delete(listener)
 }
 
 /** Settings of the player, kept in this browser. */
-export function useSettings() {
+export const useSettings = () => {
   return [useSyncExternalStore(subscribe, snapshot), saveSettings] as const
 }

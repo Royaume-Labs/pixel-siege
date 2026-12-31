@@ -86,7 +86,7 @@ export const difficultyAbove = (id: DifficultyId): DifficultyDefinition | undefi
 }
 
 /** Difficulty of a session, set by how many play it. */
-export function squadDifficulty(players: number): keyof typeof DIFFICULTIES {
+export const squadDifficulty = (players: number): keyof typeof DIFFICULTIES => {
   if (players > 3) return "nightmare"
 
   return players === 3 ? "hard" : "normal"

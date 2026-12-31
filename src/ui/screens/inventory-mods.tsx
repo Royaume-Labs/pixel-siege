@@ -10,7 +10,7 @@ import { Tiers } from "@/ui/screens/station-screen"
 
 const tint = (color: string) => ({ "--rarity": color }) as CSSProperties
 
-export function InventoryMods({ mods }: { mods: readonly HudMod[] }) {
+export const InventoryMods = ({ mods }: { mods: readonly HudMod[] }) => {
   return (
     <div className="inventory__mods">
       {mods.length === 0 ? (

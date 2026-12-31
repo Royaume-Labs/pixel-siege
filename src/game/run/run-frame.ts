@@ -10,7 +10,7 @@ import { updateRespawn, watchedPlayer } from "@/game/run/revival"
  * One frame of a run: the player, what they do, the world, the camera, then
  * what is drawn from them. `false` once the run is over.
  */
-export function updateRun(game: Game, dt: number) {
+export const updateRun = (game: Game, dt: number) => {
   const player = game.player!
   const pressed = (action: string) => game.input?.wasPressed?.(action)
   game.sound.shotReach = null
@@ -61,7 +61,7 @@ export function updateRun(game: Game, dt: number) {
 }
 
 /** Right button: aim down sights, with the zoom of the weapon when it has one. */
-function updateAim(game: Game, player: Player) {
+const updateAim = (game: Game, player: Player) => {
   const weapon = player.weaponry.current
   const stats = weapon?.definition.stats
   const canAim = weapon && stats && !stats.melee && !stats.thrown && SHOT_EFFECTS[weapon.id]?.aim !== null

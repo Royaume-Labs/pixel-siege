@@ -44,14 +44,14 @@ const modeGains = (before: FireMode, after: FireMode) =>
  * attachments included. A fire mod changes no characteristic: it says how the
  * weapon fires and how it recoils.
  */
-export function changesOf(
+export const changesOf = (
   weapon: WeaponDefinition,
   fought: Tunes,
   { effects, fire, id }: AttachmentDefinition,
 ): {
   gains: Change[]
   losses: Change[]
-} {
+} => {
   const gains: Change[] = []
   const losses: Change[] = []
   const put = (change: Change) => (change.gain ? gains : losses).push(change)

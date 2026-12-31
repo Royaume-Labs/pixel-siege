@@ -8,7 +8,7 @@ export interface ZombiePortraitProps {
   turning?: boolean
 }
 
-export function ZombiePortrait({ image, name, turning }: ZombiePortraitProps) {
+export const ZombiePortrait = ({ image, name, turning }: ZombiePortraitProps) => {
   return (
     <span
       className={turning ? "zombie-portrait zombie-portrait--turning" : "zombie-portrait"}

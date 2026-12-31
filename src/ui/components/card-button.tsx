@@ -12,7 +12,7 @@ export type CardButtonProps = Omit<PanelProps, "as" | "title"> & {
  *
  * Other props go to the native `<button>`; `className` is added to `ui-card`.
  */
-export function CardButton({ title, description, className, ...rest }: CardButtonProps) {
+export const CardButton = ({ title, description, className, ...rest }: CardButtonProps) => {
   return (
     <Panel as="button" type="button" className={classNames("ui-card", className)} {...rest}>
       <span className="ui-card__title">{title}</span>

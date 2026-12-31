@@ -21,7 +21,7 @@ export interface DialogProps {
  *
  * Without `onClose` the dialog cannot be dismissed: Escape does nothing.
  */
-export function Dialog({ title, subtitle, tone, placement = "center", wide = false, onClose, children }: DialogProps) {
+export const Dialog = ({ title, subtitle, tone, placement = "center", wide = false, onClose, children }: DialogProps) => {
   const popupRef = useRef<HTMLDivElement>(null)
 
   return (

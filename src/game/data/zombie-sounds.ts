@@ -78,7 +78,7 @@ const COLOURS: readonly (readonly [RegExp, Colour])[] = [
 ]
 
 /** A stable number in `[0, 1)` out of a name. */
-function spread(name: string) {
+const spread = (name: string) => {
   let hash = 0
 
   for (const letter of name) hash = (hash * 31 + letter.charCodeAt(0)) % 9973
@@ -86,7 +86,7 @@ function spread(name: string) {
   return hash / 9973
 }
 
-function throatOf(kind: string, spec: (typeof ZOMBIES)[keyof typeof ZOMBIES]) {
+const throatOf = (kind: string, spec: (typeof ZOMBIES)[keyof typeof ZOMBIES]) => {
   const { heavy, speed } = spec as {
     heavy?: boolean
     speed: number
@@ -100,7 +100,7 @@ function throatOf(kind: string, spec: (typeof ZOMBIES)[keyof typeof ZOMBIES]) {
 }
 
 /** A moan, a bite and a last breath for one zombie. */
-function soundsOf(kind: string, { pitch, length }: Throat): [string, SoundDefinition][] {
+const soundsOf = (kind: string, { pitch, length }: Throat): [string, SoundDefinition][] => {
   const colour = COLOURS.find(([names]) => names.test(kind))?.[1] ?? (() => [] as const)
   const throat = (from: number, to: number, time: number, gain: number) => [
     saw(from, to, time, { gain, attack: time * 0.2 }),

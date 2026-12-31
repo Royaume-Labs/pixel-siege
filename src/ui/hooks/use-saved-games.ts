@@ -15,7 +15,7 @@ export interface SaveEntry {
 }
 
 /** Stored as text so that the snapshot stays stable between renders. */
-function read() {
+const read = () => {
   try {
     return window.localStorage.getItem(KEY) ?? "[]"
   } catch {
@@ -24,7 +24,7 @@ function read() {
   }
 }
 
-export function parseSaveEntries(text: string): SaveEntry[] {
+export const parseSaveEntries = (text: string): SaveEntry[] => {
   try {
     const list: unknown = JSON.parse(text)
 
@@ -36,7 +36,7 @@ export function parseSaveEntries(text: string): SaveEntry[] {
   }
 }
 
-function write(entries: SaveEntry[]) {
+const write = (entries: SaveEntry[]) => {
   try {
     window.localStorage.setItem(KEY, JSON.stringify(entries.slice(0, MAX_LISTED)))
   } catch {
@@ -56,7 +56,7 @@ export class SaveHeld extends Error {
 }
 
 /** Write the game over the one `id`, or as a new one. @returns Its id. */
-async function send(id: string | null, game: SavedGame) {
+const send = async (id: string | null, game: SavedGame) => {
   const body = JSON.stringify(game)
   let saved = id
 
@@ -90,7 +90,7 @@ async function send(id: string | null, game: SavedGame) {
   return saved
 }
 
-export async function saveGame(id: string | null, game: SavedGame) {
+export const saveGame = async (id: string | null, game: SavedGame) => {
   const saved = await send(id, game)
 
   const { difficulty, wave, score } = game
@@ -99,12 +99,12 @@ export async function saveGame(id: string | null, game: SavedGame) {
 }
 
 /** The last state of a run as its page goes: the request outlives the page, and nothing more is written here. */
-export async function leaveGame(id: string, game: SavedGame) {
+export const leaveGame = async (id: string, game: SavedGame) => {
   await fetch(`/api/games/${id}`, { method: "PUT", body: JSON.stringify(game), keepalive: true }).catch(() => undefined)
 }
 
 /** @returns `null`, and forgets the entry, when the server has it no more. */
-export async function loadGame(id: string) {
+export const loadGame = async (id: string) => {
   const response = await fetch(`/api/games/${id}`)
 
   if (response.status === 404) {
@@ -116,17 +116,17 @@ export async function loadGame(id: string) {
   return parseSavedGame(await response.json())
 }
 
-export async function deleteGame(id: string) {
+export const deleteGame = async (id: string) => {
   write(others(id))
   await fetch(`/api/games/${id}`, { method: "DELETE" })
 }
 
-function subscribe(listener: () => void) {
+const subscribe = (listener: () => void) => {
   listeners.add(listener)
   return () => listeners.delete(listener)
 }
 
 /** The games this browser can resume, the latest first. */
-export function useSavedGames() {
+export const useSavedGames = () => {
   return parseSaveEntries(useSyncExternalStore(subscribe, read))
 }

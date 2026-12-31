@@ -14,7 +14,7 @@ export interface DropOverlayProps {
 const PROMPTS = { stand: "Se lever", jump: "Sauter" }
 
 /** What is read over the arrival: briefing, light, orders and prompts. */
-export function DropOverlay({ drop, touch, jumpKey, skipKey, visionKey, onAct, onSkip }: DropOverlayProps) {
+export const DropOverlay = ({ drop, touch, jumpKey, skipKey, visionKey, onAct, onSkip }: DropOverlayProps) => {
   const aboard = ["seated", "standing", "queued", "running"].includes(drop.stage)
   return (
     <div className="drop">
@@ -51,6 +51,6 @@ export function DropOverlay({ drop, touch, jumpKey, skipKey, visionKey, onAct, o
   )
 }
 
-export function NightVision() {
+export const NightVision = () => {
   return <div className="night-vision" aria-hidden="true" />
 }

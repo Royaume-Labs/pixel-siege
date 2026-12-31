@@ -11,7 +11,7 @@ const STANDALONE = "(display-mode: standalone), (display-mode: fullscreen)"
 let offer: InstallEvent | null = null
 const listeners = new Set<() => void>()
 
-function setOffer(next: InstallEvent | null) {
+const setOffer = (next: InstallEvent | null) => {
   offer = next
   listeners.forEach((listener) => listener())
 }
@@ -25,7 +25,7 @@ if (typeof window !== "undefined") {
   window.addEventListener("appinstalled", () => setOffer(null))
 }
 
-function subscribe(listener: () => void) {
+const subscribe = (listener: () => void) => {
   listeners.add(listener)
   return () => {
     listeners.delete(listener)
@@ -33,12 +33,12 @@ function subscribe(listener: () => void) {
 }
 
 /** An iPhone or iPad, which installs from the share menu only. */
-export function isAppleMobile(agent: string, touchPoints: number) {
+export const isAppleMobile = (agent: string, touchPoints: number) => {
   // An iPad says it is a Mac.
   return /iPhone|iPad|iPod/.test(agent) || (agent.includes("Macintosh") && touchPoints > 1)
 }
 
-function installed() {
+const installed = () => {
   return Boolean(window.matchMedia?.(STANDALONE).matches) || (navigator as Navigator & { standalone?: boolean }).standalone === true
 }
 
@@ -46,7 +46,7 @@ function installed() {
  * How the game can be installed here: `prompt` when the browser offers it,
  * `share` on Apple mobiles, `null` when there is nothing to propose.
  */
-export function useInstallPrompt() {
+export const useInstallPrompt = () => {
   const event = useSyncExternalStore(
     subscribe,
     () => offer,

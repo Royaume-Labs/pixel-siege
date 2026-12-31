@@ -4,7 +4,7 @@ import { draws } from "@/game/world/royaume/builder"
 
 type Paint = (g: CanvasRenderingContext2D) => void
 
-function canvas(width: number, height: number, paint: Paint, repeat = true) {
+const canvas = (width: number, height: number, paint: Paint, repeat = true) => {
   const element = document.createElement("canvas")
   element.width = width
   element.height = height
@@ -19,7 +19,7 @@ function canvas(width: number, height: number, paint: Paint, repeat = true) {
 
 const shade = (hex: number, k: number) => `rgb(${[(hex >> 16) & 255, (hex >> 8) & 255, hex & 255].map((v) => Math.max(0, Math.min(255, (v * k) | 0)))})`
 
-function bricks(base: number, mortar: number, bw: number, bh: number, seed: number, jitter = 0.14) {
+const bricks = (base: number, mortar: number, bw: number, bh: number, seed: number, jitter = 0.14) => {
   return canvas(32, 32, (g) => {
     const r = draws(seed)
     g.fillStyle = shade(mortar, 1)
@@ -42,7 +42,7 @@ function bricks(base: number, mortar: number, bw: number, bh: number, seed: numb
   })
 }
 
-function noise(base: number, jitter: number, seed: number, size = 16) {
+const noise = (base: number, jitter: number, seed: number, size = 16) => {
   return canvas(size, size, (g) => {
     const r = draws(seed)
 
@@ -64,7 +64,7 @@ const stripes = (a: number, b: number) =>
   })
 
 /** The crown of the kingdom, 12 by 8 pixels. */
-function crown(g: CanvasRenderingContext2D, x: number, y: number) {
+const crown = (g: CanvasRenderingContext2D, x: number, y: number) => {
   const rows = ["o....oo....o", "oo..o..o..oo", "o.oo....oo.o", "o..........o", "oooooooooooo", "o.o.o..o.o.o", "oooooooooooo"]
   g.fillStyle = "#f2c14a"
   rows.forEach((row, j) => {
@@ -205,7 +205,7 @@ const LIT: Record<string, [color: number, emissive: number, power: number]> = {
  * Tiles a texture by world position, so that one unit box scaled to any size
  * keeps its bricks at the same scale.
  */
-function tileByWorld(material: THREE.MeshLambertMaterial) {
+const tileByWorld = (material: THREE.MeshLambertMaterial) => {
   material.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader.replace(
       "#include <uv_vertex>",
@@ -224,7 +224,7 @@ function tileByWorld(material: THREE.MeshLambertMaterial) {
   return material
 }
 
-export function kingdomMaterial(key: string): THREE.Material {
+export const kingdomMaterial = (key: string): THREE.Material => {
   const lit = LIT[key]
 
   if (lit) {

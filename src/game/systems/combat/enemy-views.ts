@@ -22,7 +22,7 @@ export type ViewedEnemy = {
  * Fills `views` with the enemies of the frame and returns it. Nothing is
  * allocated once the views exist: the same array serves every shot.
  */
-export function collectEnemyViews(views: EnemyView[], enemies: Iterable<ViewedEnemy | null | undefined>): EnemyView[] {
+export const collectEnemyViews = (views: EnemyView[], enemies: Iterable<ViewedEnemy | null | undefined>): EnemyView[] => {
   let count = 0
 
   for (const enemy of enemies) {

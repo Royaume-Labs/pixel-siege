@@ -1,7 +1,7 @@
 import type { SavedGame } from "@/shared/types/saved-game"
 import { deleteGame, leaveGame, SaveHeld, saveGame, type SaveEntry } from "@/ui/hooks/use-saved-games"
 
-export function reportSaveError(error: unknown) {
+export const reportSaveError = (error: unknown) => {
   console.error("Cannot reach the saved games", error)
 }
 

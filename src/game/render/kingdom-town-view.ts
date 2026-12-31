@@ -52,7 +52,7 @@ export interface TownAssets {
   textures: THREE.Texture[]
 }
 
-function decode(bin: ArrayBuffer, [offset, vertices, indices]: Slice) {
+const decode = (bin: ArrayBuffer, [offset, vertices, indices]: Slice) => {
   const aligned = (bytes: number) => Math.ceil(bytes / 4) * 4
   let at = offset
   const p = new Int16Array(bin, at, vertices * 3)
@@ -76,7 +76,7 @@ function decode(bin: ArrayBuffer, [offset, vertices, indices]: Slice) {
 }
 
 /** Walls up to the eaves and a ridged roof: twenty triangles or so. */
-function bareShape(name: ModelName, { roof, wall }: Entry) {
+const bareShape = (name: ModelName, { roof, wall }: Entry) => {
   const [x0, x1, h, z0, z1] = MODELS[name]
   const eaves = h * 0.62
   const mid = (z0 + z1) / 2
@@ -136,7 +136,7 @@ interface Shape {
 const COLOURS = /flag|banner|heraldic|castle_(keep|gate)/
 
 /** Turns the red cloth of a material blue as the kingdom is freed. */
-function flying(material: THREE.Material, liberated: { value: number }) {
+const flying = (material: THREE.Material, liberated: { value: number }) => {
   material.onBeforeCompile = (shader) => {
     shader.uniforms.liberated = liberated
     shader.fragmentShader = `uniform float liberated;\n${shader.fragmentShader}`.replace(
@@ -150,7 +150,7 @@ function flying(material: THREE.Material, liberated: { value: number }) {
   material.customProgramCacheKey = () => "kingdom-colours"
 }
 
-async function fetchAssets(): Promise<TownAssets> {
+const fetchAssets = async (): Promise<TownAssets> => {
   const get = async (file: string) => {
     const response = await fetch(`${ROOT}/${file}`)
 

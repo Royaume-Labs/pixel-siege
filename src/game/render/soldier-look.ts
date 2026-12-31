@@ -28,7 +28,7 @@ const mouthCovered = new WeakMap<THREE.BufferGeometry, boolean>()
  * Whether a piece hung under the head has a face of its own in front of the
  * mouth: a ray leaves the skin at each end of the mouth and at its middle.
  */
-function coversMouth(head: THREE.Object3D, node: THREE.Object3D): boolean {
+const coversMouth = (head: THREE.Object3D, node: THREE.Object3D): boolean => {
   node.updateWorldMatrix(true, true)
   const meshes: THREE.Mesh[] = []
   node.traverse((child) => {
@@ -81,7 +81,7 @@ const armState = (root: THREE.Object3D) =>
   }) as ArmDressed
 
 /** Instances of the pieces of the look, by file of collection. */
-async function collectionsOf(look: SoldierLook, models: ModelSource, castShadow: boolean) {
+const collectionsOf = async (look: SoldierLook, models: ModelSource, castShadow: boolean) => {
   const pieces = Object.values(fullLook(look)).filter(Boolean)
 
   const files = [...new Set(pieces.map((piece) => collectionOfPiece(piece)!))]
@@ -97,7 +97,7 @@ async function collectionsOf(look: SoldierLook, models: ModelSource, castShadow:
   )
 }
 
-export async function dressSoldier(root: THREE.Object3D, look: SoldierLook, models: ModelSource, { castShadow = false } = {}) {
+export const dressSoldier = async (root: THREE.Object3D, look: SoldierLook, models: ModelSource, { castShadow = false } = {}) => {
   const state = root.userData as Dressed
   state.asked = look
   const pieces = Object.values(fullLook(look)).filter(Boolean)
@@ -149,7 +149,7 @@ export async function dressSoldier(root: THREE.Object3D, look: SoldierLook, mode
  *
  * @returns The pieces hung, or `undefined` when a newer look replaced this one.
  */
-export async function dressArms(root: THREE.Object3D, look: SoldierLook, models: ModelSource) {
+export const dressArms = async (root: THREE.Object3D, look: SoldierLook, models: ModelSource) => {
   const state = armState(root)
   state.asked = look
   const collections = await collectionsOf(look, models, false)
@@ -188,7 +188,7 @@ export async function dressArms(root: THREE.Object3D, look: SoldierLook, models:
 }
 
 /** Takes the pieces off and frees their copies; the exported arms show again. */
-export function bareArms(root: THREE.Object3D) {
+export const bareArms = (root: THREE.Object3D) => {
   const state = armState(root)
 
   for (const node of state.worn) node.removeFromParent()
@@ -206,7 +206,7 @@ export function bareArms(root: THREE.Object3D) {
 }
 
 /** Copies of the meshes of `node`: a geometry the sleeves stretch, materials the view lights. */
-function copyForView(node: THREE.Object3D) {
+const copyForView = (node: THREE.Object3D) => {
   const owned: { dispose(): void }[] = []
 
   node.traverse((child) => {

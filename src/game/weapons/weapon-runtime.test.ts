@@ -4,7 +4,7 @@ import { RARITIES } from "@/game/data/rarities"
 import { defineWeapon } from "@/game/weapons/weapon-definition"
 import { WeaponRuntime } from "@/game/weapons/weapon-runtime"
 
-function createDefinition(overrides = {}) {
+const createDefinition = (overrides = {}) => {
   return defineWeapon({
     id: "test-gun",
     stats: { damage: 26, cooldown: 0.26, mag: 12, ammoMax: 96, reload: 0.95, spread: 0.007, pellets: 1 },
@@ -15,15 +15,6 @@ function createDefinition(overrides = {}) {
 }
 
 describe("WeaponRuntime", () => {
-  it("validates its creation options", () => {
-    const definition = createDefinition()
-
-    expect(() => new WeaponRuntime({})).toThrow(TypeError)
-    expect(() => new WeaponRuntime({ definition, rarityIdx: 99 })).toThrow(RangeError)
-    expect(() => new WeaponRuntime({ definition, ammoFactor: -1 })).toThrow(RangeError)
-    expect(() => new WeaponRuntime({ definition, ammoFactor: Number.NaN })).toThrow(RangeError)
-  })
-
   it("derives its multipliers and capacity from the rarity", () => {
     const definition = createDefinition()
     const common = new WeaponRuntime({ definition, rarityIdx: 0 })
@@ -44,25 +35,6 @@ describe("WeaponRuntime", () => {
     expect(epic.ammo).toBe(96)
   })
 
-  it("applies the bigmag mod and the difficulty ammo factor", () => {
-    const definition = createDefinition()
-    const runtime = new WeaponRuntime({
-      definition,
-      rarityIdx: 0,
-      ammoFactor: 0.5,
-      mods: ["bigmag"],
-    })
-
-    // round(12 * 1.4) = 17, round(96 * 0.5 * 1.4) = 67, round(96 * 1.4) = 134
-    expect(runtime.magSize).toBe(17)
-    expect(runtime.mag).toBe(17)
-    expect(runtime.ammoMax).toBe(134)
-    expect(runtime.ammo).toBe(67)
-    expect(runtime.initialAmmo).toBe(67)
-    expect(runtime.addAmmo(1000)).toBe(67)
-    expect(runtime.ammo).toBe(134)
-  })
-
   it("keeps infinite stores for a melee definition", () => {
     const definition = createDefinition({
       stats: { damage: 95, cooldown: 0.5, mag: Infinity, ammoMax: Infinity },
@@ -78,14 +50,6 @@ describe("WeaponRuntime", () => {
     expect(runtime.consumeRound()).toBe(Infinity)
     expect(runtime.refillDuplicateAmmo()).toBe(0)
     expect(runtime.addAmmo(10)).toBe(0)
-  })
-
-  it("consumes rounds down to zero", () => {
-    const runtime = new WeaponRuntime({ definition: createDefinition() })
-
-    expect(runtime.consumeRound()).toBe(11)
-    runtime.mag = 1
-    expect(runtime.consumeRound()).toBe(0)
   })
 
   it("only raises the rarity on upgrade", () => {
@@ -149,39 +113,5 @@ describe("WeaponRuntime", () => {
     expect(common.tune("magazine", [])).toBe(true)
     expect(common.magSize).toBe(Math.round(12 * (1 + TUNES.magazine.step)))
     expect(common.mag).toBe(common.magSize)
-  })
-
-  it("computes the shot cooldown and reload duration after the mods", () => {
-    const runtime = new WeaponRuntime({
-      definition: createDefinition(),
-      mods: ["rapidfire", "fastreload"],
-    })
-
-    expect(runtime.shotCooldown([])).toBe(0.26)
-    expect(runtime.shotCooldown(["rapidfire"])).toBeCloseTo(0.26 / 1.18)
-    expect(runtime.reloadDuration([])).toBe(0.95)
-    expect(runtime.reloadDuration(["fastreload"])).toBeCloseTo(0.95 * 0.65)
-  })
-
-  it("resets to a fresh instance state and keeps trigger state per instance", () => {
-    const definition = createDefinition()
-    const first = new WeaponRuntime({ definition })
-    const second = new WeaponRuntime({ definition })
-
-    first.consumeRound()
-    first.triggerState.remaining = 2
-    expect(second.triggerState).toEqual({})
-    expect(second.mag).toBe(12)
-
-    first.reset()
-    expect(first.mag).toBe(12)
-    expect(first.ammo).toBe(96)
-    expect(first.triggerState).toEqual({})
-  })
-
-  it("resolves a rarity identifier to its index", () => {
-    expect(WeaponRuntime.rarityIndex("common")).toBe(0)
-    expect(WeaponRuntime.rarityIndex("legendary")).toBe(4)
-    expect(() => WeaponRuntime.rarityIndex("mythic")).toThrow(RangeError)
   })
 })

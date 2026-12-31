@@ -69,7 +69,7 @@ export interface DeploymentScreenProps {
  *
  * `difficulties`: see `menu-screen.tsx`.
  */
-export function DeploymentScreen({
+export const DeploymentScreen = ({
   difficulties,
   difficulty,
   onDifficultyChange,
@@ -78,7 +78,7 @@ export function DeploymentScreen({
   onDeploy,
   openDifficulties,
   loadout,
-}: DeploymentScreenProps) {
+}: DeploymentScreenProps) => {
   const formRef = useRef<HTMLFormElement>(null)
   const picked = difficulties.find((entry) => entry.id === difficulty)!
   const best = bestScores.find((entry) => entry.difficulty === difficulty)
@@ -91,14 +91,14 @@ export function DeploymentScreen({
   useEscape(onBack)
 
   // A radio tile is not a native field: Enter has to submit by hand.
-  function handleKeyDown(event: KeyboardEvent<HTMLFormElement>) {
+  const handleKeyDown = (event: KeyboardEvent<HTMLFormElement>) => {
     if (event.key !== "Enter" || (event.target as HTMLElement & { role: string }).role !== "radio") return
 
     event.preventDefault()
     formRef.current!.requestSubmit()
   }
 
-  function handleSubmit(event: FormEvent) {
+  const handleSubmit = (event: FormEvent) => {
     event.preventDefault()
 
     if (locked) return

@@ -41,7 +41,7 @@ const showTried = (tried: ReadonlyMap<string, Look>, slot: string | null) => (pr
   return preview.show(shown)
 }
 
-export function WardrobePieces({ slot, pieces, createPreview, onWear, worn }: WardrobePiecesProps) {
+export const WardrobePieces = ({ slot, pieces, createPreview, onWear, worn }: WardrobePiecesProps) => {
   const grid = useRef<HTMLDivElement>(null)
   // The piece alone over the body, as its files show it: never over the outfit the player wears.
   const tried = new Map(pieces.map(({ id }) => [id, { ...BODY, [slot]: id }]))
@@ -76,7 +76,7 @@ export interface WardrobeOutfitsProps {
   onWear: (look: Look) => void
 }
 
-export function WardrobeOutfits({ slots, collections, opened, owned, look, onOpen, onWear }: WardrobeOutfitsProps) {
+export const WardrobeOutfits = ({ slots, collections, opened, owned, look, onOpen, onWear }: WardrobeOutfitsProps) => {
   const owns = (piece: string) => canWear(piece, owned)
   const same = (other: Look) => slots.every((slot) => other[slot] === look[slot])
   /** The skin as the player may wear it: what it owns of it, the default elsewhere. */

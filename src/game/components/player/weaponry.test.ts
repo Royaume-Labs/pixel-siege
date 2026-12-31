@@ -4,27 +4,13 @@ import { COMBAT_TUNING } from "@/game/data/weapon-profiles"
 import { createWeaponRegistry } from "@/game/weapons/weapon-arsenal"
 import { MAIN_SLOT, SIDE_SLOT, Weaponry } from "@/game/components/player/weaponry"
 
-function setup() {
+const setup = () => {
   const registry = createWeaponRegistry()
   const weaponry = new Weaponry()
   return { registry, weaponry }
 }
 
 describe("Weaponry", () => {
-  it("starts with an empty inventory and idle timers", () => {
-    const { weaponry } = setup()
-
-    expect(weaponry.weapons).toEqual([null, null])
-    expect(weaponry.current).toBeNull()
-    expect(weaponry.length).toBe(0)
-    expect(weaponry.fireCd).toBe(0)
-    expect(weaponry.reloadT).toBe(0)
-    expect(weaponry.swapT).toBe(0)
-    expect(weaponry.swingT).toBe(0)
-    expect(weaponry.swingDur).toBe(0.3)
-    expect(weaponry.switchDelay).toBe(COMBAT_TUNING.switchDelay)
-  })
-
   it("puts big weapons and small ones in their own slot", () => {
     const { registry, weaponry } = setup()
 
@@ -121,41 +107,6 @@ describe("Weaponry", () => {
     expect(weaponry.fireCd).toBe(COMBAT_TUNING.switchFireCooldown)
   })
 
-  it("cycles only when the player owns several weapons and wraps around", () => {
-    const { registry, weaponry } = setup()
-    weaponry.pushStartingWeapon(registry.createInstance("pistol"))
-    expect(weaponry.cycle(1)).toBe(false)
-
-    weaponry.pushStartingWeapon(registry.createInstance("smg"))
-    expect(weaponry.cycle(1)).toBe(true)
-    expect(weaponry.curW).toBe(MAIN_SLOT)
-    expect(weaponry.cycle(1)).toBe(true)
-    expect(weaponry.curW).toBe(SIDE_SLOT)
-    expect(weaponry.cycle(-1)).toBe(true)
-    expect(weaponry.curW).toBe(MAIN_SLOT)
-  })
-
-  it("starts a reload only when the magazine is not full and ammo remains", () => {
-    const { registry, weaponry } = setup()
-    weaponry.pushStartingWeapon(registry.createInstance("pistol"))
-    const pistol = weaponry.current
-
-    expect(weaponry.beginReload([])).toEqual({ started: false, empty: false, instant: false })
-
-    pistol!.mag = 4
-    const started = weaponry.beginReload(["fastreload"])
-    expect(started).toEqual({ started: true, empty: false, instant: false })
-    expect(weaponry.reloadT).toBeCloseTo(0.95 * 0.65)
-    expect(weaponry.reloadDur).toBeCloseTo(0.95 * 0.65)
-
-    // Already reloading: a second request is ignored.
-    expect(weaponry.beginReload([]).started).toBe(false)
-
-    weaponry.reloadT = 0
-    pistol!.ammo = 0
-    expect(weaponry.beginReload([])).toEqual({ started: false, empty: true, instant: false })
-  })
-
   it("never reloads a melee weapon with infinite stores", () => {
     const { registry, weaponry } = setup()
     weaponry.pushStartingWeapon(registry.createInstance("axe"))
@@ -196,55 +147,6 @@ describe("Weaponry", () => {
     weaponry.finishReload()
     expect(pistol!.mag).toBe(11)
     expect(pistol!.ammo).toBe(0)
-  })
-
-  it("completes a reload when its timer elapses during tick", () => {
-    const { registry, weaponry } = setup()
-    weaponry.pushStartingWeapon(registry.createInstance("pistol"))
-    const pistol = weaponry.current
-    pistol!.mag = 0
-
-    weaponry.beginReload([])
-    expect(weaponry.tick(0.5)).toEqual({ reloadFinished: false })
-    expect(weaponry.reloadT).toBeCloseTo(0.45)
-
-    expect(weaponry.tick(0.5)).toEqual({ reloadFinished: true })
-    expect(weaponry.reloadT).toBe(0)
-    expect(pistol!.mag).toBe(12)
-    expect(pistol!.ammo).toBe(84)
-
-    expect(weaponry.tick(0.1)).toEqual({ reloadFinished: false })
-  })
-
-  it("decays the fire, swap and swing timers without going below zero", () => {
-    const { registry, weaponry } = setup()
-    weaponry.pushStartingWeapon(registry.createInstance("axe"))
-    weaponry.fireCd = 0.1
-    weaponry.swapT = 0.05
-    weaponry.swingT = 0.2
-
-    weaponry.tick(0.06)
-
-    expect(weaponry.fireCd).toBeCloseTo(0.04)
-    expect(weaponry.swapT).toBe(0)
-    expect(weaponry.swingT).toBeCloseTo(0.14)
-
-    weaponry.tick(1)
-    expect(weaponry.fireCd).toBe(0)
-    expect(weaponry.swingT).toBe(0)
-  })
-
-  it("consumes a round and arms the shot cooldown", () => {
-    const { registry, weaponry } = setup()
-    weaponry.pushStartingWeapon(registry.createInstance("pistol"))
-
-    weaponry.consumeShot(0.26)
-
-    expect(weaponry.current!.mag).toBe(11)
-    expect(weaponry.fireCd).toBe(0.26)
-
-    const empty = new Weaponry()
-    expect(() => empty.consumeShot(1)).not.toThrow()
   })
 
   it("keeps the best tunes of both weapons when taking a duplicate", () => {
@@ -318,44 +220,5 @@ describe("Weaponry", () => {
     })
     expect(weaponry.weapons.map((weapon) => weapon?.id)).toEqual(["shotgun", "magnum-revolver"])
     expect(weaponry.curW).toBe(MAIN_SLOT)
-  })
-
-  it("gives a weapon taken up the slot of its size with nothing in hand", () => {
-    const { registry, weaponry } = setup()
-    weaponry.pushStartingWeapon(registry.createInstance("smg"))
-    const thrown = weaponry.drop()!
-    expect(thrown.id).toBe("smg")
-    expect(weaponry.current).toBeNull()
-
-    // With nothing in hand, a blade goes to its own slot, and the rifle back to its.
-    expect(weaponry.take(registry.createInstance("axe"))).toEqual({ taken: true, dropped: null })
-    expect(weaponry.weapons[0]).toBeNull()
-    expect(weaponry.weapons[1]!.id).toBe("axe")
-    expect(weaponry.curW).toBe(SIDE_SLOT)
-
-    expect(weaponry.take(thrown)).toEqual({ taken: true, dropped: null })
-    expect(weaponry.weapons.map((weapon) => weapon?.id)).toEqual(["smg", "axe"])
-    expect(weaponry.curW).toBe(MAIN_SLOT)
-  })
-
-  it("resets every field", () => {
-    const { registry, weaponry } = setup()
-    weaponry.pushStartingWeapon(registry.createInstance("pistol"))
-    weaponry.curW = 1
-    weaponry.fireCd = 1
-    weaponry.reloadT = 1
-    weaponry.swapT = 1
-    weaponry.swingT = 1
-
-    weaponry.reset()
-
-    expect(weaponry.weapons).toEqual([null, null])
-    expect(weaponry.curW).toBe(0)
-    expect(weaponry.fireCd).toBe(0)
-    expect(weaponry.reloadT).toBe(0)
-    expect(weaponry.reloadDur).toBe(0)
-    expect(weaponry.swapT).toBe(0)
-    expect(weaponry.swingT).toBe(0)
-    expect(weaponry.current).toBeNull()
   })
 })

@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest"
 import { blockZoom } from "@/ui/hooks/use-touch-screen"
 
-function touch(target: Element, type: string, fingers = 1) {
+const touch = (target: Element, type: string, fingers = 1) => {
   const event = new Event(type, { bubbles: true, cancelable: true })
   Object.defineProperty(event, "touches", {
     value: { length: fingers },

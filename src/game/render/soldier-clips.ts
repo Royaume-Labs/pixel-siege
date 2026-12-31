@@ -20,7 +20,7 @@ export const SLIDE_TURN = 1.25
 const SLIDE_TURN_SHARE = 1 / 6
 
 /** Heading offset of the third-person body during a side slide. */
-export function slideTurn(evade: CharacterClipState["movement"]) {
+export const slideTurn = (evade: CharacterClipState["movement"]) => {
   const slide = evade?.evade
   // Only the side slides turn the body: the other goes where it looks.
   if (!slide?.kind.startsWith("slide-")) return 0
@@ -37,13 +37,13 @@ const STRAFE_THRESHOLD = 0.1
  * Gait direction of a moving player, from its velocity in its own frame:
  * `forward`, `backward`, `left` or `right`. Forward wins on diagonals.
  */
-function gaitDirection(
+const gaitDirection = (
   { yaw }: Pick<Player, "yaw">,
   velocity: {
     x: number
     z: number
   },
-) {
+) => {
   const sin = Math.sin(yaw)
   const cos = Math.cos(yaw)
   const forward = -velocity.x * sin - velocity.z * cos
@@ -76,7 +76,7 @@ const PRONE_GAITS = Object.freeze({ forward: "anim-crawl-forward", backward: "an
  *
  * @param [velocity] Ground velocity in m/s.
  */
-export function selectCharacterClip(
+export const selectCharacterClip = (
   player: CharacterClipState,
   velocity: {
     x: number
@@ -85,7 +85,7 @@ export function selectCharacterClip(
 ): {
   name: string
   loop: boolean
-} {
+} => {
   const { posture, moving, grounded } = player
   const loop = (name: string) => ({ name, loop: true })
   const once = (name: string) => ({ name, loop: false })

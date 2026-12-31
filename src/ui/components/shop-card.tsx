@@ -29,7 +29,7 @@ export interface ShopCardProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const tint = (color: string) => ({ "--rarity": color }) as CSSProperties
 
-export function ShopCard({ rarity, picture, layers, icon, corner, name, className, children, ...rest }: ShopCardProps) {
+export const ShopCard = ({ rarity, picture, layers, icon, corner, name, className, children, ...rest }: ShopCardProps) => {
   return (
     <button type="button" className={classNames("outfit", className)} style={tint(rarity.color)} {...rest}>
       {layers ? (

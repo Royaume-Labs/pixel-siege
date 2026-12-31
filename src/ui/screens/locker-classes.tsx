@@ -32,7 +32,18 @@ export interface LockerClassesProps extends Pick<ClassBlockProps, "level" | "rea
   onBack: () => void
 }
 
-export function LockerClasses({ level, ready = false, classes, classSlot, onPrestige, error, account, createShowcase, onEnter, onBack }: LockerClassesProps) {
+export const LockerClasses = ({
+  level,
+  ready = false,
+  classes,
+  classSlot,
+  onPrestige,
+  error,
+  account,
+  createShowcase,
+  onEnter,
+  onBack,
+}: LockerClassesProps) => {
   const [asked, setAsked] = useState(false)
 
   return (

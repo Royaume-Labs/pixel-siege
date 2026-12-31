@@ -15,7 +15,7 @@ interface CompassTick {
  *
  * @param heading Heading in degrees.
  */
-function getCompassTicks(heading: number): CompassTick[] {
+const getCompassTicks = (heading: number): CompassTick[] => {
   const halfRange = VISIBLE_RANGE_DEGREES / 2
   const first = Math.ceil((heading - halfRange) / TICK_STEP_DEGREES) * TICK_STEP_DEGREES
   const ticks: CompassTick[] = []
@@ -37,7 +37,7 @@ export interface CompassBarProps {
 /**
  * Top compass bar: heading ticks scrolling under a fixed centre marker.
  */
-export function CompassBar({ heading }: CompassBarProps) {
+export const CompassBar = ({ heading }: CompassBarProps) => {
   const normalizedHeading = ((Math.round(heading) % 360) + 360) % 360
 
   return (

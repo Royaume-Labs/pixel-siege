@@ -56,7 +56,7 @@ class FakeSession implements Session {
   }
 }
 
-function host(session: Session) {
+const host = (session: Session) => {
   const game = new Game({ loop: { start() {}, stop() {} } as unknown as GameLoop, world: new World() })
   game.startRun("HOST", { session })
   game.startWaves()

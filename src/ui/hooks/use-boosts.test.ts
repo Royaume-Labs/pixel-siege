@@ -6,7 +6,7 @@ import { BOOST_REFUSALS, useBoosts } from "@/ui/hooks/use-boosts"
 
 afterEach(() => vi.unstubAllGlobals())
 
-function mount() {
+const mount = () => {
   let latest: ReturnType<typeof useBoosts> | null = null
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true)
   const root = createRoot(document.createElement("div"))
@@ -22,13 +22,13 @@ function mount() {
 }
 
 /** A server answering what is asked of it, once per call; a lost answer never comes. */
-function serve(
+const serve = (
   ...answers: {
     status?: number
     body?: object
     lost?: boolean
   }[]
-) {
+) => {
   const calls: {
     url: string
     init?: RequestInit

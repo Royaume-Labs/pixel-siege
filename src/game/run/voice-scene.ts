@@ -6,7 +6,7 @@ import type { VoiceScene } from "@/shared/types/voice"
 import type { Game } from "@/game/core/game"
 
 /** Where the local player hears from, and where the others speak from. */
-export function voiceSceneOf(game: Game): VoiceScene {
+export const voiceSceneOf = (game: Game): VoiceScene => {
   const { player, link } = game
 
   if (!player || !link) {

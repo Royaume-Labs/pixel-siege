@@ -11,7 +11,7 @@ export interface DamageOverlayProps {
 }
 
 /** Red edges of the screen when hit, and the warning of a low health. */
-export function DamageOverlay({ hurt, health }: DamageOverlayProps) {
+export const DamageOverlay = ({ hurt, health }: DamageOverlayProps) => {
   const low = health.current > 0 && health.current <= health.max * LOW_HEALTH
   return (
     <>

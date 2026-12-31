@@ -5,7 +5,7 @@ const KEY = "pixel-siege:best-scores"
 const listeners = new Set<() => void>()
 
 /** Stored as text so that the snapshot stays stable between renders. */
-function read() {
+const read = () => {
   try {
     return window.localStorage.getItem(KEY) ?? "[]"
   } catch {
@@ -14,7 +14,7 @@ function read() {
   }
 }
 
-export function parseBestScores(text: string): BestScore[] {
+export const parseBestScores = (text: string): BestScore[] => {
   try {
     const list: unknown = JSON.parse(text)
 
@@ -27,7 +27,7 @@ export function parseBestScores(text: string): BestScore[] {
 }
 
 /** Keep `score` when it beats the record of its difficulty. */
-export function saveBestScore(difficulty: string, score: number) {
+export const saveBestScore = (difficulty: string, score: number) => {
   const scores = parseBestScores(read())
   const best = scores.find((entry) => entry.difficulty === difficulty)
 
@@ -45,12 +45,12 @@ export function saveBestScore(difficulty: string, score: number) {
   for (const listener of listeners) listener()
 }
 
-function subscribe(listener: () => void) {
+const subscribe = (listener: () => void) => {
   listeners.add(listener)
   return () => listeners.delete(listener)
 }
 
 /** Best score of each difficulty, kept in this browser. */
-export function useBestScores() {
+export const useBestScores = () => {
   return parseBestScores(useSyncExternalStore(subscribe, read))
 }

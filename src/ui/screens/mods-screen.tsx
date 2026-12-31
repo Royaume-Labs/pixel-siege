@@ -16,7 +16,7 @@ export interface ModsScreenProps {
 const tint = (color: string) => ({ "--rarity": color }) as CSSProperties
 
 /** What a mod gives and will give: its level on offer against the last one. */
-function levelLine(mod: HudMod) {
+const levelLine = (mod: HudMod) => {
   if (mod.level === undefined || !mod.levels) return mod.desc
 
   const gain = mod.level > 1 ? `Niveau ${mod.level - 1} → ${mod.level}` : `Niveau 1 sur ${mod.levels}`
@@ -34,7 +34,7 @@ function levelLine(mod: HudMod) {
  * the game, so the run is also blurred; in a session the squad votes and the
  * most voted mod goes to everybody.
  */
-export function ModsScreen({ mods, vote, multiplayer = false, onPick }: ModsScreenProps) {
+export const ModsScreen = ({ mods, vote, multiplayer = false, onPick }: ModsScreenProps) => {
   const gridRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => (gridRef.current!.querySelector("button:not(:disabled)") as HTMLButtonElement | null)?.focus(), [vote?.voted])

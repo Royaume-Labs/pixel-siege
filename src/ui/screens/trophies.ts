@@ -10,7 +10,7 @@ export const TROPHY_TIERS = [
 export type TrophyTier = (typeof TROPHY_TIERS)[number]["id"]
 
 /** The tier `kills` has reached, and the one to aim for. */
-export function trophyOf(kills: number) {
+export const trophyOf = (kills: number) => {
   let index = 0
 
   while (kills >= (TROPHY_TIERS[index + 1]?.kills ?? Infinity)) index++

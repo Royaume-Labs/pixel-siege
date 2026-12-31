@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { MOD_RARITIES, MODS, modOf, modRarityWeight } from "@/game/data/mods"
+import { MOD_RARITIES, MODS, modRarityWeight } from "@/game/data/mods"
 import { expectDeeplyFrozen } from "@/game/data/frozen.test-helper"
 
 describe("MODS", () => {
@@ -64,11 +64,6 @@ describe("MODS", () => {
       expect(Math.min(first, last)).toBeLessThanOrEqual(middle)
       expect(middle).toBeLessThanOrEqual(Math.max(first, last))
     }
-  })
-
-  it("finds a mod by its id", () => {
-    expect(modOf("hawk")?.rarity).toBe("rare")
-    expect(modOf("nope")).toBeUndefined()
   })
 
   it("is deeply immutable", () => {

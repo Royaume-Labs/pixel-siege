@@ -23,7 +23,7 @@ export interface HeldModel {
 }
 
 /** Unlit faces would be black shapes against the dusk sky. */
-export function brighten(root: THREE.Object3D) {
+export const brighten = (root: THREE.Object3D) => {
   root.traverse((node) => {
     const { material } = node as THREE.Mesh
 
@@ -41,7 +41,7 @@ export function brighten(root: THREE.Object3D) {
 /** Loaded once per file, then shared by every holder. */
 const loaded = new Map<string, Promise<THREE.Texture>>()
 
-function skinTexture(url: string, repeat: number) {
+const skinTexture = (url: string, repeat: number) => {
   let texture = loaded.get(url)
 
   if (!texture) {
@@ -66,7 +66,7 @@ function skinTexture(url: string, repeat: number) {
  * the model cache shares them between every holder of the weapon.
  * @returns The copies, for the holder to free.
  */
-export async function wearSkin(object: THREE.Object3D, weapon: string, { id, glow, anim }: SkinDefinition): Promise<THREE.Material[]> {
+export const wearSkin = async (object: THREE.Object3D, weapon: string, { id, glow, anim }: SkinDefinition): Promise<THREE.Material[]> => {
   const [frames = 1, speed = 0, repeat = 1] = anim ?? []
   const [map, shining] = await Promise.all([skinTexture(skinFile(weapon, id), repeat), glow ? skinTexture(skinFile(weapon, id, "-glow"), repeat) : null])
 
@@ -110,7 +110,7 @@ const baseImage = (object: THREE.Object3D): Theme["base"] | null => {
  * weapon after its skin: its parts wear the skin as the base does, and what
  * is mounted takes the colours the skin gives to the colours of the base.
  */
-export async function heldWeapon(id: string, models: ModelSource, skinId?: string, attachments: AttachmentLoadout = {}): Promise<HeldModel | null> {
+export const heldWeapon = async (id: string, models: ModelSource, skinId?: string, attachments: AttachmentLoadout = {}): Promise<HeldModel | null> => {
   const arm = KINGDOM_ARMS[id]
 
   if (!arm) return null

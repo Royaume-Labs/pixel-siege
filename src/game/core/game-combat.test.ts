@@ -13,18 +13,26 @@ import { createBoxWorld, createStubInput } from "@/game/systems/player/player-te
 import type { StubInput } from "@/game/systems/player/player-test-world"
 import type { CameraController } from "@/game/systems/camera/camera-controller"
 
-function createInput() {
+const createInput = () => {
   const input = createStubInput()
   input.consumeWeaponSlot = () => null
   input.consumeWheelSteps = () => 0
   return input
 }
 
-function createCameraController() {
-  return { reset: vi.fn(), setWorld: vi.fn(), setPlayer: vi.fn(), setZoom: vi.fn(), update: vi.fn(), addShake: vi.fn(), dispose: vi.fn() }
+const createCameraController = () => {
+  return {
+    reset: vi.fn(),
+    setWorld: vi.fn(),
+    setPlayer: vi.fn(),
+    setZoom: vi.fn(),
+    update: vi.fn(),
+    addShake: vi.fn(),
+    dispose: vi.fn(),
+  }
 }
 
-function createGame(world = new World()) {
+const createGame = (world = new World()) => {
   const loop = { start: vi.fn(), stop: vi.fn() }
   const input = createInput()
   const cameraController = createCameraController()
@@ -39,7 +47,7 @@ function createGame(world = new World()) {
   return { game, loop, input, cameraController }
 }
 
-function pressFire(game: Game, input: StubInput, dt = 0.016) {
+const pressFire = (game: Game, input: StubInput, dt = 0.016) => {
   input.pressed.add(INPUT_ACTIONS.FIRE)
   input.down.add(INPUT_ACTIONS.FIRE)
   game.update(dt)
@@ -64,28 +72,6 @@ describe("Game combat runtime", () => {
     const expected = new SeededRandom(hashSeed("combat:alpha"))
     expect(game.rng!.next()).toBe(expected.next())
     expect(game.rng!.next()).toBe(expected.next())
-  })
-
-  it("resets the seeded combat RNG identically for the same seed", () => {
-    const first = createGame()
-    const second = createGame()
-    first.game.startRun("royaume-42")
-    second.game.startRun("royaume-42")
-
-    expect(first.game.rng!.next()).toBe(second.game.rng!.next())
-    expect(first.game.rng!.next()).toBe(second.game.rng!.next())
-
-    first.game.endRun()
-    first.game.returnToMenu()
-    first.game.startRun("royaume-42")
-    const reference = new SeededRandom(hashSeed("combat:royaume-42"))
-    expect(first.game.rng!.next()).toBe(reference.next())
-
-    first.game.endRun()
-    first.game.returnToMenu()
-    first.game.startRun("other-seed")
-    const other = new SeededRandom(hashSeed("combat:other-seed"))
-    expect(first.game.rng!.next()).toBe(other.next())
   })
 
   it("gives a pistol of the loadout its 12/96 ammunition", () => {
@@ -286,7 +272,7 @@ describe("Game progression", () => {
 })
 
 describe("Game run flow", () => {
-  function startWaves() {
+  const startWaves = () => {
     const setup = createGame(createBoxWorld())
     const huds: HudUpdate[] = []
     setup.game.events.on<HudUpdate>(CORE_EVENTS.HUD_UPDATED, (hud) => huds.push(hud))

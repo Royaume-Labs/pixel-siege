@@ -179,13 +179,13 @@ const copies = (node: THREE.Object3D | undefined, glow: THREE.MeshStandardMateri
 }
 
 const deferred = () => {
-  let resolve!: () => void
-  const promise = new Promise<void>((done) => (resolve = done))
-  return { promise, resolve }
+  let settle!: () => void
+  const promise = new Promise<void>((resolve) => (settle = resolve))
+  return { promise, resolve: settle }
 }
 
 /** The room without its canvas: `createCrateOpening` draws it, a test drives it with a loader of its own. */
-export function createCrateStage(style: CrateStyle, load: (file: string) => Promise<GltfResource>, { transparent = false }: CrateOpeningOptions = {}) {
+export const createCrateStage = (style: CrateStyle, load: (file: string) => Promise<GltfResource>, { transparent = false }: CrateOpeningOptions = {}) => {
   const shape = CHEST_SHAPE[style]
   const seam = shape.height * SEAM
   const scene = new THREE.Scene()
@@ -489,7 +489,7 @@ export function createCrateStage(style: CrateStyle, load: (file: string) => Prom
 
 export type CrateStage = ReturnType<typeof createCrateStage>
 
-export function createCrateOpening(canvas: HTMLCanvasElement, style: CrateStyle, options: CrateOpeningOptions = {}): CrateOpening {
+export const createCrateOpening = (canvas: HTMLCanvasElement, style: CrateStyle, options: CrateOpeningOptions = {}): CrateOpening => {
   // First: without a WebGL context nothing is made, and nothing is left to free. The renderer of the game takes no `alpha`: the room makes its own, under the same claim.
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: !!options.transparent })
   // Nothing is waited for before the renderer is said to draw there: a canvas given to two renderers has the later one own it.

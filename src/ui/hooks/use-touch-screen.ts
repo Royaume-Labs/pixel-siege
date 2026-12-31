@@ -5,7 +5,7 @@ const PORTRAIT = "(orientation: portrait)"
 /** Under this height the screens take their compact layout. */
 const PHONE_HEIGHT = 500
 
-function subscribe(onChange: () => void) {
+const subscribe = (onChange: () => void) => {
   const queries = [TOUCH, PORTRAIT].map((query) => window.matchMedia?.(query))
   queries.forEach((query) => query?.addEventListener("change", onChange))
   window.addEventListener("resize", onChange)
@@ -16,7 +16,7 @@ function subscribe(onChange: () => void) {
 }
 
 /** `?touch` shows the touch controls on a computer, to try them. */
-function isTouch() {
+const isTouch = () => {
   return new URLSearchParams(window.location.search).has("touch") || Boolean(window.matchMedia?.(TOUCH).matches)
 }
 
@@ -25,7 +25,7 @@ const isPortrait = () => Boolean(window.matchMedia?.(PORTRAIT).matches)
 const isPhone = () => isTouch() && window.innerHeight < PHONE_HEIGHT
 
 /** Whether there is neither keyboard nor mouse to tell the player about. */
-export function useIsTouch() {
+export const useIsTouch = () => {
   // Rendered without a window, as in tests: a computer.
   return useSyncExternalStore(subscribe, isTouch, () => false)
 }
@@ -38,15 +38,15 @@ const PLAY_AREA = ".touch-controls, .hud"
  * zoom on two quick taps whatever `touch-action` says, and a zoomed run cannot
  * be zoomed back out: the controls take every finger.
  */
-export function blockZoom(page: Document) {
-  function onTouchStart(event: Event) {
+export const blockZoom = (page: Document) => {
+  const onTouchStart = (event: Event) => {
     if ((event.target as Element).closest?.(PLAY_AREA)) event.preventDefault()
   }
-  function onTouchMove(event: Event) {
+  const onTouchMove = (event: Event) => {
     if ((event as TouchEvent).touches.length > 1) event.preventDefault()
   }
   /** Safari's own pinch event. */
-  function onGesture(event: Event) {
+  const onGesture = (event: Event) => {
     event.preventDefault()
   }
   const listeners = [
@@ -70,7 +70,7 @@ export function blockZoom(page: Document) {
  * Whether the game is played with fingers, and whether the screen is upright:
  * the player is then asked to turn it. Marks `<html>` for the styles.
  */
-export function useTouchScreen() {
+export const useTouchScreen = () => {
   const touch = useSyncExternalStore(subscribe, isTouch)
   const upright = useSyncExternalStore(subscribe, isPortrait)
   const portrait = touch && upright
@@ -91,7 +91,7 @@ export function useTouchScreen() {
  * Full screen, then landscape where the browser can lock it (not on iOS: the
  * player turns the phone). Must follow a tap.
  */
-export function enterLandscape() {
+export const enterLandscape = () => {
   const orientation = window.screen.orientation as ScreenOrientation & { lock?: (orientation: "landscape") => Promise<void> }
   document.documentElement
     .requestFullscreen?.()

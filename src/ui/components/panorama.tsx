@@ -4,7 +4,7 @@ const FACES = [0, 1, 2, 3].map((face) => `${import.meta.env.BASE_URL}assets/ui/p
  * Slowly turning view of the kingdom behind the menus: the four sides of a
  * cube seen from its centre.
  */
-export function Panorama() {
+export const Panorama = () => {
   return (
     <div className="panorama" aria-hidden="true">
       <div className="panorama__cube">

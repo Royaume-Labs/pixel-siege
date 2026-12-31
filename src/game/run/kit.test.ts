@@ -9,7 +9,7 @@ import { parkedPlayer } from "@/game/systems/multiplayer/checkpoint"
 import { createBoxWorld } from "@/game/systems/player/player-test-world"
 import { parseSavedGame } from "@/shared/types/saved-game"
 
-function run() {
+const run = () => {
   const game = new Game({
     loop: { start: vi.fn(), stop: vi.fn() },
     world: createBoxWorld(),

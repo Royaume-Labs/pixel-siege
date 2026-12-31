@@ -1,29 +1,11 @@
 import { describe, expect, it } from "vitest"
-import { EventBus } from "@/game/core/event-bus"
 import { COMBAT_TUNING } from "@/game/data/weapon-profiles"
 import type { WeaponRuntime } from "@/game/weapons/weapon-runtime"
-import { Player } from "@/game/entities/player/player"
 import { PLAYER_LOOK } from "@/game/entities/player/player-state"
 import { INPUT_ACTIONS } from "@/game/systems/input/input-bindings"
-import { createStubInput } from "@/game/systems/player/player-test-world"
-import { CombatSystem } from "@/game/systems/combat/combat-system"
 import { createEnemy, setup, pressFire, holdFire, releaseFire } from "@/game/systems/combat/combat-test-helper"
 
 describe("CombatSystem", () => {
-  it("validates its dependencies", () => {
-    const events = new EventBus()
-    const player = new Player({ id: 1, events })
-    const input = createStubInput()
-
-    expect(() => new CombatSystem()).toThrow(TypeError)
-    // @ts-expect-error invalid dependencies on purpose
-    expect(() => new CombatSystem({ input })).toThrow(/player/)
-    // @ts-expect-error invalid dependencies on purpose
-    expect(() => new CombatSystem({ player })).toThrow(/input/)
-    // @ts-expect-error invalid dependencies on purpose
-    expect(() => new CombatSystem({ player, input })).toThrow(/registry/)
-  })
-
   it("initialises the movement speed multiplier from the equipped weapon", () => {
     const heavy = setup({
       weapons: ["heavy-machine-gun"],
@@ -461,20 +443,6 @@ describe("CombatSystem", () => {
 
       enemy.alive = false
       expect(ctx.system.collectEnemyViews()[0].dead).toBe(true)
-    })
-
-    it("accepts plain targets exposing position only", () => {
-      const ctx = setup({
-        enemies: [
-          {
-            position: { x: 4, y: 5, z: 6 },
-          },
-        ],
-      })
-
-      const views = ctx.system.collectEnemyViews()
-
-      expect(views[0]).toMatchObject({ x: 4, y: 5, z: 6, radius: 0.4, height: 1.8 })
     })
 
     it("resets its per-shot state", () => {

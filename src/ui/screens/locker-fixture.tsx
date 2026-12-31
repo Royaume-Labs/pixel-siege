@@ -114,9 +114,11 @@ export const title = () => document.querySelector(".ui-heading__title")!.textCon
 export const dialog = () => document.querySelector('[role="dialog"]')!
 
 /** Opens the page of a weapon of the class in use. */
-export const openWeapon = async (place: "main" | "side" = "main", extra: Partial<
-  Parameters<typeof LockerScreen>[0]
-> = {}, block: Partial<ClassBlockProps> = {}) => {
+export const openWeapon = async (
+  place: "main" | "side" = "main",
+  extra: Partial<Parameters<typeof LockerScreen>[0]> = {},
+  block: Partial<ClassBlockProps> = {},
+) => {
   const shown = await mount(extra, block)
 
   const at = place === "main" ? 0 : 1

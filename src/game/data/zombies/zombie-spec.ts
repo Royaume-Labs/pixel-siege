@@ -64,6 +64,6 @@ export interface ZombieSpec extends EnemyDefinition {
   }
 }
 
-export function blow(clip: string, duration: number, hitAt: number, extra: Partial<ZombieAttack> = {}): ZombieAttack {
+export const blow = (clip: string, duration: number, hitAt: number, extra: Partial<ZombieAttack> = {}): ZombieAttack => {
   return { clip, duration, hitAt, damage: 1, push: 0.5, launch: 0, reach: 0, weight: 1, ...extra }
 }

@@ -10,7 +10,7 @@ export type BaseSelectProps = Omit<Select.Root.Props<string>, "items"> & {
   }[]
 }
 
-export function BaseSelect({ label, items, ...rest }: BaseSelectProps) {
+export const BaseSelect = ({ label, items, ...rest }: BaseSelectProps) => {
   return (
     <Select.Root items={items} defaultValue={items[0].value} {...rest}>
       <Select.Trigger aria-label={label} className="bui-control bui-disclosure ui-panel">

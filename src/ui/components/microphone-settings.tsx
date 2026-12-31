@@ -20,7 +20,7 @@ export interface MicrophoneSettingsProps {
  * The microphone is asked for as soon as the voice chat is on, or on demand,
  * and released when this leaves the screen.
  */
-export function MicrophoneSettings({ settings, onDeviceChange }: MicrophoneSettingsProps) {
+export const MicrophoneSettings = ({ settings, onDeviceChange }: MicrophoneSettingsProps) => {
   const { enabled, microphone, micGain, mode, threshold } = settings
   const [asked, setAsked] = useState(0)
   const [failed, setFailed] = useState(false)
@@ -33,7 +33,7 @@ export function MicrophoneSettings({ settings, onDeviceChange }: MicrophoneSetti
 
     let closed = false
     let close = () => {}
-    async function start() {
+    const start = async () => {
       const stream = await openMicrophone(microphone)
 
       const stop = () => stream.getTracks().forEach((track) => track.stop())

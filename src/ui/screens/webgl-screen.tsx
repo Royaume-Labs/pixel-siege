@@ -2,7 +2,7 @@ import { Heading } from "@/ui/components/heading"
 import { Screen } from "@/ui/components/screen"
 
 /** The browser cannot render the game. */
-export function WebglScreen() {
+export const WebglScreen = () => {
   return (
     <Screen label="WebGL indisponible" className="ui-screen--centered">
       <Heading level={1} tone="defeat" title="WEBGL INDISPONIBLE" subtitle="Le jeu ne peut pas s’afficher dans ce navigateur" />

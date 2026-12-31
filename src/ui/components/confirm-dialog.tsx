@@ -13,7 +13,7 @@ export interface ConfirmDialogProps {
 /**
  * Asks before an action that loses something. The safe answer has the focus.
  */
-export function ConfirmDialog({ title, message, confirmLabel, onConfirm, onCancel }: ConfirmDialogProps) {
+export const ConfirmDialog = ({ title, message, confirmLabel, onConfirm, onCancel }: ConfirmDialogProps) => {
   return (
     <Dialog title={title} subtitle={message} onClose={onCancel}>
       <div className="ui-actions">

@@ -30,7 +30,7 @@ type Asked = {
 }
 
 /** A server answering `reply` to each request, which keeps what it was asked. */
-function server(reply: (url: string, init: RequestInit) => Promise<Response> | Response = () => answer(204)) {
+const server = (reply: (url: string, init: RequestInit) => Promise<Response> | Response = () => answer(204)) => {
   const asked: Asked[] = []
   vi.stubGlobal(
     "fetch",

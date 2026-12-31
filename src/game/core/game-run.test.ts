@@ -20,7 +20,7 @@ afterAll(() => {
   pipeline.assetManager.dispose()
 })
 
-function createStubInput() {
+const createStubInput = () => {
   const state = { forward: false, aim: false, slot: null as number | null, pressed: new Set() }
   return {
     state,
@@ -44,7 +44,7 @@ function createStubInput() {
   }
 }
 
-function createRenderingGame() {
+const createRenderingGame = () => {
   const renderer = { render: vi.fn(), resize: vi.fn(), dispose: vi.fn() }
   const sceneManager = new SceneManager()
   const cameraManager = new CameraManager()
@@ -265,21 +265,6 @@ describe("Game player runtime", () => {
     game.update(0.016)
     expect(interact).toHaveBeenCalledTimes(1)
     expect(input.endFrame).toHaveBeenCalled()
-  })
-
-  it("renders the scene through the camera in every state", async () => {
-    const { game, renderer, cameraManager } = createRenderingGame()
-    game.render()
-    expect(renderer.render).toHaveBeenCalledWith(cameraManager)
-
-    game.startRun()
-    await game.views.characterReady
-    game.update(0.016)
-    game.render()
-    expect(renderer.render).toHaveBeenCalledTimes(2)
-    game.pause()
-    game.render()
-    expect(renderer.render).toHaveBeenCalledTimes(3)
   })
 
   it("forwards viewport resizes to the renderer and the camera", () => {

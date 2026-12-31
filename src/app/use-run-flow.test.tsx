@@ -48,7 +48,7 @@ vi.mock("@/game/net/socket-session", () => ({
 }))
 
 /** A game that says what it was asked, state by state. */
-function fakeGame(state: string = GAME_STATES.PLAYING) {
+const fakeGame = (state: string = GAME_STATES.PLAYING) => {
   return {
     state,
     input: { requestPointerLock: vi.fn(), exitPointerLock: vi.fn() },
@@ -101,7 +101,7 @@ const parts = (over: Partial<RunFlowParts> = {}): RunFlowParts => ({
 
 let held: ReturnType<typeof useRunFlow> | null = null
 
-function Page({ parts }: { parts: RunFlowParts }) {
+const Page = ({ parts }: { parts: RunFlowParts }) => {
   const flow = useRunFlow(parts)
   useEffect(() => {
     held = flow
@@ -113,7 +113,7 @@ function Page({ parts }: { parts: RunFlowParts }) {
 const flow = () => held!
 
 /** The page holding the flow, its game at hand. */
-function mount(over: Partial<RunFlowParts> = {}) {
+const mount = (over: Partial<RunFlowParts> = {}) => {
   const p = parts(over)
   const root = createRoot(document.createElement("div"))
   act(() => root.render(<Page parts={p} />))

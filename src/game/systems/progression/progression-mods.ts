@@ -7,7 +7,7 @@ import { MOD_EFFECTS, bigMagMultiplier, modLevel } from "@/game/weapons/weapon-m
 import type { Player } from "@/game/entities/player/player"
 
 /** Grows the magazines and the reserves of the weapons of `player` to the level of "bigmag" just reached, `before` its last one. */
-export function growMagazines(player: Player, before: number) {
+export const growMagazines = (player: Player, before: number) => {
   const growth = bigMagMultiplier(player.mods) / (1 + MOD_EFFECTS.BIG_MAG_MULTIPLIER * before)
 
   for (const weapon of player.weaponry.weapons) {

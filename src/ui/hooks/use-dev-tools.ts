@@ -37,7 +37,7 @@ const refusal = async (response: Response): Promise<DevAnswer> => {
  * The three calls of the development tools. Each answers `""` when it went
  * through, and the profile is read again so that every screen follows.
  */
-export function useDevTools(refresh: () => Promise<Profile | null>) {
+export const useDevTools = (refresh: () => Promise<Profile | null>) => {
   const call = useCallback(async (route: string, body: object): Promise<DevAnswer> => {
     try {
       const response = await fetch(route, json(body))

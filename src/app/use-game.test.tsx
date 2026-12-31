@@ -50,7 +50,7 @@ const parts = (known: boolean): GameParts => {
 }
 
 /** The page as `App` uses it: the settings applied to the game of the render, and the soldier of the home asked of it. */
-function Page({ known }: { known: boolean }) {
+const Page = ({ known }: { known: boolean }) => {
   const canvas = useRef<HTMLCanvasElement>(null)
   const { game } = useGame(canvas as RefObject<HTMLCanvasElement | null>, parts(known))
 
@@ -141,9 +141,7 @@ test("a class changed or a level gained is given to the same game, never a new o
     },
   } as GameParts)
   const root = createRoot(document.createElement("div"))
-  const Probe = ({ known }: {
-    known: boolean
-  }) => {
+  const Probe = ({ known }: { known: boolean }) => {
     const canvas = useRef<HTMLCanvasElement>(null)
     useGame(canvas as RefObject<HTMLCanvasElement | null>, made.get(known)!)
     return null
@@ -191,10 +189,10 @@ test("the end of a run tells the fall of the king with the last wave; the game c
     ...parts(true),
     reportXp: (wave, difficulty, kills, king) => {
       reported.push([wave, difficulty, kills, king])
-      return new Promise((done) => {
+      return new Promise((resolve) => {
         // The server counts the run of a king's fall it pays; a lost run is the game's to count.
         told = () =>
-          done({
+          resolve({
             gained: 0,
             standing: null as never,
             levelUps: [],

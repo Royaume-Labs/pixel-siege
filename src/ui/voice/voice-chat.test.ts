@@ -3,7 +3,7 @@ import type { PlayerMessage, SessionMessage } from "@/game/net/session"
 import { RETRY_MS, VoiceChat } from "@/ui/voice/voice-chat"
 
 /** Sessions of one room, delivering signals as the relay does. */
-function room(late = false) {
+const room = (late = false) => {
   const players: ((message: SessionMessage) => void)[] = []
   const deliver = (to: number, message: SessionMessage) => {
     // Late: every message waits, as over a network where two hellos cross.
@@ -31,7 +31,7 @@ function room(late = false) {
   })
 }
 
-function fakePeer() {
+const fakePeer = () => {
   const peer = {
     localDescription: null as RTCSessionDescriptionInit | null,
     remoteDescription: null as RTCSessionDescriptionInit | null,
@@ -52,7 +52,7 @@ function fakePeer() {
   return peer
 }
 
-function join(session: ReturnType<ReturnType<typeof room>>, refuseFirstOffer = false) {
+const join = (session: ReturnType<ReturnType<typeof room>>, refuseFirstOffer = false) => {
   const peers: ReturnType<typeof fakePeer>[] = []
   const chat = new VoiceChat({
     session,

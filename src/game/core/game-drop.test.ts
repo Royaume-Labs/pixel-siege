@@ -41,7 +41,7 @@ afterAll(() => {
   pipeline.assetManager.dispose()
 })
 
-function kingdomRun(skippable: boolean, extra: Partial<ConstructorParameters<typeof Game>[0]> = {}) {
+const kingdomRun = (skippable: boolean, extra: Partial<ConstructorParameters<typeof Game>[0]> = {}) => {
   const game = new Game({ world: new World({ generator: new KingdomMap() }), ...extra })
   game.startRun("kingdom", {
     drop: { skippable },
@@ -50,7 +50,7 @@ function kingdomRun(skippable: boolean, extra: Partial<ConstructorParameters<typ
   return game
 }
 
-function advance(game: Game, seconds: number) {
+const advance = (game: Game, seconds: number) => {
   for (let t = 0; t < seconds; t += 0.05) game.update(0.05)
 }
 

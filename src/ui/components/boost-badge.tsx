@@ -21,7 +21,7 @@ export interface BoostBadgeProps {
  * The boost running on the HUD, « XP ×2 · 29 min 59 s », in the figures of
  * the card, counted down every second and never above what was bought.
  */
-export function BoostBadge({ boost, now, onEnd, className }: BoostBadgeProps) {
+export const BoostBadge = ({ boost, now, onEnd, className }: BoostBadgeProps) => {
   const left = useBoostCountdown(boost.id, boost.endsAt, onEnd, now)
 
   return (

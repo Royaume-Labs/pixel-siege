@@ -14,7 +14,7 @@ export interface AimPose {
   }
 }
 
-export function directionOf({ mode, position, lookAt, rotation }: AimPose): Vector3Like {
+export const directionOf = ({ mode, position, lookAt, rotation }: AimPose): Vector3Like => {
   if (mode === "lookAt") {
     const x = lookAt.x - position.x
     const y = lookAt.y - position.y

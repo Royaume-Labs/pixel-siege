@@ -46,7 +46,7 @@ export interface Body {
   radius: number
 }
 
-export function createWounds(): Wounds {
+export const createWounds = (): Wounds => {
   return {
     head: false,
     armLeft: false,
@@ -59,12 +59,12 @@ export function createWounds(): Wounds {
 }
 
 /** Whether anything was torn off or even dented: what a save keeps of a body. */
-export function isTorn({ head, armLeft, armRight, legs, holes, taken }: Wounds): boolean {
+export const isTorn = ({ head, armLeft, armRight, legs, holes, taken }: Wounds): boolean => {
   return head || armLeft || armRight || legs || holes.length > 0 || taken.armLeft > 0 || taken.armRight > 0 || taken.legs > 0
 }
 
 /** Zone crossed by a shot, at its closest to the middle of the body. */
-export function locateHit(body: Body, crawling: boolean, origin: Vector3Like, direction: Vector3Like, anatomy: Anatomy): WoundHit {
+export const locateHit = (body: Body, crawling: boolean, origin: Vector3Like, direction: Vector3Like, anatomy: Anatomy): WoundHit => {
   const { position, yaw, height } = body
   const flat = direction.x * direction.x + direction.z * direction.z
   const t = flat ? ((position.x - origin.x) * direction.x + (position.z - origin.z) * direction.z) / flat : 0
@@ -84,7 +84,7 @@ export function locateHit(body: Body, crawling: boolean, origin: Vector3Like, di
 }
 
 /** A shot at a part the body does not have lands on the torso. */
-function existing(zone: BodyZone, { head, arms, legs }: Anatomy): BodyZone {
+const existing = (zone: BodyZone, { head, arms, legs }: Anatomy): BodyZone => {
   if (zone === "head") return head ? zone : "torso"
   if (zone === "legs") return legs ? zone : "torso"
   if (zone === "torso") return zone
@@ -92,7 +92,7 @@ function existing(zone: BodyZone, { head, arms, legs }: Anatomy): BodyZone {
   return arms ? zone : "torso"
 }
 
-function zoneAt(x: number, level: number, direction: Vector3Like, yaw: number, crawling: boolean): BodyZone {
+const zoneAt = (x: number, level: number, direction: Vector3Like, yaw: number, crawling: boolean): BodyZone => {
   const side = Math.abs(x)
 
   if (crawling) {
@@ -116,7 +116,7 @@ function zoneAt(x: number, level: number, direction: Vector3Like, yaw: number, c
   return "torso"
 }
 
-export function damageFactor(zone: BodyZone) {
+export const damageFactor = (zone: BodyZone) => {
   const factors = WOUND_TUNING.damageFactor
 
   if (zone === "armLeft" || zone === "armRight") return factors.arm
@@ -130,7 +130,7 @@ export function damageFactor(zone: BodyZone) {
  * @param shot Identity of the shot, shared by the pellets of one blast.
  * @returns `true` when the legs have just been lost.
  */
-export function inflict(wounds: Wounds, body: Body, hit: WoundHit, damage: number, killed: boolean, shot: unknown) {
+export const inflict = (wounds: Wounds, body: Body, hit: WoundHit, damage: number, killed: boolean, shot: unknown) => {
   const { zone } = hit
 
   if (zone === "head") {

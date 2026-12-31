@@ -33,7 +33,7 @@ const playerOf = (seat: number, player: Player, session: Game["session"]): HudPl
 })
 
 /** The players of the session, the local one first, then the others as they arrived; `null` outside a run. */
-function playersOf(game: Game): HudPlayer[] | null {
+const playersOf = (game: Game): HudPlayer[] | null => {
   const { player, progression, link, session } = game
 
   if (!player || !progression || progression.phase === "idle") return null
@@ -42,7 +42,7 @@ function playersOf(game: Game): HudPlayer[] | null {
   return [playerOf(session?.id ?? 0, player, session), ...(link?.others ?? []).map((other) => playerOf(other.id! - 1, other, session))]
 }
 
-function describeBoss(boss: KingZombie | undefined): HudBoss | null {
+const describeBoss = (boss: KingZombie | undefined): HudBoss | null => {
   if (!boss) return null
 
   return {
@@ -56,7 +56,7 @@ function describeBoss(boss: KingZombie | undefined): HudBoss | null {
   }
 }
 
-export function hudReport(game: Game): HudUpdate {
+export const hudReport = (game: Game): HudUpdate => {
   const player = game.player!
   const { x, z } = player.position
   const degrees = (-player.yaw * 180) / Math.PI
@@ -136,7 +136,7 @@ export function hudReport(game: Game): HudUpdate {
   }
 }
 
-function runHud(game: Game): HudProgress | null {
+const runHud = (game: Game): HudProgress | null => {
   const { progression, enemySystem, loot, player } = game
 
   if (!progression || progression.phase === "idle") return null

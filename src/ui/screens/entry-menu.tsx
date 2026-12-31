@@ -33,7 +33,7 @@ export interface EntryMenuProps {
  * the focused one on the right. Entries without `onSelect` are still to
  * come: disabled and tagged.
  */
-export function EntryMenu({ label, title, subtitle, level, entries, intel, onBack, briefing = true, veil, hints = [], children }: EntryMenuProps) {
+export const EntryMenu = ({ label, title, subtitle, level, entries, intel, onBack, briefing = true, veil, hints = [], children }: EntryMenuProps) => {
   const [focused, setFocused] = useState(entries[0]?.label)
   const columnRef = useRef<HTMLDivElement>(null)
   const current = entries.find((entry) => entry.label === focused)

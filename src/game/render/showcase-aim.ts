@@ -25,7 +25,7 @@ export interface Aim {
  * bone for that mount is aimed at in its middle; the fixing point of the
  * mount otherwise.
  */
-export function aimOf(object: THREE.Object3D, weapon: string, mount: AttachmentMount | null): Aim | null {
+export const aimOf = (object: THREE.Object3D, weapon: string, mount: AttachmentMount | null): Aim | null => {
   const point = placed(weapon, mount)
   const bone = point ? object.getObjectByName(point.on) : null
 

@@ -3,7 +3,7 @@ import { Children, isValidElement, type KeyboardEvent } from "react"
 const STEPS: Readonly<Record<string, number>> = { ArrowUp: -1, ArrowDown: 1 }
 
 // Arrow keys move between the enabled actions and wrap around.
-function handleKeyDown(event: KeyboardEvent<HTMLUListElement>) {
+const handleKeyDown = (event: KeyboardEvent<HTMLUListElement>) => {
   const step = STEPS[event.key]
 
   if (!step) return
@@ -22,7 +22,7 @@ export interface MenuListProps {
 /**
  * Vertical stack of full-width actions, one list item per child.
  */
-export function MenuList({ label, children }: MenuListProps) {
+export const MenuList = ({ label, children }: MenuListProps) => {
   return (
     <ul className="ui-menu" aria-label={label} onKeyDown={handleKeyDown}>
       {Children.toArray(children).map((child) => (

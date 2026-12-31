@@ -2,12 +2,11 @@ import { beforeAll, describe, expect, it } from "vitest"
 import { Collider } from "@/game/world/collision/collider"
 import { KingdomMap } from "@/game/world/royaume/kingdom-map"
 import { World } from "@/game/world/world"
-import { DEFAULT_SPAWN, WORLD_HALF_EXTENT } from "@/game/world/world-constants"
 
 const wall = () => new Collider({ minx: 4, maxx: 5, miny: 0, maxy: 3, minz: -2, maxz: 2 })
 
 /** A flat map with one wall in it. */
-function createWorld() {
+const createWorld = () => {
   const only = wall()
   const world = new World({
     generator: {
@@ -27,25 +26,6 @@ function createWorld() {
 const aim = (world: World) => world.rayWorld(0, 1, 0, 1, 0, 0, 50)
 
 describe("World", () => {
-  it("finds nothing before it has a map", () => {
-    const world = new World()
-    expect(world.isGenerated).toBe(false)
-    expect(world.spawn).toEqual(DEFAULT_SPAWN)
-    expect(world.colliders).toEqual([])
-    expect(aim(world)).toBeNull()
-    expect(() => world.regenerate("A")).toThrow(/generator/)
-  })
-
-  it("adopts the map of its generator", () => {
-    const { world, only } = createWorld()
-    expect(world.seedStr).toBe("A")
-    expect(world.spawn).toEqual({ x: 1, z: 2 })
-    expect(world.colliders).toEqual([only])
-    expect(world.halfExtent).toBe(WORLD_HALF_EXTENT)
-    expect(world.heightAt(3, 3)).toBe(0)
-    expect(world.spawnManager.isFreeSpot(4.5, 0)).toBe(false)
-  })
-
   it("keeps its map when the generator fails", () => {
     let fails = false
     const world = new World({

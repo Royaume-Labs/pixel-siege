@@ -25,7 +25,7 @@ const owned = new WeakMap<THREE.Mesh, THREE.Material>()
  * off, 0 putting it out. `node` is the chest or anything under it; a chest
  * without a glow is left as it is.
  */
-export function glow(node: THREE.Object3D, intensity: number) {
+export const glow = (node: THREE.Object3D, intensity: number) => {
   node.getObjectByName(GLOW)?.traverse((child) => {
     const mesh = child as THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>
 

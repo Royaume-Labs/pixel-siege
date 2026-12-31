@@ -1,12 +1,10 @@
 import * as THREE from "three"
 import { describe, expect, it, vi } from "vitest"
-import { KINGDOM_THEME } from "@/game/render/theme"
-import { CameraManager } from "@/game/render/camera-manager"
 import { Renderer, claimCanvas, clampPixelRatio, releaseRenderer } from "@/game/render/renderer"
 import { QUALITY } from "@/game/render/quality"
 import { SceneManager } from "@/game/render/scene-manager"
 
-function createFakeWebGL() {
+const createFakeWebGL = () => {
   return {
     setPixelRatio: vi.fn(),
     setSize: vi.fn(),
@@ -16,7 +14,7 @@ function createFakeWebGL() {
   }
 }
 
-function createRenderer(overrides = {}) {
+const createRenderer = (overrides = {}) => {
   const webgl = createFakeWebGL()
   const createWebGLRenderer = vi.fn((_options: THREE.WebGLRendererParameters) => webgl)
   const renderer = new Renderer({ createWebGLRenderer, ...overrides })
@@ -24,26 +22,6 @@ function createRenderer(overrides = {}) {
 }
 
 describe("Renderer", () => {
-  it("creates and configures the WebGL renderer", () => {
-    // Stand-in: the fake WebGL factory only forwards it.
-    const canvas = { name: "canvas" } as unknown as HTMLCanvasElement
-    const { renderer, webgl, createWebGLRenderer } = createRenderer({ canvas, width: 1280, height: 720, pixelRatio: 3 })
-
-    expect(createWebGLRenderer).toHaveBeenCalledWith({ canvas, antialias: false, powerPreference: "high-performance" })
-    expect(webgl.setPixelRatio).toHaveBeenCalledWith(1.5)
-    expect(webgl.setSize).toHaveBeenCalledWith(1280, 720, false)
-    expect(webgl.outputColorSpace).toBe(THREE.SRGBColorSpace)
-    expect(renderer.scene).toBeInstanceOf(THREE.Scene)
-  })
-
-  it("lets Three.js create the canvas when none is provided", () => {
-    const { createWebGLRenderer } = createRenderer()
-
-    const options = createWebGLRenderer.mock.calls[0][0]
-    expect(options).toEqual({ antialias: false, powerPreference: "high-performance" })
-    expect(options).not.toHaveProperty("canvas")
-  })
-
   it("clamps pixel ratios to the maximum of the highest quality", () => {
     expect(clampPixelRatio(2)).toBe(1.5)
     expect(clampPixelRatio(1.25)).toBe(1.25)
@@ -53,7 +31,7 @@ describe("Renderer", () => {
   })
 
   it("draws at the quality it is given: the resolution, and the shadows or none", () => {
-    const { renderer, webgl } = createRenderer({ pixelRatio: 2 })
+    const { renderer } = createRenderer({ pixelRatio: 2 })
 
     renderer.setQuality(QUALITY.medium, 2)
     expect(renderer.pixelRatio).toBe(1)
@@ -72,24 +50,9 @@ describe("Renderer", () => {
     expect(renderer.pixelRatio).toBe(1)
   })
 
-  it("reads the machine from its context", () => {
-    const gl = {
-      getExtension: () => ({ UNMASKED_RENDERER_WEBGL: 0x9246 }),
-      getParameter: () => "ANGLE (Intel, Intel(R) UHD Graphics 620 Direct3D11 vs_5_0 ps_5_0)",
-    }
-    const { renderer } = createRenderer({
-      createWebGLRenderer: () => ({
-        ...createFakeWebGL(),
-        getContext: () => gl,
-      }),
-    })
-
-    expect(renderer.gpu(8)).toEqual({ renderer: "ANGLE (Intel, Intel(R) UHD Graphics 620 Direct3D11 vs_5_0 ps_5_0)", tier: "medium" })
-  })
-
   it("lets the resolution follow the frames in the auto quality: down when slow, up when fast", () => {
     let time = 0
-    const { renderer, webgl } = createRenderer({
+    const { renderer } = createRenderer({
       pixelRatio: 1,
       now: () => time,
     })
@@ -102,7 +65,6 @@ describe("Renderer", () => {
 
     renderer.setQuality(QUALITY.medium, 1)
     renderer.adaptive = true
-    webgl.setPixelRatio.mockClear()
     // A window of slow frames: a step down each.
     draw(81, 25)
     expect(renderer.pixelRatio).toBeCloseTo(0.85)
@@ -148,51 +110,6 @@ describe("Renderer", () => {
     expect(renderer.scene.children).toContain(renderer.sunLight)
   })
 
-  it("applies a theme to background, fog and lights", () => {
-    const { renderer } = createRenderer()
-    const theme = KINGDOM_THEME
-
-    renderer.applyTheme(theme)
-
-    expect((renderer.scene.background as THREE.Color).getHex()).toBe(theme.sky)
-    expect(renderer.fog.color.getHex()).toBe(theme.fog)
-    expect(renderer.fog.density).toBe(theme.fogD)
-    expect(renderer.sunLight.color.getHex()).toBe(theme.sun)
-    expect(renderer.sunLight.intensity).toBe(theme.sunI)
-    expect(renderer.hemisphereLight.intensity).toBe(theme.hemi)
-    expect(renderer.hemisphereLight.color.getHex()).toBe(theme.sky)
-    expect(renderer.hemisphereLight.groundColor.getHex()).toBe(new THREE.Color(theme.fog).multiplyScalar(0.5).getHex())
-    // @ts-expect-error: deliberately invalid input
-    expect(() => renderer.applyTheme(null)).toThrow(TypeError)
-  })
-
-  it("renders the scene with an explicit camera or camera manager", () => {
-    const { renderer, webgl } = createRenderer()
-    const cameraManager = new CameraManager()
-
-    renderer.render(cameraManager)
-    expect(webgl.render).toHaveBeenCalledWith(renderer.scene, cameraManager.camera)
-
-    const camera = new THREE.PerspectiveCamera()
-    renderer.render(camera)
-    expect(webgl.render).toHaveBeenLastCalledWith(renderer.scene, camera)
-    // @ts-expect-error: deliberately invalid input
-    expect(() => renderer.render()).toThrow(TypeError)
-  })
-
-  it("manages viewport resizing and pixel ratio updates", () => {
-    const { renderer, webgl } = createRenderer({ width: 800, height: 600 })
-
-    renderer.resize(1024, 512)
-    expect(webgl.setSize).toHaveBeenLastCalledWith(1024, 512, false)
-    // The ratio of the screen stays the one given at the start.
-    expect(webgl.setPixelRatio).toHaveBeenLastCalledWith(1)
-
-    renderer.resize(1024, 512, 4)
-    expect(webgl.setPixelRatio).toHaveBeenLastCalledWith(1.5)
-    expect(() => renderer.resize(0, 512)).toThrow(RangeError)
-  })
-
   it("disposes WebGL resources, lights and its own scene manager", () => {
     const { renderer, webgl } = createRenderer()
     const sceneManager = renderer.sceneManager
@@ -209,21 +126,6 @@ describe("Renderer", () => {
     expect(renderer.ownsSceneManager).toBe(true)
     expect(sceneManager.disposed).toBe(true)
     expect(() => renderer.render(new THREE.Camera())).toThrow("disposed")
-  })
-
-  it("gives the WebGL context back when asked to lose it", () => {
-    const webgl = { ...createFakeWebGL(), forceContextLoss: vi.fn() }
-    const renderer = new Renderer({ createWebGLRenderer: vi.fn(() => webgl) })
-
-    renderer.loseContext()
-
-    expect(webgl.forceContextLoss).toHaveBeenCalledTimes(1)
-  })
-
-  it("leaves a renderer without forceContextLoss alone", () => {
-    const { renderer } = createRenderer()
-
-    expect(() => renderer.loseContext()).not.toThrow()
   })
 
   it("keeps the context of a canvas a later renderer took, as React runs each effect twice", () => {

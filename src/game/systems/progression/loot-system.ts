@@ -5,14 +5,13 @@ import { LootContainer } from "@/game/systems/progression/loot-container"
 import { HEAVY_DROPS, LOOT, PLACE_LOOT, type PickupKind } from "@/game/data/loot"
 import { chestStyleAt } from "@/game/world/royaume/chests"
 import { rollChestContent, rollEnemyDrop } from "@/game/systems/progression/loot-rolls"
-import { CHEST_REWARDS, PICKUP_REWARDS, type Reward } from "@/game/systems/progression/rewards"
+import { CHEST_REWARDS, PICKUP_REWARDS, type Reward, type RewardContext } from "@/game/systems/progression/rewards"
 import { ENEMY_EVENTS } from "@/game/systems/enemies/enemy-system"
 import type { DifficultyDefinition } from "@/game/data/difficulties"
 import type { EventBus } from "@/game/core/event-bus"
 import type { Enemy } from "@/game/entities/enemy/enemy"
 import type { World } from "@/game/world/world"
 import type { ChestContent, Draw } from "@/game/systems/progression/loot-rolls"
-import type { RewardContext } from "@/game/systems/progression/rewards"
 
 export const LOOT_EVENTS = Object.freeze({
   PICKUP_SPAWNED: "pickup-spawned",
@@ -89,7 +88,6 @@ export class LootSystem {
     this.#unsubscribe = options.events.on(ENEMY_EVENTS.KILLED, ({ enemy }: { enemy: Enemy }) => this.#drop(enemy))
   }
 
-  /** Add a pickup or chest reward type. */
   registerReward(source: "pickup" | "chest", type: string, reward: Reward) {
     const rewards = source === "pickup" ? this.#pickupRewards : this.#chestRewards
 

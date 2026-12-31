@@ -5,7 +5,7 @@ import { applySettings } from "@/game/core/apply-settings"
 import { QUALITY } from "@/game/render/quality"
 
 /** A game with what the settings reach, and nothing else. */
-function stub(tier: "high" | "medium" | "low") {
+const stub = (tier: "high" | "medium" | "low") => {
   const renderer = { setQuality: vi.fn(), adaptive: false }
   const views = { setQuality: vi.fn(), world: null, enemies: null }
   const game = {

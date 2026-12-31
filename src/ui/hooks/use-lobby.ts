@@ -10,7 +10,7 @@ export interface Lobby {
   players: number
 }
 
-function solo() {
+const solo = () => {
   const session = new LocalSession()
   void session.host()
   return session
@@ -20,7 +20,7 @@ const PLAYER_KEY = "pixel-siege:player-key"
 const CODE_KEY = "pixel-siege:last-code"
 
 /** Names this browser to the server, to find its seat and its games again. */
-export function playerKey() {
+export const playerKey = () => {
   const fresh = Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) => byte.toString(16).padStart(2, "0")).join("")
 
   try {
@@ -37,7 +37,7 @@ export function playerKey() {
 }
 
 /** The code of the game played last, to come back to it. */
-export function lastCode() {
+export const lastCode = () => {
   try {
     return window.localStorage.getItem(CODE_KEY) ?? ""
   } catch {
@@ -45,7 +45,7 @@ export function lastCode() {
   }
 }
 
-function rememberCode(code: string) {
+const rememberCode = (code: string) => {
   try {
     window.localStorage.setItem(CODE_KEY, code)
   } catch {
@@ -53,7 +53,7 @@ function rememberCode(code: string) {
   }
 }
 
-function sessionUrl() {
+const sessionUrl = () => {
   const { protocol, host } = window.location
   return `${protocol === "https:" ? "wss" : "ws"}://${host}${SESSION_ENDPOINT}`
 }
@@ -61,12 +61,12 @@ function sessionUrl() {
 /**
  * The session runs start through: alone until the player hosts or joins one.
  */
-export function useLobby(onMessage: (message: SessionMessage) => void) {
+export const useLobby = (onMessage: (message: SessionMessage) => void) => {
   const [session, setSession] = useState<Session>(solo)
   const [lobby, setLobby] = useState<Lobby | null>(null)
   const [error, setError] = useState<string | null>(null)
 
-  function leave() {
+  const leave = () => {
     session.leave()
     setSession(solo())
     setLobby(null)
@@ -111,7 +111,7 @@ export function useLobby(onMessage: (message: SessionMessage) => void) {
     return stop
   })
 
-  async function open(code?: string, isPublic = false) {
+  const open = async (code?: string, isPublic = false) => {
     setError(null)
     const online = new SocketSession(sessionUrl(), playerKey())
     // Listening before connecting: the players already there are announced.

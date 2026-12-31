@@ -37,7 +37,7 @@ const RINGS = [
 
 const beyondWalls = (x: number, z: number) => Math.max(Math.abs(x), Math.abs(z)) - PLAY
 
-export function plantForest(): Tree[] {
+export const plantForest = (): Tree[] => {
   const trees: Tree[] = []
   const r = draws(77)
   const add = (species: number, size: number, x: number, y: number, z: number, scale: number, far = false) =>

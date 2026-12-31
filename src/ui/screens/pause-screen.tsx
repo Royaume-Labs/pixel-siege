@@ -53,146 +53,165 @@ export interface PauseScreenProps {
  * Pause menu on the left of the run. Solo freezes the game, so the run is
  * blurred; in multiplayer it goes on and is only dimmed.
  */
-export const PauseScreen =
-  ({ run, multiplayer = false, profile, weapons, mods, supplies, level, createShowcase, trophies = [], bestiary = [], focusZombie, settings, onSettingsChange, onResume, onQuit, onChangeView, boosts, raise, onRaiseDifficulty }: PauseScreenProps) => {
-    // `null`, or the page or dialog opened from the menu.
-    const touch = useIsTouch()
-    const [open, setOpen] = useState<"inventory" | "trophies" | "bestiary" | "updates" | "settings" | "boosts" | "quit" | "raise" | null>(
-      focusZombie ? "bestiary" : null,
-    )
-    const veil = multiplayer ? "dim" : "blur"
-    const boostsLeft = useBoostsLeft(boosts)
-    const close = () => setOpen(null)
-    const topNav = (onHome?: () => void) => (
-      <TopNav profile={profile} onHome={onHome} onSettings={() => setOpen("settings")} onUpdates={() => setOpen("updates")} />
-    )
+export const PauseScreen = ({
+  run,
+  multiplayer = false,
+  profile,
+  weapons,
+  mods,
+  supplies,
+  level,
+  createShowcase,
+  trophies = [],
+  bestiary = [],
+  focusZombie,
+  settings,
+  onSettingsChange,
+  onResume,
+  onQuit,
+  onChangeView,
+  boosts,
+  raise,
+  onRaiseDifficulty,
+}: PauseScreenProps) => {
+  // `null`, or the page or dialog opened from the menu.
+  const touch = useIsTouch()
+  const [open, setOpen] = useState<"inventory" | "trophies" | "bestiary" | "updates" | "settings" | "boosts" | "quit" | "raise" | null>(
+    focusZombie ? "bestiary" : null,
+  )
+  const veil = multiplayer ? "dim" : "blur"
+  const boostsLeft = useBoostsLeft(boosts)
+  const close = () => setOpen(null)
+  const topNav = (onHome?: () => void) => (
+    <TopNav profile={profile} onHome={onHome} onSettings={() => setOpen("settings")} onUpdates={() => setOpen("updates")} />
+  )
 
-    useEscapeRelease(open ? undefined : onResume)
+  useEscapeRelease(open ? undefined : onResume)
 
-    if (open === "inventory") {
-      return (
-        <>
-          {topNav(close)}
-          <InventoryScreen weapons={weapons} mods={mods} supplies={supplies} level={level} createShowcase={createShowcase} veil={veil} onBack={close} />
-        </>
-      )
-    }
-    if (open === "boosts" && boosts) {
-      return (
-        <>
-          {topNav(close)}
-          <BoostsScreen boosts={boosts} veil={veil} onBack={close} />
-        </>
-      )
-    }
-    if (open === "trophies") {
-      return (
-        <>
-          {topNav(close)}
-          <TrophiesScreen weapons={trophies} veil={veil} onBack={close} />
-        </>
-      )
-    }
-    if (open === "bestiary") {
-      return (
-        <>
-          {topNav(close)}
-          <BestiaryScreen zombies={bestiary} initialId={focusZombie} veil={veil} onBack={close} />
-        </>
-      )
-    }
-    if (open === "updates") {
-      return (
-        <>
-          {topNav(close)}
-          <ChangelogScreen veil={veil} onBack={close} />
-        </>
-      )
-    }
-    if (open === "settings") {
-      return (
-        <>
-          {topNav(close)}
-          <SettingsScreen settings={settings} onChange={onSettingsChange} veil={veil} onBack={close} />
-        </>
-      )
-    }
-
-    const progress = run
-      ? `Vague ${run.wave} sur ${run.waveCount}, ${run.difficulty}. Score ${formatNumber(run.score)}, ${formatNumber(multiplayer ? run.ownKills : run.kills)} éliminations${
-          multiplayer ? ` (${formatNumber(run.kills)} pour l’escouade)` : ""
-        }.`
-      : "Revenir à la partie."
-
+  if (open === "inventory") {
     return (
       <>
-        <EntryMenu
-          label="Pause"
-          title="PAUSE"
-          subtitle={multiplayer ? "La partie continue" : "Partie en pause"}
-          veil={veil}
-          hints={[{ keys: "Échap", label: "Reprendre" }]}
-          entries={[
-            { label: "REPRENDRE", brief: progress, onSelect: onResume },
-            {
-              label: "INVENTAIRE",
-              brief: "Vos armes et vos mods.",
-              onSelect: () => setOpen("inventory"),
-            },
-            {
-              label: "TROPHÉES",
-              brief: "Vos éliminations par arme.",
-              onSelect: () => setOpen("trophies"),
-            },
-            {
-              label: "BESTIAIRE",
-              brief: "Les zombies que vous avez rencontrés.",
-              onSelect: () => setOpen("bestiary"),
-            },
-            // Elsewhere the camera has its key.
-            ...(touch ? [{ label: "CHANGER DE VUE", brief: "Première ou troisième personne.", onSelect: onChangeView }] : []),
-            // Alone, the difficulty only rises, one step: in a session it is the squad's size that sets it.
-            ...(raise && onRaiseDifficulty && !multiplayer
-              ? [
-                  {
-                    label: "AUGMENTER LA DIFFICULTÉ",
-                    brief: `${run?.difficulty ?? ""} → ${raise.label}.`,
-                    onSelect: () => setOpen("raise"),
-                  },
-                ]
-              : []),
-            // A run ends by a defeat or a victory only: it is left, never given up nor started over.
-            {
-              label: "QUITTER",
-              brief: multiplayer ? "Sortir de la session et revenir au menu." : "Revenir au menu, pour reprendre plus tard.",
-              onSelect: () => setOpen("quit"),
-            },
-          ]}
-        >
-          {open === "quit" && (
-            <ConfirmDialog
-              title="QUITTER ?"
-              message={multiplayer ? "Vous pourrez revenir avec le même code." : "La partie reste enregistrée là où vous la laissez, à reprendre plus tard."}
-              confirmLabel="QUITTER"
-              onConfirm={onQuit}
-              onCancel={close}
-            />
-          )}
-          {open === "raise" && raise && (
-            <ConfirmDialog
-              title="AUGMENTER LA DIFFICULTÉ ?"
-              message={`Les ennemis à venir seront ceux de la difficulté ${raise.label}. La difficulté ne pourra plus être baissée.`}
-              confirmLabel="AUGMENTER"
-              onConfirm={() => {
-                onRaiseDifficulty?.()
-                close()
-              }}
-              onCancel={close}
-            />
-          )}
-        </EntryMenu>
-        {topNav()}
-        {boosts && <BoostChip boosts={boosts} left={boostsLeft} onOpen={() => setOpen("boosts")} />}
+        {topNav(close)}
+        <InventoryScreen weapons={weapons} mods={mods} supplies={supplies} level={level} createShowcase={createShowcase} veil={veil} onBack={close} />
       </>
     )
   }
+  if (open === "boosts" && boosts) {
+    return (
+      <>
+        {topNav(close)}
+        <BoostsScreen boosts={boosts} veil={veil} onBack={close} />
+      </>
+    )
+  }
+  if (open === "trophies") {
+    return (
+      <>
+        {topNav(close)}
+        <TrophiesScreen weapons={trophies} veil={veil} onBack={close} />
+      </>
+    )
+  }
+  if (open === "bestiary") {
+    return (
+      <>
+        {topNav(close)}
+        <BestiaryScreen zombies={bestiary} initialId={focusZombie} veil={veil} onBack={close} />
+      </>
+    )
+  }
+  if (open === "updates") {
+    return (
+      <>
+        {topNav(close)}
+        <ChangelogScreen veil={veil} onBack={close} />
+      </>
+    )
+  }
+  if (open === "settings") {
+    return (
+      <>
+        {topNav(close)}
+        <SettingsScreen settings={settings} onChange={onSettingsChange} veil={veil} onBack={close} />
+      </>
+    )
+  }
+
+  const progress = run
+    ? `Vague ${run.wave} sur ${run.waveCount}, ${run.difficulty}. Score ${formatNumber(run.score)}, ${formatNumber(multiplayer ? run.ownKills : run.kills)} éliminations${
+        multiplayer ? ` (${formatNumber(run.kills)} pour l’escouade)` : ""
+      }.`
+    : "Revenir à la partie."
+
+  return (
+    <>
+      <EntryMenu
+        label="Pause"
+        title="PAUSE"
+        subtitle={multiplayer ? "La partie continue" : "Partie en pause"}
+        veil={veil}
+        hints={[{ keys: "Échap", label: "Reprendre" }]}
+        entries={[
+          { label: "REPRENDRE", brief: progress, onSelect: onResume },
+          {
+            label: "INVENTAIRE",
+            brief: "Vos armes et vos mods.",
+            onSelect: () => setOpen("inventory"),
+          },
+          {
+            label: "TROPHÉES",
+            brief: "Vos éliminations par arme.",
+            onSelect: () => setOpen("trophies"),
+          },
+          {
+            label: "BESTIAIRE",
+            brief: "Les zombies que vous avez rencontrés.",
+            onSelect: () => setOpen("bestiary"),
+          },
+          // Elsewhere the camera has its key.
+          ...(touch ? [{ label: "CHANGER DE VUE", brief: "Première ou troisième personne.", onSelect: onChangeView }] : []),
+          // Alone, the difficulty only rises, one step: in a session it is the squad's size that sets it.
+          ...(raise && onRaiseDifficulty && !multiplayer
+            ? [
+                {
+                  label: "AUGMENTER LA DIFFICULTÉ",
+                  brief: `${run?.difficulty ?? ""} → ${raise.label}.`,
+                  onSelect: () => setOpen("raise"),
+                },
+              ]
+            : []),
+          // A run ends by a defeat or a victory only: it is left, never given up nor started over.
+          {
+            label: "QUITTER",
+            brief: multiplayer ? "Sortir de la session et revenir au menu." : "Revenir au menu, pour reprendre plus tard.",
+            onSelect: () => setOpen("quit"),
+          },
+        ]}
+      >
+        {open === "quit" && (
+          <ConfirmDialog
+            title="QUITTER ?"
+            message={multiplayer ? "Vous pourrez revenir avec le même code." : "La partie reste enregistrée là où vous la laissez, à reprendre plus tard."}
+            confirmLabel="QUITTER"
+            onConfirm={onQuit}
+            onCancel={close}
+          />
+        )}
+        {open === "raise" && raise && (
+          <ConfirmDialog
+            title="AUGMENTER LA DIFFICULTÉ ?"
+            message={`Les ennemis à venir seront ceux de la difficulté ${raise.label}. La difficulté ne pourra plus être baissée.`}
+            confirmLabel="AUGMENTER"
+            onConfirm={() => {
+              onRaiseDifficulty?.()
+              close()
+            }}
+            onCancel={close}
+          />
+        )}
+      </EntryMenu>
+      {topNav()}
+      {boosts && <BoostChip boosts={boosts} left={boostsLeft} onOpen={() => setOpen("boosts")} />}
+    </>
+  )
+}

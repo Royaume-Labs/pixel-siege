@@ -16,7 +16,7 @@ export interface OutfitHeldProps {
   collection?: boolean
 }
 
-export function OutfitHeld({ pieces, owned, collection = false }: OutfitHeldProps) {
+export const OutfitHeld = ({ pieces, owned, collection = false }: OutfitHeldProps) => {
   if (!owned || !pieces.length) return null
 
   const held = pieces.filter((piece) => canWear(piece, owned)).length

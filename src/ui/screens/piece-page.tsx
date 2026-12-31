@@ -31,7 +31,7 @@ export interface PiecePageProps {
 
 const tint = (color: string) => ({ "--rarity": color }) as CSSProperties
 
-export function PiecePage({ piece, skin, owned, account, createPreview, defaults, saved, onChange, onBuy, onBack }: PiecePageProps) {
+export const PiecePage = ({ piece, skin, owned, account, createPreview, defaults, saved, onChange, onBuy, onBack }: PiecePageProps) => {
   const canvas = useRef<HTMLCanvasElement>(null)
   const worn: Look = { ...defaults, ...saved.look }
   // The piece on the soldier as it would be worn: seen, never saved.

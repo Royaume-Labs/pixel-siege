@@ -16,7 +16,7 @@ export interface ShoulderPivot {
 /** Room kept between the pivot and a wall beside the player. */
 const WALL_GAP = 0.2
 
-function mix(from: number, to: number, t: number) {
+const mix = (from: number, to: number, t: number) => {
   return from + (to - from) * t
 }
 
@@ -27,7 +27,7 @@ function mix(from: number, to: number, t: number) {
  * @param aim How far the sights are up, from 0 to 1.
  * @param drop Height lost to a low stance, a roll or a slide.
  */
-export function shoulderPivot(world: CameraWorld | null, feet: ShoulderPivot, yaw: number, aim: number, drop: number, out: ShoulderPivot): ShoulderPivot {
+export const shoulderPivot = (world: CameraWorld | null, feet: ShoulderPivot, yaw: number, aim: number, drop: number, out: ShoulderPivot): ShoulderPivot => {
   const config = THIRD_PERSON_CAMERA
   const height = mix(config.PIVOT_HEIGHT, config.AIM_PIVOT_HEIGHT, aim) - drop
   const side = mix(config.SHOULDER_OFFSET, config.AIM_SHOULDER_OFFSET, aim)

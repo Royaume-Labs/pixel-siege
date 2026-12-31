@@ -14,7 +14,7 @@ import { round } from "@/shared/utils/math"
 import type { SavedChest, SavedRun } from "@/shared/types/saved-run"
 
 /** The run as it stands, whole, to be resumed from it later. */
-export function snapshotOf(game: Game): SavedRun {
+export const snapshotOf = (game: Game): SavedRun => {
   const { player, progression, enemySystem, loot, groundWeapons, rng, streams, shop, chances } = game
   const voting = progression!.phase === "choosing"
 
@@ -50,7 +50,7 @@ export function snapshotOf(game: Game): SavedRun {
 }
 
 /** Put the player, the wave, the world and the draws of `saved` back in the run, as they were left. */
-export function takeUpRun(game: Game, saved: SavedRun) {
+export const takeUpRun = (game: Game, saved: SavedRun) => {
   const { player, progression, enemySystem, loot, groundWeapons, weaponRegistry, rng, streams, shop, chances } = game
 
   game.time = saved.time
@@ -85,7 +85,7 @@ export function takeUpRun(game: Game, saved: SavedRun) {
   streams!.loot.state = saved.random.loot
 }
 
-function takeUpEnemies(enemies: EnemySystem, saved: SavedRun) {
+const takeUpEnemies = (enemies: EnemySystem, saved: SavedRun) => {
   for (const enemy of [...enemies.enemies]) enemies.release(enemy)
 
   const known = new Set(enemies.registry.ids())
@@ -98,7 +98,7 @@ function takeUpEnemies(enemies: EnemySystem, saved: SavedRun) {
 }
 
 /** The chest of a save, its clock where it stood: one caught opening goes on opening, and a weapon the game no longer has gives way to ammunition. */
-function chestBack(registry: WeaponRegistry, { style, content, ...kept }: SavedChest): Chest {
+const chestBack = (registry: WeaponRegistry, { style, content, ...kept }: SavedChest): Chest => {
   const container = new LootContainer(LOOT_CONTAINERS.chest)
   container.restore(kept)
   return {

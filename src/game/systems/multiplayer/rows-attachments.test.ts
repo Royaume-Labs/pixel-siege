@@ -8,7 +8,7 @@ import { applyRow, playerRow, remotePlayer } from "@/game/systems/multiplayer/ro
 
 const MOUNTED = { muzzle: "suppressor", side: "laser" }
 
-function local() {
+const local = () => {
   const registry = createWeaponRegistry()
   const player = new Player({ id: 1, events: new EventBus() })
   player.weaponry.giveWeapon(registry, "rifle")

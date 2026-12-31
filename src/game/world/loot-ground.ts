@@ -13,7 +13,7 @@ const CORNERS: readonly (readonly [number, number])[] = [
  * footprint. On a slope the chest stands straight over its lowest corner, so
  * that none of its sides is buried.
  */
-export function chestFloor(heightAt: (x: number, z: number) => number, x: number, z: number, halfX: number, halfZ: number): number {
+export const chestFloor = (heightAt: (x: number, z: number) => number, x: number, z: number, halfX: number, halfZ: number): number => {
   let floor = Infinity
 
   for (const [dx, dz] of CORNERS) floor = Math.min(floor, heightAt(x + dx * halfX, z + dz * halfZ))

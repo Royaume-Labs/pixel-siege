@@ -20,7 +20,7 @@ export interface RunEndProps {
 }
 
 /** The end of a run, won or lost: its result, and the ways out, to play again or to the home. */
-export function RunEnd({ game, run, inSession, standing, classOffer, onClassOffer, replay, leave }: RunEndProps) {
+export const RunEnd = ({ game, run, inSession, standing, classOffer, onClassOffer, replay, leave }: RunEndProps) => {
   return (
     <EndScreen
       standing={standing}

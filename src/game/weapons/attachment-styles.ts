@@ -72,14 +72,19 @@ const delivery = catalogue as unknown as Delivery
 const REST: readonly [number, number, number, number] = [0, 0, 0, 1]
 
 /** A place as three numbers, a turn as four and a barrel's muzzle as three, however long the file writes them; the rest of the entry kept. */
-function placed<
+const placed = <
   T extends {
     at: number[]
     turn?: number[]
     on: "weapon" | "mag"
     muzzle?: { at: number[] }
   },
->({ at, turn, muzzle, ...rest }: T): Omit<T, "at" | "turn" | "muzzle"> & Placed & { muzzle?: { at: readonly [number, number, number] } } {
+>({
+  at,
+  turn,
+  muzzle,
+  ...rest
+}: T): Omit<T, "at" | "turn" | "muzzle"> & Placed & { muzzle?: { at: readonly [number, number, number] } } => {
   return {
     ...rest,
     at: [at[0]!, at[1]!, at[2]!],

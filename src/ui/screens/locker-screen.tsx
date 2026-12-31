@@ -58,7 +58,7 @@ type View =
 
 const CLASSES: View = { name: "classes" }
 
-export function LockerScreen({
+export const LockerScreen = ({
   account,
   createShowcase,
   onWear,
@@ -70,7 +70,7 @@ export function LockerScreen({
   attachments,
   onMountAttachment,
   onBuyAttachment,
-}: LockerScreenProps) {
+}: LockerScreenProps) => {
   const [view, setView] = useState<View>(CLASSES)
   /** The slot entered, which may be the one just chosen and not yet answered. */
   const entered = view.name === "classes" ? (classes?.classSlot ?? 1) : view.slot

@@ -9,7 +9,7 @@ const BACK = 0.08
  * A model that turns while `on`, then comes back to where it stood, turning
  * the other way. `turn` moves it by an angle in radians.
  */
-export function useTurntable(on: boolean, turn: (angle: number) => void) {
+export const useTurntable = (on: boolean, turn: (angle: number) => void) => {
   /** What was turned since the model stood still: negative on the way back. */
   const turned = useRef(0)
   const move = useEffectEvent(turn)

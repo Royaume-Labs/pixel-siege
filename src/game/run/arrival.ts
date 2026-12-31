@@ -11,8 +11,7 @@ import { BRIEFING, DROP } from "@/game/data/drop"
 import { BASE_ZOMBIE } from "@/game/data/zombies/spawn-rules"
 import { PLAYER_LOOK, PLAYER_VIEWS } from "@/game/entities/player/player-state"
 import { DropView } from "@/game/render/drop-view"
-import { DropSystem } from "@/game/systems/drop/drop-system"
-import { ASK_GRACE } from "@/game/systems/drop/drop-system"
+import { ASK_GRACE, DropSystem } from "@/game/systems/drop/drop-system"
 import { INPUT_ACTIONS } from "@/game/systems/input/input-bindings"
 
 export class Arrival {

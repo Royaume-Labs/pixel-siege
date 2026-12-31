@@ -62,7 +62,7 @@ export const TREE_SIZES = [0.7, 1, 1.45, 2.05] as const
 
 type Cell = [x: number, y: number, z: number, color: number]
 
-function voxels(sp: Species, k: number, seed: number) {
+const voxels = (sp: Species, k: number, seed: number) => {
   const r = draws(seed)
   const cells = new Map<string, Cell>()
   const set = (x: number, y: number, z: number, c: number, trunk = false) => {
@@ -209,6 +209,8 @@ function voxels(sp: Species, k: number, seed: number) {
       blob(0, Math.round(R * 0.4), 0, R, R * 0.7)
       blob(r.int(-2, 2), 0, r.int(-2, 2), R * 0.7, R * 0.6)
       break
+    default:
+      break
   }
 
   return cells
@@ -265,7 +267,7 @@ const FACES = [
   ],
 ] as const
 
-export function treeGeometry(index: number, size: number) {
+export const treeGeometry = (index: number, size: number) => {
   const cells = voxels(SPECIES[index]!, TREE_SIZES[size]!, 100 + index * 7 + size)
   const position: number[] = []
   const normal: number[] = []
@@ -295,7 +297,7 @@ export function treeGeometry(index: number, size: number) {
   return indexed(position, normal, uv, color, indices)
 }
 
-export function indexed(position: number[], normal: number[], uv: number[], color: number[], indices: number[]) {
+export const indexed = (position: number[], normal: number[], uv: number[], color: number[], indices: number[]) => {
   const geometry = new THREE.BufferGeometry()
   const attribute = (name: string, values: number[], size: number) => geometry.setAttribute(name, new THREE.Float32BufferAttribute(values, size))
   attribute("position", position, 3)
@@ -307,7 +309,7 @@ export function indexed(position: number[], normal: number[], uv: number[], colo
 }
 
 /** A far tree: two cubes in the colour of its leaves. */
-export function farTreeGeometry(index: number, size: number) {
+export const farTreeGeometry = (index: number, size: number) => {
   const sp = SPECIES[index]!
   const k = TREE_SIZES[size]!
   const width = sp.r * k * 1.5 * VOXEL

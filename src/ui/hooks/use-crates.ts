@@ -69,7 +69,7 @@ const refusalOf = async (response: Response): Promise<CrateRefusal | null> => {
  * `busy` is true from the crate paid for until `release` is called, once its
  * opening is over: no second crate is asked meanwhile.
  */
-export function useCrates() {
+export const useCrates = () => {
   /** True while the server is asked. */
   const [buying, setBuying] = useState(false)
   /** Why the last purchase was refused, as the player reads it; `""` when it was paid. */
@@ -190,11 +190,14 @@ const FORWARD = 0.82
  * then slowing to the overshoot, then back to where it lands. One clock
  * drives it, a frame at a time.
  */
-export const ribbonSlide = (spin: {
-  from: number
-  peak: number
-  final: number
-}, share: number) => {
+export const ribbonSlide = (
+  spin: {
+    from: number
+    peak: number
+    final: number
+  },
+  share: number,
+) => {
   if (share >= 1) return spin.final
   if (share >= FORWARD) {
     const back = (share - FORWARD) / (1 - FORWARD)
@@ -290,7 +293,7 @@ export interface CrateOpeningOptions {
  * `open` plays it all, once the crate has settled. `won` counts the drops the
  * ribbon landed on, `round` is the one it slides for.
  */
-export function useCrateOpening(createScene: CrateSceneFactory, style: CrateDefinition["model"], { drops, onArc }: CrateOpeningOptions) {
+export const useCrateOpening = (createScene: CrateSceneFactory, style: CrateDefinition["model"], { drops, onArc }: CrateOpeningOptions) => {
   /** Where the room is drawn: the canvas is put there with the scene that draws it. */
   const room = useRef<HTMLDivElement>(null)
   /** The strip of cards, slid as one by the rounds. */
@@ -307,15 +310,12 @@ export function useCrateOpening(createScene: CrateSceneFactory, style: CrateDefi
   const slid = useRef(0)
   const alive = useRef(false)
   const timer = useRef(0)
-  /** The frame the ribbon is drawn on, stopped when the room leaves. */
-  const frame = useRef(0)
 
   useEffect(() => {
     alive.current = true
     return () => {
       alive.current = false
       window.clearTimeout(timer.current)
-      window.clearInterval(frame.current)
     }
   }, [])
 
@@ -379,7 +379,7 @@ export function useCrateOpening(createScene: CrateSceneFactory, style: CrateDefi
 
   /** Slides the strip through `spin`, one frame at a time on one clock: the strip alone is moved, every card keeping its place in it. Resolves once it landed, or at once if the room leaves. */
   const slideRibbon = (spin: { from: number; peak: number; final: number; duration: number }) =>
-    new Promise<void>((done) => {
+    new Promise<void>((resolve) => {
       const strip = ribbon.current
       const started = Date.now()
       let frames = 0
@@ -387,7 +387,7 @@ export function useCrateOpening(createScene: CrateSceneFactory, style: CrateDefi
       const step = () => {
         if (!alive.current || !strip) {
           window.clearInterval(frames)
-          return done()
+          return resolve()
         }
 
         const elapsed = Date.now() - started
@@ -398,7 +398,7 @@ export function useCrateOpening(createScene: CrateSceneFactory, style: CrateDefi
         if (elapsed + 1000 / 60 < spin.duration) return
 
         window.clearInterval(frames)
-        done()
+        resolve()
       }
 
       frames = window.setInterval(step, 1000 / 60)
@@ -422,8 +422,8 @@ export function useCrateOpening(createScene: CrateSceneFactory, style: CrateDefi
 
     /** Waits `ms`, or for ever if the room leaves meanwhile: the round then ends with it. */
     const wait = (ms: number) =>
-      new Promise<void>((done) => {
-        timer.current = window.setTimeout(done, ms)
+      new Promise<void>((resolve) => {
+        timer.current = window.setTimeout(resolve, ms)
       })
     const count = drops.length
 

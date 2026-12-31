@@ -86,7 +86,7 @@ interface CrateTileProps extends Pick<CrateShopScreenProps, "balance" | "buying"
 }
 
 /** A crate on a tile of the ways in: still, turning only under the eye, its name, its price, the button that opens it. The rest of the tile opens its page. */
-function CrateTile({ crate, selling, balance, buying, createShowcase, turning, onAsk, onOver, onOpen }: CrateTileProps) {
+const CrateTile = ({ crate, selling, balance, buying, createShowcase, turning, onAsk, onOver, onOpen }: CrateTileProps) => {
   const canvas = useRef<HTMLCanvasElement>(null)
   const { preview, failed } = useLivePreview(createShowcase, canvas, (showcase) => showcase.model(`loot/chest-${crate.model}`, CRATE_ON_TILE))
   const price = formatNumber(crate.price)
@@ -137,7 +137,7 @@ function CrateTile({ crate, selling, balance, buying, createShowcase, turning, o
 }
 
 /** The card of the crate, on the left: its name, what it is and its price, its chances by rarity with how many items each holds, the bonus, what an opening is worth. */
-function CrateFacts({ crate }: { crate: CrateDefinition }) {
+const CrateFacts = ({ crate }: { crate: CrateDefinition }) => {
   const rows = crateContents(crate.id)
   // A universal skin is listed once by weapon of the contents: one item all the same.
   const held = (of: (row: CrateContent) => boolean) => new Set(rows.filter(of).flatMap((row) => row.items.map((item) => `${row.kind}:${item.id}`))).size
@@ -179,7 +179,7 @@ interface CratePageProps extends Pick<CrateShopScreenProps, "balance" | "buying"
 }
 
 /** The page of a crate: what it is and what it holds on the left, the crate on the stage, turned by hand, its purchase under. */
-function CratePage({ crate, selling, balance, buying, createShowcase, error, onBuy, onOpened, children, onBack }: CratePageProps) {
+const CratePage = ({ crate, selling, balance, buying, createShowcase, error, onBuy, onOpened, children, onBack }: CratePageProps) => {
   const canvas = useRef<HTMLCanvasElement>(null)
   /** Whether the purchase is asked, until the confirmation is answered. */
   const [asking, setAsking] = useState(false)
@@ -242,7 +242,7 @@ function CratePage({ crate, selling, balance, buying, createShowcase, error, onB
   )
 }
 
-export function CrateShopScreen({
+export const CrateShopScreen = ({
   selling,
   balance,
   createScene,
@@ -256,7 +256,7 @@ export function CrateShopScreen({
   onPaid,
   at,
   onBack,
-}: CrateShopScreenProps) {
+}: CrateShopScreenProps) => {
   /** The crate whose page is shown, `null` while the three are listed. */
   const [opened, setOpened] = useState<CrateId | null>(null)
   /** The crate whose purchase is asked from the list, until the confirmation is answered. */

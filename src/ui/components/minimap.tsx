@@ -16,7 +16,7 @@ export interface MinimapProps extends HudMinimap {
  * the whole map: walls, chests, enemies and the player arrow, north up.
  * Positions are in a 128 x 128 map space.
  */
-export function Minimap({ heading, walls, chests, enemies, zone, mapKey }: MinimapProps) {
+export const Minimap = ({ heading, walls, chests, enemies, zone, mapKey }: MinimapProps) => {
   return (
     <div className="minimap">
       <div className="minimap__screen hud-frame">

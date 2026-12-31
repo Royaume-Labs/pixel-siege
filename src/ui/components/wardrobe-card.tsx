@@ -21,7 +21,7 @@ export interface WardrobeCardProps extends ButtonHTMLAttributes<HTMLButtonElemen
   onClick: () => void
 }
 
-export function WardrobeCard({ label, detail, layers = [], picture, selected, price, onClick, ...rest }: WardrobeCardProps) {
+export const WardrobeCard = ({ label, detail, layers = [], picture, selected, price = null, onClick, ...rest }: WardrobeCardProps) => {
   return (
     <CardButton
       className="wardrobe__card"
@@ -30,7 +30,7 @@ export function WardrobeCard({ label, detail, layers = [], picture, selected, pr
         <>
           {label}
           {detail && <small className="wardrobe__piece">{detail}</small>}
-          {price != null && <RoyPrice amount={price} />}
+          {price !== null && <RoyPrice amount={price} />}
         </>
       }
       aria-pressed={selected}

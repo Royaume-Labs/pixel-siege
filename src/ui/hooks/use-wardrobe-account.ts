@@ -30,7 +30,7 @@ const json = (body: object) => ({
  * The pieces of the wardrobe the player owns, as the server tells them:
  * nothing is kept or decided in the browser.
  */
-export function useWardrobeAccount(): WardrobeOwnership {
+export const useWardrobeAccount = (): WardrobeOwnership => {
   const [account, setAccount] = useState<WardrobeAccount | null>(null)
   const [selling, setSelling] = useState(false)
   const owned = useMemo(() => (selling ? new Set(account?.owned) : ALL_PIECES), [account, selling])

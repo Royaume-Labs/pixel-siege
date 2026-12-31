@@ -3,7 +3,7 @@ import { parseSavedGame, parseSavedKit, type SavedGame } from "@/shared/types/sa
 import { parseSavedRun, type SavedEnemy, type SavedRun } from "@/shared/types/saved-run"
 
 /** A run in the middle of its second wave, as a browser saves it. */
-function run(): SavedRun {
+const run = (): SavedRun => {
   return {
     time: 954.5,
     hurt: 12,
@@ -114,7 +114,7 @@ function run(): SavedRun {
   }
 }
 
-function enemy(): SavedEnemy {
+const enemy = (): SavedEnemy => {
   return {
     id: 1000,
     kind: "zombie-standard",
@@ -140,7 +140,7 @@ function enemy(): SavedEnemy {
   }
 }
 
-function game(): SavedGame {
+const game = (): SavedGame => {
   return {
     seed: "ROYAUME",
     difficulty: "normal",

@@ -28,7 +28,7 @@ import { WEAPON_EVENTS } from "@/game/weapons/weapon-events"
 const ANNOUNCEMENT_SECONDS = 3.5
 
 /** What the screen says as a wave starts, and as a run left in it is taken up again. */
-export function waveAnnouncement(wave: number): NonNullable<Game["announcement"]> {
+export const waveAnnouncement = (wave: number): NonNullable<Game["announcement"]> => {
   const headline = wave >= WAVES.total ? "LE ROI VOUS ATTEND DEVANT LE CHÂTEAU" : null
   return { wave, total: WAVES.total, headline, left: ANNOUNCEMENT_SECONDS }
 }
@@ -46,7 +46,7 @@ const CHEST_NOTICES: Readonly<Record<string, string>> = {
 const HURT_SHAKE = 0.35
 
 /** Subscribes for the life of the game: the bus is cleared with it. */
-export function wireRunEvents(game: Game) {
+export const wireRunEvents = (game: Game) => {
   // Losing the pointer lock during a run opens the pause screen, unless the
   // game let it go itself for the buttons of the second chance.
   game.events.on(INPUT_EVENTS.POINTER_LOCK_LOST, () => {

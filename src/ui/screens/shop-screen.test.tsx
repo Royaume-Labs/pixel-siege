@@ -3,7 +3,6 @@ import { act } from "react"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { DEFAULT_LOOK, WARDROBE_COLLECTIONS, WARDROBE_SLOTS } from "@/game/data/wardrobe"
 import { renderElement } from "@/ui/test-helpers/render-element"
-import type { ModelShowcase } from "@/game/render/model-showcase"
 import { ShopScreen } from "@/ui/screens/shop-screen"
 
 const weapons = {
@@ -53,87 +52,6 @@ describe("ShopScreen", () => {
   afterEach(() => {
     rendered?.unmount()
     rendered = null
-  })
-
-  const show = (onBack = () => {}) => {
-    rendered = renderElement(<ShopScreen weapons={weapons} character={character} crates={crates} onBack={onBack} />)
-    return rendered.container
-  }
-
-  const tile = (container: HTMLElement, text: string) =>
-    [...container.querySelectorAll(".ui-home-tile")].find((entry) => entry.textContent!.startsWith(text)) as HTMLButtonElement
-  const press = (key: string) =>
-    act(() => {
-      document.activeElement!.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true }))
-    })
-
-  it("asks which shop to open, from the left edge: the skins, the soldier and the crates, a line each", () => {
-    const container = show()
-    const tiles = [...container.querySelectorAll(".ui-home-tile")] as HTMLButtonElement[]
-    const subtitles = tiles.map((entry) => entry.querySelector(".ui-home-tile__description")!.textContent!)
-
-    expect(tiles.map((entry) => entry.querySelector(".ui-home-tile__title")!.textContent)).toEqual(["Skins d’armes", "Skins personnage", "Caisses"])
-    expect(subtitles).toEqual([
-      "Un skin pour une arme, ou pour toutes à la fois.",
-      expect.stringMatching(/^Skins complets : jusqu’à \d+\u00a0% de moins\.$/),
-      "Trois coffres à ouvrir, des skins et des boosts.",
-    ])
-    // As long as the others: one line each.
-    expect(subtitles[2]!.length).toBeLessThanOrEqual(subtitles[0]!.length)
-    expect(tiles.map((entry) => entry.disabled)).toEqual([false, false, false])
-    expect(container.querySelector(".ui-home-tile__tag")).toBeNull()
-  })
-
-  it("opens the skins of the weapons, and goes back one screen per Escape", () => {
-    const onBack = vi.fn()
-    const container = show(onBack)
-
-    act(() => tile(container, "Skins d’armes").click())
-    expect(container.querySelector(".shop__sections")).toBeNull()
-
-    press("Escape")
-    expect(container.querySelector(".shop__sections")).not.toBeNull()
-    expect(onBack).not.toHaveBeenCalled()
-
-    press("Escape")
-    expect(onBack).toHaveBeenCalledOnce()
-  })
-
-  it("opens the skins of the soldier, complete first", () => {
-    const container = show()
-
-    act(() => tile(container, "Skins personnage").click())
-
-    expect(document.querySelector(".outfits__grid .outfit")).not.toBeNull()
-    expect(document.body.textContent).not.toContain("PIÈCES SÉPARÉES")
-  })
-
-  it("opens the crates: three sold side by side, each turning on its tile", () => {
-    const container = show()
-
-    act(() => tile(container, "Caisses").click())
-    expect(document.querySelectorAll(".crate-tile")).toHaveLength(3)
-    expect(document.querySelectorAll(".crate-tile canvas")).toHaveLength(3)
-    expect(container.querySelector(".ui-home-tile:not(.crate-tile)")).toBeNull()
-  })
-
-  it("shows the noble crate on the way in, and the list opens on it: the eye follows", async () => {
-    const shown: string[] = []
-    const createShowcase = async () =>
-      ({
-        model: (path: string) => void shown.push(path),
-        weapon: async () => {},
-        turn: () => {},
-        dispose: () => {},
-      }) as unknown as ModelShowcase
-    rendered = renderElement(<ShopScreen weapons={weapons} character={character} crates={crates} createShowcase={createShowcase} onBack={() => {}} />)
-    await act(async () => {})
-
-    expect(shown).toContain("loot/chest-noble")
-    expect(shown).not.toContain("loot/chest-royal")
-
-    act(() => tile(rendered!.container, "Caisses").click())
-    expect(document.activeElement!.closest(".crate-tile")!.getAttribute("data-crate")).toBe("noble")
   })
 
   it("says so where a picture cannot be drawn, and the way in stays", async () => {

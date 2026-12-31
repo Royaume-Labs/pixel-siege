@@ -7,7 +7,7 @@ import { DEFAULT_LOOK, type SoldierLook } from "@/game/data/wardrobe"
 import { createTestModelFactory } from "@/game/render/model-test-helper"
 import type { ModelSource } from "@/game/render/model-factory"
 
-function collection() {
+const collection = () => {
   const object = new THREE.Group()
 
   for (const name of ["helmet_01__head", "helmet_02__head"]) {
@@ -24,7 +24,7 @@ const models = {
 } as unknown as ModelSource
 
 /** A head alone, as the soldier has it: the bone and its mesh. */
-function soldier() {
+const soldier = () => {
   const root = new THREE.Group()
   const head = new THREE.Object3D()
   head.name = "head"
@@ -140,7 +140,7 @@ describe("dressArms", () => {
   const SHARED = { geometry: new THREE.BoxGeometry(1, 1, 1), material: new THREE.MeshStandardMaterial() }
 
   /** The arms as exported, under their bones. */
-  function arms() {
+  const arms = () => {
     const root = new THREE.Group()
 
     for (const side of ["left", "right"]) {

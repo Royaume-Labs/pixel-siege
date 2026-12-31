@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest"
 import { RoyWallet } from "@/game/net/roy-wallet"
 
 /** A server answering `reply` to each request, which keeps what it was asked. */
-function server(reply: (url: string) => object) {
+const server = (reply: (url: string) => object) => {
   const asked: string[] = []
   const send = vi.fn(async (input: string | URL | Request, init?: RequestInit) => {
     const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url

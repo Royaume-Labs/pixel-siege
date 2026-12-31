@@ -38,7 +38,7 @@ const nothing = () => undefined
  */
 const rarityOf = (tuneLevels: number) => tuneLevels - 1
 
-export function InventoryWeapon({ weapon, level, createShowcase }: InventoryWeaponProps) {
+export const InventoryWeapon = ({ weapon, level, createShowcase }: InventoryWeaponProps) => {
   const { id, skin, rarity, tunes, attachments, tuneLevels } = weapon
   const row = weaponOf(id)
   const model = useRef<HTMLCanvasElement>(null)

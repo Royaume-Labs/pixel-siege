@@ -55,7 +55,7 @@ export interface LoopDefinition {
 
 export type Extra = Partial<Pick<SoundLayer, "delay" | "attack" | "gain" | "filter" | "q">>
 
-export function layer(wave: Wave, from: number, to: number, duration: number, extra: Extra = {}): SoundLayer {
+export const layer = (wave: Wave, from: number, to: number, duration: number, extra: Extra = {}): SoundLayer => {
   return { wave, from, to, duration, delay: 0, attack: 0.003, gain: 0.5, filter: "lowpass", q: 0.8, ...extra }
 }
 
@@ -83,7 +83,7 @@ export const click = (pitch: number, delay: number, gain = 0.35) =>
 export const notes = (pitches: readonly number[], step: number, wave: Wave = "square") =>
   pitches.map((pitch, index) => layer(wave, pitch, pitch, step * 1.4, { delay: index * step, gain: 0.18 }))
 
-export function sound(
+export const sound = (
   layers: readonly SoundLayer[],
   {
     bus = "effects",
@@ -92,7 +92,7 @@ export function sound(
     bus?: SoundBus
     jitter?: number
   } = {},
-): SoundDefinition {
+): SoundDefinition => {
   return { bus, layers, jitter }
 }
 

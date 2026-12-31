@@ -10,7 +10,7 @@ export interface GameStateSource {
 }
 
 /** The state of the game machine (`menu`, `playing`, `paused`…). */
-export function useGameState(game: GameStateSource | null) {
+export const useGameState = (game: GameStateSource | null) => {
   const subscribe = useCallback((notify: () => void) => game?.events.on(CORE_EVENTS.GAME_STATE_CHANGED, notify) ?? (() => {}), [game])
 
   return useSyncExternalStore(subscribe, () => game?.state ?? GAME_STATES.MENU)

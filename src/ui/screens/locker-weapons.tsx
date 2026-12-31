@@ -32,7 +32,7 @@ export interface LockerWeaponsProps {
   onBack: () => void
 }
 
-export function LockerWeapons({ held, account, createShowcase, onOpen, onChange, onBack }: LockerWeaponsProps) {
+export const LockerWeapons = ({ held, account, createShowcase, onOpen, onChange, onBack }: LockerWeaponsProps) => {
   return (
     <PageScreen title={held.name} subtitle="Armes de la classe" veil="solid" full fill onBack={onBack}>
       <div className="casier locker-tiles-row shop__sections locker-tiles-row--two">

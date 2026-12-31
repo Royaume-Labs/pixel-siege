@@ -16,7 +16,7 @@ const TAPS: readonly [string, EvadeKind, number, number][] = [
  * Start a roll (forward, backward) or a side slide on the second tap of a
  * direction key, when the player stands free on the ground.
  */
-export function readEvadeTaps(player: Player, input: InputSystem) {
+export const readEvadeTaps = (player: Player, input: InputSystem) => {
   const movement = player.movement
   const config = movement.config
 
@@ -39,7 +39,7 @@ export function readEvadeTaps(player: Player, input: InputSystem) {
 }
 
 /** Ground speed of the running evade, easing out towards its end. */
-export function evadeSpeed(player: Player) {
+export const evadeSpeed = (player: Player) => {
   const { evade, config } = player.movement
 
   if (!evade) return 0
@@ -50,7 +50,7 @@ export function evadeSpeed(player: Player) {
 }
 
 /** Slide along the run, on the slide key. */
-export function readSlideKey(player: Player, input: InputSystem, x: number, z: number) {
+export const readSlideKey = (player: Player, input: InputSystem, x: number, z: number) => {
   const movement = player.movement
 
   if (!input.wasPressed(INPUT_ACTIONS.SLIDE)) return
@@ -65,7 +65,7 @@ export function readSlideKey(player: Player, input: InputSystem, x: number, z: n
 }
 
 /** Speed a slide can carry over from what the player already had. */
-function carried(movement: Player["movement"]) {
+const carried = (movement: Player["movement"]) => {
   const { config, velocity } = movement
   const speed = Math.hypot(velocity.x, velocity.z)
   return Math.min(config.slideSpeedCap, Math.max(config.groundSlideSpeed, speed))
@@ -75,7 +75,7 @@ function carried(movement: Player["movement"]) {
  * Landing with the slide key held slides again at once, with the speed of the
  * jump: slide, jump, slide keeps the pace.
  */
-export function slideOnLanding(player: Player, input: InputSystem) {
+export const slideOnLanding = (player: Player, input: InputSystem) => {
   const movement = player.movement
 
   if (!input.isDown(INPUT_ACTIONS.SLIDE) || movement.evade) return
@@ -90,7 +90,7 @@ export function slideOnLanding(player: Player, input: InputSystem) {
 }
 
 /** Jump out of a slide: faster, and higher when it was climbing. */
-export function boostSlideJump(player: Player) {
+export const boostSlideJump = (player: Player) => {
   const movement = player.movement
   const { config, velocity } = movement
   const speed = Math.hypot(velocity.x, velocity.z)

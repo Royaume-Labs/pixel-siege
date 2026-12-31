@@ -3,7 +3,7 @@ const ASSETS = `${import.meta.env.BASE_URL}assets/ui/lobby/`
 const PLACES = 4
 
 /** The players of the session walking down the street of the kingdom. */
-export function Squad({ names }: { names: readonly string[] }) {
+export const Squad = ({ names }: { names: readonly string[] }) => {
   return (
     <div className="squad">
       <img className="squad__street" src={`${ASSETS}street.jpg`} alt="" />

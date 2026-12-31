@@ -2,7 +2,7 @@ import { Heading } from "@/ui/components/heading"
 import { Screen } from "@/ui/components/screen"
 
 /** The game has been closed by an administrator. */
-export function MaintenanceScreen() {
+export const MaintenanceScreen = () => {
   return (
     <Screen label="Maintenance" className="ui-screen--centered ui-screen--solid">
       <Heading level={1} tone="defeat" title="MAINTENANCE" subtitle="Le jeu est temporairement fermé" />

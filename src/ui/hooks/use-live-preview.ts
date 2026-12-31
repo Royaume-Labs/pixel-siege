@@ -4,11 +4,11 @@ import { useEffect, useEffectEvent, useState, type RefObject } from "react"
  * A picture the game draws live on a canvas of the page, for as long as the
  * canvas is shown: the preview it is drawn with is given back, to be led.
  */
-export function useLivePreview<T extends { dispose(): void }>(
+export const useLivePreview = <T extends { dispose(): void }>(
   create: ((canvas: HTMLCanvasElement) => Promise<T>) | undefined,
   canvasRef: RefObject<HTMLCanvasElement | null>,
   start: (preview: T) => unknown,
-) {
+) => {
   const [preview, setPreview] = useState<T | null>(null)
   const [failed, setFailed] = useState(false)
   const begin = useEffectEvent(start)

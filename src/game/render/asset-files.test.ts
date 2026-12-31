@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest"
 
 const PNG = "89504e470d0a1a0a"
 
-function filesIn(folder: string): string[] {
+const filesIn = (folder: string): string[] => {
   return readdirSync(folder, { withFileTypes: true }).flatMap((entry) => {
     const path = join(folder, entry.name)
     return entry.isDirectory() ? filesIn(path) : [path]
@@ -12,7 +12,7 @@ function filesIn(folder: string): string[] {
 }
 
 /** Whether the header of a model or bitmap matches its file. */
-function readable(path: string) {
+const readable = (path: string) => {
   const header = Buffer.alloc(12)
   const file = openSync(path, "r")
 

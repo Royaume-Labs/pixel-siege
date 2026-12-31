@@ -9,7 +9,7 @@ import { SOLDIER_SCALE } from "@/game/render/drop-rigs"
 const SMOKE = 36
 
 /** A round soft puff: a bare sprite is a square. */
-function puffMap(): THREE.Texture | null {
+const puffMap = (): THREE.Texture | null => {
   if (typeof document === "undefined") return null
 
   const canvas = document.createElement("canvas")

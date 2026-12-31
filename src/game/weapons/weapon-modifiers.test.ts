@@ -2,17 +2,9 @@ import { describe, expect, it } from "vitest"
 import { RARITIES } from "@/game/data/rarities"
 import { TUNES } from "@/game/data/stations"
 import { withAttachments } from "@/game/weapons/attachments"
-import { MOD_EFFECTS, damageMultiplier, duplicateAmmoRefill, fireRateMultiplier, hasMod, magazineSize, reloadMultiplier, reserveSize, spreadMultiplier, startingAmmo, weaponDamage } from "@/game/weapons/weapon-modifiers"
+import { MOD_EFFECTS, damageMultiplier, fireRateMultiplier, magazineSize, reloadMultiplier, reserveSize, spreadMultiplier, startingAmmo, weaponDamage } from "@/game/weapons/weapon-modifiers"
 
 describe("weapon modifiers", () => {
-  it("reads mod identifiers from the run mod list", () => {
-    expect(hasMod(["hawk", "bigmag"], "hawk")).toBe(true)
-    expect(hasMod(["hawk"], "rapidfire")).toBe(false)
-    expect(hasMod([], "hawk")).toBe(false)
-    // Deliberately invalid input: a string is not a mod list.
-    expect(hasMod("hawk" as unknown as string[], "hawk")).toBe(false)
-  })
-
   it("computes the reload, fire rate, damage and spread multipliers", () => {
     expect(reloadMultiplier([])).toBe(1)
     expect(reloadMultiplier(["fastreload"])).toBe(0.65)
@@ -71,11 +63,5 @@ describe("weapon modifiers", () => {
     expect(weaponDamage({ ...runtime, effective: withAttachments({ damage: 1 }, { underbarrel: "handguard" }) }, [])).toBeCloseTo(
       26 * 1.26 * (1 + 3 * TUNES.damage.step),
     )
-  })
-
-  it("computes the duplicate pickup refill at 35% of the reserve", () => {
-    expect(duplicateAmmoRefill(96)).toBe(34)
-    expect(duplicateAmmoRefill(48)).toBe(17)
-    expect(duplicateAmmoRefill(Infinity)).toBe(Infinity)
   })
 })

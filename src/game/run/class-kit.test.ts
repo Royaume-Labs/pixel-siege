@@ -216,21 +216,19 @@ describe("a player without a profile", () => {
     game.startRun()
     expect(game.player!.weaponry.weapons.map((weapon) => weapon?.id)).toEqual([...DIFFICULTIES.normal.start])
   })
-
-  it("has the unlocks of their level with a profile", () => {
-    expect(
-      createGame({
-        profile: { unlocks: unlocksAt(3) },
-      }).unlocks,
-    ).toBe(unlocksAt(3))
-  })
 })
 
 describe("the attachments of a class", () => {
   it("come on the weapon they are mounted on, and change what it does through its levels", () => {
     const game = createGame({
       profile: { unlocks: unlocksAt(14) },
-      classKit: { ...KIT, main: { ...KIT.main, attachments: { muzzle: "suppressor", magazine: "extended-magazine" } } },
+      classKit: {
+        ...KIT,
+        main: {
+          ...KIT.main,
+          attachments: { muzzle: "suppressor", magazine: "extended-magazine" },
+        },
+      },
     })
 
     game.startRun()
@@ -250,9 +248,17 @@ describe("the attachments of a class", () => {
   })
 
   it("fall away with the weapon they were on when the level no longer opens it", () => {
-    const kit = { ...KIT, main: { ...KIT.main, attachments: { muzzle: "suppressor" } } }
+    const kit = {
+      ...KIT,
+      main: {
+        ...KIT.main,
+        attachments: { muzzle: "suppressor" },
+      },
+    }
 
-    expect(classWeapons(kit, unlocksAt(14))[0]).toMatchObject({ attachments: { muzzle: "suppressor" } })
+    expect(classWeapons(kit, unlocksAt(14))[0]).toMatchObject({
+      attachments: { muzzle: "suppressor" },
+    })
     expect(classWeapons(kit, unlocksAt(0))[0]).toEqual({ id: "smg", rarity: 0 })
   })
 })

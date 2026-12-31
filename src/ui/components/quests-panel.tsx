@@ -30,13 +30,14 @@ export const QuestsPanel = ({ quests, standing, onClaim }: QuestsPanelProps) => 
   const [now, setNow] = useState(() => Date.now())
   const day = quests?.quests ?? null
   const shown = day?.open ? day.slots : []
+  const endsAt = day?.endsAt ?? null
 
   useEffect(() => {
-    if (day?.endsAt == null) return undefined
+    if (endsAt === null) return undefined
 
     const timer = window.setInterval(() => setNow(Date.now()), TICK_MS)
     return () => window.clearInterval(timer)
-  }, [day?.endsAt])
+  }, [endsAt])
 
   return (
     <Panel as="aside" className="flex w-400 flex-col gap-8 p-12" aria-label="Quêtes du jour">

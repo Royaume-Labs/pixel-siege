@@ -14,7 +14,7 @@ const number = (value: number) => value.toLocaleString("fr-FR", { maximumFractio
 
 const range = (min: number, max: number) => (min === max ? number(min) : `${number(min)} à ${number(max)}`)
 
-export function bestiaryEntries({ kills, bestWave }: BestiaryRecord): BestiaryEntry[] {
+export const bestiaryEntries = ({ kills, bestWave }: BestiaryRecord): BestiaryEntry[] => {
   const known = ZOMBIE_ROSTER.filter(({ id }) => id in kills && Object.hasOwn(ZOMBIES, id))
   const discovered = known.map(({ id, name, family }): BestiaryEntry => {
     const sheet = zombieSheet(id as ZombieKind, bestWave)

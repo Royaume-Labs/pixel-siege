@@ -3,7 +3,7 @@ import { Heading } from "@/ui/components/heading"
 import { Screen } from "@/ui/components/screen"
 
 /** Shown while the models of a run load: the length is unknown. */
-export function LoadingScreen() {
+export const LoadingScreen = () => {
   return (
     <Screen label="Chargement" className="ui-screen--centered ui-screen--solid">
       <Heading title="CHARGEMENT" subtitle="Préparation du terrain" />

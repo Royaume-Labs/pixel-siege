@@ -7,7 +7,7 @@ const POLL_MS = 5_000
  * Whether a deployment has been announced while this page was open. Once
  * seen, the notice stays until the page reloads: the old client runs the old code.
  */
-export function useUpdateNotice() {
+export const useUpdateNotice = () => {
   const [noticed, setNoticed] = useState(false)
 
   useEffect(() => {

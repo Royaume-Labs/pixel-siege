@@ -12,9 +12,7 @@ describe("useLivePreview", () => {
     const canvas = document.createElement("canvas")
     document.body.appendChild(canvas)
     const refused = () => Promise.reject(new Error("No WebGL"))
-    const Probe = ({ create }: {
-      create: ((canvas: HTMLCanvasElement) => Promise<Picture>) | undefined
-    }) => {
+    const Probe = ({ create }: { create: ((canvas: HTMLCanvasElement) => Promise<Picture>) | undefined }) => {
       useLivePreview(create, { current: canvas }, () => {})
       return null
     }

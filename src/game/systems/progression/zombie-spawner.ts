@@ -9,12 +9,12 @@ import type { Draw } from "@/game/systems/progression/loot-rolls"
 const isModelled = (id: string) => Object.hasOwn(ZOMBIES, id)
 
 /** Variants a wave may draw: unlocked by then, and modelled. */
-export function unlockedVariants(wave: number): RosterEntry[] {
+export const unlockedVariants = (wave: number): RosterEntry[] => {
   return ZOMBIE_ROSTER.filter(({ id, unlockWave }) => id !== BASE_ZOMBIE && unlockWave <= wave && isModelled(id))
 }
 
 /** Every kind a wave may bring, before the draws say which: what the views load ahead of the break. */
-export function kindsOfWave(wave: number): string[] {
+export const kindsOfWave = (wave: number): string[] => {
   const kinds = [BASE_ZOMBIE, ...unlockedVariants(wave).map(({ id }) => id)]
 
   if (wave < WAVES.total && wave % SPAWN_RULES.goldEvery === 0) kinds.push(GOLD_ZOMBIE_KIND)
@@ -22,21 +22,21 @@ export function kindsOfWave(wave: number): string[] {
   return kinds
 }
 
-function weightOf({ id, family, unlockWave }: RosterEntry, wave: number, previous: ReadonlySet<string>) {
+const weightOf = ({ id, family, unlockWave }: RosterEntry, wave: number, previous: ReadonlySet<string>) => {
   const heavy = (ZOMBIES as Record<string, { heavy?: boolean }>)[id]?.heavy
   const ramp = heavy ? Math.min(1, 0.5 + (wave - unlockWave) / SPAWN_RULES.heavyRampWaves / 2) : 1
   const repeat = previous.has(id) ? SPAWN_RULES.repeatWeight : 1
   return ZOMBIE_FAMILIES[family].weight * ramp * repeat
 }
 
-function drawIndex(weights: readonly number[], random: Draw) {
+const drawIndex = (weights: readonly number[], random: Draw) => {
   let draw = random() * weights.reduce((sum, weight) => sum + weight, 0)
   const index = weights.findIndex((weight) => (draw -= weight) < 0)
   return index < 0 ? weights.length - 1 : index
 }
 
 /** The different variants of one wave. */
-export function pickVariants(wave: number, random: Draw, previous: ReadonlySet<string> = new Set()) {
+export const pickVariants = (wave: number, random: Draw, previous: ReadonlySet<string> = new Set()) => {
   const { min, max } = SPAWN_RULES.variety.findLast(({ fromWave }) => wave >= fromWave)!
   const count = min + Math.floor(random() * (max - min + 1))
   const pool = unlockedVariants(wave)
@@ -51,7 +51,7 @@ export function pickVariants(wave: number, random: Draw, previous: ReadonlySet<s
 }
 
 /** One gilded body every `goldEvery` waves, taking the place of a variant. */
-function gild(wave: number, queue: string[], random: Draw) {
+const gild = (wave: number, queue: string[], random: Draw) => {
   if (wave >= WAVES.total || wave % SPAWN_RULES.goldEvery !== 0) return
 
   const others: number[] = []
@@ -65,7 +65,7 @@ function gild(wave: number, queue: string[], random: Draw) {
 }
 
 /** Kinds of one wave of `total` zombies, in spawn order. */
-export function composeWave(wave: number, total: number, random: Draw, previous: ReadonlySet<string> = new Set()) {
+export const composeWave = (wave: number, total: number, random: Draw, previous: ReadonlySet<string> = new Set()) => {
   const variants = pickVariants(wave, random, previous)
   const share = variants.length ? Math.round(total * SPAWN_RULES.variantShare) : 0
   const queue: string[] = []

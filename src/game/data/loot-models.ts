@@ -10,7 +10,6 @@ export type ChestStyle = keyof typeof measures
 
 export const CHEST_STYLES = Object.keys(measures) as ChestStyle[]
 
-/** Model of the chest of a style. */
 export const chestModel = (style: ChestStyle) => `chest-${style}`
 
 export interface ChestShape {
@@ -39,7 +38,7 @@ const FORMER_STYLES: Readonly<Record<string, ChestStyle>> = deepFreeze({
 const SHOP_CRATES: readonly ChestStyle[] = deepFreeze(["kingdom", "noble", "royal"])
 
 /** The style of a chest of the map, whatever a checkpoint or a session row named it: the common one otherwise, and for a crate of the shop. */
-export function chestStyle(style: string | undefined): ChestStyle {
+export const chestStyle = (style: string | undefined): ChestStyle => {
   const named = CHEST_STYLES.find((candidate) => candidate === style) ?? FORMER_STYLES[style ?? ""]
 
   return named === undefined || SHOP_CRATES.includes(named) ? "ordinary" : named

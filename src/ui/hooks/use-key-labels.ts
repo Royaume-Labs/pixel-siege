@@ -14,7 +14,7 @@ const LEARNED = /^(?:Key[A-Z]|Digit\d)$/
 const PRINTED = /^[a-zA-Z0-9]$/
 
 /** The keys kept in the storage, `null` when there are none or the storage refuses. */
-function kept(): [string, string][] {
+const kept = (): [string, string][] => {
   try {
     return Object.entries(JSON.parse(window.localStorage.getItem(LEARNED_KEY) ?? "{}")) as [string, string][]
   } catch {
@@ -31,7 +31,7 @@ const learned = new Map<string, string>(kept())
  * one visit to the next: for the browsers that do not expose the layout map,
  * an AZERTY Z would else show as the W of its code.
  */
-export function useKeyLabels() {
+export const useKeyLabels = () => {
   const [layout, setLayout] = useState<KeyLayout>()
   const [, setPressed] = useState(0)
 

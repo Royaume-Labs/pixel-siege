@@ -6,12 +6,12 @@ import { Panorama } from "@/ui/components/panorama"
 import { Screen } from "@/ui/components/screen"
 import { useDiscordSession, type DiscordProfile } from "@/ui/hooks/use-discord-session"
 
-function signIn() {
+const signIn = () => {
   window.location.assign("/api/auth/login")
 }
 
 /** The game is only mounted once the server lets this browser play. */
-export function SignInGate({ children }: { children: (profile: DiscordProfile | null) => ReactNode }) {
+export const SignInGate = ({ children }: { children: (profile: DiscordProfile | null) => ReactNode }) => {
   const { session, profile } = useDiscordSession()
 
   if (session === "checking") return null

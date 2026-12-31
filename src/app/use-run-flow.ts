@@ -3,6 +3,7 @@ import { MAP_SEED } from "@/app/menu-data"
 import { reportSaveError, type RunSaves } from "@/app/run-saves"
 import { GAME_STATES, type GameState } from "@/game/core/constants"
 import type { Game } from "@/game/core/game"
+import type { SessionMessage } from "@/game/net/session"
 import { DIFFICULTIES } from "@/game/data/difficulties"
 import type { RoyWallet } from "@/game/net/roy-wallet"
 import type { AttachmentLoadout } from "@/game/weapons/attachments"
@@ -46,7 +47,7 @@ export interface RunFlowParts {
  * its save, played again, left; and its save, forgotten once the run ends,
  * given up when the server already holds one.
  */
-export function useRunFlow({
+export const useRunFlow = ({
   game,
   state,
   maps,
@@ -62,7 +63,7 @@ export function useRunFlow({
   setLostGame,
   setLoading,
   clearLive,
-}: RunFlowParts) {
+}: RunFlowParts) => {
   /** A run started over is not flown in again. */
   const onFoot = useRef(false)
   /** Save the next run starts from. */
@@ -89,18 +90,13 @@ export function useRunFlow({
     }
   }, [saves, game])
 
-  // A run starts through the session, alone or in a room; a room that closes leaves its run.
-  const { session, lobby, error, host, join, leave, dismissError } = useLobby((message) => {
-    if (message.type === "start-run") {
-      // Still on the end screen of the previous run.
-      if (game!.state === GAME_STATES.END) game!.returnToMenu()
-      void play(message.seed, message.difficulty)
-    } else if (message.type === "closed") {
-      quitRun()
-    }
-  })
+  /** A session message, taken up once the ways of a run exist: wired below, after them. */
+  const onSessionMessage = useRef<(message: SessionMessage) => void>(() => {})
 
-  async function play(seed: string, chosen = difficulty, untracked = false) {
+  // A run starts through the session, alone or in a room; a room that closes leaves its run.
+  const { session, lobby, error, host, join, leave, dismissError } = useLobby((message) => onSessionMessage.current(message))
+
+  const play = async (seed: string, chosen = difficulty, untracked = false) => {
     clearLive()
     setDifficulty(chosen)
     setMapError(false)
@@ -152,7 +148,7 @@ export function useRunFlow({
    * bought or earned, a station no more than the second chance or the loot
    * of a wave: the wallet of the player stays shut until the run is over.
    */
-  async function playDev({ weapon, attachments }: { weapon: string; attachments: AttachmentLoadout }) {
+  const playDev = async ({ weapon, attachments }: { weapon: string; attachments: AttachmentLoadout }) => {
     const own = game!.classKit
 
     if (!own) return
@@ -173,7 +169,7 @@ export function useRunFlow({
     }
   }
 
-  async function resumeGame(id: string) {
+  const resumeGame = async (id: string) => {
     try {
       const saved = await loadGame(id)
       // Gone from the server: said, or the list would just empty itself.
@@ -195,7 +191,7 @@ export function useRunFlow({
   }
 
   /** Back to the menu from wherever the run of a session stands. */
-  function quitRun() {
+  const quitRun = () => {
     if (game!.state === GAME_STATES.MODS) game!.closeMods()
     if (game!.state === GAME_STATES.SHOP) game!.closeShop()
     if (game!.state === GAME_STATES.PLAYING) game!.pause()
@@ -203,14 +199,14 @@ export function useRunFlow({
     if (game!.state === GAME_STATES.END) game!.returnToMenu()
   }
 
-  function resume() {
+  const resume = () => {
     if (screen.touch) enterLandscape()
     game!.resume()
     game!.input.requestPointerLock()
   }
 
   /** A run ended, played again: on foot and alone. A session goes back to its lobby, where the host restarts. */
-  function replay(inSession: boolean, seed: string) {
+  const replay = (inSession: boolean, seed: string) => {
     game!.returnToMenu()
 
     if (!inSession) {
@@ -220,11 +216,23 @@ export function useRunFlow({
   }
 
   /** Raises the difficulty of the run one step: from there the run keeps it, in its save and in what it reports. */
-  function raiseDifficulty() {
+  const raiseDifficulty = () => {
     const above = game!.raiseDifficulty()
 
     if (above) setDifficulty(above.id)
   }
+
+  useEffect(() => {
+    onSessionMessage.current = (message) => {
+      if (message.type === "start-run") {
+        // Still on the end screen of the previous run.
+        if (game!.state === GAME_STATES.END) game!.returnToMenu()
+        void play(message.seed, message.difficulty)
+      } else if (message.type === "closed") {
+        quitRun()
+      }
+    }
+  })
 
   return { session, lobby, error, host, join, leave, difficulty, play, playDev, resumeGame, quitRun, resume, replay, raiseDifficulty }
 }

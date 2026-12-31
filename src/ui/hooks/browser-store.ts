@@ -1,5 +1,5 @@
 /** What the browser kept, `null` where it refuses to keep anything. */
-export function kept(storage: Storage, key: string): string | null {
+export const kept = (storage: Storage, key: string): string | null => {
   try {
     return storage.getItem(key)
   } catch {
@@ -7,7 +7,7 @@ export function kept(storage: Storage, key: string): string | null {
   }
 }
 
-export function keep(storage: Storage, key: string, value: string) {
+export const keep = (storage: Storage, key: string, value: string) => {
   try {
     storage.setItem(key, value)
   } catch {

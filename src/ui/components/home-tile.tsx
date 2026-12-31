@@ -29,7 +29,7 @@ export interface HomeTileProps extends Omit<PanelProps, "as" | "title" | "classN
   className?: string
 }
 
-export function HomeTile({ title, description, tag, stage, children, button, action, as, className, ...rest }: HomeTileProps) {
+export const HomeTile = ({ title, description, tag, stage, children, button, action, as, className, ...rest }: HomeTileProps) => {
   const shown = (
     <>
       {stage && <span className="ui-home-tile__stage">{stage}</span>}

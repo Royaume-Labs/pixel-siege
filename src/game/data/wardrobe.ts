@@ -105,7 +105,7 @@ const RARITY_OF = new Map(
 export const ALL_PIECES: ReadonlySet<string> = new Set(PIECES.keys())
 
 /** Collection holding a piece, whose id names its model. */
-export function collectionOfPiece(piece: string): string | undefined {
+export const collectionOfPiece = (piece: string): string | undefined => {
   return PIECES.get(piece)?.collection
 }
 
@@ -162,7 +162,7 @@ export const outfitOf = (collection: string, number: unknown): Outfit | undefine
   SOLD_OUTFITS.find((outfit) => outfit.collection === collection && outfit.number === number)
 
 /** What an outfit still costs its buyer: the pieces to buy, their price alone, and their price together. */
-export function outfitDeal({ pieces }: Outfit, owned: ReadonlySet<string>) {
+export const outfitDeal = ({ pieces }: Outfit, owned: ReadonlySet<string>) => {
   const missing = WARDROBE_SLOTS.map((slot) => pieces[slot]).filter((piece): piece is string => !!piece && !canWear(piece, owned))
 
   const full = missing.reduce((sum, piece) => sum + (piecePrice(piece) ?? 0), 0)
@@ -174,12 +174,12 @@ export function outfitDeal({ pieces }: Outfit, owned: ReadonlySet<string>) {
 /** Whether a piece may be worn: nothing, a free piece, or one the player owns. */
 export const canWear = (piece: string, owned: ReadonlySet<string>) => piece === "" || FREE_PIECES.has(piece) || owned.has(piece)
 
-function fits(slot: string, piece: unknown): piece is string {
+const fits = (slot: string, piece: unknown): piece is string => {
   return piece === "" || PIECES.get(piece as string)?.slot === slot
 }
 
 /** Every slot of a look, unknown pieces replaced by the default ones. */
-export function fullLook(look: SoldierLook): Record<string, string> {
+export const fullLook = (look: SoldierLook): Record<string, string> => {
   return Object.fromEntries(
     WARDROBE_SLOTS.map((slot) => {
       const piece = look[slot]
@@ -189,18 +189,18 @@ export function fullLook(look: SoldierLook): Record<string, string> {
 }
 
 /** A look the player may wear: a piece they do not own gives way to the default of its slot. */
-export function ownedLook(look: SoldierLook, owned: ReadonlySet<string>): Record<string, string> {
+export const ownedLook = (look: SoldierLook, owned: ReadonlySet<string>): Record<string, string> => {
   return Object.fromEntries(Object.entries(fullLook(look)).map(([slot, piece]) => [slot, canWear(piece, owned) ? piece : DEFAULT_LOOK[slot]!]))
 }
 
 /** A look as one line of eight ids, for the replicated player rows. */
-export function encodeLook(look: SoldierLook): string {
+export const encodeLook = (look: SoldierLook): string => {
   const full = fullLook(look)
   return WARDROBE_SLOTS.map((slot) => full[slot]).join(",")
 }
 
 /** Reads the line of another machine. */
-export function decodeLook(line: string): SoldierLook {
+export const decodeLook = (line: string): SoldierLook => {
   const pieces = line.split(",")
 
   if (pieces.length !== WARDROBE_SLOTS.length) return {}

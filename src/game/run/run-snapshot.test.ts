@@ -22,7 +22,7 @@ const EMPTY_KINGDOM: KingdomScene = {
   trees: [],
 }
 
-function createGame(seed = "SNAPSHOT") {
+const createGame = (seed = "SNAPSHOT") => {
   const input = createStubInput()
   input.consumeWeaponSlot = () => null
   input.consumeWheelSteps = () => 0

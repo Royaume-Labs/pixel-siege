@@ -43,7 +43,7 @@ export interface Anchor {
 }
 
 /** Set a clip at a time of its own: the same frame for the same instant. */
-export function pose(
+export const pose = (
   target: {
     actions: Model["actions"]
     current?: THREE.AnimationAction | null
@@ -51,7 +51,7 @@ export function pose(
   name: string,
   time: number,
   loop: boolean,
-) {
+) => {
   const action = target.actions.get(name)
 
   if (!action) return

@@ -55,7 +55,7 @@ interface Deal {
 const CALLED_LINGER = 1
 
 /** The box a station stops bodies with. */
-function stationBox({ kind, x, y, z, yaw }: Station) {
+const stationBox = ({ kind, x, y, z, yaw }: Station) => {
   const { width, depth, height } = STATIONS[kind]
   const cos = Math.abs(Math.cos(yaw))
   const sin = Math.abs(Math.sin(yaw))

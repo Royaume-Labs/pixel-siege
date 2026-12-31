@@ -78,7 +78,19 @@ const DevTools = import.meta.env.DEV ? lazy(() => import("@/ui/screens/dev-tools
  * way, taken up again when one is saved, and chosen among several before
  * either: never both. The soldier is not shown here.
  */
-const HomeScreen = ({ quests, standing, saved, update, gift, chip, onStart, onResume, onChoose, onSalons, onClaim }: {
+const HomeScreen = ({
+  quests,
+  standing,
+  saved,
+  update,
+  gift,
+  chip,
+  onStart,
+  onResume,
+  onChoose,
+  onSalons,
+  onClaim,
+}: {
   quests?: MenuScreenProps["quests"]
   standing?: MenuScreenProps["standing"]
   saved: readonly SaveEntry[]
@@ -133,7 +145,7 @@ const HomeScreen = ({ quests, standing, saved, update, gift, chip, onStart, onRe
  * Stats are multipliers of the normal difficulty. `multiplayer`
  *   stays empty until the session layer exists.
  */
-export function MenuScreen({
+export const MenuScreen = ({
   difficulties,
   onPlay,
   savedGames = [],
@@ -160,7 +172,7 @@ export function MenuScreen({
   wardrobe,
   savedWardrobe,
   onWardrobeChange,
-}: MenuScreenProps) {
+}: MenuScreenProps) => {
   const [view, setView] = useState(() => (new URLSearchParams(window.location.search).has("updates") ? "updates" : "home"))
   const [difficulty, setDifficulty] = useState("normal")
   const home = () => setView("home")

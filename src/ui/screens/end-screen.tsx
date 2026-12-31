@@ -41,7 +41,7 @@ export interface EndScreenProps {
  *
  * `time` is in seconds.
  */
-export function EndScreen({ result, standing, classOffer, onClassOffer, onReplay, onMenu }: EndScreenProps) {
+export const EndScreen = ({ result, standing, classOffer, onClassOffer, onReplay, onMenu }: EndScreenProps) => {
   const { victory, ownKills } = result
   const stats = [
     ["Vague", `${result.wave} / ${result.waveCount}`],

@@ -4,7 +4,7 @@ import { useEffect, useState } from "react"
 const POLL_MS = 15_000
 
 /** Whether the server has closed the game to players. */
-export function useMaintenance() {
+export const useMaintenance = () => {
   const [enabled, setEnabled] = useState(false)
 
   useEffect(() => {

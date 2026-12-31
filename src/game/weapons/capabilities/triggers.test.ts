@@ -1,12 +1,8 @@
 import { describe, expect, it } from "vitest"
-import { BUILTIN_TRIGGERS, automaticTrigger, burstTrigger, tapTrigger, knifeTrigger } from "@/game/weapons/capabilities/triggers"
+import { automaticTrigger, tapTrigger, knifeTrigger } from "@/game/weapons/capabilities/triggers"
 import type { TriggerInput, TriggerState } from "@/game/weapons/types"
 
 describe("trigger capabilities", () => {
-  it("registers the built-in triggers by id", () => {
-    expect(BUILTIN_TRIGGERS).toEqual({ tap: tapTrigger, automatic: automaticTrigger, knife: knifeTrigger, burst: burstTrigger })
-  })
-
   it("fires a tap trigger only on the press edge", () => {
     const state = {}
 

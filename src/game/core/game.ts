@@ -86,6 +86,9 @@ export class Game {
   audio: AudioSystem | null
   /** The interface plays a track of the owner: no theme of our own. */
   ownMusic = false
+  claimOwnMusic() {
+    this.ownMusic = true
+  }
   /** The player cut the theme of the menus; the music of a run is not touched. */
   menuMusicOff = false
   input: InputSystem

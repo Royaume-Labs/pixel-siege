@@ -70,7 +70,7 @@ const glow = (colour: number, opacity: number, double = false) =>
   })
 
 /** A cone of light a unit long and a unit wide at its end, its point at the origin, opening towards +Z: `lookAt` turns +Z to its target. */
-function coneGeometry() {
+const coneGeometry = () => {
   const geometry = new THREE.ConeGeometry(1, 1, 12, 1, true)
   geometry.translate(0, -0.5, 0)
   geometry.rotateX(-Math.PI / 2)

@@ -42,9 +42,10 @@ const MIN_SIDE = 0.45
 const EAVES = 0.3
 
 /** The boxes of each placement that stop a body. */
-export function propBoxes(props: readonly Prop[]): Solid[] {
+export const propBoxes = (props: readonly Prop[]): Solid[] => {
   return props.flatMap(({ name, x, y, z, turn, scale }) => {
-    let [x0, x1, height, z0, z1]: number[] = [...MODELS[name]]
+    const height = MODELS[name][2]!
+    let [x0, x1, , z0, z1]: number[] = [...MODELS[name]]
 
     if (OPEN.has(name)) return []
 
@@ -82,7 +83,7 @@ export function propBoxes(props: readonly Prop[]): Solid[] {
 }
 
 /** The cliffs of the castle hill and of its ramp, and the back of the throne. */
-export function reliefBoxes(): Solid[] {
+export const reliefBoxes = (): Solid[] => {
   const box = (minx: number, maxx: number, minz: number, maxz: number, maxy: number, miny = 0): Solid => ({ minx, maxx, miny, maxy, minz, maxz })
   const { minx, maxx, minz, maxz, h } = HILL
   const boxes = [

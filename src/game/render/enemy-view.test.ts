@@ -16,7 +16,7 @@ const PAST_LOW = QUALITY.low.zombieAnimation.far + 10
 const viewer = { x: 0, z: 0 }
 
 /** A kind as the loader hands it over: cubes under a body, for the view to join, and a head the clips move. */
-function model() {
+const model = () => {
   const material = new THREE.MeshBasicMaterial()
   const body = new THREE.Group()
   body.name = "body"
@@ -73,7 +73,7 @@ const heads = (view: EnemyView) =>
     .filter((head) => !!head)
 
 /** Draws `frame`, and says which zombie shown moved along `axis`: a skipped one holds its pose. */
-function moved(view: EnemyView, axis: "x" | "y", frame: () => void) {
+const moved = (view: EnemyView, axis: "x" | "y", frame: () => void) => {
   const before = heads(view).map((head) => head.position[axis])
 
   frame()

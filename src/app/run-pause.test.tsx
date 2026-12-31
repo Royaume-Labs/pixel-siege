@@ -21,7 +21,7 @@ afterEach(() => {
   fingers.touch = false
 })
 
-function pause(over: Partial<RunPauseProps> = {}) {
+const pause = (over: Partial<RunPauseProps> = {}) => {
   const game = { flushCheckpoint: vi.fn(), abandonRun: vi.fn(), toggleView: vi.fn() } as unknown as RunPauseProps["game"]
   const props: RunPauseProps = {
     game,

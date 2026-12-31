@@ -13,7 +13,7 @@ export interface TalkLayerProps {
   firstKey: (codes: readonly string[]) => string
 }
 
-export function TalkLayer({ talk, settings, playing, firstKey }: TalkLayerProps) {
+export const TalkLayer = ({ talk, settings, playing, firstKey }: TalkLayerProps) => {
   const { chat, voice } = settings
   const { bindings } = settings.controls
   const hints = talkHints(talkHintOptions(settings, firstKey))

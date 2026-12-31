@@ -49,7 +49,7 @@ interface Offer {
 const WEAPONS = Object.keys(KINGDOM_ARMS)
 
 /** The universal skins, or the ones made for this weapon. */
-function offersOf(filter: string): Offer[] {
+const offersOf = (filter: string): Offer[] => {
   const weapon = filter === ALL_WEAPONS ? WEAPONS[0]! : filter
   return skinsOf(weapon)
     .filter((skin) => skin.id !== COMMON_SKIN && !!skin.universal === (filter === ALL_WEAPONS))
@@ -85,7 +85,7 @@ const BADGES: Readonly<
   glow: { label: "LUMINEUX", title: "Skin lumineux" },
 }
 
-function badges(skin: SkinDefinition) {
+const badges = (skin: SkinDefinition) => {
   return (Object.keys(BADGES) as ("anim" | "glow")[])
     .filter((effect) => skin[effect])
     .map((effect) => (
@@ -101,7 +101,7 @@ function badges(skin: SkinDefinition) {
 /** The picture of a preview is asked once it exists, not as it opens. */
 const nothing = () => undefined
 
-export function SkinShopScreen({ account, createPreview, createShowcase, carries, onBuy, onWear, onRefresh, onBack }: SkinShopScreenProps) {
+export const SkinShopScreen = ({ account, createPreview, createShowcase, carries, onBuy, onWear, onRefresh, onBack }: SkinShopScreenProps) => {
   /** Place of the skin shown, in the list of the filter; -1 while the list is shown. */
   const [offerAt, setOfferAt] = useState(-1)
   /** Weapon whose skins are listed, or the universal ones. */

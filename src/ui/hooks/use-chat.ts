@@ -15,12 +15,12 @@ export interface ChatLine {
 }
 
 /** Players are numbered in the order they joined, the host first. */
-export function playerName(id: number) {
+export const playerName = (id: number) => {
   return `Joueur ${id + 1}`
 }
 
 /** The chat of a session; `session` is `null` alone. */
-export function useChat(session: Session | null) {
+export const useChat = (session: Session | null) => {
   const [chat, setChat] = useState<{
     session: Session | null
     lines: ChatLine[]
@@ -38,7 +38,7 @@ export function useChat(session: Session | null) {
   useEffect(() => {
     if (!session) return undefined
 
-    function add(author: string | null, text: string) {
+    const add = (author: string | null, text: string) => {
       setChat((current) => {
         const id = (current.lines.at(-1)?.id ?? 0) + 1
         const line = { id, author, text, at: Date.now() }

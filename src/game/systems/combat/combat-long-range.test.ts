@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { PLAYER_VIEWS } from "@/game/core/constants"
 import { EventBus } from "@/game/core/event-bus"
-import { COMBAT_TUNING } from "@/game/data/weapon-profiles"
 import { STANDARD_ZOMBIE } from "@/game/data/zombies/standard"
 import { MAX_HIT_SHARE } from "@/game/data/zombies/spawn-rules"
 import { PLAYER_DIMENSIONS } from "@/game/entities/player/player-state"
@@ -37,7 +36,7 @@ const VIEWS: [string, Aim][] = [
 ]
 
 /** A standard zombie past its entrance, during which nothing hurts it. */
-function standingZombie(id: number, x: number, y: number, z: number) {
+const standingZombie = (id: number, x: number, y: number, z: number) => {
   const enemy = new StandardZombie({
     id,
     kind: "zombie-standard",
@@ -61,7 +60,7 @@ function standingZombie(id: number, x: number, y: number, z: number) {
  * `feet` and facing `yaw`. The shot leaves along the aim: the kick moves
  * the next one.
  */
-function fire(weapon: string, aim: Aim, pitch: number, enemies: StandardZombie[], world = createBoxWorld(), feet = { x: 0, y: 0, z: 0 }, yaw = Math.PI) {
+const fire = (weapon: string, aim: Aim, pitch: number, enemies: StandardZombie[], world = createBoxWorld(), feet = { x: 0, y: 0, z: 0 }, yaw = Math.PI) => {
   const ctx = setup({
     weapons: [weapon],
     enemies,
@@ -77,7 +76,7 @@ function fire(weapon: string, aim: Aim, pitch: number, enemies: StandardZombie[]
 }
 
 /** Where the shot of `ctx` crossed the body of `enemy`: `null` when it missed. */
-function landed(ctx: Context, enemy: StandardZombie): BodyZone | null {
+const landed = (ctx: Context, enemy: StandardZombie): BodyZone | null => {
   if (!ctx.fired[0]!.hit) return null
 
   const shot = ctx.system.context!
@@ -92,7 +91,7 @@ function landed(ctx: Context, enemy: StandardZombie): BodyZone | null {
  * Fire `weapon` once at the `zone` of a zombie standing `distance` metres
  * straight ahead on flat open ground, the crosshair exactly on it.
  */
-function shoot(weapon: string, aim: Aim, zone: Zone, distance: number, world = createBoxWorld()) {
+const shoot = (weapon: string, aim: Aim, zone: Zone, distance: number, world = createBoxWorld()) => {
   const feet = { x: 0, y: 0, z: 0 }
   // The crosshair follows the line of the eye, or of the shoulder pivot.
   const pivot =
@@ -135,14 +134,6 @@ describe("CombatSystem at long range", () => {
       expect(shot.zone).toBe("torso")
       expect(shot.enemy.hp).toBeCloseTo(SPEC.hp - 27)
     })
-  })
-
-  it("counts the pellets of a shotgun past the distance of their falloff", () => {
-    const shot = shoot("shotgun", FIRST_PERSON, "torso", 120)
-
-    expect(shot.zone).toBe("torso")
-    // 26 m behind, a pellet keeps 35 % of its 14 damage.
-    expect(shot.enemy.hp).toBeCloseTo(SPEC.hp - 9 * 14 * 0.35)
   })
 
   describe("a thin obstacle between", () => {

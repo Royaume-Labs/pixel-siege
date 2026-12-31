@@ -20,11 +20,11 @@ export type Reward = (context: RewardContext, content: ChestContent) => void
 /** `value` at the first level of a mod; a level adds half of it again. */
 const factor = (player: Player, mod: string, value: number) => 1 + (value - 1) * modLevel(player.mods, mod)
 
-function heal(player: Player, amount: number) {
+const heal = (player: Player, amount: number) => {
   player.heal(Math.round(amount * factor(player, "siphon", LOOT.siphonFactor)))
 }
 
-function addAmmo(player: Player, ratio: number, min = 0) {
+const addAmmo = (player: Player, ratio: number, min = 0) => {
   for (const weapon of player.weaponry.weapons) {
     if (!weapon || weapon.ammoMax === Infinity) continue
 
@@ -32,7 +32,6 @@ function addAmmo(player: Player, ratio: number, min = 0) {
   }
 }
 
-/** Ground pickups. */
 export const PICKUP_REWARDS: Readonly<Record<string, Reward>> = {
   health: ({ player }) => heal(player, LOOT.pickup.health),
   apple: ({ player }) => heal(player, LOOT.pickup.apple),
@@ -40,7 +39,6 @@ export const PICKUP_REWARDS: Readonly<Record<string, Reward>> = {
   shield: ({ player }) => player.addGuard(LOOT.pickup.shield),
 }
 
-/** Chest contents. */
 export const CHEST_REWARDS: Readonly<Record<string, Reward>> = {
   weapon: ({ player, weapons, ammoFactor, drop }, { weaponId, rarity }) => {
     const { dropped } = player.weaponry.giveWeapon(weapons, weaponId!, { rarityIdx: rarity, ammoFactor, mods: player.mods })

@@ -32,7 +32,7 @@ const COLOURS = { halo: 0x9fdcff, core: 0xffffff, bolt: 0xeaf8ff }
 const UP = new THREE.Vector3(0, 1, 0)
 
 /** A soft round glow: a bare sprite is a square. */
-function glowMap(): THREE.Texture | null {
+const glowMap = (): THREE.Texture | null => {
   if (typeof document === "undefined") return null
 
   const canvas = document.createElement("canvas")

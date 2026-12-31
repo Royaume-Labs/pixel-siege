@@ -30,13 +30,13 @@ const PRIVACY = [
 ]
 
 /** The public games open, said shortly over their list: the rows say the rest. */
-function crowdWording(rooms: number): string {
+const crowdWording = (rooms: number): string => {
   if (rooms === 0) return "Aucun salon public"
 
   return `${formatNumber(rooms)} salon${rooms > 1 ? "s" : ""} public${rooms > 1 ? "s" : ""}`
 }
 
-export function MultiplayerScreen({ onHost, onJoin, previousCode = "", onBack }: MultiplayerScreenProps) {
+export const MultiplayerScreen = ({ onHost, onJoin, previousCode = "", onBack }: MultiplayerScreenProps) => {
   const [open, setOpen] = useState(false)
   const [code, setCode] = useState(previousCode)
   const { rooms, failed } = useRooms()
@@ -45,7 +45,7 @@ export function MultiplayerScreen({ onHost, onJoin, previousCode = "", onBack }:
   const trimmed = code.trim().toUpperCase()
   const again = trimmed !== "" && trimmed === previousCode
 
-  function handleJoin(event: FormEvent) {
+  const handleJoin = (event: FormEvent) => {
     event.preventDefault()
     if (trimmed) onJoin?.(trimmed)
   }

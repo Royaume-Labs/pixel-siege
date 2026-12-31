@@ -200,7 +200,7 @@ const RELOADS = {
 }
 
 /** A catalogue weapon sounds as its base does. */
-function asBase<V>(sounds: Record<string, V>) {
+const asBase = <V>(sounds: Record<string, V>) => {
   const borrowed = ARSENAL.map(({ id, base }) => [id, sounds[base]])
   return { ...sounds, ...(Object.fromEntries(borrowed) as Record<string, V>) }
 }

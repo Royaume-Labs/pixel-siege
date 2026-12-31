@@ -12,7 +12,7 @@ export interface WeaponPanelProps extends HudWeapons {
  * icon and its ammunition, the other slots in a thin plate above it. Each
  * keeps the number of its key.
  */
-export function WeaponPanel({ items, activeSlot, onSelect }: WeaponPanelProps) {
+export const WeaponPanel = ({ items, activeSlot, onSelect }: WeaponPanelProps) => {
   // The slot in hand first, the others after.
   const shown = [activeSlot, ...items.map((_, slot) => slot).filter((slot) => slot !== activeSlot)]
 
@@ -38,7 +38,7 @@ export function WeaponPanel({ items, activeSlot, onSelect }: WeaponPanelProps) {
 }
 
 /** Melee weapons have no `magazine`: the counter is hidden. */
-function WeaponContent({ name, model, magazine, reserve }: HudWeapon) {
+const WeaponContent = ({ name, model, magazine, reserve }: HudWeapon) => {
   return (
     <>
       <img className="weapon__silhouette" src={armIcon(model)} alt="" />

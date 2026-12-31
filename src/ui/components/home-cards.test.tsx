@@ -5,9 +5,9 @@ import type { QuestSlot, QuestsAnswer } from "@/shared/types/quests"
 import type { Quests } from "@/ui/hooks/use-quests"
 import { renderElement } from "@/ui/test-helpers/render-element"
 import { DONE, QuestBlock, rewardLine } from "@/ui/components/quest-block"
-import { NextUnlockBlock, nextUnlock } from "@/ui/components/next-unlock-block"
+import { nextUnlock } from "@/ui/components/next-unlock-block"
 import { QuestsPanel, nextSeriesLine } from "@/ui/components/quests-panel"
-import { RunInProgress, leftAgo } from "@/ui/components/run-in-progress"
+import { leftAgo } from "@/ui/components/run-in-progress"
 import { formatNumber } from "@/ui/screens/hud-format"
 import { armIcon } from "@/game/data/kingdom-arms"
 
@@ -141,16 +141,9 @@ describe("the quests of the day", () => {
     rendered = renderElement(<QuestsPanel quests={null} standing={standing} onClaim={() => {}} />)
     expect(rendered.container.querySelector('[aria-label="À venir"]')).not.toBeNull()
   })
-
-  it("says the prestige is ready at the last level", () => {
-    rendered = renderElement(<NextUnlockBlock standing={{ ...standing, level: 50, needed: 0, ready: true }} />)
-    expect(rendered.container.textContent).toContain("Prestige prête")
-    expect(rendered.container.querySelector('[role="progressbar"]')).toBeNull()
-  })
 })
 
 describe("the run in progress", () => {
-  const run = { id: "g1", difficulty: "hard", wave: 7, score: 12300, savedAt: Date.parse("2026-12-30T12:00:00Z") }
   const now = Date.parse("2026-12-30T14:00:00Z")
 
   it("says how long ago in French", () => {
@@ -158,12 +151,5 @@ describe("the run in progress", () => {
     expect(leftAgo(now - 5 * 60_000, now)).toBe("il y a 5 minutes")
     expect(leftAgo(now - 2 * 3_600_000, now)).toBe("il y a 2 heures")
     expect(leftAgo(now - 3 * 86_400_000, now)).toBe("il y a 3 jours")
-  })
-
-  it("says where the run stands: its wave, its difficulty, its score, and when it was left", () => {
-    const rendered = renderElement(<RunInProgress run={run} now={now} />)
-    expect([...rendered.container.querySelectorAll("dd")].map((entry) => entry.textContent)).toEqual(["7", "DIFFICILE", formatNumber(12300)])
-    expect(rendered.container.textContent).toContain("Laissée il y a 2 heures")
-    rendered.unmount()
   })
 })

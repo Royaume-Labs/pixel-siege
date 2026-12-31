@@ -40,7 +40,7 @@ const SUPPLIES = [
 
 const tint = (color: string) => ({ "--rarity": color }) as CSSProperties
 
-export function InventoryScreen({ weapons, mods, supplies, level, createShowcase, veil, onBack }: InventoryScreenProps) {
+export const InventoryScreen = ({ weapons, mods, supplies, level, createShowcase, veil, onBack }: InventoryScreenProps) => {
   const { items, activeSlot } = weapons
   // The slots that hold a weapon.
   const carried = items.flatMap((weapon, slot) => (weapon ? [slot] : []))

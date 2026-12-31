@@ -23,7 +23,7 @@ interface ArcWorld {
 const STEP = 1 / 30
 
 /** The points of the flight, the last one being where it bursts. */
-export function grenadeArc({ from, velocity, gravity, life, minY }: ArcThrow, world: ArcWorld): ArcPoint[] {
+export const grenadeArc = ({ from, velocity, gravity, life, minY }: ArcThrow, world: ArcWorld): ArcPoint[] => {
   const points = [{ ...from }]
   let { x, y, z } = from
   let vy = velocity.y

@@ -21,7 +21,7 @@ const STEPS = [
 export const inCity = (x: number, z: number, margin = 0) => Math.abs(x) < PLAY + margin && Math.abs(z) < PLAY + margin
 
 /** Height of the ground that is walked on. */
-export function groundHeight(x: number, z: number) {
+export const groundHeight = (x: number, z: number) => {
   if (x >= HILL.minx && x <= HILL.maxx && z >= HILL.minz && z <= HILL.maxz) {
     const dx = Math.abs(x - DAIS.x)
     const dz = z - DAIS.z
@@ -46,13 +46,13 @@ const riverX = (z: number) => -950 + Math.sin(z / 260) * 120 + Math.sin(z / 97) 
 
 export const isWater = (x: number, z: number) => Math.abs(x - riverX(z)) < 32 || Math.hypot((x - 1150) / 1.4, z + 900) < 190
 
-function lattice(i: number, j: number) {
+const lattice = (i: number, j: number) => {
   let n = Math.imul(i, 374761393) + Math.imul(j, 668265263)
   n = Math.imul(n ^ (n >>> 13), 1274126177)
   return ((n ^ (n >>> 16)) >>> 0) / 4294967296
 }
 
-export function valueNoise(x: number, z: number) {
+export const valueNoise = (x: number, z: number) => {
   const i = Math.floor(x)
   const j = Math.floor(z)
   const u = x - i
@@ -63,7 +63,7 @@ export function valueNoise(x: number, z: number) {
 }
 
 /** Height of the scenery around the town; the town itself lies at zero. */
-export function sceneryHeight(x: number, z: number) {
+export const sceneryHeight = (x: number, z: number) => {
   if (inCity(x, z, 40)) return 0
   if (isWater(x, z)) return -4
 

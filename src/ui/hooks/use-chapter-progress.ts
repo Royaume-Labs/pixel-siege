@@ -6,7 +6,7 @@ export interface ChapterProgress {
 }
 
 /** Stored as text so that the snapshot stays stable between renders. */
-function read() {
+const read = () => {
   try {
     return window.localStorage.getItem(KEY) ?? "{}"
   } catch {
@@ -15,7 +15,7 @@ function read() {
   }
 }
 
-export function parseChapterProgress(text: string): ChapterProgress {
+export const parseChapterProgress = (text: string): ChapterProgress => {
   try {
     const saved = (JSON.parse(text) ?? {}) as Partial<ChapterProgress>
     return {
@@ -28,7 +28,7 @@ export function parseChapterProgress(text: string): ChapterProgress {
 }
 
 /** Progress only ever goes forward: one victory keeps the chapter finished. */
-export function saveChapterProgress(wave: number, completed = false) {
+export const saveChapterProgress = (wave: number, completed = false) => {
   const before = parseChapterProgress(read())
 
   if (wave <= before.bestWave && (before.completed || !completed)) return
@@ -37,7 +37,5 @@ export function saveChapterProgress(wave: number, completed = false) {
 
   try {
     window.localStorage.setItem(KEY, JSON.stringify(next))
-  } catch {
-    return
-  }
+  } catch {}
 }
