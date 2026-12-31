@@ -5,9 +5,10 @@
  */
 import { CORE_EVENTS, GAME_STATES } from "@/game/core/constants"
 import type { EventBus } from "@/game/core/event-bus"
+import { hashSeed, SeededRandom } from "@/game/core/rng"
 import { SOUNDS, type LoopId, type Material, type SoundDefinition, type Voice } from "@/game/data/sounds"
 import { MUSIC, SCORE, type MusicId } from "@/game/data/music"
-import type { AudioMix, SoundOutput } from "@/game/systems/audio/synth"
+import { Synth, type AudioMix, type SoundOutput } from "@/game/systems/audio/synth"
 
 export interface Position {
   x: number
@@ -82,6 +83,18 @@ export function voiceOf({ definition }: Speaker): Voice {
   if (definition.heavy) return "heavy"
 
   return definition.speed > 4 ? "quick" : "walker"
+}
+
+/**
+ * The audio of a game: the output given, a synth for one drawn on a canvas,
+ * none headless. Its stream of chance is its own, so the gameplay RNG is
+ * never consumed by sound.
+ */
+export const audioOf = (events: EventBus, sound: SoundOutput | null | undefined, drawn: boolean): AudioSystem | null => {
+  const output = sound === undefined ? (drawn ? new Synth() : null) : sound
+  const noise = new SeededRandom(hashSeed("audio"))
+
+  return output && new AudioSystem({ events, output, random: () => noise.next() })
 }
 
 export class AudioSystem {

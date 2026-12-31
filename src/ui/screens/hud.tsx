@@ -18,7 +18,7 @@ import { WaveAnnouncement } from "@/ui/components/wave-announcement"
 import { WaveStatus } from "@/ui/components/wave-status"
 import { WeaponPanel } from "@/ui/components/weapon-panel"
 
-const STATION_NAMES = { supply: "le ravitaillement", workbench: "l’établi", armory: "l’armurerie" }
+const STATION_NAMES = { supply: "le ravitaillement", workbench: "l’établi", armory: "l’armurerie", beacon: "la balise d’appel" }
 
 const CROSSHAIR_COLORS = { white: "#eaffff", green: "#5dff6a", yellow: "#ffe14d", cyan: "#4de8ff", red: "#ff5a4d" }
 
@@ -87,7 +87,7 @@ export const Hud =
         {snapshot.playersShown && snapshot.players && <PlayersList players={listed} wave={run?.wave ?? 0} waveCount={run?.waveCount ?? 0} />}
         {snapshot.announcement && <WaveAnnouncement key={snapshot.announcement.wave} {...snapshot.announcement} />}
         {snapshot.station ? (
-          <InteractPrompt keyName={stationKey} label="ouvrir" detail={STATION_NAMES[snapshot.station.kind]} />
+          <InteractPrompt keyName={stationKey} label={snapshot.station.kind === "beacon" ? "activer" : "ouvrir"} detail={STATION_NAMES[snapshot.station.kind]} />
         ) : snapshot.pickup ? (
           <InteractPrompt keyName={interactKey} label={snapshot.swaps ? "échanger" : "ramasser"} detail={snapshot.pickup} />
         ) : (

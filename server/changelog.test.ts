@@ -1,9 +1,23 @@
 import { describe, expect, it, vi } from "vitest"
 import { latestRelease, releasesOf, type Release } from "@/shared/changelog"
-import { announceRelease, FIELD_MAX, FIELDS_MAX, HIGHLIGHTS_MAX, highlightsOf, MESSAGE_MAX, messagesOf, messagesOfRelease, RELEASE_COLOR } from "./changelog.ts"
+import { announceRelease, announcedKey, channelsOf, FIELD_MAX, FIELDS_MAX, HIGHLIGHTS_MAX, highlightsOf, MESSAGE_MAX, messagesOf, messagesOfRelease, RELEASE_COLOR } from "./changelog.ts"
+import { IS_COMPONENTS_V2 } from "./discord-v2.ts"
 import { TEST_DATABASE_URL, testStore } from "./test-store.ts"
 
+/** Every text display of a card, deep in its components. */
+const textsOf = (components: object[] = []): string[] =>
+  (
+    components as {
+      type?: number
+      content?: string
+      components?: object[]
+    }[]
+  ).flatMap(({ type, content, components: inside }) => [...(type === 10 && content ? [content] : []), ...textsOf(inside ?? [])])
+
 const testing = testStore("changelog")
+
+const CHANNEL = "1584032155766497400"
+const OTHER = "1584032155766497401"
 
 const FILE = `# Journal des modifications
 
@@ -119,12 +133,17 @@ describe("the announcement of a release", () => {
 
     expect(messages).toEqual([
       {
-        embeds: [
+        flags: IS_COMPONENTS_V2,
+        components: [
           {
-            title: "🆕 Pixel Siege 0.2.0",
-            description: "En ligne le 27 décembre 2026 — toutes les nouveautés dans le jeu, page « Mises à jour ».",
-            color: RELEASE_COLOR,
-            fields: [{ name: "À retenir", value: "• Une carte courte." }],
+            type: 17,
+            accent_color: RELEASE_COLOR,
+            components: [
+              { type: 10, content: "## 🆕 Pixel Siege 0.2.0" },
+              { type: 10, content: "-# En ligne le 27 décembre 2026 — toutes les nouveautés dans le jeu, page « Mises à jour »." },
+              { type: 14, divider: true, spacing: 1 },
+              { type: 10, content: "### À retenir\n• Une carte courte." },
+            ],
           },
         ],
         allowed_mentions: {
@@ -136,13 +155,20 @@ describe("the announcement of a release", () => {
 
   it("adds a button to the full changelog when the game has an address", () => {
     const [message] = messagesOfRelease(latestRelease(FILE)!, "https://play.example/?updates")
+    const [container] = message!.components as { components: object[] }[]
 
-    expect(message!.components).toEqual([
-      {
-        type: 1,
-        components: [{ type: 2, style: 5, label: "Voir le changelog complet", url: "https://play.example/?updates" }],
-      },
-    ])
+    expect(container!.components.at(-1)).toEqual({
+      type: 1,
+      components: [
+        {
+          type: 2,
+          style: 5,
+          label: "Voir le changelog complet",
+          url: "https://play.example/?updates",
+          emoji: { name: "🧾" },
+        },
+      ],
+    })
   })
 
   it("keeps a card under the limits of Discord, whatever the release holds", () => {
@@ -154,13 +180,10 @@ describe("the announcement of a release", () => {
     const messages = messagesOfRelease(release)
 
     expect(messages).toHaveLength(1)
-    const [embed] = messages[0]!.embeds
-    expect(embed.title.length).toBeLessThanOrEqual(256)
-    expect(embed.fields.length).toBeLessThanOrEqual(FIELDS_MAX)
-    expect(embed.fields.every((field) => field.name.length <= 256 && field.value.length <= FIELD_MAX)).toBe(true)
-    expect(
-      embed.title.length + embed.description.length + embed.fields.reduce((sum, field) => sum + field.name.length + field.value.length, 0),
-    ).toBeLessThanOrEqual(6000)
+    const texts = textsOf(messages[0]!.components)
+    expect(texts.length).toBeLessThanOrEqual(FIELDS_MAX + 2)
+    expect(texts.every((line) => line.length <= FIELD_MAX + 260)).toBe(true)
+    expect(texts.join("").length).toBeLessThanOrEqual(4000)
   })
 })
 
@@ -238,5 +261,36 @@ describe.skipIf(!TEST_DATABASE_URL)("the announcement of a release", () => {
     expect(await announceRelease(store, release, post)).toBe(1)
     expect(await store.meta("announced:0.2.0")).toBe("2026-12-27")
     await store.close()
+  })
+
+  it("is said once on each channel it is given", async () => {
+    const store = await testing.open()
+
+    const release = latestRelease(FILE)!
+    const said = vi.fn(post)
+
+    expect(await announceRelease(store, release, said, undefined, OTHER)).toBe(1)
+    expect(await announceRelease(store, release, said, undefined, OTHER)).toBe(0)
+    // The other channel was not told yet.
+    expect(await announceRelease(store, release, said, undefined, CHANNEL)).toBe(1)
+    expect(said).toHaveBeenCalledTimes(2)
+    expect(await store.meta(`announced:0.2.0:${OTHER}`)).toBe("2026-12-27")
+    expect(await store.meta(`announced:0.2.0:${CHANNEL}`)).toBe("2026-12-27")
+    await store.close()
+  })
+})
+
+describe("the channels of the announcements", () => {
+  it("are read out of the variable, whatever separates them", () => {
+    expect(channelsOf(undefined)).toEqual([])
+    expect(channelsOf("  ")).toEqual([])
+    expect(channelsOf(CHANNEL)).toEqual([CHANNEL])
+    expect(channelsOf(`${CHANNEL},${OTHER}`)).toEqual([CHANNEL, OTHER])
+    expect(channelsOf(`${CHANNEL} ${OTHER}\n`)).toEqual([CHANNEL, OTHER])
+  })
+
+  it("keep each their own mark of a release said", () => {
+    expect(announcedKey("0.2.0")).toBe("announced:0.2.0")
+    expect(announcedKey("0.2.0", OTHER)).toBe(`announced:0.2.0:${OTHER}`)
   })
 })

@@ -6,11 +6,17 @@ import { useGame, PROFILE_WAIT_MS, type GameParts } from "@/app/use-game"
 import { games } from "@/app/test-helpers/fake-game"
 import { RunSaves } from "@/app/run-saves"
 import { CORE_EVENTS } from "@/game/core/constants"
+import { createHeroPreview } from "@/game/core/game-previews"
 import { PROGRESSION_EVENTS } from "@/game/systems/progression/progression-system"
 
 // The real game needs a canvas and its models: the fake one refuses its methods once disposed, as it does.
 vi.mock("@/game/core/game", async () => ({ Game: (await import("@/app/test-helpers/fake-game")).FakeGame }))
 vi.mock("@/game/world/world", () => ({ World: class {} }))
+// The soldier of the home is drawn by the models of the game, which the fake one has none of.
+vi.mock("@/game/core/game-previews", () => ({
+  createWardrobePreview: () => Promise.resolve(null),
+  createHeroPreview: () => Promise.resolve(null),
+}))
 
 const made = new Map<boolean, GameParts>()
 /** The parts of the page, stable from one render to the next as `App` holds them. */
@@ -53,7 +59,7 @@ function Page({ known }: { known: boolean }) {
   }, [game])
 
   useEffect(() => {
-    if (game && !game.disposed) void game.createHeroPreview(canvas.current!)
+    if (game && !game.disposed) void createHeroPreview(game, canvas.current!)
   }, [game])
 
   return <canvas ref={canvas} />

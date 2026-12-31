@@ -45,6 +45,13 @@ interface Index {
   models: Record<string, Entry>
 }
 
+/** The town as the import tool left it in `public/`. */
+export interface TownAssets {
+  index: Index
+  bin: ArrayBuffer
+  textures: THREE.Texture[]
+}
+
 function decode(bin: ArrayBuffer, [offset, vertices, indices]: Slice) {
   const aligned = (bytes: number) => Math.ceil(bytes / 4) * 4
   let at = offset
@@ -105,7 +112,7 @@ function bareShape(name: ModelName, { roof, wall }: Entry) {
   return geometry
 }
 
-/** One drawing of one placement, visible between two distances. */
+/** One drawing of one placement, visible between two distances in metres at a draw distance of 1. */
 interface Instance {
   mesh: THREE.BatchedMesh
   id: number
@@ -143,6 +150,23 @@ function flying(material: THREE.Material, liberated: { value: number }) {
   material.customProgramCacheKey = () => "kingdom-colours"
 }
 
+async function fetchAssets(): Promise<TownAssets> {
+  const get = async (file: string) => {
+    const response = await fetch(`${ROOT}/${file}`)
+
+    if (!response.ok) throw new Error(`${file}: ${response.status}`)
+
+    return response
+  }
+  const [index, bin] = await Promise.all([
+    get("index.json").then((r) => r.json() as Promise<Index>),
+    get("models.pack").then((r) => new Response(r.body!.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer()),
+  ])
+
+  const textures = await Promise.all(Array.from({ length: index.pages }, (_, n) => new THREE.TextureLoader().loadAsync(`${ROOT}/atlas-${n}.png`)))
+  return { index, bin, textures }
+}
+
 export class KingdomTownView {
   readonly group = new THREE.Group()
   readonly #liberated = { value: 0 }
@@ -155,37 +179,58 @@ export class KingdomTownView {
   #position: THREE.Vector3 | null = null
   #airborne = false
   #disposed = false
+  #scale = 1
 
-  constructor(props: readonly Prop[]) {
-    this.ready =
-      typeof document === "undefined"
-        ? Promise.resolve()
-        : this.#load(props).catch((error: unknown) => console.error("Cannot load the town of the kingdom", error))
+  constructor(props: readonly Prop[], load?: () => Promise<TownAssets>) {
+    // Headless, nothing is fetched.
+    const source = load ?? (typeof document === "undefined" ? null : fetchAssets)
+    this.ready = source
+      ? this.#load(props, source).catch((error: unknown) => console.error("Cannot load the town of the kingdom", error))
+      : Promise.resolve()
   }
 
   liberate(share: number) {
     this.#liberated.value = share
   }
 
+  /** How far the town is drawn, 1 for all of it: sorted again where the viewer stands. */
+  setDrawDistance(scale: number) {
+    if (scale === this.#scale) return
+
+    this.#scale = scale
+    this.#sortAgain()
+  }
+
   update(position: THREE.Vector3) {
     this.#position = position
     const airborne = position.y > AIRBORNE
+    const dx = position.x - this.#seen.x
+    const dz = position.z - this.#seen.y
 
-    if (airborne === this.#airborne && Math.hypot(position.x - this.#seen.x, position.z - this.#seen.y) < STEP) {
+    if (airborne === this.#airborne && dx * dx + dz * dz < STEP * STEP) {
       return
     }
 
     this.#seen.set(position.x, position.z)
     this.#airborne = airborne
 
+    const scale = this.#scale
+
     for (const { x, z, instances } of this.#cells.values()) {
       const distance = Math.hypot(position.x - x, position.z - z)
 
       for (const { mesh, id, near, far } of instances) {
-        const reach = airborne && far === FAR ? AIR_FAR : far
-        mesh.setVisibleAt(id, distance >= near && distance < reach)
+        // From the air the bare shapes reach as far as the camera flies, whatever the draw distance.
+        const reach = airborne && far === FAR ? AIR_FAR : far * scale
+        mesh.setVisibleAt(id, distance >= near * scale && distance < reach)
       }
     }
+  }
+
+  /** Sorts the drawings again where the viewer stands, moved or not. */
+  #sortAgain() {
+    this.#seen.set(Infinity, Infinity)
+    if (this.#position) this.update(this.#position)
   }
 
   dispose() {
@@ -199,20 +244,8 @@ export class KingdomTownView {
     for (const texture of this.#textures) texture.dispose()
   }
 
-  async #load(props: readonly Prop[]) {
-    const get = async (file: string) => {
-      const response = await fetch(`${ROOT}/${file}`)
-
-      if (!response.ok) throw new Error(`${file}: ${response.status}`)
-
-      return response
-    }
-    const [index, bin] = await Promise.all([
-      get("index.json").then((r) => r.json() as Promise<Index>),
-      get("models.pack").then((r) => new Response(r.body!.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer()),
-    ])
-
-    const textures = await Promise.all(Array.from({ length: index.pages }, (_, n) => new THREE.TextureLoader().loadAsync(`${ROOT}/atlas-${n}.png`)))
+  async #load(props: readonly Prop[], load: () => Promise<TownAssets>) {
+    const { index, bin, textures } = await load()
     this.#textures.push(...textures)
 
     if (this.#disposed) return this.dispose()
@@ -348,7 +381,6 @@ export class KingdomTownView {
       this.group.add(mesh)
     }
 
-    this.#seen.set(Infinity, Infinity)
-    if (this.#position) this.update(this.#position)
+    this.#sortAgain()
   }
 }

@@ -4,6 +4,7 @@
  */
 import type { Game } from "@/game/core/game"
 import { WAVES } from "@/game/data/waves"
+import type { Enemy } from "@/game/entities/enemy/enemy"
 
 /** Zombies left, at most, for the hunt to show them. */
 export const HUNT_MAX = 5
@@ -33,8 +34,7 @@ export class Hunt {
     if (!progression || !enemySystem) return
 
     // Everything came up, a handful is left, and it is not the king: the hunt begins.
-    const left = enemySystem.enemies.filter((enemy) => enemy.alive).length
-    const hunting = progression.phase === "fighting" && progression.wave < WAVES.total && progression.pending === 0 && left > 0 && left <= HUNT_MAX
+    const hunting = progression.phase === "fighting" && progression.wave < WAVES.total && progression.pending === 0 && this.#handful(enemySystem.enemies)
 
     if (!hunting) {
       if (this.glow > 0 || this.#left > 0) this.reset()
@@ -46,5 +46,16 @@ export class Hunt {
     const glow = Math.max(0, Math.min(1, (this.#left - HUNT_GRACE) / HUNT_RAMP))
 
     if (glow !== this.glow) this.glow = glow
+  }
+
+  /** Whether from one to `HUNT_MAX` zombies stand. Counted in place every frame: a list of them would be garbage. */
+  #handful(enemies: readonly Enemy[]) {
+    let left = 0
+
+    for (let i = 0; i < enemies.length; i++) {
+      if (enemies[i]!.alive && ++left > HUNT_MAX) return false
+    }
+
+    return left > 0
   }
 }

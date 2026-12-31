@@ -38,6 +38,7 @@ export type GameEventName =
   | "score-changed"
   | "wave-cleared"
   | "wave-started"
+  | "wave-called"
   | "weapon-dropped"
   | "surface-hit"
   | "enemy-dismembered"

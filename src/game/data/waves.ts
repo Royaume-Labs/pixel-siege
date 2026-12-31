@@ -12,16 +12,18 @@ export const WAVES = deepFreeze({
   maxCount: 400,
   /** Extra size per player past the first. */
   countPerExtraPlayer: 0.5,
-  /** Enemies alive at once; the rest of the wave waits. Not measured yet. */
-  liveCap: 48,
+  /** Enemies alive at once; the rest of the wave waits. */
+  liveCap: 64,
   /** Seconds between a cleared wave and the next one: long enough to walk to the stations and buy. */
   breakTime: 60,
   firstSpawnDelay: 0.5,
   /**
    * Seconds over which a wave comes in, so that it lasts three to four minutes
-   * however fast it is killed.
+   * however fast it is killed. A short wave comes in faster: see `spawnEvery`.
    */
   spawnSeconds: 190,
+  /** Longest wait between two zombies of a wave: a short one never trickles in over the whole of `spawnSeconds`. */
+  spawnEvery: 1.2,
   /** Share of the pace a spawn may come early or late. */
   spawnJitter: 0.4,
   /** Ring around the player enemies appear in. */
@@ -32,6 +34,10 @@ export const WAVES = deepFreeze({
   modChoices: 3,
   /** Seconds the squad has to vote; then the most voted mod wins alone. */
   choiceSeconds: 30,
+  /** Zombies the beacon brings down at once with its lightning, the first of the wave. */
+  callStrikes: 6,
+  /** Seconds from the call of a wave to the lightning that brings them; the others follow as in any wave. */
+  callStrikeDelay: 1.2,
 })
 
 /** Zombies of a solo wave before the difficulty, never past `maxCount`. */

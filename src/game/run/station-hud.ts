@@ -62,9 +62,17 @@ function hudTunes(weapon: WeaponRuntime, mods: readonly string[], wave: number, 
 }
 
 export function stationHud(game: Game, player: Player): HudStation | null {
+  // The beacon called the wave: the stations still stand, and serve nothing more.
+  if (game.shop.calling) return null
+
   const station = game.shop.stations.near(player.position, player.yaw)
 
   if (!station) return null
+
+  if (station.kind === "beacon") return {
+    kind: station.kind,
+    next: game.progression!.wave + 1,
+  }
 
   const { unlocks } = game
   // The knife is never worked on, nor a weapon that is not open.

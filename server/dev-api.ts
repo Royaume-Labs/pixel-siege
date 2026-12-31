@@ -10,6 +10,7 @@ import { createBoostsApi } from "./boosts-api.ts"
 import { createCratesApi } from "./crates-api.ts"
 import { gamePlayerOf, handleGameRequest, openConfiguredStore, serverSecret } from "./games-api.ts"
 import type { GameStore } from "./game-store.ts"
+import { createPortraitApi } from "./portrait-api.ts"
 import { createProfileApi } from "./profile-api.ts"
 import { createQuestsApi, type QuestReports } from "./quests-api.ts"
 import { createRoyApi, royConfig } from "./roy.ts"
@@ -54,7 +55,9 @@ const api = (auth: Auth, games: GameStore) => {
   const gifts = createDevProgressionApi(games, auth.userOf, signIn, roy, profile)
   const handleStatsRequest = createStatsApi(games, auth.userOf, signIn)
   const handleTelemetryRequest = createTelemetryApi(games, auth.userOf, signIn, quests.reports)
-  const bot = createDiscordBot(process.env.BOT_TOKEN, process.env.PUBLIC_URL, games)
+  const portraits = createPortraitApi(games)
+  // A bot of the development server would take the place of the one in production, on the same token: `DEV_BOT=0` leaves it off.
+  const bot = createDiscordBot(process.env.DEV_BOT === "0" ? undefined : process.env.BOT_TOKEN, process.env.PUBLIC_URL, games, { roy })
   const updateNotice = createUpdateNotice()
 
   // Nothing depends on the answer: the bot starts on its own.
@@ -64,6 +67,8 @@ const api = (auth: Auth, games: GameStore) => {
   const middleware: Connect.NextHandleFunction = (request, response, next) => {
     if (bot.handle(request, response)) return
     if (updateNotice.handle(request, response)) return
+    // Before the sign-in, which refuses the rest of the API: a portrait is for anyone who looks at a profile.
+    if (portraits.handle(request, response)) return
     if (auth.handle(request, response)) return
     if (handleRoyRequest(request, response)) return
     if (handleStatsRequest(request, response)) return

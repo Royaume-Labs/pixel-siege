@@ -24,16 +24,16 @@ function setup(...carried: string[]) {
 }
 
 describe("GroundWeaponSystem", () => {
-  it("picks up the weapon within reach and holds it, leaving the weapon in hand where it lay", () => {
+  it("picks up the weapon within reach and holds it beside the one in hand, each in the slot of its size", () => {
     const { system, player, lay, held } = setup("pistol")
     lay("rifle", 1)
 
     expect(system.pickUp(player)).toBe(true)
 
-    // The rifle takes the place of the pistol in hand: same slot, the other one on the ground.
-    expect(held()).toEqual([null, "rifle"])
+    // The rifle goes to the big slot: the pistol in hand stays where it is.
+    expect(held()).toEqual(["rifle", "pistol"])
     expect(player.weaponry.current!.id).toBe("rifle")
-    expect(system.items.map((item) => item.runtime.id)).toEqual(["pistol"])
+    expect(system.items).toHaveLength(0)
   })
 
   it("leaves what is out of reach", () => {
@@ -44,26 +44,30 @@ describe("GroundWeaponSystem", () => {
     expect(system.items).toHaveLength(1)
   })
 
-  it("replaces the weapon in hand, whatever its size", () => {
-    const { system, player, lay, held } = setup("pistol", "smg")
-    lay("rifle")
+  it("replaces the weapon of its own size, whatever is in hand", () => {
+    for (const hand of [0, 1]) {
+      const { system, player, lay, held } = setup("pistol", "smg")
+      player.weaponry.select(hand)
+      lay("rifle")
 
-    system.pickUp(player)
+      system.pickUp(player)
 
-    expect(held()).toEqual(["smg", "rifle"])
-    expect(player.weaponry.current!.id).toBe("rifle")
-    expect(system.items.map((item) => item.runtime.id)).toEqual(["pistol"])
+      // The rifle takes the big slot from the SMG; the pistol, in hand or not, is not touched.
+      expect(held()).toEqual(["rifle", "pistol"])
+      expect(player.weaponry.current!.id).toBe("rifle")
+      expect(system.items.map((item) => item.runtime.id)).toEqual(["smg"])
+    }
   })
 
-  it("replaces the other weapon when it is the one in hand", () => {
+  it("gives a pistol taken up its slot back: one thrown away does not take the place of the rifle", () => {
     const { system, player, lay, held } = setup("pistol", "smg")
-    player.weaponry.select(0)
-    lay("rifle")
+    expect(system.drop(player)).toBe(true)
+    expect(held()).toEqual(["smg", null])
+    // Thrown ahead of the player, it lies within reach: taken back, it returns to its slot.
+    expect(system.pickUp(player)).toBe(true)
 
-    system.pickUp(player)
-
-    expect(held()).toEqual(["rifle", "pistol"])
-    expect(system.items.map((item) => item.runtime.id)).toEqual(["smg"])
+    expect(held()).toEqual(["smg", "pistol"])
+    expect(system.items).toHaveLength(0)
   })
 
   it("leaves a duplicate that has nothing to give", () => {

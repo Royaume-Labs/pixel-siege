@@ -259,6 +259,19 @@ describe("a game saved before runs were kept whole", () => {
     expect(kept({ ...old, code: "BCDFG" })).toBe(true)
   })
 
+  it("keeps a shield that kept the fraction of a blow, and refuses one that is not an amount", () => {
+    const { state: _state, supplies, ...old } = game()
+    const kit = { weapons: old.weapons, mods: old.mods }
+
+    expect(kept({ ...old, supplies, guard: 80.5 })).toBe(true)
+    expect(parseSavedKit({ ...kit, guard: 80.5 })).toEqual({ ...kit, guard: 80.5 })
+
+    for (const guard of [-0.5, NaN, Infinity, "80", null]) {
+      expect(parseSavedGame({ ...old, guard })).toBeNull()
+      expect(parseSavedKit({ ...kit, guard })).toBeNull()
+    }
+  })
+
   it("is refused for supplies that are not counts", () => {
     expect(
       parseSavedGame({

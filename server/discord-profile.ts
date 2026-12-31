@@ -171,6 +171,9 @@ export async function readProfile(
   }
 }
 
-/** The rarity of the profile as a colour Discord understands, the green of the game when there is none. */
+/** The colour of the game, `#23010b`: a red near black, as Discord understands it. */
+export const GAME_COLOR = 0x23010b
+
+/** The rarity of the profile as a colour Discord understands, the colour of the game when there is none. */
 export const profileAccent = (profile: PlayerProfile): number =>
-  profile.rarity ? Number.parseInt(WARDROBE_RARITIES[profile.rarity].color.slice(1), 16) : 0x3ba55d
+  profile.rarity ? Number.parseInt(WARDROBE_RARITIES[profile.rarity].color.slice(1), 16) : GAME_COLOR

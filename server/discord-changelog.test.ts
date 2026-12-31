@@ -31,22 +31,35 @@ describe.skipIf(!TEST_DATABASE_URL)("the changelog on Discord", () => {
 - Tchat et vocal.
 `
   const CHANNEL = "1584032155766497400"
+  const OTHER = "1584032155766497401"
   const ANNOUNCED = [
     {
-      embeds: [
-        {
-          title: "🆕 Pixel Siege 0.2.0",
-          description: "En ligne le 27 décembre 2026 — toutes les nouveautés dans le jeu, page « Mises à jour ».",
-          color: 0xbf1722,
-          fields: [
-            { name: "À retenir", value: "• Reprendre une partie en ligne vous ramène dans votre salon.\n• Pause collective : quand tout le monde met pause." },
-          ],
-        },
-      ],
+      flags: 1 << 15,
       components: [
         {
-          type: 1,
-          components: [{ type: 2, style: 5, label: "Voir le changelog complet", url: "https://play.example/?updates" }],
+          type: 17,
+          accent_color: 0xbf1722,
+          components: [
+            { type: 10, content: "## 🆕 Pixel Siege 0.2.0" },
+            { type: 10, content: "-# En ligne le 27 décembre 2026 — toutes les nouveautés dans le jeu, page « Mises à jour »." },
+            { type: 14, divider: true, spacing: 1 },
+            {
+              type: 10,
+              content: "### À retenir\n• Reprendre une partie en ligne vous ramène dans votre salon.\n• Pause collective : quand tout le monde met pause.",
+            },
+            {
+              type: 1,
+              components: [
+                {
+                  type: 2,
+                  style: 5,
+                  label: "Voir le changelog complet",
+                  url: "https://play.example/?updates",
+                  emoji: { name: "🧾" },
+                },
+              ],
+            },
+          ],
         },
       ],
       allowed_mentions: {
@@ -54,10 +67,13 @@ describe.skipIf(!TEST_DATABASE_URL)("the changelog on Discord", () => {
       },
     },
   ]
-  const contents = () =>
+  const contents = (channel = CHANNEL) =>
     discord.mock.calls
-      .filter(([url]) => url === `https://discord.com/api/v10/channels/${CHANNEL}/messages`)
+      .filter(([url]) => url === `https://discord.com/api/v10/channels/${channel}/messages`)
       .map(([, init]) => JSON.parse(String(init?.body)) as object)
+
+  /** A channel Discord tells of: it is looked up before anything is said on it. */
+  const seen = (id = CHANNEL) => Response.json({ id, type: 0, name: "mises-a-jour", guild_id: "900" })
 
   beforeEach(() => {
     vi.spyOn(console, "log").mockImplementation(() => {})
@@ -76,12 +92,14 @@ describe.skipIf(!TEST_DATABASE_URL)("the changelog on Discord", () => {
   }
 
   /** A server that starts on `store`: Discord answers, unless a test says otherwise. */
-  const start = (store: Awaited<ReturnType<typeof keptStore>>, changelog: string | null, sleep?: (ms: number) => Promise<void>) => {
+  const start = (store: Awaited<ReturnType<typeof keptStore>>, changelog: string | null, sleep?: (ms: number) => Promise<void>, channels: string[] = [
+    CHANNEL,
+  ]) => {
     const bot = createDiscordBot("bot-token", "https://play.example", store, {
       fetch: discord as unknown as typeof fetch,
       gateway: false,
       changelog,
-      changelogChannelId: CHANNEL,
+      changelogChannels: channels,
       sleep,
     })
 
@@ -103,11 +121,11 @@ describe.skipIf(!TEST_DATABASE_URL)("the changelog on Discord", () => {
     // Without the channel, nothing is said and nothing is remembered.
     await bot.start()
     expect(contents()).toEqual([])
-    expect(await store.meta("announced:0.2.0")).toBeNull()
+    expect(await store.meta(`announced:0.2.0:${CHANNEL}`)).toBeNull()
 
     await start(store, CHANGELOG)
     expect(contents()).toEqual(ANNOUNCED)
-    expect(await store.meta("announced:0.2.0")).toBe("2026-12-27")
+    expect(await store.meta(`announced:0.2.0:${CHANNEL}`)).toBe("2026-12-27")
 
     // The next start finds nothing new to say.
     await start(store, CHANGELOG)
@@ -117,18 +135,29 @@ describe.skipIf(!TEST_DATABASE_URL)("the changelog on Discord", () => {
     await start(store, `## [0.3.0] - 2027-01-04\n\n- Un fusil.\n${CHANGELOG}`)
     expect(contents().slice(1)).toEqual([
       {
-        embeds: [
-          {
-            title: "🆕 Pixel Siege 0.3.0",
-            description: "En ligne le 4 janvier 2027 — toutes les nouveautés dans le jeu, page « Mises à jour ».",
-            color: 0xbf1722,
-            fields: [{ name: "À retenir", value: "• Un fusil." }],
-          },
-        ],
+        flags: 1 << 15,
         components: [
           {
-            type: 1,
-            components: [{ type: 2, style: 5, label: "Voir le changelog complet", url: "https://play.example/?updates" }],
+            type: 17,
+            accent_color: 0xbf1722,
+            components: [
+              { type: 10, content: "## 🆕 Pixel Siege 0.3.0" },
+              { type: 10, content: "-# En ligne le 4 janvier 2027 — toutes les nouveautés dans le jeu, page « Mises à jour »." },
+              { type: 14, divider: true, spacing: 1 },
+              { type: 10, content: "### À retenir\n• Un fusil." },
+              {
+                type: 1,
+                components: [
+                  {
+                    type: 2,
+                    style: 5,
+                    label: "Voir le changelog complet",
+                    url: "https://play.example/?updates",
+                    emoji: { name: "🧾" },
+                  },
+                ],
+              },
+            ],
           },
         ],
         allowed_mentions: {
@@ -146,7 +175,7 @@ describe.skipIf(!TEST_DATABASE_URL)("the changelog on Discord", () => {
       fetch: discord as unknown as typeof fetch,
       gateway: false,
       changelog: "# Journal des modifications\n\nBientôt.",
-      changelogChannelId: CHANNEL,
+      changelogChannels: [CHANNEL],
     })
 
     stops.push(() => bot.stop())
@@ -158,10 +187,11 @@ describe.skipIf(!TEST_DATABASE_URL)("the changelog on Discord", () => {
     discord
       .mockResolvedValueOnce(Response.json({ id: "777", verify_key: verifyKey }))
       .mockResolvedValueOnce(Response.json([]))
+      .mockResolvedValueOnce(seen())
       .mockResolvedValueOnce(Response.json({ message: "Missing Access" }, { status: 403 }))
     await start(store, CHANGELOG)
     expect(contents()).toEqual([ANNOUNCED[0]])
-    expect(await store.meta("announced:0.2.0")).toBeNull()
+    expect(await store.meta(`announced:0.2.0:${CHANNEL}`)).toBeNull()
 
     await start(store, CHANGELOG)
     expect(contents()).toEqual([ANNOUNCED[0], ANNOUNCED[0]])
@@ -175,6 +205,7 @@ describe.skipIf(!TEST_DATABASE_URL)("the changelog on Discord", () => {
     discord
       .mockResolvedValueOnce(Response.json({ id: "777", verify_key: verifyKey }))
       .mockResolvedValueOnce(Response.json([]))
+      .mockResolvedValueOnce(seen())
       .mockResolvedValueOnce(Response.json({ retry_after: 0.05 }, { status: 429 }))
       .mockResolvedValueOnce(Response.json({ retry_after: 7 }, { status: 429 }))
     await start(store, CHANGELOG, async (ms) => void waits.push(ms))
@@ -182,6 +213,56 @@ describe.skipIf(!TEST_DATABASE_URL)("the changelog on Discord", () => {
     // The same message was held twice, then taken: it went once, in the end.
     expect(waits).toEqual([50, 7000])
     expect(contents()).toEqual([ANNOUNCED[0], ANNOUNCED[0], ANNOUNCED[0]])
-    expect(await store.meta("announced:0.2.0")).toBe("2026-12-27")
+    expect(await store.meta(`announced:0.2.0:${CHANNEL}`)).toBe("2026-12-27")
+  })
+
+  it("says it on every channel it is given, each once, whichever server it stands on", async () => {
+    const store = await keptStore()
+
+    await start(store, CHANGELOG, undefined, [CHANNEL, OTHER])
+    expect(contents()).toEqual(ANNOUNCED)
+    expect(contents(OTHER)).toEqual(ANNOUNCED)
+    expect(await store.meta(`announced:0.2.0:${CHANNEL}`)).toBe("2026-12-27")
+    expect(await store.meta(`announced:0.2.0:${OTHER}`)).toBe("2026-12-27")
+
+    // The next start finds nothing new to say on either.
+    await start(store, CHANGELOG, undefined, [CHANNEL, OTHER])
+    expect(contents()).toEqual(ANNOUNCED)
+    expect(contents(OTHER)).toEqual(ANNOUNCED)
+  })
+
+  it("names a channel the bot cannot speak on, tells the others all the same, and says it there once it can", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
+    const store = await keptStore()
+
+    // The bot is not on the server of the other channel, or may not speak there.
+    discord.mockImplementation(async (url) =>
+      url === `https://discord.com/api/v10/channels/${OTHER}`
+        ? Response.json({ message: "Missing Access" }, { status: 403 })
+        : Response.json({ id: "777", verify_key: verifyKey }),
+    )
+    await start(store, CHANGELOG, undefined, [CHANNEL, OTHER])
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining(OTHER))
+    expect(contents()).toEqual(ANNOUNCED)
+    expect(contents(OTHER)).toEqual([])
+    expect(await store.meta(`announced:0.2.0:${CHANNEL}`)).toBe("2026-12-27")
+    expect(await store.meta(`announced:0.2.0:${OTHER}`)).toBeNull()
+
+    // Let in: the next start says it there, and only there.
+    discord.mockImplementation(async () => Response.json({ id: "777", verify_key: verifyKey }))
+    await start(store, CHANGELOG, undefined, [CHANNEL, OTHER])
+    expect(contents()).toEqual(ANNOUNCED)
+    expect(contents(OTHER)).toEqual(ANNOUNCED)
+    expect(await store.meta(`announced:0.2.0:${OTHER}`)).toBe("2026-12-27")
+  })
+
+  it("does not say again on the first channel a release said when it was the only one, and says it on the others", async () => {
+    const store = await keptStore()
+    // The mark of a time when the bot was given one channel.
+    await store.remember("announced:0.2.0", "2026-12-27")
+
+    await start(store, CHANGELOG, undefined, [CHANNEL, OTHER])
+    expect(contents()).toEqual([])
+    expect(contents(OTHER)).toEqual(ANNOUNCED)
   })
 })

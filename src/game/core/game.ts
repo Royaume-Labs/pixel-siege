@@ -12,13 +12,15 @@ import type { Wallet } from "@/shared/types/wallet"
 import type { Session } from "@/game/net/session"
 import type { AssetManager } from "@/game/render/asset-manager"
 import type { CameraManager } from "@/game/render/camera-manager"
+import type { GpuInfo } from "@/game/render/gpu-tier"
 import type { ModelFactory } from "@/game/render/model-factory"
+import { QUALITY, type Quality } from "@/game/render/quality"
 import type { Renderer } from "@/game/render/renderer"
 import type { SceneManager } from "@/game/render/scene-manager"
 import { Arrival } from "@/game/run/arrival"
 import { hudReport } from "@/game/run/hud-report"
 import { announceWeapon, classChange } from "@/game/run/kit"
-import { handsPreview, heroPreview, voiceSceneOf, wardrobePreview } from "@/game/core/off-run-views"
+import { voiceSceneOf } from "@/game/run/voice-scene"
 import { wireRunEvents } from "@/game/run/run-events"
 import { updateRun } from "@/game/run/run-frame"
 import { RunSound } from "@/game/run/run-sound"
@@ -32,8 +34,7 @@ import { Hunt } from "@/game/run/hunt"
 import { StationShop } from "@/game/run/station-shop"
 import { Supplies } from "@/game/run/supplies"
 import { Teammates } from "@/game/run/teammates"
-import { AudioSystem } from "@/game/systems/audio/audio-system"
-import { Synth } from "@/game/systems/audio/synth"
+import { audioOf, type AudioSystem } from "@/game/systems/audio/audio-system"
 import { CameraController } from "@/game/systems/camera/camera-controller"
 import type { CombatSystem } from "@/game/systems/combat/combat-system"
 import type { ExplosionSystem } from "@/game/systems/combat/explosion-system"
@@ -49,7 +50,7 @@ import type { LootSystem } from "@/game/systems/progression/loot-system"
 import type { ProgressionSystem } from "@/game/systems/progression/progression-system"
 import { createWeaponRegistry } from "@/game/weapons/weapon-arsenal"
 import { EVERYTHING_OPEN } from "@/game/data/unlocks"
-import { hashSeed, SeededRandom } from "@/game/core/rng"
+import type { SeededRandom } from "@/game/core/rng"
 import type { GroundWeaponSystem } from "@/game/systems/ground-weapon-system"
 import type { WeaponRegistry } from "@/game/weapons/weapon-registry"
 import { DEFAULT_SEED } from "@/game/world/world-constants"
@@ -94,6 +95,10 @@ export class Game {
   cameraController: CameraController | null
   weaponRegistry: WeaponRegistry
   renderer: Renderer | null
+  /** What the machine bears, as its WebGL context says: nothing told, the middle tier. */
+  gpu: GpuInfo = { renderer: "", tier: "medium" }
+  /** What the game draws at: the quality of the tier in play, the highest until the settings say. */
+  quality: Quality = QUALITY.high
   sceneManager: SceneManager | null
   cameraManager: CameraManager | null
   assetManager: AssetManager | null
@@ -220,18 +225,12 @@ export class Game {
     this.wallet = wallet
     this.#unlocks = profile?.unlocks ?? EVERYTHING_OPEN
     this.#classKit = classKit
-    const output = sound === undefined ? (canvas ? new Synth() : null) : sound
-    // Its own stream: the gameplay RNG is never consumed by sound.
-    const noise = new SeededRandom(hashSeed("audio"))
-    this.audio =
-      output &&
-      new AudioSystem({
-        events: this.events,
-        output,
-        random: () => noise.next(),
-      })
+    this.audio = audioOf(this.events, sound, Boolean(canvas))
     const stack = createRenderingStack({ canvas, width, height, pixelRatio, renderer, sceneManager, cameraManager, assetManager, modelFactory })
     this.renderer = stack.renderer
+    // The machine is read once, from the context the game draws with: a headless game knows nothing of it.
+    const cores = typeof navigator !== "undefined" && navigator.hardwareConcurrency ? navigator.hardwareConcurrency : 8
+    if (this.renderer?.webgl?.getContext) this.gpu = this.renderer.gpu(cores)
     this.sceneManager = stack.sceneManager
     this.cameraManager = stack.cameraManager
     this.assetManager = stack.assetManager
@@ -439,15 +438,6 @@ export class Game {
     this.runFinish = finishOf(finish ?? "")?.id ?? null
   }
 
-  createHandsPreview(canvas: HTMLCanvasElement) {
-    return handsPreview(this, canvas)
-  }
-  createWardrobePreview(canvas: HTMLCanvasElement | null) {
-    return wardrobePreview(this, canvas)
-  }
-  createHeroPreview(canvas: HTMLCanvasElement | null, skins: SkinLoadout = {}) {
-    return heroPreview(this, canvas, skins)
-  }
   /** Draws the frame, in every state. */
   render() {
     if (this.disposed) return
@@ -527,6 +517,19 @@ export class Game {
     this.input?.endFrame?.()
     this.applyState(TRANSITIONS.closeShop.to)
     this.input?.requestPointerLock?.()
+  }
+
+  /** The beacon calls the next wave: at once alone, through the host of a session otherwise. The screen of the beacon goes. */
+  callWave() {
+    const beacon = this.shop.stations.stations.find(({ kind }) => kind === "beacon")
+    const at = beacon && { x: beacon.x, y: beacon.y, z: beacon.z }
+
+    if (!at || this.progression?.phase !== "break") return
+
+    if (this.link) this.link.call(at)
+    else this.progression.call(at)
+
+    if (this.state === GAME_STATES.SHOP) this.closeShop()
   }
 
   /** Starts the waves of the run, at the one of `save` when there is one. */

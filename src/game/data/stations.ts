@@ -1,10 +1,10 @@
 /*
- * The three stations of the kingdom. They only stand during the break after a
- * wave, near each player, and sell for ROY.
+ * The stations of the kingdom. They only stand during the break after a
+ * wave, around each player, and sell for ROY; the beacon calls the next wave.
  */
 import { deepFreeze } from "@/shared/utils/deep-freeze"
 
-export type StationKind = "supply" | "workbench" | "armory"
+export type StationKind = "supply" | "workbench" | "armory" | "beacon"
 
 export type SupplyKind = "ammo" | "medkit" | "grenade"
 
@@ -18,20 +18,26 @@ export const STATIONS: Readonly<
       width: number
       depth: number
       height: number
+      /** Degrees from where the player looks, positive to their left, and metres from them: the three stalls in a triangle, the beacon within. */
+      angle: number
+      reach: number
     }
   >
 > = deepFreeze({
-  supply: { width: 3.43, depth: 1.54, height: 3.25 },
-  workbench: { width: 4.31, depth: 1.25, height: 3.58 },
-  armory: { width: 3.92, depth: 1.17, height: 3.58 },
+  supply: { width: 3.43, depth: 1.54, height: 3.25, angle: 0, reach: 10 },
+  workbench: { width: 4.31, depth: 1.25, height: 3.58, angle: 62, reach: 8 },
+  armory: { width: 3.92, depth: 1.17, height: 3.58, angle: -62, reach: 8 },
+  beacon: { width: 1.96, depth: 1.96, height: 3.38, angle: 0, reach: 4.5 },
 })
 
 /** Model units to metres. */
 export const STATION_SCALE = 16 / 18
 
 export const STATION = deepFreeze({
-  /** Metres from the player to a station, the first tried first. */
+  /** Metres from the player to a station when its place is taken, the first tried first. */
   distances: [8, 11, 6, 14],
+  /** Metres of clear ground kept between two stations. */
+  gap: 2,
   /** Metres from the middle of a station at which it can be used. */
   reach: 3,
   /** Weapons on sale at once. */

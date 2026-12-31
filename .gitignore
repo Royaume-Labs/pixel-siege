@@ -30,6 +30,9 @@ dist-ssr
 .data
 .env
 
+# The skills installed locally from the tracked `skills-lock.json`: state of the machine, like `node_modules`.
+.agents
+
 # The pictures the `?pictures` page renders: the CDN serves them, art/pictures keeps their manifest.
 public/assets/pictures/wardrobe/
 public/assets/pictures/attachments/

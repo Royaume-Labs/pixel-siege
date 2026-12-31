@@ -1,4 +1,4 @@
-/* Stations: the supply, the workbench and the armoury, between two waves. */
+/* Stations: the supply, the workbench, the armoury and the beacon, between two waves. */
 
 .ui-meter {
   display: block;
@@ -129,4 +129,15 @@
 
 .ui-station__cards--supply .ui-shop__preview {
   height: calc(150 * var(--ui-unit));
+}
+
+/* The beacon sells nothing: a word and its button, narrower than the stalls. */
+.ui-station--beacon {
+  width: min(calc(560 * var(--ui-unit)), 100%);
+  gap: calc(14 * var(--ui-unit));
+  text-align: center;
+}
+
+.ui-station--beacon .ui-note {
+  margin: 0;
 }

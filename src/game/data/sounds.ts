@@ -337,6 +337,19 @@ export const SOUNDS: Readonly<Record<string, SoundDefinition>> = deepFreeze({
     sine(98, 98, 1.1, { delay: 0.28, gain: 0.3 }),
   ]),
   "wave-clear": ui(notes([392, 494, 587, 784], 0.11)),
+  /** The beacon charges: a tone climbing to the sky. */
+  beacon: sound([
+    sine(160, 640, 1.2, { gain: 0.22, attack: 0.3 }),
+    saw(80, 320, 1.2, { gain: 0.1, attack: 0.4 }),
+    noise(500, 3600, 1.2, { gain: 0.1, attack: 0.5, filter: "bandpass", q: 2 }),
+  ]),
+  /** The lightning: a crack, then the roll that follows it. */
+  thunder: sound([
+    noise(7000, 2500, 0.2, { gain: 0.45 }),
+    noise(2600, 100, 1.5, { gain: 0.75 }),
+    sine(75, 28, 1.4, { gain: 0.9 }),
+    noise(500, 80, 2.2, { delay: 0.3, gain: 0.3, attack: 0.25 }),
+  ]),
   "mod-pick": ui(notes([523, 784, 1047], 0.07, "triangle")),
   victory: ui(notes([523, 659, 784, 1047, 784, 1047, 1319], 0.14)),
   defeat: ui([

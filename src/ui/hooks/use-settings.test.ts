@@ -17,8 +17,21 @@ describe("parseSettings", () => {
       }),
     )
 
-    expect(display).toMatchObject({ fov: 100, quality: "high", blood: false })
+    expect(display).toMatchObject({ fov: 100, quality: "auto", blood: false })
     expect(audio.master).toBe(80)
+  })
+
+  it("keeps the quality the player chose, auto or a tier", () => {
+    const quality = (value: unknown) =>
+      parseSettings(
+        JSON.stringify({
+          display: { quality: value },
+        }),
+      ).display.quality
+
+    expect(quality("auto")).toBe("auto")
+    expect(quality("low")).toBe("low")
+    expect(quality("potato")).toBe("auto")
   })
 
   it("does not give a new action a key the player already uses", () => {

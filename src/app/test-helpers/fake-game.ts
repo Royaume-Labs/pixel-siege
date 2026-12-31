@@ -36,14 +36,6 @@ export class FakeGame {
     this.#alive()
   }
 
-  createHeroPreview() {
-    this.#alive()
-    return Promise.resolve({
-      show: async () => {},
-      dispose: () => {},
-    })
-  }
-
   playInterfaceSound() {
     this.#alive()
   }

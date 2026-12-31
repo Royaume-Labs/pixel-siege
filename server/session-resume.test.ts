@@ -54,12 +54,9 @@ async function play(seconds: number, running: Game[]) {
   }
 }
 
+/** Where the zombies stand, at the precision a checkpoint keeps them: a run taken up again stands exactly there. */
 const positions = (game: Game) =>
-  game.enemySystem!.enemies.map(({ id, position }) => [
-    id,
-    Math.round(position.x),
-    Math.round(position.z),
-  ])
+  game.enemySystem!.enemies.map(({ id, position }) => [id, Math.round(position.x * 100) / 100, Math.round(position.z * 100) / 100])
 
 describe("an online run people leave", { timeout: 120_000 }, () => {
   it("goes to another host, freezes, and is found again", async () => {

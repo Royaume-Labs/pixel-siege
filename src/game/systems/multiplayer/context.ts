@@ -7,7 +7,7 @@ import type { World } from "@/game/world/world"
 import type { EnemySystem } from "@/game/systems/enemies/enemy-system"
 import type { GroundWeaponSystem } from "@/game/systems/ground-weapon-system"
 import type { Checkpoint, Parked, Rejoin } from "@/game/systems/multiplayer/checkpoint"
-import type { SceneAction } from "@/game/systems/multiplayer/messages"
+import type { Point, SceneAction } from "@/game/systems/multiplayer/messages"
 import type { DropSystem } from "@/game/systems/drop/drop-system"
 import type { ProjectileInput } from "@/game/systems/combat/projectile-system"
 import type { LootSystem } from "@/game/systems/progression/loot-system"
@@ -64,5 +64,7 @@ export interface Link {
   frozen(): boolean
   /** Vote for an offered mod, for the whole squad. */
   vote(mod: string): void
+  /** Call the next wave from the beacon at `at`; the host alone decides of it. */
+  call(at: Point): void
   dispose(): void
 }

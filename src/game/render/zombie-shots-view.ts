@@ -40,11 +40,19 @@ interface Shot {
   colour: number
 }
 
+/** A shot not thrown yet, its ends blank. */
+const blankShot = (): Shot => ({ kind: "bolt", wait: 0, left: 0, from: new THREE.Vector3(), to: new THREE.Vector3(), colour: 0 })
+
 export class ZombieShotsView {
   readonly group = new THREE.Group()
   readonly #particles = new ParticlePool({ capacity: 900, size: 0.22 })
   readonly #seen = new WeakMap<Thrower, number>()
   readonly #shots: Shot[] = []
+  /** The shots that landed, to be thrown again: a blow allocates nothing. */
+  readonly #landed: Shot[] = []
+  /** Both ends of the blow being watched, copied into each of its shots. */
+  readonly #from = new THREE.Vector3()
+  readonly #to = new THREE.Vector3()
 
   constructor() {
     this.group.name = "zombie-shots"
@@ -60,7 +68,12 @@ export class ZombieShotsView {
     for (const enemy of enemies) this.#watch(enemy)
 
     for (let i = this.#shots.length - 1; i >= 0; i--) {
-      if (this.#fly(this.#shots[i]!, dt)) this.#shots.splice(i, 1)
+      const shot = this.#shots[i]!
+
+      if (this.#fly(shot, dt)) {
+        this.#shots.splice(i, 1)
+        this.#landed.push(shot)
+      }
     }
 
     this.#particles.update(dt)
@@ -89,14 +102,26 @@ export class ZombieShotsView {
     const height = enemy.height ?? spec!.height
     const radius = enemy.radius ?? spec!.radius
     const far = radius + attack.reach + PAST
-    const from = new THREE.Vector3(x, y + (kind === "wave" ? 0.2 : height * 0.65), z)
-    const to = new THREE.Vector3(x - Math.sin(enemy.yaw) * far, y + (kind === "wave" ? 0.2 : 1.2), z - Math.cos(enemy.yaw) * far)
+    this.#from.set(x, y + (kind === "wave" ? 0.2 : height * 0.65), z)
+    this.#to.set(x - Math.sin(enemy.yaw) * far, y + (kind === "wave" ? 0.2 : 1.2), z - Math.cos(enemy.yaw) * far)
     const colour = blowColour(clip, spec!.eye)
     const lasts = kind === "bolt" ? FLIGHT : kind === "jet" ? POUR : 0.35
 
-    for (const at of attack.hits ?? [attack.hitAt]) {
-      this.#shots.push({ kind, wait: Math.max(0, at - (kind === "wave" ? 0 : lasts)), left: lasts, from, to, colour })
-    }
+    // A blow that lands several times gets a shot for each.
+    if (attack.hits) {
+      for (const at of attack.hits) this.#throw(kind, lasts, at, colour)
+    } else this.#throw(kind, lasts, attack.hitAt, colour)
+  }
+
+  #throw(kind: Shot["kind"], lasts: number, lands: number, colour: number) {
+    const shot = this.#landed.pop() ?? blankShot()
+    shot.kind = kind
+    shot.wait = Math.max(0, lands - (kind === "wave" ? 0 : lasts))
+    shot.left = lasts
+    shot.from.copy(this.#from)
+    shot.to.copy(this.#to)
+    shot.colour = colour
+    this.#shots.push(shot)
   }
 
   /** Whether the shot is over. */
@@ -124,16 +149,16 @@ export class ZombieShotsView {
     }
     if (kind === "jet") {
       const speed = 2.4
+      const { random } = particles
 
       for (let k = 0; k < 4; k++) {
-        const spread = () => (particles.random() - 0.5) * 1.6
         particles.spawn(
           from.x,
           from.y,
           from.z,
-          (to.x - from.x) * speed + spread(),
-          (to.y - from.y) * speed + spread(),
-          (to.z - from.z) * speed + spread(),
+          (to.x - from.x) * speed + (random() - 0.5) * 1.6,
+          (to.y - from.y) * speed + (random() - 0.5) * 1.6,
+          (to.z - from.z) * speed + (random() - 0.5) * 1.6,
           0.4,
           colour,
           2,

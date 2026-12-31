@@ -200,6 +200,30 @@ describe("a run saved whole", () => {
     expect(second.game.player!.guard).toBe(40)
   })
 
+  it("gives back a shield with its fraction, which takes its share of the next blow", () => {
+    const first = createGame()
+    first.game.startRun()
+    first.game.startWaves()
+    first.game.player!.addGuard(40.5)
+
+    const saved = travelled(first.game)
+    expect(saved.guard).toBe(40.5)
+
+    const second = createGame()
+    second.game.startRun(saved.seed)
+    second.game.startWaves(saved)
+
+    expect(second.game.player!.guard).toBe(40.5)
+
+    // A blow that lands: neither the grace of the start nor a shield of their own stands.
+    const player = second.game.player!
+    player.invuln = 0
+    player.shieldT = 0
+    player.isAttacked(40.25)
+    expect(player.guard).toBe(0.25)
+    expect(player.hp).toBe(first.game.player!.hp)
+  })
+
   it("gives back the weapon in hand and the weapons lying on the ground, their sizes as their mods made them", () => {
     const first = createGame()
     first.game.startRun()

@@ -3,7 +3,8 @@
  * V2 cards: the profile of a player with the outfit they wear and the picture
  * of it, the leaderboard with its tabs, the numbers of the game, a room to
  * join. Every multiplayer room is announced in a channel, and a new version of
- * the game as one card. Messages go through the REST API; the commands and the
+ * the game as one card, on each of the channels it is given, whichever server
+ * the bot is on. Messages go through the REST API; the commands and the
  * clicks on the cards arrive over the gateway, or over HTTP at
  * `/bot/interactions` when a public endpoint is set, each one signed and
  * verified.
@@ -11,9 +12,9 @@
 import { createPublicKey, verify as verifySignature, type KeyObject } from "node:crypto"
 import type { IncomingMessage, ServerResponse } from "node:http"
 import { latestRelease } from "@/shared/changelog"
-import { announceRelease } from "./changelog.ts"
+import { announcedKey, announceRelease, channelsOf } from "./changelog.ts"
 import { PLAY_MODES, type PlayMode } from "@/shared/types/telemetry"
-import { BOARDS, boardCustom, errorCard, helpCard, leaderboardCard, maintenanceCard, noRoomCard, playCard, PROFILE_CUSTOM, profileCard, roomCard, statsCard, type Board } from "./discord-cards.ts"
+import { BOARDS, boardTab, errorCard, helpCard, leaderboardCard, maintenanceCard, noRoomCard, playCard, PROFILE_CUSTOM, profileCard, roomCard, statsCard, type Board } from "./discord-cards.ts"
 import { readProfile } from "./discord-profile.ts"
 import { createDiscordGateway, type DiscordGateway } from "./discord-gateway.ts"
 import type { GameStore } from "./game-store.ts"
@@ -58,7 +59,7 @@ interface Interaction {
   }
 }
 
-const COMMANDS = [
+export const COMMANDS = [
   { name: "stats", description: "Le jeu en chiffres : joueurs, parties, zombies" },
   { name: "jouer", description: "Créer une partie et la rejoindre" },
   {
@@ -114,7 +115,7 @@ export function createDiscordBot(
     maintenanceAdminId = process.env.MAINTENANCE_ADMIN_ID ?? "504392983244832780",
     gateway: gatewayOptions = {},
     changelog = null,
-    changelogChannelId = process.env.CHANGELOG_CHANNEL_ID,
+    changelogChannels = channelsOf(process.env.CHANGELOG_CHANNEL_ID),
     sleep = (ms: number) => new Promise<void>((done) => setTimeout(done, ms)),
     /** The ROY bank, for the balance of a profile; the shop currency follows it. */
     roy = null,
@@ -132,8 +133,8 @@ export function createDiscordBot(
         }
     /** `CHANGELOG.md` as written for the players, `null` where there is none. */
     changelog?: string | null
-    /** The channel a new version is announced on: nobody is told without it. */
-    changelogChannelId?: string
+    /** The channels a new version is announced on, each wherever the bot is: nobody is told without one. */
+    changelogChannels?: string[]
     sleep?: (ms: number) => Promise<void>
     roy?: RoyConfig | null
   } = {},
@@ -143,10 +144,11 @@ export function createDiscordBot(
   /** Reserves an empty room: wired to the relay once it is up. */
   let reserveRoom = reserve
   let gateway: DiscordGateway | null = null
-  /** The application, once started: its id and the key its interactions are signed with. */
+  /** The application, once started: its id, the key its interactions are signed with, its commands by name. */
   let app: {
     id: string
     key: KeyObject
+    commands: ReadonlyMap<string, string>
   } | null = null
   /** The announcement of each room that has one, by its code. */
   const announced = new Map<string, string>()
@@ -213,7 +215,20 @@ export function createDiscordBot(
 
       if (!declared.ok) throw new Error(`Commands refused: ${declared.status}`)
 
-      app = { id, key }
+      const listed = (await declared.json().catch(() => [])) as unknown
+      const commands = new Map(
+        (Array.isArray(listed)
+          ? (listed as {
+              id?: unknown
+              name?: unknown
+            }[])
+          : []
+        )
+          .filter((entry) => typeof entry.id === "string" && typeof entry.name === "string")
+          .map((entry) => [entry.name as string, entry.id as string] as const),
+      )
+
+      app = { id, key, commands }
       console.log(`Discord bot ready: application ${id}, commands declared`)
 
       await announceChangelog()
@@ -224,6 +239,13 @@ export function createDiscordBot(
     } catch (error) {
       console.error("The Discord bot cannot start", error)
     }
+  }
+
+  /** A command of the bot as a card names it: its clickable mention when its id is known, its name otherwise. */
+  const command = (name: string) => {
+    const id = app?.commands.get(name)
+
+    return id ? `</${name}:${id}>` : `/${name}`
   }
 
   /** Posts a message on a channel, waiting out a rate limit. @returns False when Discord refuses it. */
@@ -237,7 +259,7 @@ export function createDiscordBot(
 
       if (answer?.ok) return true
       if (retryAfter === undefined || held >= RETRIES) {
-        console.error(`Discord refused a message (${answer?.status ?? "unreachable"}): ${body.slice(0, 80)}`)
+        console.error(`Discord refused a message on ${channel} (${answer?.status ?? "unreachable"}): ${body.slice(0, 80)}`)
         return false
       }
 
@@ -245,15 +267,44 @@ export function createDiscordBot(
     }
   }
 
-  /** Says the latest release of the game on its channel, unless it was said already. */
+  /**
+   * Says the latest release of the game on each of its channels, unless it was
+   * said there already. A channel is looked up by its id alone, so it may stand
+   * on any server the bot is on; one the bot cannot speak on is named in the
+   * log, and the others are told all the same. A release said while the bot was
+   * given one channel alone is not said again on the first of them.
+   */
   async function announceChangelog() {
-    if (!changelogChannelId || !changelog) return
+    const release = changelog ? latestRelease(changelog) : null
 
-    const release = latestRelease(changelog)
+    if (!release || changelogChannels.length === 0) return
+
     const changelogUrl = gameUrl ? `${gameUrl}/?updates` : undefined
-    const sent = await announceRelease(store, release, (message) => post(changelogChannelId!, message), changelogUrl)
+    // A release said while the bot was given one channel was said on the first of them.
+    const saidBefore = (await store.meta(announcedKey(release.version))) !== null
+    let sent = 0
 
-    if (sent) console.log(`Announced Pixel Siege ${release!.version} on Discord: ${sent} message(s)`)
+    for (const [place, channel] of changelogChannels.entries()) {
+      if (saidBefore && place === 0) continue
+
+      const found = await call(`/channels/${channel}`).catch(() => null)
+
+      if (!found?.ok) {
+        console.warn(
+          `Pixel Siege ${release.version} is not announced on ${channel}: Discord answers ${found?.status ?? "nothing"}. Is the bot on that server, and may it speak there?`,
+        )
+        continue
+      }
+
+      const { name } = (await found.json().catch(() => ({}))) as { name?: string }
+      const went = await announceRelease(store, release, (message) => post(channel, message), changelogUrl, channel)
+
+      // Nothing goes where the release was said already.
+      if (went) console.log(`Announced Pixel Siege ${release.version} on #${name ?? channel} (${channel})`)
+      sent += went
+    }
+
+    if (sent) console.log(`Announced Pixel Siege ${release.version} on Discord: ${sent} message(s)`)
   }
 
   /** The name and avatar of a Discord user, kept for a while. */
@@ -287,6 +338,9 @@ export function createDiscordBot(
       wave?: number
     },
   ) => (by === "zombies" ? `${nf.format(counters.kills ?? 0)} zombies` : `vague ${nf.format(counters.wave ?? 0)}`)
+  /** The mark of the first three of a board: beyond, their rank. */
+  const markOf = (rank: number) => ["🥇", "🥈", "🥉"][rank] ?? `${rank + 1}.`
+  const iconOf = (by: Board) => (by === "zombies" ? "🧟" : "🌊")
 
   /** The card of one leaderboard, its members named. */
   async function classementOf(mode: PlayMode, by: Board): Promise<object> {
@@ -295,7 +349,7 @@ export function createDiscordBot(
     const lines = await Promise.all(
       members.map(async ({ player, ...counters }, index) => {
         const { name } = await userOf(player.slice("discord:".length))
-        return `${index + 1}. **${name}** — ${scoreOf(by, counters)}`
+        return `${markOf(index)} **${name}** — ${iconOf(by)} ${scoreOf(by, counters)}`
       }),
     )
 
@@ -308,7 +362,7 @@ export function createDiscordBot(
     const who = name ? { name, avatarUrl: avatarOf(id, given?.avatar) } : await userOf(id)
     const profile = await readProfile(store, currency, roy, gameUrl, id, who, { fetch: send })
 
-    return profileCard(profile, gameUrl)
+    return profileCard(profile, gameUrl, command)
   }
 
   /** The best of one board in a mode, as a line of the numbers of the game. */
@@ -319,8 +373,8 @@ export function createDiscordBot(
 
     const { name } = await userOf(first.player.slice("discord:".length))
 
-    const who = by === "zombies" ? "Tueur" : "Vagues"
-    return `${who} : **${name}** — ${scoreOf(by, first)}`
+    const who = by === "zombies" ? "🎯 Tueur" : "🏅 Vagues"
+    return `${who} : **${name}** — ${iconOf(by)} ${scoreOf(by, first)}`
   }
 
   async function answerCommand(interaction: Interaction): Promise<object> {
@@ -352,7 +406,7 @@ export function createDiscordBot(
 
       return statsCard(totals, bests, gameUrl)
     }
-    if (name === "aide") return helpCard(gameUrl)
+    if (name === "aide") return helpCard(gameUrl, command)
     if (name === "profil") {
       // The member asked about, the one who ran the command otherwise.
       const asked = option(interaction, "membre")
@@ -373,7 +427,7 @@ export function createDiscordBot(
   } | null> {
     const customId = interaction.data?.custom_id ?? ""
     const member = interaction.member?.user ?? interaction.user
-    const clicked = PLAY_MODES.flatMap((mode) => BOARDS.map((by) => ({ mode, by, id: boardCustom(mode, by) }))).find(({ id }) => id === customId)
+    const clicked = PLAY_MODES.flatMap((mode) => BOARDS.map((by) => ({ mode, by, id: boardTab(mode, by) }))).find(({ id }) => customId.startsWith(`${id}:`))
 
     if (clicked) {
       log("bot command", { command: `classement:${clicked.mode}:${clicked.by}`, discord: member?.id })
@@ -444,8 +498,10 @@ export function createDiscordBot(
     announced.set(code, ((await answer.json()) as { id: string }).id)
   }
 
-  /** Announces without blocking the relay, one change after the other. */
+  /** Announces without blocking the relay, one change after the other; without a token, the bot is off and nothing is said. */
   function announce(code: string, change: () => Promise<void>) {
+    if (!token) return
+
     const chained = underWay.get(code) ?? Promise.resolve()
     const run = chained
       .then(change)

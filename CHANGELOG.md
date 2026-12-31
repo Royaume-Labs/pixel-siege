@@ -159,17 +159,64 @@ du jour) : c'est ce formulaire, et lui seul, qui est annoncé sur Discord. -->
 - Sur les tuiles de la boutique, l’arme et la caisse touchaient ou dépassaient les bords de la tuile selon la taille de la fenêtre, la caisse coupée des quatre côtés sur une fenêtre étroite. Elles restent entières, avec de l’air autour, à toute taille.
 - Le compte des ROY de la barre du haut suit l’achat d’une caisse. Dans l’ouverture, le parchemin d’un boost reste dans sa carte.
 - Dans la boutique, les listes de skins d’armes et de skins personnage retrouvent leur présentation d’avant ; sur un petit écran, les cartes se posent sur deux rangées.
+## [0.6.0] - 2026-12-30
+
+### À retenir
+
+- Une balise d’appel se dresse avec les trois stations pendant la pause : activez-la pour lancer la vague suivante sur-le-champ. Un rayon lumineux monte au ciel, la foudre frappe, et les premiers zombies sortent du sol là où elle est tombée.
+- Les trois stations forment un triangle autour de vous, la balise au milieu.
+- Un pistolet jeté se ramasse : il retourne à sa place et ne remplace plus votre arme principale.
+- Les zombies arrivent plus vite : il ne s’écoule jamais plus d’une seconde et demie entre deux, et jusqu’à 64 peuvent être debout à la fois.
+- Une vague compte 40 % de zombies classiques et 60 % de variants, parmi ceux que la vague débloque.
+
+### Balise d’appel
+
+- La balise apparaît en même temps que le ravitaillement, l’établi et l’armurerie, au milieu des trois, et s’utilise comme eux avec la touche des stations.
+- Son écran n’a qu’un bouton, « Appeler la vague » : la pause s’achève et la vague suivante part à l’instant. En escouade, c’est la vague de tout le monde qui part.
+- À l’appel, un halo lumineux s’élève de la balise jusqu’au ciel ; en le touchant, il déclenche la foudre. Les six premiers zombies de la vague remontent du sol là où elle a frappé, puis les autres arrivent comme dans toute vague.
+- La balise reste allumée le temps de voir son rayon, puis les stations disparaissent avec elle.
+
+### Armes
+
+- Une arme ramassée va toujours dans l’emplacement de sa taille : un pistolet jeté puis repris revient à sa place, et un fusil ramassé remplace le fusil porté, jamais le pistolet.
+
+### Vagues
+
+- Le rythme d’arrivée des zombies double sur les vagues courtes : il ne s’écoule jamais plus d’une seconde et demie entre deux, au lieu de plus de trois sur une vague de soixante. Les vagues longues gardent leur durée.
+- Jusqu’à 64 zombies sont debout en même temps, au lieu de 48.
+- Les vagues comptent 40 % de zombies classiques et 60 % de variants (rapide, hurleur, blindé…), parmi ceux que la vague a débloqués.
+
+## [0.5.2] - 2026-12-29
+
+### À retenir
+
+- Une partie dont le bouclier garde une fraction de point se reprend de nouveau : le jeu la disait à tort disparue du serveur, alors qu’elle était bien là.
+
+### Sauvegardes
+
+- Un coup peut laisser le bouclier avec une fraction de point. Une partie dans ce cas refusait de se reprendre alors que le serveur la gardait bien : elle se reprend de nouveau, bouclier compris.
+- Tant que le bouclier gardait cette fraction, la partie ne s’enregistrait plus entre deux vagues : elle s’enregistre de nouveau.
 
 ## [0.5.1] - 2026-12-28
 
 ### À retenir
 
+- Le jeu règle tout seul sa qualité en fonction de votre machine, et la résolution suit les images par seconde : sur un PC portable, le jeu s’adapte au lieu de ramer.
 - Une barre d’endurance sous la vie : le sprint, les roulades, les glissades et le super saut la puisent, le repos la remplit. Vide, vous êtes essoufflé et le sprint ne repart qu’avec un peu d’air.
 - Un zombie se tire dès qu’il sort du sol : plus une balle ni une grenade de perdue sur une vague qui remonte.
-- La carte du joueur, en bas à gauche, se pose sur un fond sombre et flouté comme les armes et la vague, avec un seul second souffle à côté des ROY.
-- Les caisses militaires rendent parfois des grenades ou une trousse de soin.
-- Sur la page d’un skin, chaque pièce s’achète directement depuis « Contenu du skin », sans passer par la page de la pièce.
-- Le bot Discord connaît votre fiche : `/profil` montre votre tenue et sa photo, vos statistiques, vos rangs et vos ROY ; `/classement` se parcours par onglets.
+- Les statistiques sont séparées entre le solo et le multijoueur : une vague atteinte en escouade ne compte pas pour votre solo, et votre meilleure vague suit votre partie en cours.
+- Les cadeaux de skins ne s’annoncent qu’une fois : « Plus tard » les laisse dans la boutique sans vous les redire à chaque retour.
+- Le bot Discord connaît votre fiche : `/profil` montre votre tenue et sa photo, vos statistiques solo et multijoueur et vos ROY ; `/classement` se parcours par mode et par onglet.
+
+### Performances
+
+- Au premier lancement, le jeu lit votre carte graphique et choisit la qualité conseillée : élevée sur une carte dédiée, moyenne sur le processeur d’un PC portable, basse sur une machine sans carte. L’écran des réglages dit ce qu’il a reconnu.
+- En qualité « Auto », la résolution baisse toute seule quand les images par seconde tombent, et remonte quand la machine a de la marge. Rien ne bouge si vous plafonnez vous-même les images par seconde.
+- Les zombies hors champ ne sont plus dessinés, et ils ne projettent plus d’ombre en qualité moyenne : c’est la moitié du travail en moins dans les moments chargés.
+- Le royaume se dessine moins loin en qualité moyenne et basse, et le brouillard s’épaissit d’autant pour que rien ne se coupe à l’œil.
+- Les modèles des zombies de la prochaine vague se chargent pendant la pause, et non à leur première apparition au milieu du combat.
+- Les tirs n’allument plus de lumière à chaque tir en qualité moyenne : chaque lumière coûte sur chaque pixel, et chaque lumière allumée ou éteinte recompilait tous les shaders.
+- Plus d’objets créés à chaque image : les à-coups liés au nettoyage de la mémoire disparaissent.
 
 ### Endurance
 
@@ -199,11 +246,21 @@ du jour) : c'est ce formulaire, et lui seul, qui est annoncé sur Discord. -->
 - Le bouton « Acheter ses pièces séparément » disparaît de la page d’un skin : la vue « Pièces séparées » reste en haut de la boutique.
 - Le vestiaire le dit clair : un essai ne s’achète pas ici, mais à la boutique, pièce par pièce ou en skin complet.
 
+### Cadeaux
+
+- Un skin offert n’est annoncé qu’une fois à l’arrivée. « Récupérer » le prend, « Plus tard » le laisse dans la boutique, marqué « Cadeau », sans vous le redire à chaque retour ou à chaque mise à jour du jeu.
+
+### Statistiques
+
+- Solo et multijoueur sont comptés à part : les zombies tués, les parties et la meilleure vague.
+- La meilleure vague est envoyée au fur et à mesure, à chaque vague commencée, terminée et à chaque fois que vous quittez : votre fiche Discord est à jour pendant votre partie, et plus seulement à sa fin.
+- En reprenant une partie laissée sur l’écran des améliorations, la vague que vous veniez de finir n’est plus annoncée comme si elle commençait.
+
 ### Discord
 
-- `/profil` montre un joueur comme le jeu le connaît : ses statistiques et ses rangs, la tenue qu’il porte avec sa photo, les skins de ses armes, ce qu’il possède et les ROY sur son compte. La carte prend la couleur de la rareté de sa tenue.
-- `/classement` se change en un clic d’onglet : Zombies, Vagues, Victoires ; un bouton « Mon profil » ouvre votre fiche.
-- `/stats` donne le jeu en chiffres et les meilleurs de chaque classement ; `/aide` liste ce que sait faire le bot.
+- `/profil` montre un joueur comme le jeu le connaît : ses statistiques et ses rangs en solo et en multijoueur, la tenue qu’il porte avec sa photo, les skins de ses armes, ce qu’il possède et les ROY sur son compte. La carte prend la couleur de la rareté de sa tenue.
+- `/classement` se change en un clic d’onglet : Zombies ou Vagues, Solo ou Multijoueur ; un bouton « Mon profil » ouvre votre fiche.
+- `/stats` donne le jeu en chiffres et les meilleurs en solo ; `/aide` liste ce que sait faire le bot.
 - Les salons annoncés ont un bouton « Rejoindre la partie ».
 - La tenue que vous portez au vestiaire est partagée automatiquement avec le bot, avec sa photo.
 

@@ -2,6 +2,7 @@ import * as THREE from "three"
 import { describe, expect, it, vi } from "vitest"
 import { SHOT_EFFECTS } from "@/game/data/shot-effects"
 import { WEAPONS } from "@/game/data/weapons"
+import { QUALITY } from "@/game/render/quality"
 import { ShotEffectsView } from "@/game/render/shot-effects-view"
 import { WeaponRecoil } from "@/game/render/weapon-recoil"
 
@@ -19,7 +20,16 @@ const beam = (z: number) => ({
   thickness: 0.035,
 })
 
-const lights = (view: ShotEffectsView) => view.group.children.filter((child) => child instanceof THREE.PointLight && child.intensity > 0)
+const rifleShot = () => ({
+  effects: SHOT_EFFECTS.rifle!,
+  beams: [beam(-30)],
+  particles: [],
+  aim: AIM,
+})
+
+const pointLights = (view: ShotEffectsView) => view.group.children.filter((child) => child instanceof THREE.PointLight)
+
+const lights = (view: ShotEffectsView) => pointLights(view).filter((light) => light.intensity > 0)
 
 const drawn = (view: ShotEffectsView) => view.group.children.filter((child) => child instanceof THREE.Mesh && child.visible)
 
@@ -52,6 +62,51 @@ describe("shot effects", () => {
     expect(surfaceAt).toHaveBeenCalledOnce()
     // Everything comes from the pools.
     expect(view.group.children).toHaveLength(count)
+    view.dispose()
+  })
+
+  it("keeps its light in the scene, dark, between two shots", () => {
+    const view = new ShotEffectsView({
+      surfaceAt: () => null,
+    })
+    view.fire(rifleShot())
+    view.update(1 / 60, held)
+    expect(pointLights(view)).toHaveLength(1)
+
+    for (let i = 0; i < 120; i++) view.update(1 / 60, held)
+
+    // Dark, not gone: a light that leaves the scene rebuilds every shader.
+    expect(pointLights(view)).toHaveLength(1)
+    expect(lights(view)).toHaveLength(0)
+    view.dispose()
+  })
+
+  it("lights nothing without the point lights of the quality, the flash all the same, and follows a change", () => {
+    const view = new ShotEffectsView({
+      surfaceAt: () => null,
+      quality: QUALITY.medium,
+    })
+    expect(pointLights(view)).toHaveLength(0)
+
+    view.fire(rifleShot())
+    view.update(1 / 60, held)
+    expect(drawn(view).length).toBeGreaterThan(0)
+    expect(pointLights(view)).toHaveLength(0)
+
+    view.setQuality(QUALITY.high)
+    view.fire(rifleShot())
+    view.update(1 / 60, held)
+    expect(lights(view)).toHaveLength(1)
+
+    for (let i = 0; i < 120; i++) view.update(1 / 60, held)
+
+    // Not told twice of the quality in play.
+    view.setQuality(QUALITY.high)
+    expect(pointLights(view)).toHaveLength(1)
+    view.setQuality(QUALITY.low)
+    expect(pointLights(view)).toHaveLength(0)
+    view.setQuality(QUALITY.medium)
+    expect(pointLights(view)).toHaveLength(0)
     view.dispose()
   })
 

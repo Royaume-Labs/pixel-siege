@@ -17,7 +17,7 @@ export const SETTING_RANGES = deepFreeze({
 /** Settings a player starts with. */
 export const DEFAULT_SETTINGS: Readonly<Settings> = deepFreeze({
   controls: { bindings: DEFAULT_BINDINGS, sensitivity: 1, aimSensitivity: 1, invertY: false, toggleAim: false, toggleSprint: false },
-  display: { view: "third", quality: "high", fullscreen: false, fov: 78, maxFps: 0, showFps: false, screenShake: 100, headBob: true, blood: true },
+  display: { view: "third", quality: "auto", fullscreen: false, fov: 78, maxFps: 0, showFps: false, screenShake: 100, headBob: true, blood: true },
   hud: { scale: 100, compass: true, minimap: true, crosshair: "white" },
   audio: { master: 80, effects: 80, ambience: 70, music: 60, interface: 70, muted: false, menuMuted: false },
   chat: { enabled: true, opacity: 50, fontScale: 100 },

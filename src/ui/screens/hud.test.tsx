@@ -48,6 +48,12 @@ test("names the key of each thing in reach: the station has its own", () => {
   ).toEqual(["U", "ouvrirl’établi"])
   expect(prompt({ pickup: "Fusil", station: null })).toEqual(["F", "ramasserFusil"])
   expect(prompt({ chestInReach: true, station: null })).toEqual(["F", "ouvrirle coffre"])
+  // The beacon is activated, not opened.
+  expect(
+    prompt({
+      station: { kind: "beacon", next: 2 },
+    }),
+  ).toEqual(["U", "activerla balise d’appel"])
   expect(prompt({ station: null })).toBe(null)
 })
 

@@ -14,7 +14,7 @@ import { chestStyle } from "@/game/data/loot-models"
 import { ENEMY_EVENTS } from "@/game/systems/enemies/enemy-system"
 import { LootContainer } from "@/game/systems/progression/loot-container"
 import type { Chest, Pickup } from "@/game/systems/progression/loot-system"
-import type { MirroredRun } from "@/game/systems/progression/progression-system"
+import { PROGRESSION_EVENTS, type MirroredRun } from "@/game/systems/progression/progression-system"
 import { zoneAt } from "@/game/world/royaume/zones"
 import type { Enemy } from "@/game/entities/enemy/enemy"
 import type { Player } from "@/game/entities/player/player"
@@ -69,6 +69,9 @@ export function createGuestLink(context: LinkContext): Link {
       const drop = context.drop?.()
       drop?.apply(event.state)
       if (event.skipped) drop?.skip()
+    } else if (event.type === "storm") {
+      // The host decided where the lightning strikes: the storm is played here like on its machine.
+      events.emit(PROGRESSION_EVENTS.WAVE_CALLED, { at: event.at, strikes: event.strikes })
     } else if (event.type === "end") {
       over = true
       if (event.victory) context.progression().phase = "completed"
@@ -236,6 +239,9 @@ export function createGuestLink(context: LinkContext): Link {
     vote: (mod) => {
       context.progression().voteMod(mod)
       send({ type: "vote", mod })
+    },
+    call: (at) => {
+      send({ type: "call", at })
     },
     update(dt) {
       scene.watch()

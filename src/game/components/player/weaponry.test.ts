@@ -287,6 +287,57 @@ describe("Weaponry", () => {
     expect(weaponry.take(same)).toEqual({ taken: false, dropped: null })
   })
 
+  it("gives a weapon taken up the slot of its size, whatever is in hand", () => {
+    const { registry, weaponry } = setup()
+    weaponry.pushStartingWeapon(registry.createInstance("smg"))
+    weaponry.pushStartingWeapon(registry.createInstance("pistol"))
+    weaponry.select(SIDE_SLOT)
+
+    // The pistol is thrown away: the rifle stays in hand.
+    const thrown = weaponry.drop()!
+    expect(thrown.id).toBe("pistol")
+    expect(weaponry.curW).toBe(MAIN_SLOT)
+
+    // Taken back, it returns to its slot and leaves the rifle alone.
+    expect(weaponry.take(thrown)).toEqual({ taken: true, dropped: null })
+    expect(weaponry.weapons.map((weapon) => weapon?.id)).toEqual(["smg", "pistol"])
+    expect(weaponry.curW).toBe(SIDE_SLOT)
+
+    // A big weapon in hand does not change that: a pistol still goes beside it.
+    weaponry.select(MAIN_SLOT)
+    expect(weaponry.take(registry.createInstance("magnum-revolver"))).toMatchObject({
+      taken: true,
+      dropped: { id: "pistol" },
+    })
+    expect(weaponry.weapons.map((weapon) => weapon?.id)).toEqual(["smg", "magnum-revolver"])
+
+    // A rifle taken up while the pistol is in hand replaces the rifle carried, not the pistol.
+    expect(weaponry.take(registry.createInstance("shotgun"))).toMatchObject({
+      taken: true,
+      dropped: { id: "smg" },
+    })
+    expect(weaponry.weapons.map((weapon) => weapon?.id)).toEqual(["shotgun", "magnum-revolver"])
+    expect(weaponry.curW).toBe(MAIN_SLOT)
+  })
+
+  it("gives a weapon taken up the slot of its size with nothing in hand", () => {
+    const { registry, weaponry } = setup()
+    weaponry.pushStartingWeapon(registry.createInstance("smg"))
+    const thrown = weaponry.drop()!
+    expect(thrown.id).toBe("smg")
+    expect(weaponry.current).toBeNull()
+
+    // With nothing in hand, a blade goes to its own slot, and the rifle back to its.
+    expect(weaponry.take(registry.createInstance("axe"))).toEqual({ taken: true, dropped: null })
+    expect(weaponry.weapons[0]).toBeNull()
+    expect(weaponry.weapons[1]!.id).toBe("axe")
+    expect(weaponry.curW).toBe(SIDE_SLOT)
+
+    expect(weaponry.take(thrown)).toEqual({ taken: true, dropped: null })
+    expect(weaponry.weapons.map((weapon) => weapon?.id)).toEqual(["smg", "axe"])
+    expect(weaponry.curW).toBe(MAIN_SLOT)
+  })
+
   it("resets every field", () => {
     const { registry, weaponry } = setup()
     weaponry.pushStartingWeapon(registry.createInstance("pistol"))

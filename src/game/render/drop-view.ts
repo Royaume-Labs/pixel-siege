@@ -13,10 +13,12 @@ import { ASSET_IDS } from "@/game/render/asset-registry"
 import { chase, doorYaw, film, follow, see, type DropLook } from "@/game/render/drop-camera"
 import { DropFlare } from "@/game/render/drop-flare"
 import { bakeZombie, DropHorde } from "@/game/render/drop-horde"
+import { DropLights } from "@/game/render/drop-lights"
 import { DropModels, LEAVE, pose, smooth, SOLDIER_SCALE, type Anchor, type Model, type Rig } from "@/game/render/drop-rigs"
 import { mergeStatic } from "@/game/render/merge-static"
 import type { ModelSource } from "@/game/render/model-factory"
 import type { GltfResource } from "@/game/render/model-loader"
+import type { Quality } from "@/game/render/quality"
 import { dressSoldier } from "@/game/render/soldier-look"
 
 const UNIT = 1 / 16
@@ -59,11 +61,10 @@ export class DropView {
   #loadingRigs = new Set<number>()
   #flare: DropFlare | null = null
   #horde: DropHorde | null = null
+  readonly #lights: DropLights
   #free: (x: number, z: number) => boolean
   #zombieModel: (() => Promise<GltfResource>) | undefined
   #anchors = new Map<string, Anchor>()
-  #lamp = new THREE.PointLight(0xff3020, 6, 14, 1.2)
-  #fill = new THREE.PointLight(0x9fb4d8, 2.2, 16, 1.1)
   #clock = 0
   /** Whether the local player looks through their own eyes this frame. */
   #eyes = false
@@ -74,6 +75,7 @@ export class DropView {
     heightAt,
     freeAt = () => true,
     zombie,
+    quality,
   }: {
     modelFactory: ModelSource
     system: DropSystem
@@ -82,6 +84,8 @@ export class DropView {
     freeAt?: (x: number, z: number) => boolean
     /** Model of the crowd seen from the air. */
     zombie?: (() => Promise<GltfResource>) | undefined
+    /** The quality in play, the highest without one: without its point lights, only what shines of itself does. */
+    quality?: Quality | undefined
   }) {
     this.#zombieModel = zombie
     this.#models = new DropModels(modelFactory)
@@ -91,7 +95,10 @@ export class DropView {
     this.group.name = "arrival"
     this.#craft.scale.setScalar(SOLDIER_SCALE)
     this.group.add(this.#craft, this.#sky)
-    this.group.visible = false
+    // The lights stand in the scene from here, dark; the rest waits for its models.
+    this.#craft.visible = false
+    this.#sky.visible = false
+    this.#lights = new DropLights(this.group, system, quality)
   }
 
   async load(): Promise<this> {
@@ -147,9 +154,6 @@ export class DropView {
     this.#interior = { ...interior, playing: new Map() }
     this.#exterior = exterior
     this.#craft.add(interior.root, exterior.root)
-    this.#craft.add(this.#lamp, this.#fill)
-    this.#lamp.position.set(0, 2.6, solo ? 0 : 5)
-    this.#fill.position.set(0, 2.2, solo ? -0.4 : -1)
 
     for (const member of this.#crew) this.#craft.add(member.root)
 
@@ -162,9 +166,19 @@ export class DropView {
     this.#models.owned.push(horde)
     this.#sky.add(horde.mesh)
 
-    this.group.visible = true
+    this.#craft.visible = true
+    this.#sky.visible = true
     this.loaded = true
     return this
+  }
+
+  /**
+   * The quality in play, from the settings between two frames: a light added
+   * to the scene or taken from it rebuilds every shader, which the loop never does.
+   */
+  setQuality(quality: Quality) {
+    this.#lights.setQuality(quality)
+    this.#lights.shine(this.#system.aircraft(), this.#clock, this.#craft.visible)
   }
 
   async #addRig(id: number) {
@@ -194,7 +208,7 @@ export class DropView {
     const { stage } = system.stage(system.localId)
     const hanging = stage === "canopy" || stage === "landing"
 
-    for (const { id } of actors) void this.#addRig(id)
+    for (const { id } of actors) void this.#addRig(id).catch((error: unknown) => console.warn("Cannot rig", error))
 
     for (const [id, rig] of this.#rigs) {
       if (id !== system.localId && !actors.some((actor) => actor.id === id)) {
@@ -227,6 +241,7 @@ export class DropView {
     for (const member of this.#crew) member.mixer.update(0)
 
     this.#flare!.update(system.cabinTime >= DROP[system.mode].flare, this.#clock)
+    this.#lights.shine(at, this.#clock, this.#craft.visible)
     this.#showHorde()
     this.#dressAircraft(opening)
     this.group.updateMatrixWorld(true)
@@ -253,7 +268,6 @@ export class DropView {
 
     for (const member of this.#crew) member.root.visible = !opening
 
-    this.#lamp.visible = this.#fill.visible = !opening
     const loop = (model: Model, name: string, speed = 1) => {
       const action = model.actions.get(name)
 
@@ -297,7 +311,6 @@ export class DropView {
       hold(interior, "ramp_open", t - DROP.online.orange)
     }
 
-    this.#lamp.color.setHex({ red: 0xff2a1a, orange: 0xff9a1a, green: 0x2cff55 }[system.light])
     exterior.mixer.update(dt)
     interior.mixer.update(dt)
   }
@@ -551,6 +564,8 @@ export class DropView {
     this.#flare?.clear()
 
     if (this.#horde) this.#horde.mesh.visible = false
+    // The lights of the cabin go dark, not away.
+    this.#lights.shine(this.#system.aircraft(), this.#clock, false)
   }
 
   dispose() {
@@ -558,6 +573,7 @@ export class DropView {
 
     this.disposed = true
     this.loaded = false
+    this.#lights.dispose()
 
     this.#models.dispose()
     this.#rigs.clear()

@@ -75,7 +75,11 @@ export class ColliderGrid {
   }
 
   private add(i: number, j: number): void {
-    for (const collider of this.buckets.get(key(i, j)) ?? []) {
+    const bucket = this.buckets.get(key(i, j))
+    // Most buckets around a query are empty: a list made for each would be garbage at once.
+    if (!bucket) return
+
+    for (const collider of bucket) {
       if (this.seen.has(collider)) continue
 
       this.seen.add(collider)

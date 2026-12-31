@@ -20,6 +20,7 @@ import { WARDROBE_COLLECTIONS, WARDROBE_SLOTS, type SoldierLook } from "@/game/d
 import { DropSystem } from "@/game/systems/drop/drop-system"
 import { createTestModelFactory } from "@/game/render/model-test-helper"
 import { DropView, type DropActor } from "@/game/render/drop-view"
+import { QUALITY } from "@/game/render/quality"
 
 let pipeline: Awaited<ReturnType<typeof createTestModelFactory>>
 
@@ -218,6 +219,79 @@ describe("the arrival", () => {
       expect(lines().every((part) => part.visible)).toBe(true)
       expect(camera.position.distanceTo(eye)).toBeGreaterThan(3)
 
+      view.dispose()
+    },
+    MINUTE,
+  )
+
+  it(
+    "shows its lights from the start, dark, and its models once they came",
+    async () => {
+      const system = new DropSystem({
+        mode: "online",
+        seed: "kingdom",
+        localId: LOCAL,
+        skippable: false,
+        zone: { x: 0, y: 0, z: 0 },
+      })
+      const view = new DropView({
+        modelFactory: pipeline.modelFactory,
+        system,
+        heightAt: () => 0,
+      })
+      /** The lamp, the fill, then the glow, as they stand in the scene. */
+      const lights = () => {
+        const found: THREE.PointLight[] = []
+        view.group.traverse((node) => {
+          if (node instanceof THREE.PointLight) found.push(node)
+        })
+        return found
+      }
+      const strengths = () => lights().map((light) => light.intensity)
+      const squad: DropActor[] = [
+        {
+          id: LOCAL,
+          position: { x: 0, y: 0, z: 0 },
+        },
+        {
+          id: GUEST,
+          position: { x: 3, y: 0, z: 3 },
+        },
+      ]
+      const camera = new THREE.PerspectiveCamera()
+      const play = (secondsAfterBoarding: number) => {
+        system.time = system.opening + secondsAfterBoarding
+        view.update(0.016, squad, { yaw: 0, pitch: 0 }, camera, false)
+      }
+
+      // The models are on their way: the view and its lights are in the scene, dark.
+      expect(view.group.visible).toBe(true)
+      expect(lights()).toHaveLength(3)
+      expect(strengths()).toEqual([0, 0, 0])
+
+      const loaded = view.load()
+      expect(view.loaded).toBe(false)
+      await loaded
+      expect(view.loaded).toBe(true)
+
+      play(-1)
+      expect(strengths()).toEqual([0, 0, 0])
+
+      play(1)
+      expect(strengths()).toEqual([6, 2.2, 0])
+
+      play(16)
+      expect(strengths().slice(0, 2)).toEqual([6, 2.2])
+      expect(lights()[2]!.intensity).toBeGreaterThan(0)
+
+      // Everyone is down: the cabin goes dark, the flare stays to light the ground.
+      view.clear()
+      expect(strengths().slice(0, 2)).toEqual([0, 0])
+      expect(lights()[2]!.intensity).toBeGreaterThan(0)
+      expect(lights().every((light) => light.visible)).toBe(true)
+
+      view.setQuality(QUALITY.medium)
+      expect(lights()).toHaveLength(0)
       view.dispose()
     },
     MINUTE,

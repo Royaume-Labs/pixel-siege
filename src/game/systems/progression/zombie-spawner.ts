@@ -2,6 +2,7 @@ import { ZOMBIE_FAMILIES, ZOMBIE_ROSTER, type RosterEntry } from "@/game/data/zo
 import { BASE_ZOMBIE, SPAWN_RULES } from "@/game/data/zombies/spawn-rules"
 import { GOLD_ZOMBIE_KIND } from "@/game/data/zombies/gold"
 import { ZOMBIES } from "@/game/data/zombies/index"
+import { BOSS } from "@/game/data/boss"
 import { WAVES } from "@/game/data/waves"
 import type { Draw } from "@/game/systems/progression/loot-rolls"
 
@@ -10,6 +11,15 @@ const isModelled = (id: string) => Object.hasOwn(ZOMBIES, id)
 /** Variants a wave may draw: unlocked by then, and modelled. */
 export function unlockedVariants(wave: number): RosterEntry[] {
   return ZOMBIE_ROSTER.filter(({ id, unlockWave }) => id !== BASE_ZOMBIE && unlockWave <= wave && isModelled(id))
+}
+
+/** Every kind a wave may bring, before the draws say which: what the views load ahead of the break. */
+export function kindsOfWave(wave: number): string[] {
+  const kinds = [BASE_ZOMBIE, ...unlockedVariants(wave).map(({ id }) => id)]
+
+  if (wave < WAVES.total && wave % SPAWN_RULES.goldEvery === 0) kinds.push(GOLD_ZOMBIE_KIND)
+  if (wave >= WAVES.total) kinds.push(BOSS.king, BOSS.tiger)
+  return kinds
 }
 
 function weightOf({ id, family, unlockWave }: RosterEntry, wave: number, previous: ReadonlySet<string>) {

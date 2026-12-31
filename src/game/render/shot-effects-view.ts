@@ -8,6 +8,7 @@
  */
 import * as THREE from "three"
 import { ParticlePool, type ParticlePoolOptions } from "@/game/render/particle-pool"
+import { QUALITY, type Quality } from "@/game/render/quality"
 import type { FlashLook, ShotEffects } from "@/game/data/shot-effects"
 import type { Material } from "@/game/data/sounds"
 import type { BeamFx, ParticleFx, Vec3 } from "@/game/weapons/types"
@@ -102,6 +103,8 @@ export interface ShotEffectsViewOptions {
   surfaceAt?: (from: Vec3, to: Vec3) => Material | null
   heightAt?: (x: number, z: number) => number
   random?: () => number
+  /** The quality in play, the highest without one: without its point lights the flash lights nothing. */
+  quality?: Quality
 }
 
 const glow = (colour = 0xffffff) =>
@@ -151,7 +154,8 @@ export class ShotEffectsView {
   readonly #petals: THREE.Mesh[] = []
   readonly #tongues: THREE.Mesh[] = []
   readonly #heart: THREE.Mesh
-  readonly #light = new THREE.PointLight(0xffa645, 0, FLASH_RANGE)
+  /** Dark between two shots, never out of the scene: a light that comes or goes rebuilds every shader. None without the point lights of the quality. */
+  #light: THREE.PointLight | null = null
   readonly #geometries: THREE.BufferGeometry[]
   readonly #materials: THREE.Material[] = []
   readonly #tracers: Tracer[] = []
@@ -202,7 +206,8 @@ export class ShotEffectsView {
     }
 
     this.#flash.visible = false
-    this.group.add(this.#flash, this.#light)
+    this.group.add(this.#flash)
+    this.setQuality(options.quality ?? QUALITY.high)
 
     for (let i = 0; i < TRACERS; i++) {
       const material = glow()
@@ -263,6 +268,16 @@ export class ShotEffectsView {
     this.#pending.push(shot)
   }
 
+  /** From the settings, between two frames: a light coming into the scene or leaving it rebuilds every shader, which the loop never does. */
+  setQuality(quality: Quality) {
+    if (quality.pointLights === !!this.#light) return
+
+    this.#light?.removeFromParent()
+    this.#light?.dispose()
+    this.#light = quality.pointLights ? new THREE.PointLight(0xffa645, 0, FLASH_RANGE) : null
+    if (this.#light) this.group.add(this.#light)
+  }
+
   /** @param held The weapon in view: where its barrel ends and ejects. */
   update(dt: number, held: HeldWeapon | null, projectiles: readonly Flying[] = []) {
     const muzzle = held?.locate("muzzle", this.#muzzle) ?? null
@@ -270,10 +285,12 @@ export class ShotEffectsView {
     this.#flashLeft -= dt
     // Without a held weapon the flash stays where the shot left from.
     this.#flash.visible = this.#flashLeft > 0 && (!!muzzle || !held)
-    if (this.#flashLeft <= 0) this.#light.intensity = 0
-    else if (muzzle) {
+
+    if (muzzle && this.#flashLeft > 0) {
       this.#flash.position.copy(muzzle).addScaledVector(this.#aim, FLASH_AHEAD)
     }
+
+    if (this.#light && this.#flashLeft <= 0) this.#light.intensity = 0
     this.#moveTracers(dt)
 
     for (const shot of this.#pending) this.#draw(shot, muzzle, ejector)
@@ -301,7 +318,7 @@ export class ShotEffectsView {
     this.#sparks.dispose()
     this.#debris.dispose()
     this.#smoke.dispose()
-    this.#light.dispose()
+    this.#light?.dispose()
   }
 
   #draw(shot: Shot, muzzle: Vec3 | null, ejector: Vec3 | null) {
@@ -365,9 +382,9 @@ export class ShotEffectsView {
       tongue.scale.set(look.width * swell, look.length * swell, look.width)
     }
 
-    this.#light.color.setHex(look.outer)
-    this.#light.intensity = look.light * swell
-    this.#light.position.copy(at).addScaledVector(this.#aim, LIGHT_AHEAD)
+    this.#light?.color.setHex(look.outer)
+    this.#light?.position.copy(at).addScaledVector(this.#aim, LIGHT_AHEAD)
+    if (this.#light) this.#light.intensity = look.light * swell
 
     for (let i = 0; i < look.sparks; i++) {
       this.#spray(this.#sparks, at, this.#aim, 7, 0.6, 0.09, look.outer, 6)

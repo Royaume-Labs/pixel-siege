@@ -180,8 +180,10 @@ describe.skipIf(!TEST_DATABASE_URL)("the Discord bot", () => {
     expect(type).toBe(4)
     expect(data.flags).toBe(1 << 15)
     // Every mode counts in the numbers, and no victory is shown: a chapter is too long to be won yet.
-    expect(texts[0]).toBe(`## Pixel Siege en chiffres\nJoueurs : **2** · Parties : **1** · Zombies tués : **${nf.format(5900)}**`)
-    expect(texts[1]).toBe("### Les meilleurs, en solo\nTueur : **Gaël** — 900 zombies\nVagues : **Gaël** — vague 12")
+    expect(texts[0]).toBe("## 📊 Pixel Siege en chiffres")
+    expect(texts[1]).toBe("-# Tous modes confondus")
+    expect(texts[2]).toBe(`👥 Joueurs : **2**\n🕹️ Parties : **1**\n🧟 Zombies tués : **${nf.format(5900)}**`)
+    expect(texts[3]).toBe("### 🏅 Les meilleurs, en solo\n🎯 Tueur : **Gaël** — 🧟 900 zombies\n🏅 Vagues : **Gaël** — 🌊 vague 12")
   })
 
   it("answers the leaderboard, and switches its board or its mode when a tab is clicked", async () => {
@@ -210,8 +212,9 @@ describe.skipIf(!TEST_DATABASE_URL)("the Discord bot", () => {
     const texts = textsOf(first.data.components).join("\n")
 
     // Alone first: it is what a player proves on their own.
-    expect(texts).toContain("## Classement — Zombies · Solo")
-    expect(texts).toContain(`1. **Gaël** — 30 zombies\n2. **Autre** — 20 zombies`)
+    expect(texts).toContain("## 🏆 Classement")
+    expect(texts).toContain("-# 🧟 Zombies · ⚔️ Solo")
+    expect(texts).toContain(`🥇 **Gaël** — 🧟 30 zombies\n🥈 **Autre** — 🧟 20 zombies`)
     expect(buttonsOf(first.data.components).map(({ label, disabled }) => ({ label, disabled }))).toEqual([
       { label: "Zombies", disabled: true },
       { label: "Vagues", disabled: false },
@@ -227,12 +230,12 @@ describe.skipIf(!TEST_DATABASE_URL)("the Discord bot", () => {
         member: {
           user: { id: "1", username: "u", global_name: "Gaël" },
         },
-        data: { component_type: 2, custom_id: "classement:solo:vagues" },
+        data: { component_type: 2, custom_id: "classement:solo:vagues:board" },
       }),
     )
     expect(switched.type).toBe(7)
-    expect(textsOf(switched.data.components).join("\n")).toContain("## Classement — Vagues · Solo")
-    expect(textsOf(switched.data.components).join("\n")).toContain("1. **Autre** — vague 55")
+    expect(textsOf(switched.data.components).join("\n")).toContain("-# 🌊 Vagues · ⚔️ Solo")
+    expect(textsOf(switched.data.components).join("\n")).toContain("🥇 **Autre** — 🌊 vague 55")
 
     // A click on the mode: a wave reached in a squad is not one reached alone.
     const squad = await answered(
@@ -241,14 +244,14 @@ describe.skipIf(!TEST_DATABASE_URL)("the Discord bot", () => {
         member: {
           user: { id: "1", username: "u", global_name: "Gaël" },
         },
-        data: { component_type: 2, custom_id: "classement:multiplayer:zombies" },
+        data: { component_type: 2, custom_id: "classement:multiplayer:zombies:mode" },
       }),
     )
 
     const inSquad = textsOf(squad.data.components).join("\n")
-    expect(inSquad).toContain("## Classement — Zombies · Multijoueur")
-    expect(inSquad).toContain("1. **Autre** — 400 zombies")
-    expect(inSquad).not.toContain("Gaël** — 30 zombies")
+    expect(inSquad).toContain("-# 🧟 Zombies · 🤝 Multijoueur")
+    expect(inSquad).toContain("🥇 **Autre** — 🧟 400 zombies")
+    expect(inSquad).not.toContain("Gaël** — 🧟 30 zombies")
 
     // A click on the profile button: a new message, the profile of whoever clicked.
     const mine = await answered(
@@ -261,7 +264,7 @@ describe.skipIf(!TEST_DATABASE_URL)("the Discord bot", () => {
       }),
     )
     expect(mine.type).toBe(4)
-    expect(textsOf(mine.data.components)[0]).toBe("## Gaël")
+    expect(textsOf(mine.data.components)[0]).toBe("## 🪖 Gaël")
   })
 
   it("answers the profile of the one who asked, or of the member named, with what they wear and did in each mode", async () => {
@@ -291,14 +294,14 @@ describe.skipIf(!TEST_DATABASE_URL)("the Discord bot", () => {
     expect(self.data.flags).toBe(1 << 15)
     // The accent of the card is the rarity of the outfit: the pirates are rare.
     expect(self.data.components[0]!.accent_color).toBe(0x2d7fe0)
-    expect(texts).toContain("## Gaël")
+    expect(texts).toContain("## 🪖 Gaël")
     // Alone, and in a squad: two statistics, never one mixed.
-    expect(texts).toContain("### Solo\nZombies tués : **8** · N° 1\nMeilleure vague : **66** · N° 1 · Parties : **1**")
-    expect(texts).toContain("### Multijoueur\nZombies tués : **80** · N° 1\nMeilleure vague : **400** · N° 1 · Parties : **0**")
+    expect(texts).toContain("### ⚔️ Solo\n🧟 Zombies tués : **8** · N° 1\n🌊 Meilleure vague : **66** · N° 1\n🎮 Parties : **1**")
+    expect(texts).toContain("### 🤝 Multijoueur\n🧟 Zombies tués : **80** · N° 1\n🌊 Meilleure vague : **400** · N° 1\n🎮 Parties : **0**")
     expect(texts).not.toContain("Victoires")
     expect(texts).toContain("**Corsaire** — Rare")
     expect(texts).toContain("Casque : Tricorne de corsaire")
-    expect(texts).toContain("M4A1 — Forêt Ancienne (Rare)")
+    expect(texts).toContain("**M4A1** — Forêt Ancienne (Rare)")
     // The avatar and the portrait, as the two pictures of the card.
     expect(mediaOf(self.data.components)).toContain("https://cdn.discordapp.com/avatars/42/hash.png?size=256")
     expect(mediaOf(self.data.components).some((media) => media.startsWith("https://play.example/api/portraits/42.png?v="))).toBe(true)
@@ -323,10 +326,10 @@ describe.skipIf(!TEST_DATABASE_URL)("the Discord bot", () => {
 
     const theirs = textsOf(other.data.components).join("\n")
 
-    expect(theirs).toContain("## Autre")
+    expect(theirs).toContain("## 🪖 Autre")
     // Autre killed three zombies alone, and never played in a squad: only what they did is said.
-    expect(theirs).toContain("### Solo\nZombies tués : **3** · N° 2\nMeilleure vague : **0** · Parties : **0**")
-    expect(theirs).not.toContain("### Multijoueur")
+    expect(theirs).toContain("### ⚔️ Solo\n🧟 Zombies tués : **3** · N° 2\n🌊 Meilleure vague : **0**\n🎮 Parties : **0**")
+    expect(theirs).not.toContain("### 🤝 Multijoueur")
     expect(theirs).toContain("Tenue de base du Royaume")
     expect(theirs).toContain("Toutes les armes au skin Standard.")
   })
@@ -352,7 +355,7 @@ describe.skipIf(!TEST_DATABASE_URL)("the Discord bot", () => {
 
     // A soldier who never fought, with money on the bank.
     expect(texts).toContain("Ce soldat n’a pas encore combattu.")
-    expect(texts).toContain(`Solde : **${nf.format(1234)} ROY**`)
+    expect(texts).toContain(`## 🪙 ${nf.format(1234)} ROY`)
   })
 
   it("answers failure quietly, to the runner alone", async () => {
@@ -385,7 +388,57 @@ describe.skipIf(!TEST_DATABASE_URL)("the Discord bot", () => {
     )
 
     expect(textsOf(data.components).join("\n")).toContain("ABCDE")
-    expect(buttonsOf(data.components)).toContainEqual({ type: 2, style: 5, label: "Rejoindre la partie", url: "https://play.example/?code=ABCDE" })
+    expect(buttonsOf(data.components)).toContainEqual({
+      type: 2,
+      style: 5,
+      label: "Rejoindre la partie",
+      url: "https://play.example/?code=ABCDE",
+      emoji: { name: "🎮" },
+    })
+  })
+
+  it("names the commands of the bot as clickable mentions when Discord gave their ids", async () => {
+    const store = await testing.open()
+
+    const bot = createDiscordBot("bot-token", "https://play.example", store, { fetch: discord as unknown as typeof fetch, gateway: false })
+    stops.push(async () => {
+      bot.stop()
+      await store.close()
+    })
+
+    const ids = { stats: "101", jouer: "102", maintenance: "103", classement: "104", profil: "105", aide: "106" }
+    discord
+      .mockResolvedValueOnce(Response.json({ id: "777", verify_key: verifyKey }))
+      .mockResolvedValueOnce(Response.json(Object.entries(ids).map(([name, id]) => ({ id, name }))))
+    await bot.start()
+
+    const url = await served(bot)
+
+    const help = await answered(
+      await ask(url, {
+        type: 2,
+        data: { name: "aide" },
+      }),
+    )
+
+    const text = textsOf(help.data.components).join("\n")
+
+    expect(text).toContain("</profil:105>")
+    expect(text).toContain("</classement:104>")
+    expect(text).toContain("</stats:101>")
+    expect(text).toContain("</jouer:102>")
+    expect(text).toContain("</aide:106>")
+
+    // Without their ids, the commands keep their names.
+    const plain = await startedBot()
+
+    const fallback = await answered(
+      await ask(await served(plain.bot), {
+        type: 2,
+        data: { name: "aide" },
+      }),
+    )
+    expect(textsOf(fallback.data.components).join("\n")).toContain("/profil `[membre]`")
   })
 
   it("answers a command that came over the gateway", async () => {
@@ -506,7 +559,15 @@ describe.skipIf(!TEST_DATABASE_URL)("the Discord bot", () => {
     expect(mediaOf(said.components)).toEqual(["https://cdn.example/a.png?size=128"])
     expect(container.components!.at(-1)).toEqual({
       type: 1,
-      components: [{ type: 2, style: 5, label: "Rejoindre la partie", url: "https://play.example/?code=ABCDE" }],
+      components: [
+        {
+          type: 2,
+          style: 5,
+          label: "Rejoindre la partie",
+          url: "https://play.example/?code=ABCDE",
+          emoji: { name: "🎮" },
+        },
+      ],
     })
 
     bot.playersChanged("ABCDE", [member, other])

@@ -16,10 +16,12 @@ export interface StationScreenProps {
   seconds?: number | null
   multiplayer?: boolean
   onBuy: (order: StationOrder) => void
+  /** The beacon: the next wave starts at once. */
+  onCall: () => void
   onClose: () => void
 }
 
-const TITLES = { supply: "RAVITAILLEMENT", workbench: "ÉTABLI", armory: "ARMURERIE" }
+const TITLES = { supply: "RAVITAILLEMENT", workbench: "ÉTABLI", armory: "ARMURERIE", beacon: "BALISE D’APPEL" }
 
 const Price = ({ value }: { value: number }) => (
   <span className="ui-shop__price">
@@ -41,9 +43,10 @@ export function Tiers({ level, levels }: { level: number; levels: number }) {
 
 /**
  * What the station the player stands at sells. A card is picked first, then
- * bought with the button under the cards: nothing is paid on one click.
+ * bought with the button under the cards: nothing is paid on one click. The
+ * beacon sells nothing: it calls the next wave.
  */
-export function StationScreen({ station, credits, seconds = null, multiplayer = false, onBuy, onClose }: StationScreenProps) {
+export function StationScreen({ station, credits, seconds = null, multiplayer = false, onBuy, onCall, onClose }: StationScreenProps) {
   const rootRef = useRef<HTMLDivElement>(null)
   const [picked, setPicked] = useState<string | null>(null)
   const [slot, setSlot] = useState(0)
@@ -53,6 +56,30 @@ export function StationScreen({ station, credits, seconds = null, multiplayer = 
   const short = (price: number) => credits !== null && credits < price
   const balance = `${credits === null ? "?" : formatNumber(credits)} ROY`
   const title = TITLES[station.kind]
+  const veil = multiplayer ? "dim" : "blur"
+  const hints = [{ keys: "Échap", label: "Fermer" }]
+
+  if (station.kind === "beacon") {
+    return (
+      <Screen label={title} veil={veil} className="ui-screen--centered" hints={hints}>
+        <Heading
+          level={1}
+          title={title}
+          subtitle={`Vague ${formatNumber(station.next)} à l’appel${seconds === null ? "" : `, sinon dans ${formatNumber(seconds)} s`}`}
+        />
+        <div ref={rootRef} className="ui-station ui-station--beacon">
+          <p className="ui-note">La pause s’achève : la vague part sur-le-champ, et ses premiers zombies remontent du sol là où la foudre frappera.</p>
+          {multiplayer && <p className="ui-note">L’escouade entière passe à la vague suivante.</p>}
+          <div className="ui-station__row">
+            <Button variant="primary" onClick={onCall}>
+              APPELER LA VAGUE
+            </Button>
+            <Button onClick={onClose}>Fermer</Button>
+          </div>
+        </div>
+      </Screen>
+    )
+  }
 
   const weapon = station.kind === "workbench" ? (station.weapons.find((carried) => carried.slot === slot) ?? station.weapons[0]) : undefined
 
@@ -105,7 +132,7 @@ export function StationScreen({ station, credits, seconds = null, multiplayer = 
   }
 
   return (
-    <Screen label={title} veil={multiplayer ? "dim" : "blur"} className="ui-screen--centered" hints={[{ keys: "Échap", label: "Fermer" }]}>
+    <Screen label={title} veil={veil} className="ui-screen--centered" hints={hints}>
       <Heading level={1} title={title} subtitle={seconds === null ? balance : `${balance} · vague dans ${seconds} s`} />
       <div ref={rootRef} className="ui-station">
         {station.kind === "workbench" && (

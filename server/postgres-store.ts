@@ -1,22 +1,21 @@
 /*
  * The store of `game-store.ts`, in PostgreSQL through Drizzle. Every call runs
  * alone: a cap is read before the row that fills it is written, and two callers
- * must not both find room for one more. The statistics live in
- * `telemetry-store.ts` and the progression in `progression-store.ts`, on the
- * same queue.
+ * must not both find room for one more. The counters of the game are in
+ * `postgres-counters.ts`, the progression in `progression-store.ts` and the
+ * quests in `quest-store.ts`, on the same connection and the same queue.
  */
 import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes } from "node:crypto"
-import { and, count, desc, eq, isNull, lt, min, or, sql } from "drizzle-orm"
+import { and, desc, eq, isNull, lt, min, or, sql } from "drizzle-orm"
 import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres"
 import { Pool } from "pg"
-import type { ChapterStats } from "@/shared/types/stats"
-import { DAY, MAX_GAMES, MAX_PLAYERS, MAX_PURCHASE_ROWS, MAX_ROOMS, MAX_SKIN_ROWS, type GameStore, type GameStoreOptions } from "./game-store.ts"
+import { DAY, MAX_GAMES, MAX_PURCHASE_ROWS, MAX_ROOMS, MAX_SKIN_ROWS, type GameStore, type GameStoreOptions } from "./game-store.ts"
+import { counters } from "./postgres-counters.ts"
 import { CREATE_TABLES, MIGRATE_TABLES } from "./postgres-schema.ts"
 import { progressionStore } from "./progression-store.ts"
 import { questStore } from "./quest-store.ts"
-import { games, maintenance, meta, portraits, progress, rooms, royBudget, royDays, royOrders, royPurchases, royRuns, skins, wardrobe, wardrobeGifts, worn, wornLook } from "./schema.ts"
+import { games, maintenance, meta, portraits, rooms, royBudget, royDays, royOrders, royPurchases, royRuns, skins, wardrobe, wardrobeGifts, worn, wornLook } from "./schema.ts"
 import { greatest, type StoreContext } from "./store-tools.ts"
-import { telemetryStore } from "./telemetry-store.ts"
 
 /** The database may still be starting when the server comes up. */
 const CONNECT_ATTEMPTS = 30
@@ -139,8 +138,9 @@ export const openPostgresStore = async (url: string, options: PostgresStoreOptio
 
   const context: StoreContext = { db, now, key, alone, write, changed }
 
+
   return {
-    ...telemetryStore(context),
+    ...counters(context),
     ...progressionStore(context),
     ...questStore(context),
     skins: (player, currency) =>
@@ -484,42 +484,6 @@ export const openPostgresStore = async (url: string, options: PostgresStoreOptio
       alone(async () => {
         await db.insert(meta).values({ name, value }).onConflictDoNothing({ target: meta.name })
         return (await db.select({ value: meta.value }).from(meta).where(eq(meta.name, name)))[0]!.value
-      }),
-    recordProgress: (chapter, player, wave, completed) =>
-      alone(async () => {
-        const stored = key(player)
-        const known = await db.$count(progress, and(eq(progress.chapter, chapter), eq(progress.player, stored)))
-
-        if (known === 0 && (await db.$count(progress)) >= MAX_PLAYERS) return
-
-        await db
-          .insert(progress)
-          .values({ chapter, player: stored, wave, completed: Number(completed) })
-          .onConflictDoUpdate({
-            target: [progress.chapter, progress.player],
-            set: { wave: greatest(progress.wave, wave), completed: greatest(progress.completed, Number(completed)) },
-          })
-      }),
-    chapterStats: (chapter) =>
-      alone(async () => {
-        const stats: ChapterStats = {
-          players: 0,
-          completed: 0,
-          waves: [],
-        }
-
-        for (const row of await db
-          .select({ wave: progress.wave, players: count(), completed: sql<number>`sum(${progress.completed})`.mapWith(Number) })
-          .from(progress)
-          .where(eq(progress.chapter, chapter))
-          .groupBy(progress.wave)
-          .orderBy(progress.wave)) {
-          stats.players += row.players
-          stats.completed += row.completed
-          stats.waves.push([row.wave, row.players])
-        }
-
-        return stats
       }),
     close: () => pool.end().then(() => undefined),
   }

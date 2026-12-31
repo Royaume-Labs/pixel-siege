@@ -5,6 +5,7 @@ import type { Rejoin } from "@/game/systems/multiplayer/checkpoint"
 import type { BodyZone, WoundHit } from "@/game/entities/enemy/wounds"
 import type { ChestContent } from "@/game/systems/progression/loot-rolls"
 import type { ProjectileInput } from "@/game/systems/combat/projectile-system"
+import type { Storm } from "@/game/systems/progression/progression-system"
 import type { BeamFx, ParticleFx } from "@/game/weapons/types"
 import type { Row } from "@/game/net/world-delta"
 import type { DropMirror } from "@/game/systems/drop/drop-system"
@@ -62,11 +63,18 @@ export type VoteAction = {
   mod: string
 }
 
+/** A player asks the host for the next wave, from the beacon they stand at. */
+export type CallAction = {
+  type: "call"
+  at: Point
+}
+
 /** Player to host. */
 export type GuestMessage =
   | { type: "ready" }
   | PauseAction
   | VoteAction
+  | CallAction
   | {
       type: "pose"
       row: Row
@@ -131,5 +139,7 @@ export type HostEvent =
       state: DropMirror
       skipped: boolean
     }
+  /** The beacon called the wave: every machine draws its light and lightning. */
+  | ({ type: "storm" } & Storm)
   | (PauseAction & { from: number })
   | (SceneAction & { from: number })

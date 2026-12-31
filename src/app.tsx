@@ -14,6 +14,7 @@ import { useProgression } from "@/app/use-progression"
 import { DROP_SEEN, useRunFlow } from "@/app/use-run-flow"
 import { useRunRecords } from "@/app/use-run-records"
 import { useRoomCode } from "@/app/use-room-code"
+import * as previews from "@/game/core/game-previews"
 import { useTalk } from "@/app/use-talk"
 import { useWardrobeSale } from "@/app/use-wardrobe-sale"
 import { GAME_STATES } from "@/game/core/constants"
@@ -42,6 +43,7 @@ import { useQuests } from "@/ui/hooks/use-quests"
 import type { DiscordProfile } from "@/ui/hooks/use-discord-session"
 import { useDropMusic } from "@/ui/hooks/use-drop-music"
 import { useGameState } from "@/ui/hooks/use-game-state"
+import { tellGpu } from "@/ui/hooks/machine-gpu"
 import { useKeyLabels } from "@/ui/hooks/use-key-labels"
 import { lastCode } from "@/ui/hooks/use-lobby"
 import { useMaintenance } from "@/ui/hooks/use-maintenance"
@@ -87,6 +89,10 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
     profileKnown: !player.pending,
     reportXp: player.profile ? player.reportXp : undefined,
   })
+  // The settings screen advises a quality from what the game read of the machine.
+  useEffect(() => {
+    if (game) tellGpu(game.gpu)
+  }, [game])
   const [settings, setSettings] = useSettings()
   const keyLabel = useKeyLabels()
   const savedWardrobe = useWardrobe()
@@ -108,7 +114,7 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
 
     return `/api/portraits/${profile.id}.png?v=${at.toString(36)}`
   }, [profile, worn.look])
-  const createHandsPreview = useCallback((canvas: HTMLCanvasElement) => game!.createHandsPreview(canvas), [game])
+  const createHandsPreview = useCallback((canvas: HTMLCanvasElement) => previews.createHandsPreview(game!, canvas), [game])
   const createShowcase = useCallback((canvas: HTMLCanvasElement) => createModelShowcase(canvas, game!.modelFactory), [game])
   const state = useGameState(game)
   const bestiary = bestiaryEntries(useBestiary())
@@ -293,6 +299,7 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
           seconds={live.run?.breakSeconds}
           multiplayer={!!lobby}
           onBuy={(order) => void game!.shop.buy(order)}
+          onCall={() => game!.callWave()}
           onClose={() => game!.closeShop()}
         />
       )}

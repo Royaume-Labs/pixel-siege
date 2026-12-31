@@ -55,7 +55,8 @@ describe("scripts", () => {
 
   const script = (name: string, ...args: string[]) => spawnSync(process.execPath, [join(import.meta.dirname, name), ...args], { cwd: folder, encoding: "utf8" })
 
-  it("checks without writing, then writes", () => {
+  // Spawns the formatter as a process of its own, thrice: under a whole suite running at once, that outlasts the default.
+  it("checks without writing, then writes", { timeout: 60_000 }, () => {
     const file = join(folder, "source.ts")
     writeFileSync(file, "const a={b:1};")
     expect(script("format.ts", "source.ts").status).toBe(1)

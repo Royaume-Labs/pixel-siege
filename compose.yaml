@@ -35,7 +35,9 @@ services:
       BOT_TOKEN: ${BOT_TOKEN:-}
       # The Discord id allowed to open and close the game with /maintenance.
       MAINTENANCE_ADMIN_ID: ${MAINTENANCE_ADMIN_ID:-504392983244832780}
-      # The channel where the bot says a new version (docs/hosting.md).
+      # The channels where the bot says a new version, several separated by
+      # commas: each is found by its id, on whichever server the bot is
+      # (docs/hosting.md).
       CHANGELOG_CHANNEL_ID: ${CHANGELOG_CHANNEL_ID:-}
       # Left empty, a pair is drawn at the first start for the relay below.
       TURN_USERNAME: ${TURN_USERNAME:-}

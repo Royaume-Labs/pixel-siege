@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type RefObject } from "react"
 import { CORE_EVENTS, GAME_STATES, type GameState } from "@/game/core/constants"
 import { Game } from "@/game/core/game"
+import { createWardrobePreview } from "@/game/core/game-previews"
 import type { DifficultyId } from "@/game/data/difficulties"
 import { DEFAULT_LOOK, WARDROBE_COLLECTIONS, WARDROBE_SLOTS } from "@/game/data/wardrobe"
 import type { RoyWallet } from "@/game/net/roy-wallet"
@@ -327,7 +328,7 @@ export function useGame(canvasRef: RefObject<HTMLCanvasElement | null>, { maps, 
       slots: WARDROBE_SLOTS,
       collections: WARDROBE_COLLECTIONS,
       defaults: DEFAULT_LOOK,
-      createPreview: (canvas) => created.createWardrobePreview(canvas),
+      createPreview: (canvas) => createWardrobePreview(created, canvas),
     })
 
     if (import.meta.env.DEV) {

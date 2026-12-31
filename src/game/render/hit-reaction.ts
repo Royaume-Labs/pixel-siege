@@ -17,6 +17,8 @@ type Lit = THREE.Material & { emissive?: THREE.Color }
 /** Flashing copies of the materials, shared by every monster. */
 export class FlashPaints {
   #copies = new Map<THREE.Material, THREE.Material>()
+  /** The copies of a list of materials, made once for that list: a mesh with many flashes again and again. */
+  #lists = new WeakMap<readonly Lit[], THREE.Material[]>()
 
   of(material: Lit): THREE.Material {
     if (!material.emissive) return material
@@ -35,19 +37,44 @@ export class FlashPaints {
     return copy
   }
 
+  /** What `of` is of one material, of the materials of a mesh that has many. */
+  ofAll(materials: readonly Lit[]): THREE.Material[] {
+    let copies = this.#lists.get(materials)
+
+    if (!copies) {
+      copies = materials.map((material) => this.of(material))
+      this.#lists.set(materials, copies)
+    }
+
+    return copies
+  }
+
   dispose() {
     for (const copy of this.#copies.values()) copy.dispose()
 
     this.#copies.clear()
+    this.#lists = new WeakMap()
   }
 }
 
 export class HitReaction {
   readonly #paints: FlashPaints
-  #painted: [THREE.Mesh, THREE.Material | THREE.Material[]][] = []
+  /** The meshes of the body and what each wore, to be given back: filled in place, never rebuilt. */
+  readonly #meshes: THREE.Mesh[] = []
+  readonly #worn: (THREE.Material | THREE.Material[])[] = []
   #flash = 0
   #wait = 0
   #pending = 0
+  /** Bound once: one made for each flash would be one more thing for the collector. */
+  readonly #paint = (node: THREE.Object3D) => {
+    const mesh = node as THREE.Mesh
+
+    if (!mesh.isMesh) return
+
+    this.#meshes.push(mesh)
+    this.#worn.push(mesh.material)
+    mesh.material = Array.isArray(mesh.material) ? this.#paints.ofAll(mesh.material) : this.#paints.of(mesh.material)
+  }
 
   constructor(paints: FlashPaints) {
     this.#paints = paints
@@ -82,22 +109,14 @@ export class HitReaction {
 
   /** Gives the body back its own materials. */
   restore() {
-    for (const [mesh, material] of this.#painted) mesh.material = material
+    for (let i = 0; i < this.#meshes.length; i++) this.#meshes[i]!.material = this.#worn[i]!
 
-    this.#painted.length = 0
+    this.#meshes.length = 0
+    this.#worn.length = 0
   }
 
   #tint(body: THREE.Object3D) {
     this.restore()
-    body.traverse((node) => {
-      const mesh = node as THREE.Mesh
-
-      if (!mesh.isMesh) return
-
-      this.#painted.push([mesh, mesh.material])
-      mesh.material = Array.isArray(mesh.material)
-        ? mesh.material.map((material) => this.#paints.of(material))
-        : this.#paints.of(mesh.material)
-    })
+    body.traverse(this.#paint)
   }
 }
