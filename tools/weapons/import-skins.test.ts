@@ -357,6 +357,6 @@ describe("importSkins", () => {
   })
 
   it("wants the folder of the delivery on the command line", () => {
-    expect(() => execFileSync(process.execPath, ["--import", "./server/alias.mjs", TOOL], { cwd: ROOT })).toThrow(/Missing the skins folder/)
+    expect(() => execFileSync(process.execPath, ["--import", "./server/alias.ts", TOOL], { cwd: ROOT })).toThrow(/Missing the skins folder/)
   })
 })

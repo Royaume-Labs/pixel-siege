@@ -3,7 +3,7 @@
  * the boosts of XP as their Blockbench scenes render them, into the pictures
  * the game serves, and the list of the ones it has.
  *
- *   node --import ./server/alias.mjs tools/cosmetics/import-cosmetics.ts <cosmetics folder>
+ *   node --import ./server/alias.ts tools/cosmetics/import-cosmetics.ts <cosmetics folder>
  *
  * The delivery lists its files in `cosmetics.json`, an entry a picture, with
  * the ids of `shot-finishes.ts` and of `boosts.ts`; its other kinds are not
@@ -120,7 +120,7 @@ const hex = (colour: number) => `#${colour.toString(16).padStart(6, "0")}`
 const key = ({ x, y, width, height }: Box) => `${x},${y} ${width}x${height}`
 
 /** The bytes of one PNG of the delivery, refusing anything else. */
-function png(file: string, from: string): Buffer {
+const png = (file: string, from: string): Buffer => {
   const path = resolve(from, file)
 
   if (!path.startsWith(from + sep)) throw new Error(`Outside the delivery: ${file}`)
@@ -133,7 +133,7 @@ function png(file: string, from: string): Buffer {
 }
 
 /** The Blockbench scene of a picture, beside it in the delivery, every name in it English: what `art/` keeps. */
-function source(file: string, from: string): Buffer {
+const source = (file: string, from: string): Buffer => {
   const bytes = readFileSync(resolve(from, file.replace(/\.png$/, ".bbmodel")))
   const model = JSON.parse(bytes.toString("utf8")) as {
     name?: string
@@ -161,14 +161,14 @@ function source(file: string, from: string): Buffer {
  * the middle, pixels neither shown nor hidden; and, for a kind with colours,
  * a colour missing, pixels in a colour of their own.
  */
-function look(
+const look = (
   id: string,
   image: Image,
   colours: ReadonlySet<number> | null,
 ): {
   measured: Measured | null
   faults: string[]
-} {
+} => {
   const { width, height, data } = image
   const shown = new Set<number>()
   let left = width
@@ -232,7 +232,7 @@ function look(
 }
 
 /** The subject alone, cut out of the picture: the same pixels, nothing scaled nor moved. */
-function cut(image: Image, box: Box): Buffer {
+const cut = (image: Image, box: Box): Buffer => {
   const data = new Uint8Array(box.width * box.height * 4)
 
   for (let row = 0; row < box.height; row++) {
@@ -244,7 +244,7 @@ function cut(image: Image, box: Box): Buffer {
 }
 
 /** The box most of the sound pictures hold their subject in; a tie goes to the first of the delivery. */
-function shared(sound: Measured[]): Box {
+const shared = (sound: Measured[]): Box => {
   const counts = new Map<
     string,
     {
@@ -264,7 +264,7 @@ function shared(sound: Measured[]): Box {
 }
 
 /** Takes the pictures of one kind: the sound ones are cut and written with their scenes, the others are said. */
-function take(kind: string, known: Kind, entries: Entry[], from: string, pictures: string, sources: string, catalogues: string): Imported {
+const take = (kind: string, known: Kind, entries: Entry[], from: string, pictures: string, sources: string, catalogues: string): Imported => {
   const sound: {
     measured: Measured
     image: Image
@@ -333,7 +333,7 @@ function take(kind: string, known: Kind, entries: Entry[], from: string, picture
 }
 
 /** Imports the cosmetics of a delivery, a kind at a time; what each gave. */
-export function importCosmetics(root: string, { pictures = PICTURES, sources = SOURCES, catalogues: written = CATALOGUES }: ImportPaths = {}) {
+export const importCosmetics = (root: string, { pictures = PICTURES, sources = SOURCES, catalogues: written = CATALOGUES }: ImportPaths = {}) => {
   const from = resolve(root)
   const entries = JSON.parse(readFileSync(join(from, "cosmetics.json"), "utf8")) as Entry[]
   const done: Record<string, Imported> = {}

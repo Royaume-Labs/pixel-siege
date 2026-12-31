@@ -6,11 +6,11 @@
 import { append, decode, emptyShape, Glb, KINDS, kindOf, type Gltf, type Node } from "./glb-merge.ts"
 
 /** Names of the piece groups, and the cubes under each. */
-export function piecesOf(gltf: Gltf) {
+export const piecesOf = (gltf: Gltf) => {
   return gltf.nodes.filter(({ name }) => name.includes("__"))
 }
 
-export function writePieces(
+export const writePieces = (
   path: string,
   source: {
     gltf: Gltf
@@ -18,7 +18,7 @@ export function writePieces(
   },
   /** The id of the game for the id of a piece as the export names it; itself when none. */
   rename: (piece: string) => string = (piece) => piece,
-) {
+) => {
   const { gltf, data } = source
   const glb = new Glb()
   const nodes: Node[] = []

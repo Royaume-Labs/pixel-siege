@@ -4,11 +4,12 @@
  * without extension takes the extensions of the files of `src/`.
  */
 import { statSync } from "node:fs"
+import type { ResolveHook } from "node:module"
 
 const SRC = new URL("../src/", import.meta.url)
 const SUFFIXES = ["", ".ts", ".tsx", ".json", "/index.ts"]
 
-export async function resolve(specifier, context, nextResolve) {
+export const resolve: ResolveHook = async (specifier, context, nextResolve) => {
   if (!specifier.startsWith("@/")) return nextResolve(specifier, context)
 
   for (const suffix of SUFFIXES) {
@@ -16,7 +17,7 @@ export async function resolve(specifier, context, nextResolve) {
     if (statSync(url, { throwIfNoEntry: false })?.isFile()) return nextResolve(url.href, context)
   }
 
-  const error = new Error(`Cannot find '${specifier}': no file of ${SRC} matches it`)
+  const error: NodeJS.ErrnoException = new Error(`Cannot find '${specifier}': no file of ${SRC} matches it`)
   error.code = "ERR_MODULE_NOT_FOUND"
   throw error
 }

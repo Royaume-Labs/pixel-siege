@@ -58,13 +58,13 @@ const WIDTHS: Readonly<Record<string, number>> = { SCALAR: 1, VEC2: 2, VEC3: 3, 
 /** Materials of the pieces: the cube names say which one. */
 export const KINDS = ["solid", "glow", "ghost"] as const
 
-export function kindOf(name: string) {
+export const kindOf = (name: string) => {
   if (name.includes("glow")) return 1
 
   return name.includes("ghost") ? 2 : 0
 }
 
-export function read(gltf: Gltf, data: Buffer, index: number): number[] {
+export const read = (gltf: Gltf, data: Buffer, index: number): number[] => {
   const accessor = gltf.accessors[index]!
   const start = (gltf.bufferViews[accessor.bufferView]!.byteOffset ?? 0) + (accessor.byteOffset ?? 0)
   const length = accessor.count * WIDTHS[accessor.type]!
@@ -78,7 +78,7 @@ export function read(gltf: Gltf, data: Buffer, index: number): number[] {
 }
 
 /** `v` turned by the quaternion `q`. */
-export function rotate([x, y, z]: number[], [qx, qy, qz, qw]: number[]) {
+export const rotate = ([x, y, z]: number[], [qx, qy, qz, qw]: number[]) => {
   const tx = 2 * (qy! * z! - qz! * y!)
   const ty = 2 * (qz! * x! - qx! * z!)
   const tz = 2 * (qx! * y! - qy! * x!)
@@ -100,7 +100,7 @@ export const emptyShape = (): Shape => ({
 })
 
 /** Append the cube of a node, moved into the space of its parent. */
-export function append(shape: Shape, gltf: Gltf, data: Buffer, node: Node) {
+export const append = (shape: Shape, gltf: Gltf, data: Buffer, node: Node) => {
   const turn = node.rotation ?? [0, 0, 0, 1]
   const at = node.translation ?? [0, 0, 0]
   const scale = node.scale ?? [1, 1, 1]
@@ -244,7 +244,7 @@ export class Glb {
   }
 }
 
-export function load(path: string) {
+export const load = (path: string) => {
   const gltf = JSON.parse(readFileSync(path, "utf8")) as Gltf
   return {
     gltf,

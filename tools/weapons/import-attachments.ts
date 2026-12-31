@@ -12,7 +12,7 @@
  * barrel's place plus it, or a short barrel would leave the cap floating
  * ahead of it.
  *
- *   node --import ./server/alias.mjs tools/weapons/import-attachments.ts
+ *   node --import ./server/alias.ts tools/weapons/import-attachments.ts
  *
  * The tool writes the base as the model of the weapon in place of the one of
  * the arms delivery, the parts and the attachments beside it, and the
@@ -87,7 +87,7 @@ export interface ImportReport {
 const round = (value: number) => Math.round(value * 1e6) / 1e6
 
 /** A turn as Blockbench writes one, degrees about the three axes in its `ZYX` order, as a quaternion `[x, y, z, w]`. */
-function quaternion([x = 0, y = 0, z = 0]: number[] = []): number[] {
+const quaternion = ([x = 0, y = 0, z = 0]: number[] = []): number[] => {
   const [c1, s1, c2, s2, c3, s3] = [x, y, z].flatMap((axis) => {
     const half = (axis * Math.PI) / 360
     return [
@@ -100,7 +100,7 @@ function quaternion([x = 0, y = 0, z = 0]: number[] = []): number[] {
 }
 
 /** `a` turned by `b`: the turn of a node over that of its bone, as `[x, y, z, w]`. */
-function compose(a: number[], b: number[]): number[] {
+const compose = (a: number[], b: number[]): number[] => {
   const [ax, ay, az, aw] = a
   const [bx, by, bz, bw] = b
 
@@ -124,7 +124,7 @@ const exportOf = (file: string) => file.replace(/\.bbmodel$/, ".gltf")
 const nodesOf = (gltf: Gltf) => new Map(gltf.nodes.map((node) => [node.name, node]))
 
 /** A place on the weapon read in the frame of the bone its mount follows. */
-function onBone(
+const onBone = (
   mount: AttachmentMount,
   { translation, rotation }: Entry,
   gltf: Gltf,
@@ -132,7 +132,7 @@ function onBone(
   at: number[]
   turn: number[]
   on: "weapon" | "mag"
-} {
+} => {
   const on = BONE_OF[mount]
   const bone = (nodesOf(gltf).get(on === "mag" ? MAG : WEAPON) ?? {}) as Node
   const back = inverse(bone.rotation ?? [0, 0, 0, 1])
@@ -170,7 +170,7 @@ const muzzleOf = (entry: Entry, gltf: Gltf): number[] => {
 }
 
 /** The colours of the texture of an export. */
-function coloursOf(gltf: Gltf): Set<string> {
+const coloursOf = (gltf: Gltf): Set<string> => {
   const { data } = decodePng(decode(gltf.images[0]!.uri))
   const found = new Set<string>()
 
@@ -186,7 +186,7 @@ function coloursOf(gltf: Gltf): Set<string> {
 /** The clips of a glb of the game, as the clips of an export are read: a name and how many channels each. */
 const clipsOf = (animations: Gltf["animations"] | undefined) => JSON.stringify(animations?.map(({ name, channels }) => [name, channels.length]) ?? [])
 
-function checkParts(model: string, file: PartsFile, gltf: Gltf) {
+const checkParts = (model: string, file: PartsFile, gltf: Gltf) => {
   if (file.weapon !== model || !Object.values(KINGDOM_ARMS).some((arm) => arm.model === model)) throw new Error(
     `${model}: parts.json names the weapon ${file.weapon}`,
   )
@@ -236,7 +236,7 @@ function checkParts(model: string, file: PartsFile, gltf: Gltf) {
 }
 
 /** Refuses a base whose clips are not those of the model it replaces, where the game has one. */
-function checkClips(model: string, base: Gltf, arms: string) {
+const checkClips = (model: string, base: Gltf, arms: string) => {
   const path = join(arms, `${model}.glb`)
 
   if (!existsSync(path)) return
@@ -249,7 +249,7 @@ function checkClips(model: string, base: Gltf, arms: string) {
 }
 
 /** Imports every weapon redone under `art/weapons/`; says which, and what it forgot. */
-export function importAttachments({ art = ART, arms = ARMS, catalogue = CATALOGUE }: ImportPaths = {}): ImportReport {
+export const importAttachments = ({ art = ART, arms = ARMS, catalogue = CATALOGUE }: ImportPaths = {}): ImportReport => {
   const palette = JSON.parse(readFileSync(join(art, "palette.json"), "utf8")) as Record<string, string>
   const colours = new Set(Object.values(palette).map((colour) => colour.toLowerCase()))
   const folders = readdirSync(art, { withFileTypes: true })

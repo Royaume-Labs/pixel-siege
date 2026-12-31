@@ -5,8 +5,7 @@
  *
  * Usage: node tools/environment/import-kingdom-map.ts <map folder> <decor folder>
  */
-import { existsSync, mkdirSync, readFileSync, readdirSync } from "node:fs"
-import { writeFileSync } from "node:fs"
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs"
 import { gzipSync } from "node:zlib"
 import { join } from "node:path"
 import * as THREE from "three"
@@ -70,7 +69,7 @@ interface Part {
   i: number[]
 }
 
-function read(gltf: Gltf, bin: Buffer, index: number): number[] {
+const read = (gltf: Gltf, bin: Buffer, index: number): number[] => {
   const accessor = gltf.accessors[index]!
   const view = gltf.bufferViews[accessor.bufferView]!
   const size = { SCALAR: 1, VEC2: 2, VEC3: 3 }[accessor.type]!
@@ -85,7 +84,7 @@ function read(gltf: Gltf, bin: Buffer, index: number): number[] {
   return Array.from({ length: accessor.count * size }, (_, k) => get(start + Math.floor(k / size) * stride + (k % size) * bytes))
 }
 
-function parse(file: string) {
+const parse = (file: string) => {
   const gltf = JSON.parse(readFileSync(file, "utf8")) as Gltf
   const bin = Buffer.from(gltf.buffers[0]!.uri.split(",")[1]!, "base64")
   const parts: Record<"solid" | "glow", Part> = {
@@ -216,13 +215,13 @@ const models = names.map((name) => {
 })
 
 /** A number in [-1, 1] that only depends on where the block is. */
-function jitter(x: number, y: number) {
+const jitter = (x: number, y: number) => {
   const h = Math.imul(x * 374761393 + y * 668265263, 1274126177)
   return ((h >>> 16) / 0xffff) * 2 - 1
 }
 
 /** Repaints the fine grain of a sheet as the soldier's big pixels. */
-function mottle({ width, height, data }: Image, seed: number) {
+const mottle = ({ width, height, data }: Image, seed: number) => {
   for (let by = 0; by < height; by += BLOCK) {
     for (let bx = 0; bx < width; bx += BLOCK) {
       const texels: number[] = []
@@ -292,7 +291,7 @@ for (const { image, w, h, x, y, page } of models) {
 }
 
 /** Mean colour of the faces that look up, or sideways: the far shape of a model. */
-function colour(parts: ReturnType<typeof parse>, image: Image, up: boolean) {
+const colour = (parts: ReturnType<typeof parse>, image: Image, up: boolean) => {
   const { p, n, u, i } = parts.solid
   const sum = [0, 0, 0]
   let total = 0

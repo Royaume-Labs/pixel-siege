@@ -2,7 +2,7 @@
  * Turns the arms and weapons of the owner into the models of the game: the
  * first-person arms, one file per weapon, and the weapon clips of the soldier.
  *
- *   node --import ./server/alias.mjs tools/weapons/import-arms.ts <unzipped arms folder>
+ *   node --import ./server/alias.ts tools/weapons/import-arms.ts <unzipped arms folder>
  *
  * A clip is named `<weapon>__<action>` on the arms and on the soldier, and
  * `<action>` (`fps_<action>` in first person) on the weapon.
@@ -23,7 +23,7 @@ const SCOPES = "public/assets/ui"
 const REDONE = "art/weapons"
 
 /** The bones of the soldier and its weapon clips, without any cube. */
-function soldierClips(from: string, to: string) {
+const soldierClips = (from: string, to: string) => {
   const source = load(from)
   const { gltf, data } = source
   playerBlue(source)

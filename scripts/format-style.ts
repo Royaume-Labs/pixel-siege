@@ -107,6 +107,10 @@ const isControlFlow = (node: SyntaxNode): boolean =>
     node.type,
   )
 
+/** An arrow in a place a `function` declaration could stand: it is laid out as one was. */
+const isArrowOfDeclaration = (arrowParent: SyntaxNode | null): boolean =>
+  arrowParent !== null && ["VariableDeclarator", "Property", "PropertyDefinition"].includes(arrowParent.type)
+
 const isGuard = (node: SyntaxNode): boolean => {
   if (node.type !== "IfStatement" || node.alternate || !isNode(node.consequent)) return false
 
@@ -226,6 +230,7 @@ export const createProjectStylePlugin = (plugins: Plugin[] = []): Plugin<SyntaxN
           if (
             node.type === "ObjectPattern" &&
             parent?.type === "ArrowFunctionExpression" &&
+            !isArrowOfDeclaration(path.grandparent) &&
             !node.comments &&
             !nodes(node.properties).some((property) => property.comments)
           ) {
@@ -285,6 +290,7 @@ export const createProjectStylePlugin = (plugins: Plugin[] = []): Plugin<SyntaxN
           }
           if (
             node.type === "ArrowFunctionExpression" &&
+            !isArrowOfDeclaration(path.parent) &&
             isNode(node.body) &&
             node.body.type === "BlockStatement" &&
             typeof result === "object" &&

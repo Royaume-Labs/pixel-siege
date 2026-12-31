@@ -42,7 +42,7 @@ export interface Collection {
 }
 
 /** Writes the pieces of a collection whose ids are the game's, and its entry of the catalogue. */
-export function importCollection(collection: Collection, exportPath: string, pieces = PIECES, catalogue = CATALOGUE) {
+export const importCollection = (collection: Collection, exportPath: string, pieces = PIECES, catalogue = CATALOGUE) => {
   const source = load(exportPath)
   const patches = new Set(collection.patches)
 

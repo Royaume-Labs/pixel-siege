@@ -2,7 +2,7 @@
  * Turns the wardrobe of the owner into the models of the game: the bare
  * soldier with its clips, one file of pieces per collection, and the catalogue.
  *
- *   node --import ./server/alias.mjs tools/character/import-wardrobe.ts <unzipped wardrobe folder>
+ *   node --import ./server/alias.ts tools/character/import-wardrobe.ts <unzipped wardrobe folder>
  *
  * The delivery names its slots, its collections and its pieces in French; the
  * game reads English, through `delivery-ids.ts`. The French stays in the keys
@@ -73,7 +73,7 @@ export interface Delivered extends Collection {
   source: string
 }
 
-function isPlayerPatch(name: string) {
+const isPlayerPatch = (name: string) => {
   const [piece = "", bone] = name.split("__")
 
   if (!bone || KEEP_RED.includes(piece)) return false
@@ -82,7 +82,7 @@ function isPlayerPatch(name: string) {
 }
 
 /** The skeleton with the cubes of the body alone, and every clip. */
-function writeSoldier(path: string, source: ReturnType<typeof load>) {
+const writeSoldier = (path: string, source: ReturnType<typeof load>) => {
   const { gltf, data } = source
   const glb = new Glb()
   const nodes: Node[] = []
@@ -141,10 +141,12 @@ function writeSoldier(path: string, source: ReturnType<typeof load>) {
 }
 
 /** The delivery, in English from its keys on; its display names in French. */
-export function readDelivery(root: string): {
+export const readDelivery = (
+  root: string,
+): {
   slots: string[]
   collections: Delivered[]
-} {
+} => {
   const text = (entry: Record<string, unknown>, key: string): string => (typeof entry[key] === "string" ? (entry[key] as string) : "")
   const list = (entry: Record<string, unknown>, key: string): Record<string, unknown>[] =>
     Array.isArray(entry[key]) ? (entry[key] as Record<string, unknown>[]) : []
@@ -211,7 +213,7 @@ export function readDelivery(root: string): {
 }
 
 /** Writes the models of a collection, named as the game reads them, and the bare soldier for the first. */
-export function writeCollection(collection: Delivered, root: string, pieces = PIECES, soldier?: string) {
+export const writeCollection = (collection: Delivered, root: string, pieces = PIECES, soldier?: string) => {
   const source = load(join(root, collection.source))
 
   playerBlue(source, isPlayerPatch)

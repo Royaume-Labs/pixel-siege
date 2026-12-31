@@ -63,7 +63,7 @@ const CUBE = {
  * owner: a cube a mesh, one texture, one sampler, the buffer and the image
  * embedded; the clips given, if any.
  */
-function exportGltf(path: string, nodes: object[], colour = STEEL, animations: { node: number }[] = []) {
+const exportGltf = (path: string, nodes: object[], colour = STEEL, animations: { node: number }[] = []) => {
   const bytes: Buffer[] = []
   const views: object[] = []
   const accessors: object[] = []
@@ -182,7 +182,7 @@ const base = (mag: Bone | null, clips = [2, 3]) => [
 const clipNodes = (mag: Bone | null, clips: number[]) => clips.map((_, at) => ({ node: (mag ? 4 : 3) + at }))
 
 /** A model of the arms delivery as the game keeps it, for the clips to be compared with. */
-function gameGlb(path: string, clips: number) {
+const gameGlb = (path: string, clips: number) => {
   new Glb().write(path, {
     nodes: [
       {
@@ -279,10 +279,10 @@ export interface Options {
 }
 
 /** A folder of redone weapons with the MP5, beside a folder of models and a catalogue holding `ump45` from before. */
-export function delivery(
+export const delivery = (
   file: PartsFile = parts(),
   { mag = MAG, clips = [2, 3], colour = BRASS, base: baseColour = STEEL, withGame = true, withUmp45 = true }: Options = {},
-) {
+) => {
   const root = mkdtempSync(join(tmpdir(), "attachments-"))
   roots.push(root)
   const art = join(root, "art")

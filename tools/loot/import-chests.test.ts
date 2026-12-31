@@ -82,7 +82,7 @@ const sourceOf = (folder: string) =>
  * the French name of the model. A `glow` is a thin plate inside the body,
  * under it or loose at the root.
  */
-function gltf(name: string, clips: readonly string[], lid = true, turns = true, body = "body_core", glow: "body" | "root" | false = false) {
+const gltf = (name: string, clips: readonly string[], lid = true, turns = true, body = "body_core", glow: "body" | "root" | false = false) => {
   const bytes: Buffer[] = []
   const views: object[] = []
   const accessors: object[] = []
@@ -241,7 +241,7 @@ function gltf(name: string, clips: readonly string[], lid = true, turns = true, 
  * A delivery of a chest per style, each the export described, in the folders
  * the owner names in French, with the previews of the set.
  */
-function delivery(clips: readonly string[], lid = true, turns = true, body = "body_core", glow: "body" | "root" | false = false) {
+const delivery = (clips: readonly string[], lid = true, turns = true, body = "body_core", glow: "body" | "root" | false = false) => {
   const root = mkdtempSync(join(tmpdir(), "chests-"))
   roots.push(root)
 
@@ -259,7 +259,7 @@ function delivery(clips: readonly string[], lid = true, turns = true, body = "bo
 }
 
 /** An empty folder the tool writes into. */
-function output(): ImportPaths {
+const output = (): ImportPaths => {
   const out = mkdtempSync(join(tmpdir(), "chests-out-"))
   roots.push(out)
   return {
@@ -270,7 +270,7 @@ function output(): ImportPaths {
 }
 
 /** The JSON chunk of a glb, and a reader of its accessors. */
-function glb(path: string) {
+const glb = (path: string) => {
   const file = readFileSync(path)
   const size = file.readUInt32LE(12)
   type Accessor = {

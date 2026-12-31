@@ -83,7 +83,7 @@ export interface ImportPaths {
 }
 
 /** A name of the delivery in English: the model of its chest, or itself when it never was French. */
-function english(name: string, folder: string): string {
+const english = (name: string, folder: string): string => {
   const style = (CHESTS as Record<string, ChestStyle>)[name]
   const renamed = style ? modelOf(style) : name
 
@@ -94,7 +94,7 @@ function english(name: string, folder: string): string {
 }
 
 /** The Blockbench source with its model and its texture named as the game does; its cubes are already English. */
-function sourceOf(text: string, folder: string) {
+const sourceOf = (text: string, folder: string) => {
   const model = JSON.parse(text) as {
     name: string
     textures: { name: string }[]
@@ -107,7 +107,7 @@ function sourceOf(text: string, folder: string) {
 }
 
 /** What the game needs of an export: a `lid` with cubes under it, turned by the `open` clip. */
-function checked(gltf: Gltf, folder: string): Clip {
+const checked = (gltf: Gltf, folder: string): Clip => {
   const lid = gltf.nodes.findIndex((node) => node.name === LID)
   const holdsCube = (index: number): boolean => {
     const node = gltf.nodes[index]!
@@ -130,7 +130,7 @@ function checked(gltf: Gltf, folder: string): Clip {
  * node, and so does the glow: its node holds its cube, for the material the
  * glb gains once written.
  */
-function convert(gltf: Gltf, data: Buffer, folder: string) {
+const convert = (gltf: Gltf, data: Buffer, folder: string) => {
   const glb = new Glb()
   const nodes: Node[] = []
   const kept = new Map<number, number>()
@@ -197,7 +197,7 @@ function convert(gltf: Gltf, data: Buffer, folder: string) {
  * the chunk and of the file set anew in the header (`rest` is the binary
  * chunk, from its own header on).
  */
-function glowMaterial(path: string) {
+const glowMaterial = (path: string) => {
   const file = readFileSync(path)
   const length = file.readUInt32LE(12)
   const json = JSON.parse(file.toString("utf8", 20, 20 + length)) as {
@@ -225,7 +225,7 @@ function glowMaterial(path: string) {
 }
 
 /** The clips the game plays: `opening`, the `open` it ends on, and `idle` when the export has one. */
-function clips(gltf: Gltf, data: Buffer, kept: Map<number, number>, glb: Glb, opening: Clip, folder: string): Clip[] {
+const clips = (gltf: Gltf, data: Buffer, kept: Map<number, number>, glb: Glb, opening: Clip, folder: string): Clip[] => {
   const inputs = new Map<number, number>()
   const outputs = new Map<number, number>()
   const once = (cache: Map<number, number>, index: number, bounds: boolean): number => {
@@ -273,7 +273,7 @@ function clips(gltf: Gltf, data: Buffer, kept: Map<number, number>, glb: Glb, op
 }
 
 /** Where the model stands in its own space, whatever the tree that holds its cubes. */
-function measuresOf(gltf: Gltf, data: Buffer): Measures {
+const measuresOf = (gltf: Gltf, data: Buffer): Measures => {
   const min = [Infinity, Infinity, Infinity]
   const max = [-Infinity, -Infinity, -Infinity]
   const walk = (index: number, toRoot: (point: number[]) => number[]) => {
@@ -310,7 +310,7 @@ function measuresOf(gltf: Gltf, data: Buffer): Measures {
 }
 
 /** Imports every chest of a delivery; what each measures, by style. */
-export function importChests(root: string, { models = MODELS, art = ART, measures: written = MEASURES }: ImportPaths = {}) {
+export const importChests = (root: string, { models = MODELS, art = ART, measures: written = MEASURES }: ImportPaths = {}) => {
   const measures: Partial<Record<ChestStyle, Measures>> = {}
   mkdirSync(models, { recursive: true })
   mkdirSync(art, { recursive: true })

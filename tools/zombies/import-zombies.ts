@@ -2,7 +2,7 @@
  * Turns the Blockbench exports of the zombies into the models of the game, and
  * keeps only the clips their `ZombieSpec` plays.
  *
- *   node --import ./server/alias.mjs tools/zombies/import-zombies.ts <folder of zombie_* exports>
+ *   node --import ./server/alias.ts tools/zombies/import-zombies.ts <folder of zombie_* exports>
  */
 import { existsSync, readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
@@ -83,7 +83,7 @@ const SCENES: Readonly<Record<string, readonly string[]>> = {
 
 const decode = (uri: string) => Buffer.from(uri.split(",")[1]!, "base64")
 
-function clipsOf({ attacks, clips }: ZombieSpec) {
+const clipsOf = ({ attacks, clips }: ZombieSpec) => {
   return new Set([
     ...attacks.map(({ clip }) => clip),
     ...clips.move.map(({ clip }) => clip),
@@ -97,7 +97,7 @@ function clipsOf({ attacks, clips }: ZombieSpec) {
   ])
 }
 
-function toGlb(gltf: Gltf, keep: ReadonlySet<string>, emissive?: Buffer) {
+const toGlb = (gltf: Gltf, keep: ReadonlySet<string>, emissive?: Buffer) => {
   const source = decode(gltf.buffers[0]!.uri!)
   const chunks: Buffer[] = []
   const views: Gltf["bufferViews"] = []

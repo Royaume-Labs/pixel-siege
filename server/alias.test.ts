@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest"
 
 /** Runs a module with the alias registered, from the root of the repository, as the server and the tools start. */
 const run = (source: string) =>
-  spawnSync(process.execPath, ["--import", "./server/alias.mjs", "--input-type=module", "--eval", source], {
+  spawnSync(process.execPath, ["--import", "./server/alias.ts", "--input-type=module", "--eval", source], {
     cwd: join(import.meta.dirname, ".."),
     encoding: "utf8",
   })

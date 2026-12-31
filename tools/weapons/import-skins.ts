@@ -2,7 +2,7 @@
  * Turns the weapon skins of the owner into the ones of the game: the textures
  * the game loads and their catalogue.
  *
- *   node --import ./server/alias.mjs tools/weapons/import-skins.ts <unzipped skins folder>
+ *   node --import ./server/alias.ts tools/weapons/import-skins.ts <unzipped skins folder>
  *
  * A skin of the `speciale` collection exists on every weapon: it is bought once
  * for all of them.
@@ -78,7 +78,7 @@ interface Source {
 }
 
 /** The list of the pack, in English from its keys on. */
-function readPack(root: string): Source[] {
+const readPack = (root: string): Source[] => {
   const { skins } = JSON.parse(readFileSync(join(root, "skins.json"), "utf8")) as { skins: Record<string, unknown>[] }
   const text = (entry: Record<string, unknown>, key: string): string | null => (typeof entry[key] === "string" ? (entry[key] as string) : null)
   const number = (entry: Record<string, unknown>, key: string): number => (typeof entry[key] === "number" ? (entry[key] as number) : 0)
@@ -113,7 +113,7 @@ function readPack(root: string): Source[] {
 }
 
 /** The bytes of one PNG of the pack, refusing anything else. */
-function png(source: string, from: string): Buffer {
+const png = (source: string, from: string): Buffer => {
   const path = resolve(from, source)
 
   if (!path.startsWith(from + sep)) throw new Error(`Outside the pack: ${source}`)
@@ -132,10 +132,12 @@ function png(source: string, from: string): Buffer {
  * deep reds and blues glow dimmer than an erased band of the pack.
  * @returns What to write, and whether it had to be cleaned.
  */
-function glowMap(bytes: Buffer): {
+const glowMap = (
+  bytes: Buffer,
+): {
   written: Buffer
   cleaned: boolean
-} {
+} => {
   const { width, height, data } = decodePng(bytes)
   let cleaned = false
 
@@ -157,7 +159,7 @@ function glowMap(bytes: Buffer): {
 }
 
 /** The default vignettes of weapons, by model: a weapon without one is a broken card. */
-function defaultIcons(renders: string, weapons: Iterable<string>): Map<string, Buffer> {
+const defaultIcons = (renders: string, weapons: Iterable<string>): Map<string, Buffer> => {
   const icons = new Map<string, Buffer>()
 
   for (const model of weapons) {
@@ -172,7 +174,7 @@ function defaultIcons(renders: string, weapons: Iterable<string>): Map<string, B
 }
 
 /** Imports every skin of a delivery; how many glow maps had to be cleaned. */
-export function importSkins(root: string, { textures = TEXTURES, catalogue: written = CATALOGUE, renders = RENDERS }: ImportPaths = {}) {
+export const importSkins = (root: string, { textures = TEXTURES, catalogue: written = CATALOGUE, renders = RENDERS }: ImportPaths = {}) => {
   const from = resolve(root)
   const skins = readPack(from)
   const models = new Set(Object.values(KINGDOM_ARMS).map(({ model }) => model))

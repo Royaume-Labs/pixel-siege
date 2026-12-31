@@ -1,9 +1,11 @@
 /*
  * Formats the files of the repository, or only those given:
  *
- *   node scripts/format.ts --write|--check|--dry-run [files...]
+ *   node scripts/format.ts --write|--check|--dry-run [files...] [--option value...]
  *
- * TypeScript follows `format-style.ts`, everything else plain Prettier.
+ * TypeScript follows `format-style.ts`, everything else plain Prettier. A
+ * `--kebab-case value` pair overrides an option of Prettier's, as the CI does
+ * with `--end-of-line lf` on its LF checkout.
  */
 import { execFileSync } from "node:child_process"
 import { existsSync } from "node:fs"
@@ -15,8 +17,31 @@ import * as tailwind from "prettier-plugin-tailwindcss"
 import { createProjectStylePlugin, projectFormattingOptions } from "./format-style.ts"
 
 const MODES = ["--check", "--write", "--dry-run"]
-const modes = process.argv.filter((argument) => MODES.includes(argument))
-const requested = process.argv.slice(2).filter((argument) => !MODES.includes(argument))
+const arguments_ = process.argv.slice(2)
+const modes = arguments_.filter((argument) => MODES.includes(argument))
+const overrides: Record<string, string> = {}
+const requested: string[] = []
+
+for (let index = 0; index < arguments_.length; index += 1) {
+  const argument = arguments_[index]
+
+  if (modes.includes(argument)) continue
+
+  if (argument.startsWith("--")) {
+    const value = arguments_[index + 1]
+
+    if (value === undefined || value.startsWith("--")) {
+      process.stderr.write(`The option ${argument} needs a value.\n`)
+      process.exit(1)
+    }
+
+    overrides[argument.slice(2).replaceAll(/-([a-z])/g, (_, letter: string) => letter.toUpperCase())] = value
+    index += 1
+    continue
+  }
+
+  requested.push(argument)
+}
 
 if (modes.length !== 1) {
   process.stderr.write("Use exactly one formatting mode: --check, --write, or --dry-run.\n")
@@ -45,11 +70,13 @@ for (const file of files) {
 
   // The Tailwind plugin sorts the classes of a JSX file, the project's style lays out the code.
   const plugins: prettier.Plugin[] = inferredParser === "typescript" ? [createProjectStylePlugin(), tailwind as unknown as prettier.Plugin] : []
-  const formatted = await prettier.format(source, { ...projectFormattingOptions, filepath: file, plugins, tailwindStylesheet }).catch((error: Error) => {
-    // The stack would print the whole parser.
-    process.stderr.write(`${file}: ${error.message}\n`)
-    process.exit(1)
-  })
+  const formatted = await prettier
+    .format(source, { ...projectFormattingOptions, ...overrides, filepath: file, plugins, tailwindStylesheet })
+    .catch((error: Error) => {
+      // The stack would print the whole parser.
+      process.stderr.write(`${file}: ${error.message}\n`)
+      process.exit(1)
+    })
 
   if (source === formatted) continue
 

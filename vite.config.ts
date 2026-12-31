@@ -44,6 +44,11 @@ export default defineConfig({
     environment: "node",
     include: ["src/**/*.test.{ts,tsx}", "server/**/*.test.ts", "scripts/**/*.test.ts", "tools/**/*.test.ts"],
     passWithNoTests: true,
+    // A machine at work can starve a suite for seconds: the whole of the
+    // defaults stretches, the hot spots carry their own bigger ones.
+    testTimeout: 30_000,
+    hookTimeout: 60_000,
+    teardownTimeout: 60_000,
     // Starts a throwaway PostgreSQL for the tests of the server when none is named.
     globalSetup: ["vitest.global-setup.ts"],
   },

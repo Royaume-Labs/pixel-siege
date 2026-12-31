@@ -22,7 +22,7 @@ export interface Export {
 const clipName = (name: string) => name.replace(/^([a-z0-9]+)__/, (_, weapon: string) => `${modelOf(weapon)}__`)
 
 /** Copy the clips `wanted` keeps, their channels pointed at the new nodes. */
-export function clips(glb: Glb, gltf: Gltf, data: Buffer, kept: Map<number, number>, wanted: (name: string) => boolean = () => true) {
+export const clips = (glb: Glb, gltf: Gltf, data: Buffer, kept: Map<number, number>, wanted: (name: string) => boolean = () => true) => {
   const inputs = new Map<number, number>()
   const outputs = new Map<number, number>()
   const once = (cache: Map<number, number>, index: number, bounds: boolean): number => {
@@ -52,7 +52,7 @@ export function clips(glb: Glb, gltf: Gltf, data: Buffer, kept: Map<number, numb
  * The node tree of an export, the cubes under each node merged into one mesh
  * a material. A cube a clip moves on its own keeps its node.
  */
-export function convertWeapon({ gltf, data }: Export, to: string, patch?: (source: Export) => void) {
+export const convertWeapon = ({ gltf, data }: Export, to: string, patch?: (source: Export) => void) => {
   patch?.({ gltf, data })
   const glb = new Glb()
   const nodes: Node[] = []

@@ -132,13 +132,17 @@ const emblem = (id: string, seal = SEALS[BOOSTS_IDS.indexOf(id)]!, taller = fals
 const FOLDERS: Readonly<Record<string, string>> = { finish: "finishes", boost: "boosts" }
 
 /** A delivery: the pictures given, each beside its scene, and the other entries of its list. A scene `null` is not written. */
-const delivery = (finishes: Pictures, boosts: Pictures, {
-  scene,
-  listed = [],
-}: {
-  scene?: (kind: string, id: string) => string | null
-  listed?: object[]
-} = {}) => {
+const delivery = (
+  finishes: Pictures,
+  boosts: Pictures,
+  {
+    scene,
+    listed = [],
+  }: {
+    scene?: (kind: string, id: string) => string | null
+    listed?: object[]
+  } = {},
+) => {
   const root = folder("cosmetics-")
   const entries = [
     ...Object.entries(finishes).map(([id, made]) => ({ kind: "finish", id, name: finishOf(id)!.name, made: made! })),
@@ -456,6 +460,6 @@ describe("importCosmetics", () => {
   })
 
   it("wants the folder of the delivery on the command line", () => {
-    expect(() => execFileSync(process.execPath, ["--import", "./server/alias.mjs", TOOL], { cwd: ROOT })).toThrow(/Missing the cosmetics folder/)
+    expect(() => execFileSync(process.execPath, ["--import", "./server/alias.ts", TOOL], { cwd: ROOT })).toThrow(/Missing the cosmetics folder/)
   })
 })

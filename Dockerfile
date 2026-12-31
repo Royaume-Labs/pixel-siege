@@ -67,7 +67,7 @@ COPY --from=build /app/src/ui/voice/ice-servers.ts ./src/ui/voice/ice-servers.ts
 # exports, or a file of `src/` the lines above left out, stops the build here
 # rather than the server at each start of its container. `main.ts` is loaded as
 # its imports alone, so that nothing starts.
-RUN node --import ./server/alias.mjs --input-type=module -e "\
+RUN node --import ./server/alias.ts --input-type=module -e "\
 import { readFileSync } from 'node:fs';\
 import { registerHooks } from 'node:module';\
 import { pathToFileURL } from 'node:url';\
@@ -81,6 +81,6 @@ VOLUME /data
 EXPOSE 4173
 HEALTHCHECK CMD node -e "fetch('http://localhost:'+process.env.PORT+'/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"
 # The entry starts the PostgreSQL of the image (or leaves it off when DATABASE_URL is given), then this command.
-# The server reaches `src/` through the `@/` alias, which only the loader knows (server/alias.mjs).
+# The server reaches `src/` through the `@/` alias, which only the loader knows (server/alias.ts).
 ENTRYPOINT ["bash", "/app/server/entrypoint.sh"]
-CMD ["node", "--import", "./server/alias.mjs", "server/main.ts"]
+CMD ["node", "--import", "./server/alias.ts", "server/main.ts"]
