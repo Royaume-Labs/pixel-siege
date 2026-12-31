@@ -159,6 +159,7 @@ du jour) : c'est ce formulaire, et lui seul, qui est annoncé sur Discord. -->
 - Sur les tuiles de la boutique, l’arme et la caisse touchaient ou dépassaient les bords de la tuile selon la taille de la fenêtre, la caisse coupée des quatre côtés sur une fenêtre étroite. Elles restent entières, avec de l’air autour, à toute taille.
 - Le compte des ROY de la barre du haut suit l’achat d’une caisse. Dans l’ouverture, le parchemin d’un boost reste dans sa carte.
 - Dans la boutique, les listes de skins d’armes et de skins personnage retrouvent leur présentation d’avant ; sur un petit écran, les cartes se posent sur deux rangées.
+
 ## [0.6.0] - 2026-12-30
 
 ### À retenir
