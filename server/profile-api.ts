@@ -19,10 +19,9 @@ import { WAVES } from "@/game/data/waves"
 import { ATTACHMENT_MOUNTS, type AttachmentMount } from "@/game/weapons/attachments"
 import { PLAY_MODES, type PlayMode } from "@/shared/types/telemetry"
 import { attachmentIn, canEnterMain, canEnterSide, className, DEFAULT_CLASS, isDefaultClass, nameIn, rarityIn, slotLevel, tunesIn } from "./class-rules.ts"
-import type { BoostStock, ClassRow, ClassWeapon, GameStore, ProgressRow } from "./game-store.ts"
-import { readBody } from "./games-api.ts"
+import type { BoostStock, ClassRow, ClassWeapon, CountersStore, ProfileStore as PlayerLedger, ProgressRow, RoyStore } from "./game-store.ts"
 import { log } from "./log.ts"
-import { createBurst, createQueue, freshPlayer, playerOf, replyWith, utcDay, type Player, type UserOf } from "./profile-player.ts"
+import { bodyIn, createBurst, freshPlayer, objectIn, playerOf, replyWith, utcDay, type Player, type PlayerQueue, type UserOf } from "./route-scaffold.ts"
 import type { QuestReports } from "./quests-api.ts"
 
 export interface Class {
@@ -75,21 +74,17 @@ interface WaveReport {
 /** What the XP of a wave keeps, by how many times the player came back to it: whole, a half, a third, a fourth, a fifth, then nothing. */
 const REPLAY_SHARES = [1, 1 / 2, 1 / 3, 1 / 4, 1 / 5]
 /** Calls one player may make within the window, as the other APIs. */
-const WINDOW_MS = 10_000
 const BURST = 30
-
-const own = (value: unknown): Record<string, unknown> | null =>
-  value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : null
 
 /** A cleared wave, if the report can be true. `replayed` is accepted and never read: this server counts the replays. */
 export const waveReportIn = (value: unknown): WaveReport | null => {
-  const { wave, difficulty, kills } = own(value) ?? {}
+  const { wave, difficulty, kills } = objectIn(value) ?? {}
   const known = typeof difficulty === "string" && Object.hasOwn(DIFFICULTIES, difficulty)
 
   if (!Number.isInteger(wave) || Number(wave) < 1 || Number(wave) > WAVES.total) return null
   if (!known || !Number.isInteger(kills) || Number(kills) < 0 || Number(kills) > WAVES.maxCount) return null
 
-  const body = own(value)
+  const body = objectIn(value)
   const mode = body?.mode
   const king = body?.king === true && PLAY_MODES.some((played) => played === mode)
 
@@ -102,11 +97,15 @@ export const waveReportIn = (value: unknown): WaveReport | null => {
 }
 
 /** The weapon sent for a slot: `undefined` when none is, `null` when it is no weapon in play, `"locked"` when it cannot enter. */
-const weaponIn = (sent: unknown, held: ClassWeapon | undefined, level: number, canEnter: (id: string, level: number) => boolean):
-  ClassWeapon | "locked" | null | undefined => {
+const weaponIn = (
+  sent: unknown,
+  held: ClassWeapon | undefined,
+  level: number,
+  canEnter: (id: string, level: number) => boolean,
+): ClassWeapon | "locked" | null | undefined => {
   if (sent === undefined) return held
 
-  const given = own(sent)
+  const given = objectIn(sent)
 
   if (!given || typeof given.id !== "string" || !isInPlay(given.id)) return null
   // The weapon held keeps its rarity, its levels and its attachments, whatever came with it.
@@ -115,18 +114,26 @@ const weaponIn = (sent: unknown, held: ClassWeapon | undefined, level: number, c
   return canEnter(given.id, level) ? { id: given.id, rarity: rarityIn(given.rarity) ?? 0, tunes: {}, attachments: {} } : "locked"
 }
 
-export const createProfileApi = (store: GameStore, userOf: UserOf, signInConfigured: boolean, {
-  now = Date.now,
-  currency = "roy",
-  onWaveCleared,
-}: {
-  now?: () => number
-  currency?: string
-  /** Told of a cleared wave the player reached: the quests count it, and say what it finished. */
-  onWaveCleared?: QuestReports["waveCleared"]
-} = {}) => {
-  const alone = createQueue()
-  const tooMany = createBurst(WINDOW_MS, BURST, now)
+export const createProfileApi = (
+  store: PlayerLedger & RoyStore & CountersStore,
+  userOf: UserOf,
+  signInConfigured: boolean,
+  {
+    queue,
+    now = Date.now,
+    currency = "roy",
+    onWaveCleared,
+  }: {
+    /** The calls of this player, one at a time, shared with the other APIs. */
+    queue: PlayerQueue
+    now?: () => number
+    currency?: string
+    /** Told of a cleared wave the player reached: the quests count it, and say what it finished. */
+    onWaveCleared?: QuestReports["waveCleared"]
+  },
+) => {
+  const alone = queue
+  const tooMany = createBurst(BURST, now)
 
   /** The greatest wave a player ever reached, as the telemetry and the ROY runs counted it, and the runs they won. */
   const bestWaveEver = async (player: Player) => {
@@ -282,10 +289,10 @@ export const createProfileApi = (store: GameStore, userOf: UserOf, signInConfigu
    * their first slot, `null` when it cannot be true.
    */
   const adoptedIn = (value: unknown): ClassRow | null => {
-    const { main, side, tunes } = own(value) ?? {}
-    const held = own(main)
-    const small = own(side)
-    const levels = own(tunes) ?? {}
+    const { main, side, tunes } = objectIn(value) ?? {}
+    const held = objectIn(main)
+    const small = objectIn(side)
+    const levels = objectIn(tunes) ?? {}
 
     if (!held || !small || typeof held.id !== "string" || typeof small.id !== "string") return null
     if (!isInPlay(held.id) || !SIDEARMS.has(small.id) || !isInPlay(small.id)) return null
@@ -331,7 +338,7 @@ export const createProfileApi = (store: GameStore, userOf: UserOf, signInConfigu
 
   /** `null` for a request that cannot be true, `"locked"` while the slot is shut. */
   const changeClass = (player: Player, value: unknown): Promise<Profile | null | "locked"> => {
-    const { slot, main, side, name } = own(value) ?? {}
+    const { slot, main, side, name } = objectIn(value) ?? {}
     const level = slotLevel(slot)
 
     if (level === null || (main === undefined && side === undefined && name === undefined)) return Promise.resolve(null)
@@ -361,7 +368,7 @@ export const createProfileApi = (store: GameStore, userOf: UserOf, signInConfigu
   }
 
   const chooseSlot = (player: Player, value: unknown): Promise<Profile | null | "empty"> => {
-    const { slot } = own(value) ?? {}
+    const { slot } = objectIn(value) ?? {}
 
     if (slotLevel(slot) === null) return Promise.resolve(null)
 
@@ -382,7 +389,7 @@ export const createProfileApi = (store: GameStore, userOf: UserOf, signInConfigu
    * for a slot without a class.
    */
   const mountAttachment = (player: Player, value: unknown): Promise<Profile | null | "locked" | "empty"> => {
-    const { slot, weapon, mount, attachment } = own(value) ?? {}
+    const { slot, weapon, mount, attachment } = objectIn(value) ?? {}
     const level = slotLevel(slot)
     const id = typeof attachment === "string" ? attachment : null
 
@@ -423,17 +430,6 @@ export const createProfileApi = (store: GameStore, userOf: UserOf, signInConfigu
       log("attachment mounted", { discord: player.discordId, slot: Number(slot), weapon, mount: String(mount), attachment: id })
       return readProfile(player)
     })
-  }
-
-  /** The fields of the JSON object sent, `undefined` when it is not one. */
-  const bodyOf = async (request: IncomingMessage) => {
-    try {
-      const body: unknown = JSON.parse((await readBody(request)) ?? "")
-
-      return own(body) ?? undefined
-    } catch {
-      return undefined
-    }
   }
 
   const refused = (reply: ReturnType<typeof replyWith>, outcome: null | "locked" | "empty") =>
@@ -483,7 +479,7 @@ export const createProfileApi = (store: GameStore, userOf: UserOf, signInConfigu
     if (request.headers["content-type"] !== "application/json") return reply(415)
     if (tooMany(player.key)) return reply(429)
 
-    const body = await bodyOf(request)
+    const body = await bodyIn(request)
 
     if (!body) return reply(400)
 

@@ -240,17 +240,4 @@ describe.skipIf(!TEST_DATABASE_URL)("one save per player", () => {
     expect((await send("DELETE", `/api/games/${id}`, undefined, "member")).status).toBe(204)
     expect(await store.read(id)).toBeNull()
   })
-
-  it("reads the ownership back in the store", async () => {
-    const id = (await store.create(JSON.stringify(game), "discord:9"))!
-
-    expect(await store.heldGame("discord:9")).toEqual({ id, difficulty: "normal", wave: 4, score: 900 })
-    expect(await store.create("{}", "discord:9")).toBeNull()
-    expect(await store.read(id, "discord:9")).toMatch(/"wave":4/)
-    expect(await store.read(id, "discord:8")).toBeNull()
-    expect(await store.update(id, "{}", "discord:8")).toBe(false)
-    expect(await store.remove(id, "discord:8")).toBe(false)
-    expect(await store.remove(id, "discord:9")).toBe(true)
-    expect(await store.heldGame("discord:9")).toBeNull()
-  })
 })

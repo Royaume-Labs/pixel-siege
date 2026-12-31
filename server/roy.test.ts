@@ -2,8 +2,10 @@ import { createServer, type Server } from "node:http"
 import type { AddressInfo } from "node:net"
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest"
 import { cumulativeXp, royCap, royShare } from "@/game/data/progression"
+import { createBank, royConfig } from "./bank.ts"
 import type { GameStore } from "./game-store.ts"
-import { createRoyApi, lootShare, royConfig } from "./roy.ts"
+import { createRoyApi, lootShare } from "./roy.ts"
+import { createQueue } from "./route-scaffold.ts"
 import { TEST_DATABASE_URL, testStore } from "./test-store.ts"
 
 const testing = testStore("roy")
@@ -20,10 +22,15 @@ const stops = new Map<GameStore, () => Promise<void>>()
 const SECRET = "server-key"
 
 /** Each test gets a server of its own: nothing of a run survives it. The member stands at level 50 by default: full share, the greatest cap of a first prestige. */
-const build = (store: GameStore, roll: () => number = Math.random, id = "42", standing: {
-  level: number
-  prestige: number
-} | null = { level: 50, prestige: 0 }) => {
+const build = (
+  store: GameStore,
+  roll: () => number = Math.random,
+  id = "42",
+  standing: {
+    level: number
+    prestige: number
+  } | null = { level: 50, prestige: 0 },
+) => {
   if (!stops.has(store)) stops.set(store, () => store.close())
   // Queued before any call the server makes: the first reward reads it.
   if (standing) {
@@ -38,8 +45,8 @@ const build = (store: GameStore, roll: () => number = Math.random, id = "42", st
     })
   }
 
-  return createRoyApi(config, () => ({ id, name: "Gaël", avatarUrl: "" }), store, {
-    fetch: royApi as unknown as typeof fetch,
+  return createRoyApi(createBank(store, config, { fetch: royApi as unknown as typeof fetch }), () => ({ id, name: "Gaël", avatarUrl: "" }), store, {
+    queue: createQueue(),
     now: () => clock,
     random: roll,
     secret: SECRET,

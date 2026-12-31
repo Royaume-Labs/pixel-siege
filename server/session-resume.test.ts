@@ -27,7 +27,7 @@ afterAll(() => {
 const games: Game[] = []
 
 /** A player in a headless run, hosting unless given a code. */
-async function enter(key: string, code?: string) {
+const enter = async (key: string, code?: string) => {
   const session = new SocketSession(url, key.repeat(32))
   if (code) await session.join(code)
   else await session.host()
@@ -42,7 +42,7 @@ async function enter(key: string, code?: string) {
 }
 
 /** Let the games and the messages between them go on for `seconds`. */
-async function play(seconds: number, running: Game[]) {
+const play = async (seconds: number, running: Game[]) => {
   for (let frame = 0; frame < seconds * 20; frame++) {
     for (const game of running) {
       // Nobody dies while the test looks around.

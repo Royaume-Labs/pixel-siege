@@ -3,11 +3,11 @@ import type { AddressInfo } from "node:net"
 import { afterEach, describe, expect, it } from "vitest"
 import { BOOSTS, type BoostId } from "@/game/data/boosts"
 import { CRATES, crateContents, type CrateDrop } from "@/game/data/crates"
+import { createBank, type RoyConfig } from "./bank.ts"
 import { createBoostsApi } from "./boosts-api.ts"
 import { createCratesApi } from "./crates-api.ts"
 import { createProfileApi } from "./profile-api.ts"
-import type { RoyConfig } from "./roy.ts"
-import { createShopTill } from "./shop-till.ts"
+import { createQueue } from "./route-scaffold.ts"
 import { TEST_DATABASE_URL, testStore } from "./test-store.ts"
 
 const testing = testStore("crates-api")
@@ -18,7 +18,7 @@ const config: RoyConfig = { apiKey: "k", url: "", dailyReward: 0, bankShare: 0 }
 afterEach(() => servers.splice(0).forEach((server) => server.close()))
 
 /** A bank that applies each transaction once, like the ROY API. */
-function bank(balance: number) {
+const bank = (balance: number) => {
   const applied = new Set<string>()
   const state = { balance, lost: false, payments: 0, refused: false }
   const send = (async (url: string, init: RequestInit) => {
@@ -44,7 +44,7 @@ function bank(balance: number) {
 }
 
 /** The shop and the profile on one server, paying through one till. */
-async function start({
+const start = async ({
   roy = config,
   send = bank(45_000).send,
   at = Date.UTC(2026, 11, 28, 12),
@@ -55,18 +55,20 @@ async function start({
   at?: number
   /** A draw forced for every roll of a crate. */
   roll?: () => number
-} = {}) {
+} = {}) => {
   const store = await testing.open()
 
   const clock = { at }
   const userOf = (request: { headers: { cookie?: string } }) => (request.headers.cookie === "member" ? { id: "1", name: "A", avatarUrl: "" } : null)
-  const till = createShopTill(store, send)
-  const crates = createCratesApi(store, userOf, true, roy, { fetch: send, till, roll })
-  const boosts = createBoostsApi(store, userOf, true, roy, {
+  const queue = createQueue()
+  const bank = createBank(store, roy, { fetch: send })
+  const crates = createCratesApi(store, userOf, true, bank, { roll })
+  const boosts = createBoostsApi(store, userOf, true, bank, {
+    queue,
     now: () => clock.at,
-    till,
   })
   const profile = createProfileApi(store, userOf, true, {
+    queue,
     now: () => clock.at,
     currency: "roy",
   })
@@ -76,7 +78,7 @@ async function start({
     response.writeHead(404).end()
   })
   servers.push(server)
-  await new Promise<void>((done) => server.listen(0, done))
+  await new Promise<void>((resolve) => server.listen(0, resolve))
   const url = `http://localhost:${(server.address() as AddressInfo).port}`
   const call = async (path: string, method = "GET", body?: object, type = "application/json", member = true) => {
     const response = await fetch(url + path, {
@@ -137,7 +139,7 @@ describe.skipIf(!TEST_DATABASE_URL)("the crates", () => {
       expect(await shop.holds(drop)).toBe(true)
     }
 
-    expect(await shop.store.shopOrder(MEMBER)).toBeNull()
+    expect(await shop.store.pendingOrder(MEMBER)).toBeNull()
     await shop.store.close()
   })
 
@@ -183,7 +185,7 @@ describe.skipIf(!TEST_DATABASE_URL)("the crates", () => {
     expect((await poor.buy("kingdom")).status).toBe(402)
     expect(await poor.store.skins(MEMBER, "roy")).toEqual([])
     expect(await poor.store.boosts(MEMBER)).toEqual([])
-    expect(await poor.store.shopOrder(MEMBER)).toBeNull()
+    expect(await poor.store.pendingOrder(MEMBER)).toBeNull()
 
     const unknown = bank(45_000)
     unknown.state.refused = true
@@ -202,7 +204,7 @@ describe.skipIf(!TEST_DATABASE_URL)("the crates", () => {
     expect((await shop.buy("kingdom")).status).toBe(502)
     expect(await shop.store.skins(MEMBER, "roy")).toEqual([])
     expect(await shop.store.boosts(MEMBER)).toEqual([])
-    expect(await shop.store.shopOrder(MEMBER)).toMatchObject({ key: "crate:kingdom" })
+    expect(await shop.store.pendingOrder(MEMBER)).toMatchObject({ key: "crate:kingdom" })
 
     roy.state.lost = false
     const opened = await shop.buy("kingdom")

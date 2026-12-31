@@ -5,10 +5,10 @@
  */
 import { convertedXp, standingFromXp, type Standing } from "@/game/data/progression"
 import { PLAY_MODES } from "@/shared/types/telemetry"
-import type { GameStore } from "./game-store.ts"
+import type { CountersStore, ProfileStore } from "./game-store.ts"
 
 /** The standing of a player, from their progression or, before it is written, from their counters over every mode of play. */
-export const standingOf = async (store: GameStore, key: string): Promise<Standing> => {
+export const standingOf = async (store: ProfileStore & CountersStore, key: string): Promise<Standing> => {
   const row = await store.progress(key)
 
   if (row?.converted) return standingFromXp(row.xp, row.prestiges)

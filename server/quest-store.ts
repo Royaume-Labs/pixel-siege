@@ -5,15 +5,13 @@
  */
 
 import { eq, lt, sql } from "drizzle-orm"
-import type { QuestDrawRow, QuestTally, GameStore } from "./game-store.ts"
+import type { QuestDrawRow, QuestTally, QuestStore } from "./game-store.ts"
 import { kills, questDraws, questTally } from "./schema.ts"
 import type { StoreContext } from "./store-tools.ts"
 
-type Quests = Pick<GameStore, "questDraws" | "addQuestDraws" | "saveQuestDraw" | "forgetQuestDraws" | "questTally" | "saveQuestTally" | "killedKinds">
-
 const tallyOf = (text: string): QuestTally => JSON.parse(text) as QuestTally
 
-export function questStore({ db, alone, write, changed }: StoreContext): Quests {
+export const questStore = ({ db, alone, write, changed }: StoreContext): QuestStore => {
   return {
     questDraws: (player) =>
       alone(async () =>

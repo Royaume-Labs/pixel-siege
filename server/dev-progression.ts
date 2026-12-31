@@ -1,24 +1,21 @@
 /*
- * Gifts for the development server only, never mounted by `main.ts`: the
- * owner gives himself XP, a level or ROY to see the screens of the progression
- * without playing for hours. The ROY comes from the development bank alone,
- * and each gift is said in the log: a gift is never silent.
+ * Gifts for the development server only, never mounted by the production
+ * root: the owner gives himself XP, a level or ROY to see the screens of the
+ * progression without playing for hours. The ROY comes from the development
+ * bank alone, and each gift is said in the log: a gift is never silent.
  */
-import { randomUUID } from "node:crypto"
 import type { IncomingMessage, ServerResponse } from "node:http"
-import { cumulativeXp, PRESTIGE_LEVELS, royCap } from "@/game/data/progression"
-import type { GameStore } from "./game-store.ts"
-import { readBody } from "./games-api.ts"
+import { cumulativeXp, PRESTIGE_LEVELS } from "@/game/data/progression"
+import type { Bank } from "./bank.ts"
+import type { CountersStore, ProfileStore, RoyStore } from "./game-store.ts"
 import { log } from "./log.ts"
 import type { Profile, createProfileApi } from "./profile-api.ts"
-import { createBurst, objectIn, playerOf, replyWith, utcDay, type Player, type UserOf } from "./profile-player.ts"
-import { createRoyBank, type RoyConfig } from "./roy.ts"
+import { bodyIn, createBurst, playerOf, replyWith, utcDay, type Player, type UserOf } from "./route-scaffold.ts"
 import { standingOf } from "./standing.ts"
 
 /** The address of the real bank: nothing is ever given from it. */
 const REAL_BANK = "https://roy.leroyaume.fun"
 /** Calls one player may make within the window, as the other APIs. */
-const WINDOW_MS = 10_000
 const BURST = 30
 /** What one gift of XP may move the ledger by, either way. */
 const XP_MAX = 1_000_000
@@ -33,46 +30,24 @@ const whole = (value: unknown, min: number, max: number): number | null =>
   Number.isInteger(value) && Number(value) >= min && Number(value) <= max ? Number(value) : null
 
 export const createDevProgressionApi = (
-  store: GameStore,
+  store: RoyStore & ProfileStore & CountersStore,
   userOf: UserOf,
   signInConfigured: boolean,
-  roy: RoyConfig | null,
+  bank: Bank,
   profile: Pick<ReturnType<typeof createProfileApi>, "changeLedger">,
-  {
-    fetch: send = fetch,
-    now = Date.now,
-  }: {
-    fetch?: typeof fetch
-    now?: () => number
-  } = {},
+  { now = Date.now }: { now?: () => number } = {},
 ) => {
-  const bank = createRoyBank(send)
-  const tooMany = createBurst(WINDOW_MS, BURST, now)
-
-  /** The fields of the JSON object sent, `undefined` when it is not one. */
-  const bodyOf = async (request: IncomingMessage) => {
-    try {
-      const body: unknown = JSON.parse((await readBody(request)) ?? "")
-
-      return objectIn(body) ?? undefined
-    } catch {
-      return undefined
-    }
-  }
+  const tooMany = createBurst(BURST, now)
 
   /** Gives ROY from the development bank, paid like a wave reward and counted in the cap of the day like any gain. */
-  const giveRoy = async (settings: RoyConfig, player: Player, amount: number): Promise<{ balance: number | null } | null> => {
-    const payout = await bank.call(settings, "/bank/payouts", { transactionID: randomUUID(), discordID: player.discordId!, amount, reason: REASON })
+  const giveRoy = async (player: Player, amount: number): Promise<{ balance: number | null } | null> => {
+    const paid = await bank.payout(player.discordId!, amount, REASON)
 
-    if (!payout.ok) return null
-
-    const { balance } = (await payout.json()) as { balance?: number }
+    if (!paid.ok) return null
 
     // Under the id the ROY API knows the member by, as the rewards count.
     await store.royEarn(utcDay(now()), player.discordId!, amount)
-    return {
-      balance: balance ?? null,
-    }
+    return { balance: paid.balance }
   }
 
   const answer = async (request: IncomingMessage, response: ServerResponse, pathname: string) => {
@@ -85,7 +60,7 @@ export const createDevProgressionApi = (
     if (request.headers["content-type"] !== "application/json") return reply(415)
     if (tooMany(player.key)) return reply(429)
 
-    const body = await bodyOf(request)
+    const body = await bodyIn(request)
 
     if (!body) return reply(400, { error: "bad-request" })
 
@@ -114,18 +89,18 @@ export const createDevProgressionApi = (
     const amount = whole(body.amount, 0, ROY_MAX)
 
     if (amount === null) return reply(400, { error: "bad-request" })
-    if (!roy) return reply(503, { error: "no-roy" })
-    if (roy.url === REAL_BANK) return reply(403, { error: "not-dev" })
+    if (!bank.selling) return reply(503, { error: "no-roy" })
+    if (bank.url === REAL_BANK) return reply(403, { error: "not-dev" })
     if (!player.discordId) return reply(401)
 
     // A gift is a gain like any other: it comes under the cap of the level, prestige included.
     const standing = await standingOf(store, player.key)
-    const cap = Math.min(roy.dailyReward, royCap(standing.level, standing.prestige))
+    const cap = bank.capOf(standing)
     const earned = await store.royEarned(utcDay(now()), player.discordId)
 
     if (earned + amount > cap) return reply(409, { error: "over-cap", cap, earned })
 
-    const paid = await giveRoy(roy, player, amount)
+    const paid = await giveRoy(player, amount)
 
     if (!paid) return reply(502, { error: "bank-refused" })
 

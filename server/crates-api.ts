@@ -10,15 +10,12 @@ import type { IncomingMessage, ServerResponse } from "node:http"
 import type { BoostId } from "@/game/data/boosts"
 import { CRATES, openCrate, type CrateDrop, type CrateId } from "@/game/data/crates"
 import { ALL_WEAPONS } from "@/game/data/skins"
-import type { GameStore } from "./game-store.ts"
-import { readBody } from "./games-api.ts"
+import type { Bank } from "./bank.ts"
+import type { ProfileStore, SkinsStore, WardrobeStore } from "./game-store.ts"
 import { log } from "./log.ts"
-import { createBurst, objectIn, playerOf, replyWith, type UserOf } from "./profile-player.ts"
-import type { RoyConfig } from "./roy.ts"
-import { createShopTill, type ShopTill } from "./shop-till.ts"
+import { bodyIn, createBurst, playerOf, replyWith, type Player, type UserOf } from "./route-scaffold.ts"
 
 /** Calls one player may make within the window, as the other APIs. */
-const WINDOW_MS = 10_000
 const BURST = 20
 
 /** A number from 0 to 1, from the crypto generator: the draw of a crate. */
@@ -29,34 +26,21 @@ const crateOf = (id: unknown) => CRATES.find(({ id: known }) => known === id) ??
 
 const markerOf = (drop: CrateDrop) => `${drop.kind}:${drop.weapon ?? ""}:${drop.id}`
 
-/** The fields of the JSON object sent, `null` when it is not one. */
-const orderOf = async (request: IncomingMessage) => {
-  try {
-    return objectIn(JSON.parse((await readBody(request)) ?? ""))
-  } catch {
-    return null
-  }
-}
-
 export const createCratesApi = (
-  store: GameStore,
+  store: ProfileStore & SkinsStore & WardrobeStore,
   userOf: UserOf,
   signInConfigured: boolean,
-  roy: RoyConfig | null,
+  bank: Bank,
   {
-    fetch: send = fetch,
-    till = createShopTill(store, send),
     roll = draw,
   }: {
-    fetch?: typeof fetch
-    till?: ShopTill
     /** The draw of the crates, replaced to replay an opening. */
     roll?: () => number
   } = {},
 ) => {
-  // Nothing is sold without a ROY key, and past test purchases never count.
-  const currency = roy ? "roy" : "test"
-  const tooMany = createBurst(WINDOW_MS, BURST)
+  // Past test purchases never count.
+  const currency = bank.currency
+  const tooMany = createBurst(BURST)
 
   /** What the player holds, as a crate asks: a universal skin once, under `*`. */
   const ownedBy = async (key: string) => {
@@ -83,13 +67,13 @@ export const createCratesApi = (
     }
   }
 
-  const open = async (settings: RoyConfig, key: string, discordId: string, crate: CrateId) => {
+  const open = async (player: Player, crate: CrateId) => {
     const { price, name } = crateOf(crate)!
-    const paid = await till.pay(settings, { key, discordId }, `crate:${crate}`, price, `Pixel Siege : ${name}`)
+    const paid = await bank.pay(player, `crate:${crate}`, price, `Pixel Siege : ${name}`)
 
     if (paid.result !== "paid") return { ...paid, drops: null }
 
-    const before = await ownedBy(key)
+    const before = await ownedBy(player.key)
     /** What the opening gave so far: the same cosmetic twice is a boost the second time. */
     const given = new Set<string>()
     const drops = openCrate(crate, roll, (drop) => {
@@ -102,9 +86,9 @@ export const createCratesApi = (
       return known
     })
 
-    await give(key, drops, paid.transaction)
-    await store.shopForgetOrder(key)
-    log("crate opened", { discord: discordId, crate, drops: drops.map(markerOf).join(" ") })
+    await give(player.key, drops, paid.transaction)
+    await bank.forgetOrder(player)
+    log("crate opened", { discord: player.discordId, crate, drops: drops.map(markerOf).join(" ") })
     return { ...paid, drops }
   }
 
@@ -117,7 +101,7 @@ export const createCratesApi = (
       // A JSON type cannot be sent by another site without its consent.
       if (request.headers["content-type"] !== "application/json") return reply(415)
 
-      const { finish } = (await orderOf(request)) ?? {}
+      const { finish } = (await bodyIn(request)) ?? {}
       const worn =
         typeof finish === "string" ? ((await store.finishes(player.key, currency)).find((row) => row.owned && row.finish === finish)?.finish ?? null) : null
 
@@ -133,26 +117,26 @@ export const createCratesApi = (
     if (request.headers["content-type"] !== "application/json") return reply(415)
     if (tooMany(player.key)) return reply(429)
 
-    const { crate } = (await orderOf(request)) ?? {}
+    const { crate } = (await bodyIn(request)) ?? {}
     const known = crateOf(crate)
 
     if (!known) return reply(400, { error: "unknown-crate" })
-    if (!roy) return reply(503, { error: "no-roy" })
+    if (!bank.selling) return reply(503, { error: "no-roy" })
     if (!player.discordId) return reply(401)
 
     const member = { key: player.key, discordId: player.discordId }
 
-    if (!till.enter(member)) return reply(409, { error: "under-way" })
+    if (!bank.enter(member)) return reply(409, { error: "under-way" })
 
     try {
-      const outcome = await open(roy, member.key, member.discordId, known.id)
+      const outcome = await open(member, known.id)
 
       if (outcome.result === "insufficient") return reply(402, { error: "insufficient" })
       if (outcome.drops === null) return reply(404, { error: "unknown-player" })
 
       return reply(200, { drops: outcome.drops, balance: outcome.balance })
     } finally {
-      till.leave(member)
+      bank.leave(member)
     }
   }
 

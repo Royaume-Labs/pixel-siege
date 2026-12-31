@@ -24,7 +24,7 @@ export interface DiscordGateway {
   stop(): void
 }
 
-export function createDiscordGateway(
+export const createDiscordGateway = (
   token: string | undefined,
   {
     url = GATEWAY_URL,
@@ -37,7 +37,7 @@ export function createDiscordGateway(
     retryMs?: number
     onInteraction?: (interaction: unknown) => Promise<void> | void
   } = {},
-): DiscordGateway | null {
+): DiscordGateway | null => {
   if (!token) return null
 
   let socket: WebSocket | null = null

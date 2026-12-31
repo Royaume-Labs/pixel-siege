@@ -2,7 +2,9 @@ import { createServer, type Server } from "node:http"
 import type { AddressInfo } from "node:net"
 import { afterEach, describe, expect, it } from "vitest"
 import { DEFAULT_LOOK, encodeLook, FREE_PIECES, outfitDeal, outfitOf, outfitPiecePrice, ownedLook, piecePrice, rarityOfPiece, WARDROBE_COLLECTIONS, WARDROBE_RARITIES } from "@/game/data/wardrobe"
-import { createWardrobeApi, type WardrobeRow, type WardrobeStore } from "./wardrobe-api.ts"
+import { createBank, type BankStore } from "./bank.ts"
+import type { PortraitStore, WardrobeRow, WardrobeStore } from "./game-store.ts"
+import { createWardrobeApi } from "./wardrobe-api.ts"
 import { GIVEN } from "./wardrobe-gifts.ts"
 
 const servers: Server[] = []
@@ -10,7 +12,7 @@ const servers: Server[] = []
 afterEach(() => servers.splice(0).forEach((server) => server.close()))
 
 /** A bank that applies each transaction once, like the ROY API. */
-function bank(balance: number) {
+const bank = (balance: number) => {
   const applied = new Set<string>()
   const state = { balance, lost: false, payments: 0 }
   const send = (async (url: string, init: RequestInit) => {
@@ -34,7 +36,7 @@ function bank(balance: number) {
 }
 
 /** The rows and the gifts of one currency and player, as the store keeps them. */
-function fakeStore(full = false) {
+const fakeStore = (full = false) => {
   const rows = new Map<string, WardrobeRow>()
   /** Every gift kept, by its key, with whether it was taken and whether it was said. */
   const gifts = new Map<
@@ -56,7 +58,7 @@ function fakeStore(full = false) {
   let at = 0
   const key = (player: string, currency: string, thing: string) => `${player}|${currency}|${thing}`
   const of = (player: string, currency: string) => `${player}|${currency}|`
-  const store: WardrobeStore = {
+  const store: WardrobeStore & PortraitStore & BankStore = {
     wardrobe: async (player, currency) => [...rows.entries()].filter(([id]) => id.startsWith(of(player, currency))).map(([, row]) => row),
     saveWardrobePiece: async (player, currency, row) => {
       if (full && !rows.has(key(player, currency, row.piece))) return false
@@ -84,6 +86,12 @@ function fakeStore(full = false) {
     wearLook: async (player, look) => void worn.set(player, look),
     portrait: async (player) => portraits.get(player) ?? null,
     savePortrait: async (player, portrait) => void portraits.set(player, { portrait, at: (at += 1) }),
+    // The wardrobe never buys through the order table: the bank asks nothing else of this store.
+    pendingOrder: async () => null,
+    rememberOrder: async () => undefined,
+    forgetOrder: async () => undefined,
+    royBudget: async () => null,
+    roySpendBudget: async () => undefined,
   }
   return { store, rows, gifts, worn, portraits }
 }
@@ -101,7 +109,7 @@ const WHOLE = (pieces: readonly string[]) => pieces.reduce((sum, piece) => sum +
 /** The account Glitch is given to, among the gifts of the owner. */
 const GLITCH = GIVEN.find(({ outfit }) => outfit === "bots:4")!
 
-async function start({
+const start = async ({
   roy = true,
   send = bank(45_000).send,
   signIn = true,
@@ -116,20 +124,19 @@ async function start({
   full?: boolean
   member?: string
   kept?: ReturnType<typeof fakeStore>
-} = {}) {
+} = {}) => {
   const { store, rows, gifts, worn, portraits } = kept ?? fakeStore(full)
   const api = createWardrobeApi(
     store,
     (request) => (request.headers.cookie === "member" ? { id: member, name: "A", avatarUrl: "" } : null),
     signIn,
-    roy ? { apiKey: "k", url: "", dailyReward: 0, bankShare: 0 } : null,
-    { fetch: send },
+    createBank(store, roy ? { apiKey: "k", url: "", dailyReward: 0, bankShare: 0 } : null, { fetch: send }),
   )
   const server = createServer((request, response) => {
     api.handle(request, response)
   })
   servers.push(server)
-  await new Promise<void>((done) => server.listen(0, done))
+  await new Promise<void>((resolve) => server.listen(0, resolve))
   const url = `http://localhost:${(server.address() as AddressInfo).port}`
   let cookie = signIn ? "member" : ""
   const call = async (path: string, method = "GET", body?: object) => {

@@ -12,26 +12,24 @@
 
 import type { IncomingMessage, ServerResponse } from "node:http"
 import { drawQuests, QUEST_MEMORY_DAYS } from "@/game/core/quest-draw"
-import { royCap, standingFromXp, type Standing } from "@/game/data/progression"
+import { standingFromXp, type Standing } from "@/game/data/progression"
 import { WEAPON_FAMILY, QUESTS_BY_ID } from "@/game/data/quests/bank"
 import { questGoal, questReward, type Quest } from "@/game/data/quests/quests"
 import { questLabel, TIER_NAMES } from "@/game/data/quests/wording"
 import { QUEST_TIERS, type QuestClaim, type QuestSlot, type QuestsAnswer, type QuestTier } from "@/shared/types/quests"
 import type { KillDetail } from "@/shared/types/telemetry"
 import type { createDiscordAuth } from "./discord-auth.ts"
-import type { ClassRow, GameStore, ProgressRow, QuestDrawRow, QuestTally } from "./game-store.ts"
-import { readBody } from "./games-api.ts"
+import type { ClassRow, ProfileStore, ProgressRow, QuestDrawRow, QuestStore, QuestTally, RoyStore } from "./game-store.ts"
 import { log } from "./log.ts"
-import { createBurst, createQueue, freshPlayer, objectIn, playerOf, replyWith, utcDay, type Player } from "./profile-player.ts"
+import { bodyIn, createBurst, freshPlayer, playerOf, replyWith, utcDay, type Player, type PlayerQueue } from "./route-scaffold.ts"
 import type { Profile } from "./profile-api.ts"
 import { canOffer, countsFor, goalWave, SERIES_MS, tunedAt, waveWon, type Holder } from "./quest-rules.ts"
-import { createRoyBank, type RoyConfig } from "./roy.ts"
+import type { Bank } from "./bank.ts"
 
-/** Calls one player may make within the window, as the other APIs. */
-const WINDOW_MS = 10_000
-const BURST = 30
 /** The level the quests open at, and the one of the fourth quest. */
 const OPEN_LEVEL = 1
+/** Calls one player may make within the window, as the other APIs. */
+const BURST = 30
 const FOURTH_LEVEL = 45
 const MEMORY_MS = QUEST_MEMORY_DAYS * 24 * 60 * 60 * 1000
 const NO_TALLY: QuestTally = {
@@ -61,24 +59,24 @@ type Claimed = QuestClaim | null | "not-done" | "claimed" | "unavailable" | "loc
 /** The quest a row holds: every row was drawn from the bank, so the bank knows it. */
 const questOf = (row: QuestDrawRow): Quest => QUESTS_BY_ID.get(row.quest)!
 
-export function createQuestsApi(
-  store: GameStore,
+export const createQuestsApi = (
+  store: QuestStore & ProfileStore & RoyStore,
   userOf: ReturnType<typeof createDiscordAuth>["userOf"],
   signInConfigured: boolean,
   profile: QuestLedger,
   {
+    bank,
+    queue,
     now = Date.now,
-    roy = null,
-    fetch: send = fetch,
   }: {
+    bank: Bank
+    /** The calls of this player, one at a time, shared with the other APIs. */
+    queue: PlayerQueue
     now?: () => number
-    roy?: RoyConfig | null
-    fetch?: typeof fetch
-  } = {},
-) {
-  const alone = createQueue()
-  const tooMany = createBurst(WINDOW_MS, BURST, now)
-  const bank = createRoyBank(send)
+  },
+) => {
+  const alone = queue
+  const tooMany = createBurst(BURST, now)
 
   /** The quests of the series a player holds, `[]` before their first draw or once it expired. */
   const heldBy = async (key: string, at: number): Promise<QuestDrawRow[]> => {
@@ -248,41 +246,27 @@ export function createQuestsApi(
    * `"unavailable"` when the bank cannot be asked.
    */
   const payRoy = async (player: Player, standing: Standing, row: QuestDrawRow, reward: number): Promise<number | "unavailable"> => {
-    if (!roy || !player.discordId || reward <= 0) return 0
+    if (!bank.selling || !player.discordId || reward <= 0) return 0
 
     const day = utcDay(now())
-    const cap = Math.min(roy.dailyReward, royCap(standing.level, standing.prestige))
-    const amount = Math.min(reward, Math.max(0, cap - (await store.royEarned(day, player.discordId))))
+    const amount = Math.min(reward, Math.max(0, bank.capOf(standing) - (await store.royEarned(day, player.discordId))))
 
     if (amount <= 0) return 0
 
-    let budget = await store.royBudget(day)
+    // A bank that cannot be asked leaves the quest to be claimed again, with nothing written.
+    const budget = await bank.budgetOf(day).catch(() => null)
 
-    if (budget === null) {
-      const bankAnswer = await bank.call(roy, "/bank").catch(() => null)
-
-      if (!bankAnswer?.ok) return "unavailable"
-
-      const { balance } = (await bankAnswer.json()) as { balance: number }
-
-      budget = Number.isFinite(balance) ? Math.max(0, Math.floor(balance * roy.bankShare)) : 0
-      await store.roySpendBudget(day, budget)
-    }
-
+    if (budget === null) return "unavailable"
     if (amount > budget) return 0
 
     // Counted before the payout: one that fails unanswered may have passed. The id says the quest, so the bank applies it once.
     await store.roySpendBudget(day, budget - amount)
     await store.royEarn(day, player.discordId, amount)
-    const payout = {
-      transactionID: `quest:${player.discordId}:${row.series}:${row.quest}`,
-      discordID: player.discordId,
-      amount,
-      reason: `Pixel Siege : quête ${TIER_NAMES[row.tier].toLowerCase()}`,
-    }
-    const answer = await bank.call(roy, "/bank/payouts", payout).catch(() => null)
+    const paid = await bank
+      .payout(player.discordId, amount, `Pixel Siege : quête ${TIER_NAMES[row.tier].toLowerCase()}`, `quest:${player.discordId}:${row.series}:${row.quest}`)
+      .catch(() => null)
 
-    return answer?.ok ? amount : 0
+    return paid?.ok ? amount : 0
   }
 
   /** The labels of the quests done and not said yet: what the game shows a notice of. */
@@ -361,7 +345,7 @@ export function createQuestsApi(
   /** The run is over: what its last wave killed counts for no wave. */
   const runEnded = (player: Player) => alone(player.key, () => store.saveQuestTally(player.key, NO_TALLY))
 
-  async function answer(request: IncomingMessage, response: ServerResponse, pathname: string) {
+  const answer = async (request: IncomingMessage, response: ServerResponse, pathname: string) => {
     const headers: Record<string, string> = {}
     const reply = replyWith(response, headers)
     let player = playerOf(request, userOf, signInConfigured)
@@ -379,15 +363,11 @@ export function createQuestsApi(
     if (request.headers["content-type"] !== "application/json") return reply(415)
     if (tooMany(player.key)) return reply(429)
 
-    let body: Record<string, unknown> | null = null
+    const body = await bodyIn(request)
 
-    try {
-      body = objectIn(JSON.parse((await readBody(request)) ?? ""))
-    } catch {
-      return reply(400)
-    }
+    if (!body) return reply(400)
 
-    const outcome = await claim(player, body?.quest)
+    const outcome = await claim(player, body.quest)
 
     if (outcome === null) return reply(404, { error: "unknown-quest" })
     if (outcome === "locked") return reply(403, { error: "locked" })

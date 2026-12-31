@@ -3,9 +3,9 @@ import type { AddressInfo } from "node:net"
 import { afterEach, describe, expect, it } from "vitest"
 import { cumulativeXp } from "@/game/data/progression"
 import { tunePrice } from "@/game/data/pricing"
+import { createBank, type RoyConfig } from "./bank.ts"
 import { createProfileApi, type Class, type Profile } from "./profile-api.ts"
-import type { RoyConfig } from "./roy.ts"
-import { createShopTill } from "./shop-till.ts"
+import { createQueue } from "./route-scaffold.ts"
 import { TEST_DATABASE_URL, testStore } from "./test-store.ts"
 import { createTunesApi, homeTunePrice } from "./tunes-api.ts"
 
@@ -17,7 +17,7 @@ const config: RoyConfig = { apiKey: "k", url: "", dailyReward: 0, bankShare: 0 }
 afterEach(() => servers.splice(0).forEach((server) => server.close()))
 
 /** A bank that applies each transaction once, like the ROY API. */
-function bank(balance: number) {
+const bank = (balance: number) => {
   const applied = new Set<string>()
   const state = { balance, lost: false, payments: 0, refused: false, reasons: [] as string[] }
   const send = (async (url: string, init: RequestInit) => {
@@ -42,19 +42,27 @@ function bank(balance: number) {
   return { state, send }
 }
 
-/** The workbench on the profile, paying through the till of the shop. */
-async function start({ roy = config, send = bank(45_000).send, level = 6 }: { roy?: RoyConfig | null; send?: typeof fetch; level?: number } = {}) {
+/** The workbench on the profile, paying through the bank of the shop. */
+const start = async ({
+  roy = config,
+  send = bank(45_000).send,
+  level = 6,
+}: {
+  roy?: RoyConfig | null
+  send?: typeof fetch
+  level?: number
+} = {}) => {
   const store = await testing.open()
   const userOf = (request: { headers: { cookie?: string } }) => (request.headers.cookie === "member" ? { id: "1", name: "A", avatarUrl: "" } : null)
-  const till = createShopTill(store, send)
-  const profile = createProfileApi(store, userOf, true, { currency: "roy" })
-  const tunes = createTunesApi(store, userOf, true, roy, profile, { till })
+  const queue = createQueue()
+  const profile = createProfileApi(store, userOf, true, { queue, currency: "roy" })
+  const tunes = createTunesApi(store, userOf, true, createBank(store, roy, { fetch: send }), { profile, queue })
   const server = createServer((request, response) => {
     if (profile.handle(request, response) || tunes.handle(request, response)) return
     response.writeHead(404).end()
   })
   servers.push(server)
-  await new Promise<void>((done) => server.listen(0, done))
+  await new Promise<void>((resolve) => server.listen(0, resolve))
   const url = `http://localhost:${(server.address() as AddressInfo).port}`
   const call = async (path: string, method = "GET", body?: object, type = "application/json", member = true) =>
     fetch(url + path, {
@@ -73,7 +81,11 @@ async function start({ roy = config, send = bank(45_000).send, level = 6 }: { ro
   const buy = (slot: number, weapon: "main" | "side", stat: string) => post("/api/shop/tunes", { slot, weapon, stat })
   /** The kit adopted as the first class: a legendary sniper and a pistol. */
   const adopt = async (main: { id: string; rarity: number }) =>
-    post("/api/profile/adopt-class", { main, side: { id: "pistol", rarity: 0 }, tunes: {} })
+    post("/api/profile/adopt-class", {
+      main,
+      side: { id: "pistol", rarity: 0 },
+      tunes: {},
+    })
   return { store, call, post, buy, read, classOf, adopt }
 }
 
@@ -91,12 +103,20 @@ describe.skipIf(!TEST_DATABASE_URL)("the workbench of the locker", () => {
     expect(await bought.json()).toEqual({
       result: "paid",
       balance: 45_000 - 120,
-      class: expect.objectContaining({ slot: 1, main: { id: "smg", rarity: 0, tunes: { damage: 1 }, attachments: {} } }),
+      class: expect.objectContaining({
+        slot: 1,
+        main: {
+          id: "smg",
+          rarity: 0,
+          tunes: { damage: 1 },
+          attachments: {},
+        },
+      }),
     })
     expect(roy.state.payments).toBe(1)
     expect(roy.state.reasons).toEqual(["Pixel Siege : réglage (casier)"])
     expect((await shop.store.classes(MEMBER))[0]!.main.tunes).toEqual({ damage: 1 })
-    expect(await shop.store.shopOrder(MEMBER)).toBeNull()
+    expect(await shop.store.pendingOrder(MEMBER)).toBeNull()
 
     // A common weapon holds one level: the next one is refused, and nothing is paid.
     expect(await (await shop.buy(1, "main", "damage")).json()).toEqual({ error: "maxed" })
@@ -117,9 +137,25 @@ describe.skipIf(!TEST_DATABASE_URL)("the workbench of the locker", () => {
     const first = await shop.buy(1, "main", "damage")
     const second = await shop.buy(1, "main", "damage")
 
-    expect(await first.json()).toMatchObject({ result: "paid", balance: 45_000 - 840, class: { main: { tunes: { damage: 1 } } } })
+    expect(await first.json()).toMatchObject({
+      result: "paid",
+      balance: 45_000 - 840,
+      class: {
+        main: {
+          tunes: { damage: 1 },
+        },
+      },
+    })
     // A legendary weapon holds four levels: the second one is sold.
-    expect(await second.json()).toMatchObject({ result: "paid", balance: 45_000 - 2 * 840, class: { main: { tunes: { damage: 2 } } } })
+    expect(await second.json()).toMatchObject({
+      result: "paid",
+      balance: 45_000 - 2 * 840,
+      class: {
+        main: {
+          tunes: { damage: 2 },
+        },
+      },
+    })
     expect(roy.state.payments).toBe(2)
     expect((await shop.store.classes(MEMBER))[0]!.main.tunes).toEqual({ damage: 2 })
     await shop.store.close()
@@ -150,7 +186,7 @@ describe.skipIf(!TEST_DATABASE_URL)("the workbench of the locker", () => {
 
     expect((await poor.buy(1, "main", "damage")).status).toBe(402)
     expect((await poor.store.classes(MEMBER))[0]!.main.tunes).toEqual({})
-    expect(await poor.store.shopOrder(MEMBER)).toBeNull()
+    expect(await poor.store.pendingOrder(MEMBER)).toBeNull()
     expect((await poor.post("/api/shop/tunes", { slot: 1, weapon: "main", stat: "damage" }, "text/plain")).status).toBe(415)
     expect((await poor.call("/api/shop/tunes", "POST", { slot: 1, weapon: "main", stat: "damage" }, "application/json", false)).status).toBe(401)
 
@@ -164,7 +200,13 @@ describe.skipIf(!TEST_DATABASE_URL)("the workbench of the locker", () => {
     expect((await bare.buy(1, "main", "damage")).status).toBe(503)
 
     const broken = await start()
-    for (const body of [{}, { slot: 1, weapon: "main" }, { slot: 1, weapon: "main", stat: "nope" }, { slot: 4, weapon: "main", stat: "damage" }, { slot: 1, weapon: "both", stat: "damage" }]) {
+    for (const body of [
+      {},
+      { slot: 1, weapon: "main" },
+      { slot: 1, weapon: "main", stat: "nope" },
+      { slot: 4, weapon: "main", stat: "damage" },
+      { slot: 1, weapon: "both", stat: "damage" },
+    ]) {
       expect((await broken.post("/api/shop/tunes", body)).status, JSON.stringify(body)).toBe(400)
     }
     expect((await broken.call("/api/shop/tunes")).status).toBe(405)
@@ -178,12 +220,19 @@ describe.skipIf(!TEST_DATABASE_URL)("the workbench of the locker", () => {
 
     expect((await shop.buy(1, "main", "damage")).status).toBe(502)
     expect((await shop.store.classes(MEMBER))[0]!.main.tunes).toEqual({})
-    expect(await shop.store.shopOrder(MEMBER)).toMatchObject({ key: "tune:1:main:damage:0" })
+    expect(await shop.store.pendingOrder(MEMBER)).toMatchObject({ key: "tune:1:main:damage:0" })
 
     roy.state.lost = false
     const retried = await shop.buy(1, "main", "damage")
 
-    expect(await retried.json()).toMatchObject({ result: "paid", class: { main: { tunes: { damage: 1 } } } })
+    expect(await retried.json()).toMatchObject({
+      result: "paid",
+      class: {
+        main: {
+          tunes: { damage: 1 },
+        },
+      },
+    })
     expect(roy.state.balance).toBe(5000 - 120)
     expect((await shop.store.classes(MEMBER))[0]!.main.tunes).toEqual({ damage: 1 })
     await shop.store.close()

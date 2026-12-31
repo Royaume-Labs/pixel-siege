@@ -7,15 +7,12 @@
 import type { IncomingMessage, ServerResponse } from "node:http"
 import { BOOSTS, boostOf, type BoostId } from "@/game/data/boosts"
 import type { PaymentResult } from "@/shared/types/wallet"
-import type { BoostStock, GameStore } from "./game-store.ts"
-import { readBody } from "./games-api.ts"
+import type { Bank } from "./bank.ts"
+import type { BoostStock, ProfileStore } from "./game-store.ts"
 import { log } from "./log.ts"
-import { createBurst, createQueue, freshPlayer, objectIn, playerOf, replyWith, type Player, type UserOf } from "./profile-player.ts"
-import type { RoyConfig } from "./roy.ts"
-import type { ShopTill } from "./shop-till.ts"
+import { bodyIn, createBurst, freshPlayer, playerOf, replyWith, type Player, type PlayerQueue, type UserOf } from "./route-scaffold.ts"
 
 /** Calls one player may make within the window, as the other APIs. */
-const WINDOW_MS = 10_000
 const BURST = 20
 const MINUTE_MS = 60_000
 
@@ -23,30 +20,27 @@ const prices: Readonly<Record<BoostId, number>> = { "xp-30": BOOSTS["xp-30"].pri
 
 /** The boost sent, `undefined` for any other name. */
 const boostIn = async (request: IncomingMessage) => {
-  try {
-    const { boost } = objectIn(JSON.parse((await readBody(request)) ?? "")) ?? {}
+  const { boost } = (await bodyIn(request)) ?? {}
 
-    return typeof boost === "string" ? boostOf(boost) : undefined
-  } catch {
-    return undefined
-  }
+  return typeof boost === "string" ? boostOf(boost) : undefined
 }
 
 export const createBoostsApi = (
-  store: GameStore,
+  store: ProfileStore,
   userOf: UserOf,
   signInConfigured: boolean,
-  roy: RoyConfig | null,
+  bank: Bank,
   {
+    queue,
     now = Date.now,
-    till,
   }: {
+    /** The calls of this player, one at a time, shared with the other APIs. */
+    queue: PlayerQueue
     now?: () => number
-    till: ShopTill
   },
 ) => {
-  const alone = createQueue()
-  const tooMany = createBurst(WINDOW_MS, BURST, now)
+  const alone = queue
+  const tooMany = createBurst(BURST, now)
 
   /** The boost that runs as long as its end is ahead: one that ended is forgotten. */
   const runningOf = async (key: string) => {
@@ -62,20 +56,26 @@ export const createBoostsApi = (
   const stockOf = (key: string) => store.boosts(key)
 
   const buy = async (
-    settings: RoyConfig,
-    { key, discordId }: Player,
+    player: Player,
     boost: BoostId,
-  ): Promise<{ result: PaymentResult; balance: number | null; stock: BoostStock[] }> => {
-    const paid = await till.pay(settings, { key, discordId }, `boost:${boost}`, prices[boost], `Pixel Siege : ${BOOSTS[boost].name}`)
+  ): Promise<{
+    result: PaymentResult
+    balance: number | null
+    stock: BoostStock[]
+  }> => {
+    const paid = await bank.pay(player, `boost:${boost}`, prices[boost], `Pixel Siege : ${BOOSTS[boost].name}`)
 
-    if (paid.result !== "paid") return { ...paid, stock: [] }
+    if (paid.result !== "paid") return {
+      ...paid,
+      stock: [],
+    }
 
-    await store.addBoost(key, boost, 1)
-    await store.shopForgetOrder(key)
-    log("boost bought", { discord: discordId, boost, price: prices[boost] })
+    await store.addBoost(player.key, boost, 1)
+    await bank.forgetOrder(player)
+    log("boost bought", { discord: player.discordId, boost, price: prices[boost] })
     return {
       ...paid,
-      stock: await stockOf(key),
+      stock: await stockOf(player.key),
     }
   }
 
@@ -128,22 +128,22 @@ export const createBoostsApi = (
       return typeof outcome === "string" ? reply(409, { error: outcome }) : reply(200, outcome)
     }
 
-    if (!roy) return reply(503, { error: "no-roy" })
+    if (!bank.selling) return reply(503, { error: "no-roy" })
     if (!player.discordId) return reply(401)
 
     const member = { key: player.key, discordId: player.discordId }
 
-    if (!till.enter(member)) return reply(409, { error: "under-way" })
+    if (!bank.enter(member)) return reply(409, { error: "under-way" })
 
     try {
-      const outcome = await buy(roy, member, boost.id)
+      const outcome = await buy(member, boost.id)
 
       if (outcome.result === "insufficient") return reply(402, { error: "insufficient" })
       if (outcome.result === "unknown-player") return reply(404, { error: "unknown-player" })
 
       return reply(200, { result: outcome.result, balance: outcome.balance, stock: outcome.stock })
     } finally {
-      till.leave(member)
+      bank.leave(member)
     }
   }
 

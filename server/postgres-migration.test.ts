@@ -41,10 +41,6 @@ const OLD: Record<string, (string | number)[][]> = {
     ["player", "crate:royaume", "tx"],
     ["other", "crate:noble", "tx"],
   ],
-  roy_orders: [
-    ["player", "crate:royaume", "tx"],
-    ["other", "attachment:laser", "tx"],
-  ],
   kill_details: [
     ["2026-01-01", "player", "kill", "hache", "zone", 0, 3],
     ["2026-01-01", "player", "kill", "rifle", "zone", 0, 5],
@@ -53,6 +49,15 @@ const OLD: Record<string, (string | number)[][]> = {
   games: [["game", '{"weapons":[{"id":"hache"}],"other":"une hache dans le texte"}', 0, "player", "token"]],
   rooms: [["room", '{"weapons":[{"id":"rifle"}]}', 0]],
 }
+
+/**
+ * The pending ROY orders of a database born with a table of their own,
+ * keyed by the bare Discord id: they move into `shop_orders` at the start.
+ */
+const OLD_ROY_ORDERS: (string | number)[][] = [
+  ["player", "crate:royaume", "tx-roy"],
+  ["member", "attachment:laser", "tx-roy"],
+]
 
 /** The same rows once the server has started on them. */
 const NEW: Record<string, (string | number | null)[][]> = {
@@ -82,13 +87,13 @@ const NEW: Record<string, (string | number | null)[][]> = {
     ["player", "helmet_02,face_01,top_01,pants_01,gloves_01,boots_01,back_01,patch_01"],
     ["other", "helmet_02,face_01,top_01,pants_01,gloves_01,boots_01,back_01,patch_01"],
   ],
+  // The ROY orders of the players land under their player key; a player holding
+  // both a shop order and a ROY order keeps the shop one, already in the table.
   shop_orders: [
     ["player", "crate:kingdom", "tx"],
     ["other", "crate:noble", "tx"],
-  ],
-  roy_orders: [
-    ["player", "crate:kingdom", "tx"],
-    ["other", "attachment:laser", "tx"],
+    ["discord:player", "crate:kingdom", "tx-roy"],
+    ["discord:member", "attachment:laser", "tx-roy"],
   ],
   kill_details: [
     ["2026-01-01", "player", "kill", "battle-axe", "zone", 0, 3],
@@ -110,9 +115,13 @@ describe.skipIf(!TEST_DATABASE_URL)("the ids a database holds in French", () => 
     await client.connect()
 
     try {
+      // The ROY orders lived in a table the schema no longer creates: a database born with it keeps it until the start.
+      await client.query("CREATE TABLE IF NOT EXISTS roy_orders (player TEXT PRIMARY KEY, key TEXT NOT NULL, tx TEXT NOT NULL)")
+
       for (const [table, rows] of Object.entries(OLD)) {
         for (const row of rows) await client.query(`INSERT INTO ${table} VALUES (${row.map(literal).join(", ")})`)
       }
+      for (const row of OLD_ROY_ORDERS) await client.query(`INSERT INTO roy_orders VALUES (${row.map(literal).join(", ")})`)
 
       // PostgreSQL hands a BIGINT back as text: every cell is read as one.
       const cells = (list: unknown[][]) => list.map((row) => JSON.stringify(row.map((cell) => String(cell)))).sort()

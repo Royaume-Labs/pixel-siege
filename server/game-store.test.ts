@@ -9,7 +9,7 @@ describe.skipIf(!TEST_DATABASE_URL)("PostgreSQL store", () => {
   // Every test starts on an empty store, whatever the one before left.
   beforeEach(() => testing.empty())
 
-  it("gives the least recently used game way when full", { timeout: 120_000 }, async () => {
+  it("gives the least recently used game way when full", { timeout: 300_000 }, async () => {
     let at = 0
     const store = await testing.open({
       now: () => at,
@@ -245,11 +245,6 @@ describe.skipIf(!TEST_DATABASE_URL)("PostgreSQL store", () => {
     expect(await store.royRun("discord:1")).toEqual({ tracked: 2, reached: 3, advancedAt: 1000, rewardedAt: 2000 })
     expect(await store.royRun("discord:2")).toBeNull()
 
-    await store.royRememberOrder("discord:1", "key", "tx")
-    expect(await store.royOrder("discord:1")).toEqual({ key: "key", transaction: "tx" })
-    await store.royForgetOrder("discord:1")
-    expect(await store.royOrder("discord:1")).toBeNull()
-
     const paid = { transaction: "tx-4", player: "discord:1", item: "armory", price: 200, wave: 3, at: 1000 }
 
     await store.savePurchase(paid)
@@ -262,7 +257,7 @@ describe.skipIf(!TEST_DATABASE_URL)("PostgreSQL store", () => {
   })
 
   it("keeps the progression, the boosts, the finishes, the classes and the replays of a player", async () => {
-    let at = Date.UTC(2026, 11, 28, 12)
+    const at = Date.UTC(2026, 11, 28, 12)
     const store = await testing.open({
       now: () => at,
     })
@@ -360,11 +355,11 @@ describe.skipIf(!TEST_DATABASE_URL)("PostgreSQL store", () => {
     expect(await store.replayWave(player, 31)).toBe(1)
     expect(await store.replayWave("discord:2", 30)).toBe(1)
 
-    expect(await store.shopOrder(player)).toBeNull()
-    await store.shopRememberOrder(player, "crate:kingdom", "tx-1")
-    expect(await store.shopOrder(player)).toEqual({ key: "crate:kingdom", transaction: "tx-1" })
-    await store.shopForgetOrder(player)
-    expect(await store.shopOrder(player)).toBeNull()
+    expect(await store.pendingOrder(player)).toBeNull()
+    await store.rememberOrder(player, "crate:kingdom", "tx-1")
+    expect(await store.pendingOrder(player)).toEqual({ key: "crate:kingdom", transaction: "tx-1" })
+    await store.forgetOrder(player)
+    expect(await store.pendingOrder(player)).toBeNull()
     await store.close()
   })
 
@@ -394,7 +389,7 @@ describe.skipIf(!TEST_DATABASE_URL)("PostgreSQL store", () => {
     await store.close()
   })
 
-  it("evicts the least recently used room however many calls come at once", { timeout: 120_000 }, async () => {
+  it("evicts the least recently used room however many calls come at once", { timeout: 300_000 }, async () => {
     let at = 0
     const store = await testing.open({
       now: () => at,

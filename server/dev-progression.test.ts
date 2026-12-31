@@ -1,22 +1,13 @@
-import { readFileSync } from "node:fs"
 import { createServer, type Server } from "node:http"
 import type { AddressInfo } from "node:net"
 import { afterEach, describe, expect, it } from "vitest"
 import { royCap } from "@/game/data/progression"
-import { createBoostsApi } from "./boosts-api.ts"
-import { createCratesApi } from "./crates-api.ts"
-import { createDiscordAuth } from "./discord-auth.ts"
+import { composeApi } from "./compose.ts"
+import { createBank, type RoyConfig } from "./bank.ts"
 import { createDevProgressionApi } from "./dev-progression.ts"
 import { createProfileApi, type Profile } from "./profile-api.ts"
-import { createRoyApi, type RoyConfig } from "./roy.ts"
-import { createShopTill } from "./shop-till.ts"
-import { createSkinsApi } from "./skins-api.ts"
-import { createStatsApi } from "./stats-api.ts"
-import { createTelemetryApi } from "./telemetry-api.ts"
-import { createTunesApi } from "./tunes-api.ts"
+import { createQueue } from "./route-scaffold.ts"
 import { TEST_DATABASE_URL, testStore } from "./test-store.ts"
-import { createUpdateNotice } from "./update-notice.ts"
-import { createWardrobeApi } from "./wardrobe-api.ts"
 
 const testing = testStore("dev-progression")
 const servers: Server[] = []
@@ -26,11 +17,10 @@ const DAY = "2026-12-28"
 const REAL = "https://roy.leroyaume.fun"
 const devBank: RoyConfig = { apiKey: "k", url: "https://dev-roy.leroyaume.fun", dailyReward: 15_000, bankShare: 0 }
 
-
 afterEach(() => servers.splice(0).forEach((server) => server.close()))
 
 /** A fake ROY bank that pays out what it is asked, and keeps count. */
-function bank(balance = 100) {
+const bank = (balance = 100) => {
   const state = {
     balance,
     payouts: [] as {
@@ -54,12 +44,12 @@ function bank(balance = 100) {
 const userOf = (request: { headers: { cookie?: string } }) => (request.headers.cookie === "member" ? { id: "1", name: "A", avatarUrl: "" } : null)
 
 /** Listens to one handler and answers as the member, or as a stranger. */
-async function listen(handle: (request: import("node:http").IncomingMessage, response: import("node:http").ServerResponse) => boolean) {
+const listen = async (handle: (request: import("node:http").IncomingMessage, response: import("node:http").ServerResponse) => boolean) => {
   const server = createServer((request, response) => {
     if (!handle(request, response)) response.writeHead(404).end()
   })
   servers.push(server)
-  await new Promise<void>((done) => server.listen(0, done))
+  await new Promise<void>((resolve) => server.listen(0, resolve))
   const url = `http://localhost:${(server.address() as AddressInfo).port}`
   const post = async (path: string, body?: object, type = "application/json", member = true) =>
     fetch(url + path, {
@@ -71,16 +61,16 @@ async function listen(handle: (request: import("node:http").IncomingMessage, res
 }
 
 /** The gifts of the development server, on the profile of the member. */
-async function start(roy: RoyConfig | null = devBank) {
+const start = async (roy: RoyConfig | null = devBank) => {
   const store = await testing.open()
 
   const money = bank()
   const profile = createProfileApi(store, userOf, true, {
+    queue: createQueue(),
     now: () => AT,
     currency: "roy",
   })
-  const gifts = createDevProgressionApi(store, userOf, true, roy, profile, {
-    fetch: money.send,
+  const gifts = createDevProgressionApi(store, userOf, true, createBank(store, roy, { fetch: money.send }), profile, {
     now: () => AT,
   })
   const { post } = await listen((request, response) => profile.handle(request, response) || gifts.handle(request, response))
@@ -198,31 +188,16 @@ describe.skipIf(!TEST_DATABASE_URL)("the gifts of the development server", () =>
 })
 
 describe("the gifts are never mounted by the production server", () => {
-  it("answers 404 to them on a server built as `main.ts` builds its own", async () => {
+  it("answers 404 to them on a server composed as `main.ts` composes its own", async () => {
     const store = await testing.open()
 
     const money = bank()
-    const auth = createDiscordAuth(null, "key", { fetch: money.send })
-    const roy = devBank
-    const till = createShopTill(store, money.send)
-    const profile = createProfileApi(store, auth.userOf, false, { currency: "roy" })
-    const handlers = [
-      createUpdateNotice(undefined, () => AT).handle,
-      (request: import("node:http").IncomingMessage, response: import("node:http").ServerResponse) => auth.handle(request, response),
-      createRoyApi(roy, auth.userOf, store, { fetch: money.send }),
-      createStatsApi(store, auth.userOf, false),
-      createTelemetryApi(store, auth.userOf, false),
-      createSkinsApi(store, auth.userOf, false, roy, { fetch: money.send }).handle,
-      createWardrobeApi(store, auth.userOf, false, roy, { fetch: money.send }).handle,
-      profile.handle,
-      createCratesApi(store, auth.userOf, false, roy, { fetch: money.send, till }).handle,
-      createTunesApi(store, auth.userOf, false, roy, profile, { till }).handle,
-      createBoostsApi(store, auth.userOf, false, roy, {
-        now: () => AT,
-        till,
-      }).handle,
-    ]
-    const { post } = await listen((request, response) => handlers.some((handle) => handle(request, response)))
+    const api = await composeApi({
+      env: { GAMES_SECRET: "key" },
+      store,
+      fetch: money.send,
+    })
+    const { post } = await listen((request, response) => api.handle(request, response))
 
     for (const path of ["/api/dev/xp", "/api/dev/level", "/api/dev/roy"]) {
       expect((await post(path, { xp: 100, level: 3, amount: 100 })).status, path).toBe(404)
@@ -231,15 +206,5 @@ describe("the gifts are never mounted by the production server", () => {
     expect(money.state.payouts).toEqual([])
     expect(await store.progress(MEMBER)).toBeNull()
     await store.close()
-  })
-
-  it("is wired in the dev API alone", () => {
-    const main = readFileSync(new URL("./main.ts", import.meta.url), "utf8")
-    const dev = readFileSync(new URL("./dev-api.ts", import.meta.url), "utf8")
-
-    expect(main).not.toContain("dev-progression")
-    expect(main).not.toContain("/api/dev/")
-    expect(dev).toContain("createDevProgressionApi(games")
-    expect(dev).toContain("gifts.handle(request, response)")
   })
 })

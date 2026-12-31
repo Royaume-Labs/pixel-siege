@@ -44,7 +44,7 @@ const cookieOf = (response: Response, name: string) =>
     .find((cookie) => cookie.startsWith(`${name}=`))!
     .split(";")[0]
 
-async function signIn() {
+const signIn = async () => {
   const login = await get("/api/auth/login")
 
   const state = cookieOf(login, "pixel_siege_state")

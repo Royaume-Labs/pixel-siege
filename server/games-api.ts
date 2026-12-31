@@ -9,13 +9,11 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import type { IncomingMessage, ServerResponse } from "node:http"
 import { join } from "node:path"
 import { parseSavedGame } from "@/shared/types/saved-game"
-import { KILL_DETAIL_DAYS, type GameStore } from "./game-store.ts"
-import { freshPlayer, playerOf, type UserOf } from "./profile-player.ts"
+import { KILL_DETAIL_DAYS, type GameStore, type GamesStore } from "./game-store.ts"
+import { freshPlayer, playerOf, readBody, type UserOf } from "./route-scaffold.ts"
 import { openPostgresStore } from "./postgres-store.ts"
 
 const ROUTE = /^\/api\/games(?:\/([0-9a-f]{32}))?$/
-/** A whole run, zombies and chests included, goes well past the summaries of before. */
-const MAX_BYTES = 256 * 1024
 const PURGE_EVERY = 60 * 60 * 1000
 
 /** The key of this installation, drawn at its first start. */
@@ -68,18 +66,6 @@ export const openConfiguredStore = async (env: Record<string, string | undefined
   return store
 }
 
-export const readBody = async (request: IncomingMessage) => {
-  let text = ""
-
-  for await (const chunk of request) {
-    text += chunk
-
-    if (text.length > MAX_BYTES) return null
-  }
-
-  return text
-}
-
 /** @returns The saved game in `text`, as it is stored. */
 const gameIn = (text: string | null) => {
   try {
@@ -103,7 +89,7 @@ export const gamePlayerOf =
     return known?.key ?? (signInConfigured ? null : freshPlayer(headers).key)
   }
 
-const answer = async (store: GameStore, request: IncomingMessage, response: ServerResponse, id: string | undefined, identify?: Identify) => {
+const answer = async (store: GamesStore, request: IncomingMessage, response: ServerResponse, id: string | undefined, identify?: Identify) => {
   const headers: Record<string, string> = {}
   const reply = (status: number, body?: string) => {
     response.writeHead(status, { "Content-Type": "application/json", "Cache-Control": "no-store", ...headers }).end(body)
@@ -137,7 +123,7 @@ const answer = async (store: GameStore, request: IncomingMessage, response: Serv
 }
 
 /** @returns False when the request is not about saved games. */
-export const handleGameRequest = (store: GameStore, request: IncomingMessage, response: ServerResponse, identify?: Identify): boolean => {
+export const handleGameRequest = (store: GamesStore, request: IncomingMessage, response: ServerResponse, identify?: Identify): boolean => {
   const { pathname } = new URL(request.url ?? "/", "http://localhost")
   const route = ROUTE.exec(pathname)
 

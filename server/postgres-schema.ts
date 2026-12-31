@@ -20,7 +20,6 @@ CREATE TABLE IF NOT EXISTS wardrobe_gifts (player TEXT NOT NULL, currency TEXT N
 CREATE TABLE IF NOT EXISTS roy_days (day TEXT NOT NULL, player TEXT NOT NULL, won INTEGER NOT NULL, PRIMARY KEY (day, player));
 CREATE TABLE IF NOT EXISTS roy_budget (day TEXT PRIMARY KEY, budget INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS roy_runs (player TEXT PRIMARY KEY, tracked INTEGER NOT NULL, reached INTEGER NOT NULL, advanced_at BIGINT NOT NULL, rewarded_at BIGINT NOT NULL);
-CREATE TABLE IF NOT EXISTS roy_orders (player TEXT PRIMARY KEY, key TEXT NOT NULL, tx TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS roy_purchases (tx TEXT PRIMARY KEY, player TEXT NOT NULL, item TEXT NOT NULL, price INTEGER NOT NULL, wave INTEGER NOT NULL, at BIGINT NOT NULL, refunded_at BIGINT NOT NULL);
 CREATE TABLE IF NOT EXISTS maintenance (id INTEGER PRIMARY KEY CHECK (id = 1), enabled INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS kills (player TEXT NOT NULL, mode TEXT NOT NULL, kind TEXT NOT NULL, count INTEGER NOT NULL, PRIMARY KEY (player, mode, kind));
@@ -116,13 +115,26 @@ UPDATE wardrobe SET piece = ${piece("piece")} WHERE piece ~ '^${DELIVERED_PIECE}
 UPDATE wardrobe_gifts SET gift = ${choice("split_part(gift, ':', 1)", RENAMED_COLLECTIONS)} || ':' || substr(gift, position(':' in gift) + 1) WHERE split_part(gift, ':', 1) IN (${anyOf(RENAMED_COLLECTIONS)});
 UPDATE worn_look SET look = (SELECT string_agg(${piece("part")}, ',' ORDER BY at) FROM unnest(string_to_array(worn_look.look, ',')) WITH ORDINALITY AS undone(part, at)) WHERE look ~ '(^|,)${DELIVERED_PIECE}(,|$)';
 UPDATE shop_orders SET key = ${choice("key", CRATE_KEYS)} WHERE key IN (${anyOf(CRATE_KEYS)});
-UPDATE roy_orders SET key = ${choice("key", CRATE_KEYS)} WHERE key IN (${anyOf(CRATE_KEYS)});
 UPDATE kill_details SET weapon = ${choice("weapon", WEAPON_IDS)} WHERE weapon IN (${anyOf(WEAPON_IDS)});
 UPDATE player_classes SET main = ${choice("main", WEAPON_IDS)}, side = ${choice("side", WEAPON_IDS)} WHERE main IN (${anyOf(WEAPON_IDS)}) OR side IN (${anyOf(WEAPON_IDS)});
 UPDATE games SET data = ${replaced("data", WEAPON_IDS)} WHERE ${holding("data", WEAPON_IDS)};
 UPDATE rooms SET data = ${replaced("data", WEAPON_IDS)} WHERE ${holding("data", WEAPON_IDS)};
 `
 
-/** What the server runs at each start, the tables once created: the columns of old databases, then the ids they hold in French. */
+/**
+ * What the server runs at each start, the tables once created: the columns of
+ * old databases, then the ids they hold in French, then the pending ROY
+ * orders, renamed and kept under their player's key in the one table of
+ * orders. A player holding both a shop order and a ROY order keeps the shop
+ * one, already in the table.
+ */
 export const MIGRATE_TABLES = `${COLUMNS_ADDED}
-${RENAMED_IDS}`
+${RENAMED_IDS}
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM information_schema.tables WHERE table_name = 'roy_orders') THEN
+    UPDATE roy_orders SET key = ${choice("key", CRATE_KEYS)} WHERE key IN (${anyOf(CRATE_KEYS)});
+    INSERT INTO shop_orders (player, key, tx) SELECT 'discord:' || player, key, tx FROM roy_orders ON CONFLICT (player) DO NOTHING;
+    DROP TABLE roy_orders;
+  END IF;
+END $$;`

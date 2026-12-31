@@ -1,7 +1,10 @@
 /*
- * What the server keeps between two runs: saved games, rooms, skins, ROY,
- * statistics. PostgreSQL serves it (`postgres-store.ts`), and every call
- * answers a promise.
+ * What the server keeps between two runs, one interface per domain: the
+ * progression of a player, their skins, their wardrobe, their quests, the
+ * saved games and the rooms, the ROY accounting, the pending orders, the
+ * counters of the game. PostgreSQL serves it (`postgres-store.ts`), every
+ * call answers a promise, and `GameStore` is all the domains at once, as the
+ * server opens them: each API takes only the domains it reads.
  */
 import type { BoostId } from "@/game/data/boosts"
 import type { Tunes } from "@/game/data/stations"
@@ -134,7 +137,8 @@ export interface QuestTally {
   weapons: Record<string, number>
 }
 
-export interface GameStore {
+/** The XP ledger of a player, and what they own outside the shops of a bank: boosts, classes, finishes, attachments. */
+export interface ProfileStore {
   /** The progression of a player, `null` until it is written. */
   progress(player: string): Promise<ProgressRow | null>
   /** Keeps the progression of a player; one row per player. */
@@ -150,7 +154,7 @@ export interface GameStore {
   } | null>
   startBoost(player: string, boost: BoostId, endsAt: number): Promise<void>
   endBoost(player: string): Promise<void>
-  /** Bought, won and pending finishes of a player, never purged. */
+  /** Bought and pending finishes of a player, never purged. */
   finishes(player: string, currency: string): Promise<FinishRow[]>
   /** @returns False when the store is full. */
   saveFinish(player: string, currency: string, row: FinishRow): Promise<boolean>
@@ -167,13 +171,10 @@ export interface GameStore {
   saveClass(player: string, row: ClassRow): Promise<void>
   /** Counts one more return to a wave. @returns How many that makes. */
   replayWave(player: string, wave: number): Promise<number>
-  /** The shop order of a player whose answer is missing. */
-  shopOrder(player: string): Promise<{
-    key: string
-    transaction: string
-  } | null>
-  shopRememberOrder(player: string, key: string, transaction: string): Promise<void>
-  shopForgetOrder(player: string): Promise<void>
+}
+
+/** The skins of a player, and what they wear of them. */
+export interface SkinsStore {
   /** Bought and pending skins of a player, never purged. */
   skins(player: string, currency: string): Promise<SkinRow[]>
   /** @returns False when the store is full. */
@@ -183,23 +184,20 @@ export interface GameStore {
   wornSkins(player: string): Promise<Record<string, string>>
   /** `null` goes back to the common skin. */
   wearSkin(player: string, weapon: string, skin: string | null): Promise<void>
-  /** The outfit worn by a player, as the line of `encodeLook`; `null` until it is written. */
-  wornLook(player: string): Promise<string | null>
-  /** Keeps the line of the eight pieces worn: what the profile of the player shows. */
-  wearLook(player: string, look: string): Promise<void>
-  /** The portrait of a player as their browser drew it, `null` until they send one. */
-  portrait(player: string): Promise<{
-    portrait: string
-    at: number
-  } | null>
-  /** Keeps the portrait of a player; one row per player. */
-  savePortrait(player: string, portrait: string): Promise<void>
+}
+
+/** The wardrobe pieces of a player, the skins given to them, and the look they wear. */
+export interface WardrobeStore {
   /** Bought and pending wardrobe pieces of a player, never purged. */
   wardrobe(player: string, currency: string): Promise<WardrobeRow[]>
   /** @returns False when the store is full. */
   saveWardrobePiece(player: string, currency: string, row: WardrobeRow): Promise<boolean>
   /** Forget a payment the bank refused; a bought piece stays. */
   dropWardrobePiece(player: string, currency: string, piece: string): Promise<void>
+  /** The outfit worn by a player, as the line of `encodeLook`; `null` until it is written. */
+  wornLook(player: string): Promise<string | null>
+  /** Keeps the line of the eight pieces worn: what the profile of the player shows. */
+  wearLook(player: string, look: string): Promise<void>
   /** Skins given to a player and not taken yet, each as `collection:number`. */
   wardrobeGifts(player: string, currency: string): Promise<string[]>
   /** Among those, the ones not said on the home yet. */
@@ -210,6 +208,38 @@ export interface GameStore {
   takeWardrobeGift(player: string, currency: string, gift: string): Promise<void>
   /** The gift was said on the home: it is not said again, taken or not. */
   sayWardrobeGift(player: string, currency: string, gift: string): Promise<void>
+}
+
+/** The portrait of a player, as their browser drew it. */
+export interface PortraitStore {
+  /** `null` until they send one. */
+  portrait(player: string): Promise<{
+    portrait: string
+    at: number
+  } | null>
+  /** Keeps the portrait of a player; one row per player. */
+  savePortrait(player: string, portrait: string): Promise<void>
+}
+
+/** The quests drawn to a player, and the kills of the wave under way that they count on. */
+export interface QuestStore {
+  /** Every quest drawn to a player, the oldest first. */
+  questDraws(player: string): Promise<QuestDrawRow[]>
+  /** Draws the quests of a series; one row per quest, nothing done yet. */
+  addQuestDraws(player: string, rows: Omit<QuestDrawRow, "progress" | "doneAt" | "saidAt" | "claimedAt">[]): Promise<void>
+  /** Keeps a drawn quest as it stands. */
+  saveQuestDraw(player: string, row: QuestDrawRow): Promise<void>
+  /** Delete the quests drawn before `before`. @returns How many went. */
+  forgetQuestDraws(before: number): Promise<number>
+  /** The kills of the wave under way, `null` until one is reported. */
+  questTally(player: string): Promise<QuestTally | null>
+  saveQuestTally(player: string, tally: QuestTally): Promise<void>
+  /** The kinds of zombies a player ever killed, with how many, every mode together. */
+  killedKinds(player: string): Promise<Record<string, number>>
+}
+
+/** The saved games, and the online rooms they are played in. */
+export interface GamesStore {
   /**
    * Keeps a new game. A player holds one save at a time: @returns `null` when
    * `player` holds one already. When the store is full, the least recently
@@ -242,6 +272,10 @@ export interface GameStore {
   loadRooms(): Promise<string[]>
   /** Delete the rooms nobody played in for more than `days`. */
   purgeRooms(days: number): Promise<number>
+}
+
+/** The ROY accounting: the caps of the day, the runs counted against farming, the purchases kept for refunds. */
+export interface RoyStore {
   /** ROY won by a player on a UTC day: persisted, a restart must not reset the caps. */
   royEarned(day: string, player: string): Promise<number>
   royEarn(day: string, player: string, amount: number): Promise<void>
@@ -257,25 +291,25 @@ export interface GameStore {
   } | null>
   royTrackRun(player: string, tracked: number, reached: number, advancedAt: number): Promise<void>
   royRewardedAt(player: string, at: number): Promise<void>
-  /** The purchase whose answer is missing, kept to be sent again with its transaction. */
-  royOrder(player: string): Promise<{
-    key: string
-    transaction: string
-  } | null>
-  royRememberOrder(player: string, key: string, transaction: string): Promise<void>
-  royForgetOrder(player: string): Promise<void>
   /** Keep a purchase paid; the oldest gives way when the store is full. */
   savePurchase(purchase: Omit<PurchaseRow, "refundedAt">): Promise<void>
   purchase(transaction: string): Promise<PurchaseRow | null>
   /** Mark the purchase paid back at `at`, or not paid back with `null`. @returns False when it is not there. */
   setPurchaseRefunded(transaction: string, at: number | null): Promise<boolean>
-  /** Whether the game is closed by an administrator. */
-  maintenance(): Promise<boolean>
-  setMaintenance(enabled: boolean): Promise<void>
-  /** A value kept under a name between two runs, `null` until it is written. */
-  meta(name: string): Promise<string | null>
-  /** Keeps `value` under `name` unless one is there already. @returns What is kept, whoever came first. */
-  remember(name: string, value: string): Promise<string>
+}
+
+/** The pending orders of the purchases whose payment's answer is missing. */
+export interface OrdersStore {
+  pendingOrder(player: string): Promise<{
+    key: string
+    transaction: string
+  } | null>
+  rememberOrder(player: string, key: string, transaction: string): Promise<void>
+  forgetOrder(player: string): Promise<void>
+}
+
+/** The counters of the game: what the players did, alone and in squads, and how far the chapters went. */
+export interface CountersStore {
   /** Zombies killed by a player in a mode of play, one row per kind. */
   recordKills(player: string, mode: PlayMode, kind: string, count: number): Promise<void>
   /** A finished run, won or lost, and the wave it reached. */
@@ -343,22 +377,25 @@ export interface GameStore {
     wave: number
     victories: number
   }>
-  /** Every quest drawn to a player, the oldest first. */
-  questDraws(player: string): Promise<QuestDrawRow[]>
-  /** Draws the quests of a series; one row per quest, nothing done yet. */
-  addQuestDraws(player: string, rows: Omit<QuestDrawRow, "progress" | "doneAt" | "saidAt" | "claimedAt">[]): Promise<void>
-  /** Keeps a drawn quest as it stands. */
-  saveQuestDraw(player: string, row: QuestDrawRow): Promise<void>
-  /** Delete the quests drawn before `before`. @returns How many went. */
-  forgetQuestDraws(before: number): Promise<number>
-  /** The kills of the wave under way, `null` until one is reported. */
-  questTally(player: string): Promise<QuestTally | null>
-  saveQuestTally(player: string, tally: QuestTally): Promise<void>
-  /** The kinds of zombies a player ever killed, with how many, every mode together. */
-  killedKinds(player: string): Promise<Record<string, number>>
   /** Keep the best a player ever did in a chapter; never purged. */
   recordProgress(chapter: string, player: string, wave: number, completed: boolean): Promise<void>
   chapterStats(chapter: string): Promise<ChapterStats>
+}
+
+/** What the server keeps of itself between two runs: its switches and its named values. */
+export interface MetaStore {
+  /** Whether the game is closed by an administrator. */
+  maintenance(): Promise<boolean>
+  setMaintenance(enabled: boolean): Promise<void>
+  /** A value kept under a name between two runs, `null` until it is written. */
+  meta(name: string): Promise<string | null>
+  /** Keeps `value` under `name` unless one is there already. @returns What is kept, whoever came first. */
+  remember(name: string, value: string): Promise<string>
+}
+
+/** Every domain at once, as the server opens the store. */
+export interface GameStore
+  extends ProfileStore, SkinsStore, WardrobeStore, PortraitStore, QuestStore, GamesStore, RoyStore, OrdersStore, CountersStore, MetaStore {
   close(): Promise<void>
 }
 

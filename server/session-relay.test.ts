@@ -25,7 +25,7 @@ afterAll(() => {
   server.close()
 })
 
-function player(key?: string) {
+const player = (key?: string) => {
   const session = new SocketSession(url, key)
   const inbox: SessionMessage[] = []
   session.receive((message) => inbox.push(message))
@@ -256,7 +256,7 @@ describe.skipIf(!TEST_DATABASE_URL)("a run the server lost", () => {
 
 describe("a store that answers late", () => {
   /** A store that takes its time to read a room. */
-  function slow() {
+  const slow = () => {
     const saved = new Map<string, string>()
     const loadRoom = vi.fn(async (code: string) => {
       await new Promise((resolve) => setTimeout(resolve, 40))

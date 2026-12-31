@@ -14,7 +14,7 @@ import { counters } from "./postgres-counters.ts"
 import { CREATE_TABLES, MIGRATE_TABLES } from "./postgres-schema.ts"
 import { progressionStore } from "./progression-store.ts"
 import { questStore } from "./quest-store.ts"
-import { games, maintenance, meta, portraits, rooms, royBudget, royDays, royOrders, royPurchases, royRuns, skins, wardrobe, wardrobeGifts, worn, wornLook } from "./schema.ts"
+import { games, maintenance, meta, portraits, rooms, royBudget, royDays, royPurchases, royRuns, skins, wardrobe, wardrobeGifts, worn, wornLook } from "./schema.ts"
 import { greatest, type StoreContext } from "./store-tools.ts"
 
 /** The database may still be starting when the server comes up. */
@@ -137,7 +137,6 @@ export const openPostgresStore = async (url: string, options: PostgresStoreOptio
   const oldestPurchase = () => db.select({ transaction: royPurchases.transaction }).from(royPurchases).orderBy(royPurchases.at).limit(1)
 
   const context: StoreContext = { db, now, key, alone, write, changed }
-
 
   return {
     ...counters(context),
@@ -434,19 +433,6 @@ export const openPostgresStore = async (url: string, options: PostgresStoreOptio
         }),
       ),
     royRewardedAt: (player, at) => write(() => db.update(royRuns).set({ rewardedAt: at }).where(eq(royRuns.player, player))),
-    royOrder: (player) =>
-      alone(
-        async () =>
-          (await db.select({ key: royOrders.key, transaction: royOrders.transaction }).from(royOrders).where(eq(royOrders.player, player)))[0] ?? null,
-      ),
-    royRememberOrder: (player, key, transaction) =>
-      write(() =>
-        db.insert(royOrders).values({ player, key, transaction }).onConflictDoUpdate({
-          target: royOrders.player,
-          set: { key, transaction },
-        }),
-      ),
-    royForgetOrder: (player) => write(() => db.delete(royOrders).where(eq(royOrders.player, player))),
     savePurchase: ({ transaction, player, item, price, wave, at }) =>
       alone(async () => {
         if ((await db.$count(royPurchases)) >= MAX_PURCHASE_ROWS) await db.delete(royPurchases).where(eq(royPurchases.transaction, oldestPurchase()))

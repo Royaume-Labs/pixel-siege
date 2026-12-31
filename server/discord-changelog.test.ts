@@ -1,5 +1,6 @@
 import { generateKeyPairSync } from "node:crypto"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { createBank } from "./bank.ts"
 import { createDiscordBot } from "./discord-bot.ts"
 import { TEST_DATABASE_URL, testStore } from "./test-store.ts"
 
@@ -92,15 +93,19 @@ describe.skipIf(!TEST_DATABASE_URL)("the changelog on Discord", () => {
   }
 
   /** A server that starts on `store`: Discord answers, unless a test says otherwise. */
-  const start = (store: Awaited<ReturnType<typeof keptStore>>, changelog: string | null, sleep?: (ms: number) => Promise<void>, channels: string[] = [
-    CHANNEL,
-  ]) => {
+  const start = (
+    store: Awaited<ReturnType<typeof keptStore>>,
+    changelog: string | null,
+    sleep?: (ms: number) => Promise<void>,
+    channels: string[] = [CHANNEL],
+  ) => {
     const bot = createDiscordBot("bot-token", "https://play.example", store, {
       fetch: discord as unknown as typeof fetch,
       gateway: false,
       changelog,
       changelogChannels: channels,
       sleep,
+      bank: createBank(store, null),
     })
 
     stops.push(() => bot.stop())
@@ -114,6 +119,7 @@ describe.skipIf(!TEST_DATABASE_URL)("the changelog on Discord", () => {
       fetch: discord as unknown as typeof fetch,
       gateway: false,
       changelog: CHANGELOG,
+      bank: createBank(store, null),
     })
 
     stops.push(() => bot.stop())
@@ -176,6 +182,7 @@ describe.skipIf(!TEST_DATABASE_URL)("the changelog on Discord", () => {
       gateway: false,
       changelog: "# Journal des modifications\n\nBientôt.",
       changelogChannels: [CHANNEL],
+      bank: createBank(store, null),
     })
 
     stops.push(() => bot.stop())

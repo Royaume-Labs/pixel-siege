@@ -2,10 +2,10 @@ import { createServer, type Server } from "node:http"
 import type { AddressInfo } from "node:net"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { cumulativeXp } from "@/game/data/progression"
+import { createBank, type RoyConfig } from "./bank.ts"
 import { createAttachmentsApi } from "./attachments-api.ts"
 import { createProfileApi, type Class, type Profile } from "./profile-api.ts"
-import type { RoyConfig } from "./roy.ts"
-import { createShopTill } from "./shop-till.ts"
+import { createQueue } from "./route-scaffold.ts"
 import { TEST_DATABASE_URL, testStore } from "./test-store.ts"
 
 // The MP5 and a GLOCK 17 redone with their parts: what each weapon takes is read there.
@@ -19,7 +19,7 @@ const config: RoyConfig = { apiKey: "k", url: "", dailyReward: 0, bankShare: 0 }
 afterEach(() => servers.splice(0).forEach((server) => server.close()))
 
 /** A bank that applies each transaction once, like the ROY API. */
-function bank(balance: number) {
+const bank = (balance: number) => {
   const applied = new Set<string>()
   const state = { balance, lost: false, payments: 0, refused: false, reasons: [] as string[] }
   const send = (async (url: string, init: RequestInit) => {
@@ -46,7 +46,7 @@ function bank(balance: number) {
 }
 
 /** The attachments of the locker: the shop that sells them and the profile that mounts them. */
-async function start({
+const start = async ({
   roy = config,
   send = bank(45_000).send,
   level = 6,
@@ -54,20 +54,20 @@ async function start({
   roy?: RoyConfig | null
   send?: typeof fetch
   level?: number
-} = {}) {
+} = {}) => {
   const store = await testing.open()
 
   const userOf = (request: { headers: { cookie?: string } }) => (request.headers.cookie === "member" ? { id: "1", name: "A", avatarUrl: "" } : null)
-  const till = createShopTill(store, send)
-  const profile = createProfileApi(store, userOf, true, { currency: "roy" })
-  const attachments = createAttachmentsApi(store, userOf, true, roy, { till })
+  const queue = createQueue()
+  const profile = createProfileApi(store, userOf, true, { queue, currency: "roy" })
+  const attachments = createAttachmentsApi(store, userOf, true, createBank(store, roy, { fetch: send }), { queue })
   const server = createServer((request, response) => {
     if (profile.handle(request, response) || attachments.handle(request, response)) return
 
     response.writeHead(404).end()
   })
   servers.push(server)
-  await new Promise<void>((done) => server.listen(0, done))
+  await new Promise<void>((resolve) => server.listen(0, resolve))
   const url = `http://localhost:${(server.address() as AddressInfo).port}`
   const call = async (path: string, method = "GET", body?: object, type = "application/json", member = true) =>
     fetch(url + path, {
@@ -106,7 +106,7 @@ describe.skipIf(!TEST_DATABASE_URL)("the attachments of the locker", () => {
     expect((await shop.store.attachments(MEMBER, "roy")).map(({ attachment, price, owned }) => ({ attachment, price, owned }))).toEqual([
       { attachment: "scope-x2", price: 900, owned: true },
     ])
-    expect(await shop.store.shopOrder(MEMBER)).toBeNull()
+    expect(await shop.store.pendingOrder(MEMBER)).toBeNull()
     expect((await shop.read()).attachments.owned).toEqual(["scope-x2"])
 
     // Bought already: nothing is paid twice for one attachment.
@@ -121,7 +121,7 @@ describe.skipIf(!TEST_DATABASE_URL)("the attachments of the locker", () => {
 
     expect((await poor.buy("drum-magazine")).status).toBe(402)
     expect(await poor.store.attachments(MEMBER, "roy")).toEqual([])
-    expect(await poor.store.shopOrder(MEMBER)).toBeNull()
+    expect(await poor.store.pendingOrder(MEMBER)).toBeNull()
     expect((await poor.post("/api/shop/attachments", { attachment: "suppressor" })).status).toBe(400)
     expect((await poor.post("/api/shop/attachments", { attachment: "nowhere" })).status).toBe(400)
     expect((await poor.post("/api/shop/attachments", {})).status).toBe(400)
@@ -149,7 +149,7 @@ describe.skipIf(!TEST_DATABASE_URL)("the attachments of the locker", () => {
 
     expect((await shop.buy("extended-magazine")).status).toBe(502)
     expect(await shop.store.attachments(MEMBER, "roy")).toEqual([])
-    expect(await shop.store.shopOrder(MEMBER)).toMatchObject({ key: "attachment:extended-magazine" })
+    expect(await shop.store.pendingOrder(MEMBER)).toMatchObject({ key: "attachment:extended-magazine" })
 
     roy.state.lost = false
     expect(await (await shop.buy("extended-magazine")).json()).toMatchObject({

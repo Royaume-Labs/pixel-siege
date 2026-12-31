@@ -31,7 +31,7 @@ afterAll(() => {
   server.close()
 })
 
-function player(key?: string) {
+const player = (key?: string) => {
   const session = new SocketSession(url, key)
   const inbox: SessionMessage[] = []
   session.receive((message) => inbox.push(message))

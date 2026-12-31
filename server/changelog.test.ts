@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest"
 import { latestRelease, releasesOf, type Release } from "@/shared/changelog"
-import { announceRelease, announcedKey, channelsOf, FIELD_MAX, FIELDS_MAX, HIGHLIGHTS_MAX, highlightsOf, MESSAGE_MAX, messagesOf, messagesOfRelease, RELEASE_COLOR } from "./changelog.ts"
+import { announceRelease, channelsOf, FIELD_MAX, FIELDS_MAX, HIGHLIGHTS_MAX, highlightsOf, MESSAGE_MAX, messagesOf, messagesOfRelease, RELEASE_COLOR } from "./changelog.ts"
 import { IS_COMPONENTS_V2 } from "./discord-v2.ts"
 import { TEST_DATABASE_URL, testStore } from "./test-store.ts"
 
@@ -219,7 +219,7 @@ describe("a message too long for Discord", () => {
   })
 })
 
-describe.skipIf(!TEST_DATABASE_URL)("the announcement of a release", () => {
+describe.skipIf(!TEST_DATABASE_URL)("the announcement of a release through the store", () => {
   const post = async () => true
 
   it("is made once: a second start says nothing", async () => {
@@ -287,10 +287,5 @@ describe("the channels of the announcements", () => {
     expect(channelsOf(CHANNEL)).toEqual([CHANNEL])
     expect(channelsOf(`${CHANNEL},${OTHER}`)).toEqual([CHANNEL, OTHER])
     expect(channelsOf(`${CHANNEL} ${OTHER}\n`)).toEqual([CHANNEL, OTHER])
-  })
-
-  it("keep each their own mark of a release said", () => {
-    expect(announcedKey("0.2.0")).toBe("announced:0.2.0")
-    expect(announcedKey("0.2.0", OTHER)).toBe(`announced:0.2.0:${OTHER}`)
   })
 })

@@ -8,32 +8,9 @@ import { and, eq, sql } from "drizzle-orm"
 import type { BoostId } from "@/game/data/boosts"
 import type { Tunes } from "@/game/data/stations"
 import type { AttachmentLoadout } from "@/game/weapons/attachments"
-import { MAX_SKIN_ROWS, type GameStore } from "./game-store.ts"
+import { MAX_SKIN_ROWS, type OrdersStore, type ProfileStore } from "./game-store.ts"
 import { attachments, finishes, playerBoostRunning, playerBoosts, playerClasses, playersProgress, shopOrders, waveReplays, wornFinishes } from "./schema.ts"
 import { greatest, type StoreContext } from "./store-tools.ts"
-
-type Progression = Pick<
-  GameStore,
-  | "progress"
-  | "saveProgress"
-  | "boosts"
-  | "addBoost"
-  | "boostRunning"
-  | "startBoost"
-  | "endBoost"
-  | "finishes"
-  | "saveFinish"
-  | "wornFinish"
-  | "wearFinish"
-  | "attachments"
-  | "ownAttachment"
-  | "classes"
-  | "saveClass"
-  | "replayWave"
-  | "shopOrder"
-  | "shopRememberOrder"
-  | "shopForgetOrder"
->
 
 const weaponOf = (id: string, rarity: number, tunes: string, mounted: string) => ({
   id,
@@ -46,7 +23,7 @@ const tunesText = (weapon: { tunes: Tunes }) => JSON.stringify(weapon.tunes)
 
 const attachmentsText = (weapon: { attachments: AttachmentLoadout }) => JSON.stringify(weapon.attachments)
 
-export const progressionStore = ({ db, alone, write }: StoreContext): Progression => {
+export const progressionStore = ({ db, alone, write }: StoreContext): ProfileStore & OrdersStore => {
   return {
     progress: (player) =>
       alone(async () => {
@@ -261,18 +238,18 @@ export const progressionStore = ({ db, alone, write }: StoreContext): Progressio
               .returning({ replays: waveReplays.replays })
           )[0]!.replays,
       ),
-    shopOrder: (player) =>
+    pendingOrder: (player) =>
       alone(
         async () =>
           (await db.select({ key: shopOrders.key, transaction: shopOrders.transaction }).from(shopOrders).where(eq(shopOrders.player, player)))[0] ?? null,
       ),
-    shopRememberOrder: (player, key, transaction) =>
+    rememberOrder: (player, key, transaction) =>
       write(() =>
         db.insert(shopOrders).values({ player, key, transaction }).onConflictDoUpdate({
           target: shopOrders.player,
           set: { key, transaction },
         }),
       ),
-    shopForgetOrder: (player) => write(() => db.delete(shopOrders).where(eq(shopOrders.player, player))),
+    forgetOrder: (player) => write(() => db.delete(shopOrders).where(eq(shopOrders.player, player))),
   }
 }

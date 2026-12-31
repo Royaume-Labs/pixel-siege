@@ -16,7 +16,7 @@ const sessions: SocketSession[] = []
 const games: Game[] = []
 let relay: ReturnType<typeof attachSessionRelay>
 
-function createGame(session: SocketSession) {
+const createGame = (session: SocketSession) => {
   const loop = { start() {}, stop() {}, dispose() {} } as unknown as GameLoop
   const game = new Game({ loop, world: new World() })
   game.startRun("CO-OP", { session })
@@ -26,7 +26,7 @@ function createGame(session: SocketSession) {
 }
 
 /** Runs both games, letting the messages travel, until `done`. */
-async function play(done: () => boolean, limit = 400) {
+const play = async (done: () => boolean, limit = 400) => {
   for (let frame = 0; frame < limit; frame++) {
     for (const game of games) game.update(0.1)
 

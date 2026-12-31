@@ -11,16 +11,13 @@ import { tunesAt } from "@/game/data/progression"
 import { tunePrice } from "@/game/data/pricing"
 import { TUNE_LEVELS, TUNES, tuneCap, type TuneStat } from "@/game/data/stations"
 import { slotLevel, tuneableBy } from "./class-rules.ts"
-import type { GameStore } from "./game-store.ts"
-import { readBody } from "./games-api.ts"
+import type { Bank } from "./bank.ts"
+import type { ProfileStore } from "./game-store.ts"
 import { log } from "./log.ts"
-import { createBurst, createQueue, objectIn, playerOf, replyWith, type Player, type UserOf } from "./profile-player.ts"
+import { bodyIn, createBurst, playerOf, replyWith, type Player, type PlayerQueue, type UserOf } from "./route-scaffold.ts"
 import type { Class, Profile } from "./profile-api.ts"
-import type { RoyConfig } from "./roy.ts"
-import type { ShopTill } from "./shop-till.ts"
 
 /** Calls one player may make within the window, as the other APIs. */
-const WINDOW_MS = 10_000
 const BURST = 20
 /** The home has no wave: a level costs what the first wave charges, the cheapest. */
 const HOME_WAVE = 1
@@ -30,29 +27,30 @@ const REASON = "Pixel Siege : réglage (casier)"
 export const tuneLimit = (rarity: number) => Math.min(TUNE_LEVELS, tuneCap(rarity))
 
 /** What a level costs at the home, at the price of the station. */
-export const homeTunePrice = (stat: TuneStat, weapon: { id: string; rarity: number }) => tunePrice(stat, weapon, HOME_WAVE)
+export const homeTunePrice = (
+  stat: TuneStat,
+  weapon: {
+    id: string
+    rarity: number
+  },
+) => tunePrice(stat, weapon, HOME_WAVE)
 
 export const createTunesApi = (
-  store: GameStore,
+  store: ProfileStore,
   userOf: UserOf,
   signInConfigured: boolean,
-  roy: RoyConfig | null,
-  profile: { profileOf(player: Player): Promise<Profile> },
-  { till }: { till: ShopTill },
+  bank: Bank,
+  {
+    profile,
+    queue,
+  }: {
+    profile: { profileOf(player: Player): Promise<Profile> }
+    /** The calls of this player, one at a time, shared with the other APIs. */
+    queue: PlayerQueue
+  },
 ) => {
-  const alone = createQueue()
-  const tooMany = createBurst(WINDOW_MS, BURST)
-
-  /** The fields of the JSON object sent, `undefined` when it is not one. */
-  const bodyOf = async (request: IncomingMessage) => {
-    try {
-      const body: unknown = JSON.parse((await readBody(request)) ?? "")
-
-      return objectIn(body) ?? undefined
-    } catch {
-      return undefined
-    }
-  }
+  const alone = queue
+  const tooMany = createBurst(BURST)
 
   /**
    * Buys one level. `null` for a bad body, `"locked"` for what cannot be
@@ -71,7 +69,7 @@ export const createTunesApi = (
 
       if (level >= tuneLimit(rarity)) return "maxed"
 
-      const paid = await till.pay(roy!, player, `tune:${slot}:${weapon}:${stat}:${level}`, homeTunePrice(stat, { id, rarity }), REASON)
+      const paid = await bank.pay(player, `tune:${slot}:${weapon}:${stat}:${level}`, homeTunePrice(stat, { id, rarity }), REASON)
 
       if (paid.result !== "paid") return { result: paid.result, balance: paid.balance, class: null }
 
@@ -79,12 +77,22 @@ export const createTunesApi = (
 
       // Written only where the level still is the one paid for: an answer lost after the write never writes twice.
       if (fresh && (fresh[weapon].tunes[stat] ?? 0) === level) {
-        await store.saveClass(player.key, { ...fresh, [weapon]: { ...fresh[weapon], tunes: { ...fresh[weapon].tunes, [stat]: level + 1 } } })
+        await store.saveClass(player.key, {
+          ...fresh,
+          [weapon]: {
+            ...fresh[weapon],
+            tunes: { ...fresh[weapon].tunes, [stat]: level + 1 },
+          },
+        })
       }
 
-      await store.shopForgetOrder(player.key)
+      await bank.forgetOrder(player)
       log("tune bought", { discord: player.discordId, slot, weapon, stat, level: level + 1, price: homeTunePrice(stat, { id, rarity }) })
-      return { result: paid.result, balance: paid.balance, class: (await profile.profileOf(player)).classes[slot - 1] ?? null }
+      return {
+        result: paid.result,
+        balance: paid.balance,
+        class: (await profile.profileOf(player)).classes[slot - 1] ?? null,
+      }
     })
 
   const answer = async (request: IncomingMessage, response: ServerResponse) => {
@@ -97,17 +105,17 @@ export const createTunesApi = (
     if (request.headers["content-type"] !== "application/json") return reply(415)
     if (tooMany(player.key)) return reply(429)
 
-    const body = await bodyOf(request)
+    const body = await bodyIn(request)
     const { slot, weapon, stat } = body ?? {}
     const level = slotLevel(slot)
     const known = typeof stat === "string" && Object.hasOwn(TUNES, stat)
 
     if (!body || level === null || (weapon !== "main" && weapon !== "side") || !known) return reply(400, { error: "bad-request" })
-    if (!roy) return reply(503, { error: "no-roy" })
+    if (!bank.selling) return reply(503, { error: "no-roy" })
     if (!player.discordId) return reply(401)
 
     const member = { key: player.key, discordId: player.discordId }
-    if (!till.enter(member)) return reply(409, { error: "under-way" })
+    if (!bank.enter(member)) return reply(409, { error: "under-way" })
 
     try {
       const outcome = await buy(member, Number(slot), weapon, stat as TuneStat)
@@ -116,9 +124,16 @@ export const createTunesApi = (
       if (outcome === "maxed") return reply(409, { error: "maxed" })
       if (outcome.result === "insufficient") return reply(402, { error: "insufficient" })
       if (outcome.result !== "paid") return reply(404, { error: "unknown-player" })
-      return reply(200, outcome as { result: PaymentResult; balance: number | null; class: Class | null })
+      return reply(
+        200,
+        outcome as {
+          result: PaymentResult
+          balance: number | null
+          class: Class | null
+        },
+      )
     } finally {
-      till.leave(member)
+      bank.leave(member)
     }
   }
 

@@ -107,8 +107,6 @@ export const royRuns = pgTable("roy_runs", {
   rewardedAt: instant("rewarded_at").notNull(),
 })
 
-export const royOrders = pgTable("roy_orders", { player: text("player").primaryKey(), key: text("key").notNull(), transaction: text("tx").notNull() })
-
 export const royPurchases = pgTable("roy_purchases", {
   transaction: text("tx").primaryKey(),
   player: text("player").notNull(),

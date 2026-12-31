@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it } from "vitest"
 import { cumulativeXp, PRESTIGE_LEVELS, weaponsAt } from "@/game/data/progression"
 import { DIFFICULTIES } from "@/game/data/difficulties"
 import { createProfileApi, type Profile } from "./profile-api.ts"
+import { createQueue } from "./route-scaffold.ts"
 import { TEST_DATABASE_URL, testStore } from "./test-store.ts"
 
 const testing = testStore("profile-api")
@@ -14,11 +15,12 @@ const MEMBER = "discord:1"
 afterEach(() => servers.splice(0).forEach((server) => server.close()))
 
 /** The APIs of the progression on one server, a clock of their own. */
-async function start(at = Date.UTC(2026, 11, 28, 12)) {
+const start = async (at = Date.UTC(2026, 11, 28, 12)) => {
   const store = await testing.open()
 
   const clock = { at }
   const profile = createProfileApi(store, (request) => (request.headers.cookie === "member" ? { id: "1", name: "A", avatarUrl: "" } : null), true, {
+    queue: createQueue(),
     now: () => clock.at,
     currency: "roy",
   })
@@ -26,7 +28,7 @@ async function start(at = Date.UTC(2026, 11, 28, 12)) {
     if (!profile.handle(request, response)) response.writeHead(404).end()
   })
   servers.push(server)
-  await new Promise<void>((done) => server.listen(0, done))
+  await new Promise<void>((resolve) => server.listen(0, resolve))
   const url = `http://localhost:${(server.address() as AddressInfo).port}`
   const call = async (path: string, method = "GET", body?: object, type = "application/json", member = true) => {
     const response = await fetch(url + path, {
@@ -550,12 +552,12 @@ describe.skipIf(!TEST_DATABASE_URL)("the classes", () => {
   it("keeps an anonymous player under their cookie where sign-in is not configured", async () => {
     const store = await testing.open()
 
-    const profile = createProfileApi(store, () => null, false, { currency: "test" })
+    const profile = createProfileApi(store, () => null, false, { queue: createQueue(), currency: "test" })
     const server = createServer((request, response) => {
       if (!profile.handle(request, response)) response.writeHead(404).end()
     })
     servers.push(server)
-    await new Promise<void>((done) => server.listen(0, done))
+    await new Promise<void>((resolve) => server.listen(0, resolve))
     const url = `http://localhost:${(server.address() as AddressInfo).port}`
     const first = await fetch(url + "/api/profile")
 

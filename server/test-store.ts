@@ -30,10 +30,7 @@ export interface TestStore {
 }
 
 /** A client on its own, heard when the database drops its connection: unheard, that would fail the whole file. */
-const clientOf = (options: {
-  connectionString: string
-  options?: string
-}) => {
+const clientOf = (options: { connectionString: string; options?: string }) => {
   const client = new Client(options)
 
   client.on("error", () => undefined)

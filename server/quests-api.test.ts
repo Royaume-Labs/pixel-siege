@@ -7,9 +7,10 @@ import { questPaysRoy } from "@/game/data/quests/quests"
 import type { Quest } from "@/game/data/quests/quests"
 import type { QuestClaim, QuestSlot, QuestsAnswer } from "@/shared/types/quests"
 import type { KillDetail } from "@/shared/types/telemetry"
+import { createBank, type RoyConfig } from "./bank.ts"
 import { createProfileApi, type Profile } from "./profile-api.ts"
-import { createQuestsApi, type QuestReports } from "./quests-api.ts"
-import type { RoyConfig } from "./roy.ts"
+import { createQuestsApi } from "./quests-api.ts"
+import { createQueue } from "./route-scaffold.ts"
 import { TEST_DATABASE_URL, testStore } from "./test-store.ts"
 import { createTelemetryApi } from "./telemetry-api.ts"
 
@@ -27,7 +28,7 @@ const ROY: RoyConfig = { apiKey: "key", url: "http://bank.test", dailyReward: 12
 afterEach(() => servers.splice(0).forEach((server) => server.close()))
 
 /** The APIs of the progression on one server, a clock of their own, a bank that notes its payouts. */
-async function start({ at = START, kept = false, roy = ROY as RoyConfig | null } = {}) {
+const start = async ({ at = START, kept = false, roy = ROY as RoyConfig | null } = {}) => {
   const store = await testing.open({ kept })
   const clock = { at }
   const payouts: {
@@ -50,19 +51,18 @@ async function start({ at = START, kept = false, roy = ROY as RoyConfig | null }
     return new Response("", { status: 404 })
   }
   const userOf = (request: { headers: { cookie?: string } }) => (request.headers.cookie === "member" ? { id: "1", name: "A", avatarUrl: "" } : null)
-  let onWaveCleared: QuestReports["waveCleared"] | undefined
+  const queue = createQueue()
   const profile = createProfileApi(store, userOf, true, {
+    queue,
     now: () => clock.at,
     currency: "roy",
-    onWaveCleared: (player, report) => onWaveCleared!(player, report),
+    onWaveCleared: (player, report) => quests.reports.waveCleared(player, report),
   })
   const quests = createQuestsApi(store, userOf, true, profile, {
+    bank: createBank(store, roy, { fetch: send }),
+    queue,
     now: () => clock.at,
-    roy,
-    fetch: send,
   })
-
-  onWaveCleared = quests.reports.waveCleared
 
   const telemetry = createTelemetryApi(store, userOf, true, quests.reports)
   const server = createServer((request, response) => {
@@ -70,7 +70,7 @@ async function start({ at = START, kept = false, roy = ROY as RoyConfig | null }
     response.writeHead(404).end()
   })
   servers.push(server)
-  await new Promise<void>((done) => server.listen(0, done))
+  await new Promise<void>((resolve) => server.listen(0, resolve))
   const url = `http://localhost:${(server.address() as AddressInfo).port}`
   const post = async (path: string, body: object, type = "application/json", member = true) =>
     fetch(url + path, {

@@ -4,6 +4,7 @@ import type { AddressInfo } from "node:net"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { WebSocketServer, type WebSocket } from "ws"
 import { encodeLook, outfitOf } from "@/game/data/wardrobe"
+import { createBank } from "./bank.ts"
 import { ANNOUNCE_CHANNEL, createDiscordBot } from "./discord-bot.ts"
 import { TEST_DATABASE_URL, testStore } from "./test-store.ts"
 
@@ -63,7 +64,7 @@ const mediaOf = (components: Component[] = []): string[] =>
 const picture = () => `data:image/png;base64,${Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3]).toString("base64")}`
 
 /** A started bot, with its application and its commands declared. */
-async function startedBot({
+const startedBot = async ({
   gateway = false,
   maintenanceAdminId = "42",
   roy = null,
@@ -81,7 +82,7 @@ async function startedBot({
     dailyReward: number
     bankShare: number
   } | null
-} = {}) {
+} = {}) => {
   const store = await testing.open()
 
   const bot = createDiscordBot("bot-token", "https://play.example", store, {
@@ -89,7 +90,7 @@ async function startedBot({
     reserve: async () => "ABCDE",
     maintenanceAdminId,
     gateway,
-    roy,
+    bank: createBank(store, roy, { fetch: discord as unknown as typeof fetch }),
   })
 
   discord.mockResolvedValueOnce(Response.json({ id: "777", verify_key: verifyKey })).mockResolvedValueOnce(Response.json([]))
@@ -102,11 +103,11 @@ async function startedBot({
 }
 
 /** The server that receives the interactions of the bot. */
-async function served(bot: Awaited<ReturnType<typeof startedBot>>["bot"]) {
+const served = async (bot: Awaited<ReturnType<typeof startedBot>>["bot"]) => {
   const server: Server = createServer((request, response) => {
     if (!bot.handle(request, response)) response.writeHead(404).end()
   })
-  await new Promise<void>((done) => server.listen(0, done))
+  await new Promise<void>((resolve) => server.listen(0, resolve))
   stops.push(() => server.close())
   const { port } = server.address() as AddressInfo
   return `http://localhost:${port}/bot/interactions`
@@ -400,7 +401,11 @@ describe.skipIf(!TEST_DATABASE_URL)("the Discord bot", () => {
   it("names the commands of the bot as clickable mentions when Discord gave their ids", async () => {
     const store = await testing.open()
 
-    const bot = createDiscordBot("bot-token", "https://play.example", store, { fetch: discord as unknown as typeof fetch, gateway: false })
+    const bot = createDiscordBot("bot-token", "https://play.example", store, {
+      fetch: discord as unknown as typeof fetch,
+      gateway: false,
+      bank: createBank(store, null),
+    })
     stops.push(async () => {
       bot.stop()
       await store.close()
