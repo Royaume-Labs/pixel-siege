@@ -4,7 +4,6 @@ import tailwindcss from "@tailwindcss/vite"
 import { defineConfig } from "vitest/config"
 import { gameApi } from "./server/vite-game-api.ts"
 
-// https://vite.dev/config/
 export default defineConfig({
   plugins: [
     react(),
@@ -34,7 +33,8 @@ export default defineConfig({
         // The libraries and the map change less often than the game: they stay in cache.
         codeSplitting: {
           groups: [
-            { name: "kingdom-map", test: /game[\\/]data[\\/]kingdom-map/ },
+            // The map: its data, its drawing and its sound change together, and less often than the game.
+            { name: "royaume", test: /game[\\/](world[\\/]royaume|render[\\/]royaume|systems[\\/]audio[\\/]royaume)[\\/]/ },
             { name: "three", test: /node_modules[\\/]three/ },
             { name: "react", test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/ },
           ],

@@ -173,6 +173,12 @@ export interface SavedStation {
   yaw: number
 }
 
+/** The map a run was played on, and its version: a run kept on another one is taken up from a safe place. */
+export interface SavedMap {
+  id: string
+  version: number
+}
+
 export interface SavedRun {
   /** Seconds of gameplay since the start of the run: the sky follows them. */
   time: number
@@ -181,6 +187,10 @@ export interface SavedRun {
   nightVision: boolean
   /** Seconds a dead player has been down, before a second wind. */
   deadTimer: number
+  /** The map the run stands on; absent from the runs kept before maps were named. */
+  map?: SavedMap
+  /** The doors, gates and panes as they stand, in the map's own words; absent where nothing moves. */
+  fixtures?: string
   player: SavedPlayer
   progression: SavedProgression
   enemies: SavedEnemy[]
@@ -228,6 +238,8 @@ const MOST = {
   entries: 32,
   kinds: 128,
   offer: 8,
+  /** Characters of the state of every door, gate and pane of a map: a thousand changes, five characters each. */
+  fixtures: 8192,
 } as const
 
 const name = isText(64, false)
@@ -360,23 +372,36 @@ const isPlayer = isShape({
   dashCd: isNumber,
 })
 
-const isRun = isShape({
-  time: isAmount,
-  hurt: isCount,
-  ownKills: isCount,
-  nightVision: isBoolean,
-  deadTimer: isAmount,
-  player: isPlayer,
-  progression: isProgression,
-  enemies: isList(MOST.enemies, isEnemy),
-  chests: isList(MOST.chests, isChest),
-  pickups: isList(MOST.pickups, isPickup),
-  ground: isList(MOST.ground, isGround),
-  stations: isList(MOST.stations, isStation),
-  shop: isShape({ killed: isRecord(MOST.kinds, 64, isCount), unpaid: isBoolean, rerolls: isShape({ wave: isCount, count: isCount }) }),
-  chances: isShape({ bought: isCount, givenUp: isBoolean, offerLeft: nullable(isAmount) }),
-  random: isShape({ combat: isCount, enemies: isCount, waves: isCount, loot: isCount }),
-})
+const isMap: Check = isShape({ id: isText(64, false), version: isCount })
+
+const isRun: Check = (value) => {
+  const run = value as SavedRun
+
+  return (
+    isShape(
+      {
+        time: isAmount,
+        hurt: isCount,
+        ownKills: isCount,
+        nightVision: isBoolean,
+        deadTimer: isAmount,
+        player: isPlayer,
+        progression: isProgression,
+        enemies: isList(MOST.enemies, isEnemy),
+        chests: isList(MOST.chests, isChest),
+        pickups: isList(MOST.pickups, isPickup),
+        ground: isList(MOST.ground, isGround),
+        stations: isList(MOST.stations, isStation),
+        shop: isShape({ killed: isRecord(MOST.kinds, 64, isCount), unpaid: isBoolean, rerolls: isShape({ wave: isCount, count: isCount }) }),
+        chances: isShape({ bought: isCount, givenUp: isBoolean, offerLeft: nullable(isAmount) }),
+        random: isShape({ combat: isCount, enemies: isCount, waves: isCount, loot: isCount }),
+      },
+      ["map", "fixtures"],
+    )(value) &&
+    (run.map === undefined || isMap(run.map)) &&
+    (run.fixtures === undefined || isText(MOST.fixtures)(run.fixtures))
+  )
+}
 
 /** @returns The run, or `null` when `value` is not one. */
 export const parseSavedRun = (value: unknown): SavedRun | null => {

@@ -8,6 +8,7 @@ import type { EventBus } from "@/game/core/event-bus"
 import { hashSeed, SeededRandom } from "@/game/core/rng"
 import { SOUNDS, type LoopId, type Material, type SoundDefinition, type Voice } from "@/game/data/sounds"
 import { MUSIC, SCORE, type MusicId } from "@/game/data/music"
+import type { MapAudioOutput } from "@/game/systems/audio/map-sounds"
 import { Synth, type AudioMix, type SoundOutput } from "@/game/systems/audio/synth"
 
 export interface Position {
@@ -49,6 +50,8 @@ export interface Scene {
   aiming: boolean
   /** Seconds before the next wave, `null` outside a break. */
   countdown: number | null
+  /** Whether the game plays its own steps, its wind and its rare sounds: a map that brings its sound silences them, and keeps one footstep and one wind. */
+  bed?: boolean
 }
 
 /** Metres a sound carries: beyond, it is not played. */
@@ -145,6 +148,11 @@ export class AudioSystem {
     this.output.setMix(mix)
   }
 
+  /** The context of the game and its bus of the ambience, for the sound of a map; `null` without a device. */
+  mapOutput(): MapAudioOutput | null {
+    return this.output.mapOutput?.("ambience") ?? null
+  }
+
   /** Play `id`, from `at` when it happens somewhere in the world. */
   play(id: string, at?: Position | null, level = 1, rate = 1) {
     this.sounded(SOUNDS[id], id, at, level, rate)
@@ -186,12 +194,16 @@ export class AudioSystem {
     }
 
     this.notice(scene)
-    this.moveSteps(dt, scene)
+    // A map that brings its sound has its own steps and its own wind: the game keeps the tongues and the breath.
+    if (scene.bed !== false) this.moveSteps(dt, scene)
     this.tread(scene)
     this.breathe(scene)
     this.growl(scene)
-    this.ambience(scene)
-    this.war()
+
+    if (scene.bed !== false) {
+      this.ambience(scene)
+      this.war()
+    }
   }
 
   /** Forget the run: its beds fall silent. */
@@ -458,6 +470,6 @@ export class AudioSystem {
         this.play("run-start")
       }
     })
-    on("run-ended", ({ victory }: { victory: boolean }) => this.play(victory ? "victory" : "defeat"))
+    on(CORE_EVENTS.RUN_ENDED, ({ victory }: { victory: boolean }) => this.play(victory ? "victory" : "defeat"))
   }
 }

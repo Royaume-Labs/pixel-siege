@@ -118,6 +118,17 @@ du jour) : c'est ce formulaire, et lui seul, qui est annoncé sur Discord. -->
 - La pause n’a plus « Abandonner » ni « Recommencer » : une partie ne finit que par une défaite ou une victoire.
 - « Quitter » garde la partie là où elle en est : « La partie reste enregistrée là où vous la laissez, à reprendre plus tard. » Elle est là à la connexion suivante.
 
+### Le Royaume
+
+- Le Royaume est une nouvelle carte, dessinée d’un seul tenant : le camp militaire et sa plateforme d’atterrissage au bord de la rivière, le pont qui mène aux remparts et à leur grande porte aux trois bannières, le marché royal, le quartier des habitations, l’usine d’armement, la zone militaire, les jardins du Royaume, puis le château et sa nef, où le roi dort sur son trône avec son tigre.
+- La nuit rouge dure toute la partie. Elle se lève quand le roi tombe : les bannières tournent au bleu, le ciel pâlit, et la caméra recule de la nef jusqu’au parvis du château avant de vous rendre la main.
+- Sous cette nuit, les bâtiments et les arbres portent seuls une ombre : les zombies et les soldats n’en ont pas.
+- L’avion n’emporte l’escouade que lorsque la carte de chacun est prête : personne ne manque le saut. Seul, l’hélicoptère attend de même.
+- Les pas et le vent sont ceux de la carte : la pierre du pont, le pavé du marché, la terre des jardins, le sol du château.
+- Le stand de tir de la zone militaire se joue : la touche d’action lève ou baisse les cibles, chaque cible tombée compte, et le score reste affiché près du levier.
+- La minimap et la grande carte ne dessinent que les murs : plus de toits ni de meubles par-dessus les rues.
+- L’accueil du jeu et les menus posent le nouveau Royaume en fond, vu du pont face à la porte.
+
 ### Multijoueur
 
 - L’écran Multijoueur tient sur un seul écran, en trois grandes zones : « Héberger », « Rejoindre » et « Les parties ».

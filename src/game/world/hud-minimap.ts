@@ -1,5 +1,10 @@
-/* What the minimap of the HUD draws: the walls around a position. */
+/*
+ * What the minimap of the HUD draws: the walls around a position, and the
+ * walls of the whole map. A wall is a box a player meets: it stops a shot, it
+ * rises from the ground one walks on, and it is taller than furniture.
+ */
 import type { HudMapPoint, HudSurroundings, HudWholeMap, MapRect } from "@/shared/types/hud"
+import type { ColliderData } from "@/game/world/collision/collider"
 import type { World } from "@/game/world/world"
 
 const MAP_SIZE_PX = 128
@@ -7,6 +12,14 @@ const MAP_SIZE_PX = 128
 const RADIUS = 48
 /** Lower boxes, furniture and props, are left out. */
 const WALL_HEIGHT = 2
+/** A box that starts this far over the ground under it is above heads: a roof, a lintel, the floor of a storey. */
+const HEAD_ROOM = 2.2
+
+type Walls = Pick<World, "colliders" | "heightAt">
+
+/** Whether a box is a wall as a player meets it: not one of the limits nobody sees, taller than a stool, and rising from the ground. */
+const isWall = (world: Walls, c: ColliderData) =>
+  c.projectile && c.maxy - c.miny >= WALL_HEIGHT && c.miny - world.heightAt((c.minx + c.maxx) / 2, (c.minz + c.maxz) / 2) < HEAD_ROOM
 
 /** Positions within the minimap, in its own space. */
 export const minimapPoints = <
@@ -31,7 +44,7 @@ export const minimapPoints = <
 }
 
 export const minimapAround = (
-  world: Pick<World, "colliders">,
+  world: Walls,
   {
     x,
     z,
@@ -52,7 +65,7 @@ export const minimapAround = (
   const walls: MapRect[] = []
 
   for (const c of world.colliders) {
-    if (c.maxy - c.miny < WALL_HEIGHT) continue
+    if (!isWall(world, c)) continue
 
     if (near(c.minx, c.maxx, c.minz, c.maxz)) {
       walls.push(rect(c.minx, c.maxx, c.minz, c.maxz))
@@ -70,7 +83,7 @@ const wholeWalls = new WeakMap<object, MapRect[]>()
 
 /** Everything the big map shows: the walls once, and where the run stands. */
 export const wholeMap = (
-  world: Pick<World, "colliders" | "halfExtent">,
+  world: Pick<World, "colliders" | "halfExtent" | "heightAt">,
   player: {
     x: number
     z: number
@@ -106,7 +119,7 @@ export const wholeMap = (
     walls = []
 
     for (const c of world.colliders) {
-      if (c.maxy - c.miny < WALL_HEIGHT) continue
+      if (!isWall(world, c)) continue
 
       walls.push(place(c.minx, c.maxx, c.minz, c.maxz))
     }

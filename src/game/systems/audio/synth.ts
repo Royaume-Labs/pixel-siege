@@ -3,6 +3,7 @@
  * talks to the audio device; the game runs without it in Node.
  */
 import { LOOPS, SOUNDS, type LoopDefinition, type LoopId, type SoundBus, type SoundDefinition } from "@/game/data/sounds"
+import type { MapAudioOutput } from "@/game/systems/audio/map-sounds"
 
 /** Volumes of the player, 0 to 100. */
 export interface AudioMix {
@@ -36,6 +37,8 @@ export interface SoundOutput {
   setMix(mix: AudioMix): void
   /** Silence the world (effects and ambience), not the menus and music. */
   setWorldPaused(paused: boolean): void
+  /** The context of the game and one of its buses, for the sound of a map: it then follows the volumes of the player. `null` without a device. */
+  mapOutput?(bus: SoundBus): MapAudioOutput | null
   dispose(): void
 }
 
@@ -327,6 +330,13 @@ export class Synth implements SoundOutput {
   setWorldPaused(paused: boolean) {
     this.paused = paused
     this.applyMix()
+  }
+
+  mapOutput(bus: SoundBus): MapAudioOutput | null {
+    const context = this.ready()
+    const output = context ? this.buses.get(bus) : undefined
+
+    return context && output ? { context, output } : null
   }
 
   dispose() {

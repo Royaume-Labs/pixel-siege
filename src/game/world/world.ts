@@ -1,25 +1,21 @@
-import type { KingdomScene } from "@/game/world/royaume/plan"
-import { groundHeight, PLAY } from "@/game/world/royaume/ground"
+import type { ChestStyle } from "@/game/data/loot-models"
+import type { Zone } from "@/shared/types/telemetry"
 import { collideCircle, rayEnemies, rayWorld, type CircleHit, type EnemyHit, type EnemyView, type RayHit } from "@/game/world/collision/collision-queries"
-import type { Collider } from "@/game/world/collision/collider"
+import { Collider, type ColliderData } from "@/game/world/collision/collider"
 import { ColliderGrid } from "@/game/world/collision/collider-grid"
+import { isMapDefinition, type MapDefinition, type MapTerrain, type WorldGeneration } from "@/game/world/map-definition"
 import { SpawnManager } from "@/game/world/spawn-manager"
-import { DEFAULT_SPAWN, WORLD_HALF_EXTENT, type Point } from "@/game/world/world-constants"
+import { DEFAULT_SPAWN, DEFAULT_THRONE, WORLD_HALF_EXTENT, type Point } from "@/game/world/world-constants"
+
+export type { WorldGeneration }
 
 /** Sampling distance of rays against the relief, in metres. */
 const TERRAIN_RAY_STEP = 0.25
 
-/** What a map hands over to the `World`. */
-export interface WorldGeneration {
-  seedStr: string
-  colliders: readonly Collider[]
-  /** Player spawn point. */
-  spawn: Point
-  /** The fixed map, drawn and collided from its own plan. */
-  kingdom?: KingdomScene | null
-}
+/** The place of a point no map of the registry holds: the edge of the world, as the statistics keep it. */
+export const OUTSIDE: Readonly<Zone> = Object.freeze({ kind: "forest", name: "Hors du Royaume" })
 
-/** Produces a map: `KingdomMap` in the game, anything alike in the tests. */
+/** Produces a map: one of `maps.ts` in the game, anything alike in the tests. */
 export interface WorldGeneratorLike {
   generate(seed: unknown): WorldGeneration
 }
@@ -30,7 +26,7 @@ export interface WorldGeneratorLike {
  * itself, and it never owns an actor nor draws anything.
  *
  * Without a map, before `regenerate()` or after `dispose()`, it is inert: every
- * query finds nothing. With one that has no `kingdom`, the ground is flat.
+ * query finds nothing. With one that has no relief, the ground is flat.
  */
 export class World {
   readonly generator: WorldGeneratorLike | null
@@ -40,8 +36,9 @@ export class World {
   #colliders: Collider[] = []
   #collidersView: readonly Collider[] | null = null
   #spawn: Readonly<Point> = DEFAULT_SPAWN
-  #kingdom: KingdomScene | null = null
-  /** Built on the first query of the kingdom, dropped on any change. */
+  #terrain: MapTerrain | null = null
+  #map: MapDefinition | null = null
+  /** Built on the first query of a relief, dropped on any change. */
   #grid: ColliderGrid | null = null
   #spawnManager = new SpawnManager()
 
@@ -76,23 +73,73 @@ export class World {
     return this.#spawnManager
   }
 
-  /** Plan of the fixed map, or null for any other world. */
-  get kingdom(): KingdomScene | null {
-    return this.#kingdom
+  /** The map of the registry the world was made from: its places, its fixtures and its rules. `null` for any other world. */
+  get map(): MapDefinition | null {
+    return this.#map
+  }
+
+  /** The relief of the map, or `null` where the ground is flat. */
+  get terrain(): MapTerrain | null {
+    return this.#terrain
   }
 
   /** Half side of the playable square, in metres. */
   get halfExtent(): number {
-    return this.#kingdom ? PLAY : WORLD_HALF_EXTENT
+    return this.#terrain ? this.#terrain.halfExtent : WORLD_HALF_EXTENT
   }
 
   /** Whether the ground itself rises and falls. */
   get hasRelief() {
-    return this.#kingdom !== null
+    return this.#terrain !== null
   }
 
   heightAt(x: number, z: number): number {
-    return this.#kingdom ? groundHeight(x, z) : 0
+    return this.#terrain ? this.#terrain.heightAt(x, z) : 0
+  }
+
+  /** The place of the map a point stands in; outside every one without a map. */
+  zoneAt(x: number, z: number): Zone {
+    return this.#map ? this.#map.zoneAt(x, z) : OUTSIDE
+  }
+
+  /** The look of the chests of the place a point stands in; the common one without a map. */
+  chestStyleAt(x: number, z: number): ChestStyle {
+    return this.#map ? this.#map.chestStyleAt(x, z) : "ordinary"
+  }
+
+  /** Where the king takes his seat at the last wave: the throne of the map. */
+  get throne(): Readonly<Point> {
+    return this.#map ? this.#map.boss.throne : DEFAULT_THRONE
+  }
+
+  /** How high the seat of the king stands over the floor under it. */
+  get throneRise(): number {
+    return this.#map ? this.#map.boss.rise : 0
+  }
+
+  /** The way the map knows from a point to a player for a body that cannot walk straight to them; `false` without a map that knows one. */
+  directionAt(x: number, z: number, target: Readonly<Point>, out: Point): boolean {
+    return this.#map?.directionAt?.(x, z, target, out) ?? false
+  }
+
+  /** Whether the map knows a way from a point to a player; `true` without a map that knows any, or where it knows none. */
+  reaches(x: number, z: number, target: Readonly<Point>): boolean {
+    return this.#map?.reaches?.(x, z, target) ?? true
+  }
+
+  /** Whether the map knows its ways around a player: `false` in a place it cannot get out of; `true` without a map that knows any. */
+  knowsWays(target: Readonly<Point>): boolean {
+    return this.#map?.knowsWays?.(target) ?? true
+  }
+
+  /** Opens a frame for the ways of the map: the searches it carries are spread over the frames. */
+  directionsFrame(): void {
+    this.#map?.directionsFrame?.()
+  }
+
+  /** Whether the ground at a point is one a body walks; true on a world without relief. */
+  walkableAt(x: number, z: number): boolean {
+    return this.#terrain ? this.#terrain.walkableAt(x, z) : true
   }
 
   /**
@@ -110,8 +157,10 @@ export class World {
     this.#seedStr = next.seedStr
     this.#colliders = next.colliders.slice()
     this.#spawn = Object.freeze({ x: next.spawn.x, z: next.spawn.z })
-    this.#kingdom = next.kingdom ?? null
-    this.#spawnManager = new SpawnManager({ colliders: this.#colliders, spawn: this.#spawn, halfExtent: this.halfExtent })
+    this.#terrain = next.terrain ?? null
+    this.#map = isMapDefinition(this.generator) ? this.generator : null
+    this.#adoptFixtures()
+    this.#spawnManager = new SpawnManager({ colliders: this.#colliders, spawn: this.#spawn, halfExtent: this.halfExtent, terrain: this.#terrain })
     this.#generated = true
     return this
   }
@@ -161,9 +210,9 @@ export class World {
     dy: number,
     dz: number,
     maxT: number,
-    skipCollider: Collider | null = null,
-    out: RayHit<Collider> | null = null,
-  ): RayHit<Collider> | null {
+    skipCollider: ColliderData | null = null,
+    out: RayHit<ColliderData> | null = null,
+  ): RayHit<ColliderData> | null {
     if (!this.#generated) return null
 
     const along = this.#gridOrNull()?.along(ox, oz, dx, dz, maxT)
@@ -178,7 +227,7 @@ export class World {
 
       if (oy + dy * t >= ground) continue
 
-      const result = out ?? ({} as RayHit<Collider>)
+      const result = out ?? ({} as RayHit<ColliderData>)
       result.t = t
       result.col = null
       result.ground = true
@@ -226,9 +275,14 @@ export class World {
     return true
   }
 
+  /** The boxes of the map that move, once: each copy lives and dies with its box. */
+  #adoptFixtures() {
+    for (const box of this.#map?.fixtures?.boxes ?? []) this.#colliders.push(new Collider(box).follow(box))
+  }
+
   /** A small flat world is faster to scan. */
   #gridOrNull() {
-    if (this.#kingdom === null) return null
+    if (this.#terrain === null) return null
 
     this.#grid ??= new ColliderGrid(this.#colliders)
     return this.#grid
@@ -243,7 +297,8 @@ export class World {
     this.#colliders = []
     this.#forgetViews()
     this.#spawn = DEFAULT_SPAWN
-    this.#kingdom = null
+    this.#terrain = null
+    this.#map = null
     this.#spawnManager = new SpawnManager()
     this.#seedStr = ""
     this.#generated = false

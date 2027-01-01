@@ -6,3 +6,6 @@ public/assets
 art
 src/game/data/wardrobe-catalogue.json
 .github/pull_request_template.md
+# Written by the Blender scripts of the map and by tools/environment/extract-plan.py: read as they are written.
+src/game/world/royaume/models
+src/game/world/royaume/plan-outlines.json

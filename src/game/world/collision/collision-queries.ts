@@ -59,7 +59,7 @@ export interface EnemyHit<E = EnemyView> {
 }
 
 /** Fields the collision queries read from a collider. */
-export type QueryCollider = ColliderBounds & Pick<ColliderData, "alive" | "solid">
+export type QueryCollider = ColliderBounds & Pick<ColliderData, "alive" | "solid"> & { projectile?: boolean }
 
 const fill = <C>(out: RayHit<C> | null | undefined, t: number, col: C | null, ground: boolean): RayHit<C> => {
   if (out === null || out === undefined) return { t, col, ground }
@@ -229,9 +229,10 @@ export const rayAABB = (ox: number, oy: number, oz: number, dx: number, dy: numb
 }
 
 /**
- * Ray versus the world colliders: nearest alive collider
+ * Ray versus the world colliders: nearest alive collider that stops shots,
  * hit strictly closer than `maxT`, or the ground plane `y = 0` when the ray
- * goes down and hits it first.
+ * goes down and hits it first. A collider with `projectile` false is a limit
+ * bodies alone respect: the ray passes.
  *
  * @param maxT Maximum distance.
  * @param skipCollider Collider ignored by the query.
@@ -239,7 +240,12 @@ export const rayAABB = (ox: number, oy: number, oz: number, dx: number, dy: numb
  *   is true when the hit is the ground plane (`col` is then null), or null on
  *   a miss.
  */
-export const rayWorld = <C extends ColliderBounds & { alive: boolean }>(
+export const rayWorld = <
+  C extends ColliderBounds & {
+    alive: boolean
+    projectile?: boolean
+  },
+>(
   colliders: readonly C[],
   ox: number,
   oy: number,
@@ -257,7 +263,7 @@ export const rayWorld = <C extends ColliderBounds & { alive: boolean }>(
   for (let k = 0; k < colliders.length; k++) {
     const c = colliders[k]
 
-    if (!c.alive) continue
+    if (!c.alive || c.projectile === false) continue
     if (c === skipCollider) continue
 
     const t = rayAABB(ox, oy, oz, dx, dy, dz, c)

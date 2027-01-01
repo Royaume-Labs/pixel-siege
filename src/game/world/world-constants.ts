@@ -11,3 +11,6 @@ export const WORLD_HALF_EXTENT = 80
 export const DEFAULT_SEED = "ROYAUME"
 
 export const DEFAULT_SPAWN: Readonly<Point> = Object.freeze({ x: 0, z: 0 })
+
+/** Where the king is set on a world without a map. */
+export const DEFAULT_THRONE: Readonly<Point> = Object.freeze({ x: 0, z: 0 })
