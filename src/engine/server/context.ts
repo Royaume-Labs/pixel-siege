@@ -19,7 +19,7 @@ export interface ServerState {
   wardrobe: WardrobeOwnership
   /** The look of the soldier, kept in this browser. */
   savedWardrobe: SavedWardrobe
-  /** The saves this browser listed, the latest first: the server keeps one per player. */
+  /** The save this browser lists, the one the player holds: the server keeps one per player. */
   savedGames: readonly SaveEntry[]
   crates: ReturnType<typeof useCrates>
   boosts: ReturnType<typeof useBoosts>
