@@ -30,6 +30,18 @@ const FIGHT: HudSnapshot = {
   fps: 142,
   zone: "Remparts",
   hurt: 0,
+  minimap: {
+    range: 60,
+    blips: [
+      { x: 34, z: -18, kind: "player" },
+      { x: 12, z: -44, kind: "player" },
+      { x: -52, z: 20, kind: "enemy" },
+      { x: -40, z: 34, kind: "enemy" },
+      { x: 48, z: 52, kind: "enemy" },
+      { x: -70, z: -90, kind: "objective" },
+      { x: 25, z: 70, kind: "station" },
+    ],
+  },
 }
 
 /** The states the mock shows, each built on the fight: what the HUD says when things go wrong, when a boss comes, when a wave starts, when the squad plays. */

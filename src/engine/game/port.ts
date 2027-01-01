@@ -6,6 +6,7 @@ import type { EnginePort, LiveRun } from "@/engine/port"
 import { threePort } from "@/engine/three/port"
 import type { useCrates } from "@/engine/server/use-crates"
 import type { Game } from "@/game/core/game"
+import type { PauseFlow } from "@/engine/game/pause-flow"
 
 /** The states a run stands in, from its first second to its last: over, it is nobody's. */
 const IN_RUN: readonly string[] = [GAME_STATES.PLAYING, GAME_STATES.PAUSED, GAME_STATES.MODS, GAME_STATES.SHOP]
@@ -21,6 +22,7 @@ export interface GamePortParts {
   resumeRun: (id: string) => void
   abandonRun: () => void
   crates: ReturnType<typeof useCrates>
+  pause: PauseFlow
 }
 
 /** What the run under way is read from: the game's state and difficulty, the figures and the players it publishes, and when the run started. */
@@ -77,6 +79,9 @@ export const gamePort = (current: () => GamePortParts): EnginePort => ({
   startRun: (difficulty, mode) => current().startRun(difficulty, mode),
   resumeRun: (id) => current().resumeRun(id),
   abandonRun: () => current().abandonRun(),
+  onPauseRequested: (open) => current().pause.listen(open),
+  setPaused: (paused) => current().pause.setPaused(paused),
+  secondChance: (accept) => current().pause.secondChance(accept),
   runInProgress: () => liveRunOf(current()),
   // The crate paid for may be bought again once the room of its opening is gone.
   crateRoom: async (canvas, crate, signal) => {

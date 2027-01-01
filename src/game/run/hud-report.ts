@@ -1,5 +1,5 @@
 /* What the interface is told of the run, a few times a second. */
-import type { HudBoss, HudPlayer, HudProgress, HudUpdate } from "@/shared/types/hud"
+import type { HudBlip, HudBoss, HudPlayer, HudProgress, HudUpdate } from "@/shared/types/hud"
 import { seatOf } from "@/game/net/seats"
 import { MAIN_SLOT, SIDE_SLOT } from "@/game/components/player/weaponry"
 import { GAME_STATES, RESPAWN_SECONDS } from "@/game/core/constants"
@@ -16,13 +16,23 @@ import type { Enemy } from "@/game/entities/enemy/enemy"
 import type { Player } from "@/game/entities/player/player"
 import { hasMod, modLevel } from "@/game/weapons/weapon-modifiers"
 import { KingZombie } from "@/game/entities/enemy/zombies/index"
-import { minimapAround, minimapPoints, wholeMap } from "@/game/world/hud-minimap"
+import { blipsOf } from "@/game/run/hud-blips"
+import { minimapPoints, wholeMap } from "@/game/world/hud-minimap"
 import { watchedPlayer } from "@/game/run/revival"
 import { stationHud } from "@/game/run/station-hud"
 import { INPUT_ACTIONS } from "@/game/systems/input/input-bindings"
 
 /** The king once he stands: nothing is shown of him before. */
 const risen = (enemy: Enemy): enemy is KingZombie => enemy instanceof KingZombie && !enemy.dormant
+
+/** The blips of each game's mini-carte, written again at each snapshot. */
+const blips = new WeakMap<Game, HudBlip[]>()
+const blipsOfGame = (game: Game): HudBlip[] => {
+  let list = blips.get(game)
+  if (!list) blips.set(game, (list = []))
+
+  return list
+}
 
 /** A player as the list of the players says them: their health and where they stand. */
 const playerOf = (seat: number, player: Player, session: Game["session"]): HudPlayer => ({
@@ -89,7 +99,14 @@ export const hudReport = (game: Game): HudUpdate => {
       },
     },
     swaps: Boolean(pickup && player.weaponry.weapons[SIDEARMS.has(pickup.runtime.id) ? SIDE_SLOT : MAIN_SLOT]),
-    minimap: minimapAround(game.world, player.position),
+    minimap: blipsOf({
+      player: player.position,
+      others: game.link?.others ?? [],
+      enemies: game.enemySystem?.enemies ?? [],
+      king: game.enemySystem?.enemies.find(risen),
+      stations: game.shop.stations.stations,
+      into: blipsOfGame(game),
+    }),
     wholeMap: game.mapOpen
       ? wholeMap(
           game.world,

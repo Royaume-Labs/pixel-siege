@@ -1,19 +1,20 @@
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react"
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react"
 import { GAME_STATES, type GameState } from "@/game/core/constants"
 import type { HudPlayerCard, HudSnapshot, HudZone } from "@/types/hud"
 import { useGame } from "@/engine/game/context"
 import { hudSnapshot } from "@/engine/game/hud-snapshot"
 import { keyNameOf } from "@/engine/game/settings-bridge"
+import { useEngine } from "@/engine/port"
 import { usePlayer } from "@/app/providers/player-provider"
+import { usePause } from "@/app/providers/pause-provider"
 import { useRunNotices } from "@/app/layout/run/notices"
-import { usePauseMenu } from "@/app/layout/run/pause"
 import { ScreenLoading } from "@/app/router/screen-host"
 import { HUD_CROSSHAIRS, Hud } from "@/components/game/hud/hud"
 import { useToast } from "@/components/ui/toast-provider"
 import { BOOSTS } from "@/data/boosts"
 import { hudHiddenZones } from "@/data/hud"
 import { choiceOf, flagOf } from "@/data/settings"
-import { PauseMenu } from "@/features/pause/menu"
+import { DeathScreen } from "@/features/death/screen"
 import { HudPresetDialog } from "@/features/hud/preset-dialog"
 import { pushOverlay, popOverlay } from "@/hooks/use-escape"
 import { formatNumber } from "@/lib/format"
@@ -55,51 +56,40 @@ const useBoost = (running: { id: keyof typeof BOOSTS; endsAt: number } | null, c
 
 /**
  * The game's canvas under everything, and the run over everything: the HUD
- * over the scene, the pause over the frozen scene. Out of a run the shell
- * covers the canvas; the run takes the window back.
+ * over the scene, the pause of the interface over the frozen scene, the
+ * death screen over the fall. Out of a run the shell covers the canvas; the
+ * run takes the window back.
  */
 export const RunStage = () => {
-  const { canvas, game, state, live, loading, settings, standing, flow } = useGame()
-  const { run, profile, abandonRun, settings: catalogue, hudLayout, hudChosen, clock, chooseHud } = usePlayer()
+  const { canvas, state, live, loading, settings, standing, flow } = useGame()
+  const engine = useEngine()
+  const pause = usePause()
+  const { profile, abandonRun, settings: catalogue, hudLayout, hudChosen, clock, chooseHud, placeHud } = usePlayer()
   const { toast } = useToast()
   useRunNotices()
 
   const mouse = useSyncExternalStore(subscribeMouse, mouseHeld, () => true)
-  const { pause, setPause, left } = usePauseMenu({ game, state, run, flow })
   /** The disposition of the HUD is asked once, to a player who never chose one. */
   const [asking, setAsking] = useState(!hudChosen)
+  const { open: paused, show } = pause
 
-  const onStage = IN_RUN.includes(state) && !(state === GAME_STATES.PAUSED && left === pause.count)
-
-  // The shell yields Escape to the run: the game pauses on it, the pause closes on it.
+  // The game asks for the pause as it pauses itself; the run freezes under the pause and goes on when it closes, the mouse asked back.
+  const { onPauseRequested, setPaused } = engine
+  useEffect(() => (onPauseRequested ? onPauseRequested(show) : undefined), [onPauseRequested, show])
   useEffect(() => {
-    if (!onStage) return undefined
+    setPaused?.(paused)
+  }, [paused, setPaused])
+
+  const onStage = IN_RUN.includes(state)
+
+  // The shell yields Escape to the run; the pause stands on the stack by itself, its host walking the key back.
+  useEffect(() => {
+    if (!onStage || paused) return undefined
     const overlay = Symbol("run")
     pushOverlay(overlay)
     return () => popOverlay(overlay)
-  }, [onStage])
+  }, [onStage, paused])
 
-  const lastRun = useRef(run)
-  useEffect(() => {
-    // The interface dropped its run: the game's gives way.
-    const dropped = lastRun.current !== null && run === null
-    lastRun.current = run
-    if (dropped && IN_RUN.includes(state)) flow.quitRun()
-  }, [run, state, flow])
-
-  // The stations and the vote have no screen yet: the run waits there, and Escape leaves it as the pause would.
-  useEffect(() => {
-    if (state !== GAME_STATES.MODS && state !== GAME_STATES.SHOP) return undefined
-    const leave = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || event.repeat || event.defaultPrevented) return
-      event.preventDefault()
-      flow.quitRun()
-    }
-    document.addEventListener("keydown", leave)
-    return () => document.removeEventListener("keydown", leave)
-  }, [state, flow])
-
-  // The summary of a run has no screen yet: its result is said, and the way home is taken at once.
   useEffect(() => {
     if (state !== GAME_STATES.END) return
     const { victory, wave, waveCount, score } = live?.run ?? { victory: false, wave: 0, waveCount: 0, score: 0 }
@@ -114,6 +104,18 @@ export const RunStage = () => {
     flow.quitRun()
     abandonRun()
   }, [state])
+
+  // The stations and the vote have no screen yet: the run waits there, and Escape leaves it as the pause would.
+  useEffect(() => {
+    if (state !== GAME_STATES.MODS && state !== GAME_STATES.SHOP) return undefined
+    const leave = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || event.repeat || event.defaultPrevented) return
+      event.preventDefault()
+      flow.quitRun()
+    }
+    document.addEventListener("keydown", leave)
+    return () => document.removeEventListener("keydown", leave)
+  }, [state, flow])
 
   const { bindings } = settings.controls
   const preset = choiceOf(catalogue, "hud.preset")
@@ -146,7 +148,18 @@ export const RunStage = () => {
 
   const crosshair = choiceOf(catalogue, "a11y.crosshairColor")
   const compass = flagOf(catalogue, "ui.compass")
-  const hidden = useMemo<readonly HudZone[]>(() => (compass ? hudHiddenZones(preset) : [...hudHiddenZones(preset), "compass"]), [preset, compass])
+  const plates = flagOf(catalogue, "hud.plates")
+  const hidden = useMemo<readonly HudZone[]>(() => {
+    // The disposition hides its blocks, but the counter of frames stands when its setting asks for it.
+    const zones = hudHiddenZones(preset).filter((zone) => zone !== "fps" || !showFps)
+
+    return compass ? zones : [...zones, "compass"]
+  }, [preset, compass, showFps])
+
+  // The second chance of a player down: the game's offer, paid or given up through its own ways.
+  const offer = live?.life.offer ?? null
+  const secondChance = engine.secondChance
+  const wave = live?.run?.wave ?? 1
 
   return (
     <>
@@ -154,7 +167,8 @@ export const RunStage = () => {
         <canvas ref={canvas} className="block size-full" />
       </div>
       {onStage ? (
-        <div className={cn("pointer-events-none fixed inset-0", ON_STAGE)}>
+        // Under the pause's HUD page the container keeps the pointer off the shell behind the scene: only the blocks and the dock answer.
+        <div className={cn("pointer-events-none fixed inset-0", ON_STAGE, pause.page === "hud" && paused && "pointer-events-auto")}>
           {snapshot ? (
             <Hud
               snapshot={snapshot}
@@ -162,6 +176,11 @@ export const RunStage = () => {
               crosshairColour={crosshair === "none" ? "transparent" : (HUD_CROSSHAIRS[crosshair] ?? HUD_CROSSHAIRS.white)}
               hidden={hidden}
               layout={hudLayout}
+              edit={paused && pause.page === "hud"}
+              selected={pause.zone}
+              onSelect={pause.selectZone}
+              onPlace={placeHud}
+              bare={!plates}
             />
           ) : null}
           {loading ? (
@@ -171,7 +190,15 @@ export const RunStage = () => {
           ) : null}
         </div>
       ) : null}
-      <PauseMenu open={pause.open} onClose={() => setPause((last) => ({ ...last, open: false }))} />
+      <DeathScreen
+        open={offer !== null}
+        wave={wave}
+        credits={live?.credits ?? profile.roy ?? 0}
+        left={offer?.seconds ?? 0}
+        paying={offer?.paying}
+        onAccept={() => secondChance?.(true)}
+        onDecline={() => secondChance?.(false)}
+      />
       <HudPresetDialog
         open={asking && !onStage}
         onClose={() => {

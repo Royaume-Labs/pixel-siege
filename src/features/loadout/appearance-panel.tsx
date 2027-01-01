@@ -1,6 +1,6 @@
 import type { Arm, SkinDefinition } from "@/types/shop"
 import { ALL_WEAPONS, COMMON_SKIN, skinFile, skinKey, skinsOf } from "@/data/shop/skin-offers"
-import { SHOT_FINISHES } from "@/data/shop/finishes"
+import { SHOT_FINISHES, finishPicture } from "@/data/shop/finishes"
 import { TONE_COLOUR } from "@/components/ui/tone"
 import { Kicker } from "@/components/ui/kicker"
 import { RarityIndicator } from "@/components/game/rarity-indicator"
@@ -29,12 +29,7 @@ export const AppearancePanel = ({ arm, className }: AppearancePanelProps) => {
     const on = skin ? worn === skin.id : bare
     return (
       <li key={skin?.id ?? COMMON_SKIN}>
-        <button
-          type="button"
-          aria-current={on ? "true" : undefined}
-          onClick={() => player.wearSkin(skin?.universal ? ALL_WEAPONS : arm.id, skin?.id ?? COMMON_SKIN)}
-          className={ROW}
-        >
+        <button type="button" aria-current={on ? "true" : undefined} onClick={() => player.wearSkin(arm.id, skin?.id ?? COMMON_SKIN)} className={ROW}>
           {skin ? (
             <img src={skinFile(arm.model, skin.id, "-icon")} alt="" draggable={false} className="image-rendering-pixelated h-24 w-32 shrink-0 object-contain" />
           ) : (
@@ -67,23 +62,32 @@ export const AppearancePanel = ({ arm, className }: AppearancePanelProps) => {
               <span className="truncate text-md leading-tight text-text-dim">Aucune</span>
             </button>
           </li>
-          {finishes.map((entry) => (
-            <li key={entry.id}>
-              <button
-                type="button"
-                aria-current={finish === entry.id ? "true" : undefined}
-                onClick={() => void player.wearFinish(arm.id, entry.id)}
-                className={ROW}
-                style={{ "--px-swatch": `var(${TONE_COLOUR[entry.rarity]})` } as React.CSSProperties}
-              >
-                <span className="px-block h-24 w-32 shrink-0 [--px-fill:var(--px-swatch)] [--px-line:var(--color-steel)] px-notch" />
-                <span className="flex min-w-0 flex-1 flex-col gap-4">
-                  <span className="truncate text-md leading-tight text-text">{entry.name}</span>
-                  <RarityIndicator rarity={entry.rarity} />
-                </span>
-              </button>
-            </li>
-          ))}
+          {finishes.map((entry) => {
+            const picture = finishPicture(entry.id)
+            return (
+              <li key={entry.id}>
+                <button
+                  type="button"
+                  aria-current={finish === entry.id ? "true" : undefined}
+                  onClick={() => void player.wearFinish(arm.id, entry.id)}
+                  className={ROW}
+                  style={{ "--px-swatch": `var(${TONE_COLOUR[entry.rarity]})` } as React.CSSProperties}
+                >
+                  {picture ? (
+                    <span className="flex h-24 w-32 shrink-0 items-center justify-center bg-bg">
+                      <img src={picture} alt="" draggable={false} className="image-rendering-pixelated size-full object-contain" />
+                    </span>
+                  ) : (
+                    <span className="px-block h-24 w-32 shrink-0 [--px-fill:var(--px-swatch)] [--px-line:var(--color-steel)] px-notch" />
+                  )}
+                  <span className="flex min-w-0 flex-1 flex-col gap-4">
+                    <span className="truncate text-md leading-tight text-text">{entry.name}</span>
+                    <RarityIndicator rarity={entry.rarity} />
+                  </span>
+                </button>
+              </li>
+            )
+          })}
         </ul>
       </section>
     </div>

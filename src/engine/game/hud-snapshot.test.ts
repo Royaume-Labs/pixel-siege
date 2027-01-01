@@ -27,7 +27,8 @@ const published = (changed: object = {}): HudUpdate =>
     life: { winds: 0, reviveIn: null, out: false, watching: false, offer: null },
     swaps: false,
     minimap: {
-      walls: [],
+      range: 48,
+      blips: [{ x: 4, z: -6, kind: "enemy" }],
     },
     wholeMap: null,
     position: { x: -32, z: 400 },
@@ -220,6 +221,8 @@ describe("the HUD snapshot", () => {
       playersShown: false,
       crosshair: { spread: 0.2 },
       interact: null,
+      // The mini-carte as the game marks it: nothing of it is made here.
+      minimap: published().minimap,
       zone: "Forêt",
       hurt: 0,
       fps: 60,

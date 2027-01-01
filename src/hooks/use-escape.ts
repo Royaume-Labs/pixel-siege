@@ -14,6 +14,9 @@ export const popOverlay = (id: symbol) => {
 
 export const hasOverlay = () => overlays.length > 0
 
+/** How many overlays stand open, other than the one asking: a dialog over a menu, for it to let the key go. */
+export const overlaysExcept = (id: symbol) => overlays.filter((open) => open !== id).length
+
 /** Calls `onEscape` on the Escape key, unless an overlay took the key, or a control under the pointer. */
 export const useEscape = (onEscape: (() => void) | undefined) => {
   useEffect(() => {

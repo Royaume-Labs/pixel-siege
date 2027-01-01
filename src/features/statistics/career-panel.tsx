@@ -70,7 +70,9 @@ export const CareerPanel = ({ figures }: CareerPanelProps) => {
                 <li key={id} className="flex flex-col gap-6">
                   <div className="flex items-center gap-12">
                     <span className="w-12 font-display text-lg leading-none text-text-faint tabular-nums">{at + 1}</span>
-                    <WeaponIcon model={arm.model} className="w-[calc(112*var(--ui-unit))] shrink-0" />
+                    <span className="flex w-[calc(112*var(--ui-unit))] shrink-0 items-center justify-center">
+                      <WeaponIcon model={arm.model} />
+                    </span>
                     <span className="min-w-0 flex-1 truncate text-md text-text">{arm.name}</span>
                     <span className="font-mono text-base text-text tabular-nums">{formatNumber(kills)}</span>
                   </div>

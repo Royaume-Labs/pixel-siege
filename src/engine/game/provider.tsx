@@ -22,6 +22,7 @@ import { isPlayed, saveGivenWay, startRefusal, type StartRefusal } from "@/engin
 import { useGameSettings, usePauseWhenHidden } from "@/engine/game/settings"
 import { useGameState } from "@/engine/game/use-game-state"
 import { useSettings } from "@/engine/game/use-settings"
+import { usePauseFlow } from "@/engine/game/pause-flow"
 import { useRoomCode } from "@/engine/game/use-room-code"
 import { useTouchScreen } from "@/engine/game/use-touch-screen"
 
@@ -67,6 +68,8 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
   usePauseWhenHidden(game)
   const standing = useRunRecords(state, live, flow.difficulty)
   useRoomCode(flow.join)
+  // The game asks the interface for its pause, and freezes and unfreezes the run under it.
+  const pause = usePauseFlow({ game, state, flow })
   useArrival(game, live, state, settings.audio)
   const [refusal, setRefusal] = useState<{
     id: number
@@ -130,9 +133,9 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
   const abandonRun = flow.quitRun
   const startedAt = flow.startedAt
   const startingWave = flow.startingWave
-  const parts = useRef({ game, live, startedAt, startingWave, startRun, resumeRun, abandonRun, crates })
+  const parts = useRef({ game, live, startedAt, startingWave, startRun, resumeRun, abandonRun, crates, pause })
   useEffect(() => {
-    parts.current = { game, live, startedAt, startingWave, startRun, resumeRun, abandonRun, crates }
+    parts.current = { game, live, startedAt, startingWave, startRun, resumeRun, abandonRun, crates, pause }
   })
   const port = useMemo<EnginePort>(() => gamePort(() => parts.current), [])
 

@@ -1,15 +1,15 @@
 /*
- * What the minimap of the HUD draws: the walls around a position, and the
- * walls of the whole map. A wall is a box a player meets: it stops a shot, it
- * rises from the ground one walks on, and it is taller than furniture.
+ * What the minimaps of the HUD draw: the places within the minimap's reach,
+ * and the walls of the whole map. A wall is a box a player meets: it stops a
+ * shot, it rises from the ground one walks on, and it is taller than furniture.
  */
-import type { HudMapPoint, HudSurroundings, HudWholeMap, MapRect } from "@/shared/types/hud"
+import type { HudMapPoint, HudWholeMap, MapRect } from "@/shared/types/hud"
 import type { ColliderData } from "@/game/world/collision/collider"
 import type { World } from "@/game/world/world"
 
 const MAP_SIZE_PX = 128
-/** Metres from the player to an edge of the minimap. */
-const RADIUS = 48
+/** Metres from the player to an edge of the minimap: what half its width shows. */
+export const MINIMAP_RANGE = 48
 /** Lower boxes, furniture and props, are left out. */
 const WALL_HEIGHT = 2
 /** A box that starts this far over the ground under it is above heads: a roof, a lintel, the floor of a storey. */
@@ -37,42 +37,10 @@ export const minimapPoints = <
     z: number
   },
 ) => {
-  const scale = MAP_SIZE_PX / (RADIUS * 2)
+  const scale = MAP_SIZE_PX / (MINIMAP_RANGE * 2)
   return points
-    .filter((p) => Math.abs(p.x - x) < RADIUS && Math.abs(p.z - z) < RADIUS)
-    .map((point) => ({ point, x: Math.round((point.x - x + RADIUS) * scale), y: Math.round((point.z - z + RADIUS) * scale) }))
-}
-
-export const minimapAround = (
-  world: Walls,
-  {
-    x,
-    z,
-  }: {
-    x: number
-    z: number
-  },
-): HudSurroundings => {
-  const scale = MAP_SIZE_PX / (RADIUS * 2)
-  const rect = (minx: number, maxx: number, minz: number, maxz: number): MapRect => ({
-    x: Math.round((minx - x + RADIUS) * scale),
-    y: Math.round((minz - z + RADIUS) * scale),
-    width: Math.max(1, Math.round((maxx - minx) * scale)),
-    height: Math.max(1, Math.round((maxz - minz) * scale)),
-  })
-  const near = (minx: number, maxx: number, minz: number, maxz: number) => maxx > x - RADIUS && minx < x + RADIUS && maxz > z - RADIUS && minz < z + RADIUS
-
-  const walls: MapRect[] = []
-
-  for (const c of world.colliders) {
-    if (!isWall(world, c)) continue
-
-    if (near(c.minx, c.maxx, c.minz, c.maxz)) {
-      walls.push(rect(c.minx, c.maxx, c.minz, c.maxz))
-    }
-  }
-
-  return { walls }
+    .filter((p) => Math.abs(p.x - x) < MINIMAP_RANGE && Math.abs(p.z - z) < MINIMAP_RANGE)
+    .map((point) => ({ point, x: Math.round((point.x - x + MINIMAP_RANGE) * scale), y: Math.round((point.z - z + MINIMAP_RANGE) * scale) }))
 }
 
 /** Side of the whole map, in its own space. */

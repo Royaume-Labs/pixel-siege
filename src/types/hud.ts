@@ -119,8 +119,23 @@ export interface HudSnapshot {
   fps?: number
   /** The place of the map the player stands in. */
   zone?: string
+  /** The mini-carte: what it shows from the player and what it marks; absent while the game publishes none. */
+  minimap?: HudMap | null
   /** Counts the hits taken in the run, so that each one can flash. */
   hurt?: number
+}
+
+/** What the mini-carte marks, and where it stands from the player, in metres: east and south positive, as the world counts them. */
+export interface HudBlip {
+  x: number
+  z: number
+  kind: "player" | "enemy" | "objective" | "station" | "boss"
+}
+
+export interface HudMap {
+  /** What half the width of the map shows from the player, in metres. */
+  range: number
+  blips: readonly HudBlip[]
 }
 
 /** The name of the local player, shown on their card. */
@@ -132,7 +147,7 @@ export interface HudPlayerCard {
 }
 
 /** The blocks of the HUD the player may move, size, hide or strip of their plate. The crosshair and what is said around it stay at the centre. */
-export type HudZone = "wave" | "compass" | "boss" | "boost" | "players" | "vitals" | "supplies" | "weapons" | "zone" | "fps"
+export type HudZone = "minimap" | "wave" | "compass" | "boss" | "boost" | "players" | "vitals" | "supplies" | "weapons" | "zone" | "fps"
 
 /**
  * Where a zone stands once the player touched it. `x` and `y` say how far it stands between the two edges of the scene, from `0`

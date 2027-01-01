@@ -63,9 +63,17 @@ export interface MapRect {
   height: number
 }
 
-/** Surroundings of the player in a 128 x 128 map space, north up. */
-export interface HudSurroundings {
-  walls: MapRect[]
+/** What the mini-carte marks, and where it stands from the player, in metres: east and south positive, as the world counts them. */
+export interface HudBlip {
+  x: number
+  z: number
+  kind: "player" | "enemy" | "objective" | "station" | "boss"
+}
+
+/** The mini-carte: what half its width shows from the player, in metres, and what it marks. */
+export interface HudMinimap {
+  range: number
+  blips: readonly HudBlip[]
 }
 
 /** A place of the whole map, in its own space. */
@@ -307,7 +315,7 @@ export interface HudUpdate {
   /** Remaining dash cooldown in seconds. */
   dashCooldown: number
   fps: number
-  minimap: HudSurroundings
+  minimap: HudMinimap
   /** The whole map, only while the player opened it. */
   wholeMap?: HudWholeMap | null
   /** `null` while no wave was started. */

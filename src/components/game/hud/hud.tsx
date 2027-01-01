@@ -10,6 +10,7 @@ import { HudCrosshair } from "@/components/game/hud/crosshair"
 import { HudFrame } from "@/components/game/hud/frame"
 import { HudInteractPrompt } from "@/components/game/hud/interact"
 import { HudLife } from "@/components/game/hud/life"
+import { HudMinimap } from "@/components/game/hud/minimap"
 import { HudPlayers } from "@/components/game/hud/players"
 import { HudSupplies } from "@/components/game/hud/supplies"
 import { HudVitals } from "@/components/game/hud/vitals"
@@ -26,6 +27,8 @@ export interface HudProps {
   hidden?: readonly HudZone[]
   /** Where the player left the zones; a zone left out stands where the interface places it. */
   layout?: HudLayout
+  /** Every plate off: the setting of the HUD, whatever the player chose for one zone. */
+  bare?: boolean
   /** The zones take the pointer to be moved: the mock of the HUD, never the game. */
   edit?: boolean
   /** The zone under the hand, for the tools of the mock. */
@@ -39,6 +42,7 @@ export interface HudProps {
 
 /** Where each zone stands before the player touches it: stuck to the edge it belongs to, on any screen. */
 const AT: Readonly<Record<HudZone, string>> = {
+  minimap: "top-24 left-24",
   wave: "top-24 left-24",
   compass: "top-16 left-1/2 -translate-x-1/2",
   boss: "top-[calc(64*var(--ui-unit))] left-1/2 -translate-x-1/2",
@@ -51,6 +55,14 @@ const AT: Readonly<Record<HudZone, string>> = {
   zone: "bottom-[calc(142*var(--ui-unit))] left-24",
 }
 
+/** Where the zones of the left edge stand while the mini-carte shows above them. */
+const UNDER_MAP: Readonly<Partial<Record<HudZone, string>>> = {
+  wave: "top-[calc(156*var(--ui-unit))] left-24",
+  players: "top-[calc(328*var(--ui-unit))] left-24",
+}
+
+const atOf = (zone: HudZone, map: boolean) => (map ? (UNDER_MAP[zone] ?? AT[zone]!) : AT[zone]!)
+
 /** What takes the plate off every block under it. */
 const BARE = "[--color-plate:transparent] [--color-line-strong:transparent]"
 /** The blocks stuck to the bottom edge, whose name reads better under them than over them. */
@@ -60,6 +72,10 @@ const EDGED = "pointer-events-auto cursor-grab outline-2 outline-dashed outline-
 interface ZoneProps {
   zone: HudZone
   placed?: HudPlaced
+  /** Where the zone stands before the player touches it. */
+  at: string
+  /** Every plate off, whatever the player chose for one zone. */
+  bare: boolean
   hidden: boolean
   edit: boolean
   selected: boolean
@@ -80,7 +96,7 @@ interface Drag {
 }
 
 /** A block of the HUD where the player stands it: at its edge until touched, then where they left it, the size they gave it. */
-const Zone = ({ zone, placed, hidden, edit, selected, labels, onSelect, onPlace, children }: ZoneProps) => {
+const Zone = ({ zone, placed, at, bare, hidden, edit, selected, labels, onSelect, onPlace, children }: ZoneProps) => {
   const drag = useRef<Drag | null>(null)
   if (hidden || placed?.hidden) return null
 
@@ -133,7 +149,7 @@ const Zone = ({ zone, placed, hidden, edit, selected, labels, onSelect, onPlace,
   const handlers = { onPointerDown: down, onPointerMove: move, onPointerUp: up }
   if (!placed) {
     return (
-      <div className={cn("absolute", AT[zone], edged)} {...handlers}>
+      <div className={cn("absolute", at, bare && BARE, edged)} {...handlers}>
         {tag}
         {children}
       </div>
@@ -141,7 +157,7 @@ const Zone = ({ zone, placed, hidden, edit, selected, labels, onSelect, onPlace,
   }
   return (
     <div
-      className={cn("absolute origin-top-left", placed.bare && BARE, edged)}
+      className={cn("absolute origin-top-left", (bare || placed.bare) && BARE, edged)}
       style={{
         left: `${placed.x}%`,
         top: `${placed.y}%`,
@@ -177,6 +193,7 @@ export const Hud = ({
   crosshairColour,
   hidden = [],
   layout,
+  bare = false,
   edit = false,
   selected = null,
   onSelect,
@@ -184,12 +201,16 @@ export const Hud = ({
   labels = false,
   className,
 }: HudProps) => {
-  const { run, boss, announcement, notice, vitals, weapons, players, playersShown, crosshair, interact, boost, supplies } = snapshot
+  const { run, boss, announcement, notice, vitals, weapons, players, playersShown, crosshair, interact, boost, supplies, minimap } = snapshot
+  // The mini-carte takes the corner: the wave and the players stand under it while it shows.
+  const map = Boolean(minimap) && !hidden.includes("minimap")
   const zone = (id: HudZone, children: ReactNode) => (
     <Zone
       key={id}
       zone={id}
       placed={layout?.[id]}
+      at={atOf(id, map)}
+      bare={bare}
       hidden={hidden.includes(id)}
       edit={edit}
       selected={selected === id}
@@ -212,6 +233,7 @@ export const Hud = ({
           low ? "opacity-50" : hurt > 0 ? "animate-fade-out" : "opacity-0",
         )}
       />
+      {minimap ? zone("minimap", <HudMinimap heading={snapshot.heading} minimap={minimap} />) : null}
       {run ? zone("wave", <HudWave run={run} />) : null}
       {zone("compass", <HudCompass heading={snapshot.heading} />)}
       {boss ? zone("boss", <HudBossBar boss={boss} />) : null}

@@ -16,7 +16,7 @@ describe("the dispositions of the HUD", () => {
   })
 
   it("hide what a preset leaves out, the boss bar never", () => {
-    expect(hudHiddenZones("minimal")).toEqual(expect.arrayContaining(["compass", "players", "fps"]))
+    expect(hudHiddenZones("minimal")).toEqual(expect.arrayContaining(["compass", "players", "fps", "minimap"]))
     expect(hudHiddenZones("minimal")).not.toContain("boss")
     expect(hudHiddenZones("full")).toEqual([])
     expect(hudHiddenZones("nowhere")).toEqual(hudHiddenZones("classic"))

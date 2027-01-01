@@ -93,19 +93,20 @@ describe("the imports of the sources", () => {
   })
 
   it("let the router alone load the screens: nothing else of the shell reaches one", () => {
-    /** Whether a module is the screen of a feature. */
-    const isAScreen = (specifier: string) => /^src\/features\/[^/]+\/screen$/.test(at(specifier) ?? "")
+    /** Whether a module is the screen of a feature: the death screen alone is an overlay the stage of the run mounts, as the pause is. */
+    const isAScreen = (specifier: string) => /^src\/features\/[^/]+\/screen$/.test(at(specifier) ?? "") && !at(specifier)?.startsWith("src/features/death/")
 
     const shell = sources.filter(([file]) => within(file, "src/app") && !within(file, "src/app/router")).map(([file]) => file)
 
     expect(isAScreen("@/features/shop/screen")).toBe(true)
-    // The pause is an overlay the stage of the run mounts, not a screen the router loads.
+    // The pause and the death screen are overlays the stage of the run mounts, not screens the router loads.
     expect(isAScreen("@/features/pause/menu")).toBe(false)
+    expect(isAScreen("@/features/death/screen")).toBe(false)
     expect(offenders(shell, isAScreen)).toEqual([])
   })
 
   it("never let a feature import another feature", () => {
-    /** Whether a module is another feature than `file`'s: the mock of the HUD alone shows the pause over it, as the game does. */
+    /** Whether a module is another feature than `file`'s: the mock of the HUD alone shows the death screen over it, as the game does. */
     const crosses = (specifier: string, file: string) => {
       const target = at(specifier)
       if (target === null || !within(target, "src/features")) return false
@@ -113,12 +114,13 @@ describe("the imports of the sources", () => {
       const theirs = target.split("/").slice(0, 3).join("/")
       const mine = file.split("/").slice(0, 3).join("/")
 
-      return theirs !== mine && !(mine === "src/features/hud" && theirs === "src/features/pause")
+      return theirs !== mine && !(mine === "src/features/hud" && theirs === "src/features/death")
     }
 
     expect(crosses("@/features/home/panel", "src/features/home/screen.tsx")).toBe(false)
     expect(crosses("@/features/shop/screen", "src/features/home/screen.tsx")).toBe(true)
-    expect(crosses("@/features/pause/menu", "src/features/hud/screen.tsx")).toBe(false)
+    expect(crosses("@/features/death/screen", "src/features/hud/screen.tsx")).toBe(false)
+    expect(crosses("@/features/pause/menu", "src/features/hud/screen.tsx")).toBe(true)
     expect(crosses("@/features/shop/screen", "src/features/hud/screen.tsx")).toBe(true)
     expect(crosses("@/components/game/hud/hud", "src/features/hud/screen.tsx")).toBe(false)
     expect(offenders(["src/features"], crosses)).toEqual([])

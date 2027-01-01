@@ -99,6 +99,12 @@ export interface EnginePort {
   resumeRun?: (id: string) => void
   /** Leaves the run under way, or waiting at its pause: back to the menu, its save forgotten. */
   abandonRun?: () => void
+  /** The game asks the interface for its pause: it pauses itself when the pointer is lost or on Escape, unless the second chance stands; `open` is called then. What is given back ends the listening. */
+  onPauseRequested?: (open: () => void) => () => void
+  /** Freezes the run under the pause, or lets it go on: the pointer is released on the way in and asked back on the way out. */
+  setPaused?: (paused: boolean) => void
+  /** Buys the second wind on offer, or gives the chance up as the game does for a player down without one. */
+  secondChance?: (accept: boolean) => void
   /** The run under way as the game holds it, from its first second and before any save; `null` out of a run. */
   runInProgress?: () => LiveRun | null
   openCrate?: (crate: string, drops: readonly unknown[]) => Promise<void>

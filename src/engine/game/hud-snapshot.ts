@@ -104,6 +104,8 @@ export const hudSnapshot = (live: HudUpdate, parts: HudSnapshotParts): HudSnapsh
     crosshair: { spread: CROSSHAIR_SPREAD },
     interact: hudInteract(live, parts),
     zone: live.zone.name,
+    // The mini-carte: what the game marks around the player, as it marks it.
+    minimap: live.minimap,
     hurt: live.hurt,
     ...(parts.fps !== undefined ? { fps: parts.fps } : {}),
   }
