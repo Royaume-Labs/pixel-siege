@@ -83,32 +83,6 @@ export interface ClassChange {
   name?: string
 }
 
-/** A weapon to put in the class at the end of a run. */
-export interface ClassOffer {
-  /** French name of the weapon. */
-  weapon: string
-  /** Name of the class it would enter. */
-  className: string
-}
-
-/** What the casier is told of the classes of a player, and the ways to change them. */
-export interface ClassBlockProps {
-  /** Level of the player, which opens the slots. */
-  level: number
-  /** The last level is reached: the player may go prestigious. */
-  ready?: boolean
-  /** The three slots; an empty one is `null`. */
-  classes: (ProfileClass | null)[]
-  classSlot: number
-  /** The weapons the level opens. */
-  unlocked: readonly string[]
-  onChooseSlot: (slot: number) => void
-  onChangeWeapons: (change: ClassChange) => void
-  onPrestige: () => void
-  /** Why the last change was refused, as the player reads it. */
-  error?: string
-}
-
 /** The kit of a saved game, as a class is adopted from it. */
 export interface AdoptedClass {
   main: {

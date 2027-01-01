@@ -1,6 +1,6 @@
 /*
- * The pictures of the wardrobe: files, rendered once by the game itself (the
- * page `?pictures`, in development) and served by the game or by a CDN. A
+ * The pictures of the wardrobe: files, rendered once off-line and served by
+ * the game or by a CDN. A
  * piece is the soldier wearing it alone, on a transparent ground; a skin is
  * the layers of its pieces, one over the other. The names come from the
  * catalogue: nothing else is kept in sync.
@@ -16,7 +16,7 @@ const FOLDER = (import.meta.env?.VITE_PICTURES_URL ?? "").replace(/\/+$/, "") ||
 /** The side of a picture, in pixels: declared, so nothing moves while they come. */
 export const PICTURE_SIZE = 256
 
-/** The set of pictures on the bucket: the first 8 hex of its sha256, on every URL. The CDN keeps a bare URL four hours; a new version is asked at once. The owner of the pictures bumps it with each new set, the `?pictures` page rendering it. */
+/** The set of pictures on the bucket: the first 8 hex of its sha256, on every URL. The CDN keeps a bare URL four hours; a new version is asked at once. The owner of the pictures bumps it with each new set. */
 export const PICTURES_VERSION = "06b3d236"
 
 /** A file of the folder, its version on it. */
@@ -78,8 +78,8 @@ export const bodyPictureName = (slot: string) => `body-${slot}.png`
 export const bodyPicture = (slot: string) => pictured(bodyPictureName(slot))
 
 /**
- * Pieces of the back the page `?pictures` cannot frame alone, seen from
- * behind as the body is: no close-up was rendered, and none is asked for.
+ * Pieces of the back that cannot be framed alone, seen from behind as the
+ * body is: no close-up exists, and none is asked for.
  */
 export const NO_CLOSE_UP: ReadonlySet<string> = new Set([
   "back_02",
