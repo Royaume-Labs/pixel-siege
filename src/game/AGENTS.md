@@ -12,6 +12,7 @@ They add to the root `AGENTS.md`. `src/game/` never imports React nor the interf
 - The keys of the game are read in one place: `core/game-input.ts` names them (`readFrame`, read off `game.asks` in the frame). A system takes a `GameInput`, a test hands `createStubInput()`: never `input?.method?.()`.
 - Nobody patches an entity from outside. A player on another machine is a `StandInPlayer` with a `line`, a mirrored zombie an `Enemy` with a `line`, and each reads its own row (`follow(row)`).
 - A kept run is put back by `run/restore.ts` alone: a new kept form is read there (`fromSave`, `fromCheckpoint`), never applied where it arrives.
+- A player holds one saved run, an Operation Royaume one: the server refuses another (`already-held`) and the run under way gives way to the one held. `rapid` and `duel` are sessions, played in one sitting: no save written, lost when left.
 - A mod's numbers live once in `MOD_EFFECTS` (`data/mods.ts`) and its French line is made of them; what taking a mod keeps on the weapons is `MODS_KEPT`, the rest is read where it acts.
 - The king's wave is `data/boss.ts` (`isKingWave`, `BOSS_SEATS`, `isBoss`): never `wave >= WAVES.total` elsewhere; a boss says `boss: true` on its sheet.
 
