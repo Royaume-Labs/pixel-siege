@@ -1,5 +1,6 @@
 import type { Figures } from "@/types/statistics"
 import { usePlayer } from "@/app/providers/player-provider"
+import { ZOMBIE_ROSTER } from "@/data/bestiary/roster"
 import { formatNumber, formatPercent } from "@/lib/format"
 import { ProgressBar } from "@/components/ui/progress-bar"
 import { Panel } from "@/components/ui/panel"
@@ -51,7 +52,7 @@ export const PlayerCard = ({ figures, trophies, className }: PlayerCardProps) =>
         <StatTile label="Éliminations" value={formatNumber(figures.career.kills)} tone="siege" size="sm" />
         <StatTile label="Trophées" value={`${trophies[0]} / ${trophies[1]}`} tone="roy" size="sm" />
         <StatTile label="Collection" value={formatNumber(total)} size="sm" />
-        <StatTile label="Zombies" value={`${figures.discovered} / 85`} size="sm" />
+        <StatTile label="Zombies" value={`${figures.discovered} / ${ZOMBIE_ROSTER.length}`} size="sm" />
       </div>
     </Panel>
   )
