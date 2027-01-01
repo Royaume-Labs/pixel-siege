@@ -25,6 +25,8 @@ export class PostProcessing {
   readonly #scene: RenderPass
   readonly #bloom: UnrealBloomPass
   readonly #output: OutputPass
+  /** The viewport the image is composed for, in CSS pixels: the last the renderer or a resize gave. */
+  readonly #size = { width: 1, height: 1 }
 
   constructor(renderer: THREE.WebGLRenderer, scene: THREE.Scene, look: PostLook) {
     // The composer takes the pixel ratio of the renderer as it stands.
@@ -37,10 +39,25 @@ export class PostProcessing {
     this.#composer.addPass(this.#scene)
     this.#composer.addPass(this.#bloom)
     this.#composer.addPass(this.#output)
+
+    // A target handed to the composer is taken for its whole size. A quality applied to a run under way stands a new
+    // composer up, and no resize follows: the viewport of the renderer sizes it here, or the scene is composed into one pixel.
+    const size = renderer.getSize(new THREE.Vector2())
+    this.setSize(size.width, size.height)
+  }
+
+  /** The viewport the image is composed for, in CSS pixels. */
+  get size(): Readonly<{
+    width: number
+    height: number
+  }> {
+    return this.#size
   }
 
   /** The size of the viewport, in CSS pixels: the pixel ratio of the renderer is applied on top. */
   setSize(width: number, height: number) {
+    this.#size.width = width
+    this.#size.height = height
     this.#composer.setSize(width, height)
   }
 
