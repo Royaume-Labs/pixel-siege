@@ -7,7 +7,7 @@ import { createGzip } from "node:zlib"
 import { composeApi } from "./compose.ts"
 import { log } from "./log.ts"
 import { hostOf, turnCredentials, TURN_USERS_FILE, withShippedRelay, writeTurnUsers } from "./turn.ts"
-import { webrtcConfig } from "@/ui/voice/ice-servers"
+import { webrtcConfig } from "@/shared/voice/ice-servers"
 
 const ROOT = fileURLToPath(new URL("../dist", import.meta.url))
 

@@ -8,7 +8,7 @@
 import { createHash, randomBytes } from "node:crypto"
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { dirname } from "node:path"
-import type { Environment } from "@/ui/voice/ice-servers"
+import type { Environment } from "@/shared/voice/ice-servers"
 import type { MetaStore } from "./game-store.ts"
 
 /** The realm of the shipped relay: the key of a user is drawn from it. */
