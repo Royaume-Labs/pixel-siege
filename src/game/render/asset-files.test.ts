@@ -29,7 +29,7 @@ const readable = (path: string) => {
 
 describe("supplied asset files", () => {
   it("are all readable models and bitmaps", () => {
-    // The pictures the `?pictures` page renders are not tracked: never required of a checkout.
+    // The pictures of the wardrobe and the attachments are not tracked: never required of a checkout.
     const files = filesIn("public/assets").filter((path) => /\.(glb|png)$/.test(path) && !/pictures[\\/](wardrobe|attachments)/.test(path))
     const invalid = files.filter((path) => !readable(path))
 
