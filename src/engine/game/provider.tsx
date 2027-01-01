@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react"
 import { GAME_STATES } from "@/game/core/constants"
-import type { Game } from "@/game/core/game"
 import { ownedLook } from "@/game/data/wardrobe"
 import { RoyWallet } from "@/game/net/roy-wallet"
 import { mapForMode, DEFAULT_MODE } from "@/game/world/maps"
