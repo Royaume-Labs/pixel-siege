@@ -16,13 +16,18 @@ const mount = async () => {
   }
   const show = () => act(async () => root.render(createElement(Probe)))
   await show()
+  // Read once at the mounting: the probe holds what the hook gave.
+  const shown = () => {
+    if (!latest) throw new Error("The balance was never read")
+    return latest
+  }
 
   return {
     show,
-    get: () => latest!,
+    get: shown,
     refresh: () =>
       act(async () => {
-        await latest!.refresh()
+        await shown().refresh()
       }),
     unmount: () => act(() => root.unmount()),
   }

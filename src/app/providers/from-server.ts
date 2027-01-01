@@ -101,17 +101,20 @@ const questsOf = (answer: QuestsAnswer | null): QuestSeries => ({
   slots: (answer?.slots ?? []).map((slot) => ({ ...slot, cadence: cadenceOf(slot.id) })),
 })
 
+/** What the profile says of a player the server has not told of yet: nothing earned, nothing held. */
+const NOTHING_YET: Pick<PlayerProfile, "xpToday" | "boosts"> = { xpToday: { earned: 0, softCap: 0 }, boosts: { stock: [], running: null } }
+
 const profileOf = ({ kept, account, balance }: PlayerFromServer, owned: Owned): PlayerProfile => ({
   id: account?.id ?? "",
   name: account?.name ?? "",
   ...(account?.avatarUrl ? { avatarUrl: account.avatarUrl } : {}),
   // The game holds no title: the prototype's stands.
   title: PLAYER.title,
-  standing: kept ? kept.standing : NOTHING_STANDING,
+  standing: kept?.standing ?? NOTHING_STANDING,
   roy: balance,
   royCap: kept?.roy.cap ?? 0,
-  xpToday: { earned: kept?.xpToday.earned ?? 0, softCap: kept?.xpToday.softCap ?? 0 },
-  boosts: { stock: kept?.boosts.stock ?? [], running: kept?.boosts.running ?? null },
+  xpToday: kept?.xpToday ?? NOTHING_YET.xpToday,
+  boosts: kept?.boosts ?? NOTHING_YET.boosts,
   collection: { skins: owned.skins.length, pieces: owned.pieces.length, finishes: owned.finishes.length },
 })
 
