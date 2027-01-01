@@ -17,9 +17,12 @@
   },
   "dependencies": {
     "@base-ui/react": "^1.10.0",
-    "@fontsource/bebas-neue": "^6.0.0",
+    "@fontsource/bebas-neue": "^6.0.1",
+    "@fontsource/jersey-10": "^6.0.1",
     "@fontsource/saira-semi-condensed": "^6.0.1",
     "@fontsource/share-tech-mono": "^6.0.0",
+    "@fontsource/silkscreen": "^6.0.0",
+    "@lucide-pixel/react": "^0.2.3",
     "@tailwindcss/vite": "^4.3.5",
     "drizzle-orm": "^0.45.4",
     "pg": "^8.23.1",
@@ -36,13 +39,13 @@
     "@types/react-dom": "^19.3.0",
     "@types/three": "^0.188.0",
     "@types/ws": "^8.18.2",
-    "@vitejs/plugin-react": "^6.3.1",
+    "@vitejs/plugin-react": "^6.4.0",
     "jsdom": "^31.3.0",
-    "oxlint": "^1.97.0",
+    "oxlint": "^1.100.0",
     "prettier": "^3.10.3",
     "prettier-plugin-tailwindcss": "^0.8.1",
     "typescript": "^7.1.2",
-    "vite": "^8.4.3",
+    "vite": "^8.4.6",
     "vitest": "^5.1.2"
   }
 }

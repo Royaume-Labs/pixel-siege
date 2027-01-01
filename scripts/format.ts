@@ -59,7 +59,7 @@ const files = (requested.length > 0 ? requested : listed())
 const changed: string[] = []
 
 // `.prettierrc.json` names it from the repository: a file formatted from elsewhere finds it from here too.
-const tailwindStylesheet = fileURLToPath(new URL("../src/ui/styles/tailwind.css", import.meta.url))
+const tailwindStylesheet = fileURLToPath(new URL("../src/styles/tailwind.css", import.meta.url))
 
 for (const file of files) {
   const { ignored, inferredParser } = await prettier.getFileInfo(file, { ignorePath: ".prettierignore" })

@@ -7,5 +7,5 @@
   "printWidth": 160,
   "objectWrap": "collapse",
   "plugins": ["prettier-plugin-tailwindcss"],
-  "tailwindStylesheet": "./src/ui/styles/tailwind.css"
+  "tailwindStylesheet": "./src/styles/tailwind.css"
 }

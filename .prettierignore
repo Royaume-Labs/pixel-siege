@@ -1,5 +1,7 @@
 dist
+node_modules
 package-lock.json
+public/brand
 public/assets
 art
 src/game/data/wardrobe-catalogue.json

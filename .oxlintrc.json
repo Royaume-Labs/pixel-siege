@@ -1,6 +1,7 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "plugins": ["eslint", "react", "typescript", "import", "vitest", "jsx-a11y", "promise", "oxc"],
+  "settings": { "import/resolver": { "alias": { "@": "./src" } } },
   "rules": {
     // A rule at "warn" waits for the pass that fixes its findings, and becomes an error once it flags nothing.
     // The "off" rules arrive with their plugin and were proposed by nobody: a pass brings them back if it wants them.
@@ -19,7 +20,7 @@
     "no-useless-return": "error",
     "prefer-const": "error",
     "no-useless-constructor": "error",
-    "no-unused-vars": "error",
+    "no-unused-vars": ["error", { "argsIgnorePattern": "^_", "varsIgnorePattern": "^_" }],
     "max-classes-per-file": ["warn", 1],
     "no-console": ["warn", { "allow": ["warn", "error"] }],
     "no-shadow": "warn",
@@ -49,6 +50,38 @@
     "vitest/no-conditional-expect": "off",
     "vitest/require-to-throw-message": "off",
     "promise/no-callback-in-promise": "off",
-    "jsx-a11y/no-noninteractive-element-interactions": "off"
-  }
+    "jsx-a11y/no-noninteractive-element-interactions": "off",
+    "import/no-relative-parent-imports": "error",
+    "import/no-default-export": "error"
+  },
+  "overrides": [
+    {
+      // The interface keeps the rules it was built with: the four it never carried stay off on its own files, as the engine under `game/` and `server/` keeps those of the game.
+      "files": [
+        "src/main.tsx",
+        "src/app/**",
+        "src/components/**",
+        "src/data/**",
+        "src/features/**",
+        "src/hooks/**",
+        "src/lib/**",
+        "src/types/**",
+        "src/engine/*.ts",
+        "src/engine/*.tsx",
+        "src/engine/three/**",
+        "src/engine/fallbacks/**"
+      ],
+      "rules": { "eqeqeq": "off", "react-hooks/exhaustive-deps": "off", "promise/param-names": "off", "typescript/no-non-null-assertion": "off" }
+    },
+    {
+      // Vite and Vitest take the configuration of a server as a default export.
+      "files": ["vite.config.ts", "vitest.global-setup.ts"],
+      "rules": { "import/no-default-export": "off" }
+    },
+    {
+      // A tool and a script reach a sibling folder the way Node does: relatively, with the extension.
+      "files": ["tools/**", "scripts/**"],
+      "rules": { "import/no-relative-parent-imports": "off" }
+    }
+  ]
 }

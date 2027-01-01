@@ -1,0 +1,150 @@
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  html {
+    background: var(--color-bg);
+  }
+
+  body {
+    overflow: hidden;
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-body);
+    font-size: calc(14 * var(--ui-unit));
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    user-select: none;
+  }
+
+  input,
+  textarea,
+  [contenteditable] {
+    user-select: text;
+  }
+
+  button:not(:disabled, [aria-disabled="true"]),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"],
+  [role="menuitem"],
+  [role="option"],
+  [role="switch"],
+  [role="checkbox"],
+  [role="radio"],
+  select,
+  summary {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: calc(2 * var(--ui-unit)) solid var(--color-steel-bright);
+    outline-offset: calc(2 * var(--ui-unit));
+  }
+
+  ::selection {
+    background: var(--color-siege);
+    color: var(--color-text-on-siege);
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-line-strong) transparent;
+  }
+
+  ::-webkit-scrollbar {
+    width: calc(8 * var(--ui-unit));
+    height: calc(8 * var(--ui-unit));
+  }
+
+  ::-webkit-scrollbar-track,
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-line-strong);
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--color-siege);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/*
+ * The sky of a map behind the menus, from the game: a cube seen from within, six faces
+ * turning together. Its geometry is in viewport units, not in units of the interface:
+ * the faces must join on any screen. A whole turn follows `--duration-panorama`.
+ */
+.panorama {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  perspective: 65vh;
+}
+
+.panorama > div {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform-style: preserve-3d;
+  transform: translateZ(65vh) rotateX(-6deg);
+  animation: panorama var(--duration-panorama, 120s) linear infinite;
+}
+
+/* A hair larger than the face, or the background shows through the edges. */
+.panorama img {
+  --r: 100vmax;
+  position: absolute;
+  width: 200.4vmax;
+  height: 200.4vmax;
+  margin: -100.2vmax;
+  max-width: none;
+  backface-visibility: hidden;
+}
+
+.panorama img:nth-child(1) {
+  transform: translateZ(calc(var(--r) * -1));
+}
+
+.panorama img:nth-child(2) {
+  transform: rotateY(-90deg) translateZ(calc(var(--r) * -1));
+}
+
+.panorama img:nth-child(3) {
+  transform: rotateY(-180deg) translateZ(calc(var(--r) * -1));
+}
+
+.panorama img:nth-child(4) {
+  transform: rotateY(-270deg) translateZ(calc(var(--r) * -1));
+}
+
+.panorama img:nth-child(5) {
+  transform: rotateX(-90deg) translateZ(calc(var(--r) * -1));
+}
+
+.panorama img:nth-child(6) {
+  transform: rotateX(90deg) translateZ(calc(var(--r) * -1));
+}
+
+@keyframes panorama {
+  from {
+    transform: translateZ(65vh) rotateX(-6deg) rotateY(0deg);
+  }
+  to {
+    transform: translateZ(65vh) rotateX(-6deg) rotateY(360deg);
+  }
+}
