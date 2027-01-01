@@ -6,7 +6,8 @@ import { screenOf } from "@/app/router/screens"
 import { pathOf, useNavigation } from "@/app/router/navigation"
 import { SCREEN_COMPONENTS } from "@/app/router/screen-registry"
 
-const ScreenLoading = () => (
+/** The page while a screen loads: a spinner and its name, on the screen's frame. */
+export const ScreenLoading = () => (
   <Screen label="Chargement" className="items-center justify-center">
     <div className="flex flex-col items-center gap-16 text-text-dim">
       <Spinner />
