@@ -15,8 +15,8 @@ export interface CrateTileProps {
   crate: CrateDefinition
   /** No crate is sold while one opens. */
   buying: boolean
-  /** The ROY the player has. */
-  roy: number
+  /** The ROY the player has; `null` while they cannot be read. */
+  roy: number | null
   onAsk: () => void
 }
 

@@ -35,7 +35,8 @@ export interface PlayerProfile {
   avatarUrl?: string
   title: string
   standing: Standing
-  roy: number
+  /** The ROY the player holds; `null` while the balance cannot be read, and the server then decides each sale. */
+  roy: number | null
   royCap: number
   xpToday: { earned: number; softCap: number }
   boosts: { stock: readonly BoostStock[]; running: BoostRunning | null }

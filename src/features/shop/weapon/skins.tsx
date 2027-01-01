@@ -45,7 +45,10 @@ export const WeaponSkins = () => {
 
   const buy = () => {
     setAsking(false)
-    if (player.buySkin(key)) toast({ kicker: "Boutique", title: "Achat réussi", detail: `${skin.name} · ${applies}`, tone: skin.rarity, icon: "star" })
+    // The server sells it: said when it was paid, and why not by the provider.
+    void player.buySkin(key).then((paid) => {
+      if (paid) toast({ kicker: "Boutique", title: "Achat réussi", detail: `${skin.name} · ${applies}`, tone: skin.rarity, icon: "star" })
+    })
   }
 
   return (

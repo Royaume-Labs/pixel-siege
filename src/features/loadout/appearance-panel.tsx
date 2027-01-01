@@ -62,7 +62,7 @@ export const AppearancePanel = ({ arm, className }: AppearancePanelProps) => {
         <Kicker tone="roy">Finition de tir</Kicker>
         <ul className="flex flex-col gap-4">
           <li>
-            <button type="button" aria-current={finish === undefined ? "true" : undefined} onClick={() => player.wearFinish(arm.id, null)} className={ROW}>
+            <button type="button" aria-current={finish === undefined ? "true" : undefined} onClick={() => void player.wearFinish(arm.id, null)} className={ROW}>
               <span className="flex h-24 w-32 shrink-0 items-center justify-center font-mono text-2xs text-text-faint">—</span>
               <span className="truncate text-md leading-tight text-text-dim">Aucune</span>
             </button>
@@ -72,7 +72,7 @@ export const AppearancePanel = ({ arm, className }: AppearancePanelProps) => {
               <button
                 type="button"
                 aria-current={finish === entry.id ? "true" : undefined}
-                onClick={() => player.wearFinish(arm.id, entry.id)}
+                onClick={() => void player.wearFinish(arm.id, entry.id)}
                 className={ROW}
                 style={{ "--px-swatch": `var(${TONE_COLOUR[entry.rarity]})` } as React.CSSProperties}
               >

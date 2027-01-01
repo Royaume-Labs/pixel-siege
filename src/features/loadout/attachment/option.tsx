@@ -9,6 +9,7 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog"
 import { RoyIcon } from "@/components/game/roy-icon"
 import { StatBar } from "@/components/game/stat/bar"
 import { useToast } from "@/components/ui/toast-provider"
+import { short } from "@/engine/server/balance"
 import { usePlayer } from "@/app/providers/player-provider"
 import { cn } from "@/lib/cn"
 
@@ -29,16 +30,17 @@ export const AttachmentOption = ({ arm, attachment, base, mounted }: AttachmentO
   const reached = "level" in attachment.unlock ? profile.standing.level >= attachment.unlock.level : owned.attachments.includes(attachment.id)
   const price = "price" in attachment.unlock ? attachment.unlock.price : null
   const toBuy = !reached && price !== null
-  const affordable = toBuy && profile.roy >= (price ?? 0)
+  const affordable = toBuy && !short(profile.roy, price ?? 0)
   const effects = Object.entries(attachment.effects) as [TuneStat, number][]
 
   // Mounting and taking off show on the weapon itself: nothing more is said of it.
-  const mount = () => player.mountAttachment(arm.id, attachment.mount, mounted ? null : attachment.id)
+  const mount = () => void player.mountAttachment(arm.id, attachment.mount, mounted ? null : attachment.id)
   const buy = () => {
-    if (player.buyAttachment(attachment.id)) {
-      toast({ kicker: "Casier", title: "Accessoire acheté", detail: `${attachment.name}, pour toute arme qui le reçoit`, tone: "roy", icon: "patch" })
-    }
     setAsking(false)
+    // The server sells it: said when it was paid, and why not by the provider.
+    void player.buyAttachment(attachment.id).then((paid) => {
+      if (paid) toast({ kicker: "Casier", title: "Accessoire acheté", detail: `${attachment.name}, pour toute arme qui le reçoit`, tone: "roy", icon: "patch" })
+    })
   }
 
   return (

@@ -2,9 +2,12 @@ import { useEffect, type ReactNode } from "react"
 import { useGame } from "@/engine/game/context"
 import type { StartRefusal } from "@/engine/game/start"
 import { LOBBY_ERRORS, type LobbyError } from "@/engine/server/lobby"
+import type { SaveEntry } from "@/engine/server/saved-games"
+import { saveLevelPassed } from "@/engine/server/notices"
 import type { IconName } from "@/components/icons/pixel-icon"
 import type { ColourTone } from "@/components/ui/tone"
 import { useToast } from "@/components/ui/toast-provider"
+import { formatNumber } from "@/lib/format"
 
 interface Notice {
   kicker: string
@@ -51,10 +54,19 @@ const REFUSALS: Readonly<Record<StartRefusal, Notice>> = {
 
 const noLobby = (error: LobbyError): Notice => ({ kicker: "Multijoueur", title: LOBBY_ERRORS[error], tone: "danger", icon: "warning" })
 
+/** The run under way gave way to the save the player already holds. */
+const heldNotice = (held: SaveEntry): Notice => ({
+  kicker: "Partie enregistrée",
+  title: "Une partie vous attend déjà",
+  detail: `Le serveur garde une seule partie par joueur : celle-ci s’arrête ici. Reprenez la vague ${formatNumber(held.wave)} depuis l’accueil.`,
+  tone: "danger",
+  icon: "warning",
+})
+
 /** Says what the engine refused, each time it does: the screens of these refusals are to come, the interface says them for now. */
 export const useRunNotices = () => {
   const { toast } = useToast()
-  const { failed, mapError, lostGame, lobbyError, refusal } = useGame()
+  const { failed, mapError, lostGame, lobbyError, refusal, heldSave, acknowledgeHeld, levelUp } = useGame()
 
   useEffect(() => {
     if (failed) toast(UNRENDERABLE)
@@ -75,4 +87,15 @@ export const useRunNotices = () => {
   useEffect(() => {
     if (refusal) toast(REFUSALS[refusal.kind])
   }, [refusal, toast])
+
+  useEffect(() => {
+    if (!heldSave) return
+    toast(heldNotice(heldSave))
+    acknowledgeHeld()
+  }, [heldSave, toast, acknowledgeHeld])
+
+  // A level passed is kept for the bell of the notifications.
+  useEffect(() => {
+    if (levelUp !== undefined) saveLevelPassed(levelUp)
+  }, [levelUp])
 }

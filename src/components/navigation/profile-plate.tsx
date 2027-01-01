@@ -5,7 +5,8 @@ import { cn } from "@/lib/cn"
 export interface ProfilePlateProps {
   name: string
   avatarUrl?: string
-  roy: number
+  /** The ROY the player holds; `null` while the balance cannot be read. */
+  roy: number | null
   onOpen?: () => void
   className?: string
 }
@@ -25,11 +26,11 @@ export const ProfilePlate = ({ name, avatarUrl, roy, onOpen, className }: Profil
         <span className="truncate font-display text-md leading-none tracking-[var(--track)] text-text">{name}</span>
         <span
           className="flex shrink-0 items-center gap-4 font-mono text-sm leading-none text-text-dim tabular-nums"
-          aria-label={`${formatNumber(roy)} ROY`}
+          aria-label={roy === null ? "ROY : solde inconnu" : `${formatNumber(roy)} ROY`}
           title="ROY"
         >
           <RoyIcon className="size-16" />
-          {formatNumber(roy)}
+          {roy === null ? "—" : formatNumber(roy)}
         </span>
       </span>
     </>

@@ -137,7 +137,6 @@ export const MultiplayerScreen = (_props: ScreenComponentProps) => {
               size="lg"
               icon="play"
               onClick={() => {
-                player.startRun(picked, mode)
                 toast({
                   kicker: "Multijoueur",
                   title: "La salle est ouverte",

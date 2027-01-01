@@ -32,9 +32,11 @@ export const HomeScreen = (_props: ScreenComponentProps) => {
       if (!quest || claiming) return
       setClaiming(id)
       window.setTimeout(() => {
-        player.claimQuest(id)
         setClaiming(null)
-        toast({ kicker: "Quête", title: "Récompense récupérée", detail: `+${quest.xp} XP · +${quest.roy} ROY`, tone: "roy", icon: "check" })
+        // The server counts the reward: said when it paid.
+        void player.claimQuest(id).then((paid) => {
+          if (paid) toast({ kicker: "Quête", title: "Récompense récupérée", detail: `+${quest.xp} XP · +${quest.roy} ROY`, tone: "roy", icon: "check" })
+        })
       }, 420)
     },
     [player, claiming, toast],
@@ -84,7 +86,6 @@ export const HomeScreen = (_props: ScreenComponentProps) => {
         level={player.profile.standing.level}
         hasRun={player.run !== null}
         onDeploy={(difficulty, mode) => {
-          player.startRun(difficulty, mode)
           engine.startRun?.(difficulty, mode)
           setDeploying(false)
           toast({

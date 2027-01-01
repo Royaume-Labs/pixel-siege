@@ -1,14 +1,20 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react"
 import { GAME_STATES, type GameState } from "@/game/core/constants"
-import type { HudPlayerCard } from "@/types/hud"
+import type { HudPlayerCard, HudSnapshot, HudZone } from "@/types/hud"
 import { useGame } from "@/engine/game/context"
 import { hudSnapshot } from "@/engine/game/hud-snapshot"
+import { keyNameOf } from "@/engine/game/settings-bridge"
 import { usePlayer } from "@/app/providers/player-provider"
 import { useRunNotices } from "@/app/layout/run/notices"
+import { usePauseMenu } from "@/app/layout/run/pause"
 import { ScreenLoading } from "@/app/router/screen-host"
-import { Hud, HUD_CROSSHAIRS } from "@/components/game/hud/hud"
+import { HUD_CROSSHAIRS, Hud } from "@/components/game/hud/hud"
 import { useToast } from "@/components/ui/toast-provider"
+import { BOOSTS } from "@/data/boosts"
+import { hudHiddenZones } from "@/data/hud"
+import { choiceOf, flagOf } from "@/data/settings"
 import { PauseMenu } from "@/features/pause/menu"
+import { HudPresetDialog } from "@/features/hud/preset-dialog"
 import { pushOverlay, popOverlay } from "@/hooks/use-escape"
 import { formatNumber } from "@/lib/format"
 import { cn } from "@/lib/cn"
@@ -21,17 +27,30 @@ const ON_STAGE = "z-[calc(var(--z-toast)-1)]"
 /** Behind the shell: the menus draw their own scene over the game. */
 const BACKSTAGE = "-z-10 pointer-events-none"
 
+/** Milliseconds between two reads of what is left of a boost. */
+const BOOST_TICK = 1000
+
 const subscribeMouse = (notify: () => void) => {
   document.addEventListener("pointerlockchange", notify)
   return () => document.removeEventListener("pointerlockchange", notify)
 }
 const mouseHeld = () => document.pointerLockElement !== null
 
-/** A pause of the game, counted so that the one the player left waiting is told from the next. */
-interface Pause {
-  count: number
-  /** Whether its menu stands. */
-  open: boolean
+/** What is left of the boost that runs, read again each second while one does. */
+const useBoost = (running: { id: keyof typeof BOOSTS; endsAt: number } | null, clock: () => number) => {
+  const [seconds, setSeconds] = useState(0)
+
+  useEffect(() => {
+    if (!running) return undefined
+
+    const tick = () => setSeconds(Math.max(0, Math.ceil((running.endsAt - clock()) / BOOST_TICK)))
+    tick()
+    const timer = window.setInterval(tick, BOOST_TICK)
+
+    return () => window.clearInterval(timer)
+  }, [running, clock])
+
+  return running ? { multiplier: BOOSTS[running.id].multiplier, seconds } : null
 }
 
 /**
@@ -41,20 +60,14 @@ interface Pause {
  */
 export const RunStage = () => {
   const { canvas, game, state, live, loading, settings, standing, flow } = useGame()
-  const { run, profile, abandonRun } = usePlayer()
+  const { run, profile, abandonRun, settings: catalogue, hudLayout, hudChosen, clock, chooseHud } = usePlayer()
   const { toast } = useToast()
   useRunNotices()
 
   const mouse = useSyncExternalStore(subscribeMouse, mouseHeld, () => true)
-  const [pause, setPause] = useState<Pause>({ count: 0, open: false })
-  /** The pause whose menu closed on another screen of the shell: the run waits there until it is taken up again. */
-  const [left, setLeft] = useState<Pause["count"] | null>(null)
-  const was = useRef<GameState>(state)
-  /** The pause its menu was opened for: one closes on a resume only once its menu stood. */
-  const openedFor = useRef(0)
-  const pausedAt = useRef("")
-  /** Whether Escape is down, and whether the mouse waits for its release. */
-  const escape = useRef({ down: false, lockAfter: false })
+  const { pause, setPause, left } = usePauseMenu({ game, state, run, flow })
+  /** The disposition of the HUD is asked once, to a player who never chose one. */
+  const [asking, setAsking] = useState(!hudChosen)
 
   const onStage = IN_RUN.includes(state) && !(state === GAME_STATES.PAUSED && left === pause.count)
 
@@ -65,50 +78,6 @@ export const RunStage = () => {
     pushOverlay(overlay)
     return () => popOverlay(overlay)
   }, [onStage])
-
-  // Each pause of the game opens its menu, where the player stands.
-  useEffect(() => {
-    if (state === GAME_STATES.PAUSED && was.current !== GAME_STATES.PAUSED) {
-      const count = pause.count + 1
-      openedFor.current = count
-      pausedAt.current = window.location.pathname
-      setPause({ count, open: true })
-    }
-    was.current = state
-    // The pause of the moment alone is looked for; the menu is this effect's own.
-  }, [state])
-
-  useEffect(() => {
-    const down = (event: KeyboardEvent) => {
-      if (event.key === "Escape") escape.current.down = true
-    }
-    const up = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return
-      escape.current.down = false
-      // The mouse is asked back once the key is up: a lock asked while Escape is down is taken away by its very press.
-      if (!escape.current.lockAfter) return
-      escape.current.lockAfter = false
-      game?.input.requestPointerLock()
-    }
-    window.addEventListener("keydown", down, true)
-    window.addEventListener("keyup", up, true)
-    return () => {
-      window.removeEventListener("keydown", down, true)
-      window.removeEventListener("keyup", up, true)
-    }
-  }, [game])
-
-  // The menu of the pause closed: on the run still waiting there the run goes on; on another screen it waits.
-  useEffect(() => {
-    // Not before its menu stood: the pause that begins opens it, it does not close on it.
-    if (pause.open || pause.count !== openedFor.current || state !== GAME_STATES.PAUSED || !game) return
-    // The menu navigates after it closes: the address is read once its handler is over.
-    const away = window.location.pathname !== pausedAt.current
-    setLeft(away ? pause.count : null)
-    if (away || !run) return
-
-    flow.resume(!escape.current.down)
-  }, [pause, state, run, game, flow])
 
   const lastRun = useRef(run)
   useEffect(() => {
@@ -147,19 +116,37 @@ export const RunStage = () => {
   }, [state])
 
   const { bindings } = settings.controls
-  const snapshot = useMemo(
+  const preset = choiceOf(catalogue, "hud.preset")
+  const disposition = choiceOf(catalogue, "keys.layout")
+  const showFps = settings.display.showFps
+  const boost = useBoost(profile.boosts.running, clock)
+  const snapshot = useMemo<HudSnapshot | null>(
     () =>
       live
-        ? hudSnapshot(live, {
-            standing,
-            keys: { interact: bindings.interact[0] ?? "", station: bindings["use-station"][0] ?? "", jump: bindings.jump[0] ?? "" },
-            mouse: mouse ? "held" : "free",
-            fps: settings.display.showFps ? live.fps : undefined,
-          })
+        ? {
+            ...hudSnapshot(live, {
+              standing,
+              // The keys as the disposition of the settings prints them.
+              keys: {
+                interact: keyNameOf(bindings.interact[0] ?? "", disposition),
+                station: keyNameOf(bindings["use-station"][0] ?? "", disposition),
+                jump: keyNameOf(bindings.jump[0] ?? "", disposition),
+              },
+              mouse: mouse ? "held" : "free",
+              fps: showFps || preset === "full" ? live.fps : undefined,
+            }),
+            // The complete disposition keeps the list of the players up, key or no key.
+            playersShown: live.playersShown || preset === "full",
+            boost,
+          }
         : null,
-    [live, standing, bindings, mouse, settings.display.showFps],
+    [live, standing, bindings, disposition, mouse, showFps, preset, boost],
   )
   const card = useMemo<HudPlayerCard>(() => ({ name: profile.name, level: profile.standing.level, into: profile.standing.into }), [profile])
+
+  const crosshair = choiceOf(catalogue, "a11y.crosshairColor")
+  const compass = flagOf(catalogue, "ui.compass")
+  const hidden = useMemo<readonly HudZone[]>(() => (compass ? hudHiddenZones(preset) : [...hudHiddenZones(preset), "compass"]), [preset, compass])
 
   return (
     <>
@@ -168,7 +155,15 @@ export const RunStage = () => {
       </div>
       {onStage ? (
         <div className={cn("pointer-events-none fixed inset-0", ON_STAGE)}>
-          {snapshot ? <Hud snapshot={snapshot} card={card} crosshairColour={HUD_CROSSHAIRS[settings.hud.crosshair] ?? HUD_CROSSHAIRS.white} /> : null}
+          {snapshot ? (
+            <Hud
+              snapshot={snapshot}
+              card={card}
+              crosshairColour={crosshair === "none" ? "transparent" : (HUD_CROSSHAIRS[crosshair] ?? HUD_CROSSHAIRS.white)}
+              hidden={hidden}
+              layout={hudLayout}
+            />
+          ) : null}
           {loading ? (
             <div className="absolute inset-0 flex flex-col bg-void/80">
               <ScreenLoading />
@@ -177,6 +172,14 @@ export const RunStage = () => {
         </div>
       ) : null}
       <PauseMenu open={pause.open} onClose={() => setPause((last) => ({ ...last, open: false }))} />
+      <HudPresetDialog
+        open={asking && !onStage}
+        onClose={() => {
+          // Dismissed is answered too: the disposition of the settings stays, and the question is not asked again.
+          chooseHud(preset)
+          setAsking(false)
+        }}
+      />
     </>
   )
 }

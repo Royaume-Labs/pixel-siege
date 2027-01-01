@@ -3,7 +3,6 @@ import { usePlayer } from "@/app/providers/player-provider"
 import { CRATES } from "@/data/shop/crates"
 import type { CrateDrop, CrateId } from "@/types/shop"
 import { ConfirmDialog } from "@/components/ui/confirm-dialog"
-import { useToast } from "@/components/ui/toast-provider"
 import { Screen } from "@/components/layout/screen"
 import { formatNumber } from "@/lib/format"
 import { CrateOpening } from "@/features/shop/crate/opening"
@@ -15,16 +14,15 @@ const LIST = Object.values(CRATES)
 /** Caisses: the three crates side by side, each turning above what it gives and what it costs; one opens over everything once paid. */
 export const Crates = () => {
   const player = usePlayer()
-  const { toast } = useToast()
   const [asking, setAsking] = useState<CrateId | null>(null)
   const [opening, setOpening] = useState<{ crate: CrateId; drops: readonly CrateDrop[] } | null>(null)
 
   // The question closes before anything is asked: it is never on screen under the room, nor after it.
-  const open = (crate: CrateId) => {
+  const open = async (crate: CrateId) => {
     setAsking(null)
-    const drops = player.openCrate(crate)
+    // The server draws what the crate holds; a refusal is said by the provider.
+    const drops = await player.openCrate(crate)
     if (drops) setOpening({ crate, drops })
-    else toast({ kicker: "Boutique", title: "Coffre non ouvert", detail: "Pas assez de ROY.", tone: "danger", icon: "warning" })
   }
   const asked = asking ? CRATES[asking] : null
 
@@ -44,7 +42,9 @@ export const Crates = () => {
         title="Ouvrir ce coffre ?"
         message={asked ? `${titled(asked.name)} : ${formatNumber(asked.price)} ROY` : ""}
         confirmLabel="Ouvrir"
-        onConfirm={() => asked && open(asked.id)}
+        onConfirm={() => {
+          if (asked) void open(asked.id)
+        }}
         onClose={() => setAsking(null)}
       />
       {opening ? (

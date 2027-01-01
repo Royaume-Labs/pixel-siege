@@ -1,28 +1,28 @@
-import { createContext, useContext, useMemo, type ReactNode } from "react"
-import type { BoostId, Notification, Owned, PlayerProfile, RunInProgress } from "@/types/profile"
+import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react"
+import type { Notification, Owned, PlayerProfile, RunInProgress } from "@/types/profile"
 import type { BestiaryRecord } from "@/types/bestiary"
 import type { QuestSeries } from "@/types/quests"
 import type { Outfit, SoldierLook, WardrobeSlot } from "@/types/wardrobe"
-import type { DifficultyId } from "@/types/releases"
-import type { CrateDrop, CrateDropKind, CrateId, SkinKey } from "@/types/shop"
+import type { CrateDrop, CrateId, SkinKey } from "@/types/shop"
 import type { SettingValue, Settings } from "@/types/settings"
 import type { AttachmentLoadout, AttachmentMount } from "@/types/loadout"
 import type { HudLayout, HudPlaced, HudZone } from "@/types/hud"
-import type { ModeId } from "@/types/modes"
-import { MODES } from "@/data/modes"
-import { ATTACHMENT_LOADOUT, FINISH_LOADOUT, NOTIFICATIONS, PLAYER, QUEST_SERIES, RUN, BESTIARY, OWNED, SKIN_LOADOUT } from "@/data/player"
-import { ARMS } from "@/data/shop/arms"
-import { CRATES } from "@/data/shop/crates"
-import { attachmentOf, placementOf } from "@/data/shop/loadout"
-import { openCrate as drawCrate, skinOfDrop } from "@/data/shop/crate/odds"
-import { ALL_WEAPONS, skinKey, skinOf, skinPrice } from "@/data/shop/skin-offers"
-import { BASE_SOLDIER, outfitDeal, piecePrice } from "@/data/wardrobe"
-import { DEFAULT_SETTINGS, PRESET_FIELDS, follows, settingsOfCategory } from "@/data/settings"
-import { createStore } from "@/lib/store"
-import { addXp } from "@/lib/progression"
+import { useServer } from "@/engine/server/context"
+import { saveReadNotice, useNotices } from "@/engine/server/notices"
+import { forgetProgression } from "@/engine/server/progression"
+import { SHOP_REFUSALS } from "@/engine/server/refusals"
+import { useBestiary } from "@/engine/server/use-bestiary"
+import { saveWardrobe } from "@/engine/server/use-wardrobe"
+import { useEngine } from "@/engine/port"
+import { useToast } from "@/components/ui/toast-provider"
+import { fromServer } from "@/app/providers/from-server"
+import { notificationsOf, type EndedBoost } from "@/app/providers/notifications"
+import { useCatalogueSettings } from "@/app/providers/catalogue-settings"
+import { refusal, usePurchases } from "@/app/providers/purchases"
 
 export interface PlayerState {
   profile: PlayerProfile
+  /** The save the player holds on the server, as a run left where it was; the server keeps one per player. */
   run: RunInProgress | null
   quests: QuestSeries
   notifications: readonly Notification[]
@@ -44,30 +44,32 @@ export interface PlayerState {
 }
 
 export interface PlayerApi extends PlayerState {
-  claimQuest: (id: string) => void
-  spendRoy: (amount: number) => boolean
-  addRoy: (amount: number) => void
+  /** The time on the server, as its last answer told it. */
+  clock: () => number
+  /** Takes the reward of a quest done; `false` and said when the server refused. */
+  claimQuest: (id: string) => Promise<boolean>
   markAllRead: () => void
+  /** Reads a notice; a gift read is taken: its pieces are the player's from then on. */
   markRead: (id: string) => void
-  startRun: (difficulty: DifficultyId, mode: ModeId) => void
+  /** Leaves the run under way, or waiting at its pause; its save is forgotten. */
   abandonRun: () => void
   wear: (slot: WardrobeSlot, piece: string) => void
   wearOutfit: (outfit: Outfit) => void
   bareAll: () => void
-  /** Pays a skin of a weapon; `false` when it is held already or cannot be paid. */
-  buySkin: (key: SkinKey) => boolean
+  /** Pays a skin of a weapon; `false` and said when it is held already or cannot be paid. */
+  buySkin: (key: SkinKey) => Promise<boolean>
   wearSkin: (weapon: string, skin: string) => void
-  /** Pays a whole outfit, its missing pieces at the share off; `false` when nothing is missing or it cannot be paid. */
-  buyOutfit: (outfit: Outfit) => boolean
-  buyPiece: (piece: string) => boolean
-  /** Mounts an attachment on a weapon in place of what the mount held, or takes the mount's off; `false` when the weapon holds none such, or it is not open to the player. */
-  mountAttachment: (weapon: string, mount: AttachmentMount, id: string | null) => boolean
-  /** Wears a finish of shot on a weapon, or takes it off; `false` when the player holds it not. */
-  wearFinish: (weapon: string, id: string | null) => boolean
-  /** Pays an attachment once, for every weapon it is made for; `false` when it is held already, opens by level, or cannot be paid. */
-  buyAttachment: (id: string) => boolean
-  /** Pays a crate and gives what the server drew in it; `null` when it cannot be paid. */
-  openCrate: (crate: CrateId) => CrateDrop[] | null
+  /** Pays a whole outfit, its missing pieces at the share off; `false` and said when nothing is missing or it cannot be paid. */
+  buyOutfit: (outfit: Outfit) => Promise<boolean>
+  buyPiece: (piece: string) => Promise<boolean>
+  /** Mounts an attachment on a weapon of the player's classes in place of what the mount held, or takes the mount's off; `false` and said when no class holds the weapon. */
+  mountAttachment: (weapon: string, mount: AttachmentMount, id: string | null) => Promise<boolean>
+  /** Wears a finish of shot, on every weapon, or takes it off; `false` and said when the player holds it not. */
+  wearFinish: (weapon: string, id: string | null) => Promise<boolean>
+  /** Pays an attachment once, for every weapon it is made for; `false` and said when it is held already or cannot be paid. */
+  buyAttachment: (id: string) => Promise<boolean>
+  /** Pays a crate and gives what the server drew in it; `null` and said when it cannot be paid. */
+  openCrate: (crate: CrateId) => Promise<readonly CrateDrop[] | null>
   /** Writes a setting; a preset sets its lines, a layout its keys, and a line set by hand leaves the preset. */
   setSetting: (id: string, value: SettingValue) => void
   /** Puts every setting of a category back to what it holds by default. */
@@ -78,253 +80,134 @@ export interface PlayerApi extends PlayerState {
   resetHud: () => void
   /** Chooses a disposition of the HUD at the first launch: the preset of the settings, and the question answered. */
   chooseHud: (preset: string) => void
-  /** Puts the progression back to zero; the settings are kept. */
+  /** Erases what this browser remembers of the progression; the settings and what the server keeps stay. */
   resetProgress: () => void
 }
 
-const initial = (): PlayerState => ({
-  profile: PLAYER,
-  run: RUN,
-  quests: QUEST_SERIES,
-  notifications: NOTIFICATIONS,
-  look: BASE_SOLDIER.pieces,
-  bestiary: BESTIARY,
-  owned: OWNED,
-  skinLoadout: SKIN_LOADOUT,
-  attachmentLoadout: ATTACHMENT_LOADOUT,
-  finishLoadout: FINISH_LOADOUT,
-  settings: DEFAULT_SETTINGS,
-  hudLayout: {},
-  hudChosen: false,
-})
-const store = createStore<PlayerState>(initial(), { key: "pixel-siege-ui:player:v10" })
-
-if (store.get().quests.endsAt < Date.now()) store.set(initial())
-
-const claimQuest = (id: string) =>
-  store.set((state) => {
-    const quest = state.quests.slots.find((slot) => slot.id === id)
-    if (!quest || quest.claimed || quest.progress < quest.goal) return state
-    const standing = addXp(state.profile.standing, quest.xp)
-    const roy = Math.min(state.profile.royCap * 2, state.profile.roy + quest.roy)
-    return {
-      ...state,
-      profile: { ...state.profile, standing, roy, xpToday: { ...state.profile.xpToday, earned: state.profile.xpToday.earned + quest.xp } },
-      quests: { ...state.quests, slots: state.quests.slots.map((slot) => (slot.id === id ? { ...slot, claimed: true } : slot)) },
-    }
-  })
-
-const spendRoy = (amount: number) => {
-  if (store.get().profile.roy < amount) return false
-  store.set((state) => ({ ...state, profile: { ...state.profile, roy: state.profile.roy - amount } }))
-  return true
-}
-
-const addRoy = (amount: number) => store.set((state) => ({ ...state, profile: { ...state.profile, roy: state.profile.roy + amount } }))
-
-const markAllRead = () => store.set((state) => ({ ...state, notifications: state.notifications.map((n) => ({ ...n, read: true })) }))
-const markRead = (id: string) => store.set((state) => ({ ...state, notifications: state.notifications.map((n) => (n.id === id ? { ...n, read: true } : n)) }))
-
-const startRun = (difficulty: DifficultyId, mode: ModeId) =>
-  store.set((state) => ({
-    ...state,
-    run: {
-      id: `run-${Date.now()}`,
-      mode: MODES[mode].name,
-      difficulty,
-      wave: 1,
-      waveCount: MODES[mode].waves ?? 0,
-      score: 0,
-      kills: 0,
-      startedAt: Date.now(),
-      players: [{ name: state.profile.name, level: state.profile.standing.level, host: true }],
-    },
-  }))
-
-const abandonRun = () => store.set((state) => ({ ...state, run: null }))
-
-const wear = (slot: WardrobeSlot, piece: string) => store.set((state) => ({ ...state, look: { ...state.look, [slot]: piece } }))
-const wearOutfit = (outfit: Outfit) => store.set((state) => ({ ...state, look: outfit.pieces }))
-const bareAll = () => store.set((state) => ({ ...state, look: {} }))
-
-/** The price of a skin written as ownership is, `null` when no weapon of the game knows it. */
-const priceOfSkin = (key: SkinKey) => {
-  const [weapon, id] = key.split(":")
-  const arm = weapon === ALL_WEAPONS ? ARMS[0] : ARMS.find((entry) => entry.id === weapon)
-  const skin = arm ? skinOf(arm.model, id ?? "") : undefined
-  return arm && skin ? skinPrice(arm, skin) : null
-}
-
-/** Pays `price` and records what was bought, in one move; `false` when the ROY are missing. */
-const pay = (price: number, bought: (state: PlayerState) => Partial<PlayerState>) => {
-  const state = store.get()
-  if (state.profile.roy < price) return false
-  store.set({ ...state, profile: { ...state.profile, roy: state.profile.roy - price }, ...bought(state) })
-  return true
-}
-
-const buySkin = (key: SkinKey) => {
-  if (store.get().owned.skins.includes(key)) return false
-  const price = priceOfSkin(key)
-  return price === null ? false : pay(price, (state) => ({ owned: { ...state.owned, skins: [...state.owned.skins, key] } }))
-}
-
-const wearSkin = (weapon: string, skin: string) => store.set((state) => ({ ...state, skinLoadout: { ...state.skinLoadout, [weapon]: skin } }))
-
-const buyOutfit = (outfit: Outfit) => {
-  const deal = outfitDeal(outfit, store.get().owned.pieces)
-  if (deal.missing.length === 0) return false
-  return pay(deal.price, (state) => ({ owned: { ...state.owned, pieces: [...state.owned.pieces, ...deal.missing] } }))
-}
-
-const buyPiece = (piece: string) => {
-  const price = piecePrice(piece)
-  if (price === null || store.get().owned.pieces.includes(piece)) return false
-  return pay(price, (state) => ({ owned: { ...state.owned, pieces: [...state.owned.pieces, piece] } }))
-}
-
-/** Whether the player already holds what a drop is. */
-const isOwned = (drop: CrateDrop) => {
-  const { owned } = store.get()
-  if (drop.kind === "skin") return owned.skins.includes(skinKey(skinOfDrop(drop).arm, skinOfDrop(drop).skin))
-  if (drop.kind === "piece") return owned.pieces.includes(drop.id)
-  if (drop.kind === "finish") return owned.finishes.includes(drop.id)
-  return false
-}
-
-/** One more boost in the stock, or a line more for one not there yet. */
-const stocked = (stock: PlayerProfile["boosts"]["stock"], id: string) => {
-  const known = stock.find((entry) => entry.id === id)
-  return known ? stock.map((entry) => (entry.id === id ? { ...entry, count: entry.count + 1 } : entry)) : [...stock, { id: id as BoostId, count: 1 }]
-}
-
-const openCrate = (crate: CrateId) => {
-  const state = store.get()
-  if (state.profile.roy < CRATES[crate].price) return null
-  const drops = drawCrate(crate, Math.random, isOwned)
-  const of = (kind: CrateDropKind) => drops.filter((drop) => drop.kind === kind)
-  const skins = of("skin").map((drop) => {
-    const { arm, skin } = skinOfDrop(drop)
-    return skinKey(arm, skin)
-  })
-  store.set({
-    ...state,
-    profile: {
-      ...state.profile,
-      roy: state.profile.roy - CRATES[crate].price,
-      boosts: { ...state.profile.boosts, stock: of("boost").reduce((stock, drop) => stocked(stock, drop.id), state.profile.boosts.stock) },
-    },
-    owned: {
-      pieces: [...state.owned.pieces, ...of("piece").map((drop) => drop.id)],
-      skins: [...state.owned.skins, ...skins],
-      finishes: [...state.owned.finishes, ...of("finish").map((drop) => drop.id)],
-      attachments: state.owned.attachments,
-    },
-  })
-  return drops
-}
-
-/** The attachment open to the player: reached by level, or bought; `undefined` for any other case. */
-const openAttachment = (id: string) => {
-  const attachment = attachmentOf(id)
-  const { profile, owned } = store.get()
-  if (!attachment) return undefined
-  const open = "level" in attachment.unlock ? attachment.unlock.level <= profile.standing.level : owned.attachments.includes(id)
-  return open ? attachment : undefined
-}
-
-const mountAttachment = (weapon: string, mount: AttachmentMount, id: string | null) => {
-  if (id !== null && (!openAttachment(id) || attachmentOf(id)?.mount !== mount || !placementOf(ARMS.find((arm) => arm.id === weapon)?.model ?? "", id)))
-    return false
-  store.set((state) => {
-    const held = { ...state.attachmentLoadout[weapon] }
-    if (id === null) delete held[mount]
-    else held[mount] = id
-    return { ...state, attachmentLoadout: { ...state.attachmentLoadout, [weapon]: held } }
-  })
-  return true
-}
-
-const wearFinish = (weapon: string, id: string | null) => {
-  if (id !== null && !store.get().owned.finishes.includes(id)) return false
-  const finishLoadout = { ...store.get().finishLoadout }
-  if (id === null) delete finishLoadout[weapon]
-  else finishLoadout[weapon] = id
-  store.set((state) => ({ ...state, finishLoadout }))
-  return true
-}
-
-const buyAttachment = (id: string) => {
-  const attachment = attachmentOf(id)
-  const state = store.get()
-  if (!attachment || "level" in attachment.unlock || state.owned.attachments.includes(id)) return false
-  return pay(attachment.unlock.price, (current) => ({ owned: { ...current.owned, attachments: [...current.owned.attachments, id] } }))
-}
-
-const setSetting = (id: string, value: SettingValue) =>
-  store.set((state) => {
-    const settings: Record<string, SettingValue> = { ...state.settings, [id]: value }
-    const followed = follows(id, value)
-    if (followed) Object.assign(settings, followed)
-    else if (PRESET_FIELDS.includes(id)) settings["graphics.preset"] = "custom"
-    return { ...state, settings }
-  })
-
-const resetSettings = (category: string) =>
-  store.set((state) => {
-    const settings: Record<string, SettingValue> = { ...state.settings }
-    for (const setting of settingsOfCategory(category)) if (setting.kind !== "reset") settings[setting.id] = setting.default
-    return { ...state, settings }
-  })
-
-const resetProgress = () => store.set((state) => ({ ...initial(), settings: state.settings, hudLayout: state.hudLayout, hudChosen: state.hudChosen }))
-
-const placeHud = (zone: HudZone, placed: HudPlaced | null) =>
-  store.set((state) => {
-    const hudLayout = { ...state.hudLayout }
-    if (placed === null) delete hudLayout[zone]
-    else hudLayout[zone] = placed
-    return { ...state, hudLayout }
-  })
-
-const resetHud = () => store.set((state) => ({ ...state, hudLayout: {} }))
-
-const chooseHud = (preset: string) => store.set((state) => ({ ...state, hudChosen: true, settings: { ...state.settings, "hud.preset": preset } }))
-
 const PlayerContext = createContext<PlayerApi | null>(null)
+/** What stands in for what the server has not given yet. */
+const NOTHING: readonly string[] = []
+/** Why the server gave no reward, as the player reads it. */
+const CLAIM_REFUSALS: Readonly<Record<string, string>> = { claimed: "Cette récompense est déjà prise.", "not-done": "Cette quête n’est pas terminée." }
 
+/**
+ * The player of the page, as the game's server keeps them and as this browser
+ * remembers them: every screen reads here, and nothing here is invented. What
+ * is bought, drawn, counted or unlocked is the server's alone.
+ */
 export const PlayerProvider = ({ children }: { children: ReactNode }) => {
-  const state = store.use()
+  const server = useServer()
+  const engine = useEngine()
+  const { toast } = useToast()
+  const notices = useNotices()
+  const bestiary = useBestiary()
+  const catalogue = useCatalogueSettings()
+  const purchases = usePurchases(server)
+
+  const { account, savedGames, wardrobe, skins, quests, profile, balance } = server
+  const from = useMemo(
+    () =>
+      fromServer({
+        kept: profile.profile,
+        skins: skins.account,
+        wardrobe: { account: wardrobe.account, selling: wardrobe.selling, owned: wardrobe.owned },
+        savedGames,
+        quests: quests.quests,
+        account,
+        balance: balance.balance,
+      }),
+    [profile.profile, skins.account, wardrobe.account, wardrobe.selling, wardrobe.owned, savedGames, quests.quests, account, balance.balance],
+  )
+
+  // A boost that ran and runs no more came to its end while the page was open: said once the server says none runs.
+  const running = profile.profile?.boosts.running ?? null
+  const [ended, setEnded] = useState<readonly EndedBoost[]>([])
+  const lastRunning = useRef<typeof running>(null)
+  useEffect(() => {
+    const before = lastRunning.current
+    lastRunning.current = running
+    if (before && profile.profile && (!running || running.id !== before.id || running.endsAt !== before.endsAt)) {
+      setEnded((list) => [...list, { id: before.id, at: Date.now() }])
+    }
+  }, [running, profile.profile])
+
+  const gifts = wardrobe.account?.gifts ?? NOTHING
+  const done = useMemo(() => (quests.quests?.slots ?? []).filter(({ done: over, claimed }) => over && !claimed), [quests.quests])
+  const notifications = useMemo(
+    () => notificationsOf({ gifts, done, drawnAt: quests.quests?.drawnAt ?? null }, notices, ended),
+    [gifts, done, quests.quests?.drawnAt, notices, ended],
+  )
+
+  const state = useMemo<PlayerState>(
+    () => ({
+      ...from,
+      notifications,
+      look: server.savedWardrobe.look,
+      bestiary,
+      settings: catalogue.settings,
+      hudLayout: catalogue.hudLayout,
+      hudChosen: catalogue.hudChosen,
+    }),
+    [from, notifications, server.savedWardrobe.look, bestiary, catalogue.settings, catalogue.hudLayout, catalogue.hudChosen],
+  )
+
+  /** What the actions read at each call: the last of the server and of the page. */
+  const latest = useRef({ server, purchases, catalogue, notifications })
+  useEffect(() => {
+    latest.current = { server, purchases, catalogue, notifications }
+  })
+
+  const claimQuest = useMemo(
+    () => async (id: string) => {
+      const answer = await latest.current.server.quests.claim(id)
+      if (answer && typeof answer === "object") return true
+      toast(refusal("Récompense non récupérée", (answer && CLAIM_REFUSALS[answer]) || SHOP_REFUSALS.failed))
+
+      return false
+    },
+    [toast],
+  )
+
+  const markRead = useMemo(
+    () => (id: string) => {
+      saveReadNotice(id)
+      const gift = id.startsWith("gift:") ? id.slice(5) : ""
+      if (gift) void latest.current.server.wardrobe.claimGift(gift)
+    },
+    [],
+  )
+  const markAllRead = useMemo(() => () => latest.current.notifications.forEach((notice) => markRead(notice.id)), [markRead])
+  const wear = useMemo(() => (slot: WardrobeSlot, piece: string) => saveWardrobe({ look: { ...latest.current.server.savedWardrobe.look, [slot]: piece } }), [])
+
   const api = useMemo<PlayerApi>(
     () => ({
       ...state,
+      clock: server.profile.clock,
       claimQuest,
-      spendRoy,
-      addRoy,
       markAllRead,
       markRead,
-      startRun,
-      abandonRun,
+      abandonRun: () => engine.abandonRun?.(),
       wear,
-      wearOutfit,
-      bareAll,
-      buySkin,
-      wearSkin,
-      buyOutfit,
-      buyPiece,
-      mountAttachment,
-      wearFinish,
-      buyAttachment,
-      openCrate,
-      setSetting,
-      resetSettings,
-      resetProgress,
-      placeHud,
-      resetHud,
-      chooseHud,
+      wearOutfit: (outfit) => saveWardrobe({ look: outfit.pieces }),
+      bareAll: () => saveWardrobe({ look: {} }),
+      buySkin: (key) => latest.current.purchases.buySkin(key),
+      wearSkin: (weapon, skin) => void latest.current.server.skins.wear(weapon, skin),
+      buyOutfit: (outfit) => latest.current.purchases.buyOutfit(outfit),
+      buyPiece: (piece) => latest.current.purchases.buyPiece(piece),
+      mountAttachment: (weapon, mount, id) => latest.current.purchases.mountAttachment(weapon, mount, id),
+      wearFinish: (_weapon, id) => latest.current.purchases.wearFinish(id),
+      buyAttachment: (id) => latest.current.purchases.buyAttachment(id),
+      openCrate: (crate) => latest.current.purchases.openCrate(crate),
+      setSetting: (id, value) => latest.current.catalogue.setSetting(id, value),
+      resetSettings: (category) => latest.current.catalogue.resetSettings(category),
+      placeHud: (zone, placed) => latest.current.catalogue.placeHud(zone, placed),
+      resetHud: () => latest.current.catalogue.resetHud(),
+      chooseHud: (preset) => latest.current.catalogue.chooseHud(preset),
+      resetProgress: () => forgetProgression(),
     }),
-    [state],
+    [state, server.profile.clock, claimQuest, markAllRead, markRead, engine, wear],
   )
+
   return <PlayerContext.Provider value={api}>{children}</PlayerContext.Provider>
 }
 

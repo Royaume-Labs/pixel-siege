@@ -34,9 +34,10 @@ const Release = ({ release, current }: { release: Release; current: boolean }) =
       </div>
     </div>
     <div className="grid grid-cols-2 gap-x-32 gap-y-20">
-      {release.sections.map((section) => (
+      {/* The changelog holds several rubrics of one kind: each is its own block. */}
+      {release.sections.map((section, at) => (
         <BulletList
-          key={section.kind}
+          key={at}
           title={section.title}
           items={section.bullets}
           tone={TONE[section.kind]}

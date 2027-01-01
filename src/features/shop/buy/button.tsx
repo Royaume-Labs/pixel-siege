@@ -1,5 +1,6 @@
 import { RoyIcon } from "@/components/game/roy-icon"
 import { Button } from "@/components/ui/button"
+import { short } from "@/engine/server/balance"
 import { formatNumber } from "@/lib/format"
 
 export interface BuyButtonProps {
@@ -8,8 +9,8 @@ export interface BuyButtonProps {
   price: number
   /** The thing is held: the button equips or wears it instead, and says it is worn. */
   held?: { action: string; worn: string; wornAlready: boolean; onUse: () => void }
-  /** The ROY the player has: not enough, and the button says so instead of the price. */
-  roy: number
+  /** The ROY the player has, `null` while they cannot be read and the server decides: not enough, and the button says so instead of the price. */
+  roy: number | null
   /** `lg` on the tiles of the crates, `md` under a stage. */
   size?: "md" | "lg"
   disabled?: boolean
@@ -33,10 +34,10 @@ export const BuyButton = ({ label, price, held, roy, size = "lg", disabled = fal
       </Button>
     )
   }
-  const short = roy < price
+  const shortOf = short(roy, price)
   return (
-    <Button variant="primary" size={size} disabled={disabled || short} onClick={onClick} className={className}>
-      {short ? (
+    <Button variant="primary" size={size} disabled={disabled || shortOf} onClick={onClick} className={className}>
+      {shortOf ? (
         "Pas assez de ROY"
       ) : (
         <span className="inline-flex items-center gap-8">

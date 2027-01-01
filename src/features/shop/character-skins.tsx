@@ -10,6 +10,7 @@ import { Chip } from "@/components/ui/chip"
 import { ConfirmDialog } from "@/components/ui/confirm-dialog"
 import { Panel } from "@/components/ui/panel"
 import { useToast } from "@/components/ui/toast-provider"
+import { short } from "@/engine/server/balance"
 import { toneStyle } from "@/components/ui/tone"
 import { CurrencyAmount } from "@/components/game/currency-amount"
 import { OutfitCard } from "@/components/game/outfit-card"
@@ -53,8 +54,10 @@ export const CharacterSkins = () => {
 
   const buy = () => {
     setAsking(false)
-    if (player.buyOutfit(outfit))
-      toast({ kicker: "Boutique", title: "Skin acheté", detail: `${outfit.name} · ${collection.name}`, tone: collection.rarity, icon: "shirt" })
+    // The server sells it: said when it was paid, and why not by the provider.
+    void player.buyOutfit(outfit).then((paid) => {
+      if (paid) toast({ kicker: "Boutique", title: "Skin acheté", detail: `${outfit.name} · ${collection.name}`, tone: collection.rarity, icon: "shirt" })
+    })
   }
   const choose = (next: WardrobeCollection) => {
     setCollectionId(next.id)
@@ -99,8 +102,9 @@ export const CharacterSkins = () => {
                   price={piecePrice(piece.id) ?? 0}
                   roy={player.profile.roy}
                   onClick={() =>
-                    player.buyPiece(piece.id) &&
-                    toast({ kicker: "Boutique", title: "Pièce achetée", detail: piece.name, tone: collection.rarity, icon: "patch" })
+                    void player
+                      .buyPiece(piece.id)
+                      .then((paid) => paid && toast({ kicker: "Boutique", title: "Pièce achetée", detail: piece.name, tone: collection.rarity, icon: "patch" }))
                   }
                   className="shrink-0"
                 />
@@ -211,10 +215,15 @@ export const CharacterSkins = () => {
                               <Button
                                 size="sm"
                                 variant="secondary"
-                                disabled={player.profile.roy < price}
+                                disabled={short(player.profile.roy, price)}
                                 onClick={() =>
-                                  player.buyPiece(entry.id) &&
-                                  toast({ kicker: "Boutique", title: "Pièce achetée", detail: entry.name, tone: collection.rarity, icon: "patch" })
+                                  void player
+                                    .buyPiece(entry.id)
+                                    .then(
+                                      (paid) =>
+                                        paid &&
+                                        toast({ kicker: "Boutique", title: "Pièce achetée", detail: entry.name, tone: collection.rarity, icon: "patch" }),
+                                    )
                                 }
                               >
                                 <span className="inline-flex items-center gap-6">
