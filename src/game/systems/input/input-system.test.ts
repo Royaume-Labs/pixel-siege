@@ -192,7 +192,8 @@ describe("InputSystem", () => {
     expect(arrow.preventDefault).toHaveBeenCalled()
     expect(space.preventDefault).toHaveBeenCalled()
     expect(tab.preventDefault).toHaveBeenCalled()
-    expect(escape.preventDefault).toHaveBeenCalled()
+    // The pause key is left to the interface's pause, which reads it too: a key marked used there would never walk its menus back.
+    expect(escape.preventDefault).not.toHaveBeenCalled()
     expect(input.wasPressed(INPUT_ACTIONS.PAUSE)).toBe(true)
   })
 

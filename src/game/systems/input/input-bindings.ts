@@ -69,8 +69,8 @@ export const GLOBAL_EDGE_ACTIONS: ReadonlySet<string> = Object.freeze(new Set<st
 /** Actions bound to the mouse wheel (`deltaY` sign gives the direction). */
 export const WHEEL_ACTION = INPUT_ACTIONS.SWITCH_WEAPON
 
-/** Keyboard codes whose default browser action is prevented. */
-export const PREVENT_DEFAULT_CODES = Object.freeze(new Set(["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space", "Tab", "Escape"]))
+/** Keyboard codes whose default browser action is prevented. Not Escape: the interface's pause reads it too, and steps aside only from a key marked used. */
+export const PREVENT_DEFAULT_CODES = Object.freeze(new Set(["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space", "Tab"]))
 
 /** Actions `weapon-1` and `weapon-2` select a weapon slot: the loadout holds two. */
 export const WEAPON_SLOT_PREFIX = "weapon-"
