@@ -1,3 +1,4 @@
+import { DEFAULT_SETTINGS as GAME_DEFAULTS, SETTING_RANGES, type SettingRange } from "@/shared/constants/settings"
 import type {
   ChoiceSetting,
   KeysSetting,
@@ -39,9 +40,23 @@ const choice = (id: string, label: string, def: string, options: readonly Settin
 const keys = (id: string, label: string, def: readonly string[], more: More = {}): KeysSetting => ({ kind: "keys", id, label, default: def, ...said(more) })
 const reset = (id: string, label: string, hint: string): ResetSetting => ({ kind: "reset", id, label, action: "progress", hint })
 
+/** A range on a setting the game holds too: what it holds by default, and the bounds of its slider, are the game's. */
+const within =
+  (bounds: SettingRange, format: (value: number) => string) =>
+  (id: string, label: string, value: number, more: More = {}): RangeSetting =>
+    range(id, label, value, bounds.min, bounds.max, bounds.step, format, more)
+
+/** How the catalogue says the voice chat of the game: off, or on the mode the game holds. */
+const voiceChat = () => {
+  if (!GAME_DEFAULTS.voice.enabled) return "off"
+  return GAME_DEFAULTS.voice.mode === "push-to-talk" ? "push" : "open"
+}
+
 const percent = (value: number) => `${value} %`
 const degrees = (value: number) => `${value}°`
 const millis = (value: number) => `${value} ms`
+/** A multiplier as a French line writes it: two decimals at most, a comma. */
+const multiplier = (value: number) => value.toLocaleString("fr-FR", { maximumFractionDigits: 2 })
 
 const option = (value: string, label: string, swatch?: string): SettingOption => (swatch ? { value, label, swatch } : { value, label })
 
@@ -66,7 +81,7 @@ export const SETTINGS_CATEGORIES: readonly SettingCategory[] = [
           toggle(
             "display.fullscreen",
             "Plein écran",
-            false,
+            GAME_DEFAULTS.display.fullscreen,
             "Toute la surface de l'écran, sans les barres du navigateur. La touche Échap ou F11 en fait autant pour en sortir.",
           ),
           range(
@@ -83,7 +98,7 @@ export const SETTINGS_CATEGORIES: readonly SettingCategory[] = [
           choice(
             "display.fpsCap",
             "Limite d'images par seconde",
-            "144",
+            String(GAME_DEFAULTS.display.maxFps),
             [option("30", "30"), option("60", "60"), option("120", "120"), option("144", "144"), option("240", "240"), option("0", "Illimitée")],
             "Au-delà de ce que l'écran affiche, ce sont des images calculées pour rien.",
           ),
@@ -95,11 +110,11 @@ export const SETTINGS_CATEGORIES: readonly SettingCategory[] = [
           choice(
             "render.textures",
             "Qualité des textures",
-            "high",
-            [option("low", "Basses"), option("medium", "Moyennes"), option("high", "Hautes")],
-            "Les textures hautes sont plus belles et plus lourdes à charger.",
+            GAME_DEFAULTS.display.quality,
+            [option("auto", "Automatique"), option("low", "Basses"), option("medium", "Moyennes"), option("high", "Hautes")],
+            "En automatique, le jeu lit la machine et choisit la qualité lui-même. Les textures hautes sont plus belles et plus lourdes à charger.",
           ),
-          range("render.fov", "Champ de vision", 90, 60, 120, 1, degrees),
+          within(SETTING_RANGES.fov, degrees)("render.fov", "Champ de vision", GAME_DEFAULTS.display.fov),
           choice("render.shadows", "Ombres", "high", [
             option("off", "Aucune"),
             option("low", "Basses"),
@@ -114,10 +129,10 @@ export const SETTINGS_CATEGORIES: readonly SettingCategory[] = [
       {
         title: "Retour en jeu",
         settings: [
-          toggle("feedback.screenShake", "Secousses de l'écran", true, "L'image tremble aux explosions et aux coups reçus."),
+          toggle("feedback.screenShake", "Secousses de l'écran", GAME_DEFAULTS.display.screenShake > 0, "L'image tremble aux explosions et aux coups reçus."),
           toggle("feedback.damageNumbers", "Dégâts affichés", true),
           toggle("feedback.hitMarker", "Marqueur de touche", true, "Un trait au viseur quand une balle touche."),
-          toggle("hud.fps", "Compteur d'images par seconde", false),
+          toggle("hud.fps", "Compteur d'images par seconde", GAME_DEFAULTS.display.showFps),
           toggle("hud.ping", "Latence réseau affichée", false),
         ],
       },
@@ -132,10 +147,10 @@ export const SETTINGS_CATEGORIES: readonly SettingCategory[] = [
       {
         title: "Volumes",
         settings: [
-          range("volume.master", "Volume général", 80, 0, 100, 5, percent),
-          range("volume.music", "Musique", 60, 0, 100, 5, percent),
-          range("volume.effects", "Effets", 80, 0, 100, 5, percent),
-          range("volume.voice", "Voix et dialogues", 90, 0, 100, 5, percent),
+          within(SETTING_RANGES.master, percent)("volume.master", "Volume général", GAME_DEFAULTS.audio.master),
+          within(SETTING_RANGES.music, percent)("volume.music", "Musique", GAME_DEFAULTS.audio.music),
+          within(SETTING_RANGES.effects, percent)("volume.effects", "Effets", GAME_DEFAULTS.audio.effects),
+          within(SETTING_RANGES.volume, percent)("volume.voice", "Voix et dialogues", GAME_DEFAULTS.voice.volume),
         ],
       },
       {
@@ -149,7 +164,7 @@ export const SETTINGS_CATEGORIES: readonly SettingCategory[] = [
             [option("night", "Mode nuit"), option("normal", "Normale"), option("full", "Pleine dynamique")],
             "Le mode nuit rapproche les sons forts des sons faibles : casque sur les oreilles sans réveiller la maison.",
           ),
-          choice("voice.chat", "Chat vocal", "push", [option("off", "Désactivé"), option("push", "Appuyer pour parler"), option("open", "Micro ouvert")]),
+          choice("voice.chat", "Chat vocal", voiceChat(), [option("off", "Désactivé"), option("push", "Appuyer pour parler"), option("open", "Micro ouvert")]),
         ],
       },
     ],
@@ -163,9 +178,9 @@ export const SETTINGS_CATEGORIES: readonly SettingCategory[] = [
       {
         title: "Souris",
         settings: [
-          range("mouse.sensitivity", "Sensibilité de la souris", 8, 1, 20, 1, String),
-          range("mouse.adsSensitivity", "Sensibilité en visée", 6, 1, 20, 1, String),
-          toggle("mouse.invertY", "Inverser l'axe vertical", false),
+          within(SETTING_RANGES.sensitivity, multiplier)("mouse.sensitivity", "Sensibilité de la souris", GAME_DEFAULTS.controls.sensitivity),
+          within(SETTING_RANGES.aimSensitivity, multiplier)("mouse.adsSensitivity", "Sensibilité en visée", GAME_DEFAULTS.controls.aimSensitivity),
+          toggle("mouse.invertY", "Inverser l'axe vertical", GAME_DEFAULTS.controls.invertY),
           toggle("mouse.rawInput", "Entrée brute de la souris", true, "La souris parle au jeu sans passer par l'accélération de l'ordinateur."),
         ],
       },
@@ -191,6 +206,22 @@ export const SETTINGS_CATEGORIES: readonly SettingCategory[] = [
           keys("keys.inventory", "Inventaire", ["Tab"]),
           keys("keys.map", "Carte", ["M"]),
           keys("keys.melee", "Corps à corps", ["V"]),
+          keys("keys.drop", "Déposer l'arme en main", ["G"]),
+          keys("keys.grenade", "Prendre une grenade", ["A"]),
+          keys("keys.medkit", "Utiliser un soin", ["X"]),
+          keys("keys.nextWeapon", "Arme suivante", ["W"]),
+          keys("keys.weapon1", "L'arme principale", ["1"]),
+          keys("keys.weapon2", "L'arme de poing", ["2"]),
+          keys("keys.chat", "Ouvrir le tchat", ["T"]),
+          keys("keys.talk", "Appuyer pour parler", ["B"]),
+          keys("keys.voice", "Activer le tchat vocal", ["N"]),
+          keys("keys.players", "Liste des joueurs (à maintenir)", ["Tab"]),
+          keys("keys.view", "Vue 1re / 3e personne", ["V"]),
+          keys("keys.audio", "Couper le son", [","]),
+          keys("keys.nightVision", "Vision nocturne", ["L"]),
+          keys("keys.check", "Geste : check", ["H"]),
+          keys("keys.taunt", "Geste : provocation", ["J"]),
+          keys("keys.pause", "Pause (Échap aussi)", ["P"]),
         ],
       },
       {
@@ -241,7 +272,7 @@ export const SETTINGS_CATEGORIES: readonly SettingCategory[] = [
           choice("ui.subtitleSize", "Taille des sous-titres", "normal", [option("normal", "Normaux"), option("large", "Grands")]),
           toggle("ui.waveInfo", "Informations de vague", true),
           toggle("ui.killFeed", "Journal des éliminations", true),
-          toggle("ui.compass", "Boussole", true),
+          toggle("ui.compass", "Boussole", GAME_DEFAULTS.hud.compass),
           choice(
             "hud.preset",
             "Disposition du HUD",
@@ -286,15 +317,20 @@ export const SETTINGS_CATEGORIES: readonly SettingCategory[] = [
       {
         title: "Visée",
         settings: [
-          choice("a11y.crosshairColor", "Couleur du viseur", "white", [
+          choice("a11y.crosshairColor", "Couleur du viseur", GAME_DEFAULTS.hud.crosshair, [
             option("white", "Blanc", "#f2e9ea"),
             option("red", "Rouge", "#ff3b47"),
             option("green", "Vert", "#6fcf7c"),
             option("cyan", "Cyan", "#7cc4e8"),
             option("yellow", "Jaune", "#ffd34d"),
-            option("magenta", "Magenta", "#ff4f9a"),
+            option("none", "Aucune"),
           ]),
-          toggle("a11y.holdToAim", "Maintenir pour viser", true, "Éteint, un appui suffit pour lever le viseur, un autre pour le baisser."),
+          toggle(
+            "a11y.holdToAim",
+            "Maintenir pour viser",
+            !GAME_DEFAULTS.controls.toggleAim,
+            "Éteint, un appui suffit pour lever le viseur, un autre pour le baisser.",
+          ),
         ],
       },
     ],

@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest"
+import { TROPHY_TIERS } from "@/shared/constants/trophies"
+import { ZOMBIE_ROSTER } from "@/data/bestiary/roster"
 import { CAREER } from "@/data/career"
 import { SKILL_FAMILIES, SKILL_LEVELS, skillOf } from "@/data/skills"
-import { OTHER_TROPHIES, TROPHIES } from "@/data/trophies"
+import { OTHER_TROPHIES, TIER_LABELS, TROPHIES } from "@/data/trophies"
 import type { Figures } from "@/types/statistics"
 
 const figures: Figures = { career: CAREER, level: 27, prestige: 0, discovered: 85, skins: 12, pieces: 14 }
@@ -37,8 +39,19 @@ describe("the trophies", () => {
     const platinum = TROPHIES.find((trophy) => trophy.tier === "platinum")!
     expect(platinum.goal).toBe(OTHER_TROPHIES.length)
     expect(platinum.progress(figures)).toBe(OTHER_TROPHIES.filter((trophy) => trophy.progress(figures) >= trophy.goal).length)
-    const all: Figures = { ...figures, career: { ...CAREER, bestWave: 500, completed: 1 }, skins: 30 }
+    const all: Figures = { ...figures, career: { ...CAREER, bestWave: 500, completed: 1 }, discovered: ZOMBIE_ROSTER.length, skins: 30 }
     expect(TROPHIES.every((trophy) => trophy.progress(all) >= trophy.goal)).toBe(true)
+  })
+
+  it("make the bestiary trophies follow the size of the roster, and take the names of their tiers from the game", () => {
+    const bestiary = TROPHIES.find((trophy) => trophy.id === "bestiary")
+    const naturalist = TROPHIES.find((trophy) => trophy.id === "naturalist")
+    expect(bestiary?.goal).toBe(ZOMBIE_ROSTER.length)
+    expect(naturalist?.goal).toBe(Math.ceil(ZOMBIE_ROSTER.length / 2))
+    expect(bestiary?.line).toContain(String(ZOMBIE_ROSTER.length))
+    for (const [tier, label] of Object.entries(TIER_LABELS)) {
+      expect(label, tier).toBe(TROPHY_TIERS.find((step) => step.id === tier)?.name)
+    }
   })
 
   it("read a figure out of the career alone when the page has nothing else", () => {

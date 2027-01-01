@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { trophyOf } from "@/engine/server/trophies"
+import { trophyOf } from "@/shared/constants/trophies"
 
 describe("trophyOf", () => {
   it.each([

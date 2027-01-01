@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+import { WAVES } from "@/game/data/waves"
 import { MODES, MODE_LIST, facesOf, mapOf, modeOf, modesFor, previewOf } from "@/data/modes"
 
 describe("the modes of the game", () => {
@@ -9,7 +10,8 @@ describe("the modes of the game", () => {
     expect(MODES.duel.solo).toBe(false)
   })
 
-  it("hold five hundred waves in the kingdom, thirty in the temple, none against other players", () => {
+  it("hold in the kingdom as many waves as a run holds, thirty in the temple, none against other players", () => {
+    expect(MODES.kingdom.waves).toBe(WAVES.total)
     expect(MODES.kingdom.waves).toBe(500)
     expect(MODES.rapid.waves).toBe(30)
     expect(MODES.duel.waves).toBeNull()

@@ -1,10 +1,41 @@
-import type { Difficulty, DifficultyId } from "@/types/releases"
+import { DIFFICULTIES as GAME_DIFFICULTIES, type DifficultyId } from "@/game/data/difficulties"
+import { LEVEL_UNLOCKS } from "@/game/data/progression"
+import { weaponOf } from "@/game/data/weapons"
+import type { Difficulty } from "@/types/releases"
 
+/** The name of a difficulty as a line of the interface writes it: capitalised, not shouted. */
+const sentence = (shouted: string) => shouted.charAt(0) + shouted.slice(1).toLocaleLowerCase("fr")
+
+/** What each difficulty says of itself: the game counts what a difficulty changes, it does not describe it. */
+const BRIEF: Readonly<Record<DifficultyId, string>> = {
+  easy: "Reconnaissance. Ennemis fragiles, butin généreux.",
+  normal: "L'opération telle qu'elle a été planifiée.",
+  hard: "Résistance renforcée. Les réserves se font rares.",
+  nightmare: "Aucune marge d'erreur. Bonne chance.",
+}
+
+/** The level that opens a difficulty: that of the row of the unlock table which opens it. */
+const levelOf = (id: DifficultyId): number => LEVEL_UNLOCKS.find(({ difficulties }) => difficulties.includes(id))?.level ?? 0
+
+const difficulty = (id: DifficultyId): Difficulty => {
+  const { label, scoreMul, start } = GAME_DIFFICULTIES[id]
+  return {
+    id,
+    label: sentence(label),
+    brief: BRIEF[id],
+    level: levelOf(id),
+    scoreMul,
+    // A weapon of the kingdom is shown under the name of its model.
+    start: start.map((weapon) => weaponOf(weapon)?.name ?? weapon),
+  }
+}
+
+/** The difficulties, from the easiest to the hardest: what each changes is the game's, its arms named as the kingdom shows them. */
 export const DIFFICULTIES: Readonly<Record<DifficultyId, Difficulty>> = {
-  easy: { id: "easy", label: "Facile", brief: "Reconnaissance. Ennemis fragiles, butin généreux.", level: 0, scoreMul: 0.7, start: ["MP5", "GLOCK 17"] },
-  normal: { id: "normal", label: "Normal", brief: "L'opération telle qu'elle a été planifiée.", level: 0, scoreMul: 1, start: ["MP5", "GLOCK 17"] },
-  hard: { id: "hard", label: "Difficile", brief: "Résistance renforcée. Les réserves se font rares.", level: 10, scoreMul: 1.5, start: ["M4A1", "GLOCK 17"] },
-  nightmare: { id: "nightmare", label: "Cauchemar", brief: "Aucune marge d'erreur. Bonne chance.", level: 20, scoreMul: 2.2, start: ["M4A1", "DESERT EAGLE"] },
+  easy: difficulty("easy"),
+  normal: difficulty("normal"),
+  hard: difficulty("hard"),
+  nightmare: difficulty("nightmare"),
 }
 
 export const DIFFICULTY_LIST: readonly Difficulty[] = Object.values(DIFFICULTIES)

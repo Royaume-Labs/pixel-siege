@@ -1,12 +1,13 @@
-import type { Attachment, AttachmentLoadout, AttachmentMount, FireMod, TuneStat, Tunes } from "@/types/loadout"
+import { attachmentPicture as pictured } from "@/game/data/attachment-pictures"
+import { attachmentOf as catalogued, attachmentTunes, attachmentsFor, mountsOf as mountsOfWeapon, STYLES } from "@/game/weapons/attachments"
+import type { Attachment, AttachmentLoadout, AttachmentMount, AttachmentPlacement, FireMod, Tunes } from "@/types/loadout"
 import type { Arm } from "@/types/shop"
 import type { ClassKit } from "@/data/classes"
 import { ARMS } from "@/data/shop/arms"
-import { ATTACHMENTS, ATTACHMENT_MOUNTS } from "@/data/shop/attachments"
-import { ATTACHMENT_MODELS } from "@/data/shop/attachment-models"
+import { weaponOfModel } from "@/data/shop/skin-offers"
 
 /** The attachment an id names, `undefined` for any other name. */
-export const attachmentOf = (id: string | undefined): Attachment | undefined => ATTACHMENTS.find((attachment) => attachment.id === id)
+export const attachmentOf = (id: string | undefined): Attachment | undefined => catalogued(id)
 
 export interface MountOptions {
   mount: AttachmentMount
@@ -14,30 +15,19 @@ export interface MountOptions {
 }
 
 /** The attachments made for the model of a weapon, mount by mount in the order of the casier; a mount nothing was made for is left out. */
-export const mountsOf = (model: string): readonly MountOptions[] =>
-  ATTACHMENT_MOUNTS.flatMap((mount) => {
-    const options = Object.keys(ATTACHMENT_MODELS[model] ?? {})
-      .flatMap((id) => attachmentOf(id) ?? [])
-      .filter((attachment) => attachment.mount === mount)
-    return options.length ? [{ mount, options }] : []
-  })
-
-/** What the mounted attachments add to the levels of the weapon, by characteristic. */
-export const tunesOf = (mounted: AttachmentLoadout | undefined): Tunes => {
-  const added: Partial<Record<TuneStat, number>> = {}
-  for (const id of Object.values(mounted ?? {})) {
-    const attachment = attachmentOf(id)
-    if (!attachment) continue
-    for (const [stat, level] of Object.entries(attachment.effects)) added[stat as TuneStat] = (added[stat as TuneStat] ?? 0) + (level ?? 0)
-  }
-  return added
+export const mountsOf = (model: string): readonly MountOptions[] => {
+  const weapon = weaponOfModel(model)
+  return weapon ? mountsOfWeapon(weapon).map((mount) => ({ mount, options: attachmentsFor(weapon, mount) })) : []
 }
 
+/** What the mounted attachments add to the levels of the weapon, by characteristic. */
+export const tunesOf = (mounted: AttachmentLoadout | undefined): Tunes => attachmentTunes(mounted)
+
 /** Where an attachment stands on the model it was made for; `undefined` where the weapon holds none such. */
-export const placementOf = (model: string, id: string) => ATTACHMENT_MODELS[model]?.[id]
+export const placementOf = (model: string, id: string): AttachmentPlacement | undefined => STYLES[model]?.attachments[id]
 
 /** The picture of an attachment, as the game drew it on the weapon it was made for. */
-export const attachmentPicture = (model: string, id: string) => `/assets/pictures/attachments/${model}/attachments/${id}.png`
+export const attachmentPicture = (model: string, id: string) => pictured(weaponOfModel(model), `attachments/${id}`)
 
 /** Whether the player may mount an attachment: the level reached, or bought once for every weapon it is made for. */
 export const attachmentOpen = (attachment: Attachment, level: number, owned: readonly string[]) =>

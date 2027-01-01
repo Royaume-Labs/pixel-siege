@@ -1,31 +1,26 @@
-import { MADE_SKINS, SKIN_RARITIES, TYPE_FACTORS, UNIVERSAL_SKINS } from "@/data/shop/skins"
-import type { Arm, SkinDefinition, SkinKey, SkinRarity } from "@/types/shop"
+import { KINGDOM_ARMS } from "@/game/data/kingdom-arms"
+import { COMMON_SKIN, skinKey as keyOf, skinPrice as priceOf, skinsOf as soldOf } from "@/game/data/skins"
+import type { Arm, SkinDefinition, SkinKey } from "@/types/shop"
 
-/** The look every weapon starts with, which every player owns. */
-export const COMMON_SKIN = "base"
-/** Stands for every weapon, in what is owned and where a skin is put on. */
-export const ALL_WEAPONS = "*"
-/** A skin for every weapon costs this many times the price for one. */
-const UNIVERSAL_FACTOR = 3
+export { ALL_WEAPONS, COMMON_SKIN } from "@/game/data/skins"
 
-const RANK = Object.keys(SKIN_RARITIES) as SkinRarity[]
+/** The weapon of the game that takes a model of weapon: a model names one weapon. */
+export const weaponOfModel = (model: string): string => Object.keys(KINGDOM_ARMS).find((weapon) => KINGDOM_ARMS[weapon]?.model === model) ?? ""
 
-/** The skins of an arm, commonest first: those made for its model, then the universal ones. */
-export const skinsOf = (model: string): readonly SkinDefinition[] =>
-  [...(MADE_SKINS[model] ?? []), ...UNIVERSAL_SKINS].sort((one, other) => RANK.indexOf(one.rarity) - RANK.indexOf(other.rarity))
+/** The skins sold for the model of a weapon, commonest first; the base look is left out, every player owns it. */
+export const skinsOf = (model: string): readonly SkinDefinition[] => soldOf(weaponOfModel(model)).filter(({ id }) => id !== COMMON_SKIN)
 
 export const skinOf = (model: string, id: string) => skinsOf(model).find((skin) => skin.id === id)
 
-/** The files of a skin under `public/`: its texture, what shines, its icon. */
+/** The files of a skin under `public/`: its texture, what shines, its icon; where the game's `skinFile` puts them. */
 export const skinFile = (model: string, id: string, kind: "" | "-glow" | "-icon" = "") => `/assets/textures/skins/${model}/${id}${kind}.png`
 
 /** How the ownership of a skin is written down: every weapon, or one. */
-export const skinKey = (arm: Arm, skin: SkinDefinition): SkinKey => `${skin.universal ? ALL_WEAPONS : arm.id}:${skin.id}`
+export const skinKey = (arm: Arm, skin: SkinDefinition): SkinKey => keyOf(arm.id, skin.id)
 
-const round = (price: number) => Math.round(price / 50) * 50
-
-/** Price in ROY: a universal skin by its rarity alone, the others by the type of their weapon. */
-export const skinPrice = (arm: Arm, skin: SkinDefinition) => {
-  const { price } = SKIN_RARITIES[skin.rarity]
-  return skin.universal ? price * UNIVERSAL_FACTOR : round(price * (TYPE_FACTORS[arm.type] ?? 1))
+/** Price in ROY, as the game sells it; refused on a skin the game does not sell under that arm. */
+export const skinPrice = (arm: Arm, skin: SkinDefinition): number => {
+  const price = priceOf(arm.id, skin.id)
+  if (price === null) throw new RangeError(`The skin "${skin.id}" is not sold for the ${arm.model}`)
+  return price
 }

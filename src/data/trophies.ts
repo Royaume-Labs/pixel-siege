@@ -1,5 +1,11 @@
+import { TROPHY_TIERS } from "@/shared/constants/trophies"
+import { ZOMBIE_ROSTER } from "@/data/bestiary/roster"
 import type { Trophy, TrophyTier } from "@/types/statistics"
 import type { ColourTone } from "@/components/ui/tone"
+
+/** The bestiary trophies follow the size of the roster: the game's roster gains a zombie, the figures to reach rise with it. */
+const MET = ZOMBIE_ROSTER.length
+const HALF_MET = Math.ceil(MET / 2)
 
 /** The trophies of the kingdom, tier by tier: what earns each, read out of the figures of the page. */
 export const OTHER_TROPHIES: readonly Trophy[] = [
@@ -109,17 +115,17 @@ export const OTHER_TROPHIES: readonly Trophy[] = [
     line: "Rencontrer la moitié des zombies du royaume.",
     icon: "search",
     tier: "silver",
-    goal: 43,
+    goal: HALF_MET,
     unit: "zombies découverts",
     progress: ({ discovered }) => discovered,
   },
   {
     id: "bestiary",
     name: "Le bestiaire complet",
-    line: "Rencontrer chacun des quatre-vingt-cinq zombies.",
+    line: `Rencontrer chacun des ${MET} zombies du royaume.`,
     icon: "search",
     tier: "gold",
-    goal: 85,
+    goal: MET,
     unit: "zombies découverts",
     progress: ({ discovered }) => discovered,
   },
@@ -194,4 +200,12 @@ export const TROPHIES: readonly Trophy[] = [
 /** The colour the interface draws a tier in. */
 export const TONE_OF_TIER: Readonly<Record<TrophyTier, ColourTone>> = { bronze: "legendary", silver: "info", gold: "roy", platinum: "steel" }
 
-export const TIER_LABELS: Readonly<Record<TrophyTier, string>> = { bronze: "Bronze", silver: "Argent", gold: "Or", platinum: "Platine" }
+/** The name of a tier: those of the trophies of the weapons of the game, which a player earns by the kills of a weapon. */
+const tierName = (id: TrophyTier) => TROPHY_TIERS.find((tier) => tier.id === id)?.name ?? id
+
+export const TIER_LABELS: Readonly<Record<TrophyTier, string>> = {
+  bronze: tierName("bronze"),
+  silver: tierName("silver"),
+  gold: tierName("gold"),
+  platinum: tierName("platinum"),
+}

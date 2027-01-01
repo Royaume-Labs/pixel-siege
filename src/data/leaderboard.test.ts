@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+import { WAVES } from "@/game/data/waves"
 import { CHAPTER, BOARDS, RIVALS, boardOf } from "@/data/leaderboard"
 import { playersAtWave, shareOfPlayers, standingLine } from "@/lib/chapter-stats"
 
@@ -32,6 +33,7 @@ describe("the boards of the kingdom", () => {
 
 describe("how far the players got in the kingdom", () => {
   it("never count more players than the chapter has, and a wave at the most the chapter counts", () => {
+    expect(CHAPTER.waves).toHaveLength(WAVES.total)
     const counted = CHAPTER.waves.reduce((total, [, count]) => total + count, 0)
     expect(counted).toBeLessThanOrEqual(CHAPTER.players)
     expect(CHAPTER.waves.every(([wave]) => Number.isInteger(wave) && wave >= 1)).toBe(true)

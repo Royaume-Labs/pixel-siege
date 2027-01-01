@@ -1,4 +1,5 @@
 import type { BoardMetric, BoardPeriod, BoardRow, ChapterStats } from "@/types/statistics"
+import { WAVES } from "@/game/data/waves"
 import { createRandom, hash } from "@/lib/random"
 
 /** What the boards rank the players by. */
@@ -66,7 +67,8 @@ export const boardOf = (metric: BoardMetric, period: BoardPeriod, me: { name: st
 export const CHAPTER: ChapterStats = (() => {
   const draw = createRandom(hash("chapter:royaume"))
   const players = 48260
-  const weights = Array.from({ length: 500 }, (_, at) => Math.pow(at + 1, -1.6) * (0.9 + draw.next() * 0.2))
+  // How far the players got, a wave a line: the chapter counts as many as a run holds.
+  const weights = Array.from({ length: WAVES.total }, (_, at) => Math.pow(at + 1, -1.6) * (0.9 + draw.next() * 0.2))
   const total = weights.reduce((sum, weight) => sum + weight, 0)
   const counts = weights.map((weight) => Math.round((players * weight) / total))
   // What rounding left out goes to the first wave, so every player is counted.

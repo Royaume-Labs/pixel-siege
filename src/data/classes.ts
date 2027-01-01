@@ -1,3 +1,9 @@
+import { SLOT_LEVELS as SLOTS_OF_GAME } from "@/shared/constants/classes"
+import { KINGDOM_ARMS } from "@/game/data/kingdom-arms"
+
+/** The level at which each slot of class opens: the second at 10, the third at 20. The server refuses a slot on it, the casier shows it. */
+export const SLOT_LEVELS: readonly number[] = SLOTS_OF_GAME
+
 export interface ClassWeapon {
   id: string
   name: string
@@ -12,26 +18,12 @@ export interface ClassKit {
   side: ClassWeapon
 }
 
-/** The level at which each slot opens: the second at 10, the third at 20. */
-export const SLOT_LEVELS: readonly number[] = [0, 10, 20]
+/** The weapons of a class, as the arms of the kingdom name them. */
+const weapon = (id: string, rarity: ClassWeapon["rarity"], tunes: number): ClassWeapon => ({ id, name: KINGDOM_ARMS[id]?.name ?? id, rarity, tunes })
 
+/** Three classes as the interface shows them: an example for the casier, the server holding the classes of each player. */
 export const CLASSES: readonly ClassKit[] = [
-  {
-    slot: 1,
-    name: "Assaut",
-    main: { id: "rifle", name: "M4A1", rarity: "rare", tunes: 5 },
-    side: { id: "pistol", name: "GLOCK 17", rarity: "common", tunes: 1 },
-  },
-  {
-    slot: 2,
-    name: "Poings",
-    main: { id: "smg", name: "MP5", rarity: "uncommon", tunes: 3 },
-    side: { id: "compact-pistol", name: "P226", rarity: "common", tunes: 0 },
-  },
-  {
-    slot: 3,
-    name: "Prairie",
-    main: { id: "shotgun", name: "REMINGTON 870", rarity: "common", tunes: 1 },
-    side: { id: "machette", name: "MACHETTE", rarity: "common", tunes: 0 },
-  },
+  { slot: 1, name: "Assaut", main: weapon("rifle", "rare", 5), side: weapon("pistol", "common", 1) },
+  { slot: 2, name: "Poings", main: weapon("smg", "uncommon", 3), side: weapon("compact-pistol", "common", 0) },
+  { slot: 3, name: "Prairie", main: weapon("shotgun", "common", 1), side: weapon("machette", "common", 0) },
 ]

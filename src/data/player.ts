@@ -2,14 +2,17 @@ import type { Notification, Owned, PlayerProfile, RunInProgress } from "@/types/
 import type { AttachmentLoadout } from "@/types/loadout"
 import type { BestiaryRecord } from "@/types/bestiary"
 import type { QuestDefinition, QuestSlot, QuestSeries } from "@/types/quests"
-import { levelCost } from "@/lib/progression"
-import { QUEST_BANK, WEEKLY_BANK } from "@/data/quests"
+import { DAILY_SOFT_CAP, royCap, xpForLevel } from "@/game/data/progression"
+import { WAVES } from "@/game/data/waves"
+import { EXAMPLE_WAVE, QUEST_BANK, WEEKLY_BANK } from "@/data/quests"
 import { ZOMBIE_ROSTER } from "@/data/bestiary/roster"
 import { WARDROBE } from "@/data/wardrobe-catalogue"
 
 const MINUTE = 60_000
 
-const into = 1240
+/** The level of the player of the page, and the XP they hold in it. */
+const LEVEL = 27
+const INTO = 1240
 
 /** The outfits the player holds, as the server writes them: `collection:number`. */
 const HELD: readonly string[] = [
@@ -48,10 +51,10 @@ export const PLAYER: PlayerProfile = {
   id: "player-1",
   name: "Steellgold",
   title: "Chevalier du Royaume",
-  standing: { level: 27, prestige: 0, into, needed: levelCost(27), ready: false },
+  standing: { level: LEVEL, prestige: 0, into: INTO, needed: xpForLevel(LEVEL + 1), ready: false },
   roy: 4250,
-  royCap: 4400,
-  xpToday: { earned: 1850, softCap: 5000 },
+  royCap: royCap(LEVEL, 0),
+  xpToday: { earned: 1850, softCap: DAILY_SOFT_CAP },
   boosts: { stock: [{ id: "xp-30", count: 2 }], running: { id: "xp-60", endsAt: Date.now() + 89 * MINUTE } },
   collection: { skins: HELD.length, pieces: OWNED.pieces.length, finishes: OWNED.finishes.length },
 }
@@ -60,8 +63,8 @@ export const RUN: RunInProgress = {
   id: "run-1",
   mode: "Opération Royaume",
   difficulty: "hard",
-  wave: 47,
-  waveCount: 500,
+  wave: EXAMPLE_WAVE,
+  waveCount: WAVES.total,
   score: 12480,
   kills: 612,
   startedAt: Date.now() - 185 * MINUTE,
@@ -78,11 +81,16 @@ const fallen = (unlockWave: number) => Math.max(1, Math.round(12_000 / Math.pow(
 
 /** Every zombie of the roster met, up to the wave 500; the gilded body stands up once every ten waves only. */
 export const BESTIARY: BestiaryRecord = {
-  bestWave: 500,
+  bestWave: WAVES.total,
   kills: Object.fromEntries(ZOMBIE_ROSTER.map(({ id, unlockWave }) => [id, id === "zombie-gold" ? 37 : fallen(unlockWave)])),
 }
 
-const byId = (id: string) => QUEST_BANK.find((quest) => quest.id === id) ?? (WEEKLY_BANK.find((quest) => quest.id === id) as QuestDefinition)
+/** An example quest of the page by its id; refused on a name the banks do not hold. */
+const byId = (id: string): QuestDefinition => {
+  const quest = [...QUEST_BANK, ...WEEKLY_BANK].find((entry) => entry.id === id)
+  if (!quest) throw new RangeError(`No example quest is called "${id}"`)
+  return quest
+}
 
 export const QUEST_SERIES: QuestSeries = {
   drawnAt: Date.now() - 9 * 60 * MINUTE - 34 * MINUTE,
@@ -90,7 +98,7 @@ export const QUEST_SERIES: QuestSeries = {
   slots: [
     slot(byId("kills:zombie-runner:smg:town"), 10),
     slot(byId("critical:pistol"), 40),
-    slot(byId("wave:pistol"), 0),
+    slot(byId("wave-family:pistol:normal"), 0),
     slot(byId("weekly:kills:all"), 1240),
   ],
 }
@@ -117,7 +125,7 @@ export const NOTIFICATIONS: readonly Notification[] = [
     id: "n-3",
     kind: "gift",
     title: "Cadeau reçu",
-    detail: "Le Casque intervention a visière vous est offert.",
+    detail: "Le Casque intervention à visière vous est offert.",
     at: Date.now() - 28 * 60 * MINUTE,
     read: false,
     link: "locker-room",

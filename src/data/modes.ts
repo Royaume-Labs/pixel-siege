@@ -1,13 +1,19 @@
+import { WAVES } from "@/game/data/waves"
 import type { GameMap, GameMode, ModeId, PlayWith } from "@/types/modes"
 
-/** The modes of the game, as the owner describes them. Assaut rapide is played with others only; solo holds the kingdom alone. */
+/**
+ * The modes of the game, as the owner describes them. Only Opération Royaume
+ * is played today: its wave count is the game's. Assaut rapide and Joueur
+ * contre joueur are the interface's own, with their maps, drawn as they are
+ * under `public/assets/maps/`: the game holds one map, `operation-royaume`.
+ */
 export const MODES: Readonly<Record<ModeId, GameMode>> = {
   kingdom: {
     id: "kingdom",
     name: "Opération Royaume",
     line: "Le royaume, vague après vague : cinq cents à tenir.",
     text: "Un kilomètre de terrain jouable, cinq cents vagues, un roi à abattre. Seul ou à plusieurs.",
-    waves: 500,
+    waves: WAVES.total,
     maps: [{ id: "operation-royaume", name: "Le Royaume", playable: "1 km × 1 km", theme: "Le royaume", environment: ["Un kilomètre de terrain jouable"] }],
     drawn: false,
     solo: true,
@@ -75,7 +81,8 @@ export const MODE_LIST: readonly GameMode[] = Object.values(MODES)
 /** The modes a way of playing offers, in the order of the catalogue. */
 export const modesFor = (with_: PlayWith): readonly GameMode[] => MODE_LIST.filter((mode) => mode[with_])
 
-export const modeOf = (id: string): GameMode => MODES[id as ModeId] ?? MODES.kingdom
+/** The mode an id names, the kingdom for one the catalogue does not know. */
+export const modeOf = (id: string): GameMode => MODE_LIST.find((mode) => mode.id === id) ?? MODES.kingdom
 
 /** The one map of a mode, or `null` when it draws among several. */
 export const mapOf = (mode: GameMode): GameMap | null => (mode.maps.length === 1 ? (mode.maps[0] ?? null) : null)
