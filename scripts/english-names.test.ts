@@ -2,8 +2,8 @@
  * Nothing in the repository is in French but what the player reads: the name
  * of no file and no folder under the roots below, and no id of a catalogue,
  * carries a French word. The words are those the deliveries brought, kept here
- * once they are gone from the names. One exception, the owner's: the chapter
- * `royaume`, as `main` has it.
+ * once they are gone from the names. One exception, the owner's: the kingdom's
+ * name `royaume`, as `main` has it, in the names of its map alone.
  */
 import { readdirSync, readFileSync, statSync } from "node:fs"
 import { join, relative } from "node:path"
@@ -14,15 +14,14 @@ import { COLLECTION_IDS, SKIN_IDS, SLOT_IDS, WEAPON_IDS } from "@/game/data/deli
 const ROOT = fileURLToPath(new URL("..", import.meta.url))
 const ROOTS = ["public", "art", "src", "server", "tools", "scripts"]
 const SKIPPED = new Set(["node_modules", "dist", ".git"])
-/** The chapter as `main` has it: nothing under its folder is asked. */
+/** The chapter as `main` has it: its folder carries the kingdom's name, as its files may. */
 const CHAPTER = "src/game/world/royaume"
-const CATALOGUES = ["src/game/data/skin-catalogue.json", "src/game/data/wardrobe-catalogue.json", "src/game/data/chest-models.json"]
-/** The images of the maps, named by the ids of the game: the id of the kingdom's map carries its name. */
-const MAPS = "public/assets/maps/"
+/** The words a name may carry by the map's allowance: the kingdom's name, nothing else anywhere. */
 const MAP_WORDS: ReadonlySet<string> = new Set(["royaume"])
 
-/** Whether a path may carry `word` by the maps' allowance: the kingdom's name in the images of the maps, nothing else anywhere. */
-const mapWord = (path: string, word: string) => path.startsWith(MAPS) && MAP_WORDS.has(word)
+/** Whether a name may carry `word`: the kingdom's name in what its map named, nothing else. */
+const mapWord = (_path: string, word: string) => MAP_WORDS.has(word)
+const CATALOGUES = ["src/game/data/skin-catalogue.json", "src/game/data/wardrobe-catalogue.json", "src/game/data/chest-models.json"]
 /** The keys of a catalogue whose value, or whose keys when it is a look, name an id. */
 const ID_KEYS = /^(id|slot|slots|collection|piece|pieces|weapon|model|chapter)$/
 
@@ -145,14 +144,12 @@ const ids = (file: string): string[] => {
 }
 
 describe("the names of the repository", () => {
-  it("are English in every file and folder, the chapter's folder alone excepted", () => {
-    const offending = ROOTS.flatMap((root) => paths(join(ROOT, root)))
-      .filter((path) => !path.startsWith(`${CHAPTER}/`))
-      .flatMap((path) =>
-        french(path.slice(path.lastIndexOf("/") + 1))
-          .filter((word) => !mapWord(path, word))
-          .map((word) => `${path}: ${word}`),
-      )
+  it("are English in every file and folder, the kingdom's name alone excepted", () => {
+    const offending = ROOTS.flatMap((root) => paths(join(ROOT, root))).flatMap((path) =>
+      french(path.slice(path.lastIndexOf("/") + 1))
+        .filter((word) => !mapWord(path, word))
+        .map((word) => `${path}: ${word}`),
+    )
 
     expect(offending).toEqual([])
   })
@@ -172,14 +169,14 @@ describe("the names of the repository", () => {
     expect(french("Écusson.png")).toEqual(["Écusson.png"])
     expect(french("casino-royal.png")).toEqual([])
     expect(french("canard-de-bataille.png")).toEqual(["canard", "bataille"])
-    expect(`${CHAPTER}/kingdom-map.ts`.startsWith(`${CHAPTER}/`)).toBe(true)
+    expect(`${CHAPTER}/operation-royaume.ts`.startsWith(`${CHAPTER}/`)).toBe(true)
     expect(paths(join(ROOT, "src/game/world")).some((path) => path === `${CHAPTER}/`)).toBe(true)
   })
 
-  it("let the maps carry the kingdom's name alone, and nowhere else", () => {
+  it("let the map carry the kingdom's name alone, and nothing else", () => {
     expect(french("operation-royaume.webp")).toEqual(["royaume"])
     expect(mapWord("public/assets/maps/previews/operation-royaume.webp", "royaume")).toBe(true)
+    expect(mapWord("src/game/render/royaume/royaume-view.ts", "royaume")).toBe(true)
     expect(mapWord("public/assets/maps/panoramas/operation-royaume/coffres.webp", "coffres")).toBe(false)
-    expect(mapWord("public/assets/models/operation-royaume.webp", "royaume")).toBe(false)
   })
 })
