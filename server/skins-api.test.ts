@@ -2,6 +2,7 @@ import { createServer, type Server } from "node:http"
 import type { AddressInfo } from "node:net"
 import { afterEach, describe, expect, it } from "vitest"
 import { skinPrice } from "@/game/data/skins"
+import { createBank } from "./bank.ts"
 import { createSkinsApi } from "./skins-api.ts"
 import { TEST_DATABASE_URL, testStore } from "./test-store.ts"
 
@@ -11,7 +12,7 @@ const servers: Server[] = []
 afterEach(() => servers.splice(0).forEach((server) => server.close()))
 
 /** A bank that applies each transaction once, like the ROY API. */
-function bank(balance: number) {
+const bank = (balance: number) => {
   const applied = new Set<string>()
   const state = { balance, lost: false, payments: 0 }
   const send = (async (url: string, init: RequestInit) => {
@@ -34,21 +35,20 @@ function bank(balance: number) {
   return { state, send }
 }
 
-async function start({ roy = true, send = bank(45_000).send, signIn = true } = {}) {
+const start = async ({ roy = true, send = bank(45_000).send, signIn = true } = {}) => {
   const store = await testing.open()
 
   const api = createSkinsApi(
     store,
     (request) => (request.headers.cookie === "member" ? { id: "1", name: "A", avatarUrl: "" } : null),
     signIn,
-    roy ? { apiKey: "k", url: "", dailyReward: 0, bankShare: 0 } : null,
-    { fetch: send },
+    createBank(store, roy ? { apiKey: "k", url: "", dailyReward: 0, bankShare: 0 } : null, { fetch: send }),
   )
   const server = createServer((request, response) => {
     api.handle(request, response)
   })
   servers.push(server)
-  await new Promise<void>((done) => server.listen(0, done))
+  await new Promise<void>((resolve) => server.listen(0, resolve))
   const url = `http://localhost:${(server.address() as AddressInfo).port}`
   let cookie = signIn ? "member" : ""
   const call = async (path: string, method = "GET", body?: object) => {
@@ -90,15 +90,15 @@ describe.skipIf(!TEST_DATABASE_URL)("skin shop", () => {
   it("never sells twice, nor past the balance, nor what does not exist", async () => {
     const shop = await start()
     await shop.account()
-    await shop.buy("roi-debene")
-    expect(await (await shop.buy("roi-debene")).json()).toEqual({ result: "owned" })
+    await shop.buy("ebony-king")
+    expect(await (await shop.buy("ebony-king")).json()).toEqual({ result: "owned" })
     expect((await shop.buy("base")).status).toBe(400)
     expect((await shop.buy("nope")).status).toBe(400)
-    await shop.buy("foret-ancienne")
-    expect((await shop.account()).balance).toBe(45_000 - skinPrice("rifle", "roi-debene")! - skinPrice("rifle", "foret-ancienne")!)
-    await shop.buy("braquage")
-    await shop.buy("diamant")
-    expect(await (await shop.buy("or-massif")).json()).toEqual({ result: "insufficient" })
+    await shop.buy("ancient-forest")
+    expect((await shop.account()).balance).toBe(45_000 - skinPrice("rifle", "ebony-king")! - skinPrice("rifle", "ancient-forest")!)
+    await shop.buy("heist")
+    await shop.buy("diamond")
+    expect(await (await shop.buy("solid-gold")).json()).toEqual({ result: "insufficient" })
   })
 
   it("puts a universal skin on every weapon, a special one on its own", async () => {
@@ -107,11 +107,11 @@ describe.skipIf(!TEST_DATABASE_URL)("skin shop", () => {
     const everywhere = (skin: string) => shop.call("/api/skins/worn", "PUT", { weapon: "*", skin })
     expect((await everywhere("sakura")).status).toBe(403)
     await shop.buy("sakura")
-    await shop.buy("roi-debene")
+    await shop.buy("ebony-king")
     expect((await everywhere("sakura")).status).toBe(204)
     expect(await shop.worn()).toMatchObject({ rifle: "sakura", pistol: "sakura" })
-    expect((await everywhere("roi-debene")).status).toBe(403)
-    const other = { weapon: "pistol", skin: "roi-debene" }
+    expect((await everywhere("ebony-king")).status).toBe(403)
+    const other = { weapon: "pistol", skin: "ebony-king" }
     expect((await shop.call("/api/skins/worn", "PUT", other)).status).toBe(403)
   })
 

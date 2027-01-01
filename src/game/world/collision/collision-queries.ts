@@ -59,9 +59,9 @@ export interface EnemyHit<E = EnemyView> {
 }
 
 /** Fields the collision queries read from a collider. */
-export type QueryCollider = ColliderBounds & Pick<ColliderData, "alive" | "solid">
+export type QueryCollider = ColliderBounds & Pick<ColliderData, "alive" | "solid"> & { projectile?: boolean }
 
-function fill<C>(out: RayHit<C> | null | undefined, t: number, col: C | null, ground: boolean): RayHit<C> {
+const fill = <C>(out: RayHit<C> | null | undefined, t: number, col: C | null, ground: boolean): RayHit<C> => {
   if (out === null || out === undefined) return { t, col, ground }
 
   out.t = t
@@ -70,7 +70,7 @@ function fill<C>(out: RayHit<C> | null | undefined, t: number, col: C | null, gr
   return out
 }
 
-function fillEnemy<E>(out: EnemyHit<E> | null | undefined, t: number, enemy: E): EnemyHit<E> {
+const fillEnemy = <E>(out: EnemyHit<E> | null | undefined, t: number, enemy: E): EnemyHit<E> => {
   if (out === null || out === undefined) return { t, e: enemy }
 
   out.t = t
@@ -86,7 +86,7 @@ function fillEnemy<E>(out: EnemyHit<E> | null | undefined, t: number, enemy: E):
  * @returns `hit` when a box overlaps the circle; `support` is the highest top the
  *   feet rest on, or `null`.
  */
-export function collideCircle(
+export const collideCircle = (
   colliders: readonly QueryCollider[],
   pos: {
     x: number
@@ -97,7 +97,7 @@ export function collideCircle(
   bodyHeight: number,
   doResolve: boolean = false,
   out: CircleHit | null = null,
-): CircleHit {
+): CircleHit => {
   const result: CircleHit = out === null || out === undefined ? { hit: false, support: null } : out
   result.hit = false
   result.support = null
@@ -163,7 +163,7 @@ export function collideCircle(
  *
  * @returns Distance to the first intersection, or `-1` on a miss.
  */
-export function rayAABB(ox: number, oy: number, oz: number, dx: number, dy: number, dz: number, collider: ColliderBounds): number {
+export const rayAABB = (ox: number, oy: number, oz: number, dx: number, dy: number, dz: number, collider: ColliderBounds): number => {
   const c = collider
   let tmin = 0
   let tmax = 1e9
@@ -229,9 +229,10 @@ export function rayAABB(ox: number, oy: number, oz: number, dx: number, dy: numb
 }
 
 /**
- * Ray versus the world colliders: nearest alive collider
+ * Ray versus the world colliders: nearest alive collider that stops shots,
  * hit strictly closer than `maxT`, or the ground plane `y = 0` when the ray
- * goes down and hits it first.
+ * goes down and hits it first. A collider with `projectile` false is a limit
+ * bodies alone respect: the ray passes.
  *
  * @param maxT Maximum distance.
  * @param skipCollider Collider ignored by the query.
@@ -239,7 +240,12 @@ export function rayAABB(ox: number, oy: number, oz: number, dx: number, dy: numb
  *   is true when the hit is the ground plane (`col` is then null), or null on
  *   a miss.
  */
-export function rayWorld<C extends ColliderBounds & { alive: boolean }>(
+export const rayWorld = <
+  C extends ColliderBounds & {
+    alive: boolean
+    projectile?: boolean
+  },
+>(
   colliders: readonly C[],
   ox: number,
   oy: number,
@@ -250,14 +256,14 @@ export function rayWorld<C extends ColliderBounds & { alive: boolean }>(
   maxT: number,
   skipCollider: C | null = null,
   out: RayHit<C> | null = null,
-): RayHit<C> | null {
+): RayHit<C> | null => {
   let bestT = maxT
   let best: C | null = null
 
   for (let k = 0; k < colliders.length; k++) {
     const c = colliders[k]
 
-    if (!c.alive) continue
+    if (!c.alive || c.projectile === false) continue
     if (c === skipCollider) continue
 
     const t = rayAABB(ox, oy, oz, dx, dy, dz, c)
@@ -289,7 +295,7 @@ export function rayWorld<C extends ColliderBounds & { alive: boolean }>(
  * @param ignore Enemies to skip.
  * @returns Nearest hit or null.
  */
-export function rayEnemies<E extends EnemyView>(
+export const rayEnemies = <E extends EnemyView>(
   enemies: readonly E[],
   ox: number,
   oy: number,
@@ -300,7 +306,7 @@ export function rayEnemies<E extends EnemyView>(
   maxT: number,
   ignore: readonly E[] | null = null,
   out: EnemyHit<E> | null = null,
-): EnemyHit<E> | null {
+): EnemyHit<E> | null => {
   let bestT = maxT
   let best: E | null = null
 
@@ -346,7 +352,7 @@ export function rayEnemies<E extends EnemyView>(
  *
  * @param margin Distance kept from the border, in world units.
  */
-export function isInsideWorldBounds(x: number, z: number, margin: number = 0, halfExtent = WORLD_HALF_EXTENT): boolean {
+export const isInsideWorldBounds = (x: number, z: number, margin: number = 0, halfExtent = WORLD_HALF_EXTENT): boolean => {
   const limit = halfExtent - margin
   return !(Math.abs(x) > limit || Math.abs(z) > limit)
 }

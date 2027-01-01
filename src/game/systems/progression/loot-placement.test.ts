@@ -6,14 +6,14 @@ import { LOOT, PLACE_LOOT } from "@/game/data/loot"
 import { CHEST_STYLES, type ChestStyle } from "@/game/data/loot-models"
 import { supplyPrice, weaponPrice } from "@/game/data/pricing"
 import { WEAPONS } from "@/game/data/weapons"
-import { PLAY } from "@/game/world/royaume/ground"
+import { PLAY } from "@/game/world/royaume/config"
 import { chestStyleAt } from "@/game/world/royaume/chests"
 import { SpawnManager } from "@/game/world/spawn-manager"
 import { pickWeaponId, rollChestContent, tierCap, type ChestContent } from "@/game/systems/progression/loot-rolls"
 import { LootSystem } from "@/game/systems/progression/loot-system"
 
 /** The chests of a map of 640 m without a wall. */
-function place(players: number) {
+const place = (players: number) => {
   const rng = new SeededRandom(1)
   const loot = new LootSystem({
     events: new EventBus(),
@@ -22,6 +22,7 @@ function place(players: number) {
       spawnManager: new SpawnManager({ halfExtent: 320 }),
       halfExtent: 320,
       spawn: { x: 0, z: 0 },
+      chestStyleAt: () => "ordinary",
     },
     context: () => null,
     difficulty: DIFFICULTIES.normal,
@@ -77,7 +78,7 @@ const SUPPLY: Readonly<Record<string, number>> = {
 const value = ({ type, weaponId, rarity }: ChestContent) => (type === "weapon" ? weaponPrice({ id: weaponId!, rarity: rarity! }, 1) : SUPPLY[type]!)
 
 /** Mean value of the chests of a style over ten thousand of them. */
-function average(style: ChestStyle, weapon = false) {
+const average = (style: ChestStyle, weapon = false) => {
   const rng = new SeededRandom(42)
   let sum = 0
 

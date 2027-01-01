@@ -22,7 +22,7 @@ export interface RenderingDependencies {
  * it one. Every resource created here is flagged as owned so `dispose()`
  * releases only what the game built itself.
  */
-export function createRenderingStack({
+export const createRenderingStack = ({
   canvas,
   width,
   height,
@@ -37,7 +37,7 @@ export function createRenderingStack({
   width: number
   height: number
   pixelRatio?: number
-}) {
+}) => {
   const stack = {
     renderer,
     sceneManager,

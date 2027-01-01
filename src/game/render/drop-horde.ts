@@ -36,7 +36,7 @@ interface Walker {
   phase: number
 }
 
-function figure(): THREE.BufferGeometry {
+const figure = (): THREE.BufferGeometry => {
   const boxes = PARTS.map(([[w, h, d, x, y, z], color]) => {
     const box = new THREE.BoxGeometry(w, h, d).translate(x, y, z)
     const tint = new THREE.Color(color)
@@ -64,7 +64,7 @@ export interface HordeModel {
  * One pose of a rigid zombie model as a single mesh, so that a thousand of
  * them cost one draw call. `null` if the model cannot be merged.
  */
-export function bakeZombie(scene: THREE.Object3D, clips: readonly THREE.AnimationClip[]): HordeModel | null {
+export const bakeZombie = (scene: THREE.Object3D, clips: readonly THREE.AnimationClip[]): HordeModel | null => {
   const model = scene.clone(true)
   const walk = clips.find(({ name }) => name.startsWith("walk"))
 

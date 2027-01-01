@@ -2,7 +2,7 @@ import * as THREE from "three"
 import { describe, expect, it } from "vitest"
 import { FlashPaints, HitReaction } from "@/game/render/hit-reaction"
 
-function monster() {
+const monster = () => {
   const material = new THREE.MeshStandardMaterial()
   const mesh = new THREE.Mesh(new THREE.BoxGeometry(), material)
   return {

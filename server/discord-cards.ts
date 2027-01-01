@@ -37,7 +37,7 @@ export const playRow = (publicUrl: string | undefined, ...extra: object[]): obje
   publicUrl || extra.length ? [row([...(publicUrl ? [link("Jouer", publicUrl, "🎮")] : []), ...extra])] : []
 
 /** What a player did in a mode, three lines under the title of the mode; `null` when they never played it. */
-function statsOf(mode: PlayMode, { counters, ranks }: ModeStats): string | null {
+const statsOf = (mode: PlayMode, { counters, ranks }: ModeStats): string | null => {
   if (!counters.kills && !counters.runs && !counters.bestWave) return null
 
   const title = mode === "solo" ? "⚔️ Solo" : "🤝 Multijoueur"
@@ -51,7 +51,7 @@ function statsOf(mode: PlayMode, { counters, ranks }: ModeStats): string | null 
 }
 
 /** The profile of a player: who they are, what they did alone and in a squad, what they wear and own. */
-export function profileCard(profile: PlayerProfile, publicUrl: string | undefined, command: CommandRef = plainCommand): object {
+export const profileCard = (profile: PlayerProfile, publicUrl: string | undefined, command: CommandRef = plainCommand): object => {
   const modes = PLAY_MODES.map((mode) => statsOf(mode, profile[mode])).filter((stats): stats is string => stats !== null)
 
   const stats = modes.length ? modes.join("\n\n") : "### 📊 Statistiques\n-# Ce soldat n’a pas encore combattu."
@@ -106,7 +106,7 @@ export function profileCard(profile: PlayerProfile, publicUrl: string | undefine
 }
 
 /** The leaderboard of a board in a mode, its lines ready, with the tabs to the others. */
-export function leaderboardCard(mode: PlayMode, by: Board, lines: readonly string[]): object {
+export const leaderboardCard = (mode: PlayMode, by: Board, lines: readonly string[]): object => {
   const title = by === "zombies" ? "🧟 Zombies" : "🌊 Vagues"
   const where = mode === "solo" ? "⚔️ Solo" : "🤝 Multijoueur"
 
@@ -135,7 +135,7 @@ export function leaderboardCard(mode: PlayMode, by: Board, lines: readonly strin
 }
 
 /** The game in numbers, with the best of each board alone. */
-export function statsCard(
+export const statsCard = (
   totals: {
     players: number
     runs: number
@@ -143,7 +143,7 @@ export function statsCard(
   },
   bests: readonly string[],
   publicUrl: string | undefined,
-): object {
+): object => {
   return card(GOLD, [
     ...block([
       text("## 📊 Pixel Siege en chiffres"),
@@ -162,7 +162,7 @@ export function statsCard(
 }
 
 /** A room and how to join it. */
-export function playCard(code: string, publicUrl: string | undefined): object {
+export const playCard = (code: string, publicUrl: string | undefined): object => {
   return card(GAME_COLOR, [
     ...block([
       text(`## 🚁 Salon \`${code}\``),
@@ -187,7 +187,7 @@ export const maintenanceCard = (said: string): object =>
   ])
 
 /** The commands of the bot and where the game is. */
-export function helpCard(publicUrl: string | undefined, command: CommandRef = plainCommand): object {
+export const helpCard = (publicUrl: string | undefined, command: CommandRef = plainCommand): object => {
   return card(GAME_COLOR, [
     ...block([
       text("## 🪖 Pixel Siege"),
@@ -208,7 +208,7 @@ export function helpCard(publicUrl: string | undefined, command: CommandRef = pl
       ? [
           row([
             link("Jouer", publicUrl, "🎮"),
-            link("Mises à jour", `${publicUrl}/?updates`, "🆕"),
+            link("Mises à jour", `${publicUrl}/updates`, "🆕"),
           ]),
         ]
       : []),
@@ -234,14 +234,14 @@ const GALLERY = 10
 const bigAvatar = (url: string) => url.replace("size=32", "size=128")
 
 /** The announcement of a room, as the members change: who is in, and how to come. */
-export function roomCard(
+export const roomCard = (
   code: string,
   members: readonly {
     name: string
     avatarUrl: string
   }[],
   publicUrl: string | undefined,
-): object {
+): object => {
   const online = `${nf.format(members.length)} joueur(s) en ligne`
   const by = members[0]?.name ?? "un inconnu"
 

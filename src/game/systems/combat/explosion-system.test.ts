@@ -8,7 +8,7 @@ import type { ExplosionTarget } from "@/game/systems/combat/explosion-system"
 import type { ActorHitEvent } from "@/game/entities/actor"
 import type { DamageSource } from "@/game/weapons/damage"
 
-function createActor({ id = 2, position = { x: 0, y: 0, z: 0 }, maxHp = 100 } = {}) {
+const createActor = ({ id = 2, position = { x: 0, y: 0, z: 0 }, maxHp = 100 } = {}) => {
   const events = new EventBus()
   const actor = new Actor({ id, type: "enemy", position, maxHp, events })
   actor.radius = 0.4
@@ -27,7 +27,7 @@ interface ExplosionEvent {
   playerHit: boolean
 }
 
-function setup({ enemies = [], player = null }: SetupOptions = {}) {
+const setup = ({ enemies = [], player = null }: SetupOptions = {}) => {
   const events = new EventBus()
   const explosions: ExplosionEvent[] = []
   events.on(WEAPON_EVENTS.EXPLOSION, (payload: ExplosionEvent) => explosions.push(payload))
@@ -42,13 +42,6 @@ function setup({ enemies = [], player = null }: SetupOptions = {}) {
 const CENTER = Object.freeze({ x: 0, y: 0.72, z: 0 })
 
 describe("ExplosionSystem", () => {
-  it("validates the explosion radius", () => {
-    const { system } = setup()
-    expect(() => system.explode({ x: 0, y: 0, z: 0, radius: 0 })).toThrow(RangeError)
-    expect(() => system.explode({ x: 0, y: 0, z: 0, radius: -2 })).toThrow(RangeError)
-    expect(() => system.explode({ x: 0, y: 0, z: 0, radius: Number.NaN })).toThrow(RangeError)
-  })
-
   it("damages enemies in radius with falloff and knockback", () => {
     const { actor } = createActor({
       position: { x: 1, y: 0, z: 0 },
@@ -212,21 +205,6 @@ describe("ExplosionSystem", () => {
     expect(explosions).toHaveLength(1)
     expect(explosions[0]).toMatchObject({ ...CENTER, radius: 5.5, hits: 1, playerHit: true })
     expect(explosions[0].source).toEqual({ attacker, weaponId: "rocket", rarity: "rare", damageType: DAMAGE_TYPES.EXPLOSION, critical: false })
-  })
-
-  it("accepts a bare actor as the damage source", () => {
-    const attacker = { id: 9 }
-    const { actor } = createActor({
-      position: { x: 0.5, y: 0, z: 0 },
-    })
-    const { system, explosions } = setup({
-      enemies: [actor],
-    })
-
-    system.explode({ ...CENTER, radius: 2, damageEnemies: 10, source: attacker })
-
-    expect(explosions[0].source.attacker).toBe(attacker)
-    expect(explosions[0].source.weaponId).toBeNull()
   })
 
   it("handles an empty blast and resets cleanly", () => {

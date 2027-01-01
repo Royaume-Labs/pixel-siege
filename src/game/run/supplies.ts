@@ -1,8 +1,8 @@
 import type { Game } from "@/game/core/game"
 import { MEDKIT_HEAL } from "@/game/data/stations"
+import { GRENADE_ID } from "@/game/data/weapons"
 import type { Player } from "@/game/entities/player/player"
 import { GrenadeHand } from "@/game/systems/combat/grenade-hand"
-import { INPUT_ACTIONS } from "@/game/systems/input/input-bindings"
 
 /** The grenades and medkits the player carries, and their keys. */
 export class Supplies {
@@ -17,10 +17,9 @@ export class Supplies {
 
   /** The grenade and medkit keys. */
   update(player: Player, dt: number) {
-    const pressed = (action: string) => this.#game.input?.wasPressed?.(action)
     this.#useGrenade(player, dt)
 
-    if (player.alive && pressed(INPUT_ACTIONS.MEDKIT) && player.supplies.medkit > 0 && player.hp < player.maxHp) {
+    if (player.alive && this.#game.asks.medkit && player.supplies.medkit > 0 && player.hp < player.maxHp) {
       player.supplies.medkit -= 1
       player.heal(Math.round(player.maxHp * MEDKIT_HEAL))
     }
@@ -31,12 +30,14 @@ export class Supplies {
    * let go throws it.
    */
   #useGrenade(player: Player, dt: number) {
+    const game = this.#game
+    const { asks } = game
     const hand = this.hand
     const weapon = player.weaponry.current
 
     if (!player.alive || (hand.phase && weapon !== this.#over)) {
       hand.stow()
-    } else if (this.#game.input?.wasPressed?.(INPUT_ACTIONS.GRENADE)) {
+    } else if (asks.grenade) {
       hand.toggle(player.supplies.grenade)
 
       if (hand.phase) {
@@ -46,12 +47,9 @@ export class Supplies {
       }
     }
 
-    const thrown = hand.update(dt, {
-      pressed: Boolean(this.#game.input?.wasPressed?.(INPUT_ACTIONS.FIRE)),
-      held: Boolean(this.#game.input?.isDown?.(INPUT_ACTIONS.FIRE)),
-    })
+    const thrown = hand.update(dt, { pressed: asks.fire, held: asks.fireHeld })
 
-    if (thrown && this.#game.combatSystem?.throwOnce("grenade")) {
+    if (thrown && game.combatSystem?.throwOnce(GRENADE_ID)) {
       player.supplies.grenade -= 1
     }
 
@@ -59,11 +57,12 @@ export class Supplies {
   }
 
   #showGrenade() {
+    const game = this.#game
     const { phase } = this.hand
-    if (this.#game.combatSystem) this.#game.combatSystem.handsBusy = phase !== null
-    this.#game.views.weapon?.grenade(phase)
-    const arc = phase === "aiming" ? this.#game.combatSystem?.throwArc("grenade") : null
-    if (arc) this.#game.views.grenadeArc?.show(arc.points, arc.radius)
-    else this.#game.views.grenadeArc?.hide()
+    if (game.combatSystem) game.combatSystem.handsBusy = phase !== null
+    game.views.weapon?.grenade(phase)
+    const arc = phase === "aiming" ? game.combatSystem?.throwArc(GRENADE_ID) : null
+    if (arc) game.views.grenadeArc?.show(arc.points, arc.radius)
+    else game.views.grenadeArc?.hide()
   }
 }

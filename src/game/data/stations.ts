@@ -96,11 +96,11 @@ export const TUNES: Readonly<
 
 export type Tunes = Partial<Record<TuneStat, number>>
 
-/** Chance of a critical blow, by the level bought: a quarter of the levels, so 40% at most. */
-export const critChance = (tunes: Tunes | undefined) => Math.min(0.4, (tunes?.crit ?? 0) * TUNES.crit.step)
+/** Chance of a critical blow, by the level bought: a quarter of the levels, so 40% at most. An attachment that takes a level off never takes it under none. */
+export const critChance = (tunes: Tunes | undefined) => Math.max(0, Math.min(0.4, (tunes?.crit ?? 0) * TUNES.crit.step))
 
 /** Chance that a bullet goes on through a zombie, by the level bought: a quarter a level, so certain at the fourth. */
-export const pierceChance = (tunes: Tunes | undefined) => Math.min(1, (tunes?.pierce ?? 0) * TUNES.pierce.step)
+export const pierceChance = (tunes: Tunes | undefined) => Math.max(0, Math.min(1, (tunes?.pierce ?? 0) * TUNES.pierce.step))
 
 /** What a critical blow deals, as a multiple of a plain one. */
 export const CRITICAL_MULTIPLIER = 2
@@ -122,7 +122,7 @@ export type Tuneable = {
  * that scatters has a precision to improve, and only a firearm has bullets
  * to send through a zombie.
  */
-export function tunesOf(weapon: { definition: Tuneable }): TuneStat[] {
+export const tunesOf = (weapon: { definition: Tuneable }): TuneStat[] => {
   const { stats, delivery } = weapon.definition
 
   if (stats.melee) return ["damage", "crit", "rate"]
@@ -139,7 +139,7 @@ export function tunesOf(weapon: { definition: Tuneable }): TuneStat[] {
 }
 
 /** Factor of a characteristic: above 1 when more is better, else under it. */
-export function tuneFactor(tunes: Tunes | undefined, stat: TuneStat) {
+export const tuneFactor = (tunes: Tunes | undefined, stat: TuneStat) => {
   const gain = (tunes?.[stat] ?? 0) * TUNES[stat].step
   return stat === "damage" || stat === "magazine" ? 1 + gain : 1 - gain
 }

@@ -3,16 +3,14 @@ import type { ChestStyle } from "@/game/data/loot-models"
 import { isFacing } from "@/shared/utils/is-facing"
 import { LootContainer } from "@/game/systems/progression/loot-container"
 import { HEAVY_DROPS, LOOT, PLACE_LOOT, type PickupKind } from "@/game/data/loot"
-import { chestStyleAt } from "@/game/world/royaume/chests"
 import { rollChestContent, rollEnemyDrop } from "@/game/systems/progression/loot-rolls"
-import { CHEST_REWARDS, PICKUP_REWARDS, type Reward } from "@/game/systems/progression/rewards"
+import { CHEST_REWARDS, PICKUP_REWARDS, type Reward, type RewardContext } from "@/game/systems/progression/rewards"
 import { ENEMY_EVENTS } from "@/game/systems/enemies/enemy-system"
 import type { DifficultyDefinition } from "@/game/data/difficulties"
 import type { EventBus } from "@/game/core/event-bus"
 import type { Enemy } from "@/game/entities/enemy/enemy"
 import type { World } from "@/game/world/world"
 import type { ChestContent, Draw } from "@/game/systems/progression/loot-rolls"
-import type { RewardContext } from "@/game/systems/progression/rewards"
 
 export const LOOT_EVENTS = Object.freeze({
   PICKUP_SPAWNED: "pickup-spawned",
@@ -54,7 +52,7 @@ export interface LootRequests {
   take(pickup: Pickup): void
 }
 
-export type LootWorld = Pick<World, "heightAt" | "spawnManager" | "halfExtent" | "spawn">
+export type LootWorld = Pick<World, "heightAt" | "spawnManager" | "halfExtent" | "spawn" | "chestStyleAt">
 
 export interface LootSystemOptions {
   events: EventBus
@@ -65,7 +63,9 @@ export interface LootSystemOptions {
   random: Draw
   /** Current wave, which weighs the weapon rolls. */
   wave: () => number
-  /** Whether the chest model has a clip; none has one by default. */
+  /** The weapons a chest may hold; every one in play by default. */
+  unlockedWeapons?: readonly string[]
+  /** How a chest opens: `true` when its model has the clip (animated), `false` at once; none has one by default. */
   hasAnimation?: (name: string) => boolean
 }
 
@@ -79,7 +79,6 @@ export class LootSystem {
   /** Set on a player who follows the host. */
   requests: LootRequests | null = null
   #nextId = 1
-  #reportedAnimation = false
   #unsubscribe: () => void
 
   constructor(options: LootSystemOptions) {
@@ -87,7 +86,6 @@ export class LootSystem {
     this.#unsubscribe = options.events.on(ENEMY_EVENTS.KILLED, ({ enemy }: { enemy: Enemy }) => this.#drop(enemy))
   }
 
-  /** Add a pickup or chest reward type. */
   registerReward(source: "pickup" | "chest", type: string, reward: Reward) {
     const rewards = source === "pickup" ? this.#pickupRewards : this.#chestRewards
 
@@ -161,7 +159,7 @@ export class LootSystem {
     let weapons = 0
 
     for (const spot of spots) {
-      const style = chestStyleAt(spot.x, spot.z)
+      const style = world.chestStyleAt(spot.x, spot.z)
       // The nearest chests that hold weapons, how many the start needs.
       const weapon = weapons < guaranteedWeapons && PLACE_LOOT[style].weapon !== undefined
       if (weapon) weapons++
@@ -175,7 +173,7 @@ export class LootSystem {
       id: this.#nextId++,
       x,
       z,
-      content: rollChestContent(random, { loot: difficulty.loot, wave: wave(), weapon, style }),
+      content: rollChestContent(random, { loot: difficulty.loot, wave: wave(), weapon, style, unlocked: this.#options.unlockedWeapons }),
       container: new LootContainer(LOOT_CONTAINERS.chest),
       style,
     }
@@ -230,14 +228,8 @@ export class LootSystem {
     }
 
     const { openAnimation } = container.definition
-    const animated = this.#options.hasAnimation?.(openAnimation) ?? false
 
-    if (!animated && !this.#reportedAnimation) {
-      this.#reportedAnimation = true
-      console.warn(`No "${openAnimation}" clip: chests open at once`)
-    }
-
-    container.open(animated)
+    container.open(this.#options.hasAnimation?.(openAnimation) ?? false)
     this.#grant(chest)
     return true
   }

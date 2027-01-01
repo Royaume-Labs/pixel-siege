@@ -18,8 +18,8 @@ const COMPLEX_TERNARY_MAX_LENGTH = 100
 
 type Doc = doc.builders.Doc
 
-// `.prettierrc.json` holds the options, for the editors to read them too.
-const { $schema: _, ...options } = config
+// `.prettierrc.json` holds the options, for the editors to read them too. Its plugins are names: `format.ts` passes the objects.
+const { $schema: _, plugins: _names, ...options } = config
 export const projectFormattingOptions = options as Options
 
 const isNode = (value: unknown): value is SyntaxNode => typeof value === "object" && value !== null && "type" in value && typeof value.type === "string"
@@ -106,6 +106,10 @@ const isControlFlow = (node: SyntaxNode): boolean =>
   ["IfStatement", "TryStatement", "ForStatement", "ForOfStatement", "ForInStatement", "WhileStatement", "DoWhileStatement", "SwitchStatement"].includes(
     node.type,
   )
+
+/** An arrow in a place a `function` declaration could stand: it is laid out as one was. */
+const isArrowOfDeclaration = (arrowParent: SyntaxNode | null): boolean =>
+  arrowParent !== null && ["VariableDeclarator", "Property", "PropertyDefinition"].includes(arrowParent.type)
 
 const isGuard = (node: SyntaxNode): boolean => {
   if (node.type !== "IfStatement" || node.alternate || !isNode(node.consequent)) return false
@@ -226,6 +230,7 @@ export const createProjectStylePlugin = (plugins: Plugin[] = []): Plugin<SyntaxN
           if (
             node.type === "ObjectPattern" &&
             parent?.type === "ArrowFunctionExpression" &&
+            !isArrowOfDeclaration(path.grandparent) &&
             !node.comments &&
             !nodes(node.properties).some((property) => property.comments)
           ) {
@@ -285,6 +290,7 @@ export const createProjectStylePlugin = (plugins: Plugin[] = []): Plugin<SyntaxN
           }
           if (
             node.type === "ArrowFunctionExpression" &&
+            !isArrowOfDeclaration(path.parent) &&
             isNode(node.body) &&
             node.body.type === "BlockStatement" &&
             typeof result === "object" &&

@@ -9,8 +9,14 @@ import { LEAVE, smooth, SOLDIER_SCALE, type Anchor, type Rig } from "@/game/rend
 const DROP_HEAD_TURN = 1.75
 /** The camera at the door, in model units out of it, aside and up. */
 const DOOR_SHOT = { out: 5.5, side: 2.2, up: 2.2 }
-/** The camera behind a falling player, in metres. */
+/** The camera behind a falling or hanging player, in metres. */
 const CHASE = { back: 3.6, up: 1.8 }
+/** How high over the chest the camera under the canopy looks, so the canopy is in frame. */
+const CANOPY_AIM = 0.9
+/** How far ahead of the head the eye stands, in metres. */
+const EYE_AHEAD = 0.14
+/** Under the canopy the shoulders are up by the head: further ahead, the body is seen and not walked into. */
+const HANGING_EYE_AHEAD = 0.3
 
 export interface DropLook {
   yaw: number
@@ -28,12 +34,12 @@ export interface DropShot {
 }
 
 /** The heading from a spot of the cabin to the door. */
-export function doorYaw(from: THREE.Vector3, door: THREE.Vector3) {
+export const doorYaw = (from: THREE.Vector3, door: THREE.Vector3) => {
   return Math.atan2(from.x - door.x, from.z - door.z)
 }
 
 /** A drone circles the aircraft, closes in and goes through its side. */
-export function film(shot: DropShot, camera: THREE.PerspectiveCamera) {
+export const film = (shot: DropShot, camera: THREE.PerspectiveCamera) => {
   const system = shot.system
   const u = system.time / system.opening
   const solo = system.mode === "solo"
@@ -46,8 +52,15 @@ export function film(shot: DropShot, camera: THREE.PerspectiveCamera) {
   camera.lookAt(centre)
 }
 
+/** `CHASE` behind a body, around it as the player looks. */
+const behind = (body: THREE.Vector3, look: DropLook) => {
+  const orbit = new THREE.Euler(Math.min(0.6, Math.max(-0.9, look.pitch)), look.yaw, 0, "YXZ")
+
+  return new THREE.Vector3(0, CHASE.up, CHASE.back).applyEuler(orbit).add(body)
+}
+
 /** Facing the door while the player leaps, then behind them as they fall. */
-export function follow(shot: DropShot, look: DropLook, camera: THREE.PerspectiveCamera) {
+export const follow = (shot: DropShot, look: DropLook, camera: THREE.PerspectiveCamera) => {
   const rig = shot.rig
   const { stage, t } = shot.system.stage(shot.system.localId)
   const exit = shot.exit
@@ -67,21 +80,29 @@ export function follow(shot: DropShot, look: DropLook, camera: THREE.Perspective
     return
   }
 
-  const orbit = new THREE.Euler(Math.min(0.6, Math.max(-0.9, look.pitch)), look.yaw, 0, "YXZ")
-  const chase = new THREE.Vector3(0, CHASE.up, CHASE.back).applyEuler(orbit).add(body)
+  const chase = behind(body, look)
   const leaving = smooth(t / LEAVE)
   camera.position.lerpVectors(door, chase, leaving)
   // Only the start of the fall is still seen from the aircraft.
   camera.lookAt(body.add(new THREE.Vector3(0, -0.6 * leaving, 0)))
 }
 
+/** Behind the soldier hanging under the canopy, who chose the third person. */
+export const chase = (shot: DropShot, look: DropLook, camera: THREE.PerspectiveCamera) => {
+  const body = shot.rig.root.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0, PLAYER_DIMENSIONS.height * 0.55 + CANOPY_AIM, 0))
+
+  camera.position.copy(behind(body, look))
+  camera.lookAt(body)
+}
+
 /** Through the eyes of the local player. */
-export function see(shot: DropShot, look: DropLook, camera: THREE.PerspectiveCamera) {
+export const see = (shot: DropShot, look: DropLook, camera: THREE.PerspectiveCamera) => {
   const rig = shot.rig
   const { stage, t } = shot.system.stage(shot.system.localId)
   const head = rig.head ?? rig.root
   const eye = head.getWorldPosition(new THREE.Vector3())
   const bodyYaw = rig.root.rotation.y
+  const hanging = stage === "canopy" || stage === "landing"
   let yaw = bodyYaw
   let pitch = 0
   let turn = look.yaw
@@ -96,12 +117,13 @@ export function see(shot: DropShot, look: DropLook, camera: THREE.PerspectiveCam
   if (stage === "seated" || stage === "standing" || stage === "queued") {
     turn = Math.min(DROP_HEAD_TURN, Math.max(-DROP_HEAD_TURN, turn))
     pitch = -0.08
-  } else if (stage === "canopy" || stage === "landing") {
+  } else if (hanging) {
     pitch = -0.35
   }
 
   yaw += turn
   pitch = Math.min(1.35, Math.max(-1.45, pitch + look.pitch))
   camera.rotation.set(pitch, yaw, 0, "YXZ")
-  camera.position.set(eye.x - Math.sin(yaw) * 0.14, eye.y + 0.17, eye.z - Math.cos(yaw) * 0.14)
+  const ahead = hanging ? HANGING_EYE_AHEAD : EYE_AHEAD
+  camera.position.set(eye.x - Math.sin(yaw) * ahead, eye.y + 0.17, eye.z - Math.cos(yaw) * ahead)
 }

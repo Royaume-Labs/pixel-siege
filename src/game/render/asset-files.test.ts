@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest"
 
 const PNG = "89504e470d0a1a0a"
 
-function filesIn(folder: string): string[] {
+const filesIn = (folder: string): string[] => {
   return readdirSync(folder, { withFileTypes: true }).flatMap((entry) => {
     const path = join(folder, entry.name)
     return entry.isDirectory() ? filesIn(path) : [path]
@@ -12,7 +12,7 @@ function filesIn(folder: string): string[] {
 }
 
 /** Whether the header of a model or bitmap matches its file. */
-function readable(path: string) {
+const readable = (path: string) => {
   const header = Buffer.alloc(12)
   const file = openSync(path, "r")
 
@@ -29,7 +29,8 @@ function readable(path: string) {
 
 describe("supplied asset files", () => {
   it("are all readable models and bitmaps", () => {
-    const files = filesIn("public/assets").filter((path) => /\.(glb|png)$/.test(path))
+    // The pictures of the wardrobe and the attachments are not tracked: never required of a checkout.
+    const files = filesIn("public/assets").filter((path) => /\.(glb|png)$/.test(path) && !/pictures[\\/](wardrobe|attachments)/.test(path))
     const invalid = files.filter((path) => !readable(path))
 
     expect(files.length).toBeGreaterThan(2000)

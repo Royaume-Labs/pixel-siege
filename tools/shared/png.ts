@@ -20,7 +20,7 @@ const CRC_TABLE = (() => {
   return table
 })()
 
-function crc32(buffer: Uint8Array) {
+const crc32 = (buffer: Uint8Array) => {
   let crc = 0xffffffff
 
   for (const byte of buffer) {
@@ -30,7 +30,7 @@ function crc32(buffer: Uint8Array) {
   return (crc ^ 0xffffffff) >>> 0
 }
 
-function paeth(a: number, b: number, c: number) {
+const paeth = (a: number, b: number, c: number) => {
   const p = a + b - c
   const pa = Math.abs(p - a)
   const pb = Math.abs(p - b)
@@ -49,7 +49,7 @@ export interface Image {
   data: Uint8Array
 }
 
-export function decodePng(buffer: Buffer): Image {
+export const decodePng = (buffer: Buffer): Image => {
   let offset = 8
   let width = 0
   let height = 0
@@ -137,7 +137,7 @@ export function decodePng(buffer: Buffer): Image {
   return { width, height, data: rgba }
 }
 
-export function encodePng(width: number, height: number, rgba: Uint8Array) {
+export const encodePng = (width: number, height: number, rgba: Uint8Array) => {
   const stride = width * 4
   const raw = Buffer.alloc((stride + 1) * height)
 

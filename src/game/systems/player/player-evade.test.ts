@@ -11,7 +11,7 @@ import { createBoxWorld, createStubInput } from "@/game/systems/player/player-te
 const DT = 1 / 60
 const { FORWARD, BACKWARD, LEFT, RIGHT, JUMP } = INPUT_ACTIONS
 
-function setup() {
+const setup = () => {
   const events = new EventBus()
   const world = createBoxWorld()
   const player = new Player({ id: 1, events, yaw: 0 })
@@ -139,7 +139,7 @@ describe("slide key", () => {
 
 describe("relief", () => {
   // Ground falling towards -z, the way the player runs.
-  function slope() {
+  const slope = () => {
     const context = setup()
     const { world } = context
     const collide = world.collideCircle.bind(world)

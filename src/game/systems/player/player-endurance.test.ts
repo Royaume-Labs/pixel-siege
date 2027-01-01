@@ -14,7 +14,7 @@ const { staminaMax, sprintStamina, sprintStaminaMin, staminaRegen, staminaRegenD
 /** A bar that empties in two seconds of sprint. */
 const FAST_DRAIN = { sprintStamina: staminaMax / 2 }
 
-function setup(movement: Partial<PlayerMovementConfig> = {}) {
+const setup = (movement: Partial<PlayerMovementConfig> = {}) => {
   const events = new EventBus()
   const world = createBoxWorld()
   const player = new Player({ id: 1, events, movement: new PlayerMovement({ acceleration: Infinity, deceleration: Infinity, ...movement }) })

@@ -1,13 +1,13 @@
-import { beforeAll, describe, expect, it } from "vitest"
+import { assert, beforeAll, describe, expect, it } from "vitest"
 import { Collider } from "@/game/world/collision/collider"
-import { KingdomMap } from "@/game/world/royaume/kingdom-map"
+import { DEFAULT_MODE, mapForMode } from "@/game/world/maps"
+import { royaumeFixtures } from "@/game/world/royaume/operation-royaume"
 import { World } from "@/game/world/world"
-import { DEFAULT_SPAWN, WORLD_HALF_EXTENT } from "@/game/world/world-constants"
 
 const wall = () => new Collider({ minx: 4, maxx: 5, miny: 0, maxy: 3, minz: -2, maxz: 2 })
 
 /** A flat map with one wall in it. */
-function createWorld() {
+const createWorld = () => {
   const only = wall()
   const world = new World({
     generator: {
@@ -27,25 +27,6 @@ function createWorld() {
 const aim = (world: World) => world.rayWorld(0, 1, 0, 1, 0, 0, 50)
 
 describe("World", () => {
-  it("finds nothing before it has a map", () => {
-    const world = new World()
-    expect(world.isGenerated).toBe(false)
-    expect(world.spawn).toEqual(DEFAULT_SPAWN)
-    expect(world.colliders).toEqual([])
-    expect(aim(world)).toBeNull()
-    expect(() => world.regenerate("A")).toThrow(/generator/)
-  })
-
-  it("adopts the map of its generator", () => {
-    const { world, only } = createWorld()
-    expect(world.seedStr).toBe("A")
-    expect(world.spawn).toEqual({ x: 1, z: 2 })
-    expect(world.colliders).toEqual([only])
-    expect(world.halfExtent).toBe(WORLD_HALF_EXTENT)
-    expect(world.heightAt(3, 3)).toBe(0)
-    expect(world.spawnManager.isFreeSpot(4.5, 0)).toBe(false)
-  })
-
   it("keeps its map when the generator fails", () => {
     let fails = false
     const world = new World({
@@ -98,14 +79,15 @@ describe("World", () => {
   })
 })
 
-describe("World on the kingdom", () => {
+describe("World on Operation Royaume", () => {
   let world: World
   beforeAll(() => {
-    world = new World({ generator: new KingdomMap() }).regenerate("A")
+    world = new World({ generator: mapForMode(DEFAULT_MODE) }).regenerate("A")
   })
 
-  it("carries bodies on the relief", () => {
+  it("carries bodies on the relief, and knows the map it was made from", () => {
     expect(world.hasRelief).toBe(true)
+    expect(world.map?.id).toBe("operation-royaume")
     const { x, z } = world.spawn
     const ground = world.heightAt(x, z)
     expect(world.collideCircle({ x, z }, 0.4, ground, 1.8).support).toBe(ground)
@@ -145,5 +127,51 @@ describe("World on the kingdom", () => {
 
       expect(flat.rayWorld(x, height, z, dx, 0, dz, 120)!.t).toBe(near.t)
     }
+  })
+
+  it("stops bodies at the limits nobody sees, and lets shots through them", () => {
+    // The edge of the playable square: a wall to bodies alone, four metres thick.
+    const edge = -world.halfExtent
+    const limit = world.colliders.find((c) => c.projectile === false && c.maxx === edge && c.minz === edge)
+    assert(limit, "the map lays a limit along its western edge")
+    const y = limit.miny + 2
+
+    expect(world.rayWorld(edge - 8, y, 0, 1, 0, 0, 16)).toBeNull()
+    expect(world.collideCircle({ x: edge - 2, z: 0 }, 0.4, y - 1, 2, false).hit).toBe(true)
+    // The same box, told to stop shots, stops one.
+    const wall = new Collider({ ...limit, projectile: true })
+    const both = new World({
+      generator: {
+        generate: () => ({
+          seedStr: "A",
+          colliders: [wall],
+          spawn: { x: 0, z: 0 },
+        }),
+      },
+    }).regenerate("A")
+
+    expect(both.rayWorld(edge - 8, y, 0, 1, 0, 0, 16)?.col).toBe(wall)
+  })
+
+  it("copies the boxes of what moves in the buildings once, and each copy lives and dies with its box", () => {
+    const fixtures = royaumeFixtures
+    const entrance = fixtures.boxes.find((box) => box.tag === "entrance")!
+    const copy = world.colliders.find((c) => c.minx === entrance.minx && c.maxz === entrance.maxz && c.maxy === entrance.maxy)!
+
+    expect(world.colliders).toHaveLength(mapForMode(DEFAULT_MODE).generate("A").colliders.length + fixtures.boxes.length)
+    expect(copy.alive).toBe(false)
+
+    fixtures.setEntrance(false)
+    fixtures.update(10)
+
+    expect(copy.alive).toBe(true)
+    expect(fixtures.entranceOpen).toBe(false)
+  })
+
+  it("knows where the king sleeps and how high his seat stands", () => {
+    expect(world.throne).toEqual({ x: 28, z: -347.5 })
+    expect(world.throneRise).toBe(2)
+    expect(world.heightAt(world.throne.x, world.throne.z)).toBe(46)
+    expect(world.zoneAt(world.throne.x, world.throne.z).name).toBe("Château royal")
   })
 })

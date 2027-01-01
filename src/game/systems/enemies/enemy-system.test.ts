@@ -7,14 +7,13 @@ import { ACTOR_EVENTS } from "@/game/entities/actor"
 import { Player } from "@/game/entities/player/player"
 import { createBoxWorld, createBox } from "@/game/systems/player/player-test-world"
 import { createDamageSource } from "@/game/weapons/damage"
-import { createEnemyBehaviourRegistry } from "@/game/systems/enemies/enemy-behaviours"
-import { createEnemyRegistry, EnemyRegistry } from "@/game/systems/enemies/enemy-registry"
+import { createEnemyRegistry } from "@/game/systems/enemies/enemy-registry"
 import { ENEMY_EVENTS, EnemySystem } from "@/game/systems/enemies/enemy-system"
 import type { EnemySystemOptions } from "@/game/systems/enemies/enemy-system"
 
 const DT = 0.05
 
-function setup(options: Partial<EnemySystemOptions> = {}, box: ReturnType<typeof createBox> | null = null) {
+const setup = (options: Partial<EnemySystemOptions> = {}, box: ReturnType<typeof createBox> | null = null) => {
   const events = new EventBus()
   const player = new Player({
     events,
@@ -39,14 +38,6 @@ describe("EnemyRegistry", () => {
     const registry = createEnemyRegistry()
     expect(registry.ids()).toEqual(Object.keys(ZOMBIES))
     expect(registry.get("zombie-king")).toMatchObject(ZOMBIES["zombie-king"])
-  })
-
-  it("rejects duplicates, unknown ids and invalid values", () => {
-    const registry = createEnemyRegistry()
-    const standard = registry.get("zombie-standard")
-    expect(() => registry.register(standard)).toThrow(RangeError)
-    expect(() => registry.get("nothing")).toThrow(RangeError)
-    expect(() => new EnemyRegistry().register({ ...standard, speed: 0 })).toThrow(RangeError)
   })
 
   it("scales stats with difficulty and wave", () => {
@@ -140,24 +131,6 @@ describe("EnemySystem", () => {
     const enemy = system.spawn("zombie-standard", { x: 20, z: 0 })
     run(1.7)
     expect(enemy.isAttacked(0.2)).toBe(1)
-  })
-
-  it("runs a registered behaviour for a new archetype", () => {
-    const registry = createEnemyRegistry()
-    registry.register({
-      ...registry.get("zombie-standard"),
-      id: "idler",
-      behaviours: ["idle"],
-    })
-    let updates = 0
-    const behaviours = createEnemyBehaviourRegistry().register({
-      id: "idle",
-      update: () => updates++,
-    })
-    const { system, run } = setup({ registry, behaviours })
-    system.spawn("idler", { x: 5, z: 0 })
-    run(2)
-    expect(updates).toBeGreaterThan(0)
   })
 
   it("stops listening once disposed", () => {

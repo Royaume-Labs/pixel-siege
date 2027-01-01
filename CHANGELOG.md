@@ -10,6 +10,167 @@ Une version est annoncée quand son en-tête `## [x.y.z] - AAAA-MM-JJ` est dans 
 fichier : ajoutez-le au moment de la publier, jamais avant. Chaque version n'est
 annoncée qu'une fois.
 
+## [1.0.0] – à paraître
+
+<!-- Pas encore publiée : cet en-tête est ignoré par le bot. Pour la publier,
+remplacez la ligne ci-dessus par `## [1.0.0] - AAAA-MM-JJ` (tiret court, date
+du jour) : c'est ce formulaire, et lui seul, qui est annoncé sur Discord. -->
+
+### À retenir
+
+- Votre soldat gagne des niveaux : de l’XP à chaque vague nettoyée et à chaque zombie tué, plus avec la difficulté. Chaque niveau ouvre une arme, un mod, un réglage de l’établi ou une difficulté.
+- Trois classes à remplir au casier : deux armes de départ chacune, leurs niveaux gardés d’une partie à l’autre. La classe 2 ouvre au niveau 10, la classe 3 au niveau 20.
+- Trois caisses à la boutique : Coffre Royaume, Noble et Royal, de 750 à 4 000 ROY. Un objet sûr, un deuxième et un troisième par chance : skin, pièce du soldat, finition de tir ou boost.
+- Des boosts d’XP : 30 minutes, 1 heure ou 3 heures, pour doubler l’XP de vos parties.
+- Le casier est la place des armes : la page d’une arme en grand, son établi et ses apparences, sur un fond sombre, sans le jeu derrière.
+- La boutique se range en trois cartes : skins d’armes, skins personnage et caisses, chacune avec son modèle qui tourne sous la souris.
+
+### Progression
+
+- Chaque vague nettoyée donne 10 XP par numéro de vague, et chaque zombie tué 1 XP, multipliés par la difficulté : 0,7 en Facile, 1 en Normal, 1,5 en Difficile, 2,2 en Cauchemar.
+- L’XP compte pleine jusqu’à 5 000 par jour, puis au quart : jouer toute la journée ne fait plus tout monter d’un coup.
+- Le niveau n coûte 500 XP, et 200 de plus à chaque niveau.
+- Au niveau 1, votre historique devient de l’XP : 100 par vague de votre meilleure partie, 200 par partie jouée, 1 par 10 éliminations. Vous ne recommencez pas à zéro.
+- La carte du joueur, en bas à gauche, montre votre niveau à côté de la tête et une barre fine de l’XP du niveau en cours.
+- Un niveau passé s’annonce comme une découverte du bestiaire : « Niveau supérieur », le niveau et ce qu’il ouvre. Deux niveaux passés sur la même vague donnent deux annonces, l’une après l’autre.
+- Au niveau 50, le bouton PRESTIGE apparaît au casier : vous revenez au niveau 1 et débloquez de nouveau les armes, les mods et les difficultés. Votre rang, vos skins et vos classes restent.
+
+### Déblocages
+
+- Dès le départ : GUÊPE et PIOCHE-9, les difficultés Facile et Normal, et 6 mods communs.
+- Les armes arrivent une par une : PULSE-R au niveau 3, VECTOR au 10, RAILGUN au 20, et la dernière au niveau 35.
+- Une arme verrouillée ne sort d’aucun coffre ni d’aucune armurerie : le butin ne propose que ce que votre niveau a ouvert.
+- Les mods arrivent par rareté : les rares du niveau 8 au 15, les épiques à 16 et 17, les légendaires à 18 et 19.
+- L’établi se débloque réglage par réglage : Dégâts au niveau 6, Précision au 7, Chargeur au 9, Cadence de tir au 10, Rechargement au 12, Coups critiques au 16, Perçant au 19. Les réglages fermés ne s’affichent pas à la station.
+- La forge ouvre au niveau 14, le renouvellement de l’armurerie au niveau 4, les trousses de soin au niveau 2 et les grenades au niveau 3 : fermées, elles ne sont pas en vente.
+- Difficile ouvre au niveau 10 et Cauchemar au niveau 20. Sur l’écran de déploiement, une difficulté fermée porte le niveau qui l’ouvre et ne peut pas être choisie.
+
+### Classes et casier
+
+- Une classe, c’est l’arme principale et l’arme de poing avec lesquelles vous commencez chaque partie, avec la rareté et les niveaux que vous leur avez achetés.
+- Chaque joueur a une classe dès le départ, avec GUÊPE et PIOCHE-9. Le jour de cette version, la première classe prend les armes de votre dernière partie enregistrée.
+- L’arme principale se change au casier dès le niveau 5, l’arme de poing au niveau 18, parmi celles que votre niveau a ouvertes.
+- À la fin d’une partie, gagnée ou perdue, le jeu demande si l’arme que vous teniez remplace celle de la classe. Elle entre alors sans aucun niveau ; les niveaux de l’arme remplacée sont perdus.
+- Au casier, un niveau de réglage s’achète avec des ROY depuis l’accueil, au même prix qu’à la station, et il reste sur l’arme de la classe d’une partie à l’autre. Sur une autre arme, il ne dure que la partie.
+- Le casier s’enchaîne en trois écrans : les classes, les deux armes de la classe en grandes cartes, puis la page d’une arme. Aucun jeu dessiné derrière : le fond sombre de la page seul, et les pages arrivent d’un coup.
+- L’accueil des classes montre trois grandes tuiles : celles en service en pleine couleur, marquées « Utilisée », les autres grisées avec leur niveau et un cadenas. Elles s’éclairent sous la souris, et un clic entre dans la classe.
+- Changer une arme passe par une page qui liste celles que votre niveau a ouvertes, l’arme tenue marquée « Équipée ». Le jeu demande avant : « Les niveaux de l’arme remplacée sont perdus. »
+- La page d’une arme la montre en grand au milieu, à tourner librement du curseur ; lâchée, elle revient se poser. Sa carte donne la catégorie, la rareté et les niveaux ; ses statistiques sont en barres.
+- Sous l’arme, les sept tuiles des réglages : le niveau acheté sur quatre, ce que le niveau suivant change, et l’achat en ROY depuis l’accueil.
+- L’onglet « Apparences » montre d’abord les catégories, skin puis finition de tir, puis ce que vous possédez dans celle ouverte. Passer la souris essaie, un clic équipe. Sa carte a la taille de celle des « Réglages ».
+- Les finitions de tir ont leur image : sur la tuile de leur catégorie (celle que vous portez) et sur la carte de chacune. Leur carte est celle d’un skin : l’image, le nom, « Équipé » sur celle portée, et un contour.
+- Dans la liste des finitions, une carte « Aucune » en tête remet le tir de base. Le bouton « Tirer », en bas à gauche de l’arme, tire un coup avec la finition portée pour la voir.
+- Les apparences tiennent sur une seule rangée qui se tourne avec « ‹ » et « › » ; sans les flèches quand tout tient. Seul « Équipé » reste sur la carte portée, « Possédé » a disparu.
+- Chaque arme a sa propre image pour son look de base, et les images remplissent la largeur des cartes.
+- La scène de l’arme garde la même taille sur « Réglages » et « Apparences ». Sur les finitions, elle se rapproche de la bouche du canon : on voit le tir partir.
+- Sur les tuiles de catégorie, chaque ligne tient sur une seule ligne.
+- La tuile d’une classe montre ses deux armes en paire : la principale devant, la secondaire derrière, vers sa crosse.
+- L’écran des armes d’une classe pose deux grandes tuiles, l’arme principale et l’arme de poing, qui tournent sous la souris. L’image et le titre ouvrent la page de l’arme ; « Changer l’arme » est en bas de la tuile.
+- En ligne, chaque joueur arrive avec la classe qu’il a choisie.
+
+### Accessoires
+
+- Première arme à en recevoir : la MP5. Sa page a un troisième onglet, « Accessoires », à côté de « Réglages » et « Apparences ».
+- L’onglet liste les emplacements de l’arme ; en ouvrir un zoome l’arme dessus et montre ses accessoires, chacun avec son image et son nom, celui monté coché, les fermés avec le niveau ou le prix qui les ouvre.
+- Passer la souris essaie un accessoire sur l’arme. La carte de celui choisi ne dit que ce qu’il change, une flèche verte pour une hausse, rouge pour une baisse.
+- Monter un accessoire remplace la pièce de l’arme qu’il prend : la bouche, la visée, le chargeur ou la crosse. Les accessoires sont dessinés dans le style de l’arme et portent son skin.
+- Les autres armes indiquent que leurs accessoires ne sont pas encore disponibles.
+
+### Boutique
+
+- Trois caisses à ouvrir : Coffre Royaume à 750 ROY, Coffre Noble à 1 500, Coffre Royal à 4 000. Plus la caisse est chère, plus les objets rares y ont leur chance.
+- Une ouverture donne un objet sûr, puis un deuxième par chance (55 à 69 %) et un troisième ensuite (18 à 48 %). Un objet est un skin d’arme, une pièce du soldat, une finition de tir ou un boost d’XP.
+- La page des caisses pose trois tuiles en pleine hauteur, les coffres en grand ; leurs trois boutons « Ouvrir » sont sur une même ligne, en bas. Un clic ailleurs sur la tuile, ou la touche Entrée, ouvre la page de la caisse. En arrivant, le focus est sur le Coffre Noble.
+- La page d’une caisse montre tout avant l’achat : les chances par rareté, combien d’objets chaque rareté contient, les chances d’un deuxième et d’un troisième objet, la valeur moyenne d’une ouverture, le meilleur objet possible et le plus modeste.
+- Un objet que vous possédez déjà devient un boost d’XP. Rien n’est rendu en ROY.
+- La carte « Caisses » de la boutique montre le Coffre Noble, et sa page s’ouvre sur lui.
+- L’ouverture coupe court à la boutique : l’écran s’éteint, la caisse tombe en grand dans une pièce noire, sa fente luit, et la caméra monte quand le couvercle pivote.
+- Un ruban droit de cartes glisse devant la caisse, qu’il laisse entière au-dessus de lui, et s’arrête sous un repère sur la carte que la caisse a donnée. Les cartes s’y suivent à un rythme égal, chacune avec son image.
+- Un seul bouton, « Ouvrir » puis « Récupérer ». La confirmation se ferme avant tout paiement, et aucune seconde caisse ne s’achète pendant une ouverture.
+- Pendant que la caisse attend, la fente de son couvercle s’allume quand la souris passe sur la caisse ou sur « Ouvrir », ou que le bouton est tenu, à la souris comme au clavier ; elle s’éteint doucement quand on s’en va ou qu’on relâche.
+- « Ouvrir » se presse dès que la pièce apparaît. Pressé pendant que la caisse tombe encore, l’appui est gardé : elle s’ouvre dès qu’elle est posée.
+- Une finition de tir qui sort de la caisse montre son image, entière et centrée, sur sa carte du ruban et sur sa carte de gain. Ses trois couleurs ne restent que lorsqu’aucune image n’existe.
+- Chaque objet gagné montre son image sur le ruban et sur sa carte : un skin son icône, un boost d’XP son parchemin, une pièce du soldat la pièce portée sur lui.
+- La boutique des skins d’armes se range par rareté, avec une seule liste déroulante pour choisir l’arme, « Toutes les armes » en tête.
+- Les skins se posent en cartes carrées plus petites, l’arme entière dedans ; un skin animé porte un triangle, un skin lumineux une étincelle.
+- Passer la souris sur une carte ne change rien : au repos comme au survol, elle montre la même image. Échap ramène d’un niveau en arrière.
+- « Skins personnage » montre tout en couleur, possédé ou non : chaque skin et chaque pièce. Ce qui ne vous appartient pas porte son prix, et « N pièces à acheter » sur un skin.
+- Les pièces s’achètent depuis la page de leur skin : une à une, ou le skin complet avec sa remise, toujours en deux clics. Les cartes gardent le compte des pièces que vous possédez.
+- Les trois coffres repris par les caisses quittent la carte du royaume : Place du Lion, Marché royal, Château royal, Arène et Cathédrale reçoivent désormais les coffres courants du jeu.
+- Les boosts d’XP s’achètent sur leur page et sortent des caisses : 30 minutes pour 200 ROY, 1 heure pour 350, 3 heures pour 900.
+- Un boost double l’XP des vagues et des éliminations pendant qu’il court, en temps réel, dès son lancement. Un seul à la fois : les autres attendent en réserve.
+- Une page « Boosts d’XP », ouverte depuis l’accueil et depuis la pause, liste vos boosts, leur réserve, et le temps restant de celui qui tourne. En partie, une ligne « XP ×2 » avec son compte à rebours reste sur l’écran.
+
+### Vestiaire
+
+- Le vestiaire ne montre que ce que vous possédez : les collections où vous avez au moins une pièce, et dedans seulement les skins dont vous tenez une pièce. Plus de cadenas, de prix, d’étiquette ni d’essai : tout est en couleur.
+- Dans une collection, cliquer sur un skin habille le soldat de vos pièces ; celles qui vous manquent laissent la place aux pièces de base.
+- Dans un emplacement, seules vos pièces sont proposées, avec « Aucun » ; un clic enfile la pièce.
+- Passer la souris sur un skin ou sur une pièce l’essaie sur le soldat.
+- Le vestiaire se lit en trois colonnes : à gauche les emplacements à changer, avec la pièce portée ; au milieu le soldat sur sa scène ; à droite les choix, « Aucun » en tête, puis vos pièces, celle portée entourée. Le bouton « Ma tenue » montre le soldat de la tête aux hanches et liste vos collections.
+- Sous un séparateur, l’onglet « Ma tenue » montre la tenue portée en entier, puis les collections pour la changer. Les cartes sont des images toutes prêtes : les listes s’affichent entières à l’ouverture.
+- Choisir un élément (casque, visage, haut, pantalon, gants, bottes, dos, écusson) tourne le soldat et le rapproche de cet endroit ; les cartes montrent chaque pièce en gros plan sur cette partie du corps. Le dos se voit de derrière.
+
+### Une seule partie à la fois
+
+- L’accueil propose l’un ou l’autre, jamais les deux : « Démarrer une partie » sans partie en cours, « Reprendre ma partie » avec une. La liste « Mes parties » disparaît.
+- Un joueur qui garde plusieurs parties choisit une seule fois laquelle il garde : « Choisir la partie à garder » les liste (vague, difficulté, score, date), un bouton « Garder » sur chacune, et l’avertissement « Les autres parties seront supprimées. Cette action est irréversible. » Rien n’est supprimé avant la confirmation.
+- La pause n’a plus « Abandonner » ni « Recommencer » : une partie ne finit que par une défaite ou une victoire.
+- « Quitter » garde la partie là où elle en est : « La partie reste enregistrée là où vous la laissez, à reprendre plus tard. » Elle est là à la connexion suivante.
+
+### Le Royaume
+
+- Le Royaume est une nouvelle carte, dessinée d’un seul tenant : le camp militaire et sa plateforme d’atterrissage au bord de la rivière, le pont qui mène aux remparts et à leur grande porte aux trois bannières, le marché royal, le quartier des habitations, l’usine d’armement, la zone militaire, les jardins du Royaume, puis le château et sa nef, où le roi dort sur son trône avec son tigre.
+- La nuit rouge dure toute la partie. Elle se lève quand le roi tombe : les bannières tournent au bleu, le ciel pâlit, et la caméra recule de la nef jusqu’au parvis du château avant de vous rendre la main.
+- Sous cette nuit, les bâtiments et les arbres portent seuls une ombre : les zombies et les soldats n’en ont pas.
+- L’avion n’emporte l’escouade que lorsque la carte de chacun est prête : personne ne manque le saut. Seul, l’hélicoptère attend de même.
+- Les pas et le vent sont ceux de la carte : la pierre du pont, le pavé du marché, la terre des jardins, le sol du château.
+- Le stand de tir de la zone militaire se joue : la touche d’action lève ou baisse les cibles, chaque cible tombée compte, et le score reste affiché près du levier.
+- La minimap et la grande carte ne dessinent que les murs : plus de toits ni de meubles par-dessus les rues.
+- L’accueil du jeu et les menus posent le nouveau Royaume en fond, vu du pont face à la porte.
+
+### Multijoueur
+
+- L’écran Multijoueur tient sur un seul écran, en trois grandes zones : « Héberger », « Rejoindre » et « Les parties ».
+- « Héberger » choisit Privé ou Public comme les difficultés du déploiement, puis « Créer le salon ».
+- « Rejoindre » prend le code donné par l’hôte. Si c’est celui du dernier salon joué, le bouton dit « Reprendre le salon ».
+- « Les parties » liste les salons publics, une ligne chacun : joueurs, état, et « Rejoindre ». La liste défile dans sa zone ; un salon privé n’y paraît jamais.
+- Sans salon public : « Aucun salon public », et « Créer un salon public », qui ouvre un salon en ligne ouvert à tous, et non une partie en solo.
+
+### En partie
+
+- Vous commencez chaque partie avec les deux armes de votre classe, leur rareté et leurs niveaux, chargeurs pleins.
+- Les coffres, l’armurerie, l’établi, la forge et le ravitaillement ne proposent que ce que votre niveau a ouvert.
+- Les trousses de soin et les grenades ne sont en vente à la station qu’à partir de leur niveau ; les munitions, toujours.
+- Au niveau 50, la carte du joueur dit « Prestige prêt » à la place de la barre d’XP.
+- L’inventaire, ouvert depuis la pause, reprend la page d’une arme du casier, en lecture seule : à gauche les armes portées, le couteau compris, la touche de l’emplacement en main ; l’arme en grand, qui tourne sous le curseur, avec son skin, sa carte, ses statistiques en barres et ses réglages.
+- L’onglet « Mods » liste vos mods, leur niveau sur leur maximum et ce qu’ils donnent.
+- La finition de tir portée dans la classe se voit sur vos tirs : l’éclat du canon, la trace et les rafales prennent ses couleurs.
+- Sous les deux onglets, une ligne comme à l’écran : niveau et XP, vie, bouclier, second souffle, ROY, grenades et soins. Aucun prix, rien à acheter.
+
+### Interface
+
+- Les commandes du jeu ont une même hauteur : un champ de texte et un bouton côte à côte s’alignent, pour le code d’un salon, dans les réglages comme dans la recherche du bestiaire.
+- Les boutons du jeu changent de forme : un bloc aux arêtes en relief, l’une éclairée, l’autre dans l’ombre, qui s’enfonce quand on le presse. Les coins coupés disparaissent.
+- Les accueils de la boutique, des caisses, du multijoueur et des classes du casier partagent une même tuile : pleine hauteur, l’image en grand au-dessus, le titre et la description en bas, le bouton sous eux, sur la plaque translucide et floutée du menu, avec les mêmes écarts partout.
+- Une puce des boosts d’XP reste en bas à droite de l’accueil et de la pause, dès que vous en tenez un ou qu’un tourne : le temps restant, ou le nombre en réserve ; un clic ouvre leur page.
+
+### Corrections
+
+- Après un achat que la banque ROY a refusé, tous les achats suivants du joueur échouaient jusqu’à un redémarrage du serveur : ils passent.
+- L’écran de seconde chance rend la souris : ses boutons répondent du premier clic, et le jeu la reprend après l’achat. Le bandeau du second souffle ne s’affiche plus dessous.
+- Sous le parachute, la touche de changement de vue fonctionne : en première personne vous voyez votre corps et votre tenue, en troisième personne une caméra qui vous suit.
+- Les skins d’armes s’affichent entiers sur leurs cartes, sans être coupés.
+- Sur « Changer l’arme » du casier, l’arme qui tourne sous la souris reste dans l’image de la carte : elle ne recouvre plus le nom, ni la mention « Commune », ni « Équipée ».
+- Dans la boutique des skins d’armes, l’arme qui tourne sous la souris reste pareillement dans l’image de la carte : elle ne traverse plus le nom ni le prix.
+- Les listes du vestiaire ne se chargent plus par tranches : elles sont là dès l’ouverture de la page.
+- Sept skins lumineux affichaient des taches gris-bleu ou saumon sur l’arme en jeu et sur sa page, alors que leur carte était juste : Casino Royal, Roi de cœur, Diamant, Émeraude, Lame du Roi, Lion Royal et Ornement Royal. Leur lueur est à sa place : Casino Royal est rouge et or, avec sa lueur crème sur le chargeur, la culasse et la carcasse.
+- Dans l’onglet « Apparences » du casier, l’étiquette de rareté recouvrait l’image des cartes : l’image commence désormais sous l’étiquette et les signes.
+- La page d’une arme du casier tient à toutes les largeurs, sur ses deux onglets, sans défilement vers le côté : la colonne de droite reste entière sur un petit écran.
+- Sur les tuiles de la boutique, l’arme et la caisse touchaient ou dépassaient les bords de la tuile selon la taille de la fenêtre, la caisse coupée des quatre côtés sur une fenêtre étroite. Elles restent entières, avec de l’air autour, à toute taille.
+- Le compte des ROY de la barre du haut suit l’achat d’une caisse. Dans l’ouverture, le parchemin d’un boost reste dans sa carte.
+- Dans la boutique, les listes de skins d’armes et de skins personnage retrouvent leur présentation d’avant ; sur un petit écran, les cartes se posent sur deux rangées.
+
 ## [0.6.0] - 2026-12-30
 
 ### À retenir

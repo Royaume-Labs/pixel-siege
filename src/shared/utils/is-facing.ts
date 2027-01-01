@@ -7,7 +7,7 @@ const AT_FEET = 1
  * Whether a player looking along `yaw` (forward = `(-sin, -cos)`) designates
  * the thing at `(dx, dz)` from them. Without a yaw, anything counts.
  */
-export function isFacing(yaw: number | undefined, dx: number, dz: number) {
+export const isFacing = (yaw: number | undefined, dx: number, dz: number) => {
   if (yaw === undefined) return true
 
   const distance = Math.hypot(dx, dz)

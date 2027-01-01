@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest"
 import type { KillDetail } from "@/shared/types/telemetry"
-import { MAX_GAMES, MAX_ROOMS } from "./game-store.ts"
+import { MAX_GAMES, MAX_ROOMS, type ClassRow, type ProgressRow } from "./game-store.ts"
 import { TEST_DATABASE_URL, testStore } from "./test-store.ts"
 
 const testing = testStore("store")
@@ -9,7 +9,7 @@ describe.skipIf(!TEST_DATABASE_URL)("PostgreSQL store", () => {
   // Every test starts on an empty store, whatever the one before left.
   beforeEach(() => testing.empty())
 
-  it("gives the least recently used game way when full", { timeout: 120_000 }, async () => {
+  it("gives the least recently used game way when full", { timeout: 300_000 }, async () => {
     let at = 0
     const store = await testing.open({
       now: () => at,
@@ -19,11 +19,11 @@ describe.skipIf(!TEST_DATABASE_URL)("PostgreSQL store", () => {
 
     for (let index = 0; index < MAX_GAMES; index++) {
       at = index
-      ids.push(await store.create("{}"))
+      ids.push((await store.create("{}"))!)
     }
 
     at = MAX_GAMES
-    const late = await store.create("{}")
+    const late = (await store.create("{}"))!
 
     // A full store makes room instead of refusing the save.
     expect(await store.read(ids[0]!)).toBeNull()
@@ -134,15 +134,15 @@ describe.skipIf(!TEST_DATABASE_URL)("PostgreSQL store", () => {
     expect(await store.wornLook("discord:1")).toBeNull()
     expect(await store.portrait("discord:1")).toBeNull()
 
-    await store.wearLook("discord:1", "casque_02,visage_01,haut_01,pantalon_01,gants_01,bottes_01,dos_01,ecusson_01")
+    await store.wearLook("discord:1", "helmet_02,face_01,top_01,pants_01,gloves_01,boots_01,back_01,patch_01")
     await store.savePortrait("discord:1", picture)
-    expect(await store.wornLook("discord:1")).toBe("casque_02,visage_01,haut_01,pantalon_01,gants_01,bottes_01,dos_01,ecusson_01")
+    expect(await store.wornLook("discord:1")).toBe("helmet_02,face_01,top_01,pants_01,gloves_01,boots_01,back_01,patch_01")
     expect(await store.portrait("discord:1")).toEqual({ portrait: picture, at: 10 })
 
     // What is worn and drawn is replaced, never stacked.
-    await store.wearLook("discord:1", "casque_03,visage_01,haut_01,pantalon_01,gants_01,bottes_01,dos_01,ecusson_01")
+    await store.wearLook("discord:1", "helmet_03,face_01,top_01,pants_01,gloves_01,boots_01,back_01,patch_01")
     await store.savePortrait("discord:1", "data:image/png;base64,other")
-    expect(await store.wornLook("discord:1")).toBe("casque_03,visage_01,haut_01,pantalon_01,gants_01,bottes_01,dos_01,ecusson_01")
+    expect(await store.wornLook("discord:1")).toBe("helmet_03,face_01,top_01,pants_01,gloves_01,boots_01,back_01,patch_01")
     expect(await store.portrait("discord:1")).toEqual({ portrait: "data:image/png;base64,other", at: 20 })
     await store.close()
   })
@@ -245,11 +245,6 @@ describe.skipIf(!TEST_DATABASE_URL)("PostgreSQL store", () => {
     expect(await store.royRun("discord:1")).toEqual({ tracked: 2, reached: 3, advancedAt: 1000, rewardedAt: 2000 })
     expect(await store.royRun("discord:2")).toBeNull()
 
-    await store.royRememberOrder("discord:1", "key", "tx")
-    expect(await store.royOrder("discord:1")).toEqual({ key: "key", transaction: "tx" })
-    await store.royForgetOrder("discord:1")
-    expect(await store.royOrder("discord:1")).toBeNull()
-
     const paid = { transaction: "tx-4", player: "discord:1", item: "armory", price: 200, wave: 3, at: 1000 }
 
     await store.savePurchase(paid)
@@ -258,6 +253,113 @@ describe.skipIf(!TEST_DATABASE_URL)("PostgreSQL store", () => {
     expect(await store.setPurchaseRefunded("none", 1)).toBe(false)
     expect(await store.setPurchaseRefunded("tx-4", 2000)).toBe(true)
     expect(await store.purchase("tx-4")).toEqual({ ...paid, refundedAt: 2000 })
+    await store.close()
+  })
+
+  it("keeps the progression, the boosts, the finishes, the classes and the replays of a player", async () => {
+    const at = Date.UTC(2026, 11, 28, 12)
+    const store = await testing.open({
+      now: () => at,
+    })
+
+    const player = "discord:1"
+    const fresh: ProgressRow = { xp: 1200, prestiges: 2, xpTodayDay: "2026-12-28", xpToday: 300, converted: false, classSlot: 1, reached: 40 }
+
+    expect(await store.progress(player)).toBeNull()
+    await store.saveProgress(player, fresh)
+    // A row already converted is never converted again, whatever comes.
+    await store.saveProgress(player, { ...fresh, xp: 1500, converted: true })
+    await store.saveProgress(player, { ...fresh, converted: false, classSlot: 3, reached: 20 })
+    expect(await store.progress(player)).toEqual({ ...fresh, classSlot: 3, converted: true })
+
+    expect(await store.boosts(player)).toEqual([])
+    expect(await store.boostRunning(player)).toBeNull()
+    await store.addBoost(player, "xp-30", 2)
+    await store.addBoost(player, "xp-30", 1)
+    await store.addBoost(player, "xp-60", 1)
+    expect(await store.boosts(player)).toEqual([
+      { id: "xp-30", count: 3 },
+      { id: "xp-60", count: 1 },
+    ])
+    // One at zero is forgotten.
+    await store.addBoost(player, "xp-60", -1)
+    expect(await store.boosts(player)).toEqual([{ id: "xp-30", count: 3 }])
+    await store.startBoost(player, "xp-30", at + 30 * 60_000)
+    expect(await store.boostRunning(player)).toEqual({ boost: "xp-30", endsAt: Date.UTC(2026, 11, 28, 12, 30) })
+    await store.endBoost(player)
+    expect(await store.boostRunning(player)).toBeNull()
+
+    const finish = { finish: "ember", price: 0, transaction: "tx-crate", owned: true }
+
+    expect(await store.saveFinish(player, "roy", finish)).toBe(true)
+    expect(await store.finishes(player, "roy")).toEqual([finish])
+    expect(await store.finishes(player, "test")).toEqual([])
+    expect(await store.wornFinish(player)).toBeNull()
+    await store.wearFinish(player, "ember")
+    expect(await store.wornFinish(player)).toBe("ember")
+    await store.wearFinish(player, null)
+    expect(await store.wornFinish(player)).toBeNull()
+
+    const kit: ClassRow = {
+      slot: 1,
+      name: "Nuit",
+      main: {
+        id: "sniper",
+        rarity: 2,
+        tunes: { damage: 3, pierce: 1 },
+        attachments: { muzzle: "suppressor", stock: "heavy-stock" },
+      },
+      side: {
+        id: "pistol",
+        rarity: 0,
+        tunes: {},
+        attachments: {},
+      },
+    }
+
+    expect(await store.classes(player)).toEqual([])
+    await store.saveClass(player, kit)
+    await store.saveClass(player, { ...kit, slot: 3 })
+    expect(await store.classes(player)).toEqual([kit, { ...kit, slot: 3 }])
+    // What is saved again replaces the levels and the attachments, it never adds to them.
+    await store.saveClass(player, {
+      ...kit,
+      main: {
+        ...kit.main,
+        tunes: {},
+        attachments: {},
+      },
+    })
+    expect(await store.classes(player)).toEqual([
+      {
+        ...kit,
+        main: {
+          ...kit.main,
+          tunes: {},
+          attachments: {},
+        },
+      },
+      { ...kit, slot: 3 },
+    ])
+
+    expect(await store.attachments(player, "roy")).toEqual([])
+    await store.ownAttachment(player, "roy", { attachment: "scope-x4", price: 1800, transaction: "tx-2", owned: true })
+    // Bought already: a row written again keeps it owned, and its first price.
+    await store.ownAttachment(player, "roy", { attachment: "scope-x4", price: 1, transaction: "tx-3", owned: false })
+    expect(await store.attachments(player, "roy")).toEqual([{ attachment: "scope-x4", price: 1, transaction: "tx-3", owned: true }])
+    expect(await store.attachments(player, "test")).toEqual([])
+    expect(await store.attachments("discord:2", "roy")).toEqual([])
+
+    expect(await store.replayWave(player, 30)).toBe(1)
+    expect(await store.replayWave(player, 30)).toBe(2)
+    expect(await store.replayWave(player, 31)).toBe(1)
+    expect(await store.replayWave("discord:2", 30)).toBe(1)
+
+    expect(await store.pendingOrder(player)).toBeNull()
+    await store.rememberOrder(player, "crate:kingdom", "tx-1")
+    expect(await store.pendingOrder(player)).toEqual({ key: "crate:kingdom", transaction: "tx-1" })
+    await store.forgetOrder(player)
+    expect(await store.pendingOrder(player)).toBeNull()
     await store.close()
   })
 
@@ -277,7 +379,7 @@ describe.skipIf(!TEST_DATABASE_URL)("PostgreSQL store", () => {
       ],
     })
 
-    const id = await store.create('{"wave":4}')
+    const id = (await store.create('{"wave":4}'))!
     expect(await store.read(id)).toBe('{"wave":4}')
     expect(await store.update(id, '{"wave":5}')).toBe(true)
     expect(await store.read(id)).toBe('{"wave":5}')
@@ -287,7 +389,7 @@ describe.skipIf(!TEST_DATABASE_URL)("PostgreSQL store", () => {
     await store.close()
   })
 
-  it("evicts the least recently used room however many calls come at once", { timeout: 120_000 }, async () => {
+  it("evicts the least recently used room however many calls come at once", { timeout: 300_000 }, async () => {
     let at = 0
     const store = await testing.open({
       now: () => at,

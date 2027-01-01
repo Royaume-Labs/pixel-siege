@@ -3,10 +3,11 @@
  * stands in for a model that is still loading. Read-only over what it is given.
  */
 import * as THREE from "three"
-import { clone } from "three/examples/jsm/utils/SkeletonUtils.js"
 
 import { CHEST_SHAPE, chestModel, chestStyle, ITEM_MODELS, type ChestShape, type ChestStyle } from "@/game/data/loot-models"
-import type { GltfResource } from "@/game/render/model-loader"
+import { filedAssetId } from "@/game/render/asset-registry"
+import { loadFailed, type LoadFailures } from "@/game/render/failed-load"
+import type { ModelInstance, ModelSource } from "@/game/render/model-factory"
 import { chestFloor } from "@/game/world/loot-ground"
 
 /** Past this distance loot is not worth a draw call. */
@@ -54,8 +55,8 @@ export interface LootViewSource {
 
 export interface LootViewOptions {
   heightAt: (x: number, z: number) => number
-  /** Absent without a browser: boxes stand in. */
-  load?: (name: string) => Promise<GltfResource>
+  /** The models of the game; absent without a browser, boxes stand in. */
+  models?: ModelSource
 }
 
 /** A weapon found in an open chest, for the view of the weapons lying. */
@@ -74,15 +75,17 @@ interface Shown {
   clips?: Map<string, THREE.AnimationAction>
   /** Ground a chest rests on, found once: it never moves. */
   floor?: number
+  /** The model, once it came; its stand-in box is gone then. */
+  model: ModelInstance | null
 }
 
-export class LootView {
+export class LootView implements LoadFailures {
   readonly group = new THREE.Group()
+  loadError: unknown = null
   /** Refreshed by `update`. */
   readonly weapons: ShownWeapon[] = []
   readonly #options: LootViewOptions
   readonly #shown = new Map<string, Shown>()
-  readonly #models = new Map<string, Promise<GltfResource>>()
   readonly #seen = new Set<string>()
   readonly #box = new THREE.BoxGeometry(0.4, 0.3, 0.4)
   /** The box of each chest, while its model is on its way. */
@@ -165,19 +168,20 @@ export class LootView {
       content.rotation.y = this.#angle
     }
 
-    for (const [key, { group }] of this.#shown) {
+    for (const [key, shown] of this.#shown) {
       if (this.#seen.has(key)) continue
 
-      this.group.remove(group)
-      this.#shown.delete(key)
+      this.#hide(key, shown)
     }
   }
 
   dispose() {
     this.group.removeFromParent()
     this.group.clear()
+
+    for (const shown of this.#shown.values()) shown.model?.dispose()
+
     this.#shown.clear()
-    this.#models.clear()
     this.#box.dispose()
 
     for (const box of this.#boxes.values()) box.dispose()
@@ -195,31 +199,37 @@ export class LootView {
     return box
   }
 
+  #hide(key: string, shown: Shown) {
+    this.group.remove(shown.group)
+    this.#shown.delete(key)
+    shown.model?.dispose()
+  }
+
   #show(key: string, model: string, shape?: ChestShape): Shown {
     this.#seen.add(key)
     let shown = this.#shown.get(key)
 
     if (shown) return shown
 
-    shown = { group: new THREE.Group(), state: "" }
+    shown = { group: new THREE.Group(), state: "", model: null }
     this.#shown.set(key, shown)
     this.group.add(shown.group)
-    const { load } = this.#options
     const standIn = new THREE.Mesh(this.#standInBox(model, shape), this.#standIn)
     // The middle of the box over the pivot of the model; the box of a pickup sits on its group.
     standIn.position.y = shape ? shape.height / 2 - shape.base : 0.15
     shown.group.add(standIn)
 
-    if (!load) return shown
+    const { models } = this.#options
 
-    let loading = this.#models.get(model)
-    if (!loading) this.#models.set(model, (loading = load(model)))
+    if (!models) return shown
+
     const target = shown
-    loading
-      .then((gltf) => {
-        if (this.#shown.get(key) !== target) return
+    models.create(filedAssetId(`loot/${model}`)).then(
+      (instance) => {
+        // Gone from sight while its model was on its way.
+        if (this.#shown.get(key) !== target) return instance.dispose()
 
-        const object = clone(gltf.scene)
+        const { object, animations } = instance
         object.traverse((node) => {
           node.castShadow = true
           // Seen from its side or from afar, a chest must not vanish on a wrong bounding box.
@@ -227,24 +237,26 @@ export class LootView {
         })
         target.group.remove(standIn)
         target.group.add(object)
+        target.model = instance
 
-        if (!gltf.animations?.length) return
+        if (!animations.length) return
 
         const mixer = new THREE.AnimationMixer(object)
         target.mixer = mixer
-        target.clips = new Map(gltf.animations.map((clip) => [clip.name, mixer.clipAction(clip)]))
+        target.clips = new Map(animations.map((clip) => [clip.name, mixer.clipAction(clip)]))
         // Posed again at the next frame.
         target.state = ""
-      })
-      .catch((error: unknown) => console.warn(error))
+      },
+      (error: unknown) => loadFailed(this, `the ${model} loot`, error),
+    )
     return shown
   }
 
   /** `closed` loops on `idle`, then `opening` and `open`; an emptied chest stays open. */
   #pose(shown: Shown, state: string, openSeconds: number) {
-    const clips = shown.clips
+    const { clips, mixer } = shown
 
-    if (!clips) return
+    if (!clips || !mixer) return
 
     const name = state === "emptied" ? "open" : state === "closed" && clips.has("idle") ? "idle" : state
     const action = clips.get(name)
@@ -252,7 +264,7 @@ export class LootView {
     if (!action || shown.state === name) return
 
     shown.state = name
-    shown.mixer!.stopAllAction()
+    mixer.stopAllAction()
     action.reset()
     if (name === "idle") action.setLoop(THREE.LoopRepeat, Infinity)
     else {

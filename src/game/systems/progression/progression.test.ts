@@ -1,14 +1,13 @@
 import { BOSS } from "@/game/data/boss"
-import { MODS, modOf } from "@/game/data/mods"
+import { MOD_EFFECTS, MODS, modOf } from "@/game/data/mods"
 import { WAVES } from "@/game/data/waves"
-import { MOD_TIMERS } from "@/game/data/loot"
 import { describe, expect, it } from "vitest"
 import { EventBus } from "@/game/core/event-bus"
 import { hashSeed, SeededRandom } from "@/game/core/rng"
 import { DIFFICULTIES } from "@/game/data/difficulties"
 import { Player } from "@/game/entities/player/player"
 import { createWeaponRegistry } from "@/game/weapons/weapon-arsenal"
-import { bigMagMultiplier, damageMultiplier, fireRateMultiplier, hasMod, modEntry, modLevel, recoilMultiplier } from "@/game/weapons/weapon-modifiers"
+import { bigMagMultiplier, damageMultiplier, dashCooldownOf, fireRateMultiplier, hasMod, modEntry, modLevel, recoilMultiplier } from "@/game/weapons/weapon-modifiers"
 import { EnemySystem } from "@/game/systems/enemies/enemy-system"
 import { createBoxWorld } from "@/game/systems/player/player-test-world"
 import { pickWeaponId, rollChestContent, rollEnemyDrop, rollRarity } from "@/game/systems/progression/loot-rolls"
@@ -23,7 +22,7 @@ const stream = (seed: string) => {
   return () => rng.next()
 }
 
-function setup({ playerCount = 1 } = {}) {
+const setup = ({ playerCount = 1 } = {}) => {
   const events = new EventBus()
   const world = createBoxWorld()
   const weapons = createWeaponRegistry()
@@ -248,6 +247,33 @@ describe("waves", () => {
     expect(progression.wave).toBe(2)
   })
 
+  it("follows a difficulty set during the run: the wave under way keeps its own, the next one and the points are the new one's", () => {
+    const { progression, events, clearWave } = setup()
+    const sizes: number[] = []
+    events.on(PROGRESSION_EVENTS.WAVE_STARTED, (payload) => {
+      sizes.push((payload as { enemies: number }).enemies)
+    })
+
+    progression.start()
+    progression.setDifficulty(DIFFICULTIES.hard)
+    clearWave()
+    progression.chooseMod(progression.offer[0].id)
+
+    for (let i = 0; i <= WAVES.breakTime / DT; i++) progression.update(DT)
+
+    for (let i = 0; i < 2 / DT; i++) progression.update(DT)
+
+    expect(progression.wave).toBe(2)
+    // Wave 1 was drawn under Normal, wave 2 under Hard: a quarter more enemies than that wave under Normal.
+    expect(sizes).toHaveLength(2)
+    expect(sizes[0]).toBe(waveQueue(1, DIFFICULTIES.normal.count, stream("size")).length)
+    expect(sizes[1]).toBe(Math.round(waveQueue(2, DIFFICULTIES.normal.count, stream("size")).length * DIFFICULTIES.hard.count))
+
+    const before = progression.score
+    progression.addScore(100)
+    expect(progression.score - before).toBe(150)
+  })
+
   it("keeps at most the live cap of enemies alive", () => {
     const { progression, enemies } = setup()
     progression.start(100)
@@ -302,11 +328,6 @@ describe("waves", () => {
     // Outside a break, the beacon calls nothing.
     expect(progression.call({ x: 0, y: 0, z: 0 })).toBeNull()
     expect(storms).toHaveLength(1)
-  })
-
-  it("refuses a mod that is not on offer", () => {
-    const { progression } = setup()
-    expect(() => progression.chooseMod("hawk")).toThrow(RangeError)
   })
 })
 
@@ -369,10 +390,15 @@ describe("mods and shield", () => {
     expect(fireRateMultiplier(["rapidfire:2", "overdrive"])).toBeCloseTo(1 / (1.18 ** 2 * 1.1))
   })
 
-  it("shortens the dash cooldown", () => {
+  it("shortens the dash cooldown, and keeps it short through a second wind", () => {
     const { progression, player } = setup()
     progression.applyMod("dashplus")
-    expect(player.movement.dashCooldown).toBe(1.4)
+    expect(dashCooldownOf(player.mods)).toBe(1.4)
+
+    // Standing again from a second wind resets the body, not the mods: the dash stays short.
+    player.winds = 1
+    player.revive()
+    expect(dashCooldownOf(player.mods)).toBe(1.4)
   })
 
   it("shortens the shield cooldown by the level of shieldplus", () => {
@@ -382,7 +408,7 @@ describe("mods and shield", () => {
     expect(player.mods).toEqual(["shieldplus:2"])
     player.shieldT = DT
     progression.update(DT)
-    expect(player.shieldCd).toBeCloseTo(12 * MOD_TIMERS.shieldCooldownFactor ** 2)
+    expect(player.shieldCd).toBeCloseTo(12 * MOD_EFFECTS.shieldplus.recharge ** 2)
   })
 
   it("heals a point a second per level of regen", () => {
@@ -457,13 +483,6 @@ describe("LootSystem", () => {
     loot.update(1)
     expect(progression.score).toBe(250)
     expect(loot.chestNear({ x: 0, z: 0 })).toBeNull()
-  })
-
-  it("accepts new reward types and refuses duplicates", () => {
-    const { loot } = setup()
-    loot.registerReward("pickup", "coin", ({ addScore }) => addScore(1))
-    expect(() => loot.spawnPickup("coin", 9, 9)).not.toThrow()
-    expect(() => loot.registerReward("chest", "ammo", () => {})).toThrow(RangeError)
   })
 
   it("leaves the two heavy drops of a heavy zombie", () => {

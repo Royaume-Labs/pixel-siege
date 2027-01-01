@@ -24,7 +24,7 @@ const CONTRACTS = Object.freeze({
   [CAPABILITY_KINDS.PAYLOAD]: ["apply"],
 })
 
-function assertNonEmptyString(value: unknown, label: string) {
+const assertNonEmptyString = (value: unknown, label: string) => {
   if (typeof value !== "string" || value.length === 0) {
     throw new TypeError(`${label} must be a non-empty string`)
   }

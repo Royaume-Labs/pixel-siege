@@ -6,21 +6,14 @@
  * visible to whoever plays with them.
  */
 import type { IncomingMessage, ServerResponse } from "node:http"
+import type { PortraitStore } from "./game-store.ts"
 
 const ROUTE = /^\/api\/portraits\/(\d+)\.png$/
 /** A day: the address carries the version of the picture, so it may be kept that long. */
 const CACHE_SECONDS = 24 * 60 * 60
 
-/** What the portraits need from the store. */
-export interface PortraitStore {
-  portrait(player: string): Promise<{
-    portrait: string
-    at: number
-  } | null>
-}
-
-export function createPortraitApi(store: PortraitStore) {
-  async function answer(request: IncomingMessage, response: ServerResponse, id: string) {
+export const createPortraitApi = (store: PortraitStore) => {
+  const answer = async (request: IncomingMessage, response: ServerResponse, id: string) => {
     const found = await store.portrait(`discord:${id}`)
 
     if (!found) return void response.writeHead(404).end()

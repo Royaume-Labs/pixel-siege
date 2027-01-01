@@ -58,6 +58,28 @@ export const ENEMY_TUNING = deepFreeze({
   /** Seconds spent that far before a zombie is brought back. */
   farRelocate: 6,
   /**
+   * Seconds a zombie stays within `stillRadius` metres of where it stood, a
+   * player out of its reach and beyond the ring it would come up in, before
+   * it is brought back: whatever it does at a wall, pushing, sidestepping or
+   * turning, nobody waits there. Nearer, it waits its turn behind the others.
+   */
+  stillRelocate: 6,
+  stillRadius: 1,
+  /**
+   * Seconds without getting `relocateProgress` metres closer to a player,
+   * beyond a blow's reach and while touching the world, before a zombie is
+   * brought back: one that slides along a wall towards the player and away
+   * again, never reaching them, does not stay at it.
+   */
+  hoverRelocate: 15,
+  /**
+   * Seconds a zombie spends where no player comes to it, off the ground one
+   * walks or behind what the map gives no way through, before it is brought back.
+   */
+  lostRelocate: 3,
+  /** Metres over the floor under it a body stands before it counts as on a roof. */
+  roofRise: 1.5,
+  /**
    * Ring around the player a zombie is brought back into: nearer than where
    * waves come up, so that it is seen at once, far enough to be met.
    */
@@ -70,6 +92,4 @@ export const ENEMY_TUNING = deepFreeze({
   corpseTime: 1.6,
   playerInvulnerability: 0.25,
   playerHurtTime: 0.45,
-  hardenedDamageFactor: 0.75,
-  vampireHeal: 8,
 })

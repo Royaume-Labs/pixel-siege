@@ -34,7 +34,7 @@ export interface DiscordUser {
 
 const AVATAR_PIXELS = 32
 
-function avatarUrl(id: string, hash: string | null | undefined) {
+const avatarUrl = (id: string, hash: string | null | undefined) => {
   if (hash) {
     return `${CDN_URL}/avatars/${id}/${hash}.png?size=${AVATAR_PIXELS}`
   }
@@ -44,7 +44,7 @@ function avatarUrl(id: string, hash: string | null | undefined) {
 }
 
 /** @returns `null` when sign-in is not configured: the game is then open. */
-export function discordConfig(env: Record<string, string | undefined>): DiscordConfig | null {
+export const discordConfig = (env: Record<string, string | undefined>): DiscordConfig | null => {
   const clientId = env.DISCORD_CLIENT_ID
   const clientSecret = env.DISCORD_CLIENT_SECRET
   const publicUrl = env.PUBLIC_URL?.replace(/\/+$/, "")
@@ -58,7 +58,7 @@ export function discordConfig(env: Record<string, string | undefined>): DiscordC
   return { clientId, clientSecret, publicUrl }
 }
 
-function cookie(request: IncomingMessage, name: string) {
+const cookie = (request: IncomingMessage, name: string) => {
   for (const part of request.headers.cookie?.split(";") ?? []) {
     const [key, ...value] = part.trim().split("=")
 
@@ -68,7 +68,7 @@ function cookie(request: IncomingMessage, name: string) {
   return undefined
 }
 
-export function createDiscordAuth(config: DiscordConfig | null, secret: string, { fetch: send = fetch, now = Date.now } = {}) {
+export const createDiscordAuth = (config: DiscordConfig | null, secret: string, { fetch: send = fetch, now = Date.now } = {}) => {
   const sign = (payload: string) => createHmac("sha256", secret).update(`discord-session:${payload}`).digest("base64url")
 
   const setCookie = (name: string, value: string, maxAge: number) =>
@@ -92,7 +92,7 @@ export function createDiscordAuth(config: DiscordConfig | null, secret: string, 
 
   const allows = (request: IncomingMessage) => !config || userOf(request) !== null
 
-  async function member({ clientId, clientSecret, publicUrl }: DiscordConfig, code: string): Promise<DiscordUser> {
+  const member = async ({ clientId, clientSecret, publicUrl }: DiscordConfig, code: string): Promise<DiscordUser> => {
     const token = await send(`${API_URL}/oauth2/token`, {
       method: "POST",
       body: new URLSearchParams({
@@ -130,7 +130,7 @@ export function createDiscordAuth(config: DiscordConfig | null, secret: string, 
     response.writeHead(302, { Location: location, "Set-Cookie": cookies, "Cache-Control": "no-store" }).end()
   }
 
-  async function finishSignIn(settings: DiscordConfig, request: IncomingMessage, response: ServerResponse, query: URLSearchParams) {
+  const finishSignIn = async (settings: DiscordConfig, request: IncomingMessage, response: ServerResponse, query: URLSearchParams) => {
     const state = cookie(request, STATE_COOKIE)
     const code = query.get("code")
     const forgetState = setCookie(STATE_COOKIE, "", 0)

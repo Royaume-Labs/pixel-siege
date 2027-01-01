@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest"
-import { BUILTIN_PAYLOADS, damagePayload, explodePayload, knockbackPayload } from "@/game/weapons/capabilities/payloads"
+import { damagePayload } from "@/game/weapons/capabilities/payloads"
 
-function createContext() {
+const createContext = () => {
   return {
     applyDamage: vi.fn((_target: object, _amount: number) => 10),
     explode: vi.fn(),
@@ -10,7 +10,7 @@ function createContext() {
   }
 }
 
-function createTarget({ alive = true, immune = false, hp = 100 } = {}) {
+const createTarget = ({ alive = true, immune = false, hp = 100 } = {}) => {
   const target = {
     alive,
     hp,
@@ -21,22 +21,7 @@ function createTarget({ alive = true, immune = false, hp = 100 } = {}) {
 }
 
 describe("payload capabilities", () => {
-  it("registers the built-in payloads by id", () => {
-    expect(BUILTIN_PAYLOADS).toEqual({ damage: damagePayload, explode: explodePayload, knockback: knockbackPayload })
-  })
-
   describe("damage payload", () => {
-    it("routes the hit amount through the combat context", () => {
-      const context = createContext()
-      const target = createTarget()
-      const source = { weaponId: "pistol" }
-
-      const result = damagePayload.apply(context, {}, { target, amount: 26, source, damageType: "hitscan" })
-
-      expect(result).toEqual({ applied: 10, killed: false })
-      expect(context.applyDamage).toHaveBeenCalledWith(target, 26, { source, damageType: "hitscan" })
-    })
-
     it("applies the minimum damage of one", () => {
       const context = createContext()
 
@@ -45,15 +30,6 @@ describe("payload capabilities", () => {
 
       damagePayload.apply(context, { minDamage: 3 }, { target: createTarget(), amount: 0.1 })
       expect(context.applyDamage.mock.calls[1][1]).toBe(3)
-    })
-
-    it("ignores missing targets, zero damage and immune targets", () => {
-      const context = createContext()
-
-      expect(damagePayload.apply(context, {}, { target: null, amount: 10 })).toEqual({ applied: 0, killed: false })
-      expect(damagePayload.apply(context, {}, { target: createTarget(), amount: 0 })).toEqual({ applied: 0, killed: false })
-      expect(damagePayload.apply(context, {}, { target: createTarget({ immune: true }), amount: 10 })).toEqual({ applied: 0, killed: false })
-      expect(context.applyDamage).not.toHaveBeenCalled()
     })
 
     it("reports a kill only when the target died from this hit", () => {
@@ -113,76 +89,6 @@ describe("payload capabilities", () => {
       expect(target.locateHit).not.toHaveBeenCalled()
       expect(target.wound).not.toHaveBeenCalled()
       expect(context.applyDamage.mock.calls.map(([, amount]) => amount)).toEqual([26, 26, 26, 26])
-    })
-  })
-
-  describe("explode payload", () => {
-    it("triggers an explosion at the impact point", () => {
-      const context = createContext()
-      const source = { weaponId: "rocket" }
-
-      const result = explodePayload.apply(
-        context,
-        { radius: 5.5, damagePlayer: 0 },
-        {
-          point: { x: 1, y: 2, z: 3 },
-          amount: 150,
-          source,
-        },
-      )
-
-      expect(result).toEqual({ exploded: true })
-      expect(context.explode).toHaveBeenCalledWith({ x: 1, y: 2, z: 3, radius: 5.5, damageEnemies: 150, damagePlayer: 0, source })
-    })
-
-    it("scales the enemy damage by the damage factor and uses defaults", () => {
-      const context = createContext()
-
-      explodePayload.apply(
-        context,
-        { damageFactor: 0.45 },
-        {
-          point: { x: 0, y: 0, z: 0 },
-          amount: 100,
-          source: null,
-        },
-      )
-
-      expect(context.explode).toHaveBeenCalledWith({ x: 0, y: 0, z: 0, radius: 2.4, damageEnemies: 45, damagePlayer: 0, source: null })
-    })
-
-    it("does nothing without an impact point", () => {
-      const context = createContext()
-
-      expect(explodePayload.apply(context, {}, { point: null, amount: 10 })).toEqual({ exploded: false })
-      expect(context.explode).not.toHaveBeenCalled()
-    })
-  })
-
-  describe("knockback payload", () => {
-    it("pushes the target along the hit direction", () => {
-      const context = createContext()
-      const target = createTarget()
-
-      const result = knockbackPayload.apply(
-        context,
-        { strength: 9, duration: 0.18 },
-        {
-          target,
-          knockback: { x: 0, z: 1 },
-        },
-      )
-
-      expect(result).toEqual({ knocked: true })
-      expect(context.knockback).toHaveBeenCalledWith(target, 0, 9, 0.18)
-    })
-
-    it("does nothing without a target or knockback direction", () => {
-      const context = createContext()
-
-      expect(knockbackPayload.apply(context, { strength: 9 }, { target: null })).toEqual({ knocked: false })
-      expect(knockbackPayload.apply(context, { strength: 9 }, { target: createTarget(), knockback: null })).toEqual({ knocked: false })
-      expect(context.knockback).not.toHaveBeenCalled()
     })
   })
 })

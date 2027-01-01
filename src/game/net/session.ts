@@ -58,6 +58,8 @@ export type SessionMessage =
   | {
       type: "peer-joined"
       id: number
+      /** Their name as the sign-in knows them; absent for one who is not signed in. */
+      name?: string
     }
   | {
       type: "peer-left"
@@ -74,6 +76,8 @@ export type SessionMessage =
 export interface Session {
   /** Skins the server says the player of this seat wears. */
   skinsOf(seat: number): SkinLoadout
+  /** The name of the player of a seat, as the sign-in knows them; `null` for one who is not signed in. */
+  nameOf(seat: number): string | null
   /** Code others join with; `null` outside a session. */
   readonly code: string | null
   /** The seat of this player within the session. */

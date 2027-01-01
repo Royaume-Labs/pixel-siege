@@ -25,7 +25,7 @@ const shown = (value: string) => (/^[^\s"=]+$/.test(value) ? value : `"${value.r
 /** Names that never go on a line, whatever their value. */
 const SECRET = /secret|token|password|receipt|api_?key|authorization|cookie/i
 
-export function createLog({ now = Date.now, write = (line) => process.stdout.write(`${line}\n`) }: LogOptions = {}): Log {
+export const createLog = ({ now = Date.now, write = (line) => process.stdout.write(`${line}\n`) }: LogOptions = {}): Log => {
   return (event, fields = {}) => {
     const said = Object.entries(fields)
       .filter(([name, value]) => value !== undefined && value !== null && !SECRET.test(name))

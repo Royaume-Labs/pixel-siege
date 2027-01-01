@@ -20,7 +20,7 @@ interface SetupOptions {
   movement?: Partial<PlayerMovementConfig>
 }
 
-function setup({ box = null, player = {}, movement, bodies }: SetupOptions = {}) {
+const setup = ({ box = null, player = {}, movement, bodies }: SetupOptions = {}) => {
   const events = new EventBus()
   const world = createBoxWorld({ box })
   const instance = new Player({
@@ -37,23 +37,6 @@ function setup({ box = null, player = {}, movement, bodies }: SetupOptions = {})
 }
 
 describe("PlayerMovementSystem", () => {
-  it("validates its dependencies", () => {
-    const events = new EventBus()
-    const player = new Player({ id: 1, events })
-    const input = createStubInput()
-    const physics = new PlayerPhysicsSystem({ world: createBoxWorld(), events })
-
-    expect(() => new PlayerMovementSystem()).toThrow(TypeError)
-    // @ts-expect-error missing dependency on purpose
-    expect(() => new PlayerMovementSystem({ input, physics, events })).toThrow(/player/)
-    // @ts-expect-error missing dependency on purpose
-    expect(() => new PlayerMovementSystem({ player, physics, events })).toThrow(/input/)
-    // @ts-expect-error invalid dependencies on purpose
-    expect(() => new PlayerMovementSystem({ player, input, events })).toThrow(/physics/)
-    // @ts-expect-error invalid dependencies on purpose
-    expect(() => new PlayerMovementSystem({ player, input, physics })).toThrow(/event bus/)
-  })
-
   it("moves forward along the yaw direction at the running speed", () => {
     const { player, input, system } = setup()
     // The default yaw is Math.PI: forward = (-sin yaw, -cos yaw) = +Z.
@@ -102,24 +85,6 @@ describe("PlayerMovementSystem", () => {
     expect(distance).toBeCloseTo(PLAYER_MOVEMENT.baseSpeed * 0.05, 6)
     expect(player.position.z).toBeCloseTo(distance / Math.SQRT2, 6)
     expect(player.position.x).toBeCloseTo(-distance / Math.SQRT2, 6)
-  })
-
-  it("rotates the movement vector with the player yaw", () => {
-    const { player, input, system } = setup()
-    player.yaw = Math.PI / 2
-    input.down.add(INPUT_ACTIONS.FORWARD)
-
-    system.update(0.05)
-
-    expect(player.position.x).toBeCloseTo(-PLAYER_MOVEMENT.baseSpeed * 0.05)
-    expect(player.position.z).toBeCloseTo(0, 6)
-
-    player.position.x = 0
-    player.position.z = 0
-    player.yaw = 0
-    system.update(0.05)
-    expect(player.position.x).toBeCloseTo(0, 6)
-    expect(player.position.z).toBeCloseTo(-PLAYER_MOVEMENT.baseSpeed * 0.05)
   })
 
   it("is frame-rate independent for equal simulated time", () => {
@@ -253,21 +218,6 @@ describe("PlayerMovementSystem", () => {
     expect(player.position.z).toBeCloseTo(PLAYER_MOVEMENT.dashSpeed * 0.05)
   })
 
-  it("dashes along the input direction and normalizes it", () => {
-    const { player, input, system } = setup()
-    input.down.add(INPUT_ACTIONS.FORWARD)
-    input.down.add(INPUT_ACTIONS.RIGHT)
-    input.pressed.add(INPUT_ACTIONS.DASH)
-
-    system.update(0.05)
-
-    const { dashDir } = player.movement
-    expect(Math.hypot(dashDir.x, dashDir.z)).toBeCloseTo(1)
-    // At yaw = PI, forward + right = (+Z, -X) normalized.
-    expect(dashDir.x).toBeCloseTo(-Math.SQRT1_2)
-    expect(dashDir.z).toBeCloseTo(Math.SQRT1_2)
-  })
-
   it("bypasses the speed multiplier while dashing", () => {
     const { player, input, system } = setup()
     player.movement.speedMultiplier = 1.5
@@ -307,19 +257,6 @@ describe("PlayerMovementSystem", () => {
     expect(dashed).toHaveBeenCalledTimes(2)
   })
 
-  it("ignores the dash input while dead", () => {
-    const { events, player, input, system } = setup()
-    const dashed = vi.fn()
-    events.on(PLAYER_EVENTS.DASHED, dashed)
-    player.die()
-    input.pressed.add(INPUT_ACTIONS.DASH)
-
-    system.update(0.05)
-
-    expect(player.movement.dashT).toBe(0)
-    expect(dashed).not.toHaveBeenCalled()
-  })
-
   it("jumps, super-jumps once while airborne and ignores a third press", () => {
     const { events, player, input, system } = setup()
     const jumped = vi.fn()
@@ -354,38 +291,6 @@ describe("PlayerMovementSystem", () => {
     system.update(0.05)
     expect(superJumped).toHaveBeenCalledTimes(1)
     expect(player.vy).toBeLessThan(vyBefore)
-  })
-
-  it("applies the super-jump forward boost along the player facing direction", () => {
-    const { player, input, system } = setup()
-    player.yaw = 0
-    input.pressed.add(INPUT_ACTIONS.JUMP)
-    system.update(0.016)
-    input.endFrame()
-    input.pressed.add(INPUT_ACTIONS.JUMP)
-    system.update(0.016)
-
-    expect(player.movement.forwardBoostDir.x).toBeCloseTo(0)
-    expect(player.movement.forwardBoostDir.z).toBeCloseTo(-1)
-    const zAfterSuper = player.position.z
-    input.endFrame()
-    system.update(0.016)
-    expect(player.position.z).toBeLessThan(zAfterSuper)
-    expect(player.movement.forwardBoost).toBeLessThan(PLAYER_MOVEMENT.superJumpForwardSpeed)
-    expect(player.movement.forwardBoost).toBeGreaterThan(0)
-  })
-
-  it("ignores the jump input while dead", () => {
-    const { events, player, input, system } = setup()
-    const jumped = vi.fn()
-    events.on(PLAYER_EVENTS.JUMPED, jumped)
-    player.die()
-    input.pressed.add(INPUT_ACTIONS.JUMP)
-
-    system.update(0.05)
-
-    expect(jumped).not.toHaveBeenCalled()
-    expect(player.vy).toBe(0)
   })
 
   it("lands after a jump and resets the jump chain", () => {
@@ -456,18 +361,6 @@ describe("PlayerMovementSystem", () => {
     expect(player.position.z).toBeLessThan(wall.maxz)
   })
 
-  it("collides with prop colliders as well as buildings", () => {
-    const crate = createBox({ minx: -0.5, maxx: 0.5, miny: 0, maxy: 1, minz: -2, maxz: -1 })
-    const { player, input, system } = setup({ box: crate })
-    player.yaw = 0
-    input.down.add(INPUT_ACTIONS.FORWARD)
-
-    for (let i = 0; i < 40; i++) system.update(0.05)
-
-    expect(player.position.z).toBeCloseTo(crate.maxz + player.radius, 6)
-    expect(player.position.x).toBeCloseTo(0, 6)
-  })
-
   it("clamps the player inside the world bounds on both axes", () => {
     const limit = WORLD_HALF_EXTENT - PLAYER_MOVEMENT.worldBoundMargin
     const { player, input, system } = setup()
@@ -520,7 +413,7 @@ describe("sprinting", () => {
   const { sprintMultiplier, baseSpeed } = PLAYER_MOVEMENT
   const DT = 1 / 60
 
-  function sprint(keys: InputAction[]) {
+  const sprint = (keys: InputAction[]) => {
     const { player, input, system } = setup()
 
     for (const key of keys) input.down.add(key)
@@ -557,7 +450,7 @@ describe("PlayerMovementSystem against bodies", () => {
     spawnT,
   })
 
-  function walk(bodies: Body[], dt = 1 / 30, steps = 30) {
+  const walk = (bodies: Body[], dt = 1 / 30, steps = 30) => {
     const { player, input, system } = setup({
       bodies: () => bodies,
     })

@@ -11,6 +11,7 @@ export const KING_ZOMBIE: ZombieSpec = {
   col: 0x6a3a44,
   eye: 0xff3c2c,
   heavy: true,
+  boss: true,
   lore: {
     description: "Le souverain du royaume, mort sur son trône.",
     behaviour: "Se lève à votre approche et ne lâche plus personne.",

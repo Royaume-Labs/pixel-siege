@@ -51,16 +51,17 @@ export class WeaponExecutor {
     const stats = definition.stats
     const mods = context.mods ?? []
     const deliveryType = definition.delivery.type
+    const fought = runtime.effective
     const shot: Shot = {
       weaponId: definition.id,
       definition,
       stats,
       damage: weaponDamage(runtime, mods) * (context.damageScale ?? 1),
-      spread: (stats.spread ?? 0) * spreadMultiplier(mods) * tuneFactor(runtime.tunes, "accuracy"),
+      spread: (stats.spread ?? 0) * spreadMultiplier(mods) * tuneFactor(fought, "accuracy"),
       pellets: Math.max(1, stats.pellets ?? 1),
       pierce: stats.pierce ?? 0,
-      pierceTune: runtime.tunes.pierce ?? 0,
-      pierceChance: pierceChance(runtime.tunes),
+      pierceTune: Math.max(0, fought.pierce ?? 0),
+      pierceChance: pierceChance(fought),
       yaw: context.yaw,
       pitch: context.pitch,
       rayOrigin: context.rayOrigin,

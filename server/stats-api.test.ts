@@ -9,14 +9,14 @@ const stops: (() => Promise<void>)[] = []
 
 afterEach(() => Promise.all(stops.splice(0).map((stop) => stop())))
 
-async function serve(signIn = false, userId?: string) {
+const serve = async (signIn = false, userId?: string) => {
   const store = await testing.open()
 
   const handle = createStatsApi(store, () => (userId ? { id: userId, name: "", avatarUrl: "" } : null), signIn)
   const server = createServer((request, response) => {
     if (!handle(request, response)) response.writeHead(404).end()
   })
-  await new Promise<void>((done) => server.listen(0, done))
+  await new Promise<void>((resolve) => server.listen(0, resolve))
   stops.push(async () => {
     server.close()
     await store.close()

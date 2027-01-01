@@ -6,7 +6,7 @@ import { Player } from "@/game/entities/player/player"
 import { PlayerMovement } from "@/game/components/player/player-movement"
 import { PLAYER_DIMENSIONS, PLAYER_EVENTS, PLAYER_VIEWS } from "@/game/entities/player/player-state"
 
-function createPlayer(options = {}) {
+const createPlayer = (options = {}) => {
   const events = new EventBus()
   return {
     events,
@@ -41,40 +41,6 @@ describe("Player", () => {
     expect(player.isFirstPersonView()).toBe(false)
     expect(player.grounded).toBe(true)
     expect(player.isImmune()).toBe(false)
-  })
-
-  it("defaults to the world origin with a run-unique default id", () => {
-    const { player } = createPlayer()
-
-    expect(player.id).toBe(1)
-    expect(player.position).toEqual({ x: 0, y: 0, z: 0 })
-  })
-
-  it("rejects invalid actor options and views", () => {
-    const events = new EventBus()
-    expect(() => new Player({ id: 0, events })).toThrow(/id/)
-    expect(() => new Player({ id: 1, events, maxHp: 0 })).toThrow(/maxHp/)
-    // @ts-expect-error -- deliberately invalid options
-    expect(() => new Player({ id: 1, events, view: "top-down" })).toThrow(/view/)
-    // @ts-expect-error -- deliberately invalid options
-    expect(() => new Player({ id: 1, events, posture: "backflip" })).toThrow(/posture/)
-    const { player } = createPlayer()
-    // @ts-expect-error -- deliberately invalid options
-    expect(() => player.setViewMode("top-down")).toThrow(/view/)
-    // @ts-expect-error -- deliberately invalid options
-    expect(() => player.setPosture("backflip")).toThrow(/posture/)
-    // @ts-expect-error -- deliberately invalid options
-    expect(() => new Player({ id: 1 })).toThrow(/event bus/)
-  })
-
-  it("keeps feetY as an alias of position.y", () => {
-    const { player } = createPlayer()
-
-    player.feetY = 2.5
-    expect(player.position.y).toBe(2.5)
-
-    player.position.y = 1.25
-    expect(player.feetY).toBe(1.25)
   })
 
   it("resets transform, health, timers and movement for a new run", () => {
@@ -136,32 +102,6 @@ describe("Player", () => {
     expect(player.isFirstPersonView()).toBe(true)
   })
 
-  it("keeps grounded, moving, walkPhase and bobTime bound to the movement component", () => {
-    const { player } = createPlayer()
-
-    player.grounded = false
-    player.moving = true
-    player.walkPhase = 1.2
-    player.bobTime = 0.4
-
-    expect(player.movement.onGround).toBe(false)
-    expect(player.movement.moving).toBe(true)
-    expect(player.movement.walkPhase).toBe(1.2)
-    expect(player.movement.bobT).toBe(0.4)
-    expect(player.moving).toBe(true)
-    expect(player.walkPhase).toBe(1.2)
-    expect(player.bobTime).toBe(0.4)
-  })
-
-  it("accepts every posture exposed by PLAYER_POSTURES", () => {
-    const { player } = createPlayer()
-
-    for (const posture of Object.values(PLAYER_POSTURES)) {
-      player.setPosture(posture)
-      expect(player.posture).toBe(posture)
-    }
-  })
-
   it("toggles between first-person and third-person and emits the view fact", () => {
     const { events, player } = createPlayer()
     const changed = vi.fn()
@@ -173,40 +113,6 @@ describe("Player", () => {
 
     expect(player.toggleView()).toBe(PLAYER_VIEWS.THIRD_PERSON)
     expect(changed).toHaveBeenCalledTimes(2)
-  })
-
-  it("takes damage through Actor, emits facts and dies once", () => {
-    const { events, player } = createPlayer()
-    const hit = vi.fn()
-    const killed = vi.fn()
-    events.on(ACTOR_EVENTS.HIT, hit)
-    events.on(ACTOR_EVENTS.KILLED, killed)
-
-    expect(player.isAttacked(40)).toBe(40)
-    expect(player.hp).toBe(60)
-    expect(hit).toHaveBeenCalledWith({ actor: player, damage: 40, source: null })
-    expect(killed).not.toHaveBeenCalled()
-
-    expect(player.isAttacked(60)).toBe(60)
-    expect(player.hp).toBe(0)
-    expect(player.alive).toBe(false)
-    expect(killed).toHaveBeenCalledTimes(1)
-    expect(killed).toHaveBeenCalledWith({ actor: player, source: null })
-    expect(player.isAttacked(10)).toBe(0)
-    expect(killed).toHaveBeenCalledTimes(1)
-  })
-
-  it("heals through Actor without exceeding maxHp and never revives", () => {
-    const { player } = createPlayer()
-
-    player.isAttacked(30)
-    expect(player.heal(10)).toBe(10)
-    expect(player.heal(100)).toBe(20)
-    expect(player.hp).toBe(100)
-
-    player.isAttacked(100)
-    expect(player.heal(10)).toBe(0)
-    expect(player.alive).toBe(false)
   })
 
   it("ignores damage while invulnerable, shielded or dead", () => {

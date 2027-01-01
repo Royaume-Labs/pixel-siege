@@ -127,7 +127,7 @@ export const ARSENAL: readonly ArsenalEntry[] = [
     tier: 3,
   },
   {
-    id: "hache",
+    id: "battle-axe",
     base: "axe",
     name: "HACHE",
     type: MELEE,

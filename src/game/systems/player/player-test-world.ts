@@ -1,7 +1,6 @@
-import { Collider } from "@/game/world/collision/collider"
-import type { ColliderConfig } from "@/game/world/collision/collider"
+import { Collider, type ColliderConfig } from "@/game/world/collision/collider"
 import type { InputAction } from "@/game/systems/input/input-bindings"
-import type { InputSystem } from "@/game/systems/input/input-system"
+import type { GameInput } from "@/game/core/game-input"
 import { World } from "@/game/world/world"
 
 /**
@@ -15,12 +14,12 @@ import { World } from "@/game/world/world"
  *
  * @param [config] Collider bounds and options.
  */
-export function createBox({ minx = 1, maxx = 3, miny = 0, maxy = 2, minz = 1, maxz = 3, ...rest }: Partial<ColliderConfig> = {}): Collider {
+export const createBox = ({ minx = 1, maxx = 3, miny = 0, maxy = 2, minz = 1, maxz = 3, ...rest }: Partial<ColliderConfig> = {}): Collider => {
   return new Collider({ minx, maxx, miny, maxy, minz, maxz, ...rest })
 }
 
 /** A generated `World` with `box` in it, or nothing at all. */
-export function createBoxWorld({ box = null }: { box?: Collider | null } = {}): World {
+export const createBoxWorld = ({ box = null }: { box?: Collider | null } = {}): World => {
   const world = new World({
     generator: {
       generate: () => ({
@@ -33,28 +32,36 @@ export function createBoxWorld({ box = null }: { box?: Collider | null } = {}): 
   return world.regenerate("TEST")
 }
 
-export type StubInput = InputSystem & {
+/** What the tests set by hand on an input: what is down, what was pressed, the look of the frame, the digit key and the wheel. */
+export interface StubInput extends GameInput {
   down: Set<InputAction | string>
+  pressed: Set<InputAction | string>
   look: {
     x: number
     y: number
   }
+  /** The slot the next digit key selects, and the wheel steps waiting: read once, then cleared. */
+  state: {
+    slot: number | null
+    wheel: number
+    locked: boolean
+  }
 }
 
 /**
- * Minimal input double exposing the `InputSystem` read interface used by the
- * movement and interaction systems.
+ * An input of the tests, answering everything the game asks of one: what is
+ * down and what was pressed is set by hand, and the pointer is never locked.
  */
-export function createStubInput(): StubInput {
+export const createStubInput = (): StubInput => {
   const down = new Set<string>()
   const pressed = new Set<string>()
   const look = { x: 0, y: 0 }
-  // Only the members above are implemented: the systems under test need no
-  // more of `InputSystem`.
+  const state = { slot: null as number | null, wheel: 0, locked: false }
   return {
     down,
     pressed,
     look,
+    state,
     isDown: (action: string) => down.has(action),
     wasPressed: (action: string) => pressed.has(action),
     consumeLook(
@@ -69,8 +76,29 @@ export function createStubInput(): StubInput {
       look.y = 0
       return out
     },
-    endFrame() {
+    consumeWheelSteps: () => {
+      const steps = state.wheel
+      state.wheel = 0
+      return steps
+    },
+    consumeWeaponSlot: () => {
+      const slot = state.slot
+      state.slot = null
+      return slot
+    },
+    setControls: () => {},
+    setTouch: () => {},
+    attach: () => false,
+    setActive: () => {},
+    release: () => {},
+    requestPointerLock: () => {},
+    exitPointerLock: () => {},
+    get pointerLocked() {
+      return state.locked
+    },
+    endFrame: () => {
       pressed.clear()
     },
-  } as StubInput
+    dispose: () => {},
+  }
 }

@@ -17,9 +17,9 @@ import { PLAY_MODES, type PlayMode } from "@/shared/types/telemetry"
 import { BOARDS, boardTab, errorCard, helpCard, leaderboardCard, maintenanceCard, noRoomCard, playCard, PROFILE_CUSTOM, profileCard, roomCard, statsCard, type Board } from "./discord-cards.ts"
 import { readProfile } from "./discord-profile.ts"
 import { createDiscordGateway, type DiscordGateway } from "./discord-gateway.ts"
-import type { GameStore } from "./game-store.ts"
+import type { Bank } from "./bank.ts"
+import type { CountersStore, MetaStore, PortraitStore, SkinsStore, WardrobeStore } from "./game-store.ts"
 import type { RoomMember } from "./session-relay.ts"
-import type { RoyConfig } from "./roy.ts"
 import { log } from "./log.ts"
 
 const API = "https://discord.com/api/v10"
@@ -102,11 +102,11 @@ const refused = (response: ServerResponse) => {
   response.writeHead(500).end()
 }
 
-export function createDiscordBot(
+export const createDiscordBot = (
   token: string | undefined,
   /** Where the game is played, without a trailing slash: the buttons point there. */
   publicUrl: string | undefined,
-  store: GameStore,
+  store: CountersStore & MetaStore & PortraitStore & SkinsStore & WardrobeStore,
   {
     fetch: send = fetch,
     now = Date.now,
@@ -116,9 +116,9 @@ export function createDiscordBot(
     gateway: gatewayOptions = {},
     changelog = null,
     changelogChannels = channelsOf(process.env.CHANGELOG_CHANNEL_ID),
-    sleep = (ms: number) => new Promise<void>((done) => setTimeout(done, ms)),
-    /** The ROY bank, for the balance of a profile; the shop currency follows it. */
-    roy = null,
+    sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms)),
+    /** The bank, for the balance of a profile; the shop currency follows it. */
+    bank,
   }: {
     fetch?: typeof fetch
     now?: () => number
@@ -136,11 +136,10 @@ export function createDiscordBot(
     /** The channels a new version is announced on, each wherever the bot is: nobody is told without one. */
     changelogChannels?: string[]
     sleep?: (ms: number) => Promise<void>
-    roy?: RoyConfig | null
-  } = {},
-) {
+    bank: Bank
+  },
+) => {
   const gameUrl = publicUrl?.replace(/\/+$/, "")
-  const currency = roy ? "roy" : "test"
   /** Reserves an empty room: wired to the relay once it is up. */
   let reserveRoom = reserve
   let gateway: DiscordGateway | null = null
@@ -173,7 +172,7 @@ export function createDiscordBot(
     })
 
   /** Answers a command or a click that came over the gateway, through the interaction callback. */
-  async function answerInteraction(raw: unknown) {
+  const answerInteraction = async (raw: unknown) => {
     const interaction = raw as Interaction & {
       id: string
       token: string
@@ -190,7 +189,7 @@ export function createDiscordBot(
   }
 
   /** Fetches the application, then declares the commands. Never throws. */
-  async function start() {
+  const start = async () => {
     if (!token) {
       console.warn("BOT_TOKEN is not set: the Discord bot is off")
       return
@@ -249,7 +248,7 @@ export function createDiscordBot(
   }
 
   /** Posts a message on a channel, waiting out a rate limit. @returns False when Discord refuses it. */
-  async function post(channel: string, message: object): Promise<boolean> {
+  const post = async (channel: string, message: object): Promise<boolean> => {
     const body = JSON.stringify(message)
 
     for (let held = 0; ; held++) {
@@ -274,12 +273,12 @@ export function createDiscordBot(
    * log, and the others are told all the same. A release said while the bot was
    * given one channel alone is not said again on the first of them.
    */
-  async function announceChangelog() {
+  const announceChangelog = async () => {
     const release = changelog ? latestRelease(changelog) : null
 
     if (!release || changelogChannels.length === 0) return
 
-    const changelogUrl = gameUrl ? `${gameUrl}/?updates` : undefined
+    const changelogUrl = gameUrl ? `${gameUrl}/updates` : undefined
     // A release said while the bot was given one channel was said on the first of them.
     const saidBefore = (await store.meta(announcedKey(release.version))) !== null
     let sent = 0
@@ -308,7 +307,7 @@ export function createDiscordBot(
   }
 
   /** The name and avatar of a Discord user, kept for a while. */
-  async function userOf(id: string) {
+  const userOf = async (id: string) => {
     const known = names.get(id)
 
     if (known && now() - known.at < NAME_MS) return known.user
@@ -343,7 +342,7 @@ export function createDiscordBot(
   const iconOf = (by: Board) => (by === "zombies" ? "🧟" : "🌊")
 
   /** The card of one leaderboard, its members named. */
-  async function classementOf(mode: PlayMode, by: Board): Promise<object> {
+  const classementOf = async (mode: PlayMode, by: Board): Promise<object> => {
     const members = await boardOf(mode, by)(10)
 
     const lines = await Promise.all(
@@ -357,16 +356,16 @@ export function createDiscordBot(
   }
 
   /** The card of the profile of one player, what Discord knows of them said first. */
-  async function profileFor(id: string, given?: DiscordUser | null): Promise<object> {
+  const profileFor = async (id: string, given?: DiscordUser | null): Promise<object> => {
     const name = given?.global_name || given?.username
     const who = name ? { name, avatarUrl: avatarOf(id, given?.avatar) } : await userOf(id)
-    const profile = await readProfile(store, currency, roy, gameUrl, id, who, { fetch: send })
+    const profile = await readProfile(store, bank, gameUrl, id, who)
 
     return profileCard(profile, gameUrl, command)
   }
 
   /** The best of one board in a mode, as a line of the numbers of the game. */
-  async function bestLine(mode: PlayMode, by: Board): Promise<string | null> {
+  const bestLine = async (mode: PlayMode, by: Board): Promise<string | null> => {
     const [first] = await boardOf(mode, by)(1)
 
     if (!first) return null
@@ -377,7 +376,7 @@ export function createDiscordBot(
     return `${who} : **${name}** — ${iconOf(by)} ${scoreOf(by, first)}`
   }
 
-  async function answerCommand(interaction: Interaction): Promise<object> {
+  const answerCommand = async (interaction: Interaction): Promise<object> => {
     const name = interaction.data?.name ?? ""
     const member = interaction.member?.user ?? interaction.user
 
@@ -421,10 +420,12 @@ export function createDiscordBot(
   }
 
   /** A click on one of the cards: the tabs of the leaderboard, the profile of whoever clicked. */
-  async function answerComponent(interaction: Interaction): Promise<{
+  const answerComponent = async (
+    interaction: Interaction,
+  ): Promise<{
     type: number
     data: object
-  } | null> {
+  } | null> => {
     const customId = interaction.data?.custom_id ?? ""
     const member = interaction.member?.user ?? interaction.user
     const clicked = PLAY_MODES.flatMap((mode) => BOARDS.map((by) => ({ mode, by, id: boardTab(mode, by) }))).find(({ id }) => customId.startsWith(`${id}:`))
@@ -449,10 +450,12 @@ export function createDiscordBot(
   }
 
   /** What answers an interaction, be it a command or a click: never throws. */
-  async function answerOf(interaction: Interaction): Promise<{
+  const answerOf = async (
+    interaction: Interaction,
+  ): Promise<{
     type: number
     data: object
-  }> {
+  }> => {
     try {
       if (interaction.type === 3) {
         const answer = await answerComponent(interaction)
@@ -479,7 +482,7 @@ export function createDiscordBot(
   }
 
   /** Says the room in the channel, then keeps it said as the members change. */
-  async function playersChanged(code: string, members: RoomMember[]) {
+  const playersChanged = async (code: string, members: RoomMember[]) => {
     // A room nobody signed in to is nothing to say.
     if (members.length === 0 && !announced.has(code)) return
 
@@ -499,7 +502,7 @@ export function createDiscordBot(
   }
 
   /** Announces without blocking the relay, one change after the other; without a token, the bot is off and nothing is said. */
-  function announce(code: string, change: () => Promise<void>) {
+  const announce = (code: string, change: () => Promise<void>) => {
     if (!token) return
 
     const chained = underWay.get(code) ?? Promise.resolve()
@@ -514,7 +517,7 @@ export function createDiscordBot(
   }
 
   /** The room is gone for good: the announcement goes with it. */
-  async function forget(code: string) {
+  const forget = async (code: string) => {
     const known = announced.get(code)
 
     announced.delete(code)

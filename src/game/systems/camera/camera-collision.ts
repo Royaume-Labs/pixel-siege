@@ -5,7 +5,6 @@ import { THIRD_PERSON_CAMERA } from "@/game/core/constants"
  * backwards, through `World.rayWorld()`.
  */
 export const CAMERA_COLLISION = Object.freeze({
-  /** Shoulder pivot lateral offset. */
   shoulderOffset: THIRD_PERSON_CAMERA.SHOULDER_OFFSET,
   /** Maximum third-person distance, from the hip. */
   maxDistance: THIRD_PERSON_CAMERA.DISTANCE,
@@ -13,7 +12,6 @@ export const CAMERA_COLLISION = Object.freeze({
   minDistance: THIRD_PERSON_CAMERA.MIN_DISTANCE,
   /** Gap kept in front of a wall. */
   margin: THIRD_PERSON_CAMERA.OCCLUSION_MARGIN,
-  /** Lowest height of the camera. */
   floorY: THIRD_PERSON_CAMERA.MIN_HEIGHT,
 })
 
@@ -44,7 +42,7 @@ export type CameraCollisionOptions = Record<keyof typeof CAMERA_COLLISION, numbe
  * @param by Backward direction Y.
  * @param bz Backward direction Z.
  */
-export function resolveCameraCollision(
+export const resolveCameraCollision = (
   world: CameraWorld | null,
   ox: number,
   oy: number,
@@ -54,7 +52,7 @@ export function resolveCameraCollision(
   bz: number,
   out: CameraCollisionResult | null = null,
   options: CameraCollisionOptions = CAMERA_COLLISION,
-): CameraCollisionResult {
+): CameraCollisionResult => {
   const result = out ?? (out = { distance: 0, x: 0, y: 0, z: 0, hit: false, t: null })
   const { maxDistance, minDistance, margin, floorY } = options
 

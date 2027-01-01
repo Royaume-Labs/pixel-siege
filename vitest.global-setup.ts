@@ -5,6 +5,8 @@
  * database. Without either, the tests that need a database skip themselves.
  */
 import { execFile } from "node:child_process"
+import { readdirSync, readFileSync } from "node:fs"
+import { join } from "node:path"
 import { setTimeout as sleep } from "node:timers/promises"
 import { promisify } from "node:util"
 
@@ -105,7 +107,20 @@ const setup = async () => {
   const available = await docker(["version"]).then(
     () => true,
     (error: Error) => {
-      console.warn(`No TEST_DATABASE_URL and no Docker to start a PostgreSQL (${error.message}): the tests that need one are skipped.`)
+      const skipped = serverSuitesSkipping()
+      console.warn(
+        [
+          "",
+          "=".repeat(72),
+          `No TEST_DATABASE_URL and no Docker to start a PostgreSQL (${error.message}).`,
+          `The database suites of ${skipped} server test file${skipped === 1 ? "" : "s"} SKIP THEMSELVES.`,
+          "CI starts one through Docker: these tests are real there, and only here do they pass silently unfought.",
+          "=".repeat(72),
+          "",
+        ].join("\n"),
+      )
+      // CI is promised a Docker: a database that cannot be had there is a failure, not a skip.
+      if (process.env.CI) throw new Error(`CI has no Docker to start the PostgreSQL the tests need (${error.message})`)
       return false
     },
   )
@@ -120,6 +135,13 @@ const setup = async () => {
   console.log(`The tests run on a throwaway PostgreSQL, ${database.name}.`)
 
   return () => docker(["stop", database.name]).catch(() => undefined)
+}
+
+/** How many server test files hold a suite that skips itself without a database. */
+const serverSuitesSkipping = () => {
+  const tests = readdirSync(new URL("./server", import.meta.url))
+  return tests.filter((name) => name.endsWith(".test.ts")).filter((name) => readFileSync(join("./server", name), "utf8").includes("skipIf(!TEST_DATABASE_URL)"))
+    .length
 }
 
 export default setup

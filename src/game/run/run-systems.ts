@@ -10,6 +10,7 @@ import type { Player } from "@/game/entities/player/player"
 import { PlayerMovementSystem } from "@/game/systems/player/player-movement-system"
 import { LootSystem } from "@/game/systems/progression/loot-system"
 import { ProgressionSystem } from "@/game/systems/progression/progression-system"
+import { FixturesSystem } from "@/game/systems/world/fixtures-system"
 
 /** The draws of a run outside combat, a stream each: the enemies, the waves and the loot never shift one another. */
 export interface RunStreams {
@@ -25,7 +26,7 @@ const streamsOf = (seed: string): RunStreams => ({
 })
 
 /** The player must exist, with the weapons of the run. */
-export function createRunSystems(game: Game, seed: string) {
+export const createRunSystems = (game: Game, seed: string) => {
   game.streams = streamsOf(seed)
   game.movementSystem = new PlayerMovementSystem({
     player: game.player!,
@@ -34,6 +35,8 @@ export function createRunSystems(game: Game, seed: string) {
     events: game.events,
     bodies: () => game.enemySystem?.enemies ?? [],
   })
+  const fixtures = game.world.map?.fixtures
+  game.fixtures = fixtures ? new FixturesSystem(game, fixtures) : null
   createCombatSystems(game)
   createProgression(game)
   registerInteractions(game)
@@ -46,7 +49,7 @@ export function createRunSystems(game: Game, seed: string) {
  * through the combat system.
  */
 /** The local player and the stand-ins, refilled at each call: the systems read it within a frame. */
-function squadOf(game: Game) {
+const squadOf = (game: Game) => {
   const squad: Player[] = []
 
   return () => {
@@ -64,7 +67,7 @@ function squadOf(game: Game) {
   }
 }
 
-function createCombatSystems(game: Game) {
+const createCombatSystems = (game: Game) => {
   const events = game.events
   const squad = squadOf(game)
   game.explosionSystem = new ExplosionSystem({
@@ -108,10 +111,12 @@ function createCombatSystems(game: Game) {
     getPlayers: squad,
     random: () => game.streams!.enemies.next(),
     difficulty: game.difficulty,
+    // A zombie that walks into a door pushes it open.
+    pushDoor: (x, z) => game.fixtures?.push(x, z),
   })
 }
 
-function createProgression(game: Game) {
+const createProgression = (game: Game) => {
   const { difficulty } = game
   const squad = squadOf(game)
   const progression = new ProgressionSystem({
@@ -124,6 +129,7 @@ function createProgression(game: Game) {
     playerCount: () => 1 + (game.link?.others.length ?? 0),
     difficulty,
     random: () => game.streams!.waves.next(),
+    unlockedMods: game.runUnlocks.mods,
   })
   game.progression = progression
   game.loot = new LootSystem({
@@ -131,6 +137,7 @@ function createProgression(game: Game) {
     world: game.world,
     difficulty,
     random: () => game.streams!.loot.next(),
+    unlockedWeapons: game.runUnlocks.weapons,
     // Every chest model has its opening clip.
     hasAnimation: () => true,
     wave: () => progression.wave,
@@ -149,10 +156,10 @@ function createProgression(game: Game) {
 }
 
 /** What keys open what: the stations have their own, apart from picking up. */
-function registerInteractions(game: Game) {
+const registerInteractions = (game: Game) => {
   const stationNear = (player: Player) => (game.shop.calling ? null : game.shop.stations.near(player.position, player.yaw))
 
-  game.interaction.register?.("station", {
+  game.interaction.register("station", {
     action: INPUT_ACTIONS.USE_STATION,
     enabled: ({ player }) => Boolean(stationNear(player)),
     interact: ({ player }) => {
@@ -165,18 +172,25 @@ function registerInteractions(game: Game) {
       return true
     },
   })
-  game.interaction.register?.("loot-chest", {
+  game.interaction.register("loot-chest", {
     enabled: ({ player }) => Boolean(game.loot?.chestNear(player.position, player.yaw)),
     interact: ({ player }) => {
       const chest = game.loot?.chestNear(player.position, player.yaw)
       return chest ? game.loot!.open(chest) : false
     },
   })
+  game.interaction.register("fixture", {
+    enabled: ({ player }) => Boolean(game.fixtures?.prompt(player)),
+    interact: ({ player }) => game.fixtures?.use(player) ?? false,
+  })
 }
 
-export function disposeRunSystems(game: Game) {
-  game.interaction.unregister?.("station")
-  game.interaction.unregister?.("loot-chest")
+export const disposeRunSystems = (game: Game) => {
+  game.interaction.unregister("station")
+  game.interaction.unregister("loot-chest")
+  game.interaction.unregister("fixture")
+  game.fixtures?.dispose()
+  game.fixtures = null
   game.combatSystem?.dispose()
   game.combatSystem = null
   game.projectileSystem?.dispose()

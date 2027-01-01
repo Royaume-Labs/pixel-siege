@@ -83,14 +83,6 @@ exports[`MODS > keeps the definitions unchanged 1`] = `
     "rarity": "rare",
   },
   {
-    "col": "#ffd447",
-    "desc": "+25% de butin de qualité dans les coffres",
-    "id": "lucky",
-    "levels": 4,
-    "name": "CHANCEUX",
-    "rarity": "rare",
-  },
-  {
     "col": "#5bf08a",
     "desc": "Rend 1 PV par seconde",
     "id": "regen",

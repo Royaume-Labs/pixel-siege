@@ -1,17 +1,17 @@
-import { PLAYER_DIMENSIONS, PLAYER_MOVEMENT, PLAYER_VIEWS } from "@/game/entities/player/player-state"
-import { THIRD_PERSON_CAMERA } from "@/game/core/constants"
-import { CAMERA_DEFAULTS } from "@/game/render/camera-manager"
+import { PLAYER_DIMENSIONS, PLAYER_MOVEMENT } from "@/game/entities/player/player-state"
+import { CAMERA_DEFAULTS, THIRD_PERSON_CAMERA } from "@/game/core/constants"
 import { CAMERA_COLLISION, resolveCameraCollision } from "@/game/systems/camera/camera-collision"
 import { shoulderPivot } from "@/game/systems/camera/third-person-framing"
 import { HeadBob } from "@/game/systems/camera/head-bob"
 import type { ShoulderPivot } from "@/game/systems/camera/third-person-framing"
 import type { CameraCollisionResult, CameraWorld } from "@/game/systems/camera/camera-collision"
 import type { CameraManager } from "@/game/render/camera-manager"
-import type { Player, PlayerView } from "@/game/entities/player/player"
+import type { Player } from "@/game/entities/player/player"
 
 /**
  * First-person view, zoom and shake. The distances behind the shoulder are in
- * `THIRD_PERSON_CAMERA`.
+ * `THIRD_PERSON_CAMERA`. Whether the camera is at the eye is the player's own
+ * rule (`isFirstPersonView`): nothing else keeps a copy of it.
  */
 export const CAMERA = Object.freeze({
   /** Field of view, in degrees. */
@@ -51,7 +51,7 @@ export const CAMERA = Object.freeze({
   lookAheadDistance: THIRD_PERSON_CAMERA.LOOK_AHEAD,
 })
 
-function lerp(from: number, to: number, t: number) {
+const lerp = (from: number, to: number, t: number) => {
   return from + (to - from) * t
 }
 
@@ -68,7 +68,6 @@ export interface ControllableCamera {
 }
 
 export interface CameraPose {
-  view: PlayerView
   mode: "lookAt" | "rotation"
   position: {
     x: number
@@ -116,7 +115,6 @@ export class CameraController {
   declare collision: CameraCollisionResult
   declare pose: CameraPose
   declare disposed: boolean
-  declare view: PlayerView
   declare zoomT: number
   declare zoom: number
   /** How far the third-person camera is in its aiming pose, from 0 to 1. */
@@ -137,17 +135,7 @@ export class CameraController {
   declare sprintBlend: number
   declare stanceDrop: number
   declare random: () => number
-  /**
-   * @param [options.player]
-   *   Default player followed by `update(dt)` when no player is passed.
-   * @param [options.world] World used for the
-   *   third-person camera collision ray.
-   * @param [options.camera] Camera object to drive.
-   * @param [options.cameraManager]
-   *   Manager owning the camera and its view mode.
-   * @param [options.random] Random source for the camera shake
-   *   only (visual, never the gameplay RNG).
-   */
+  /** @param [options.random] Random source for the camera shake only (visual, never the gameplay RNG). */
   constructor({ player = null, world = null, camera = null, cameraManager = null, random = Math.random }: CameraControllerOptions = {}) {
     this.player = player
     this.world = world
@@ -165,7 +153,6 @@ export class CameraController {
     this.zoomT = 0
     this.aimT = 0
     this.pivot = { x: 0, y: 0, z: 0 }
-    this.view = PLAYER_VIEWS.THIRD_PERSON
     this.appliedFov = null
     this.eyeBase = null
     this.sprintBlend = 0
@@ -173,7 +160,6 @@ export class CameraController {
     this.disposed = false
 
     this.pose = {
-      view: PLAYER_VIEWS.THIRD_PERSON,
       mode: "lookAt",
       position: { x: 0, y: 0, z: 0 },
       rotation: { x: 0, y: 0, z: 0, order: "YXZ" },
@@ -262,7 +248,6 @@ export class CameraController {
     this.sprintBlend = 0
     this.stanceDrop = 0
     this.bob.reset()
-    this.view = PLAYER_VIEWS.THIRD_PERSON
   }
 
   /**
@@ -274,13 +259,9 @@ export class CameraController {
   update(dt = 0, player: Player | null = this.player): CameraPose | null {
     if (this.disposed || !player) return null
 
-    const view = player.isFirstPersonView() ? PLAYER_VIEWS.FIRST_PERSON : PLAYER_VIEWS.THIRD_PERSON
-    this.view = view
-    this.#syncManagerView(view)
-
     const camera = this.#resolveCamera()
     let fov: number = this.fov
-    const firstPerson = view === PLAYER_VIEWS.FIRST_PERSON
+    const firstPerson = player.isFirstPersonView()
     const zoomActive = this.zoom > 1 && player.alive
 
     if (zoomActive) {
@@ -326,18 +307,17 @@ export class CameraController {
 
     const walking = player.alive && player.grounded && !evade
     this.bob.update(dt, walking && velocity ? Math.hypot(velocity.x, velocity.z) : 0, PLAYER_MOVEMENT.baseSpeed)
-    const bobShare = this.headBob ? lerp(1, CAMERA.aimBobFactor, this.aimT) * (view === PLAYER_VIEWS.FIRST_PERSON ? 1 : CAMERA.thirdPersonBobFactor) : 0
+    const bobShare = this.headBob ? lerp(1, CAMERA.aimBobFactor, this.aimT) * (firstPerson ? 1 : CAMERA.thirdPersonBobFactor) : 0
     const bobX = Math.cos(player.yaw) * this.bob.side * bobShare
     const bobY = this.bob.lift * bobShare
     const bobZ = -Math.sin(player.yaw) * this.bob.side * bobShare
     const bobRoll = this.bob.roll * bobShare
 
     const pose = this.pose
-    pose.view = view
     pose.fov = fov
     pose.roll = 0
 
-    if (view === PLAYER_VIEWS.FIRST_PERSON) {
+    if (firstPerson) {
       const eyeY = feetY + PLAYER_DIMENSIONS.eyeHeight - dip
       const px = player.position.x + this.shakeX + bobX
       const py = eyeY + this.shakeY + bobY
@@ -448,14 +428,6 @@ export class CameraController {
 
   #resolveCamera() {
     return this.camera ?? this.cameraManager?.camera ?? null
-  }
-
-  #syncManagerView(view: PlayerView) {
-    const manager = this.cameraManager
-
-    if (!manager || typeof manager.setViewMode !== "function") return
-
-    if (manager.viewMode !== view) manager.setViewMode(view)
   }
 
   #applyFov(fov: number) {

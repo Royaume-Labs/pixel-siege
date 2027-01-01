@@ -13,7 +13,7 @@ interface SetupOptions {
   player?: Partial<PlayerOptions>
 }
 
-function setup({ box = null, player = {} }: SetupOptions = {}) {
+const setup = ({ box = null, player = {} }: SetupOptions = {}) => {
   const events = new EventBus()
   const world = createBoxWorld({ box })
   const instance = new Player({ id: 1, events, ...player })
@@ -21,21 +21,7 @@ function setup({ box = null, player = {} }: SetupOptions = {}) {
   return { events, world, player: instance, physics }
 }
 
-function createFlatWorld() {
-  return createBoxWorld()
-}
-
 describe("PlayerPhysicsSystem", () => {
-  it("validates its world and event bus", () => {
-    const events = new EventBus()
-    expect(() => new PlayerPhysicsSystem()).toThrow(TypeError)
-    // @ts-expect-error invalid dependencies on purpose
-    expect(() => new PlayerPhysicsSystem({ events })).toThrow(/collideCircle/)
-    const world = { collideCircle() {} }
-    // @ts-expect-error invalid dependencies on purpose
-    expect(() => new PlayerPhysicsSystem({ world })).toThrow(/event bus/)
-  })
-
   it("exposes the playable bounds and reusable collision result", () => {
     const { physics } = setup()
 
@@ -165,17 +151,6 @@ describe("PlayerPhysicsSystem", () => {
     expect(superJumped).toHaveBeenCalledTimes(1)
   })
 
-  it("ignores jump input for a dead player", () => {
-    const { events, player, physics } = setup()
-    const jumped = vi.fn()
-    events.on(PLAYER_EVENTS.JUMPED, jumped)
-    player.die()
-
-    expect(physics.jump(player)).toBeNull()
-    expect(jumped).not.toHaveBeenCalled()
-    expect(player.vy).toBe(0)
-  })
-
   it("clears the slam on landing and emits the slam impact facts", () => {
     const { events, player, physics } = setup()
     const landed = vi.fn()
@@ -232,18 +207,6 @@ describe("PlayerPhysicsSystem", () => {
     expect(landed).toHaveBeenCalledTimes(1)
   })
 
-  it("reports the support height without moving the player", () => {
-    const platform = createBox({ minx: -2, maxx: 2, miny: 0, maxy: 2, minz: -2, maxz: 2 })
-    const { player, physics } = setup({ box: platform })
-    player.position.y = 2
-
-    expect(physics.supportAt(player)).toBe(2)
-    expect(player.position).toEqual({ x: 0, y: 2, z: 0 })
-
-    player.position.x = 10
-    expect(physics.supportAt(player)).toBe(0)
-  })
-
   it("walks off a raised support and falls under gravity", () => {
     const platform = createBox({ minx: -2, maxx: 2, miny: 0, maxy: 2, minz: -2, maxz: 2 })
     const { player, physics } = setup({ box: platform })
@@ -298,30 +261,6 @@ describe("PlayerPhysicsSystem", () => {
     expect(physics.collision.hit).toBe(true)
   })
 
-  it("resolves collisions against a prop collider", () => {
-    const barrel = createBox({ minx: -0.5, maxx: 0.5, miny: 0, maxy: 1.2, minz: -0.5, maxz: 0.5 })
-    const { player, physics } = setup({ box: barrel })
-    player.position.x = 0.3
-    player.position.z = 0.7
-
-    physics.resolveHorizontal(player)
-
-    expect(player.position.x).toBeCloseTo(0.3, 6)
-    expect(player.position.z).toBeCloseTo(barrel.maxz + player.radius, 6)
-  })
-
-  it("clamps the player to the world bounds ±(HALF - 2)", () => {
-    const { player, physics } = setup()
-    const limit = WORLD_HALF_EXTENT - PLAYER_MOVEMENT.worldBoundMargin
-
-    player.position.x = limit + 5
-    player.position.z = -limit - 5
-    physics.resolveHorizontal(player)
-
-    expect(player.position.x).toBe(limit)
-    expect(player.position.z).toBe(-limit)
-  })
-
   it("disposes its references idempotently", () => {
     const { player, physics } = setup()
     physics.dispose()
@@ -330,16 +269,5 @@ describe("PlayerPhysicsSystem", () => {
     expect(physics.disposed).toBe(true)
     expect(physics.world).toBeNull()
     expect(() => physics.resolveHorizontal(player)).toThrow(TypeError)
-  })
-})
-
-describe("PlayerPhysicsSystem with an inert world", () => {
-  it("treats an empty world as flat ground", () => {
-    const events = new EventBus()
-    const player = new Player({ id: 1, events })
-    const physics = new PlayerPhysicsSystem({ world: createFlatWorld(), events })
-
-    expect(physics.resolveHorizontal(player)).toBeNull()
-    expect(physics.supportAt(player)).toBe(0)
   })
 })

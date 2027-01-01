@@ -17,7 +17,7 @@ import { ProjectileSystem } from "@/game/systems/combat/projectile-system"
 import type { WeaponRegistry } from "@/game/weapons/weapon-registry"
 import type { World } from "@/game/world/world"
 
-export function createEnemy({ id = 2, position = { x: 0, y: 0, z: 5 }, maxHp = 100, radius = 0.4, height = 1.8 } = {}) {
+export const createEnemy = ({ id = 2, position = { x: 0, y: 0, z: 5 }, maxHp = 100, radius = 0.4, height = 1.8 } = {}) => {
   const events = new EventBus()
   const actor = new Actor({ id, type: "enemy", position, maxHp, events })
   actor.radius = radius
@@ -54,7 +54,7 @@ export interface SetupOptions {
   playerPosition?: Vec3
 }
 
-export function setup({
+export const setup = ({
   enemies = [],
   weapons = ["pistol"],
   view = PLAYER_VIEWS.FIRST_PERSON,
@@ -63,7 +63,7 @@ export function setup({
   registry = null,
   random = () => 0.5,
   playerPosition = { x: 0, y: 0, z: 0 },
-}: SetupOptions = {}) {
+}: SetupOptions = {}) => {
   const events = new EventBus()
   const fired: FiredEvent[] = []
   const switched: unknown[] = []
@@ -154,7 +154,7 @@ export function setup({
 
 export type Context = ReturnType<typeof setup>
 
-export function pressFire(ctx: Context, dt = 0.016) {
+export const pressFire = (ctx: Context, dt = 0.016) => {
   ctx.input.pressed.add(INPUT_ACTIONS.FIRE)
   ctx.input.down.add(INPUT_ACTIONS.FIRE)
   ctx.system.update(dt)
@@ -162,11 +162,11 @@ export function pressFire(ctx: Context, dt = 0.016) {
   ctx.input.down.delete(INPUT_ACTIONS.FIRE)
 }
 
-export function holdFire(ctx: Context, dt: number) {
+export const holdFire = (ctx: Context, dt: number) => {
   ctx.input.down.add(INPUT_ACTIONS.FIRE)
   ctx.system.update(dt)
 }
 
-export function releaseFire(ctx: Context) {
+export const releaseFire = (ctx: Context) => {
   ctx.input.down.delete(INPUT_ACTIONS.FIRE)
 }

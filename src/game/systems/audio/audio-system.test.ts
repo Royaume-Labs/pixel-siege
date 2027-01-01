@@ -9,8 +9,11 @@ import { World } from "@/game/world/world"
 import { AudioSystem, hear, type Scene } from "@/game/systems/audio/audio-system"
 import type { SoundOutput } from "@/game/systems/audio/synth"
 import { DEFAULT_SETTINGS } from "@/shared/constants/settings"
+import { buildWeaponDefinition } from "@/game/weapons/weapon-arsenal"
+import { shotSound } from "@/game/weapons/attachment-sounds"
+import { WeaponRuntime } from "@/game/weapons/weapon-runtime"
 
-function fakeOutput() {
+const fakeOutput = () => {
   return {
     play: vi.fn(),
     queueMusic: vi.fn<SoundOutput["queueMusic"]>(() => true),
@@ -21,7 +24,7 @@ function fakeOutput() {
   } satisfies SoundOutput
 }
 
-function scene(): Scene {
+const scene = (): Scene => {
   return {
     listener: {
       position: { x: 0, y: 0, z: 0 },
@@ -40,7 +43,7 @@ function scene(): Scene {
   }
 }
 
-function setup() {
+const setup = () => {
   const events = new EventBus()
   const output = fakeOutput()
   const audio = new AudioSystem({
@@ -90,19 +93,30 @@ describe("AudioSystem", () => {
     expect(queued()).toEqual([MUSIC.combat.bars[0], MUSIC.combat.bars[1], MUSIC.menu.bars[0]])
   })
 
-  it("offers a refused bar again", () => {
-    const { audio, output } = setup()
-    output.queueMusic.mockReturnValueOnce(false)
-    audio.music("calm")
-    audio.music("calm")
-    expect(output.queueMusic.mock.calls.map(([bar]) => bar)).toEqual([MUSIC.calm.bars[0], MUSIC.calm.bars[0]])
-  })
-
   it("turns facts into sounds", () => {
     const { events, played } = setup()
     events.emit("weapon-fired", { weaponId: "rifle" })
     events.emit("player-jumped", {})
     expect(played()).toEqual([SOUNDS["shot-rifle"], SOUNDS.jump])
+  })
+
+  it("sounds a weapon as what it carries makes it: the shot of a suppressed rifle through a low-pass, its reload its own", () => {
+    const { events, played } = setup()
+    const rifle = new WeaponRuntime({ definition: buildWeaponDefinition(WEAPONS.find(({ id }) => id === "rifle")!) })
+    const holder = {
+      weaponry: { current: rifle },
+    }
+
+    rifle.attachments = { muzzle: "suppressor" }
+    events.emit("weapon-fired", { weaponId: "rifle", player: holder })
+    events.emit("weapon-reload-started", { weaponId: "rifle", player: holder })
+    expect(played()).toEqual([shotSound("rifle", { muzzle: "suppressor" }), SOUNDS["reload-rifle"]])
+    expect(played()[0]).not.toBe(SOUNDS["shot-rifle"])
+
+    // The weapon's own sounds again once the suppressor comes off.
+    rifle.attachments = {}
+    events.emit("weapon-fired", { weaponId: "rifle", player: holder })
+    expect(played()[2]).toBe(SOUNDS["shot-rifle"])
   })
 
   it("places the sound of a projectile where it hit", () => {

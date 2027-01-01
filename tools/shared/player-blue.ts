@@ -16,7 +16,7 @@ type Loaded = {
 }
 
 /** Corners of the texture faces of a node and of what hangs under it. */
-function facesOf({ gltf, data }: Loaded, index: number): number[][] {
+const facesOf = ({ gltf, data }: Loaded, index: number): number[][] => {
   const node = gltf.nodes[index]!
   const own =
     node.mesh === undefined
@@ -33,7 +33,7 @@ function facesOf({ gltf, data }: Loaded, index: number): number[][] {
  * Turn the red of the chosen nodes to the blue of the player, keeping the grain
  * of each face but not its tints: the same blue wherever the red was.
  */
-export function playerBlue(source: Loaded, wanted: (name: string) => boolean = () => true) {
+export const playerBlue = (source: Loaded, wanted: (name: string) => boolean = () => true) => {
   const { gltf } = source
   const image = decodePng(decode(gltf.images[0]!.uri))
   const { width, height, data: rgba } = image

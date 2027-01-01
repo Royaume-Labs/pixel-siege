@@ -23,7 +23,6 @@ export interface SavedGame {
   difficulty: string
   wave: number
   score: number
-  /** Kills of the run. */
   kills?: number
   weapons: SavedWeapon[]
   mods: string[]
@@ -44,7 +43,7 @@ const isSupplies = isShape({ grenade: isCount, medkit: isCount })
 const mod = isText(64, false)
 
 /** @returns The kit, or `null` when `value` is not one. */
-export function parseSavedKit(value: unknown): SavedKit | null {
+export const parseSavedKit = (value: unknown): SavedKit | null => {
   const kit = value as SavedKit
 
   if (!isShape({ weapons: isList(32, isWeapon), mods: isList(32, mod), guard: isAmount }, ["supplies"])(value)) {
@@ -55,7 +54,7 @@ export function parseSavedKit(value: unknown): SavedKit | null {
 }
 
 /** @returns The game, or `null` when `value` is not one. */
-export function parseSavedGame(value: unknown): SavedGame | null {
+export const parseSavedGame = (value: unknown): SavedGame | null => {
   const game = value as SavedGame
 
   if (

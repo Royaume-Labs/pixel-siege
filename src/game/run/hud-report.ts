@@ -1,45 +1,58 @@
 /* What the interface is told of the run, a few times a second. */
-import type { HudBoss, HudProgress, HudUpdate } from "@/shared/types/hud"
+import type { HudBlip, HudBoss, HudPlayer, HudProgress, HudUpdate } from "@/shared/types/hud"
+import { seatOf } from "@/game/net/seats"
 import { MAIN_SLOT, SIDE_SLOT } from "@/game/components/player/weaponry"
-import { RESPAWN_SECONDS } from "@/game/core/constants"
+import { GAME_STATES, RESPAWN_SECONDS } from "@/game/core/constants"
 import type { Game } from "@/game/core/game"
 import { BOSS } from "@/game/data/boss"
 import { KINGDOM_ARMS } from "@/game/data/kingdom-arms"
 import { MOD_RARITIES, MODS, type ModDefinition } from "@/game/data/mods"
 import { SIDEARMS } from "@/game/data/sidearms"
+import { COMMON_SKIN } from "@/game/data/skins"
+import { tuneCap } from "@/game/data/stations"
 import { WAVES } from "@/game/data/waves"
-import { WEAPONS } from "@/game/data/weapons"
+import { weaponName, weaponOf } from "@/game/data/weapons"
 import type { Enemy } from "@/game/entities/enemy/enemy"
+import type { Player } from "@/game/entities/player/player"
 import { hasMod, modLevel } from "@/game/weapons/weapon-modifiers"
 import { KingZombie } from "@/game/entities/enemy/zombies/index"
-import { minimapAround, minimapPoints, wholeMap } from "@/game/world/hud-minimap"
+import { blipsOf } from "@/game/run/hud-blips"
+import { minimapPoints, wholeMap } from "@/game/world/hud-minimap"
 import { watchedPlayer } from "@/game/run/revival"
 import { stationHud } from "@/game/run/station-hud"
+import { INPUT_ACTIONS } from "@/game/systems/input/input-bindings"
 
-const bestOf = (measure: (weapon: (typeof WEAPONS)[number]) => number) => Math.max(...WEAPONS.map(measure).filter(Number.isFinite))
+/** The king once he stands: nothing is shown of him before. */
+const risen = (enemy: Enemy): enemy is KingZombie => enemy instanceof KingZombie && !enemy.dormant
 
-const WEAPON_MEASURES = (
-  [
-    ["Dégâts", (w) => w.dmg * Math.max(1, w.pellets)],
-    ["Cadence", (w) => 1 / w.cd],
-    ["Chargeur", (w) => w.mag],
-    ["Recul", (w) => w.recoil],
-    ["Dispersion", (w) => w.spread],
-    ["Rechargement", (w) => w.reload],
-  ] satisfies [string, (weapon: (typeof WEAPONS)[number]) => number][]
-).map(([label, measure]) => ({ label, measure, best: bestOf(measure) }))
+/** The blips of each game's mini-carte, written again at each snapshot. */
+const blips = new WeakMap<Game, HudBlip[]>()
+const blipsOfGame = (game: Game): HudBlip[] => {
+  let list = blips.get(game)
+  if (!list) blips.set(game, (list = []))
 
-/** Bars of the inventory: each characteristic against the whole arsenal. */
-function weaponStats(id: string) {
-  const weapon = WEAPONS.find((entry) => entry.id === id)!
-  return WEAPON_MEASURES.map(({ label, measure, best }) => ({ label, value: Math.min(1, measure(weapon) / best || 0) }))
+  return list
 }
 
-const isBoss = (enemy: Enemy): enemy is KingZombie =>
-  // Nothing is shown of the king before he stands up.
-  enemy instanceof KingZombie && !enemy.dormant
+/** A player as the list of the players says them: their health and where they stand. */
+const playerOf = (seat: number, player: Player, session: Game["session"]): HudPlayer => ({
+  seat,
+  name: session ? session.nameOf(seat) : null,
+  health: { current: Math.ceil(player.hp), max: player.maxHp },
+  state: player.alive ? "up" : player.out ? "out" : "down",
+})
 
-function describeBoss(boss: KingZombie | undefined): HudBoss | null {
+/** The players of the session, the local one first, then the others as they arrived; `null` outside a run. */
+const playersOf = (game: Game): HudPlayer[] | null => {
+  const { player, progression, link, session } = game
+
+  if (!player || !progression || progression.phase === "idle") return null
+
+  // The others are seated one below their number as entities.
+  return [playerOf(session?.id ?? 0, player, session), ...(link?.others ?? []).map((other) => playerOf(seatOf(other.id), other, session))]
+}
+
+const describeBoss = (boss: KingZombie | undefined): HudBoss | null => {
   if (!boss) return null
 
   return {
@@ -53,22 +66,26 @@ function describeBoss(boss: KingZombie | undefined): HudBoss | null {
   }
 }
 
-export function hudReport(game: Game): HudUpdate {
+export const hudReport = (game: Game): HudUpdate => {
   const player = game.player!
   const { x, z } = player.position
   const degrees = (-player.yaw * 180) / Math.PI
   const pickup = game.groundWeapons?.nearest(player.position, player.yaw)
+  const reach = game.fixtures?.prompt(player)
   return {
     scope: game.views.scope,
     drop: game.arrival.hud(),
     nightVision: game.nightVision,
-    pickup: pickup ? WEAPONS.find(({ id }) => id === pickup.runtime.id)!.name : null,
+    pickup: pickup ? weaponName(pickup.runtime.id) : null,
     dashCooldown: player.movement.dashCd,
     fps: game.loop.fps ?? 0,
     run: runHud(game),
     chestInReach: Boolean(game.loot?.chestNear(player.position, player.yaw)),
+    fixture: reach ? { kind: reach.kind, open: reach.open } : null,
+    range: game.views.rangePrompt(player),
+    gate: game.gateHold.hud(),
     credits: game.shop.balance,
-    supplies: game.world.kingdom ? { ...player.supplies } : null,
+    supplies: game.onMap ? { ...player.supplies } : null,
     station: stationHud(game, player),
     life: {
       winds: player.winds,
@@ -82,7 +99,14 @@ export function hudReport(game: Game): HudUpdate {
       },
     },
     swaps: Boolean(pickup && player.weaponry.weapons[SIDEARMS.has(pickup.runtime.id) ? SIDE_SLOT : MAIN_SLOT]),
-    minimap: minimapAround(game.world, player.position),
+    minimap: blipsOf({
+      player: player.position,
+      others: game.link?.others ?? [],
+      enemies: game.enemySystem?.enemies ?? [],
+      king: game.enemySystem?.enemies.find(risen),
+      stations: game.shop.stations.stations,
+      into: blipsOfGame(game),
+    }),
     wholeMap: game.mapOpen
       ? wholeMap(
           game.world,
@@ -97,6 +121,7 @@ export function hudReport(game: Game): HudUpdate {
         )
       : null,
     position: { x: Math.round(x), z: Math.round(z) },
+    zone: game.world.zoneAt(x, z),
     heading: ((degrees % 360) + 360) % 360,
     health: { current: Math.ceil(player.hp), max: player.maxHp },
     guard: Math.ceil(player.guard),
@@ -106,27 +131,34 @@ export function hudReport(game: Game): HudUpdate {
     weapons: {
       activeSlot: player.weaponry.curW,
       items: player.weaponry.weapons.map((weapon) => {
+        // The melee weapon has no ammunition counter.
         if (!weapon) return null
 
-        const { name, type } = WEAPONS.find(({ id }) => id === weapon.id)!
-        // The melee weapon has no ammunition counter.
+        const row = weaponOf(weapon.id)
         const counted = weapon.mag !== Infinity
         return {
-          name,
-          type,
+          id: weapon.id,
+          name: row?.name ?? weapon.id,
+          type: row?.type ?? "",
           model: KINGDOM_ARMS[weapon.id]?.model ?? weapon.id,
-          stats: weaponStats(weapon.id),
           rarity: { name: weapon.rarity.name, color: weapon.rarity.css },
           magazine: counted ? weapon.mag : undefined,
           reserve: counted ? weapon.ammo : undefined,
+          skin: game.skins[weapon.id] ?? COMMON_SKIN,
+          // Read wherever the player stands, not only at the workbench.
+          tunes: { ...weapon.tunes },
+          attachments: { ...weapon.attachments },
+          tuneLevels: tuneCap(weapon.rarityIdx),
         }
       }),
     },
     mapLimit: Math.floor(game.world.halfExtent),
+    players: playersOf(game),
+    playersShown: game.state === GAME_STATES.PLAYING && game.input.isDown(INPUT_ACTIONS.SHOW_PLAYERS),
   }
 }
 
-function runHud(game: Game): HudProgress | null {
+const runHud = (game: Game): HudProgress | null => {
   const { progression, enemySystem, loot, player } = game
 
   if (!progression || progression.phase === "idle") return null
@@ -168,7 +200,7 @@ function runHud(game: Game): HudProgress | null {
     notice: game.notice?.text ?? null,
     announcement: game.announcement && { wave: game.announcement.wave, total: game.announcement.total, headline: game.announcement.headline },
     breakSeconds: progression.phase === "break" ? Math.ceil(progression.breakLeft) : null,
-    boss: describeBoss(enemies.find(isBoss)),
+    boss: describeBoss(enemies.find(risen)),
     chests: [
       ...minimapPoints(
         loot!.chests.filter((chest) => chest.container.state === "closed"),

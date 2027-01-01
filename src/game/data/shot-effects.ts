@@ -126,7 +126,7 @@ const OVERRIDES: Readonly<Record<string, Partial<ShotEffects>>> = {
 }
 
 /** The harder the recoil of the weapon, the further it kicks. */
-function kickOf(recoil: number): KickLook {
+const kickOf = (recoil: number): KickLook => {
   return {
     back: Math.min(0.14, 0.03 + recoil * 0.35),
     rise: Math.min(0.13, 0.018 + recoil * 0.4),

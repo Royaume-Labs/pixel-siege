@@ -1,3 +1,4 @@
+import { isKingWave } from "@/game/data/boss"
 import { deepFreeze } from "@/shared/utils/deep-freeze"
 
 export const BASE_ZOMBIE = "zombie-standard"
@@ -23,3 +24,9 @@ export const SPAWN_RULES = deepFreeze({
   /** Waves between two gilded bodies of the treasury. */
   goldEvery: 10,
 })
+
+/** Whether a wave carries a gilded body: one every `goldEvery` waves, and never the king's. */
+export const gildedWave = (wave: number): boolean => !isKingWave(wave) && wave % SPAWN_RULES.goldEvery === 0
+
+/** How many gilded bodies a wave holds: what a report of kills in it may claim. */
+export const gildedInWave = (wave: number): number => (gildedWave(wave) ? 1 : 0)

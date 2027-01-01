@@ -44,7 +44,7 @@ const CLOCK_STEP = 0.3
 /** Seconds a stand or a jump asked a little early is kept, until it can be done. */
 export const ASK_GRACE = 0.8
 
-function seatOrder(seed: string): number[] {
+const seatOrder = (seed: string): number[] => {
   let state = 2166136261
 
   for (const char of seed) state = Math.imul(state ^ char.charCodeAt(0), 16777619)

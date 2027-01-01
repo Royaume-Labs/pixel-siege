@@ -8,7 +8,7 @@ import { ZOMBIES, type ZombieKind } from "@/game/data/zombies/index"
 
 const growth = (wave: number, perWave: number, cap: number) => 1 + Math.min(Math.max(0, wave - 1), cap) * perWave
 
-export function zombieSheet(kind: ZombieKind, wave = 1) {
+export const zombieSheet = (kind: ZombieKind, wave = 1) => {
   const spec = ZOMBIES[kind]
   const cooldown = (spec.heavy ? ENEMY_TUNING.heavyMeleeCooldown : ENEMY_TUNING.meleeCooldown) / 3
   const reach = spec.radius + ENEMY_TUNING.meleeReach

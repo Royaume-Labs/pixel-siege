@@ -88,10 +88,12 @@ import { WingedZombie } from "@/game/entities/enemy/zombies/winged-zombie"
 import { KingZombie } from "@/game/entities/enemy/zombies/king-zombie"
 import { TigerZombie } from "@/game/entities/enemy/zombies/tiger-zombie"
 import type { Zombie } from "@/game/entities/enemy/zombies/zombie"
+import { GOLD_ZOMBIE_KIND } from "@/game/data/zombies/gold"
 
 export { KingZombie } from "@/game/entities/enemy/zombies/king-zombie"
 export { TigerZombie } from "@/game/entities/enemy/zombies/tiger-zombie"
 export { Zombie } from "@/game/entities/enemy/zombies/zombie"
+export { SleepingBoss } from "@/game/entities/enemy/zombies/sleeping-boss"
 
 export const ZOMBIE_CLASSES: Readonly<Record<ZombieKind, new (options: EnemyOptions) => Zombie>> = Object.freeze({
   "zombie-standard": StandardZombie,
@@ -112,7 +114,7 @@ export const ZOMBIE_CLASSES: Readonly<Record<ZombieKind, new (options: EnemyOpti
   "zombie-burnt": BurntZombie,
   "zombie-burning": BurningZombie,
   "zombie-fungal": FungalZombie,
-  "zombie-gold": GoldZombie,
+  [GOLD_ZOMBIE_KIND]: GoldZombie,
   "zombie-thorny": ThornyZombie,
   "zombie-vegetal": VegetalZombie,
   "zombie-parasite": ParasiteZombie,

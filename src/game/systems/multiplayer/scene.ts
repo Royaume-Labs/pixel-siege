@@ -4,20 +4,21 @@
  */
 import type { LinkContext } from "@/game/systems/multiplayer/context"
 import type { SceneAction } from "@/game/systems/multiplayer/messages"
+import { weaponBack } from "@/game/weapons/weapon-save"
 
-export function createScene(context: LinkContext, act: (action: SceneAction) => void) {
-  /** Ground weapons every machine knows of. */
-  let known = snapshot()
-
-  function snapshot() {
+export const createScene = (context: LinkContext, act: (action: SceneAction) => void) => {
+  const snapshot = () => {
     const items = context.ground()?.items ?? []
     return new Map(
       items.map(({ runtime, x, y, z }) => [
         `${runtime.id}:${x.toFixed(1)}:${z.toFixed(1)}`,
-        { weapon: runtime.id, rarity: runtime.rarityIdx, tunes: runtime.tunes, tags: runtime.tags, x, y, z },
+        { weapon: runtime.id, rarity: runtime.rarityIdx, tunes: runtime.tunes, attachments: runtime.attachments, tags: runtime.tags, x, y, z },
       ]),
     )
   }
+
+  /** Ground weapons every machine knows of. */
+  let known = snapshot()
 
   return {
     /** Report the weapons the local player took or left. */
@@ -45,17 +46,16 @@ export function createScene(context: LinkContext, act: (action: SceneAction) => 
         const { x, y, z, radius } = action
         context.boom(x, y, z, radius)
       } else if (action.type === "weapon-added") {
-        const { weapon, rarity, tunes, tags, x, y, z } = action
-        const runtime = context.weapons.createInstance(weapon, { rarityIdx: rarity })
-        runtime.tunes = { ...tunes }
-        runtime.tags = { ...tags }
+        const { weapon: id, rarity, tunes, attachments, tags, x, y, z } = action
+        // A weapon this game no longer has is not laid on the ground.
+        const runtime = weaponBack(context.weapons, { id, rarity, mag: null, ammo: null, tunes, attachments, tags })
 
-        if (Number.isFinite(runtime.magSize)) {
-          runtime.magSize = runtime.magazine([])
-          runtime.mag = runtime.magSize
+        if (runtime) {
+          // The row says nothing of the rounds: the weapon comes full.
+          runtime.reset()
+          ground?.add(runtime, x, y, z)
         }
 
-        ground?.add(runtime, x, y, z)
         known = snapshot()
       } else {
         const index = ground?.items.findIndex((item) => item.runtime.id === action.weapon && Math.hypot(item.x - action.x, item.z - action.z) < 0.2)

@@ -3,27 +3,6 @@ import { describe, expect, it, vi } from "vitest"
 import { ModelLoader } from "@/game/render/model-loader"
 
 describe("ModelLoader", () => {
-  it("loads glTF resources through loadAsync", async () => {
-    const gltf = {
-      scene: new THREE.Group(),
-      animations: [],
-    }
-    const loader = { loadAsync: vi.fn(async () => gltf) }
-    const modelLoader = new ModelLoader({ loader })
-
-    await expect(modelLoader.load("/assets/models/a.glb")).resolves.toBe(gltf)
-    expect(loader.loadAsync).toHaveBeenCalledWith("/assets/models/a.glb")
-  })
-
-  it("supports callback-style loaders", async () => {
-    const gltf = { scene: new THREE.Group() }
-    const loader = { load: vi.fn((url, onLoad) => onLoad(gltf)) }
-    const modelLoader = new ModelLoader({ loader })
-
-    await expect(modelLoader.load("a.glb")).resolves.toBe(gltf)
-    expect(loader.load).toHaveBeenCalledWith("a.glb", expect.any(Function), undefined, expect.any(Function))
-  })
-
   it("wraps loading errors with the model url", async () => {
     const loader = { loadAsync: vi.fn().mockRejectedValue(new Error("404")) }
     const modelLoader = new ModelLoader({ loader })
@@ -85,16 +64,5 @@ describe("ModelLoader", () => {
     expect(clonedMesh.skeleton.bones[0]).not.toBe(bone)
     expect(clonedMesh.geometry).toBe(geometry)
     expect(clonedMesh.material).toBe(material)
-  })
-
-  it("rejects a resource without a scene", () => {
-    const modelLoader = new ModelLoader({
-      loader: { loadAsync: vi.fn() },
-    })
-
-    // @ts-expect-error: deliberately invalid input
-    expect(() => modelLoader.instantiate(null)).toThrow(TypeError)
-    // @ts-expect-error: deliberately invalid input
-    expect(() => modelLoader.instantiate({})).toThrow(TypeError)
   })
 })

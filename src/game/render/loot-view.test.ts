@@ -3,6 +3,7 @@ import * as THREE from "three"
 import { describe, expect, it } from "vitest"
 import { LOOT_CONTAINERS } from "@/game/data/loot-containers"
 import { CHEST_SHAPE, CHEST_STYLES, chestModel, chestStyle, ITEM_MODELS, type ChestStyle } from "@/game/data/loot-models"
+import { createStubModelSource } from "@/game/render/model-test-helper"
 import { LootView } from "@/game/render/loot-view"
 
 const FOLDER = "public/assets/models/loot/"
@@ -24,7 +25,7 @@ const nothing = {
 }
 
 /** What a loaded chest of the owner looks like to the view: a `lid` over a `body`, its clips. */
-function loadedChest() {
+const loadedChest = () => {
   const lid = new THREE.Group()
   lid.name = "lid"
   const body = new THREE.Group()
@@ -42,6 +43,12 @@ function loadedChest() {
 
   return { scene, animations }
 }
+
+/** The crates the shop sells, the light of the seam under their lid. */
+const CRATES: ChestStyle[] = ["kingdom", "noble", "royal"]
+
+/** The models of the view, each chest the one a test made. */
+const chestSource = () => createStubModelSource(() => Promise.resolve(loadedChest()))
 
 /** The view once the model it asked for is in. */
 const settled = () => new Promise((resolve) => setTimeout(resolve, 0))
@@ -101,13 +108,57 @@ describe("loot models", () => {
     }
   })
 
+  it("keep the glow of a crate as a node of its own over a material that glows past its texture", () => {
+    for (const style of CHEST_STYLES) {
+      const glb = readFileSync(`${FOLDER}${chestModel(style)}.glb`)
+      const json = JSON.parse(glb.toString("utf8", 20, 20 + glb.readUInt32LE(12))) as {
+        extensionsUsed?: string[]
+        nodes: {
+          name: string
+          mesh?: number
+          children?: number[]
+        }[]
+        meshes: { primitives: { material: number }[] }[]
+        materials: {
+          name: string
+          emissiveFactor?: number[]
+          extensions?: Record<string, { emissiveStrength?: number }>
+        }[]
+      }
+      const glow = json.nodes.find(({ name }) => name === "glow")
+
+      // A chest of the map has none, and the materials of the pieces alone.
+      if (!CRATES.includes(style)) {
+        expect(glow, style).toBeUndefined()
+        expect(
+          json.materials.map(({ name }) => name),
+          style,
+        ).toEqual(["solid", "glow", "ghost"])
+        expect(json.extensionsUsed, style).toBeUndefined()
+        continue
+      }
+
+      // Under the body, where the lid turns without it: a mesh of its own, the last material, the one that glows.
+      expect(json.nodes[json.nodes.findIndex(({ name }) => name === "body")]!.children, style).toContain(json.nodes.indexOf(glow!))
+      expect(glow!.mesh, style).toBeDefined()
+      const light = json.materials[json.meshes[glow!.mesh!]!.primitives[0]!.material!]!
+
+      expect(light.name, style).toBe("seam")
+      expect(light.emissiveFactor, style).toEqual([1, 1, 1])
+      expect(light.extensions!.KHR_materials_emissive_strength!.emissiveStrength, style).toBeGreaterThan(1)
+      expect(json.extensionsUsed, style).toEqual(["KHR_materials_emissive_strength"])
+    }
+  })
+
   it("name the style of a chest from whatever a checkpoint or a session row held", () => {
-    expect(chestStyle("royal")).toBe("royal")
-    expect(chestStyle("bank")).toBe("noble")
+    expect(chestStyle("military")).toBe("military")
+    expect(chestStyle("medical")).toBe("supply")
     expect(chestStyle("farm")).toBe("ordinary")
     expect(chestStyle(undefined)).toBe("ordinary")
     expect(chestStyle("something-else")).toBe("ordinary")
     expect(CHEST_STYLES).toContain(chestStyle("home"))
+    // A crate of the shop never comes back on the map, whatever named it.
+    for (const style of [...CRATES, "shop", "bank"]) expect(chestStyle(style), style).toBe("ordinary")
   })
 })
 
@@ -185,7 +236,7 @@ describe("LootView", () => {
   it("plays the opening on the lid, then holds it open", async () => {
     const view = new LootView({
       heightAt: () => 0,
-      load: () => Promise.resolve(loadedChest()),
+      models: chestSource(),
     })
     view.update(
       0,
@@ -240,7 +291,7 @@ describe("LootView", () => {
   it("poses a chest already open, as a session mirrors it, and never culls one", async () => {
     const view = new LootView({
       heightAt: () => 0,
-      load: () => Promise.resolve(loadedChest()),
+      models: chestSource(),
     })
     view.update(
       0,

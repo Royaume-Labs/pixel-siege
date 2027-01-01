@@ -1,124 +1,9 @@
 import { describe, expect, it } from "vitest"
 import { EventBus } from "@/game/core/event-bus"
-import { hashSeed, SeededRandom } from "@/game/core/rng"
-import { DIFFICULTIES } from "@/game/data/difficulties"
-import { Player } from "@/game/entities/player/player"
-import { EnemySystem } from "@/game/systems/enemies/enemy-system"
-import { LootSystem } from "@/game/systems/progression/loot-system"
-import { PROGRESSION_EVENTS, ProgressionSystem, type Storm } from "@/game/systems/progression/progression-system"
-import { createBoxWorld } from "@/game/systems/player/player-test-world"
-import { createWeaponRegistry } from "@/game/weapons/weapon-arsenal"
-import type { LinkContext } from "@/game/systems/multiplayer/context"
+import { PROGRESSION_EVENTS, type Storm } from "@/game/systems/progression/progression-system"
 import { createGuestLink } from "@/game/systems/multiplayer/guest-link"
 import { createHostLink } from "@/game/systems/multiplayer/host-link"
-import type { PlayerMessage, Session, SessionMessage } from "@/game/net/session"
-
-const stream = (seed: string) => {
-  const rng = new SeededRandom(hashSeed(seed))
-  return () => rng.next()
-}
-
-/** Two seats joined by a wire: what a player sends goes to the host, what the host sends to the others. */
-function relay() {
-  const seats = new Map<
-    number,
-    {
-      host: boolean
-      listeners: Set<(message: SessionMessage) => void>
-    }
-  >()
-  const deliver = (to: number, message: SessionMessage) => {
-    for (const listener of seats.get(to)!.listeners) listener(message)
-  }
-  const seat = (id: number, host: boolean): Session => {
-    seats.set(id, { host, listeners: new Set() })
-    return {
-      code: "ROOM",
-      id,
-      isHost: host,
-      skinsOf: () => ({}),
-      takeUnderway: () => false,
-      takeCheckpoint: () => undefined,
-      host: async () => "ROOM",
-      join: async () => {},
-      send(message: PlayerMessage) {
-        if (message.type === "input") {
-          const [hostId] = [...seats].find(([, seat]) => seat.host)!
-          deliver(hostId, { ...message, from: id })
-        } else if (message.type === "snapshot") {
-          for (const [other, seat] of seats) if (!seat.host) deliver(other, message)
-        }
-      },
-      receive(listener) {
-        seats.get(id)!.listeners.add(listener)
-        return () => seats.get(id)!.listeners.delete(listener)
-      },
-      leave() {},
-    }
-  }
-  return seat
-}
-
-/** What a machine runs: its player, and for the host the waves. */
-function machine(events: EventBus) {
-  const world = createBoxWorld()
-  const weapons = createWeaponRegistry()
-  const player = new Player({
-    id: 1,
-    events,
-    position: { x: 0, y: 0, z: 0 },
-  })
-  const enemies = new EnemySystem({
-    events,
-    world,
-    getPlayer: () => player,
-    random: stream("enemy"),
-  })
-  const progression = new ProgressionSystem({
-    events,
-    world,
-    enemies,
-    getPlayer: () => player,
-    playerCount: () => 2,
-    difficulty: DIFFICULTIES.normal,
-    random: stream("waves"),
-  })
-  const loot = new LootSystem({
-    events,
-    world,
-    difficulty: DIFFICULTIES.normal,
-    random: stream("loot"),
-    wave: () => progression.wave,
-    context: () => ({
-      player,
-      weapons,
-      ammoFactor: 1,
-      addScore: () => {},
-    }),
-  })
-  return { player, weapons, enemies, progression, loot }
-}
-
-const context = (session: Session, events: EventBus, run: ReturnType<typeof machine>): LinkContext =>
-  ({
-    session,
-    events,
-    player: run.player,
-    world: createBoxWorld(),
-    weapons: run.weapons,
-    enemies: () => run.enemies,
-    progression: () => run.progression,
-    loot: () => run.loot,
-    ground: () => null,
-    gunfire: () => {},
-    ghostRound: () => {},
-    boom: () => {},
-    rejoin: () => null,
-    restore: () => {},
-    park: () => {},
-    checkpoint: () => null,
-    end: () => {},
-  }) as unknown as LinkContext
+import { linkContext, machine, relay } from "@/game/systems/multiplayer/session-test-helper"
 
 describe("the beacon in a session", () => {
   it("carries the call of a guest to the host, and the storm back to every machine", () => {
@@ -127,8 +12,8 @@ describe("the beacon in a session", () => {
     const guestEvents = new EventBus()
     const hostRun = machine(hostEvents)
     const guestRun = machine(guestEvents)
-    const host = createHostLink(context(seat(0, true), hostEvents, hostRun))
-    const guest = createGuestLink(context(seat(1, false), guestEvents, guestRun))
+    const host = createHostLink(linkContext(seat(0, true), hostEvents, hostRun))
+    const guest = createGuestLink(linkContext(seat(1, false), guestEvents, guestRun))
     hostRun.progression.phase = "break"
     hostRun.progression.wave = 4
     const storms: {

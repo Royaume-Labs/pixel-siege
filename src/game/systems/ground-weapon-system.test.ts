@@ -5,7 +5,7 @@ import { createWeaponRegistry } from "@/game/weapons/weapon-arsenal"
 import { World } from "@/game/world/world"
 import { GroundWeaponSystem } from "@/game/systems/ground-weapon-system"
 
-function setup(...carried: string[]) {
+const setup = (...carried: string[]) => {
   const registry = createWeaponRegistry()
   const player = new Player({ id: 1, events: new EventBus() })
 
@@ -60,7 +60,7 @@ describe("GroundWeaponSystem", () => {
   })
 
   it("gives a pistol taken up its slot back: one thrown away does not take the place of the rifle", () => {
-    const { system, player, lay, held } = setup("pistol", "smg")
+    const { system, player, held } = setup("pistol", "smg")
     expect(system.drop(player)).toBe(true)
     expect(held()).toEqual(["smg", null])
     // Thrown ahead of the player, it lies within reach: taken back, it returns to its slot.

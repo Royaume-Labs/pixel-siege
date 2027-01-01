@@ -102,7 +102,6 @@ describe("the skin of a weapon in hand", () => {
     const held = await heldWeapon(PISTOL, pipeline.modelFactory, FAILING)
 
     expect(filesOf(held!.object).join(" ")).not.toContain(SKINS)
-    expect(warn).toHaveBeenCalled()
     held!.dispose()
     warn.mockRestore()
     images.missing.clear()

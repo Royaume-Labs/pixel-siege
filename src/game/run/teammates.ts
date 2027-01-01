@@ -1,8 +1,10 @@
 import type { Game } from "@/game/core/game"
+import { seatOf } from "@/game/net/seats"
 import { KINGDOM_ARMS } from "@/game/data/kingdom-arms"
-import { WEAPONS } from "@/game/data/weapons"
+import { weaponOf } from "@/game/data/weapons"
 import type { Player } from "@/game/entities/player/player"
 import { reloadSteps } from "@/game/render/arm-clips"
+import { hasPage } from "@/game/render/page"
 import { PlayerTag, TAG_HEIGHT } from "@/game/render/player-tag"
 import { SoldierView } from "@/game/render/soldier-view"
 
@@ -22,6 +24,11 @@ export class Teammates {
 
   constructor(game: Game) {
     this.#game = game
+  }
+
+  /** The players of the other machines as this one draws them, with their characters. */
+  get views() {
+    return this.#views
   }
 
   /** Characters of the players on the other machines. */
@@ -50,8 +57,9 @@ export class Teammates {
         })
         this.#views.set(other, view)
       }
-      // A player's number is their seat plus one.
-      view.skins = this.#game.session?.skinsOf(other.id - 1) ?? {}
+      // A player's number is their seat plus one: the tag names them by it, the session knows their skins by the seat.
+      const seat = seatOf(other.id)
+      view.skins = this.#game.session?.skinsOf(seat) ?? {}
       this.#showHandling(view, other)
       view.update(dt, other)
       // A fallen player stays on the ground until they spectate.
@@ -62,11 +70,12 @@ export class Teammates {
 
   /** Who a teammate is and how they are doing, over their head. */
   #tag(view: SoldierView, other: Player) {
-    if (typeof document === "undefined") return
+    if (!hasPage()) return
 
     let tag = this.#tags.get(other)
 
     if (!tag) {
+      // The number over their head is the player's: their seat plus one.
       tag = new PlayerTag(`JOUEUR ${other.id}`)
       this.#tags.set(other, tag)
       view.group.add(tag.sprite)
@@ -94,7 +103,7 @@ export class Teammates {
     } else if (shots > seen.shots) {
       const arm = KINGDOM_ARMS[id]
 
-      if (WEAPONS.find((weapon) => weapon.id === id)?.melee) {
+      if (weaponOf(id)?.melee) {
         view.arms.swing("stab")
       } else {
         view.arms.shoot(!!arm?.shells)

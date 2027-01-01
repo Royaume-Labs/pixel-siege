@@ -9,7 +9,7 @@ import { createProjectStylePlugin, projectFormattingOptions } from "./format-sty
 const plugins = [createProjectStylePlugin()]
 
 /** Formats, and checks that a second pass changes nothing. */
-async function format(source: string, filepath = "example.ts") {
+const format = async (source: string, filepath = "example.ts") => {
   const options = { ...projectFormattingOptions, filepath, plugins }
   const formatted = await prettier.format(source, options)
   expect(await prettier.format(formatted, options)).toBe(formatted)
@@ -47,6 +47,42 @@ describe("formatting style", () => {
       expect(formatted).toContain(part)
     }
   })
+
+  it("lays an arrow of many parameters out as a declaration was, a short one on a line, a method as ever", async () => {
+    const five = `export const createAttachmentsApi = (store: GameStore, userOf: UserOf, signInConfigured: boolean, roy: RoyConfig | null, { now = Date.now, till }: {
+  now?: () => number
+  till: ShopTill
+}) => {
+  const alone = createQueue()
+  return alone
+}
+`
+    expect(await format(five)).toBe(`export const createAttachmentsApi = (
+  store: GameStore,
+  userOf: UserOf,
+  signInConfigured: boolean,
+  roy: RoyConfig | null,
+  {
+    now = Date.now,
+    till,
+  }: {
+    now?: () => number
+    till: ShopTill
+  },
+) => {
+  const alone = createQueue()
+  return alone
+}
+`)
+    expect(await format("const alone = (store: GameStore) => {\n  return store\n}\n")).toBe("const alone = (store: GameStore) => {\n  return store\n}\n")
+    expect(
+      await format(
+        "class Api {\n  create(store: string, userOf: string, signInConfigured: boolean, roy: string | null, options: { now?: () => number; till: string }) {\n    return options.till\n  }\n}\n",
+      ),
+    ).toBe(
+      "class Api {\n  create(\n    store: string,\n    userOf: string,\n    signInConfigured: boolean,\n    roy: string | null,\n    options: {\n      now?: () => number\n      till: string\n    },\n  ) {\n    return options.till\n  }\n}\n",
+    )
+  })
 })
 
 describe("scripts", () => {
@@ -55,7 +91,8 @@ describe("scripts", () => {
 
   const script = (name: string, ...args: string[]) => spawnSync(process.execPath, [join(import.meta.dirname, name), ...args], { cwd: folder, encoding: "utf8" })
 
-  it("checks without writing, then writes", () => {
+  // Spawns the formatter as a process of its own, thrice: under a whole suite running at once, that outlasts the default.
+  it("checks without writing, then writes", { timeout: 60_000 }, () => {
     const file = join(folder, "source.ts")
     writeFileSync(file, "const a={b:1};")
     expect(script("format.ts", "source.ts").status).toBe(1)

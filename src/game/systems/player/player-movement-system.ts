@@ -4,12 +4,13 @@ import { INPUT_ACTIONS } from "@/game/systems/input/input-bindings"
 import { PLAYER_EVENTS, PLAYER_LOOK } from "@/game/entities/player/player-state"
 import type { EventEmitter } from "@/game/core/event-bus"
 import type { Player } from "@/game/entities/player/player"
-import type { InputSystem } from "@/game/systems/input/input-system"
+import type { GameInput } from "@/game/core/game-input"
 import type { PlayerPhysicsSystem } from "@/game/systems/player/player-physics-system"
 import { boostSlideJump, evadeSpeed, readEvadeTaps, readSlideKey, slideOnLanding } from "@/game/systems/player/player-evade"
+import { dashCooldownOf } from "@/game/weapons/weapon-modifiers"
 import { PLAYER_POSTURES } from "@/game/core/constants"
 
-function lerp(from: number, to: number, t: number) {
+const lerp = (from: number, to: number, t: number) => {
   return from + (to - from) * t
 }
 
@@ -23,7 +24,7 @@ export interface PlayerMovementSystemOptions {
   /** The enemies on the field, which the player cannot walk through. */
   bodies?: () => readonly Body[]
   player: Player
-  input: InputSystem
+  input: GameInput
   physics: PlayerPhysicsSystem
   events: EventEmitter
 }
@@ -52,7 +53,7 @@ export interface Body {
  * Stop the player at the bodies it walked into, on the side it came from
  * (`fromX`, `fromZ`), so that no step or dash carries it through one.
  */
-function blockByBodies(player: Player, bodies: readonly Body[], fromX: number, fromZ: number) {
+const blockByBodies = (player: Player, bodies: readonly Body[], fromX: number, fromZ: number) => {
   const { position } = player
 
   for (const body of bodies) {
@@ -95,7 +96,7 @@ export class PlayerMovementSystem {
   declare disposed: boolean
   declare events: EventEmitter | null
   declare physics: PlayerPhysicsSystem | null
-  declare input: InputSystem | null
+  declare input: GameInput | null
   declare look: {
     x: number
     y: number
@@ -236,7 +237,7 @@ export class PlayerMovementSystem {
       dz = -cy
     }
 
-    movement.startDash(dx, dz)
+    movement.startDash(dx, dz, dashCooldownOf(player.mods, movement.config.dashCooldown))
     player.invuln = Math.max(player.invuln, movement.config.dashInvulnerability)
     this.events!.emit(PLAYER_EVENTS.DASHED, {
       player,

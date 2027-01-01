@@ -3,7 +3,7 @@ import { parseSavedGame, parseSavedKit, type SavedGame } from "@/shared/types/sa
 import { parseSavedRun, type SavedEnemy, type SavedRun } from "@/shared/types/saved-run"
 
 /** A run in the middle of its second wave, as a browser saves it. */
-function run(): SavedRun {
+const run = (): SavedRun => {
   return {
     time: 954.5,
     hurt: 12,
@@ -114,7 +114,7 @@ function run(): SavedRun {
   }
 }
 
-function enemy(): SavedEnemy {
+const enemy = (): SavedEnemy => {
   return {
     id: 1000,
     kind: "zombie-standard",
@@ -140,7 +140,7 @@ function enemy(): SavedEnemy {
   }
 }
 
-function game(): SavedGame {
+const game = (): SavedGame => {
   return {
     seed: "ROYAUME",
     difficulty: "normal",
@@ -285,6 +285,64 @@ describe("a game saved before runs were kept whole", () => {
         mods: [],
         guard: 0,
         supplies: { grenade: 1 },
+      }),
+    ).toBeNull()
+  })
+
+  it("keeps what is mounted on a weapon, an attachment a mount: the eleven mounts of the game whole, and refuses what no weapon holds", () => {
+    const kit = {
+      weapons: [{ id: "heavy-assault-rifle", rarity: 2, mag: 68, ammo: 240 }],
+      mods: [],
+      guard: 0,
+    }
+    const mounts = ["sight", "muzzle", "barrel", "underbarrel", "magazine", "rear-grip", "stock", "side", "fire", "comb", "buttplate"]
+    const customised = { ...kit.weapons[0], attachments: Object.fromEntries(mounts.map((mount) => [mount, `${mount}-piece`])) }
+
+    // A class customised on every mount is saved whole, and read back whole.
+    expect(
+      parseSavedKit({
+        ...kit,
+        weapons: [customised],
+      }),
+    ).toEqual({
+      ...kit,
+      weapons: [customised],
+    })
+    expect(
+      parseSavedGame({
+        ...game(),
+        weapons: [customised],
+      })?.weapons[0]?.attachments,
+    ).toEqual(customised.attachments)
+
+    // More mounts than any weapon has, an empty name, or a mount's name too long: not a weapon of the game.
+    const beyond = Object.fromEntries(Array.from({ length: 17 }, (_, at) => [`mount-${at}`, "piece"]))
+    expect(
+      parseSavedKit({
+        ...kit,
+        weapons: [{ ...kit.weapons[0], attachments: beyond }],
+      }),
+    ).toBeNull()
+    expect(
+      parseSavedKit({
+        ...kit,
+        weapons: [
+          {
+            ...kit.weapons[0],
+            attachments: { muzzle: "" },
+          },
+        ],
+      }),
+    ).toBeNull()
+    expect(
+      parseSavedKit({
+        ...kit,
+        weapons: [
+          {
+            ...kit.weapons[0],
+            attachments: { "a-mount-name-far-too-long": "piece" },
+          },
+        ],
       }),
     ).toBeNull()
   })

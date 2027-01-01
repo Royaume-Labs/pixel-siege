@@ -5,8 +5,8 @@ import type { ZombieSpec } from "@/game/data/zombies/zombie-spec"
 export const GOLD_ZOMBIE_KIND = "zombie-gold"
 
 /**
- * The gilded body of the treasury: one only stands up every `GOLD_EVERY`
- * waves, and it hits harder than the zombie it was cast from.
+ * The gilded body of the treasury: only one stands up in a wave that carries
+ * one, and it hits harder than the zombie it was cast from.
  */
 export const GOLD_ZOMBIE: ZombieSpec = {
   ...STANDARD_ZOMBIE,

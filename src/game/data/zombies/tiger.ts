@@ -11,6 +11,7 @@ export const TIGER_ZOMBIE: ZombieSpec = {
   col: 0x8a5a2a,
   eye: 0xff3c2c,
   heavy: true,
+  boss: true,
   lore: {
     description: "La bête du roi, fidèle jusque dans la mort.",
     behaviour: "Charge et bondit pendant que son maître avance.",

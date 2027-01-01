@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="public/assets/ui/royaume-logo.png" alt="Pixel Siege 3D: Opération Royaume" width="720">
+<img src="public/assets/ui/title-logo.png" alt="Pixel Siege 3D: Opération Royaume" width="720">
 
 **Voxel co-op zombie survival shooter, playable in the browser**
 
@@ -35,8 +35,11 @@ at his side.
 
 ## Features
 
-- A hand-built kingdom: castle, cathedral, market, military camp, walls and
-  forest under a red sky.
+- A hand-built kingdom in eight sector models: a military camp by the river, a
+  bridge to the ramparts and their great gate, a royal market, streets of
+  houses, an arms factory, a barracks with its shooting range, the royal
+  gardens, and the king's castle with its long nave, under a red night that
+  dawns when the king falls.
 - Playable arrival by air with a parachute jump.
 - Online co-op with text and proximity voice chat. Leave and join again with the
   same code; the run goes on if the host leaves.
@@ -46,17 +49,17 @@ at his side.
 
 ## By the numbers
 
-|                 |                                  |
-| --------------- | -------------------------------- |
-| Zombies         | 84, plus the king and his tiger  |
-| Weapons         | 32, with first-person arms       |
-| Waves           | 500                              |
-| Players         | 1 to 12                          |
-| Map             | 1.5 km square                    |
-| Town            | 353 models, 17,304 placements    |
-| Wardrobe        | 648 pieces in 20 collections     |
-| Code            | about 60,000 lines of TypeScript |
-| Automated tests | more than 1,000                  |
+|                 |                                        |
+| --------------- | -------------------------------------- |
+| Zombies         | 84, plus the king and his tiger        |
+| Weapons         | 32, with first-person arms             |
+| Waves           | 500                                    |
+| Players         | 1 to 12                                |
+| Map             | 4 km square of relief, 1 km of kingdom |
+| Kingdom         | 8 sector models, some 1,200 placements |
+| Wardrobe        | 648 pieces in 20 collections           |
+| Code            | about 60,000 lines of TypeScript       |
+| Automated tests | more than 1,800                        |
 
 ## How it is made
 

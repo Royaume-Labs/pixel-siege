@@ -34,7 +34,7 @@ const SECONDS = { equip: 0.7, fire: 0.12, aim_fire: 0.12, attack: 0.45, attack_h
 const PUMP_FIRE_SECONDS = 0.6
 
 /** The steps of a reload lasting `seconds`, `rounds` shells at a time or not. */
-export function reloadSteps(seconds: number, rounds: number | null): ArmStep[] {
+export const reloadSteps = (seconds: number, rounds: number | null): ArmStep[] => {
   if (rounds === null) return [{ action: "reload", seconds }]
 
   const shells = Math.max(1, rounds)

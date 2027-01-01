@@ -57,7 +57,7 @@ const chunk = (type: string, data: Buffer) => {
   return Buffer.concat([head, data, tail])
 }
 
-function decodePng(png: Buffer): Png {
+const decodePng = (png: Buffer): Png => {
   const width = png.readUInt32BE(16)
   const height = png.readUInt32BE(20)
   const depth = png[24]!
@@ -144,7 +144,7 @@ const encodePng = ({ width, height, data }: Png) => {
   ])
 }
 
-function gild({ width, height, data }: Png): Png {
+const gild = ({ width, height, data }: Png): Png => {
   for (let at = 0; at < data.length; at += 4) {
     const r = data[at]!
     const g = data[at + 1]!

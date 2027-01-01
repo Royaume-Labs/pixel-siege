@@ -31,6 +31,8 @@ export const INPUT_ACTIONS = Object.freeze({
   TAUNT: "gesture-taunt",
   SELECT_WEAPON: "select-weapon",
   SWITCH_WEAPON: "switch-weapon",
+  /** Held: the list of the players of the session. */
+  SHOW_PLAYERS: "show-players",
   TOGGLE_VIEW: "toggle-view",
   TOGGLE_AUDIO: "toggle-audio",
   NIGHT_VISION: "toggle-night-vision",
@@ -45,7 +47,7 @@ export const INPUT_ACTIONS = Object.freeze({
 
 export type InputAction = (typeof INPUT_ACTIONS)[keyof typeof INPUT_ACTIONS]
 
-/** Actions held down. The movement keys are tracked in every state. */
+/** Actions held down. The movement keys and the key of the players' list are tracked in every state. */
 export const HELD_ACTIONS: ReadonlySet<string> = Object.freeze(
   new Set<string>([
     INPUT_ACTIONS.FORWARD,
@@ -57,6 +59,7 @@ export const HELD_ACTIONS: ReadonlySet<string> = Object.freeze(
     INPUT_ACTIONS.AIM,
     INPUT_ACTIONS.PUSH_TO_TALK,
     INPUT_ACTIONS.GRENADE,
+    INPUT_ACTIONS.SHOW_PLAYERS,
   ]),
 )
 
@@ -66,8 +69,8 @@ export const GLOBAL_EDGE_ACTIONS: ReadonlySet<string> = Object.freeze(new Set<st
 /** Actions bound to the mouse wheel (`deltaY` sign gives the direction). */
 export const WHEEL_ACTION = INPUT_ACTIONS.SWITCH_WEAPON
 
-/** Keyboard codes whose default browser action is prevented. */
-export const PREVENT_DEFAULT_CODES = Object.freeze(new Set(["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space", "Tab", "Escape"]))
+/** Keyboard codes whose default browser action is prevented. Not Escape: the interface's pause reads it too, and steps aside only from a key marked used. */
+export const PREVENT_DEFAULT_CODES = Object.freeze(new Set(["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space", "Tab"]))
 
 /** Actions `weapon-1` and `weapon-2` select a weapon slot: the loadout holds two. */
 export const WEAPON_SLOT_PREFIX = "weapon-"
@@ -77,7 +80,7 @@ export const MAX_WEAPON_SLOT = 2
 /**
  * Parse an action into a weapon slot index, or `null`.
  */
-export function parseWeaponSlot(action: string): number | null {
+export const parseWeaponSlot = (action: string): number | null => {
   if (typeof action !== "string" || !action.startsWith(WEAPON_SLOT_PREFIX)) {
     return null
   }

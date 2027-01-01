@@ -319,6 +319,13 @@ export interface TriggerState {
   damageScale?: number
   /** Cooldown after this shot, instead of the weapon's. */
   cooldown?: number
+  /** Shots the weapon fired since it was reset; the combat system counts them, a burst trigger spends them. */
+  shots?: number
+  /** Seconds since the weapon last fired, aged by the combat system; infinite until it has. A trigger of a match reads it. */
+  sinceShot?: number
+  /** Shots a burst still asks for, and the count of the weapon's shots when it began. */
+  burstLeft?: number
+  burstFired?: number
   [key: string]: unknown
 }
 

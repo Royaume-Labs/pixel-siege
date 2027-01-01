@@ -85,12 +85,38 @@ describe("SocketSession", () => {
     socket.hear({
       type: "peer-skins",
       id: 1,
-      skins: { pistol: "classique" },
+      skins: { pistol: "classic" },
     })
-    expect(session.skinsOf(1)).toEqual({ pistol: "classique" })
+    expect(session.skinsOf(1)).toEqual({ pistol: "classic" })
 
     session.leave()
     expect(session.skinsOf(0)).toEqual({})
+    delete (globalThis as { WebSocket?: unknown }).WebSocket
+  })
+
+  it("gives the name the server says each seat has, and forgets it with the seat", async () => {
+    Object.assign(globalThis, browser)
+    const session = new SocketSession("ws://localhost/api/session", "someone")
+    const connecting = session.host()
+    const socket = FakeSocket.opened[0]!
+
+    socket.hosted(0, true)
+    await connecting
+    expect(session.nameOf(1)).toBeNull()
+
+    socket.hear({ type: "peer-joined", id: 1, name: "Camille" })
+    // One who is not signed in comes without a name.
+    socket.hear({ type: "peer-joined", id: 2, name: null })
+    expect(session.nameOf(1)).toBe("Camille")
+    expect(session.nameOf(2)).toBeNull()
+    expect(session.nameOf(3)).toBeNull()
+
+    socket.hear({ type: "peer-left", id: 1 })
+    expect(session.nameOf(1)).toBeNull()
+
+    socket.hear({ type: "peer-joined", id: 1, name: "Camille" })
+    session.leave()
+    expect(session.nameOf(1)).toBeNull()
     delete (globalThis as { WebSocket?: unknown }).WebSocket
   })
 
@@ -104,9 +130,9 @@ describe("SocketSession", () => {
     old.hear({
       type: "peer-skins",
       id: 1,
-      skins: { rifle: "rubis" },
+      skins: { rifle: "ruby" },
     })
-    expect(session.skinsOf(1)).toEqual({ rifle: "rubis" })
+    expect(session.skinsOf(1)).toEqual({ rifle: "ruby" })
 
     const second = session.join("abcde")
     const fresh = FakeSocket.opened[1]!
@@ -119,16 +145,16 @@ describe("SocketSession", () => {
     old.hear({
       type: "peer-skins",
       id: 0,
-      skins: { rifle: "rubis" },
+      skins: { rifle: "ruby" },
     })
     expect(session.skinsOf(0)).toEqual({})
 
     fresh.hear({
       type: "peer-skins",
       id: 0,
-      skins: { rifle: "emeraude" },
+      skins: { rifle: "emerald" },
     })
-    expect(session.skinsOf(0)).toEqual({ rifle: "emeraude" })
+    expect(session.skinsOf(0)).toEqual({ rifle: "emerald" })
 
     session.leave()
     delete (globalThis as { WebSocket?: unknown }).WebSocket

@@ -7,6 +7,7 @@
 import * as THREE from "three"
 import { STATIONS } from "@/game/data/stations"
 import { WAVES } from "@/game/data/waves"
+import { drawingCanvas } from "@/game/render/page"
 import { ramp } from "@/game/render/spawn-effects"
 import type { Storm } from "@/game/systems/progression/progression-system"
 
@@ -32,15 +33,12 @@ const COLOURS = { halo: 0x9fdcff, core: 0xffffff, bolt: 0xeaf8ff }
 const UP = new THREE.Vector3(0, 1, 0)
 
 /** A soft round glow: a bare sprite is a square. */
-function glowMap(): THREE.Texture | null {
-  if (typeof document === "undefined") return null
+const glowMap = (): THREE.Texture | null => {
+  const drawn = drawingCanvas(64, 64)
 
-  const canvas = document.createElement("canvas")
-  canvas.width = canvas.height = 64
-  const context = canvas.getContext("2d")
+  if (!drawn) return null
 
-  if (!context) return null
-
+  const { canvas, context } = drawn
   const fade = context.createRadialGradient(32, 32, 0, 32, 32, 32)
   fade.addColorStop(0.25, "#fff")
   fade.addColorStop(1, "rgba(255,255,255,0)")
@@ -189,24 +187,24 @@ export class StormView {
 
     for (let i = 0; i < BOLTS; i++) {
       const struck = i < this.#count
-      const strike = this.#strikes[i]!
-      const pieces = this.#bolts[i]!
+      const strike = this.#strikes[i]
+      const pieces = this.#bolts[i]
 
       for (const piece of pieces) piece.visible = false
 
-      this.#flashes[i]!.visible = this.#columns[i]!.visible = false
+      this.#flashes[i].visible = this.#columns[i].visible = false
 
       if (!struck) continue
 
-      strike.x = storm.strikes[i]!.x
-      strike.z = storm.strikes[i]!.z
+      strike.x = storm.strikes[i].x
+      strike.z = storm.strikes[i].z
       const ground = this.#heightAt(strike.x, strike.z)
       // A bolt wanders in the clouds and comes straight down to its spot.
       this.#from.set(strike.x + (Math.random() - 0.5) * WANDER * 2, ground + CLOUD, strike.z + (Math.random() - 0.5) * WANDER * 2)
 
       for (let s = 0; s < SEGMENTS; s++) {
         const left = 1 - s / SEGMENTS
-        const piece = pieces[s]!
+        const piece = pieces[s]
         this.#to.set(
           strike.x + (Math.random() - 0.5) * WANDER * 2 * left,
           ground + (CLOUD * (s + 1)) / SEGMENTS,
@@ -221,9 +219,9 @@ export class StormView {
         this.#from.copy(this.#to)
       }
 
-      this.#flashes[i]!.position.set(strike.x - this.#at.x, ground - this.#at.y + 0.04, strike.z - this.#at.z)
-      this.#columns[i]!.position.set(strike.x - this.#at.x, ground - this.#at.y + 3, strike.z - this.#at.z)
-      this.#columns[i]!.scale.set(1, 6, 1)
+      this.#flashes[i].position.set(strike.x - this.#at.x, ground - this.#at.y + 0.04, strike.z - this.#at.z)
+      this.#columns[i].position.set(strike.x - this.#at.x, ground - this.#at.y + 3, strike.z - this.#at.z)
+      this.#columns[i].scale.set(1, 6, 1)
     }
   }
 
@@ -245,8 +243,8 @@ export class StormView {
     }
     // The light breathes as it stands, then thins out.
     const breathe = 0.75 + 0.25 * Math.sin(age * 9)
-    this.#beamPaints[0]!.opacity = 0.9 * (1 - gone) * breathe
-    this.#beamPaints[1]!.opacity = 0.35 * (1 - gone) * breathe
+    this.#beamPaints[0].opacity = 0.9 * (1 - gone) * breathe
+    this.#beamPaints[1].opacity = 0.35 * (1 - gone) * breathe
 
     this.#halo.visible = share < 1
     this.#halo.scale.setScalar(0.6 + 4 * share)
@@ -272,18 +270,18 @@ export class StormView {
     const lit = flashing && Math.sin(since * 110) > -0.5
 
     for (let i = 0; i < this.#count; i++) {
-      for (const piece of this.#bolts[i]!) piece.visible = lit
+      for (const piece of this.#bolts[i]) piece.visible = lit
 
-      const flash = this.#flashes[i]!
+      const flash = this.#flashes[i]
       const ground = since >= 0 && since < 0.6
       flash.visible = ground
 
       if (ground) {
         flash.scale.setScalar(1 + 6 * ramp(since, 0, 0.6))
-        this.#flashPaints[i]!.opacity = 0.9 * (1 - ramp(since, 0, 0.6))
+        this.#flashPaints[i].opacity = 0.9 * (1 - ramp(since, 0, 0.6))
       }
 
-      const column = this.#columns[i]!
+      const column = this.#columns[i]
       column.visible = ground && since < 0.35
     }
 

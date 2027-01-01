@@ -5,9 +5,11 @@
  */
 import { CORE_EVENTS, GAME_STATES } from "@/game/core/constants"
 import type { EventBus } from "@/game/core/event-bus"
+import { hashSeed, SeededRandom } from "@/game/core/rng"
 import { SOUNDS, type LoopId, type Material, type SoundDefinition, type Voice } from "@/game/data/sounds"
 import { MUSIC, SCORE, type MusicId } from "@/game/data/music"
-import type { AudioMix, SoundOutput } from "@/game/systems/audio/synth"
+import type { MapAudioOutput } from "@/game/systems/audio/map-sounds"
+import { Synth, type AudioMix, type SoundOutput } from "@/game/systems/audio/synth"
 
 export interface Position {
   x: number
@@ -48,6 +50,8 @@ export interface Scene {
   aiming: boolean
   /** Seconds before the next wave, `null` outside a break. */
   countdown: number | null
+  /** Whether the game plays its own steps, its wind and its rare sounds: a map that brings its sound silences them, and keeps one footstep and one wind. */
+  bed?: boolean
 }
 
 /** Metres a sound carries: beyond, it is not played. */
@@ -62,7 +66,7 @@ const WIND = 0.32
 const REPEAT_GAP = 0.04
 
 /** Volume and stereo place of a sound heard from `listener`. */
-export function hear(listener: Listener, at: Position, range = HEARING) {
+export const hear = (listener: Listener, at: Position, range = HEARING) => {
   const dx = at.x - listener.position.x
   const dz = at.z - listener.position.z
   const distance = Math.hypot(dx, at.y - listener.position.y, dz)
@@ -78,10 +82,29 @@ export function hear(listener: Listener, at: Position, range = HEARING) {
   }
 }
 
-export function voiceOf({ definition }: Speaker): Voice {
+export const voiceOf = ({ definition }: Speaker): Voice => {
   if (definition.heavy) return "heavy"
 
   return definition.speed > 4 ? "quick" : "walker"
+}
+
+/**
+ * The audio of a game: the output given, a synth for one drawn on a canvas,
+ * none headless. Its stream of chance is its own, so the gameplay RNG is
+ * never consumed by sound.
+ */
+export const audioOf = (events: EventBus, sound: SoundOutput | null | undefined, drawn: boolean): AudioSystem | null => {
+  const output = sound === undefined ? (drawn ? new Synth() : null) : sound
+  const noise = new SeededRandom(hashSeed("audio"))
+
+  return (
+    output &&
+    new AudioSystem({
+      events,
+      output,
+      random: () => noise.next(),
+    })
+  )
 }
 
 export class AudioSystem {
@@ -125,10 +148,25 @@ export class AudioSystem {
     this.output.setMix(mix)
   }
 
+  /** The context of the game and its bus of the ambience, for the sound of a map; `null` without a device. */
+  mapOutput(): MapAudioOutput | null {
+    return this.output.mapOutput?.("ambience") ?? null
+  }
+
   /** Play `id`, from `at` when it happens somewhere in the world. */
   play(id: string, at?: Position | null, level = 1, rate = 1) {
-    const sound = SOUNDS[id]
+    this.sounded(SOUNDS[id], id, at, level, rate)
+  }
 
+  /**
+   * Play a weapon's sound in the place of `id`, which keeps it from
+   * repeating: what the attachments mounted make of it, else the weapon's own.
+   */
+  weapon(sound: SoundDefinition | undefined, id: string, at?: Position | null, level = 1) {
+    this.sounded(sound ?? SOUNDS[id], id, at, level)
+  }
+
+  private sounded(sound: SoundDefinition | undefined, id: string, at: Position | null | undefined, level: number, rate = 1) {
     if (!sound) return
     if (this.time - (this.last.get(id) ?? -1) < REPEAT_GAP) return
 
@@ -156,12 +194,16 @@ export class AudioSystem {
     }
 
     this.notice(scene)
-    this.moveSteps(dt, scene)
+    // A map that brings its sound has its own steps and its own wind: the game keeps the tongues and the breath.
+    if (scene.bed !== false) this.moveSteps(dt, scene)
     this.tread(scene)
     this.breathe(scene)
     this.growl(scene)
-    this.ambience(scene)
-    this.war()
+
+    if (scene.bed !== false) {
+      this.ambience(scene)
+      this.war()
+    }
   }
 
   /** Forget the run: its beds fall silent. */
@@ -333,7 +375,17 @@ export class AudioSystem {
 
   private listen(events: EventBus) {
     const on = <P>(name: Parameters<EventBus["on"]>[0], run: (p: P) => void) => this.unsubscribe.push(events.on<P>(name, run))
-    type Weapon = { weaponId: string | null }
+    type Weapon = {
+      weaponId: string | null
+      player?: {
+        weaponry: {
+          current: {
+            shotSound: SoundDefinition | undefined
+            reloadSound: SoundDefinition | undefined
+          } | null
+        }
+      }
+    }
     type At = {
       x: number
       y: number
@@ -341,11 +393,12 @@ export class AudioSystem {
     }
     type Body = { position: Position }
 
-    on("weapon-fired", ({ weaponId }: Weapon) => {
+    // The weapon sounds as what it carries makes it: its own without an attachment that sounds.
+    on("weapon-fired", ({ weaponId, player }: Weapon) => {
       this.last.delete(`shot-${weaponId}`)
-      this.play(`shot-${weaponId}`, null, 0.8)
+      this.weapon(player?.weaponry.current?.shotSound, `shot-${weaponId}`, null, 0.8)
     })
-    on("weapon-reload-started", ({ weaponId }: Weapon) => this.play(`reload-${weaponId}`))
+    on("weapon-reload-started", ({ weaponId, player }: Weapon) => this.weapon(player?.weaponry.current?.reloadSound, `reload-${weaponId}`))
     on("weapon-reload-finished", () => this.play("reload-done", null, 0.7))
     on("weapon-empty", () => this.play("weapon-empty"))
     on("weapon-switched", ({ silent }: {
@@ -417,6 +470,6 @@ export class AudioSystem {
         this.play("run-start")
       }
     })
-    on("run-ended", ({ victory }: { victory: boolean }) => this.play(victory ? "victory" : "defeat"))
+    on(CORE_EVENTS.RUN_ENDED, ({ victory }: { victory: boolean }) => this.play(victory ? "victory" : "defeat"))
   }
 }

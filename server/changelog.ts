@@ -6,7 +6,7 @@
  */
 import { HIGHLIGHTS_TITLE, isHighlights, type Release } from "@/shared/changelog"
 import { block, caption, card, divider, link, row, text, type DiscordCard } from "./discord-v2.ts"
-import type { GameStore } from "./game-store.ts"
+import type { MetaStore } from "./game-store.ts"
 
 /** Discord refuses a longer message. */
 export const MESSAGE_MAX = 2000
@@ -33,7 +33,7 @@ export interface ChangelogField {
 export type ChangelogMessage = DiscordCard
 
 /** `text` in messages of at most `max` characters: cut after a sentence, else after a word. */
-export function messagesOf(text: string, max = MESSAGE_MAX): string[] {
+export const messagesOf = (text: string, max = MESSAGE_MAX): string[] => {
   if (text.length <= max) return [text]
 
   const messages: string[] = []
@@ -55,7 +55,7 @@ export function messagesOf(text: string, max = MESSAGE_MAX): string[] {
 }
 
 /** The important bullets of a release: its « À retenir » section, or a first bullet per section. */
-export function highlightsOf({ sections }: Release): string[] {
+export const highlightsOf = ({ sections }: Release): string[] => {
   const marked = sections.find(isHighlights)
 
   if (marked) return marked.bullets.slice(0, HIGHLIGHTS_MAX)
@@ -68,7 +68,7 @@ export function highlightsOf({ sections }: Release): string[] {
 const dayFormat = new Intl.DateTimeFormat("fr-FR", { dateStyle: "long", timeZone: "UTC" })
 
 /** The fields of a section, split when its bullets pass the limit of one field. */
-function sectionFields(title: string, bullets: string[]): ChangelogField[] {
+const sectionFields = (title: string, bullets: string[]): ChangelogField[] => {
   const base = title.trim() || "Nouveautés"
   const lines = bullets.flatMap((bullet) => messagesOf(bullet, FIELD_MAX - 2).map((part) => `• ${part}`))
 
@@ -101,7 +101,7 @@ function sectionFields(title: string, bullets: string[]): ChangelogField[] {
 }
 
 /** What is said of a release: its date, the highlights, and where to read the rest. */
-export function messagesOfRelease(release: Release, changelogUrl?: string): ChangelogMessage[] {
+export const messagesOfRelease = (release: Release, changelogUrl?: string): ChangelogMessage[] => {
   const highlights = highlightsOf(release)
   const fields = sectionFields(HIGHLIGHTS_TITLE, highlights).slice(0, FIELDS_MAX)
   const title = `## 🆕 Pixel Siege ${release.version}`.slice(0, TITLE_MAX)
@@ -146,13 +146,13 @@ export const announcedKey = (version: string, channel?: string) => `announced:${
  * next start says it again.
  * @returns How many messages went out.
  */
-export async function announceRelease(
-  store: GameStore,
+export const announceRelease = async (
+  store: MetaStore,
   release: Release | null,
   post: (message: ChangelogMessage) => Promise<boolean>,
   changelogUrl?: string,
   channel?: string,
-): Promise<number> {
+): Promise<number> => {
   if (!release) return 0
 
   const key = announcedKey(release.version, channel)

@@ -8,7 +8,7 @@ import { ENEMY_EVENTS, EnemySystem } from "@/game/systems/enemies/enemy-system"
 const DT = 0.05
 
 /** A run with the local player and a stand-in, as a host of a session knows them. */
-function setup(remote: Player) {
+const setup = (remote: Player) => {
   const events = new EventBus()
   const player = new Player({
     events,

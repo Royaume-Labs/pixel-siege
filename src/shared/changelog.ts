@@ -29,7 +29,7 @@ const plain = (text: string) =>
 export const isHighlights = (section: ReleaseSection) => section.title !== null && plain(section.title) === plain(HIGHLIGHTS_TITLE)
 
 /** Every release of the changelog, newest first as written. */
-export function releasesOf(markdown: string): Release[] {
+export const releasesOf = (markdown: string): Release[] => {
   const lines = markdown.split(/\r?\n/)
   const releases: Release[] = []
   let release: Release | null = null

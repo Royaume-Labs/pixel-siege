@@ -74,7 +74,7 @@ export const listedRoom = (code: string, kept: KeptRoom, player?: string): Liste
  * marked as such.
  * @returns False when the request is not about the list.
  */
-export function handleSessionList(relay: Pick<SessionRelay, "list">, request: IncomingMessage, response: ServerResponse): boolean {
+export const handleSessionList = (relay: Pick<SessionRelay, "list">, request: IncomingMessage, response: ServerResponse): boolean => {
   const url = new URL(request.url ?? "/", "http://localhost")
 
   if (url.pathname !== "/api/sessions") return false

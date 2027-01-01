@@ -29,7 +29,7 @@ export const sealReceipt = (secret: string, receipt: PurchaseReceipt) => {
 }
 
 /** @returns The purchase the receipt proves, or `null` when this server signed none such. */
-export function openReceipt(secret: string, sealed: string): PurchaseReceipt | null {
+export const openReceipt = (secret: string, sealed: string): PurchaseReceipt | null => {
   if (typeof sealed !== "string" || sealed.length > MAX_LENGTH) return null
 
   const [payload, signature, ...rest] = sealed.split(".")

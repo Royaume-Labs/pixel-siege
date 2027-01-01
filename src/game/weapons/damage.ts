@@ -28,27 +28,37 @@ export interface DamageTarget {
 }
 
 /** Build a frozen structured damage source. */
-export function createDamageSource({
+export const createDamageSource = ({
   attacker = null,
   weaponId = null,
   rarity = null,
   damageType = DAMAGE_TYPES.HITSCAN,
   critical = false,
-}: Partial<DamageSource> = {}): DamageSource {
+}: Partial<DamageSource> = {}): DamageSource => {
   return Object.freeze({ attacker, weaponId, rarity, damageType, critical })
 }
 
 /**
  * Extract the actor behind a damage source, whether it is a structured source
- * or a bare actor / `null`.
+ * or a bare actor / `null`. The bus hands `unknown`: anything else hurt nobody.
  */
-export function resolveDamageAttacker(source: object | null | undefined): object | null {
-  if (!source) return null
+export const resolveDamageAttacker = (source: unknown): object | null => {
+  if (typeof source !== "object" || source === null) return null
   if (Object.prototype.hasOwnProperty.call(source, "attacker")) {
     return (source as DamageSource).attacker ?? null
   }
 
   return source
+}
+
+/**
+ * The weapon behind what hurt an actor, as the combat layer said it; `null`
+ * when a bare actor or nothing did, for the bus carries either.
+ */
+export const damageSourceOf = (source: unknown): DamageSource | null => {
+  if (typeof source !== "object" || source === null || !Object.prototype.hasOwnProperty.call(source, "weaponId")) return null
+
+  return source as DamageSource
 }
 
 /**
@@ -58,7 +68,7 @@ export function resolveDamageAttacker(source: object | null | undefined): object
  * @param source Structured damage source or actor.
  * @returns Damage actually applied.
  */
-export function applyDamage(target: DamageTarget, amount: number, source: object | null = null): number {
+export const applyDamage = (target: DamageTarget, amount: number, source: object | null = null): number => {
   if (!target || typeof target.isAttacked !== "function") {
     throw new TypeError("Damage target must expose isAttacked(damage, source)")
   }

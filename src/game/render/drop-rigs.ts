@@ -2,10 +2,12 @@
 import * as THREE from "three"
 import { PLAYER_DIMENSIONS } from "@/game/entities/player/player-state"
 import type { SoldierLook } from "@/game/data/wardrobe"
-import { heldWeapon, type HeldModel } from "@/game/render/arm-weapon"
+import { handOf, heldWeapon, weaponBone, type HeldModel } from "@/game/render/arm-weapon"
 import { ASSET_IDS } from "@/game/render/asset-registry"
+import { drawingCanvas } from "@/game/render/page"
 import type { ModelSource } from "@/game/render/model-factory"
 import { dressSoldier } from "@/game/render/soldier-look"
+import type { DropSystem } from "@/game/systems/drop/drop-system"
 
 /** Size of the soldier in the game against its export, 2.05 m tall. */
 export const SOLDIER_SCALE = PLAYER_DIMENSIONS.height / 2.05
@@ -20,9 +22,9 @@ export interface Model {
 
 export interface Rig extends Model {
   current: THREE.AnimationAction | null
-  chute: Model | null
-  pack: THREE.Object3D | null
-  goggles: THREE.Object3D | null
+  chute: Model
+  pack: THREE.Object3D
+  goggles: THREE.Object3D
   head: THREE.Object3D | null
   tag: THREE.Sprite | null
   /** The sidearm in hand, and the skin it was loaded with; `undefined` is the base look. */
@@ -42,8 +44,24 @@ export interface Anchor {
   yaw: number
 }
 
+/** The aircraft once its models are in: the cabin the squad sits in, the shell around it seen from outside, and the crew. */
+export interface Craft {
+  interior: Model
+  exterior: Model
+  /** The jumpmaster, and in solo the pilot and the copilot with him. */
+  master: Rig
+  pilots: readonly Rig[] | null
+}
+
+/** What the arrival hands to what poses its models: the stages of the game, the seats and the door its cabin names, and the sidearm of a rig shown or put away. */
+export interface Rigging {
+  system: DropSystem
+  anchors: ReadonlyMap<string, Anchor>
+  sidearm(rig: Rig, visible: boolean): void
+}
+
 /** Set a clip at a time of its own: the same frame for the same instant. */
-export function pose(
+export const pose = (
   target: {
     actions: Model["actions"]
     current?: THREE.AnimationAction | null
@@ -51,7 +69,7 @@ export function pose(
   name: string,
   time: number,
   loop: boolean,
-) {
+) => {
   const action = target.actions.get(name)
 
   if (!action) return
@@ -105,13 +123,13 @@ export class DropModels {
   }
 
   async rig(): Promise<Rig> {
-    const soldier = await this.model(ASSET_IDS.PLAYER_SOLDIER!)
+    const soldier = await this.model(ASSET_IDS.PLAYER_SOLDIER)
 
     const [pack, goggles, gun, chute] = await Promise.all([
-      this.model(ASSET_IDS.DROP_PARACHUTE_PACK!),
-      this.model(ASSET_IDS.DROP_NIGHT_VISION_GOGGLES!),
+      this.model(ASSET_IDS.DROP_PARACHUTE_PACK),
+      this.model(ASSET_IDS.DROP_NIGHT_VISION_GOGGLES),
       heldWeapon("pistol", this.factory),
-      this.model(ASSET_IDS.DROP_PARACHUTE!),
+      this.model(ASSET_IDS.DROP_PARACHUTE),
     ])
 
     const { root } = soldier
@@ -131,7 +149,7 @@ export class DropModels {
     wear(goggles.root, "head")
 
     if (gun) {
-      root.getObjectByName("weapon_right")?.add(gun.object)
+      weaponBone(root).add(gun.object)
       this.owned.push(gun)
     }
 
@@ -166,17 +184,18 @@ export class DropModels {
     // A newer choice came meanwhile: this one is never shown.
     if (rig.sidearmSkin !== skin) return gun?.dispose()
 
-    const hand = rig.root.getObjectByName("weapon_right")
+    const hand = handOf(rig.root, "right")
     const shown = rig.gun?.object.visible ?? false
 
     this.#release(rig.gun)
-    rig.gun = gun && hand ? gun : null
+    rig.gun = null
 
-    if (rig.gun) {
-      gun!.object.visible = shown
-      hand!.add(gun!.object)
-      this.owned.push(gun!)
-    }
+    if (gun && hand) {
+      gun.object.visible = shown
+      hand.add(gun.object)
+      rig.gun = gun
+      this.owned.push(gun)
+    } else gun?.dispose()
   }
 
   #release(gun: HeldModel | null) {
@@ -189,15 +208,11 @@ export class DropModels {
 
   /** The name of a teammate, over their head. */
   nameTag(text: string): THREE.Sprite | null {
-    if (typeof document === "undefined") return null
+    const drawn = drawingCanvas(256, 48)
 
-    const canvas = document.createElement("canvas")
-    canvas.width = 256
-    canvas.height = 48
-    const context = canvas.getContext("2d")
+    if (!drawn) return null
 
-    if (!context) return null
-
+    const { canvas, context } = drawn
     context.font = "bold 32px sans-serif"
     context.textAlign = "center"
     context.textBaseline = "middle"

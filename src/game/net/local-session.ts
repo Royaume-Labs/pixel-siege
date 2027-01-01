@@ -39,6 +39,10 @@ export class LocalSession implements Session {
     return {}
   }
 
+  nameOf() {
+    return null
+  }
+
   takeUnderway() {
     return false
   }

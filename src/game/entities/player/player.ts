@@ -1,9 +1,11 @@
 import type { SoldierLook } from "@/game/data/wardrobe"
+import { MOD_EFFECTS } from "@/game/data/mods"
 import { PLAYER_POSTURES } from "@/game/core/constants"
 import type { EventEmitter } from "@/game/core/event-bus"
 import { ACTOR_EVENTS, Actor, type ActorDamageSource } from "@/game/entities/actor"
 import { PlayerMovement } from "@/game/components/player/player-movement"
 import { Weaponry } from "@/game/components/player/weaponry"
+import { modLevel } from "@/game/weapons/weapon-modifiers"
 import type { SavedPlayer } from "@/shared/types/saved-run"
 import { PLAYER_DIMENSIONS, PLAYER_EVENTS, PLAYER_LANDING_ANIMATION_TIME, PLAYER_MOVEMENT, PLAYER_VIEWS } from "@/game/entities/player/player-state"
 
@@ -43,10 +45,13 @@ export const MAX_SECOND_WINDS = 1
 /** Seconds of immunity after getting back up: time to step out of the crowd. */
 export const REVIVE_GRACE = 5
 
+/** Seconds of immunity on getting back up: the grace of every second wind, and what Dernier souffle adds past its first level. */
+export const reviveImmunity = (mods: readonly string[]) => REVIVE_GRACE + MOD_EFFECTS.laststand.immunity * Math.max(0, modLevel(mods, "laststand") - 1)
+
 const VALID_VIEWS: ReadonlySet<string> = new Set(Object.values(PLAYER_VIEWS))
 const VALID_POSTURES: ReadonlySet<string> = new Set(Object.values(PLAYER_POSTURES))
 
-function validateView(view: PlayerView) {
+const validateView = (view: PlayerView) => {
   if (!VALID_VIEWS.has(view)) {
     throw new RangeError(`Unknown player view: "${String(view)}"`)
   }
@@ -296,7 +301,7 @@ export class Player extends Actor {
     this.alive = true
     this.pending = false
     this.hp = this.maxHp
-    this.invuln = REVIVE_GRACE
+    this.invuln = reviveImmunity(this.mods)
     this.hurtT = 0
     this.knock = null
     this.vy = 0

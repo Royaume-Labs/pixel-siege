@@ -1,11 +1,10 @@
 import { WAVES } from "@/game/data/waves"
-import { BOSS } from "@/game/data/boss"
-import { MOD_TIMERS } from "@/game/data/loot"
+import { BOSS, BOSS_SEATS, isKingWave } from "@/game/data/boss"
 import { MOD_UPGRADE_WEIGHT, MODS, modOf, modRarityWeight, type ModDefinition } from "@/game/data/mods"
-import { PLAYER_MOVEMENT } from "@/game/entities/player/player-state"
+import { PLAYER_DIMENSIONS } from "@/game/entities/player/player-state"
 import { hasMod, modEntry, modLevel } from "@/game/weapons/weapon-modifiers"
 import { ENEMY_EVENTS, type EnemySystem } from "@/game/systems/enemies/enemy-system"
-import { growMagazines, ShieldClock } from "@/game/systems/progression/progression-mods"
+import { MODS_KEPT, ShieldClock } from "@/game/systems/progression/progression-mods"
 import { aroundWhom, standing, waveQueue } from "@/game/systems/progression/wave-queue"
 import { randomSpotInSight } from "@/game/world/spot-in-sight"
 import type { DifficultyDefinition } from "@/game/data/difficulties"
@@ -52,7 +51,7 @@ export interface VoteRow {
 
 export type MirroredRun = Pick<ProgressionSystem, "wave" | "score" | "phase" | "breakLeft" | "pending"> & VoteRow
 
-export type ProgressionWorld = Pick<World, "rayWorld" | "heightAt" | "spawnManager">
+export type ProgressionWorld = Pick<World, "rayWorld" | "heightAt" | "spawnManager" | "throne" | "throneRise">
 
 export interface ProgressionSystemOptions {
   events: EventBus
@@ -68,6 +67,8 @@ export interface ProgressionSystemOptions {
   difficulty: DifficultyDefinition
   /** Gameplay RNG draw in `[0, 1)`. */
   random: Draw
+  /** The mods that may be offered; every one by default. */
+  unlockedMods?: readonly string[]
 }
 
 const join = (values: readonly number[]) => values.join("|")
@@ -112,6 +113,11 @@ export class ProgressionSystem {
   constructor(options: ProgressionSystemOptions) {
     this.#options = options
     this.#unsubscribe = options.events.on(ENEMY_EVENTS.KILLED, ({ score }: { score: number }) => this.addScore(score))
+  }
+
+  /** The difficulty the waves to come are sized by, and their points worth; the wave under way keeps its own. */
+  setDifficulty(difficulty: DifficultyDefinition) {
+    this.#options.difficulty = difficulty
   }
 
   /** Enemies of the wave still to spawn. */
@@ -235,7 +241,7 @@ export class ProgressionSystem {
       yaw: number
     }[],
   ) {
-    if (this.phase !== "fighting" || this.wave >= WAVES.total) return
+    if (this.phase !== "fighting" || isKingWave(this.wave)) return
 
     for (const { x, z, yaw } of spots.slice(0, WAVES.liveCap)) {
       const kind = this.#queue.shift()
@@ -310,7 +316,7 @@ export class ProgressionSystem {
     }
     if (this.phase !== "fighting") return
 
-    if (this.wave >= WAVES.total) this.#fightTheKing(dt)
+    if (isKingWave(this.wave)) this.#fightTheKing(dt)
     else if (this.#strikes.length > 0) this.#strike(dt)
     else if (this.#queue.length > 0) this.#spawnNext(target, dt)
     else if (standing(this.#options.enemies.enemies) === 0) {
@@ -331,9 +337,14 @@ export class ProgressionSystem {
     this.#countVote(index)
   }
 
+  /** Whether `id` is one of the mods on offer: a vote for any other is no vote. */
+  offers(id: string) {
+    return this.offer.some((mod) => mod.id === id)
+  }
+
   /** A guest says which mod they vote for; the host counts it. */
   voteMod(id: string) {
-    if (!this.offer.some((mod) => mod.id === id) || this.voted) {
+    if (!this.offers(id) || this.voted) {
       throw new RangeError(`Mod "${id}" is not on offer`)
     }
 
@@ -380,11 +391,8 @@ export class ProgressionSystem {
     if (index < 0) player.mods.push(modEntry(id, level))
     else player.mods[index] = modEntry(id, level)
 
-    if (id === "bigmag") growMagazines(player, before)
-
-    if (id === "dashplus") {
-      player.movement.dashCooldown = Math.max(MOD_TIMERS.dashCooldown, PLAYER_MOVEMENT.dashCooldown / 2 ** level)
-    }
+    // What a mod keeps on the weapons follows its level; the rest is read where it acts.
+    MODS_KEPT[definition.id]?.(player, before)
 
     this.#options.events.emit(PROGRESSION_EVENTS.MOD_APPLIED, { id, level })
   }
@@ -403,8 +411,9 @@ export class ProgressionSystem {
   #rollOffer(random: Draw) {
     const player = this.#options.getPlayer()
     const squad = this.#options.getPlayers?.() ?? (player ? [player] : [])
-    // A mod nobody can improve any more is out of the pool.
-    const pool = MODS.filter((mod) => squad.some(({ mods }) => modLevel(mods, mod.id) < mod.levels))
+    // A mod nobody can improve any more, or one that is not open, is out of the pool.
+    const { unlockedMods = MODS.map(({ id }) => id) } = this.#options
+    const pool = MODS.filter((mod) => unlockedMods.includes(mod.id) && squad.some(({ mods }) => modLevel(mods, mod.id) < mod.levels))
 
     const picked: ModDefinition[] = []
 
@@ -466,7 +475,7 @@ export class ProgressionSystem {
     this.phase = "fighting"
     this.#queue = waveQueue(wave, difficulty.count, random, this.#options.playerCount?.(), this.#previous)
     this.#previous = new Set(this.#queue)
-    if (wave >= WAVES.total) this.#enthrone()
+    if (isKingWave(wave)) this.enthrone()
     this.#victoryLeft = BOSS.victoryDelay
     this.#timer = WAVES.firstSpawnDelay
     // Over `spawnSeconds` a short wave would trickle: none waits more than `spawnEvery`.
@@ -511,19 +520,17 @@ export class ProgressionSystem {
     this.#timer = this.#pace * spread
   }
 
-  /** The king takes his throne, his tiger lies beside it, facing south. */
-  #enthrone() {
+  /** The bosses of the king's wave take their seats by the throne of the map, facing south, their health grown with the squad. */
+  enthrone() {
     this.#queue.length = 0
-    const { enemies, playerCount } = this.#options
+    const { enemies, playerCount, world } = this.#options
     const extra = Math.max(0, (playerCount?.() ?? 1) - 1)
     const health = 1 + extra * BOSS.healthPerExtraPlayer
-    const { throne, tigerOffset } = BOSS
+    const { throne } = world
 
-    for (const [kind, x, z] of [
-      [BOSS.king, throne.x, throne.z],
-      [BOSS.tiger, throne.x + tigerOffset.x, throne.z + tigerOffset.z],
-    ] as const) {
-      const enemy = enemies.spawn(kind, { x, z })
+    for (const [kind, from] of BOSS_SEATS) {
+      const enemy = enemies.spawn(kind, { x: throne.x + from.x, z: throne.z + from.z })
+      enemy.position.y += world.throneRise
       enemy.maxHp *= health
       enemy.hp = enemy.maxHp
       enemy.spawnT = 0
@@ -550,13 +557,13 @@ export class ProgressionSystem {
     const { world, random } = this.#options
     const { position } = player
 
-    return randomSpotInSight(world, random, position, position.y + 1.3, WAVES.spawnDistance, WAVES.sightAttempts)
+    return randomSpotInSight(world, random, position, position.y + PLAYER_DIMENSIONS.eyeHeight, WAVES.spawnDistance, WAVES.sightAttempts)
   }
 
   #clearWave() {
     const { events } = this.#options
 
-    if (this.wave >= WAVES.total) {
+    if (isKingWave(this.wave)) {
       this.phase = "completed"
       events.emit(PROGRESSION_EVENTS.RUN_COMPLETED, { score: this.score, kills: this.#options.enemies.kills })
       return

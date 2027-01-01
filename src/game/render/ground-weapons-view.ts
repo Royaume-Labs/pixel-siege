@@ -2,6 +2,7 @@
 import * as THREE from "three"
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js"
 import { armAssetId } from "@/game/data/kingdom-arms"
+import { loadFailed, type LoadFailures } from "@/game/render/failed-load"
 import type { ModelSource } from "@/game/render/model-factory"
 
 /** Past this distance a weapon on the ground is not worth a draw call. */
@@ -25,8 +26,9 @@ interface Shown {
   group: THREE.Group
 }
 
-export class GroundWeaponsView {
+export class GroundWeaponsView implements LoadFailures {
   readonly group = new THREE.Group()
+  loadError: unknown = null
   private readonly shown = new Map<number, Shown>()
   private readonly modelFactory: ModelSource
   /** A weapon lies still: one mesh per material, shared by all its copies. */
@@ -81,7 +83,7 @@ export class GroundWeaponsView {
   }
 
   private add(item: Lying): Shown {
-    const assetId = armAssetId(item.runtime.id)!
+    const asset = armAssetId(item.runtime.id)
     const shown: Shown = { group: new THREE.Group() }
     shown.group.position.set(item.x, item.y + HOVER, item.z)
     this.shown.set(item.id, shown)
@@ -89,13 +91,16 @@ export class GroundWeaponsView {
     const ring = new THREE.Mesh(this.ring, this.glow)
     ring.position.y = RING.lift - HOVER
     shown.group.add(ring)
-    this.model(assetId)
-      .then((object) => {
-        if (this.shown.get(item.id) !== shown) return
+    // A weapon the kingdom does not model lies as its ring alone.
+    if (asset) {
+      this.model(asset)
+        .then((object) => {
+          if (this.shown.get(item.id) !== shown) return
 
-        shown.group.add(object.clone())
-      })
-      .catch((error: unknown) => console.error("Cannot show a weapon on the ground", error))
+          shown.group.add(object.clone())
+        })
+        .catch((error: unknown) => loadFailed(this, `the weapon ${item.runtime.id} lying`, error))
+    }
     return shown
   }
 
@@ -155,7 +160,7 @@ export class GroundWeaponsView {
 }
 
 /** Hide the arms and bring the bottom centre of the weapon to the origin. */
-function centred(object: THREE.Object3D): THREE.Object3D {
+const centred = (object: THREE.Object3D): THREE.Object3D => {
   object.traverse((node) => {
     if (ARMS.test(node.name)) node.visible = false
   })

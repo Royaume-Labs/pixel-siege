@@ -25,7 +25,7 @@ afterAll(() => {
   server.close()
 })
 
-function player(key?: string) {
+const player = (key?: string) => {
   const session = new SocketSession(url, key)
   const inbox: SessionMessage[] = []
   session.receive((message) => inbox.push(message))
@@ -40,7 +40,7 @@ describe("session relay", () => {
     const guest = player()
     const code = await host.session.host()
     await guest.session.join(code.toLowerCase())
-    await eventually(() => expect(host.inbox).toEqual([{ type: "peer-joined", id: 1 }]))
+    await eventually(() => expect(host.inbox).toEqual([{ type: "peer-joined", id: 1, name: null }]))
 
     const start = { type: "start-run", seed: "A", difficulty: "normal" } as const
     host.session.send(start)
@@ -256,7 +256,7 @@ describe.skipIf(!TEST_DATABASE_URL)("a run the server lost", () => {
 
 describe("a store that answers late", () => {
   /** A store that takes its time to read a room. */
-  function slow() {
+  const slow = () => {
     const saved = new Map<string, string>()
     const loadRoom = vi.fn(async (code: string) => {
       await new Promise((resolve) => setTimeout(resolve, 40))
@@ -368,6 +368,10 @@ describe("what the relay says about rooms", () => {
         members: [gaël, gaël],
       }),
     )
+
+    // Each is told the other's name, as the sign-in knows them, and the session gives it by the seat.
+    await eventually(() => expect(host.nameOf(1)).toBe("Gaël"))
+    expect(guest.nameOf(0)).toBe("Gaël")
 
     guest.leave()
     await eventually(() =>

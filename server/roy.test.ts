@@ -1,8 +1,11 @@
 import { createServer, type Server } from "node:http"
 import type { AddressInfo } from "node:net"
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest"
+import { cumulativeXp, royCap, royShare } from "@/game/data/progression"
+import { createBank, royConfig } from "./bank.ts"
 import type { GameStore } from "./game-store.ts"
-import { createRoyApi, lootShare, royConfig } from "./roy.ts"
+import { createRoyApi, lootShare } from "./roy.ts"
+import { createQueue } from "./route-scaffold.ts"
 import { TEST_DATABASE_URL, testStore } from "./test-store.ts"
 
 const testing = testStore("roy")
@@ -18,12 +21,32 @@ const stops = new Map<GameStore, () => Promise<void>>()
 
 const SECRET = "server-key"
 
-/** Each test gets a server of its own: nothing of a run survives it. */
-const build = (store: GameStore, roll: () => number = Math.random, id = "42") => {
+/** Each test gets a server of its own: nothing of a run survives it. The member stands at level 50 by default: full share, the greatest cap of a first prestige. */
+const build = (
+  store: GameStore,
+  roll: () => number = Math.random,
+  id = "42",
+  standing: {
+    level: number
+    prestige: number
+  } | null = { level: 50, prestige: 0 },
+) => {
   if (!stops.has(store)) stops.set(store, () => store.close())
+  // Queued before any call the server makes: the first reward reads it.
+  if (standing) {
+    void store.saveProgress(`discord:${id}`, {
+      xp: cumulativeXp(standing.level),
+      prestiges: standing.prestige,
+      xpTodayDay: "",
+      xpToday: 0,
+      converted: true,
+      classSlot: 1,
+      reached: 0,
+    })
+  }
 
-  return createRoyApi(config, () => ({ id, name: "Gaël", avatarUrl: "" }), store, {
-    fetch: royApi as unknown as typeof fetch,
+  return createRoyApi(createBank(store, config, { fetch: royApi as unknown as typeof fetch }), () => ({ id, name: "Gaël", avatarUrl: "" }), store, {
+    queue: createQueue(),
     now: () => clock,
     random: roll,
     secret: SECRET,
@@ -118,6 +141,14 @@ describe.skipIf(!TEST_DATABASE_URL)("ROY", () => {
     // The second purchase finds the order the first wrote, and sends its transaction.
     expect(answers.map(({ status }) => status)).toEqual([200, 200])
     expect(sent(1).transactionID).toBe(sent(0).transactionID)
+  })
+
+  it("answers the next purchase of a member whose last one failed", { timeout: 60_000 }, async () => {
+    // A bank that says nothing twice: the purchase is lost, the next one must not be.
+    royApi.mockRejectedValue(new Error("cut"))
+    expect((await buy(order())).status).toBe(502)
+    royApi.mockResolvedValueOnce(applied())
+    expect(await (await buy(order(8))).json()).toMatchObject({ result: "paid", balance: 550 })
   })
 
   it("retries with the same transaction, applied once", async () => {
@@ -262,6 +293,69 @@ describe.skipIf(!TEST_DATABASE_URL)("ROY", () => {
     royApi.mockResolvedValueOnce(Response.json({ balance: -100 }))
     expect(await win(1)).toEqual({ amount: 0, balance: null })
     expect(royApi).toHaveBeenCalledTimes(1)
+  })
+
+  it("pays a beginner in the share of the level, and stops at the cap of the level", { timeout: 60_000 }, async () => {
+    const store = await testing.open()
+
+    // Level 0: a cap of 200, a share of 2 %.
+    handle = build(store, () => 0, "42", { level: 0, prestige: 0 })
+    expect(royCap(0, 0)).toBe(200)
+    royApi.mockResolvedValueOnce(Response.json({ balance: 100_000 })).mockResolvedValueOnce(Response.json({ balance: 100_000 }))
+    expect(await win(1, { "zombie-standard": 3 })).toEqual({ amount: 2, balance: 100_000 })
+
+    // The day is nearly full: one more wave fits, the next is refused by the cap of the level, far from 12 000.
+    clock += 10 * DAY
+    const day = new Date(clock).toISOString().slice(0, 10)
+    await store.royEarn(day, "42", 198)
+    royApi.mockImplementation(async () => Response.json({ balance: 100_000 }))
+    clock += 61_000
+    expect(await win(2)).toEqual({ amount: 2, balance: 100_000 })
+    clock += 61_000
+    expect(await win(3)).toEqual({ amount: 0, balance: null })
+    expect(await store.royEarned(day, "42")).toBe(200)
+  })
+
+  it("keeps the bonus of the prestiges: 1 200 at level 0, 15 000 at level 50", async () => {
+    const store = await testing.open()
+
+    handle = build(store, () => 0, "42", { level: 0, prestige: 1 })
+    expect(royCap(0, 1)).toBe(1200)
+    expect(Math.round(100 * royShare(1200))).toBe(10)
+    royApi.mockResolvedValueOnce(Response.json({ balance: 100_000 })).mockResolvedValueOnce(Response.json({ balance: 100_000 }))
+    expect(await win(1)).toEqual({ amount: 10, balance: 100_000 })
+
+    // Prestige 3: the greatest cap, a share of 125 %.
+    handle = build(store, () => 0, "43", { level: 50, prestige: 3 })
+    expect(royCap(50, 3)).toBe(15_000)
+    royApi.mockResolvedValueOnce(Response.json({ balance: 100_000 })).mockResolvedValueOnce(Response.json({ balance: 100_000 }))
+    expect(await win(1)).toEqual({ amount: 125, balance: 100_000 })
+  })
+
+  it("stands a player whose history was not converted yet from that history", async () => {
+    const store = await testing.open()
+
+    // Wave 30, 40 runs, 6 000 kills: 11 600 XP, level 8, a cap of 400.
+    for (let run = 0; run < 40; run++) await store.recordRun("discord:42", "solo", 30, false)
+
+    await store.recordKills("discord:42", "solo", "zombie-standard", 6000)
+    handle = build(store, () => 0, "42", null)
+    expect(royCap(8, 0)).toBe(400)
+    royApi.mockResolvedValueOnce(Response.json({ balance: 100_000 })).mockResolvedValueOnce(Response.json({ balance: 100_000 }))
+    expect(await win(1)).toEqual({ amount: Math.round(100 * royShare(400)), balance: 100_000 })
+  })
+
+  it("pays a weapon back at what it cost, under the cap of the level", async () => {
+    const store = await testing.open()
+
+    handle = build(store, Math.random, "42", { level: 0, prestige: 0 })
+    const { receipt } = await bought()
+
+    // A weapon of 200 fits the cap of a beginner, at what it cost.
+    bank()
+    expect(await sellBack(receipt)).toMatchObject({ result: "paid" })
+    expect(sent(1)).toMatchObject({ amount: 200 })
+    expect(await sellBack(receipt)).toMatchObject({ result: "unavailable" })
   })
 
   it("slows a member down", async () => {

@@ -1,27 +1,27 @@
+/* Players and zombies as rows of the replicated tables: a row is written here, and read by the entity itself (`follow`). */
 import { kitOf } from "@/game/systems/multiplayer/kit"
-import { decodeLook, encodeLook } from "@/game/data/wardrobe"
-import { KingZombie, Zombie } from "@/game/entities/enemy/zombies/index"
-import { createWounds, type Wounds } from "@/game/entities/enemy/wounds"
+import { encodeLook } from "@/game/data/wardrobe"
 import type { Enemy } from "@/game/entities/enemy/enemy"
-/* Players as rows of the replicated tables, both ways. */
-import type { EvadeKind } from "@/game/components/player/player-movement"
-import { Player } from "@/game/entities/player/player"
-import { EventBus } from "@/game/core/event-bus"
+import { isStagedBoss } from "@/game/entities/enemy/staged-boss"
+import { Zombie } from "@/game/entities/enemy/zombies/index"
+import { createWounds, type Wounds } from "@/game/entities/enemy/wounds"
+import type { Player } from "@/game/entities/player/player"
+import { StandInPlayer, UNREACHED, type StandInLine } from "@/game/entities/player/stand-in"
+import { playerOfSeat } from "@/game/net/seats"
+import { attachmentsKey } from "@/game/weapons/attachments"
 import type { Row } from "@/game/net/world-delta"
 import type { WeaponRegistry } from "@/game/weapons/weapon-registry"
-import type { PlayerPosture } from "@/game/entities/player/player"
 
 /** Centimetres are enough, and unmoved values cost nothing. */
 export const round = (value: number) => Math.round(value * 100) / 100
 
-const GESTURE_CLIPS = new Set(["anim-gesture-fist-bump", "anim-gesture-middle-finger"])
 /** The wounds of a body nothing tore off yet: those of almost every row. */
 const WHOLE = JSON.stringify({ ...createWounds(), burst: undefined })
 
 const whole = ({ head, armLeft, armRight, legs, holes, taken }: Wounds) =>
   !head && !armLeft && !armRight && !legs && !holes.length && !taken.armLeft && !taken.armRight && !taken.legs
 
-export function enemyRow(enemy: Enemy): Row {
+export const enemyRow = (enemy: Enemy): Row => {
   const { wounds } = enemy
 
   return {
@@ -38,38 +38,12 @@ export function enemyRow(enemy: Enemy): Row {
     attackCd: round(Math.max(0, enemy.attackCd)),
     attackSeq: enemy instanceof Zombie ? enemy.attackSeq : 0,
     attackName: enemy instanceof Zombie ? enemy.attackName : "",
-    stage: enemy instanceof KingZombie ? enemy.stage : 0,
+    stage: isStagedBoss(enemy) ? enemy.stage : 0,
     wounds: whole(wounds) ? WHOLE : JSON.stringify({ ...wounds, burst: undefined }),
   }
 }
 
-export function applyEnemyRow(enemy: Enemy, row: Row) {
-  const number = (name: string) => Number(row[name])
-  enemy.position.x = number("x")
-  enemy.position.y = number("y")
-  enemy.position.z = number("z")
-  enemy.yaw = number("yaw")
-  enemy.maxHp = number("maxHp")
-  enemy.hp = number("hp")
-  enemy.height = number("height")
-  enemy.spawnT = number("spawnT")
-  enemy.spawnDuration = number("spawnDuration")
-  enemy.attackCd = number("attackCd")
-  enemy.state = enemy.spawnT > 0 ? "spawning" : "moving"
-
-  if (enemy instanceof Zombie) {
-    enemy.attackSeq = number("attackSeq")
-    enemy.attackName = String(row.attackName)
-  }
-
-  if (enemy instanceof KingZombie) enemy.stage = number("stage")
-
-  if (row.wounds) {
-    Object.assign(enemy.wounds, JSON.parse(row.wounds as string))
-  }
-}
-
-export function playerRow(player: Player): Row {
+export const playerRow = (player: Player): Row => {
   const { position, movement } = player
   return {
     x: round(position.x),
@@ -93,57 +67,27 @@ export function playerRow(player: Player): Row {
     reloads: player.handling.reloads,
     reloadSeconds: round(player.handling.reloadSeconds),
     aiming: player.handling.aiming,
-    // The weapon in hand, so that the others draw it, its skin included.
+    // The weapon in hand, so that the others draw it, its skin and its attachments included.
     weapon: player.weaponry.current?.id ?? "",
+    attachments: attachmentsKey(player.weaponry.current?.attachments),
     mods: player.mods.join(","),
   }
 }
 
-/** Stand-in for a player who plays on another machine. */
-export function remotePlayer(id: number, row: Row, weapons?: WeaponRegistry) {
-  const player = new Player({ id: id + 1, events: new EventBus() })
-  applyRow(player, row, weapons)
-  player.kit = String(row.kit ?? "")
+/**
+ * A stand-in for the player at seat `id` on another machine, standing as
+ * their first row says; with the registry of weapons, holding what it says
+ * they hold. `line` is where what reaches them is told: a host forwards it
+ * to their machine, a guest has nobody to forward anything to.
+ */
+export const remotePlayer = (id: number, row: Row, weapons?: WeaponRegistry, line: StandInLine = UNREACHED): StandInPlayer => {
+  const player = new StandInPlayer(
+    {
+      id: playerOfSeat(id),
+      position: { x: 0, y: 0, z: 0 },
+    },
+    line,
+  )
+  player.follow(row, weapons)
   return player
-}
-
-export function applyRow(player: Player, row: Row, weapons?: WeaponRegistry) {
-  const number = (key: string) => Number(row[key]) || 0
-  player.position.x = number("x")
-  player.position.y = number("y")
-  player.position.z = number("z")
-  player.yaw = number("yaw")
-  player.pitch = number("pitch")
-  player.maxHp = number("maxHp") || player.maxHp
-  player.hp = number("hp")
-  player.alive = Boolean(row.alive)
-  player.winds = number("winds")
-  player.setPosture(row.posture as PlayerPosture)
-  player.movement.moving = Boolean(row.moving)
-  player.movement.walkPhase = number("walkPhase")
-  player.handling.shots = number("shots")
-  player.handling.reloads = number("reloads")
-  player.handling.reloadSeconds = number("reloadSeconds")
-  player.handling.aiming = Boolean(row.aiming)
-  const look = String(row.look ?? "")
-  if (look !== encodeLook(player.look)) player.look = decodeLook(look)
-  const gesture = String(row.gesture ?? "")
-  player.gesture = GESTURE_CLIPS.has(gesture) ? { clip: gesture, left: 1 } : null
-  player.hurtT = number("hurtT")
-  const evade = String(row.evade ?? "") as EvadeKind | ""
-  if (!evade) player.movement.evade = null
-  else if (player.movement.evade?.kind !== evade) {
-    player.movement.startEvade(evade, 0, 0)
-  }
-  player.mods = String(row.mods ?? "")
-    .split(",")
-    .filter(Boolean)
-
-  // A stand-in holds the weapon its player holds: without the registry, it holds nothing.
-  const held = String(row.weapon ?? "")
-
-  if (weapons && held && player.weaponry.current?.id !== held) {
-    player.weaponry.reset()
-    player.weaponry.pushStartingWeapon(weapons.createInstance(held, { mods: player.mods }))
-  }
 }

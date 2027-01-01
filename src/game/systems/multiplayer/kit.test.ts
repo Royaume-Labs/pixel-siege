@@ -4,6 +4,7 @@ import { EventBus } from "@/game/core/event-bus"
 import { Player } from "@/game/entities/player/player"
 import { createWeaponRegistry } from "@/game/weapons/weapon-arsenal"
 import { kitOf, sentKit } from "@/game/systems/multiplayer/kit"
+import { parkedPlayer } from "@/game/systems/multiplayer/checkpoint"
 import { playerRow, remotePlayer } from "@/game/systems/multiplayer/rows"
 
 describe("the kit of another player", () => {
@@ -17,6 +18,17 @@ describe("the kit of another player", () => {
 
     expect(kit).toEqual(kitOf(player))
     expect(kit!.weapons.map(({ id }) => id)).toContain("rifle")
+    registry.dispose()
+  })
+
+  it("is parked whole: a stand-in from what its machine sent, the player of this machine from what they carry", () => {
+    const registry = createWeaponRegistry()
+    const player = new Player({ id: 1, events: new EventBus() })
+    player.weaponry.giveWeapon(registry, "rifle")
+
+    // A checkpoint keeps the kit of each to give it back when the run is taken up again.
+    expect(parkedPlayer(player).kit).toEqual(kitOf(player))
+    expect(parkedPlayer(remotePlayer(2, playerRow(player))).kit).toEqual(kitOf(player))
     registry.dispose()
   })
 

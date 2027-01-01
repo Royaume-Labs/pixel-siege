@@ -35,7 +35,6 @@ export class PlayerMovement {
     z: number
   }
   declare forwardBoost: number
-  declare dashCooldown: number
   declare dashDir: {
     x: number
     z: number
@@ -89,7 +88,6 @@ export class PlayerMovement {
     this.dashT = 0
     this.dashCd = 0
     this.dashDir = { x: 0, z: 0 }
-    this.dashCooldown = this.config.dashCooldown
 
     this.forwardBoost = 0
     this.forwardBoostDir = { x: 0, z: -1 }
@@ -178,13 +176,14 @@ export class PlayerMovement {
   }
 
   /**
-   * Start a dash in the normalized direction `(dx, dz)`.
+   * Start a dash in the normalized direction `(dx, dz)`; `cooldown` is the
+   * seconds before the next one, as the mods of the player make it.
    */
-  startDash(dx: number, dz: number) {
+  startDash(dx: number, dz: number, cooldown: number) {
     this.dashDir.x = dx
     this.dashDir.z = dz
     this.dashT = this.config.dashDuration
-    this.dashCd = this.dashCooldown
+    this.dashCd = cooldown
   }
 
   /** Whether a new roll or side slide may start. */

@@ -34,7 +34,7 @@ import { FLESHY_ZOMBIE } from "@/game/data/zombies/fleshy"
 import { FRAGMENTED_ZOMBIE } from "@/game/data/zombies/fragmented"
 import { FROZEN_ZOMBIE } from "@/game/data/zombies/frozen"
 import { FUNGAL_ZOMBIE } from "@/game/data/zombies/fungal"
-import { GOLD_ZOMBIE } from "@/game/data/zombies/gold"
+import { GOLD_ZOMBIE, GOLD_ZOMBIE_KIND } from "@/game/data/zombies/gold"
 import { GEL_ZOMBIE } from "@/game/data/zombies/gel"
 import { GEODE_ZOMBIE } from "@/game/data/zombies/geode"
 import { GRAVEL_ZOMBIE } from "@/game/data/zombies/gravel"
@@ -110,7 +110,7 @@ export const ZOMBIES = deepFreeze({
   "zombie-burnt": BURNT_ZOMBIE,
   "zombie-burning": BURNING_ZOMBIE,
   "zombie-fungal": FUNGAL_ZOMBIE,
-  "zombie-gold": GOLD_ZOMBIE,
+  [GOLD_ZOMBIE_KIND]: GOLD_ZOMBIE,
   "zombie-thorny": THORNY_ZOMBIE,
   "zombie-vegetal": VEGETAL_ZOMBIE,
   "zombie-parasite": PARASITE_ZOMBIE,

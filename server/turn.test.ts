@@ -3,7 +3,7 @@ import { mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from "node:f
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { afterEach, beforeEach, describe, expect, it } from "vitest"
-import { webrtcConfig } from "@/ui/voice/ice-servers"
+import { webrtcConfig } from "@/shared/voice/ice-servers"
 import { TEST_DATABASE_URL, testStore } from "./test-store.ts"
 import { hostOf, TURN_PORT, TURN_REALM, turnCredentials, withShippedRelay, writeTurnUsers } from "./turn.ts"
 

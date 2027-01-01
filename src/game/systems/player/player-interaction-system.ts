@@ -1,10 +1,9 @@
-import { INPUT_ACTIONS } from "@/game/systems/input/input-bindings"
-import type { InputAction } from "@/game/systems/input/input-bindings"
+import { INPUT_ACTIONS, type InputAction } from "@/game/systems/input/input-bindings"
 import { PLAYER_EVENTS } from "@/game/entities/player/player-state"
 import type { EventEmitter } from "@/game/core/event-bus"
 import type { Player } from "@/game/entities/player/player"
 import type { World } from "@/game/world/world"
-import type { InputSystem } from "@/game/systems/input/input-system"
+import type { GameInput } from "@/game/core/game-input"
 
 export interface InteractionContext {
   player: Player
@@ -26,7 +25,7 @@ export interface Interaction {
 }
 
 export interface PlayerInteractionSystemOptions {
-  input: InputSystem
+  input: GameInput
   events?: EventEmitter | null
   world?: World | null
 }
@@ -55,7 +54,7 @@ const actionOf = (handler: InteractionHandler) => handler.action ?? INPUT_ACTION
 export class PlayerInteractionSystem {
   declare world: World | null
   declare events: EventEmitter | null
-  declare input: InputSystem | null
+  declare input: GameInput | null
   declare disposed: boolean
   declare handlers: Map<string, InteractionHandler>
   /**
@@ -119,7 +118,9 @@ export class PlayerInteractionSystem {
    * @param _dt Unused, kept for the system contract.
    */
   update(_dt: number, player: Player): Interaction | null {
-    if (this.disposed || !player || !player.alive) return null
+    const input = this.input
+
+    if (this.disposed || !player || !player.alive || !input) return null
 
     offered.clear()
     let handled: Interaction | null = null
@@ -127,7 +128,7 @@ export class PlayerInteractionSystem {
     for (const handler of this.handlers.values()) {
       const action = actionOf(handler)
 
-      if (offered.has(action) || !this.input!.wasPressed(action)) continue
+      if (offered.has(action) || !input.wasPressed(action)) continue
 
       offered.add(action)
       handled = this.interact(player, action)

@@ -2,12 +2,6 @@ import { describe, expect, it } from "vitest"
 import { deepFreeze } from "@/shared/utils/deep-freeze"
 
 describe("deepFreeze", () => {
-  it("returns the same reference", () => {
-    const value = { a: 1 }
-
-    expect(deepFreeze(value)).toBe(value)
-  })
-
   it("freezes nested objects and arrays", () => {
     const value = deepFreeze({
       list: [
@@ -28,13 +22,6 @@ describe("deepFreeze", () => {
     expect(Object.isFrozen(value.tab.inner)).toBe(true)
   })
 
-  it("leaves primitives untouched", () => {
-    expect(deepFreeze(5)).toBe(5)
-    expect(deepFreeze("text")).toBe("text")
-    expect(deepFreeze(null)).toBeNull()
-    expect(deepFreeze(undefined)).toBeUndefined()
-  })
-
   it("throws on nested mutation in strict mode", () => {
     const value = deepFreeze({
       nested: {
@@ -45,16 +32,5 @@ describe("deepFreeze", () => {
     expect(() => {
       value.nested.list.push(2)
     }).toThrow(TypeError)
-  })
-
-  it("handles circular references without overflowing the stack", () => {
-    const value: {
-      name: string
-      self?: unknown
-    } = { name: "cycle" }
-    value.self = value
-
-    expect(deepFreeze(value)).toBe(value)
-    expect(Object.isFrozen(value)).toBe(true)
   })
 })

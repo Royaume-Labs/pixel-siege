@@ -6,10 +6,11 @@ import { hashSeed, SeededRandom } from "@/game/core/rng"
 import { KINGDOM_ARMS } from "@/game/data/kingdom-arms"
 import { weaponPrice } from "@/game/data/pricing"
 import { RARITIES } from "@/game/data/rarities"
-import { STATION, STATIONS, SUPPLIES, tuneCap, tunesOf, type StationKind } from "@/game/data/stations"
+import { STATION, STATIONS, SUPPLIES, tuneCap, tunesOf, type StationKind, type SupplyKind } from "@/game/data/stations"
+import { hasFeature, isUnlocked } from "@/game/data/unlocks"
 import { WAVES } from "@/game/data/waves"
 import { GOLD_ZOMBIE_KIND } from "@/game/data/zombies/gold"
-import { SPAWN_RULES } from "@/game/data/zombies/spawn-rules"
+import { gildedInWave } from "@/game/data/zombies/spawn-rules"
 import { ZOMBIES } from "@/game/data/zombies/index"
 import type { Player } from "@/game/entities/player/player"
 import { PROGRESSION_EVENTS } from "@/game/systems/progression/progression-system"
@@ -17,7 +18,12 @@ import { StationSystem, type Station } from "@/game/systems/progression/station-
 import { Collider } from "@/game/world/collision/collider"
 import type { WeaponRuntime } from "@/game/weapons/weapon-runtime"
 import type { SavedRun, SavedStation } from "@/shared/types/saved-run"
-import { announceWeapon, KNIFE_ID } from "@/game/run/kit"
+import type { FeatureId } from "@/game/data/progression"
+import { KNIFE_ID } from "@/game/data/weapons"
+import { announceWeapon } from "@/game/run/kit"
+
+/** What a supply needs to be open before it is sold. */
+export const SUPPLY_FEATURE: Readonly<Partial<Record<SupplyKind, FeatureId>>> = { medkit: "medkits", grenade: "grenades" }
 
 const NOTICE: Readonly<Record<PaymentResult | "bought back", string>> = {
   paid: "ACHETÉ",
@@ -50,7 +56,7 @@ interface Deal {
 const CALLED_LINGER = 1
 
 /** The box a station stops bodies with. */
-function stationBox({ kind, x, y, z, yaw }: Station) {
+const stationBox = ({ kind, x, y, z, yaw }: Station) => {
   const { width, depth, height } = STATIONS[kind]
   const cos = Math.abs(Math.cos(yaw))
   const sin = Math.abs(Math.sin(yaw))
@@ -106,7 +112,7 @@ export class StationShop {
 
   /** Stand the stations up for the break, take them away for the wave. */
   update(player: Player) {
-    const open = Boolean(this.#game.world.kingdom) && this.#game.progression?.phase === "break"
+    const open = this.#game.onMap && this.#game.progression?.phase === "break"
     const standing = this.stations.stations.length > 0
 
     if (open && !standing && player.alive) {
@@ -154,7 +160,7 @@ export class StationShop {
   }
 
   close() {
-    if (this.#game.state === GAME_STATES.SHOP && this.#game.world.kingdom) this.#game.closeShop()
+    if (this.#game.state === GAME_STATES.SHOP && this.#game.onMap) this.#game.closeShop()
 
     for (const wall of this.#walls) this.#game.world.removeCollider(wall)
 
@@ -168,7 +174,7 @@ export class StationShop {
     const cleared = this.#lastPhase === "fighting" && (phase === "break" || phase === "choosing")
     this.#lastPhase = phase
 
-    if (!cleared || !this.#game.world.kingdom) return
+    if (!cleared || !this.#game.onMap) return
 
     const wallet = this.wallet
 
@@ -183,15 +189,15 @@ export class StationShop {
     })
   }
 
-  /** What the player killed in `wave`, as the server pays it: nothing but real kills. */
+  /** What the player killed in `wave`, as the server pays it: real kills, and of a kind the wave holds a number of, exactly that many. */
   lootOf(wave: number) {
     const report: Record<string, number> = {}
-    const gilded = wave % SPAWN_RULES.goldEvery === 0 && wave < WAVES.total
+    const held: Readonly<Record<string, number>> = { [GOLD_ZOMBIE_KIND]: gildedInWave(wave) }
 
     for (const [kind, count] of this.#killed) {
-      if (kind === GOLD_ZOMBIE_KIND) {
-        if (gilded && count === 1) report[kind] = 1
-      } else if (Object.hasOwn(ZOMBIES, kind)) report[kind] = count
+      if (!Object.hasOwn(ZOMBIES, kind)) continue
+      // More fell than the wave holds: no count of kills, and nothing to pay.
+      if (held[kind] === undefined || held[kind] === count) report[kind] = count
     }
 
     return report
@@ -292,9 +298,11 @@ export class StationShop {
     if (order.type === "tune") {
       const weapon = player.weaponry.weapons[order.slot]
       const level = weapon?.tunes[order.stat] ?? 0
+      const { runUnlocks: unlocks } = this.#game
 
       // The knife is a start, not a weapon to work on; each rarity opens a tier.
-      if (!weapon || weapon.id === KNIFE_ID || !tunesOf(weapon).includes(order.stat) || level >= tuneCap(weapon.rarityIdx)) return null
+      if (!weapon || weapon.id === KNIFE_ID || !isUnlocked(unlocks, weapon.id)) return null
+      if (!unlocks.tunes.includes(order.stat) || !tunesOf(weapon).includes(order.stat) || level >= tuneCap(weapon.rarityIdx)) return null
 
       return {
         item: `tune-${order.stat}`,
@@ -305,7 +313,9 @@ export class StationShop {
     if (order.type === "rarity") {
       const weapon = player.weaponry.weapons[order.slot]
 
+      // Forging is a feature of the level, as selling the levels is.
       if (!weapon || weapon.id === KNIFE_ID || weapon.rarityIdx >= RARITIES.length - 1) return null
+      if (!hasFeature(this.#game.runUnlocks, "forge") || !isUnlocked(this.#game.runUnlocks, weapon.id)) return null
 
       const priced = { id: weapon.id, rarity: weapon.rarityIdx }
       return {
@@ -353,6 +363,9 @@ export class StationShop {
     }
     if (order.type === "reroll") {
       const { wave } = this.#game.progression!
+
+      if (!hasFeature(this.#game.runUnlocks, "armory-reroll")) return null
+
       return {
         item: "reroll",
         give: () => {
@@ -363,6 +376,9 @@ export class StationShop {
 
     const kind = order.type
     const { carried } = SUPPLIES[kind]
+
+    // Medkits and grenades open with the level; ammunition is always sold.
+    if (SUPPLY_FEATURE[kind] && !hasFeature(this.#game.runUnlocks, SUPPLY_FEATURE[kind]!)) return null
 
     if (kind === "ammo") {
       const weapon = player.weaponry.current
@@ -397,14 +413,14 @@ export class StationShop {
     return this.#rerolls.wave === wave ? this.#rerolls.count : 0
   }
 
-  /** The weapons on sale during this break, the same for the whole of it. */
+  /** The weapons on sale during this break, the same for the whole of it: the open ones alone. */
   armoryOffers(player: Player) {
     const wave = this.#game.progression!.wave
     const random = new SeededRandom(hashSeed(`armory:${this.#game.seed}:${wave}:${this.#rerollCount(wave)}`))
-    const ids = Object.keys(KINGDOM_ARMS).filter((id) => id !== KNIFE_ID)
+    const ids = Object.keys(KINGDOM_ARMS).filter((id) => id !== KNIFE_ID && isUnlocked(this.#game.runUnlocks, id))
 
     const best = Math.min(RARITIES.length - 1, Math.floor(wave / 10))
-    return Array.from({ length: STATION.offers }, () => {
+    return Array.from({ length: Math.min(STATION.offers, ids.length) }, () => {
       const [id] = ids.splice(Math.floor(random.next() * ids.length), 1)
       return {
         id: id!,

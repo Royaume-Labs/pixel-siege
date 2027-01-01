@@ -10,8 +10,8 @@ import { KINGDOM_ARMS } from "@/game/data/kingdom-arms"
 import { skinOf, type SkinRarity } from "@/game/data/skins"
 import { decodeLook, DEFAULT_LOOK, encodeLook, FREE_PIECES, nameOfPiece, rarityOfPiece, SOLD_OUTFITS, SLOT_LABELS, WARDROBE_RARITIES, type Outfit, type SoldierLook, type WardrobeRarity } from "@/game/data/wardrobe"
 import type { PlayMode } from "@/shared/types/telemetry"
-import type { GameStore } from "./game-store.ts"
-import { createRoyBank, type RoyConfig } from "./roy.ts"
+import type { Bank } from "./bank.ts"
+import type { CountersStore, PortraitStore, SkinsStore, WardrobeStore } from "./game-store.ts"
 
 /** The bank must not hold back the answer Discord waits for. */
 const BALANCE_MS = 2500
@@ -75,18 +75,17 @@ export interface PlayerProfile {
   balance: number | null
 }
 
-/** What the profile needs from the store. */
-export type ProfileStore = Pick<GameStore, "playerCounters" | "playerRanks" | "wornLook" | "portrait" | "wornSkins" | "skins" | "wardrobe" | "wardrobeGifts">
+/** What the profile needs from the store: the counters of the player, what they wear and own. */
+export type ProfileStore = CountersStore & PortraitStore & SkinsStore & WardrobeStore
 
 /**
  * Reads the profile of one Discord player. `who` says their name and avatar as
  * Discord told them: the store knows nothing of that.
  */
-export async function readProfile(
+export const readProfile = async (
   store: ProfileStore,
-  /** The currency of the shop: `roy` where the bank is set, `test` otherwise. */
-  currency: string,
-  roy: RoyConfig | null,
+  /** The bank, for the currency of the shop and the balance of the player. */
+  bank: Pick<Bank, "currency" | "balanceOf" | "selling">,
   /** Where the game is, without a trailing slash: the portrait is read there. */
   publicUrl: string | undefined,
   discordId: string,
@@ -94,8 +93,7 @@ export async function readProfile(
     name: string
     avatarUrl: string
   },
-  { fetch: send = fetch } = {},
-): Promise<PlayerProfile> {
+): Promise<PlayerProfile> => {
   const key = `discord:${discordId}`
   /** What the player did in a mode: their counters, and where they stand. */
   const statsOf = async (mode: PlayMode): Promise<ModeStats> => {
@@ -111,9 +109,9 @@ export async function readProfile(
     store.wornLook(key),
     store.portrait(key),
     store.wornSkins(key),
-    store.skins(key, currency),
-    store.wardrobe(key, currency),
-    store.wardrobeGifts(key, currency),
+    store.skins(key, bank.currency),
+    store.wardrobe(key, bank.currency),
+    store.wardrobeGifts(key, bank.currency),
   ])
 
   const wornLine = line ?? encodeLook(DEFAULT_LOOK)
@@ -143,12 +141,11 @@ export async function readProfile(
     }
   })
 
-  const balance = roy
+  // The bank must not hold back the answer Discord waits for.
+  const balance = bank.selling
     ? await Promise.race([
-        createRoyBank(send)
-          .balanceOf(roy, discordId)
-          .catch(() => null),
-        new Promise<null>((done) => setTimeout(done, BALANCE_MS)),
+        bank.balanceOf(discordId),
+        new Promise<null>((resolve) => setTimeout(resolve, BALANCE_MS)),
       ])
     : null
 

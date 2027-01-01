@@ -1,68 +1,34 @@
 import * as THREE from "three"
-
-/** Perspective of the game camera. */
-export const CAMERA_DEFAULTS = Object.freeze({ fov: 78, aspect: 1, near: 0.06, far: 500 })
-
-/** View modes of the camera. `CameraController` gives each one its pose. */
-export const CAMERA_VIEWS = Object.freeze({ FIRST_PERSON: "first-person", THIRD_PERSON: "third-person" })
-
-const VALID_VIEWS: ReadonlySet<string> = new Set(Object.values(CAMERA_VIEWS))
+import { CAMERA_DEFAULTS } from "@/game/core/constants"
 
 export interface CameraManagerOptions {
   fov?: number
   aspect?: number
   near?: number
   far?: number
-  /** One of `CAMERA_VIEWS`. */
-  viewMode?: string
   /** Optional camera override for tests. */
   camera?: THREE.PerspectiveCamera
 }
 
 /**
- * Camera configuration and lifecycle.
- *
- * The manager exposes a perspective camera to the rendering layer and handles
- * its projection updates. It never reads input, never follows a player and
- * never owns gameplay state.
+ * The perspective camera the rendering layer draws with. It never reads input
+ * and never follows a player: `CameraController` poses it.
  */
 export class CameraManager {
   declare camera: THREE.PerspectiveCamera
   declare disposed: boolean
-  declare viewMode: string
   constructor({
     fov = CAMERA_DEFAULTS.fov,
     aspect = CAMERA_DEFAULTS.aspect,
     near = CAMERA_DEFAULTS.near,
     far = CAMERA_DEFAULTS.far,
-    viewMode = CAMERA_VIEWS.THIRD_PERSON,
     camera,
   }: CameraManagerOptions = {}) {
-    this.#validateViewMode(viewMode)
-
     this.camera = camera ?? new THREE.PerspectiveCamera(fov, aspect, near, far)
-    this.viewMode = viewMode
     this.disposed = false
   }
 
-  /**
-   * Select the view mode the camera layer prepares for. No movement or
-   * positioning is applied here.
-   *
-   * @param mode One of `CAMERA_VIEWS`.
-   */
-  setViewMode(mode: string) {
-    this.#assertNotDisposed()
-    this.#validateViewMode(mode)
-    this.viewMode = mode
-  }
-
-  /**
-   * Update the camera aspect ratio after a viewport change.
-   *
-   * @param width Positive viewport width.
-   * @param height Positive viewport height.
-   */
+  /** Update the camera aspect ratio after a viewport change. */
   resize(width: number, height: number) {
     this.#assertNotDisposed()
 
@@ -75,9 +41,7 @@ export class CameraManager {
   }
 
   /**
-   * Change the vertical field of view (used later by the sniper zoom).
-   *
-   * @param fov Positive field of view in degrees.
+   * Change the vertical field of view in degrees, as the zoom of a weapon asks.
    */
   setFov(fov: number) {
     this.#assertNotDisposed()
@@ -90,21 +54,11 @@ export class CameraManager {
     this.camera.updateProjectionMatrix()
   }
 
-  /**
-   * Detach the camera from any parent and make the manager unusable.
-   * Idempotent.
-   */
   dispose() {
     if (this.disposed) return
 
     this.camera.removeFromParent()
     this.disposed = true
-  }
-
-  #validateViewMode(mode: string) {
-    if (!VALID_VIEWS.has(mode)) {
-      throw new RangeError(`Unknown camera view mode: "${mode}"`)
-    }
   }
 
   #assertNotDisposed() {

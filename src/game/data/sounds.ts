@@ -200,7 +200,7 @@ const RELOADS = {
 }
 
 /** A catalogue weapon sounds as its base does. */
-function asBase<V>(sounds: Record<string, V>) {
+const asBase = <V>(sounds: Record<string, V>) => {
   const borrowed = ARSENAL.map(({ id, base }) => [id, sounds[base]])
   return { ...sounds, ...(Object.fromEntries(borrowed) as Record<string, V>) }
 }
@@ -475,3 +475,6 @@ export const LOOPS = deepFreeze({
 } satisfies Record<string, LoopDefinition>)
 
 export type LoopId = keyof typeof LOOPS
+
+/** How far along the aim the landing of a bullet or of a throw is listened for, in metres: nothing further is heard of it. */
+export const SHOT_HEARD_TO = 120

@@ -79,9 +79,10 @@ const sourceOf = (folder: string) =>
  * A glTF export as Blockbench writes a chest: a `body` of one cube from
  * `(-0.5, -0.6, -0.5)`, a `lid` of one cube hinged on its back edge, a small
  * rune under `fx_rune` on the lid, and the clips asked for. The root carries
- * the French name of the model.
+ * the French name of the model. A `glow` is a thin plate inside the body,
+ * under it or loose at the root.
  */
-function gltf(name: string, clips: readonly string[], lid = true, turns = true, body = "body_core") {
+const gltf = (name: string, clips: readonly string[], lid = true, turns = true, body = "body_core", glow: "body" | "root" | false = false) => {
   const bytes: Buffer[] = []
   const views: object[] = []
   const accessors: object[] = []
@@ -154,10 +155,7 @@ function gltf(name: string, clips: readonly string[], lid = true, turns = true, 
       translation: [-0.5, -0.6, -0.5],
       scale: [1, 0.6, 1],
     },
-    {
-      name: "body",
-      children: [2],
-    },
+    { name: "body", children: glow === "body" ? [2, 7] : [2] },
     {
       name: "fx_rune",
       translation: [0.4, 0.8, -0.9],
@@ -171,6 +169,12 @@ function gltf(name: string, clips: readonly string[], lid = true, turns = true, 
     {
       name,
       children: [1, 3],
+    },
+    {
+      name: "glow",
+      mesh: 3,
+      translation: [-0.25, -0.3, -0.25],
+      scale: [0.5, 0.05, 0.5],
     },
   ]
   const sampler = (times: number[], values: number[], type: string) => ({ input: floats(times, "SCALAR", true), output: floats(values, type) })
@@ -206,16 +210,13 @@ function gltf(name: string, clips: readonly string[], lid = true, turns = true, 
   return JSON.stringify({
     asset: { version: "2.0" },
     scene: 0,
-    scenes: [
-      {
-        nodes: [6],
-      },
-    ],
+    scenes: [{ nodes: glow === "root" ? [6, 7] : [6] }],
     nodes,
     meshes: [
       cube(),
       cube(),
       cube(),
+      ...(glow ? [cube()] : []),
     ].map((primitives) => ({
       primitives: [primitives],
     })),
@@ -240,13 +241,13 @@ function gltf(name: string, clips: readonly string[], lid = true, turns = true, 
  * A delivery of a chest per style, each the export described, in the folders
  * the owner names in French, with the previews of the set.
  */
-function delivery(clips: readonly string[], lid = true, turns = true, body = "body_core") {
+const delivery = (clips: readonly string[], lid = true, turns = true, body = "body_core", glow: "body" | "root" | false = false) => {
   const root = mkdtempSync(join(tmpdir(), "chests-"))
   roots.push(root)
 
   for (const folder of Object.keys(CHESTS)) {
     mkdirSync(join(root, folder))
-    writeFileSync(join(root, folder, `${folder}.gltf`), gltf(folder, clips, lid, turns, body))
+    writeFileSync(join(root, folder, `${folder}.gltf`), gltf(folder, clips, lid, turns, body, glow))
     writeFileSync(join(root, folder, `${folder}.bbmodel`), sourceOf(folder))
     writeFileSync(join(root, folder, `${folder}.png`), PNG)
   }
@@ -258,7 +259,7 @@ function delivery(clips: readonly string[], lid = true, turns = true, body = "bo
 }
 
 /** An empty folder the tool writes into. */
-function output(): ImportPaths {
+const output = (): ImportPaths => {
   const out = mkdtempSync(join(tmpdir(), "chests-out-"))
   roots.push(out)
   return {
@@ -269,7 +270,7 @@ function output(): ImportPaths {
 }
 
 /** The JSON chunk of a glb, and a reader of its accessors. */
-function glb(path: string) {
+const glb = (path: string) => {
   const file = readFileSync(path)
   const size = file.readUInt32LE(12)
   type Accessor = {
@@ -282,6 +283,7 @@ function glb(path: string) {
     max?: number[]
   }
   const json = JSON.parse(file.toString("utf8", 20, 20 + size)) as {
+    scenes: { nodes: number[] }[]
     nodes: {
       name: string
       children?: number[]
@@ -296,7 +298,13 @@ function glb(path: string) {
         material: number
       }[]
     }[]
-    materials: { name: string }[]
+    materials: {
+      name: string
+      emissiveTexture?: { index: number }
+      emissiveFactor?: number[]
+      extensions?: Record<string, object>
+    }[]
+    extensionsUsed?: string[]
     animations: {
       name: string
       samplers: {
@@ -379,6 +387,7 @@ describe("importChests", () => {
       children: [3],
     })
     expect(json.materials.map(({ name }) => name)).toEqual(["solid", "glow", "ghost"])
+    expect(json.extensionsUsed).toBeUndefined()
     expect(json.images).toEqual([{ bufferView: expect.any(Number), mimeType: "image/png" }])
     expect(json.animations.map(({ name }) => name)).toEqual(["opening", "open", "idle"])
 
@@ -413,6 +422,56 @@ describe("importChests", () => {
     importChests(delivery(["open", "close"]), paths)
 
     expect(glb(join(paths.models!, "chest-ordinary.glb")).json.animations.map(({ name }) => name)).toEqual(["opening", "open"])
+  })
+
+  it("keeps the glow of a crate whole, a node of its own over a material that glows past its texture", () => {
+    const paths = output()
+    const measures = importChests(delivery(["open", "close"], true, true, "body_core", "body"), paths)
+
+    // The plate lies inside the body: the chest measures the same.
+    expect(measures.royal).toEqual({ base: 0.6, halfX: 0.5, halfZ: 0.5, height: 1.6 })
+    const { json, values, head } = glb(join(paths.models!, "chest-royal.glb"))
+    // Where it stood, under the body, before the cubes of the body merged after it.
+    expect(json.nodes.map(({ name }) => name)).toEqual(["chest-royal", "lid", "fx_rune", "fx_rune_cubes", "lid_cubes", "body", "glow", "body_cubes"])
+    expect(json.nodes[5]!.children).toEqual([6, 7])
+    expect(json.nodes[6]).toEqual({
+      name: "glow",
+      mesh: 2,
+      translation: [-0.25, -0.3, -0.25],
+      scale: [0.5, 0.05, 0.5],
+    })
+    expect(json.nodes[7]).toEqual({ name: "body_cubes", mesh: 3 })
+    expect(json.meshes.map(({ name }) => name)).toEqual(["fx_rune_cubes", "lid_cubes", "glow", "body_cubes"])
+    // The cube stays in the space of its node, and leaves the body.
+    expect(values(json.meshes[2]!.primitives[0]!.attributes.POSITION).every((value) => value === 0 || value === 1)).toBe(true)
+    expect(json.meshes[2]!.primitives[0]!.material).toBe(3)
+    expect(json.meshes[3]!.primitives.map(({ material }) => material)).toEqual([0])
+    // The material of the pieces that glow, brighter; the file says it uses the extension, and keeps its lengths.
+    expect(json.materials.map(({ name }) => name)).toEqual(["solid", "glow", "ghost", "seam"])
+    expect(json.materials[3]).toEqual({
+      ...json.materials[1],
+      name: "seam",
+      extensions: {
+        KHR_materials_emissive_strength: { emissiveStrength: 3 },
+      },
+    })
+    expect(json.extensionsUsed).toEqual(["KHR_materials_emissive_strength"])
+    expect(head).toMatch(/^[ -~]*$/)
+    const file = readFileSync(join(paths.models!, "chest-royal.glb"))
+
+    expect(file.readUInt32LE(8)).toBe(file.length)
+    expect(file.readUInt32LE(12)).toBe(head.length)
+  })
+
+  it("keeps a glow loose at the root the same way", () => {
+    const paths = output()
+    importChests(delivery(["open"], true, true, "body_core", "root"), paths)
+
+    const { json } = glb(join(paths.models!, "chest-kingdom.glb"))
+    // A root of its own, after the tree of the chest.
+    expect(json.nodes.map(({ name }) => name)).toEqual(["chest-kingdom", "lid", "fx_rune", "fx_rune_cubes", "lid_cubes", "body", "body_cubes", "glow"])
+    expect(json.scenes[0]!.nodes).toEqual([0, 7])
+    expect(json.materials[3]!.name).toBe("seam")
   })
 
   it("refuses an export without the opening clip, the lid, or the one turning the other", () => {

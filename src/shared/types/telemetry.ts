@@ -10,6 +10,12 @@ export const ZONE_KINDS = ["town", "square", "castle", "cathedral", "market", "m
 
 export type ZoneKind = (typeof ZONE_KINDS)[number]
 
+/** A quarter of a map: its kind, kept by the statistics, and the name the minimap shows. */
+export interface Zone {
+  kind: ZoneKind
+  name: string
+}
+
 /** What the game says of a zombie the player killed. */
 export interface PlayerKill {
   kind: string

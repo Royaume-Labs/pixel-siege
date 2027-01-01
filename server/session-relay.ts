@@ -85,7 +85,7 @@ export interface RoomStore {
   loadRooms?(): Promise<string[]>
 }
 
-function memoryRooms(): RoomStore {
+const memoryRooms = (): RoomStore => {
   const saved = new Map<string, string>()
   return {
     saveRoom: async (code, data) => void saved.set(code, data),
@@ -105,21 +105,21 @@ const read = (data: string): (SavedRoom & { code?: string }) | null => {
 }
 
 /** The part of an HTTP(S) server that offers upgrades. */
-interface UpgradeServer {
+export interface UpgradeServer {
   on(event: "upgrade", listener: (request: IncomingMessage, socket: Duplex, head: Buffer) => void): unknown
 }
 
 /** What a player wears, as the server read it. */
 type SkinsOf = (request: IncomingMessage) => Record<string, string> | Promise<Record<string, string>>
 
-export function attachSessionRelay(
+export const attachSessionRelay = (
   server: UpgradeServer,
   allows: (request: IncomingMessage) => boolean = () => true,
   store: RoomStore = memoryRooms(),
   /** The skins of the player behind a connection, as this server knows them. */
   skinsOf: SkinsOf = () => ({}),
   hooks: RoomHooks = {},
-): SessionRelay {
+): SessionRelay => {
   const rooms = new Map<string, Room>()
   const sockets = new WebSocketServer({ noServer: true, maxPayload: MAX_CHECKPOINT_BYTES })
   /** Wrong codes tried by each address, within the window. */
@@ -266,8 +266,13 @@ export function attachSessionRelay(
     return id
   }
 
-  const enter = async (socket: WebSocket, text: string, skins:
-    Record<string, string> | Promise<Record<string, string>>, address: string, member: RoomMember | null) => {
+  const enter = async (
+    socket: WebSocket,
+    text: string,
+    skins: Record<string, string> | Promise<Record<string, string>>,
+    address: string,
+    member: RoomMember | null,
+  ) => {
     const hello = parseHello(text)
 
     if (!hello) return void refuse(socket, "Malformed message")
@@ -303,9 +308,11 @@ export function attachSessionRelay(
     send(socket, { type: "welcome", code, id, host, underway: room.checkpoint !== null, checkpoint: host ? room.checkpoint : undefined })
     log(opened ? "room hosted" : "room joined", { code, player: member?.id, seat: id, host, public: room.public })
 
+    // Each learns who the others are: their name as the sign-in knows them, or nothing for one not signed in.
+    const name = member?.name ?? null
     for (const [other, peer] of room.players) {
-      send(socket, { type: "peer-joined", id: other })
-      send(peer, { type: "peer-joined", id })
+      send(socket, { type: "peer-joined", id: other, name: room.members.get(other)?.name ?? null })
+      send(peer, { type: "peer-joined", id, name })
       send(socket, { type: "peer-skins", id: other, skins: room.skins.get(other) })
     }
 

@@ -43,7 +43,7 @@ const ABSOLUTE_PATH = /^[a-z][a-z0-9+.-]*:/i
  *
  * @param path Relative or absolute asset path.
  */
-export function resolveAssetPath(path: string, basePath: string = DEFAULT_ASSET_BASE_PATH): string {
+export const resolveAssetPath = (path: string, basePath: string = DEFAULT_ASSET_BASE_PATH): string => {
   if (typeof path !== "string" || path.length === 0) {
     throw new TypeError("Asset path must be a non-empty string")
   }
@@ -213,9 +213,9 @@ export class AssetManager {
     if (this.cache.has(id)) {
       return Promise.resolve(this.cache.get(id))
     }
-    if (this.pending.has(id)) {
-      return this.pending.get(id)!
-    }
+    const flight = this.pending.get(id)
+
+    if (flight) return flight
 
     const pending = this.#loadEntry(entry).then(
       (asset) => {
@@ -309,7 +309,7 @@ export class AssetManager {
   }
 }
 
-function disposeResource(resource: unknown) {
+const disposeResource = (resource: unknown) => {
   const asset = resource as ReleasableAsset | null | undefined
 
   if (!asset || typeof asset !== "object") return

@@ -1,4 +1,6 @@
 import { CAPABILITY_KINDS, type CapabilityRegistry } from "@/game/weapons/capability-registry"
+import type { Tunes } from "@/game/data/stations"
+import type { AttachmentLoadout } from "@/game/weapons/attachments"
 import type { CapabilityDescriptor, CapabilityKind, WeaponDefinition } from "@/game/weapons/types"
 import { weaponDamage } from "@/game/weapons/weapon-modifiers"
 import { WeaponRuntime } from "@/game/weapons/weapon-runtime"
@@ -95,23 +97,25 @@ export class WeaponRegistry {
     return [...this.definitions.keys()]
   }
 
-  /**
-   * Create a runtime weapon instance from a registered definition.
-   */
+  /** Create a runtime weapon instance from a registered definition, whole: with the levels bought for it and what is mounted on it. */
   createInstance(
     id: string,
     {
       rarityIdx = 0,
       ammoFactor = 1,
       mods = [],
+      tunes,
+      attachments,
     }: {
       rarityIdx?: number
       ammoFactor?: number
       mods?: readonly string[]
+      tunes?: Tunes
+      attachments?: AttachmentLoadout
     } = {},
   ): WeaponRuntime {
     const definition = this.require(id)
-    return new WeaponRuntime({ definition, rarityIdx, ammoFactor, mods })
+    return new WeaponRuntime({ definition, rarityIdx, ammoFactor, mods, tunes, attachments })
   }
 
   /**

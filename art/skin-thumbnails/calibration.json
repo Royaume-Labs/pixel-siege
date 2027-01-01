@@ -1,0 +1,2306 @@
+[
+ {
+  "weapon": "ak47",
+  "validation_skin": "ancient-forest",
+  "standard": {
+   "file": "public\\assets\\textures\\skins\\ak47\\default-icon.png",
+   "bytes": 10671,
+   "size": [
+    320,
+    147
+   ],
+   "mode": "RGBA",
+   "alpha_values": [
+    0,
+    255
+   ],
+   "box": [
+    29,
+    12,
+    290,
+    133
+   ],
+   "share_w_pct": 81.9,
+   "share_h_pct": 83.0,
+   "centre_pct": [
+    50.0,
+    49.7
+   ]
+  },
+  "skin_vignette_boxes": [
+   {
+    "box": [
+     29,
+     12,
+     290,
+     134
+    ],
+    "count": 32
+   }
+  ],
+  "skin_box": [
+   29,
+   12,
+   290,
+   134
+  ],
+  "box_delta_px": [
+   0,
+   0,
+   0,
+   -1
+  ],
+  "skin_share_pct": [
+   81.9,
+   83.7
+  ],
+  "calibration": {
+   "iou": 0.9833,
+   "my_skin_box": [
+    29,
+    12,
+    290,
+    133
+   ],
+   "target_box": [
+    29,
+    12,
+    290,
+    134
+   ],
+   "file": "art\\skin-thumbnails\\calibration\\ak47-ancient-forest.png"
+  }
+ },
+ {
+  "weapon": "crossbow",
+  "validation_skin": "construction-site",
+  "standard": {
+   "file": "public\\assets\\textures\\skins\\crossbow\\default-icon.png",
+   "bytes": 10400,
+   "size": [
+    320,
+    147
+   ],
+   "mode": "RGBA",
+   "alpha_values": [
+    0,
+    255
+   ],
+   "box": [
+    12,
+    20,
+    307,
+    125
+   ],
+   "share_w_pct": 92.5,
+   "share_h_pct": 72.1,
+   "centre_pct": [
+    50.0,
+    49.7
+   ]
+  },
+  "skin_vignette_boxes": [
+   {
+    "box": [
+     12,
+     20,
+     307,
+     126
+    ],
+    "count": 24
+   }
+  ],
+  "skin_box": [
+   12,
+   20,
+   307,
+   126
+  ],
+  "box_delta_px": [
+   0,
+   0,
+   0,
+   -1
+  ],
+  "skin_share_pct": [
+   92.5,
+   72.8
+  ],
+  "calibration": {
+   "iou": 0.9758,
+   "my_skin_box": [
+    12,
+    20,
+    307,
+    125
+   ],
+   "target_box": [
+    12,
+    20,
+    307,
+    126
+   ],
+   "file": "art\\skin-thumbnails\\calibration\\crossbow-construction-site.png"
+  }
+ },
+ {
+  "weapon": "awp",
+  "validation_skin": "polar-frost",
+  "standard": {
+   "file": "public\\assets\\textures\\skins\\awp\\default-icon.png",
+   "bytes": 11275,
+   "size": [
+    320,
+    147
+   ],
+   "mode": "RGBA",
+   "alpha_values": [
+    0,
+    255
+   ],
+   "box": [
+    12,
+    23,
+    307,
+    123
+   ],
+   "share_w_pct": 92.5,
+   "share_h_pct": 68.7,
+   "centre_pct": [
+    50.0,
+    50.0
+   ]
+  },
+  "skin_vignette_boxes": [
+   {
+    "box": [
+     12,
+     23,
+     307,
+     123
+    ],
+    "count": 31
+   }
+  ],
+  "skin_box": [
+   12,
+   23,
+   307,
+   123
+  ],
+  "box_delta_px": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "skin_share_pct": [
+   92.5,
+   68.7
+  ],
+  "calibration": {
+   "iou": 0.9747,
+   "my_skin_box": [
+    12,
+    23,
+    307,
+    123
+   ],
+   "target_box": [
+    12,
+    23,
+    307,
+    123
+   ],
+   "file": "art\\skin-thumbnails\\calibration\\awp-polar-frost.png"
+  }
+ },
+ {
+  "weapon": "knife",
+  "validation_skin": "frosted-steel",
+  "standard": {
+   "file": "public\\assets\\textures\\skins\\knife\\default-icon.png",
+   "bytes": 4198,
+   "size": [
+    320,
+    147
+   ],
+   "mode": "RGBA",
+   "alpha_values": [
+    0,
+    255
+   ],
+   "box": [
+    12,
+    33,
+    307,
+    113
+   ],
+   "share_w_pct": 92.5,
+   "share_h_pct": 55.1,
+   "centre_pct": [
+    50.0,
+    50.0
+   ]
+  },
+  "skin_vignette_boxes": [
+   {
+    "box": [
+     12,
+     33,
+     307,
+     113
+    ],
+    "count": 24
+   }
+  ],
+  "skin_box": [
+   12,
+   33,
+   307,
+   113
+  ],
+  "box_delta_px": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "skin_share_pct": [
+   92.5,
+   55.1
+  ],
+  "calibration": {
+   "iou": 0.9868,
+   "my_skin_box": [
+    12,
+    33,
+    307,
+    113
+   ],
+   "target_box": [
+    12,
+    33,
+    307,
+    113
+   ],
+   "file": "art\\skin-thumbnails\\calibration\\knife-frosted-steel.png"
+  }
+ },
+ {
+  "weapon": "deagle",
+  "validation_skin": "ruby",
+  "standard": {
+   "file": "public\\assets\\textures\\skins\\deagle\\default-icon.png",
+   "bytes": 6282,
+   "size": [
+    320,
+    147
+   ],
+   "mode": "RGBA",
+   "alpha_values": [
+    0,
+    255
+   ],
+   "box": [
+    73,
+    12,
+    247,
+    134
+   ],
+   "share_w_pct": 54.7,
+   "share_h_pct": 83.7,
+   "centre_pct": [
+    50.2,
+    50.0
+   ]
+  },
+  "skin_vignette_boxes": [
+   {
+    "box": [
+     73,
+     12,
+     246,
+     134
+    ],
+    "count": 31
+   }
+  ],
+  "skin_box": [
+   73,
+   12,
+   246,
+   134
+  ],
+  "box_delta_px": [
+   0,
+   0,
+   1,
+   0
+  ],
+  "skin_share_pct": [
+   54.4,
+   83.7
+  ],
+  "calibration": {
+   "iou": 0.9849,
+   "my_skin_box": [
+    73,
+    12,
+    247,
+    134
+   ],
+   "target_box": [
+    73,
+    12,
+    246,
+    134
+   ],
+   "file": "art\\skin-thumbnails\\calibration\\deagle-ruby.png"
+  }
+ },
+ {
+  "weapon": "famas",
+  "validation_skin": "ancient-forest",
+  "standard": {
+   "file": "public\\assets\\textures\\skins\\famas\\default-icon.png",
+   "bytes": 9800,
+   "size": [
+    320,
+    147
+   ],
+   "mode": "RGBA",
+   "alpha_values": [
+    0,
+    255
+   ],
+   "box": [
+    51,
+    12,
+    267,
+    134
+   ],
+   "share_w_pct": 67.8,
+   "share_h_pct": 83.7,
+   "centre_pct": [
+    49.8,
+    50.0
+   ]
+  },
+  "skin_vignette_boxes": [
+   {
+    "box": [
+     52,
+     12,
+     267,
+     134
+    ],
+    "count": 32
+   }
+  ],
+  "skin_box": [
+   52,
+   12,
+   267,
+   134
+  ],
+  "box_delta_px": [
+   -1,
+   0,
+   0,
+   0
+  ],
+  "skin_share_pct": [
+   67.5,
+   83.7
+  ],
+  "calibration": {
+   "iou": 0.9857,
+   "my_skin_box": [
+    51,
+    12,
+    267,
+    134
+   ],
+   "target_box": [
+    52,
+    12,
+    267,
+    134
+   ],
+   "file": "art\\skin-thumbnails\\calibration\\famas-ancient-forest.png"
+  }
+ },
+ {
+  "weapon": "glock17",
+  "validation_skin": "ruby",
+  "standard": {
+   "file": "public\\assets\\textures\\skins\\glock17\\default-icon.png",
+   "bytes": 6373,
+   "size": [
+    320,
+    147
+   ],
+   "mode": "RGBA",
+   "alpha_values": [
+    0,
+    255
+   ],
+   "box": [
+    87,
+    12,
+    232,
+    134
+   ],
+   "share_w_pct": 45.6,
+   "share_h_pct": 83.7,
+   "centre_pct": [
+    50.0,
+    50.0
+   ]
+  },
+  "skin_vignette_boxes": [
+   {
+    "box": [
+     87,
+     12,
+     232,
+     134
+    ],
+    "count": 31
+   }
+  ],
+  "skin_box": [
+   87,
+   12,
+   232,
+   134
+  ],
+  "box_delta_px": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "skin_share_pct": [
+   45.6,
+   83.7
+  ],
+  "calibration": {
+   "iou": 0.9887,
+   "my_skin_box": [
+    87,
+    12,
+    232,
+    134
+   ],
+   "target_box": [
+    87,
+    12,
+    232,
+    134
+   ],
+   "file": "art\\skin-thumbnails\\calibration\\glock17-ruby.png"
+  }
+ },
+ {
+  "weapon": "axe",
+  "validation_skin": "frosted-steel",
+  "standard": {
+   "file": "public\\assets\\textures\\skins\\axe\\default-icon.png",
+   "bytes": 5425,
+   "size": [
+    320,
+    147
+   ],
+   "mode": "RGBA",
+   "alpha_values": [
+    0,
+    255
+   ],
+   "box": [
+    26,
+    12,
+    292,
+    133
+   ],
+   "share_w_pct": 83.4,
+   "share_h_pct": 83.0,
+   "centre_pct": [
+    49.8,
+    49.7
+   ]
+  },
+  "skin_vignette_boxes": [
+   {
+    "box": [
+     27,
+     12,
+     292,
+     134
+    ],
+    "count": 24
+   }
+  ],
+  "skin_box": [
+   27,
+   12,
+   292,
+   134
+  ],
+  "box_delta_px": [
+   -1,
+   0,
+   0,
+   -1
+  ],
+  "skin_share_pct": [
+   83.1,
+   83.7
+  ],
+  "calibration": {
+   "iou": 0.9791,
+   "my_skin_box": [
+    26,
+    12,
+    292,
+    133
+   ],
+   "target_box": [
+    27,
+    12,
+    292,
+    134
+   ],
+   "file": "art\\skin-thumbnails\\calibration\\axe-frosted-steel.png"
+  }
+ },
+ {
+  "weapon": "impulse",
+  "validation_skin": "construction-site",
+  "standard": {
+   "file": "public\\assets\\textures\\skins\\impulse\\default-icon.png",
+   "bytes": 10725,
+   "size": [
+    320,
+    147
+   ],
+   "mode": "RGBA",
+   "alpha_values": [
+    0,
+    255
+   ],
+   "box": [
+    12,
+    21,
+    307,
+    125
+   ],
+   "share_w_pct": 92.5,
+   "share_h_pct": 71.4,
+   "centre_pct": [
+    50.0,
+    50.0
+   ]
+  },
+  "skin_vignette_boxes": [
+   {
+    "box": [
+     12,
+     21,
+     307,
+     125
+    ],
+    "count": 24
+   }
+  ],
+  "skin_box": [
+   12,
+   21,
+   307,
+   125
+  ],
+  "box_delta_px": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "skin_share_pct": [
+   92.5,
+   71.4
+  ],
+  "calibration": {
+   "iou": 0.9833,
+   "my_skin_box": [
+    12,
+    21,
+    307,
+    125
+   ],
+   "target_box": [
+    12,
+    21,
+    307,
+    125
+   ],
+   "file": "art\\skin-thumbnails\\calibration\\impulse-construction-site.png"
+  }
+ },
+ {
+  "weapon": "katana",
+  "validation_skin": "frosted-steel",
+  "standard": {
+   "file": "public\\assets\\textures\\skins\\katana\\default-icon.png",
+   "bytes": 4070,
+   "size": [
+    320,
+    147
+   ],
+   "mode": "RGBA",
+   "alpha_values": [
+    0,
+    255
+   ],
+   "box": [
+    12,
+    55,
+    307,
+    91
+   ],
+   "share_w_pct": 92.5,
+   "share_h_pct": 25.2,
+   "centre_pct": [
+    50.0,
+    50.0
+   ]
+  },
+  "skin_vignette_boxes": [
+   {
+    "box": [
+     12,
+     55,
+     307,
+     91
+    ],
+    "count": 24
+   }
+  ],
+  "skin_box": [
+   12,
+   55,
+   307,
+   91
+  ],
+  "box_delta_px": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "skin_share_pct": [
+   92.5,
+   25.2
+  ],
+  "calibration": {
+   "iou": 0.9575,
+   "my_skin_box": [
+    12,
+    55,
+    307,
+    91
+   ],
+   "target_box": [
+    12,
+    55,
+    307,
+    91
+   ],
+   "file": "art\\skin-thumbnails\\calibration\\katana-frosted-steel.png"
+  }
+ },
+ {
+  "weapon": "m249",
+  "validation_skin": "biohazard",
+  "standard": {
+   "file": "public\\assets\\textures\\skins\\m249\\default-icon.png",
+   "bytes": 11382,
+   "size": [
+    320,
+    147
+   ],
+   "mode": "RGBA",
+   "alpha_values": [
+    0,
+    255
+   ],
+   "box": [
+    15,
+    12,
+    304,
+    134
+   ],
+   "share_w_pct": 90.6,
+   "share_h_pct": 83.7,
+   "centre_pct": [
+    50.0,
+    50.0
+   ]
+  },
+  "skin_vignette_boxes": [
+   {
+    "box": [
+     16,
+     12,
+     303,
+     134
+    ],
+    "count": 31
+   }
+  ],
+  "skin_box": [
+   16,
+   12,
+   303,
+   134
+  ],
+  "box_delta_px": [
+   -1,
+   0,
+   1,
+   0
+  ],
+  "skin_share_pct": [
+   90.0,
+   83.7
+  ],
+  "calibration": {
+   "iou": 0.9746,
+   "my_skin_box": [
+    15,
+    12,
+    304,
+    134
+   ],
+   "target_box": [
+    16,
+    12,
+    303,
+    134
+   ],
+   "file": "art\\skin-thumbnails\\calibration\\m249-biohazard.png"
+  }
+ },
+ {
+  "weapon": "m320",
+  "validation_skin": "construction-site",
+  "standard": {
+   "file": "public\\assets\\textures\\skins\\m320\\default-icon.png",
+   "bytes": 10617,
+   "size": [
+    320,
+    147
+   ],
+   "mode": "RGBA",
+   "alpha_values": [
+    0,
+    255
+   ],
+   "box": [
+    12,
+    15,
+    307,
+    132
+   ],
+   "share_w_pct": 92.5,
+   "share_h_pct": 80.3,
+   "centre_pct": [
+    50.0,
+    50.3
+   ]
+  },
+  "skin_vignette_boxes": [
+   {
+    "box": [
+     12,
+     14,
+     307,
+     132
+    ],
+    "count": 24
+   }
+  ],
+  "skin_box": [
+   12,
+   14,
+   307,
+   132
+  ],
+  "box_delta_px": [
+   0,
+   1,
+   0,
+   0
+  ],
+  "skin_share_pct": [
+   92.5,
+   81.0
+  ],
+  "calibration": {
+   "iou": 0.9872,
+   "my_skin_box": [
+    12,
+    15,
+    307,
+    132
+   ],
+   "target_box": [
+    12,
+    14,
+    307,
+    132
+   ],
+   "file": "art\\skin-thumbnails\\calibration\\m320-construction-site.png"
+  }
+ },
+ {
+  "weapon": "m4a1",
+  "validation_skin": "ancient-forest",
+  "standard": {
+   "file": "public\\assets\\textures\\skins\\m4a1\\default-icon.png",
+   "bytes": 10628,
+   "size": [
+    320,
+    147
+   ],
+   "mode": "RGBA",
+   "alpha_values": [
+    0,
+    255
+   ],
+   "box": [
+    24,
+    12,
+    295,
+    134
+   ],
+   "share_w_pct": 85.0,
+   "share_h_pct": 83.7,
+   "centre_pct": [
+    50.0,
+    50.0
+   ]
+  },
+  "skin_vignette_boxes": [
+   {
+    "box": [
+     24,
+     12,
+     295,
+     134
+    ],
+    "count": 32
+   }
+  ],
+  "skin_box": [
+   24,
+   12,
+   295,
+   134
+  ],
+  "box_delta_px": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "skin_share_pct": [
+   85.0,
+   83.7
+  ],
+  "calibration": {
+   "iou": 0.9801,
+   "my_skin_box": [
+    24,
+    12,
+    295,
+    134
+   ],
+   "target_box": [
+    24,
+    12,
+    295,
+    134
+   ],
+   "file": "art\\skin-thumbnails\\calibration\\m4a1-ancient-forest.png"
+  }
+ },
+ {
+  "weapon": "m82",
+  "validation_skin": "polar-frost",
+  "standard": {
+   "file": "public\\assets\\textures\\skins\\m82\\default-icon.png",
+   "bytes": 12455,
+   "size": [
+    320,
+    147
+   ],
+   "mode": "RGBA",
+   "alpha_values": [
+    0,
+    255
+   ],
+   "box": [
+    12,
+    15,
+    307,
+    131
+   ],
+   "share_w_pct": 92.5,
+   "share_h_pct": 79.6,
+   "centre_pct": [
+    50.0,
+    50.0
+   ]
+  },
+  "skin_vignette_boxes": [
+   {
+    "box": [
+     12,
+     15,
+     307,
+     131
+    ],
+    "count": 31
+   }
+  ],
+  "skin_box": [
+   12,
+   15,
+   307,
+   131
+  ],
+  "box_delta_px": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "skin_share_pct": [
+   92.5,
+   79.6
+  ],
+  "calibration": {
+   "iou": 0.9806,
+   "my_skin_box": [
+    12,
+    15,
+    307,
+    131
+   ],
+   "target_box": [
+    12,
+    15,
+    307,
+    131
+   ],
+   "file": "art\\skin-thumbnails\\calibration\\m82-polar-frost.png"
+  }
+ },
+ {
+  "weapon": "m95",
+  "validation_skin": "polar-frost",
+  "standard": {
+   "file": "public\\assets\\textures\\skins\\m95\\default-icon.png",
+   "bytes": 11458,
+   "size": [
+    320,
+    147
+   ],
+   "mode": "RGBA",
+   "alpha_values": [
+    0,
+    255
+   ],
+   "box": [
+    12,
+    18,
+    307,
+    128
+   ],
+   "share_w_pct": 92.5,
+   "share_h_pct": 75.5,
+   "centre_pct": [
+    50.0,
+    50.0
+   ]
+  },
+  "skin_vignette_boxes": [
+   {
+    "box": [
+     12,
+     18,
+     307,
+     128
+    ],
+    "count": 31
+   }
+  ],
+  "skin_box": [
+   12,
+   18,
+   307,
+   128
+  ],
+  "box_delta_px": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "skin_share_pct": [
+   92.5,
+   75.5
+  ],
+  "calibration": {
+   "iou": 0.9742,
+   "my_skin_box": [
+    12,
+    18,
+    307,
+    128
+   ],
+   "target_box": [
+    12,
+    18,
+    307,
+    128
+   ],
+   "file": "art\\skin-thumbnails\\calibration\\m95-polar-frost.png"
+  }
+ },
+ {
+  "weapon": "machette",
+  "validation_skin": "frosted-steel",
+  "standard": {
+   "file": "public\\assets\\textures\\skins\\machette\\default-icon.png",
+   "bytes": 5186,
+   "size": [
+    320,
+    147
+   ],
+   "mode": "RGBA",
+   "alpha_values": [
+    0,
+    255
+   ],
+   "box": [
+    12,
+    40,
+    307,
+    106
+   ],
+   "share_w_pct": 92.5,
+   "share_h_pct": 45.6,
+   "centre_pct": [
+    50.0,
+    50.0
+   ]
+  },
+  "skin_vignette_boxes": [
+   {
+    "box": [
+     12,
+     40,
+     307,
+     106
+    ],
+    "count": 24
+   }
+  ],
+  "skin_box": [
+   12,
+   40,
+   307,
+   106
+  ],
+  "box_delta_px": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "skin_share_pct": [
+   92.5,
+   45.6
+  ],
+  "calibration": {
+   "iou": 0.9862,
+   "my_skin_box": [
+    12,
+    40,
+    307,
+    106
+   ],
+   "target_box": [
+    12,
+    40,
+    307,
+    106
+   ],
+   "file": "art\\skin-thumbnails\\calibration\\machette-frosted-steel.png"
+  }
+ },
+ {
+  "weapon": "mg3",
+  "validation_skin": "biohazard",
+  "standard": {
+   "file": "public\\assets\\textures\\skins\\mg3\\default-icon.png",
+   "bytes": 12415,
+   "size": [
+    320,
+    147
+   ],
+   "mode": "RGBA",
+   "alpha_values": [
+    0,
+    255
+   ],
+   "box": [
+    12,
+    16,
+    307,
+    131
+   ],
+   "share_w_pct": 92.5,
+   "share_h_pct": 78.9,
+   "centre_pct": [
+    50.0,
+    50.3
+   ]
+  },
+  "skin_vignette_boxes": [
+   {
+    "box": [
+     12,
+     15,
+     307,
+     131
+    ],
+    "count": 31
+   }
+  ],
+  "skin_box": [
+   12,
+   15,
+   307,
+   131
+  ],
+  "box_delta_px": [
+   0,
+   1,
+   0,
+   0
+  ],
+  "skin_share_pct": [
+   92.5,
+   79.6
+  ],
+  "calibration": {
+   "iou": 0.9831,
+   "my_skin_box": [
+    12,
+    16,
+    307,
+    131
+   ],
+   "target_box": [
+    12,
+    15,
+    307,
+    131
+   ],
+   "file": "art\\skin-thumbnails\\calibration\\mg3-biohazard.png"
+  }
+ },
+ {
+  "weapon": "mossberg500",
+  "validation_skin": "royal-guard",
+  "standard": {
+   "file": "public\\assets\\textures\\skins\\mossberg500\\default-icon.png",
+   "bytes": 9336,
+   "size": [
+    320,
+    147
+   ],
+   "mode": "RGBA",
+   "alpha_values": [
+    0,
+    255
+   ],
+   "box": [
+    12,
+    33,
+    307,
+    113
+   ],
+   "share_w_pct": 92.5,
+   "share_h_pct": 55.1,
+   "centre_pct": [
+    50.0,
+    50.0
+   ]
+  },
+  "skin_vignette_boxes": [
+   {
+    "box": [
+     12,
+     33,
+     307,
+     113
+    ],
+    "count": 31
+   }
+  ],
+  "skin_box": [
+   12,
+   33,
+   307,
+   113
+  ],
+  "box_delta_px": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "skin_share_pct": [
+   92.5,
+   55.1
+  ],
+  "calibration": {
+   "iou": 0.9793,
+   "my_skin_box": [
+    12,
+    33,
+    307,
+    113
+   ],
+   "target_box": [
+    12,
+    33,
+    307,
+    113
+   ],
+   "file": "art\\skin-thumbnails\\calibration\\mossberg500-royal-guard.png"
+  }
+ },
+ {
+  "weapon": "mp5",
+  "validation_skin": "toxicity",
+  "standard": {
+   "file": "public\\assets\\textures\\skins\\mp5\\default-icon.png",
+   "bytes": 9417,
+   "size": [
+    320,
+    147
+   ],
+   "mode": "RGBA",
+   "alpha_values": [
+    0,
+    255
+   ],
+   "box": [
+    66,
+    12,
+    254,
+    134
+   ],
+   "share_w_pct": 59.1,
+   "share_h_pct": 83.7,
+   "centre_pct": [
+    50.2,
+    50.0
+   ]
+  },
+  "skin_vignette_boxes": [
+   {
+    "box": [
+     67,
+     12,
+     252,
+     134
+    ],
+    "count": 31
+   }
+  ],
+  "skin_box": [
+   67,
+   12,
+   252,
+   134
+  ],
+  "box_delta_px": [
+   -1,
+   0,
+   2,
+   0
+  ],
+  "skin_share_pct": [
+   58.1,
+   83.7
+  ],
+  "calibration": {
+   "iou": 0.9625,
+   "my_skin_box": [
+    66,
+    12,
+    254,
+    134
+   ],
+   "target_box": [
+    67,
+    12,
+    252,
+    134
+   ],
+   "file": "art\\skin-thumbnails\\calibration\\mp5-toxicity.png"
+  }
+ },
+ {
+  "weapon": "p226",
+  "validation_skin": "ruby",
+  "standard": {
+   "file": "public\\assets\\textures\\skins\\p226\\default-icon.png",
+   "bytes": 6262,
+   "size": [
+    320,
+    147
+   ],
+   "mode": "RGBA",
+   "alpha_values": [
+    0,
+    255
+   ],
+   "box": [
+    85,
+    12,
+    235,
+    134
+   ],
+   "share_w_pct": 47.2,
+   "share_h_pct": 83.7,
+   "centre_pct": [
+    50.2,
+    50.0
+   ]
+  },
+  "skin_vignette_boxes": [
+   {
+    "box": [
+     85,
+     12,
+     234,
+     134
+    ],
+    "count": 31
+   }
+  ],
+  "skin_box": [
+   85,
+   12,
+   234,
+   134
+  ],
+  "box_delta_px": [
+   0,
+   0,
+   1,
+   0
+  ],
+  "skin_share_pct": [
+   46.9,
+   83.7
+  ],
+  "calibration": {
+   "iou": 0.9763,
+   "my_skin_box": [
+    85,
+    12,
+    235,
+    134
+   ],
+   "target_box": [
+    85,
+    12,
+    234,
+    134
+   ],
+   "file": "art\\skin-thumbnails\\calibration\\p226-ruby.png"
+  }
+ },
+ {
+  "weapon": "p90",
+  "validation_skin": "toxicity",
+  "standard": {
+   "file": "public\\assets\\textures\\skins\\p90\\default-icon.png",
+   "bytes": 8811,
+   "size": [
+    320,
+    147
+   ],
+   "mode": "RGBA",
+   "alpha_values": [
+    0,
+    255
+   ],
+   "box": [
+    70,
+    12,
+    249,
+    134
+   ],
+   "share_w_pct": 56.2,
+   "share_h_pct": 83.7,
+   "centre_pct": [
+    50.0,
+    50.0
+   ]
+  },
+  "skin_vignette_boxes": [
+   {
+    "box": [
+     70,
+     12,
+     249,
+     134
+    ],
+    "count": 31
+   }
+  ],
+  "skin_box": [
+   70,
+   12,
+   249,
+   134
+  ],
+  "box_delta_px": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "skin_share_pct": [
+   56.2,
+   83.7
+  ],
+  "calibration": {
+   "iou": 0.9867,
+   "my_skin_box": [
+    70,
+    12,
+    249,
+    134
+   ],
+   "target_box": [
+    70,
+    12,
+    249,
+    134
+   ],
+   "file": "art\\skin-thumbnails\\calibration\\p90-toxicity.png"
+  }
+ },
+ {
+  "weapon": "pkm",
+  "validation_skin": "biohazard",
+  "standard": {
+   "file": "public\\assets\\textures\\skins\\pkm\\default-icon.png",
+   "bytes": 11079,
+   "size": [
+    320,
+    147
+   ],
+   "mode": "RGBA",
+   "alpha_values": [
+    0,
+    255
+   ],
+   "box": [
+    12,
+    17,
+    307,
+    129
+   ],
+   "share_w_pct": 92.5,
+   "share_h_pct": 76.9,
+   "centre_pct": [
+    50.0,
+    50.0
+   ]
+  },
+  "skin_vignette_boxes": [
+   {
+    "box": [
+     12,
+     17,
+     307,
+     129
+    ],
+    "count": 31
+   }
+  ],
+  "skin_box": [
+   12,
+   17,
+   307,
+   129
+  ],
+  "box_delta_px": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "skin_share_pct": [
+   92.5,
+   76.9
+  ],
+  "calibration": {
+   "iou": 0.9796,
+   "my_skin_box": [
+    12,
+    17,
+    307,
+    129
+   ],
+   "target_box": [
+    12,
+    17,
+    307,
+    129
+   ],
+   "file": "art\\skin-thumbnails\\calibration\\pkm-biohazard.png"
+  }
+ },
+ {
+  "weapon": "remington870",
+  "validation_skin": "royal-guard",
+  "standard": {
+   "file": "public\\assets\\textures\\skins\\remington870\\default-icon.png",
+   "bytes": 9702,
+   "size": [
+    320,
+    147
+   ],
+   "mode": "RGBA",
+   "alpha_values": [
+    0,
+    255
+   ],
+   "box": [
+    12,
+    29,
+    307,
+    116
+   ],
+   "share_w_pct": 92.5,
+   "share_h_pct": 59.9,
+   "centre_pct": [
+    50.0,
+    49.7
+   ]
+  },
+  "skin_vignette_boxes": [
+   {
+    "box": [
+     12,
+     29,
+     307,
+     117
+    ],
+    "count": 31
+   }
+  ],
+  "skin_box": [
+   12,
+   29,
+   307,
+   117
+  ],
+  "box_delta_px": [
+   0,
+   0,
+   0,
+   -1
+  ],
+  "skin_share_pct": [
+   92.5,
+   60.5
+  ],
+  "calibration": {
+   "iou": 0.9713,
+   "my_skin_box": [
+    12,
+    29,
+    307,
+    116
+   ],
+   "target_box": [
+    12,
+    29,
+    307,
+    117
+   ],
+   "file": "art\\skin-thumbnails\\calibration\\remington870-royal-guard.png"
+  }
+ },
+ {
+  "weapon": "rpg7",
+  "validation_skin": "construction-site",
+  "standard": {
+   "file": "public\\assets\\textures\\skins\\rpg7\\default-icon.png",
+   "bytes": 10228,
+   "size": [
+    320,
+    147
+   ],
+   "mode": "RGBA",
+   "alpha_values": [
+    0,
+    255
+   ],
+   "box": [
+    12,
+    26,
+    307,
+    120
+   ],
+   "share_w_pct": 92.5,
+   "share_h_pct": 64.6,
+   "centre_pct": [
+    50.0,
+    50.0
+   ]
+  },
+  "skin_vignette_boxes": [
+   {
+    "box": [
+     12,
+     26,
+     307,
+     120
+    ],
+    "count": 24
+   }
+  ],
+  "skin_box": [
+   12,
+   26,
+   307,
+   120
+  ],
+  "box_delta_px": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "skin_share_pct": [
+   92.5,
+   64.6
+  ],
+  "calibration": {
+   "iou": 0.9802,
+   "my_skin_box": [
+    12,
+    26,
+    307,
+    120
+   ],
+   "target_box": [
+    12,
+    26,
+    307,
+    120
+   ],
+   "file": "art\\skin-thumbnails\\calibration\\rpg7-construction-site.png"
+  }
+ },
+ {
+  "weapon": "rpk",
+  "validation_skin": "biohazard",
+  "standard": {
+   "file": "public\\assets\\textures\\skins\\rpk\\default-icon.png",
+   "bytes": 11004,
+   "size": [
+    320,
+    147
+   ],
+   "mode": "RGBA",
+   "alpha_values": [
+    0,
+    255
+   ],
+   "box": [
+    38,
+    12,
+    281,
+    134
+   ],
+   "share_w_pct": 76.2,
+   "share_h_pct": 83.7,
+   "centre_pct": [
+    50.0,
+    50.0
+   ]
+  },
+  "skin_vignette_boxes": [
+   {
+    "box": [
+     38,
+     12,
+     281,
+     134
+    ],
+    "count": 31
+   }
+  ],
+  "skin_box": [
+   38,
+   12,
+   281,
+   134
+  ],
+  "box_delta_px": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "skin_share_pct": [
+   76.2,
+   83.7
+  ],
+  "calibration": {
+   "iou": 0.9801,
+   "my_skin_box": [
+    38,
+    12,
+    281,
+    134
+   ],
+   "target_box": [
+    38,
+    12,
+    281,
+    134
+   ],
+   "file": "art\\skin-thumbnails\\calibration\\rpk-biohazard.png"
+  }
+ },
+ {
+  "weapon": "saiga12",
+  "validation_skin": "royal-guard",
+  "standard": {
+   "file": "public\\assets\\textures\\skins\\saiga12\\default-icon.png",
+   "bytes": 10929,
+   "size": [
+    320,
+    147
+   ],
+   "mode": "RGBA",
+   "alpha_values": [
+    0,
+    255
+   ],
+   "box": [
+    12,
+    13,
+    307,
+    133
+   ],
+   "share_w_pct": 92.5,
+   "share_h_pct": 82.3,
+   "centre_pct": [
+    50.0,
+    50.0
+   ]
+  },
+  "skin_vignette_boxes": [
+   {
+    "box": [
+     12,
+     13,
+     307,
+     133
+    ],
+    "count": 31
+   }
+  ],
+  "skin_box": [
+   12,
+   13,
+   307,
+   133
+  ],
+  "box_delta_px": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "skin_share_pct": [
+   92.5,
+   82.3
+  ],
+  "calibration": {
+   "iou": 0.982,
+   "my_skin_box": [
+    12,
+    13,
+    307,
+    133
+   ],
+   "target_box": [
+    12,
+    13,
+    307,
+    133
+   ],
+   "file": "art\\skin-thumbnails\\calibration\\saiga12-royal-guard.png"
+  }
+ },
+ {
+  "weapon": "scarh",
+  "validation_skin": "ancient-forest",
+  "standard": {
+   "file": "public\\assets\\textures\\skins\\scarh\\default-icon.png",
+   "bytes": 10614,
+   "size": [
+    320,
+    147
+   ],
+   "mode": "RGBA",
+   "alpha_values": [
+    0,
+    255
+   ],
+   "box": [
+    14,
+    12,
+    306,
+    134
+   ],
+   "share_w_pct": 91.6,
+   "share_h_pct": 83.7,
+   "centre_pct": [
+    50.2,
+    50.0
+   ]
+  },
+  "skin_vignette_boxes": [
+   {
+    "box": [
+     15,
+     12,
+     304,
+     134
+    ],
+    "count": 32
+   }
+  ],
+  "skin_box": [
+   15,
+   12,
+   304,
+   134
+  ],
+  "box_delta_px": [
+   -1,
+   0,
+   2,
+   0
+  ],
+  "skin_share_pct": [
+   90.6,
+   83.7
+  ],
+  "calibration": {
+   "iou": 0.9681,
+   "my_skin_box": [
+    14,
+    12,
+    306,
+    134
+   ],
+   "target_box": [
+    15,
+    12,
+    304,
+    134
+   ],
+   "file": "art\\skin-thumbnails\\calibration\\scarh-ancient-forest.png"
+  }
+ },
+ {
+  "weapon": "spas12",
+  "validation_skin": "royal-guard",
+  "standard": {
+   "file": "public\\assets\\textures\\skins\\spas12\\default-icon.png",
+   "bytes": 10472,
+   "size": [
+    320,
+    147
+   ],
+   "mode": "RGBA",
+   "alpha_values": [
+    0,
+    255
+   ],
+   "box": [
+    12,
+    20,
+    307,
+    126
+   ],
+   "share_w_pct": 92.5,
+   "share_h_pct": 72.8,
+   "centre_pct": [
+    50.0,
+    50.0
+   ]
+  },
+  "skin_vignette_boxes": [
+   {
+    "box": [
+     12,
+     20,
+     307,
+     126
+    ],
+    "count": 31
+   }
+  ],
+  "skin_box": [
+   12,
+   20,
+   307,
+   126
+  ],
+  "box_delta_px": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "skin_share_pct": [
+   92.5,
+   72.8
+  ],
+  "calibration": {
+   "iou": 0.9732,
+   "my_skin_box": [
+    12,
+    20,
+    307,
+    126
+   ],
+   "target_box": [
+    12,
+    20,
+    307,
+    126
+   ],
+   "file": "art\\skin-thumbnails\\calibration\\spas12-royal-guard.png"
+  }
+ },
+ {
+  "weapon": "svd",
+  "validation_skin": "polar-frost",
+  "standard": {
+   "file": "public\\assets\\textures\\skins\\svd\\default-icon.png",
+   "bytes": 11045,
+   "size": [
+    320,
+    147
+   ],
+   "mode": "RGBA",
+   "alpha_values": [
+    0,
+    255
+   ],
+   "box": [
+    28,
+    12,
+    291,
+    134
+   ],
+   "share_w_pct": 82.5,
+   "share_h_pct": 83.7,
+   "centre_pct": [
+    50.0,
+    50.0
+   ]
+  },
+  "skin_vignette_boxes": [
+   {
+    "box": [
+     28,
+     12,
+     291,
+     134
+    ],
+    "count": 31
+   }
+  ],
+  "skin_box": [
+   28,
+   12,
+   291,
+   134
+  ],
+  "box_delta_px": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "skin_share_pct": [
+   82.5,
+   83.7
+  ],
+  "calibration": {
+   "iou": 0.9785,
+   "my_skin_box": [
+    28,
+    12,
+    291,
+    134
+   ],
+   "target_box": [
+    28,
+    12,
+    291,
+    134
+   ],
+   "file": "art\\skin-thumbnails\\calibration\\svd-polar-frost.png"
+  }
+ },
+ {
+  "weapon": "ump45",
+  "validation_skin": "toxicity",
+  "standard": {
+   "file": "public\\assets\\textures\\skins\\ump45\\default-icon.png",
+   "bytes": 9696,
+   "size": [
+    320,
+    147
+   ],
+   "mode": "RGBA",
+   "alpha_values": [
+    0,
+    255
+   ],
+   "box": [
+    42,
+    12,
+    277,
+    134
+   ],
+   "share_w_pct": 73.8,
+   "share_h_pct": 83.7,
+   "centre_pct": [
+    50.0,
+    50.0
+   ]
+  },
+  "skin_vignette_boxes": [
+   {
+    "box": [
+     42,
+     12,
+     277,
+     134
+    ],
+    "count": 31
+   }
+  ],
+  "skin_box": [
+   42,
+   12,
+   277,
+   134
+  ],
+  "box_delta_px": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "skin_share_pct": [
+   73.8,
+   83.7
+  ],
+  "calibration": {
+   "iou": 0.9872,
+   "my_skin_box": [
+    42,
+    12,
+    277,
+    134
+   ],
+   "target_box": [
+    42,
+    12,
+    277,
+    134
+   ],
+   "file": "art\\skin-thumbnails\\calibration\\ump45-toxicity.png"
+  }
+ },
+ {
+  "weapon": "usps",
+  "validation_skin": "ruby",
+  "standard": {
+   "file": "public\\assets\\textures\\skins\\usps\\default-icon.png",
+   "bytes": 7052,
+   "size": [
+    320,
+    147
+   ],
+   "mode": "RGBA",
+   "alpha_values": [
+    0,
+    255
+   ],
+   "box": [
+    53,
+    12,
+    266,
+    134
+   ],
+   "share_w_pct": 66.9,
+   "share_h_pct": 83.7,
+   "centre_pct": [
+    50.0,
+    50.0
+   ]
+  },
+  "skin_vignette_boxes": [
+   {
+    "box": [
+     54,
+     12,
+     265,
+     134
+    ],
+    "count": 31
+   }
+  ],
+  "skin_box": [
+   54,
+   12,
+   265,
+   134
+  ],
+  "box_delta_px": [
+   -1,
+   0,
+   1,
+   0
+  ],
+  "skin_share_pct": [
+   66.2,
+   83.7
+  ],
+  "calibration": {
+   "iou": 0.9792,
+   "my_skin_box": [
+    53,
+    12,
+    266,
+    134
+   ],
+   "target_box": [
+    54,
+    12,
+    265,
+    134
+   ],
+   "file": "art\\skin-thumbnails\\calibration\\usps-ruby.png"
+  }
+ },
+ {
+  "weapon": "vector",
+  "validation_skin": "toxicity",
+  "standard": {
+   "file": "public\\assets\\textures\\skins\\vector\\default-icon.png",
+   "bytes": 8500,
+   "size": [
+    320,
+    147
+   ],
+   "mode": "RGBA",
+   "alpha_values": [
+    0,
+    255
+   ],
+   "box": [
+    65,
+    12,
+    254,
+    134
+   ],
+   "share_w_pct": 59.4,
+   "share_h_pct": 83.7,
+   "centre_pct": [
+    50.0,
+    50.0
+   ]
+  },
+  "skin_vignette_boxes": [
+   {
+    "box": [
+     65,
+     12,
+     254,
+     134
+    ],
+    "count": 31
+   }
+  ],
+  "skin_box": [
+   65,
+   12,
+   254,
+   134
+  ],
+  "box_delta_px": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "skin_share_pct": [
+   59.4,
+   83.7
+  ],
+  "calibration": {
+   "iou": 0.9794,
+   "my_skin_box": [
+    65,
+    12,
+    254,
+    134
+   ],
+   "target_box": [
+    65,
+    12,
+    254,
+    134
+   ],
+   "file": "art\\skin-thumbnails\\calibration\\vector-toxicity.png"
+  }
+ }
+]

@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest"
 
 import { ZOMBIES } from "@/game/data/zombies/index"
 
-function model(kind: string) {
+const model = (kind: string) => {
   const file = readFileSync(`public/assets/models/enemies/${kind}.glb`)
   return JSON.parse(file.subarray(20, 20 + file.readUInt32LE(12)).toString()) as {
     nodes: { name: string }[]

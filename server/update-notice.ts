@@ -17,7 +17,7 @@ const sameSecret = (given: string, expected: string) => {
   return left.length === right.length && timingSafeEqual(left, right)
 }
 
-export function createUpdateNotice(secret: string | undefined = process.env.UPDATE_NOTICE_SECRET, now = Date.now) {
+export const createUpdateNotice = (secret: string | undefined = process.env.UPDATE_NOTICE_SECRET, now = Date.now) => {
   let until = 0
   const active = () => now() < until
   const send = (response: ServerResponse, status: number, body: object) =>

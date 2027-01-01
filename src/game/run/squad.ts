@@ -2,14 +2,18 @@ import type { SavedGame, SavedKit } from "@/shared/types/saved-game"
 import { GAME_STATES } from "@/game/core/constants"
 import type { Game } from "@/game/core/game"
 import { DEFAULT_SHOT_EFFECTS, SHOT_EFFECTS } from "@/game/data/shot-effects"
-import { captureRun, parkedPlayer, placePlayer, restoreRun, type Checkpoint, type CheckpointRun, type Parked } from "@/game/systems/multiplayer/checkpoint"
+import type { SoundDefinition } from "@/game/data/sounds"
+import { attachmentsKey, type AttachmentLoadout } from "@/game/weapons/attachments"
+import { shotSound } from "@/game/weapons/attachment-sounds"
+import { captureRun, parkedPlayer, placePlayer, type Checkpoint, type Parked } from "@/game/systems/multiplayer/checkpoint"
 import type { LinkContext } from "@/game/systems/multiplayer/context"
 import { createGuestLink } from "@/game/systems/multiplayer/guest-link"
 import { createHostLink } from "@/game/systems/multiplayer/host-link"
 import { kitOf } from "@/game/systems/multiplayer/kit"
 import { restoreKit } from "@/game/run/kit"
 import { waveAnnouncement } from "@/game/run/run-events"
-import { snapshotOf, takeUpRun } from "@/game/run/run-snapshot"
+import { fitsTheMap, respawnWave, safeStandOf, snapshotOf, takeUpOnAnotherMap, takeUpRun } from "@/game/run/run-snapshot"
+import { fromCheckpoint, restoreRun, restoreRunElsewhere, runPartsOf } from "@/game/run/restore"
 
 /** The players of a session: their link, their saves, their places. */
 export class Squad {
@@ -19,9 +23,24 @@ export class Squad {
   /** Players who left the session, by seat. */
   #parked = new Map<number, Parked>()
   #stopTakeOver: (() => void) | null = null
+  /** The sound of a shot as the sender's attachments make it, by weapon and loadout: derived once. */
+  readonly #shots = new Map<string, SoundDefinition | undefined>()
 
   constructor(game: Game) {
     this.#game = game
+  }
+
+  /** The sound of the shot of `weapon` carrying `attachments`, as another machine says it fires. */
+  #shotOf(weapon: string, attachments: AttachmentLoadout): SoundDefinition | undefined {
+    const key = `${weapon}:${attachmentsKey(attachments)}`
+    let sound = this.#shots.get(key)
+
+    if (sound === undefined && !this.#shots.has(key)) {
+      sound = shotSound(weapon, attachments)
+      this.#shots.set(key, sound)
+    }
+
+    return sound
   }
 
   /** Plays the run with the others of its session, if it has one. */
@@ -31,15 +50,18 @@ export class Squad {
     if (!session?.code || session.code === "LOCAL") return
 
     const context: LinkContext = {
-      gunfire: ({ weapon, aim, beams, particles }) => {
+      gunfire: ({ weapon, attachments, aim, beams, particles }) => {
         // Sent by another machine: only lists are drawn, and short ones.
         if (!Array.isArray(beams) || !Array.isArray(particles)) return
 
         const from = beams[0]?.from ?? particles[0]
 
         if (from && [from.x, from.y, from.z].every(Number.isFinite)) {
-          this.#game.audio?.play(`shot-${weapon}`, from, 0.8)
+          this.#game.audio?.weapon(this.#shotOf(weapon, attachments ?? {}), `shot-${weapon}`, from, 0.8)
         }
+
+        // The host alone decides of the glass a shot breaks: its own, or a guest's as it hears of it.
+        if (session.isHost) this.#game.fixtures?.shoot(beams)
 
         this.#game.views.remoteShots?.fire({
           effects: { ...(SHOT_EFFECTS[weapon] ?? DEFAULT_SHOT_EFFECTS), casing: null },
@@ -73,6 +95,11 @@ export class Squad {
       ground: () => this.#game.groundWeapons,
       drop: () => this.#game.arrival.drop,
       dropAction: (from, action) => this.#game.arrival.ask(from, action),
+      use: (who) => this.#game.fixtures?.useOf(who),
+      fixturesState: () => this.#game.fixtures?.state() ?? "",
+      replay: (state) => this.#game.fixtures?.replay(state),
+      gateSeconds: () => this.#game.gateHold.told(),
+      gateSecondsOf: (seconds) => this.#game.gateHold.hear(seconds),
       rejoin: (id) => {
         const place = this.#parked.get(id) ?? null
         this.#parked.delete(id)
@@ -89,8 +116,15 @@ export class Squad {
 
         if (!player || !progression || progression.phase === "idle") return null
 
+        const map = this.#game.world.map
+
         return {
-          ...captureRun(this.#checkpointRun(), this.#game.difficulty.id, [...this.#parked, ...others, [session.id, parkedPlayer(player)]]),
+          ...captureRun(
+            runPartsOf(this.#game),
+            this.#game.difficulty.id,
+            [...this.#parked, ...others, [session.id, parkedPlayer(player)]],
+            map ? { id: map.id, version: map.version } : undefined,
+          ),
           paused: this.#game.link?.frozen() ?? false,
         }
       },
@@ -129,30 +163,42 @@ export class Squad {
     }
   }
 
-  #checkpointRun(): CheckpointRun {
-    return {
-      progression: this.#game.progression!,
-      enemies: this.#game.enemySystem!,
-      loot: this.#game.loot!,
-      ground: this.#game.groundWeapons,
-      weapons: this.#game.weaponRegistry,
-    }
-  }
-
   /** The first player back finds the run as it froze. */
   resume(saved: Checkpoint) {
-    restoreRun(this.#checkpointRun(), saved)
-    this.#parked = new Map(saved.players)
-    const seat = this.#game.session!.id
+    this.#restore(saved, (players) => new Map(players))
+    this.#game.progression!.reoffer()
+  }
+
+  /**
+   * Puts the run of a checkpoint back. Kept on this map, it stands as it
+   * froze; kept on another map, or on another version of it, the wave and what
+   * each player carried go on, and everybody is set down inside the walls.
+   */
+  #restore(saved: Checkpoint, park: (players: [number, Parked][]) => Map<number, Parked>) {
+    const game = this.#game
+    const { player } = game
+    const run = runPartsOf(game)
+    const kept = fromCheckpoint(game.weaponRegistry, saved)
+
+    if (fitsTheMap(game.world.map, saved.map)) {
+      restoreRun(run, kept)
+      this.#parked = park(saved.players)
+    } else {
+      const at = safeStandOf(game, saved.progression.phase)
+      const y = game.world.heightAt(at.x, at.z)
+
+      respawnWave(game, restoreRunElsewhere(run, kept, saved.players.length))
+      this.#parked = new Map([...park(saved.players)].map(([id, parked]) => [id, { ...parked, x: at.x, y, z: at.z }]))
+    }
+
+    const seat = game.session!.id
     const own = this.#parked.get(seat)
     this.#parked.delete(seat)
 
     if (own) {
-      if (own.kit) restoreKit(this.#game, own.kit)
-      placePlayer(this.#game.player!, own)
+      if (own.kit) restoreKit(game, own.kit)
+      placePlayer(player!, own)
     }
-
-    this.#game.progression!.reoffer()
   }
 
   /** The host left: this machine goes on with the run for everyone. */
@@ -165,10 +211,7 @@ export class Squad {
     link.dispose()
     this.#game.loot!.requests = null
 
-    if (saved) {
-      restoreRun(this.#checkpointRun(), saved)
-      this.#parked = new Map(saved.players.filter(([id]) => !present.includes(id)))
-    }
+    if (saved) this.#restore(saved, (players) => new Map(players.filter(([id]) => !present.includes(id))))
 
     this.#game.link = createHostLink(context)
     progression.skipChoice()
@@ -186,13 +229,16 @@ export class Squad {
     if (this.#game.enemySystem) this.#game.enemySystem.kills = save.kills ?? 0
   }
 
-  /** A run saved whole goes on from where it was left. */
+  /** A run saved whole goes on from where it was left; one kept on another map, from a safe stand on this one. */
   takeUp(save: SavedGame) {
     const game = this.#game
     const { progression } = game
+    const state = save.state!
+    const kills = save.kills ?? 0
 
     this.restore(save)
-    takeUpRun(game, save.state!)
+    if (fitsTheMap(game.world.map, state.map)) takeUpRun(game, state, kills)
+    else takeUpOnAnotherMap(game, state, safeStandOf(game, state.progression.phase), kills)
     // Left at the mods: the same ones are offered again, or the break starts once none is left to offer.
     if (progression!.phase === "choosing" && !progression!.offer.length) progression!.skipChoice()
     // Back in the middle of a wave, said as its start was; left at the mods or in the break, the next wave says itself.

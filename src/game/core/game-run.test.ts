@@ -1,10 +1,9 @@
-import { createBoxWorld } from "@/game/systems/player/player-test-world"
+import { createBoxWorld, createStubInput } from "@/game/systems/player/player-test-world"
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest"
 import { GAME_STATES, PLAYER_VIEWS } from "@/game/core/constants"
 import { Game } from "@/game/core/game"
 import { INPUT_ACTIONS } from "@/game/systems/input/input-bindings"
 import { INPUT_EVENTS } from "@/game/systems/input/input-system"
-import type { InputSystem } from "@/game/systems/input/input-system"
 import type { Renderer } from "@/game/render/renderer"
 import { SceneManager } from "@/game/render/scene-manager"
 import { CameraManager } from "@/game/render/camera-manager"
@@ -20,40 +19,17 @@ afterAll(() => {
   pipeline.assetManager.dispose()
 })
 
-function createStubInput() {
-  const state = { forward: false, aim: false, slot: null as number | null, pressed: new Set() }
-  return {
-    state,
-    isDown: (action: string) => (action === "move-forward" && state.forward) || (action === INPUT_ACTIONS.AIM && state.aim),
-    consumeWheelSteps: () => 0,
-    consumeWeaponSlot: () => {
-      const { slot } = state
-      state.slot = null
-      return slot
-    },
-    wasPressed: (action: unknown) => state.pressed.has(action),
-    consumeLook: (out = { x: 0, y: 0 }) => {
-      out.x = 0
-      out.y = 0
-      return out
-    },
-    endFrame: vi.fn(),
-    attach: vi.fn(),
-    setActive: vi.fn(),
-    dispose: vi.fn(),
-  }
-}
-
-function createRenderingGame() {
+const createRenderingGame = () => {
   const renderer = { render: vi.fn(), resize: vi.fn(), dispose: vi.fn() }
   const sceneManager = new SceneManager()
   const cameraManager = new CameraManager()
   cameraManager.resize(16, 9)
   const loop = { start: vi.fn(), stop: vi.fn() }
   const input = createStubInput()
+  const endFrame = vi.spyOn(input, "endFrame")
   const game = new Game({
     loop,
-    // Partial stubs: only the members the game calls.
+    // Partial stub: only the members the game calls.
     renderer: renderer as unknown as Renderer,
     sceneManager,
     cameraManager,
@@ -61,9 +37,9 @@ function createRenderingGame() {
     modelFactory: pipeline.modelFactory,
     loadout: ["rifle", "axe"],
     world: createBoxWorld(),
-    input: input as unknown as InputSystem,
+    input,
   })
-  return { game, renderer, sceneManager, cameraManager, input }
+  return { game, renderer, sceneManager, cameraManager, input, endFrame }
 }
 
 describe("Game player runtime", () => {
@@ -158,15 +134,15 @@ describe("Game player runtime", () => {
     expect(view.thirdPerson!.upper.clip).toBe("m4a1__hold")
     expect(view.thirdPerson!.current!.getClip().name).toBe("idle#legs")
 
-    input.state.forward = true
+    input.down.add(INPUT_ACTIONS.FORWARD)
     game.update(0.05)
     expect(view.thirdPerson!.current!.getClip().name).toBe("run#legs")
     expect(view.thirdPerson!.upper.clip).toBe("m4a1__hold")
 
-    input.state.aim = true
+    input.down.add(INPUT_ACTIONS.AIM)
     game.update(0.016)
     expect(arms.layer!.clip).toBe("m4a1__aim")
-    input.state.aim = false
+    input.down.delete(INPUT_ACTIONS.AIM)
 
     for (const animator of [arms.animator, view.arms]) {
       animator.act([{ action: "reload", seconds: 1.2 }])
@@ -191,8 +167,8 @@ describe("Game player runtime", () => {
     expect(game.player!.weaponry.current!.id).toBe("axe")
     await vi.waitFor(() => expect(game.views.weapon!.held).not.toBeNull())
     game.update(0.016)
-    expect(game.views.weapon!.held!.arm.model).toBe("couteau")
-    expect(game.views.weapon!.layer!.clip).toBe("couteau__equip")
+    expect(game.views.weapon!.held!.arm.model).toBe("knife")
+    expect(game.views.weapon!.layer!.clip).toBe("knife__equip")
     // The first-person arms follow the camera, pitch included.
     expect(game.views.weapon!.anchor.quaternion.angleTo(cameraManager.camera.quaternion)).toBeCloseTo(0, 6)
     expect(game.views.weapon!.anchor.position.distanceTo(cameraManager.camera.position)).toBeCloseTo(0, 6)
@@ -205,9 +181,9 @@ describe("Game player runtime", () => {
 
     // The start yaw is Math.PI: forward = (-sin yaw, -cos yaw) = world +Z.
     const startZ = game.player!.position.z
-    input.state.forward = true
+    input.down.add(INPUT_ACTIONS.FORWARD)
     game.update(0.05)
-    input.state.forward = false
+    input.down.delete(INPUT_ACTIONS.FORWARD)
     expect(game.player!.position.z).toBeGreaterThan(startZ)
     expect(game.player!.moving).toBe(true)
     expect(game.views.character!.thirdPerson!.root.position.z).toBeCloseTo(game.player!.position.z, 6)
@@ -244,10 +220,16 @@ describe("Game player runtime", () => {
     expect(game.state).toBe(GAME_STATES.PLAYING)
     game.events.emit(INPUT_EVENTS.POINTER_LOCK_LOST, {})
     expect(game.state).toBe(GAME_STATES.PAUSED)
+
+    // A lock the game let go for the second chance is not the player's Escape.
+    game.resume()
+    game.chances.offer = { left: 10, price: 110, paying: false }
+    game.events.emit(INPUT_EVENTS.POINTER_LOCK_LOST, {})
+    expect(game.state).toBe(GAME_STATES.PLAYING)
   })
 
   it("dispatches the interact action to the registered handlers", () => {
-    const { game, input } = createRenderingGame()
+    const { game, input, endFrame } = createRenderingGame()
     game.startRun()
     const interact = vi.fn(() => true)
     game.interaction.register("chest", { interact })
@@ -255,25 +237,10 @@ describe("Game player runtime", () => {
     game.update(0.016)
     expect(interact).not.toHaveBeenCalled()
 
-    input.state.pressed.add(INPUT_ACTIONS.INTERACT)
+    input.pressed.add(INPUT_ACTIONS.INTERACT)
     game.update(0.016)
     expect(interact).toHaveBeenCalledTimes(1)
-    expect(input.endFrame).toHaveBeenCalled()
-  })
-
-  it("renders the scene through the camera in every state", async () => {
-    const { game, renderer, cameraManager } = createRenderingGame()
-    game.render()
-    expect(renderer.render).toHaveBeenCalledWith(cameraManager)
-
-    game.startRun()
-    await game.views.characterReady
-    game.update(0.016)
-    game.render()
-    expect(renderer.render).toHaveBeenCalledTimes(2)
-    game.pause()
-    game.render()
-    expect(renderer.render).toHaveBeenCalledTimes(3)
+    expect(endFrame).toHaveBeenCalled()
   })
 
   it("forwards viewport resizes to the renderer and the camera", () => {

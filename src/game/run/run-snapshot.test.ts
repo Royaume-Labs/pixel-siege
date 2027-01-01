@@ -6,38 +6,19 @@ import { Game } from "@/game/core/game"
 import { INPUT_ACTIONS } from "@/game/systems/input/input-bindings"
 import { createStubInput } from "@/game/systems/player/player-test-world"
 import type { CameraController } from "@/game/systems/camera/camera-controller"
-import type { KingdomScene } from "@/game/world/royaume/plan"
+import { bareMap } from "@/game/world/map-test-helper"
 import { World } from "@/game/world/world"
 import { WAVES } from "@/game/data/waves"
 import { round } from "@/shared/utils/math"
 import { parseSavedGame, type SavedGame } from "@/shared/types/saved-game"
 
-/** The kingdom with nothing built in it: the run has its stations and its chests, and builds in no time. */
-const EMPTY_KINGDOM: KingdomScene = {
-  props: [],
-  roads: [],
-  patches: [],
-  glows: [],
-  pools: [],
-  trees: [],
-}
-
-function createGame(seed = "SNAPSHOT") {
+const createGame = (seed = "SNAPSHOT") => {
   const input = createStubInput()
   input.consumeWeaponSlot = () => null
   input.consumeWheelSteps = () => 0
   // Partial stub: only the members the game calls.
   const cameraController = { reset: vi.fn(), setWorld: vi.fn(), setPlayer: vi.fn(), setZoom: vi.fn(), update: vi.fn(), addShake: vi.fn(), dispose: vi.fn() }
-  const world = new World({
-    generator: {
-      generate: () => ({
-        seedStr: "TEST",
-        colliders: [],
-        spawn: { x: 0, z: 0 },
-        kingdom: EMPTY_KINGDOM,
-      }),
-    },
-  }).regenerate("TEST")
+  const world = new World({ generator: bareMap() }).regenerate("TEST")
   const game = new Game({
     loop: { start: vi.fn(), stop: vi.fn() },
     input,
@@ -260,7 +241,8 @@ describe("a run saved whole", () => {
     const first = createGame()
     first.game.startRun()
     first.game.startWaves()
-    const chest = first.game.loot!.chests.find(({ content }) => content.type === "points")!
+    // Ammunition: a chest whose content moves nothing that the comparison below reads.
+    const chest = first.game.loot!.chests.find(({ content }) => content.type === "ammo")!
 
     expect(first.game.loot!.open(chest)).toBe(true)
     expect(chest.container.state).toBe("opening")

@@ -3,6 +3,9 @@
   "semi": false,
   "singleQuote": false,
   "trailingComma": "all",
+  "endOfLine": "auto",
   "printWidth": 160,
-  "objectWrap": "collapse"
+  "objectWrap": "collapse",
+  "plugins": ["prettier-plugin-tailwindcss"],
+  "tailwindStylesheet": "./src/styles/tailwind.css"
 }

@@ -5,12 +5,12 @@ import { DropSystem, type DropOptions } from "@/game/systems/drop/drop-system"
 
 const zone = { x: 10, y: 0, z: -20 }
 
-function drop(options: Partial<DropOptions> = {}) {
+const drop = (options: Partial<DropOptions> = {}) => {
   return new DropSystem({ mode: "online", seed: "kingdom", localId: 0, skippable: false, zone, ...options })
 }
 
 /** Advance to a time of the cabin, in small steps. */
-function at(system: DropSystem, seconds: number) {
+const at = (system: DropSystem, seconds: number) => {
   while (system.cabinTime < seconds) system.update(0.05)
 }
 

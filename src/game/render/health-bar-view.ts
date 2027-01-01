@@ -19,7 +19,7 @@ const FILLS = [
   { above: 0, colour: 0xe02b20 },
 ]
 
-function paint(colour: number, opacity = 1) {
+const paint = (colour: number, opacity = 1) => {
   return new THREE.SpriteMaterial({ color: colour, opacity, transparent: true, depthWrite: false, fog: false, toneMapped: false })
 }
 
@@ -42,7 +42,7 @@ export class HealthBarPaints {
 }
 
 /** A sprite filling the bar from its left edge up to `share`. */
-function stretch(sprite: THREE.Sprite, share: number) {
+const stretch = (sprite: THREE.Sprite, share: number) => {
   const width = Math.max(share, 0.001)
   sprite.scale.set(BAR_WIDTH * width, BAR_HEIGHT, 1)
   // Sprites turn around their centre, which stays on the middle of the bar.

@@ -17,7 +17,7 @@ interface Received {
 }
 
 /** A gateway that speaks just enough: hello, then READY once identified. */
-async function fakeGateway({ rejectToken = false } = {}) {
+const fakeGateway = async ({ rejectToken = false } = {}) => {
   const server = new WebSocketServer({ port: 0 })
   const sockets: WebSocket[] = []
   const received: Received[][] = []

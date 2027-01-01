@@ -1,26 +1,34 @@
 // The HUD payload the game publishes and the UI reads.
+import type { Zone } from "@/shared/types/telemetry"
 
 export interface WeaponRarity {
   name: string
   color: string
 }
 
-/** A carried weapon. Melee weapons have no `magazine` nor `reserve`. */
-export interface HudWeaponStat {
-  label: string
-  /** From 0 to 1. */
-  value: number
-}
+/** A characteristic a level of workbench can be bought on. */
+export type TuneStat = "damage" | "accuracy" | "magazine" | "rate" | "reload" | "crit" | "pierce"
 
+/**
+ * A carried weapon: what it is, what it wears and what was bought on it.
+ * Melee weapons have no `magazine` nor `reserve`.
+ */
 export interface HudWeapon {
+  id: string
   name: string
   type: string
   model: string
-  /** Characteristics, each against the best of the arsenal. */
-  stats?: readonly HudWeaponStat[]
   rarity: WeaponRarity
   magazine?: number
   reserve?: number
+  /** The skin worn on it. */
+  skin: string
+  /** Levels bought at the workbench, by characteristic. */
+  tunes: Readonly<Partial<Record<TuneStat, number>>>
+  /** What is mounted on it, by mount; nothing when absent. */
+  attachments?: Readonly<Record<string, string>>
+  /** Levels its rarity opens on each characteristic. */
+  tuneLevels: number
 }
 
 export interface MapPosition {
@@ -34,6 +42,20 @@ export interface HudWeapons {
   items: readonly (HudWeapon | null)[]
 }
 
+/** A player of the session, for the list shown under its key. */
+export interface HudPlayer {
+  /** Their seat in the session. */
+  seat: number
+  /** Their name as the sign-in knows them; `null` for one who is not signed in. */
+  name: string | null
+  health: {
+    current: number
+    max: number
+  }
+  /** Standing, down and waiting for a revive, or out of the run. */
+  state: "up" | "down" | "out"
+}
+
 export interface MapRect {
   x: number
   y: number
@@ -41,9 +63,17 @@ export interface MapRect {
   height: number
 }
 
-/** Surroundings of the player in a 128 x 128 map space, north up. */
-export interface HudSurroundings {
-  walls: MapRect[]
+/** What the mini-carte marks, and where it stands from the player, in metres: east and south positive, as the world counts them. */
+export interface HudBlip {
+  x: number
+  z: number
+  kind: "player" | "enemy" | "objective" | "station" | "boss"
+}
+
+/** The mini-carte: what half its width shows from the player, in metres, and what it marks. */
+export interface HudMinimap {
+  range: number
+  blips: readonly HudBlip[]
 }
 
 /** A place of the whole map, in its own space. */
@@ -184,7 +214,7 @@ export interface HudRarity {
 }
 
 export interface HudTune {
-  stat: "damage" | "accuracy" | "magazine" | "rate" | "reload" | "crit" | "pierce"
+  stat: TuneStat
   name: string
   level: number
   /** Levels the rarity of this weapon opens: the last is closed until it is forged. */
@@ -257,6 +287,8 @@ export interface HudUpdate {
   drop?: DropHud | null
   nightVision?: boolean
   position: MapPosition
+  /** The place of the map the player stands in. */
+  zone: Zone
   heading: number
   health: {
     current: number
@@ -273,13 +305,17 @@ export interface HudUpdate {
   hurt: number
   dead: boolean
   weapons: HudWeapons
+  /** The players of the session, the local one first, then the others as they arrived; `null` outside a run. */
+  players: HudPlayer[] | null
+  /** The key of the list of the players is held, in a run. */
+  playersShown: boolean
   mapLimit: number
   /** Name of the weapon that can be picked up, `null` without one. */
   pickup: string | null
   /** Remaining dash cooldown in seconds. */
   dashCooldown: number
   fps: number
-  minimap: HudSurroundings
+  minimap: HudMinimap
   /** The whole map, only while the player opened it. */
   wholeMap?: HudWholeMap | null
   /** `null` while no wave was started. */
@@ -312,4 +348,21 @@ export interface HudUpdate {
   swaps: boolean
   /** A chest is within reach. */
   chestInReach: boolean
+  /** A door or the lever of a gate is within reach of the action key; `null` by none. */
+  fixture: {
+    kind: "door" | "gate"
+    /** Whether it stands open now. */
+    open: boolean
+  } | null
+  /** The lever of the shooting range is within reach of the action key: whether its targets stand, and the points of the player there; `null` by none. */
+  range: {
+    raised: boolean
+    score: number
+  } | null
+  /**
+   * The first wave waits at the gate of the kingdom and the local player
+   * stands outside it: with the seconds before they are set inside, `null`
+   * while nobody inside waits for them. Absent otherwise.
+   */
+  gate?: { seconds: number | null } | null
 }

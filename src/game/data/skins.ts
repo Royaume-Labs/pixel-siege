@@ -4,6 +4,7 @@
  * The base look of every weapon is a common skin owned by everyone.
  */
 import { deepFreeze } from "@/shared/utils/deep-freeze"
+import type { SkinLoadout } from "@/shared/types/skins"
 import { KINGDOM_ARMS } from "@/game/data/kingdom-arms"
 import catalogue from "@/game/data/skin-catalogue.json" with { type: "json" }
 import { TYPE_FACTORS } from "@/game/data/pricing"
@@ -40,8 +41,8 @@ export interface SkinDefinition {
   anim?: readonly number[]
 }
 
-/** Skin worn on each weapon, by weapon id; the common one is left out. */
-export type SkinLoadout = Readonly<Record<string, string>>
+// The type has its home under `shared/`: the server reads it too.
+export type { SkinLoadout }
 
 export const COMMON_SKIN = "base"
 /** Stands for every weapon, in what is owned and where a skin is put on. */
@@ -65,7 +66,7 @@ export const skinsOf = (weapon: string): readonly SkinDefinition[] => BY_WEAPON.
 export const skinOf = (weapon: string, id: string) => skinsOf(weapon).find((skin) => skin.id === id)
 
 /** The files of a skin under `public/`, by `tools/weapons/import-skins.ts`. */
-export function skinFile(weapon: string, id: string, kind: "" | "-glow" | "-icon" = "") {
+export const skinFile = (weapon: string, id: string, kind: "" | "-glow" | "-icon" = "") => {
   const { model } = KINGDOM_ARMS[weapon]!
   return `/assets/textures/skins/${model}/${id}${kind}.png`
 }
@@ -77,7 +78,7 @@ export const skinKey = (weapon: string, id: string) => `${skinOf(weapon, id)?.un
  * Price in ROY, or `null` when this skin is not for sale. A skin of one weapon
  * costs more on a stronger type of weapon.
  */
-export function skinPrice(weapon: string, id: string): number | null {
+export const skinPrice = (weapon: string, id: string): number | null => {
   const skin = skinOf(weapon, id)
 
   if (!skin || id === COMMON_SKIN) return null

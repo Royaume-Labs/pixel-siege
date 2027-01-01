@@ -4,7 +4,7 @@ const MULBERRY_INCREMENT = 0x6d2b79f5
 const UINT32_RANGE = 4294967296
 
 /** Hash a string to an unsigned 32-bit seed with FNV-1a. */
-export function hashSeed(value: string): number {
+export const hashSeed = (value: string): number => {
   let hash = FNV_OFFSET_BASIS >>> 0
 
   for (let i = 0; i < value.length; i++) {
@@ -16,14 +16,14 @@ export function hashSeed(value: string): number {
 }
 
 /** The draw that follows `state`, which it leaves behind it. */
-function step(state: number) {
+const step = (state: number) => {
   let t = Math.imul(state ^ (state >>> 15), 1 | state)
   t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
   return ((t ^ (t >>> 14)) >>> 0) / UINT32_RANGE
 }
 
 /** Create a mulberry32 generator returning floats in [0, 1). */
-export function mulberry32(seed: number): () => number {
+export const mulberry32 = (seed: number): (() => number) => {
   let state = seed
   return function next() {
     state = (state + MULBERRY_INCREMENT) | 0

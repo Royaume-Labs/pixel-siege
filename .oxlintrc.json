@@ -1,9 +1,87 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "oxc"],
+  "plugins": ["eslint", "react", "typescript", "import", "vitest", "jsx-a11y", "promise", "oxc"],
+  "settings": { "import/resolver": { "alias": { "@": "./src" } } },
   "rules": {
+    // A rule at "warn" waits for the pass that fixes its findings, and becomes an error once it flags nothing.
+    // The "off" rules arrive with their plugin and were proposed by nobody: a pass brings them back if it wants them.
     "max-lines": ["error", { "max": 600 }],
     "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
+    "typescript/no-explicit-any": "error",
+    "prefer-arrow-callback": "error",
+    "import/default": "error",
+    "react/jsx-key": "error",
+    "react/jsx-no-target-blank": "error",
+    "vitest/no-focused-tests": "error",
+    "vitest/valid-expect": ["error", { "maxArgs": 2 }],
+    "react/only-export-components": ["warn", { "allowConstantExport": true }],
+    "eqeqeq": "error",
+    "default-case": "error",
+    "no-useless-return": "error",
+    "prefer-const": "error",
+    "no-useless-constructor": "error",
+    "no-unused-vars": ["error", { "argsIgnorePattern": "^_", "varsIgnorePattern": "^_" }],
+    "max-classes-per-file": ["warn", 1],
+    "no-console": ["warn", { "allow": ["warn", "error"] }],
+    "no-shadow": "warn",
+    "no-duplicate-imports": "warn",
+    "no-nested-ternary": "warn",
+    "max-params": ["warn", 4],
+    "max-lines-per-function": ["warn", 150],
+    "complexity": ["warn", 15],
+    "func-style": ["error", "expression"],
+    "import/no-cycle": "warn",
+    "import/no-duplicates": "error",
+    "react/no-array-index-key": "warn",
+    "react/set-state-in-effect": "warn",
+    "react/immutability": "error",
+    "react/purity": "warn",
+    "react-hooks/exhaustive-deps": "error",
+    "typescript/consistent-type-imports": "warn",
+    "typescript/consistent-type-definitions": ["warn", "interface"],
+    "typescript/no-non-null-assertion": "warn",
+    "jsx-a11y/no-autofocus": "warn",
+    "jsx-a11y/prefer-tag-over-role": "warn",
+    "promise/param-names": "error",
+    "promise/catch-or-return": "warn",
+    "vitest/no-identical-title": "error",
+    "vitest/expect-expect": "warn",
+    "vitest/require-mock-type-parameters": "off",
+    "vitest/no-conditional-expect": "off",
+    "vitest/require-to-throw-message": "off",
+    "promise/no-callback-in-promise": "off",
+    "jsx-a11y/no-noninteractive-element-interactions": "off",
+    "import/no-relative-parent-imports": "error",
+    "import/no-default-export": "error"
+  },
+  "overrides": [
+    {
+      // The interface keeps the rules it was built with: the four it never carried stay off on its own files, as the engine under `game/` and `server/` keeps those of the game.
+      "files": [
+        "src/main.tsx",
+        "src/app/**",
+        "src/components/**",
+        "src/data/**",
+        "src/features/**",
+        "src/hooks/**",
+        "src/lib/**",
+        "src/types/**",
+        "src/engine/*.ts",
+        "src/engine/*.tsx",
+        "src/engine/three/**",
+        "src/engine/fallbacks/**"
+      ],
+      "rules": { "eqeqeq": "off", "react-hooks/exhaustive-deps": "off", "promise/param-names": "off", "typescript/no-non-null-assertion": "off" }
+    },
+    {
+      // Vite and Vitest take the configuration of a server as a default export.
+      "files": ["vite.config.ts", "vitest.global-setup.ts"],
+      "rules": { "import/no-default-export": "off" }
+    },
+    {
+      // A tool and a script reach a sibling folder the way Node does: relatively, with the extension.
+      "files": ["tools/**", "scripts/**"],
+      "rules": { "import/no-relative-parent-imports": "off" }
+    }
+  ]
 }

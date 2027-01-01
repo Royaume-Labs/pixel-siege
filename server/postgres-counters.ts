@@ -10,7 +10,7 @@ import type { NodePgDatabase } from "drizzle-orm/node-postgres"
 import { union } from "drizzle-orm/pg-core"
 import type { ChapterStats } from "@/shared/types/stats"
 import type { KillDetail, ZoneKind } from "@/shared/types/telemetry"
-import { DAY, MAX_KILL_ROWS, MAX_PLAYERS, type GameStore } from "./game-store.ts"
+import { DAY, MAX_KILL_ROWS, MAX_PLAYERS, type CountersStore } from "./game-store.ts"
 import { greatest, totalOf } from "./postgres-sql.ts"
 import { killDetails, kills, progress, runs } from "./schema.ts"
 
@@ -33,25 +33,7 @@ export interface CounterHooks {
   now(): number
 }
 
-type Counters = Pick<
-  GameStore,
-  | "recordKills"
-  | "recordRun"
-  | "reachWave"
-  | "recordKillDetails"
-  | "killDetails"
-  | "purgeKillDetails"
-  | "telemetryTotals"
-  | "topKills"
-  | "topWaves"
-  | "topVictories"
-  | "playerCounters"
-  | "playerRanks"
-  | "recordProgress"
-  | "chapterStats"
->
-
-export function counters({ db, alone, write, changed, key, now }: CounterHooks): Counters {
+export const counters = ({ db, alone, write, changed, key, now }: CounterHooks): CountersStore => {
   /** Every player the game counted, once: who killed and who ran is one player. */
   const everyPlayer = () => union(db.select({ player: kills.player }).from(kills), db.select({ player: runs.player }).from(runs)).as("players")
   /** The runs of a player in a mode, alone. */

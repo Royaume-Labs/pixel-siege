@@ -14,6 +14,7 @@ vi.mock("three", async (original) => {
   }
 })
 
+import { DROP } from "@/game/data/drop"
 import { COMMON_SKIN, skinFile, skinsOf } from "@/game/data/skins"
 import { WARDROBE_COLLECTIONS, WARDROBE_SLOTS, type SoldierLook } from "@/game/data/wardrobe"
 import { DropSystem } from "@/game/systems/drop/drop-system"
@@ -79,17 +80,17 @@ const actors = (local: SoldierLook, guest: SoldierLook, localSkins?: DropActor["
 
 describe("the arrival", () => {
   /** Plays the arrival frame by frame until `done` holds: a rig is dressed on the frame after it loaded. */
-  async function playUntil(view: DropView, squad: DropActor[], camera: THREE.PerspectiveCamera, done: () => void) {
+  const playUntil = async (view: DropView, squad: DropActor[], camera: THREE.PerspectiveCamera, done: () => void, firstPerson = true) => {
     await vi.waitFor(
       () => {
-        view.update(0.016, squad, { yaw: 0, pitch: 0 }, camera)
+        view.update(0.016, squad, { yaw: 0, pitch: 0 }, camera, firstPerson)
         done()
       },
       { timeout: 20_000 },
     )
   }
 
-  async function arrival() {
+  const arrival = async () => {
     const system = new DropSystem({
       mode: "online",
       seed: "kingdom",
@@ -106,6 +107,7 @@ describe("the arrival", () => {
     await view.load()
     return {
       view,
+      system,
       camera: new THREE.PerspectiveCamera(),
     }
   }
@@ -123,7 +125,7 @@ describe("the arrival", () => {
       })
 
       // A player who changed in the wardrobe is seen with the new look.
-      const changed = { ...guestLook, casque: KINGDOM!.pieces.find(({ slot }) => slot === "casque")!.id }
+      const changed = { ...guestLook, helmet: KINGDOM!.pieces.find(({ slot }) => slot === "helmet")!.id }
       await playUntil(view, actors(localLook, changed), camera, () => {
         expect(wornOn(view.group)).toEqual(new Set([...Object.values(localLook), ...Object.values(changed)]))
       })
@@ -150,6 +152,72 @@ describe("the arrival", () => {
       await playUntil(view, actors(look, look, { pistol: PISTOL_SKIN }), camera, () => {
         expect(skinnedSidearms(view.group).length).toBe(guestAlone * 2)
       })
+
+      view.dispose()
+    },
+    MINUTE,
+  )
+
+  it(
+    "shows the local player their outfit under the canopy, from the eyes or from behind",
+    async () => {
+      const { view, system, camera } = await arrival()
+      // The crew wears the kingdom: the local player is told by the other collection.
+      const localLook = outfitOf(GENDARMERIE!)
+      const guestLook = outfitOf(KINGDOM!)
+
+      system.time = system.opening + DROP.online.green + 0.1
+      expect(system.stand(LOCAL)).toBe(true)
+      system.time += DROP.standUp
+      expect(system.jump(LOCAL)).toBe(true)
+      system.time += DROP.standUp + DROP.jumpExit + DROP.freefall + 1
+      expect(system.stage(LOCAL).stage).toBe("canopy")
+
+      /** The first node hung for a piece of the look. */
+      const pieceOf = (root: THREE.Object3D, id: string) => {
+        let found: THREE.Object3D | null = null
+        root.traverse((node) => {
+          if (!found && node.name.startsWith(id)) found = node
+        })
+        return found!
+      }
+      /** The rig of the local player, found by a piece of their outfit. */
+      const rig = () => {
+        let node = pieceOf(view.group, localLook.top!).parent!
+
+        while (node.parent!.parent !== view.group) node = node.parent!
+
+        return node
+      }
+      const lines = () => {
+        const parts: THREE.Object3D[] = []
+        rig().traverse((part) => {
+          if (/^(lines$|riser_)/.test(part.name)) parts.push(part)
+        })
+        return parts
+      }
+      const squad = actors(localLook, guestLook)
+
+      // Through the eyes: the body and its outfit, no head, no lines across the view.
+      await playUntil(view, squad, camera, () => {
+        expect(wornOn(view.group)).toEqual(new Set([...Object.values(localLook), ...Object.values(guestLook)]))
+      })
+      view.update(0.016, squad, { yaw: 0, pitch: 0 }, camera, true)
+      const eye = camera.position.clone()
+      const head = rig().getObjectByName("head")!
+
+      expect(head.visible).toBe(false)
+      expect(pieceOf(rig(), localLook.top!).visible).toBe(true)
+      expect(camera.position.distanceTo(head.getWorldPosition(new THREE.Vector3()))).toBeLessThan(0.6)
+      expect(lines().length).toBeGreaterThan(0)
+      expect(lines().every((part) => !part.visible)).toBe(true)
+
+      // Third person: behind the soldier, whole, hanging from their lines.
+      view.update(0.016, squad, { yaw: 0, pitch: 0 }, camera, false)
+
+      expect(head.visible).toBe(true)
+      expect(lines().every((part) => part.visible)).toBe(true)
+      expect(camera.position.distanceTo(eye)).toBeGreaterThan(3)
 
       view.dispose()
     },
@@ -193,7 +261,7 @@ describe("the arrival", () => {
       const camera = new THREE.PerspectiveCamera()
       const play = (secondsAfterBoarding: number) => {
         system.time = system.opening + secondsAfterBoarding
-        view.update(0.016, squad, { yaw: 0, pitch: 0 }, camera)
+        view.update(0.016, squad, { yaw: 0, pitch: 0 }, camera, false)
       }
 
       // The models are on their way: the view and its lights are in the scene, dark.

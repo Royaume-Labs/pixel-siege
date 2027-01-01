@@ -6,7 +6,7 @@ import { ZOMBIE_ROSTER } from "@/game/data/zombies/roster"
 import { SeededRandom, hashSeed } from "@/game/core/rng"
 import { composeWave, unlockedVariants } from "@/game/systems/progression/zombie-spawner"
 
-function stream(seed: string) {
+const stream = (seed: string) => {
   const rng = new SeededRandom(hashSeed(seed))
   return () => rng.range(0, 1)
 }

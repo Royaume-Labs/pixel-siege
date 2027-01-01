@@ -1,6 +1,35 @@
 import { PLAYER_POSTURES } from "@/game/core/constants"
 import type { Player } from "@/game/entities/player/player"
 
+/** Soldier clip standing for each state clip of the game. */
+export const SOLDIER_CLIPS: Readonly<Record<string, string>> = Object.freeze({
+  "anim-idle-breathing": "idle",
+  "anim-idle-crouched": "crouch_idle",
+  "anim-idle-prone": "downed",
+  "anim-turn-in-place": "walk",
+  "anim-run-forward": "run",
+  "anim-sprint": "sprint",
+  "anim-walk-backward": "walk_backward",
+  "anim-run-strafe-left": "strafe_left",
+  "anim-run-strafe-right": "strafe_right",
+  "anim-crouch-walk": "crouch_walk",
+  "anim-crouch-strafe-left": "crouch_walk",
+  "anim-crouch-strafe-right": "crouch_walk",
+  "anim-crawl-forward": "crawl",
+  "anim-crawl-backward": "crawl",
+  "anim-crawl-strafe": "crawl",
+  "anim-jump-airborne": "jump",
+  "anim-jump-descent": "fall",
+  "anim-jump-landing": "land",
+  "anim-roll-forward": "roll",
+  "anim-roll-backward": "roll",
+  "anim-slide-glide": "slide",
+  "anim-impact-reaction": "hit_front",
+  "anim-fall-backward": "death_backward",
+  "anim-gesture-fist-bump": "salute",
+  "anim-gesture-middle-finger": "dance",
+})
+
 /** The player state clip selection reads. */
 export type CharacterClipState = Pick<Player, "posture" | "moving" | "grounded" | "vy" | "yaw"> &
   Partial<Pick<Player, "alive" | "hurtT" | "landingTimer" | "gesture">> & {
@@ -20,7 +49,7 @@ export const SLIDE_TURN = 1.25
 const SLIDE_TURN_SHARE = 1 / 6
 
 /** Heading offset of the third-person body during a side slide. */
-export function slideTurn(evade: CharacterClipState["movement"]) {
+export const slideTurn = (evade: CharacterClipState["movement"]) => {
   const slide = evade?.evade
   // Only the side slides turn the body: the other goes where it looks.
   if (!slide?.kind.startsWith("slide-")) return 0
@@ -37,13 +66,13 @@ const STRAFE_THRESHOLD = 0.1
  * Gait direction of a moving player, from its velocity in its own frame:
  * `forward`, `backward`, `left` or `right`. Forward wins on diagonals.
  */
-function gaitDirection(
+const gaitDirection = (
   { yaw }: Pick<Player, "yaw">,
   velocity: {
     x: number
     z: number
   },
-) {
+) => {
   const sin = Math.sin(yaw)
   const cos = Math.cos(yaw)
   const forward = -velocity.x * sin - velocity.z * cos
@@ -76,7 +105,7 @@ const PRONE_GAITS = Object.freeze({ forward: "anim-crawl-forward", backward: "an
  *
  * @param [velocity] Ground velocity in m/s.
  */
-export function selectCharacterClip(
+export const selectCharacterClip = (
   player: CharacterClipState,
   velocity: {
     x: number
@@ -85,7 +114,7 @@ export function selectCharacterClip(
 ): {
   name: string
   loop: boolean
-} {
+} => {
   const { posture, moving, grounded } = player
   const loop = (name: string) => ({ name, loop: true })
   const once = (name: string) => ({ name, loop: false })

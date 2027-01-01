@@ -2,17 +2,20 @@
  * The store of `game-store.ts`, in PostgreSQL through Drizzle. Every call runs
  * alone: a cap is read before the row that fills it is written, and two callers
  * must not both find room for one more. The counters of the game are in
- * `postgres-counters.ts`, on the same connection and the same queue.
+ * `postgres-counters.ts`, the progression in `progression-store.ts` and the
+ * quests in `quest-store.ts`, on the same connection and the same queue.
  */
-import { createHmac, randomBytes } from "node:crypto"
-import { and, eq, isNull, lt, min, sql } from "drizzle-orm"
+import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes } from "node:crypto"
+import { and, desc, eq, isNull, lt, min, or, sql } from "drizzle-orm"
 import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres"
 import { Pool } from "pg"
 import { DAY, MAX_GAMES, MAX_PURCHASE_ROWS, MAX_ROOMS, MAX_SKIN_ROWS, type GameStore, type GameStoreOptions } from "./game-store.ts"
 import { counters } from "./postgres-counters.ts"
 import { CREATE_TABLES, MIGRATE_TABLES } from "./postgres-schema.ts"
-import { greatest } from "./postgres-sql.ts"
-import { games, maintenance, meta, portraits, rooms, royBudget, royDays, royOrders, royPurchases, royRuns, skins, wardrobe, wardrobeGifts, worn, wornLook } from "./schema.ts"
+import { progressionStore } from "./progression-store.ts"
+import { questStore } from "./quest-store.ts"
+import { games, maintenance, meta, portraits, rooms, royBudget, royDays, royPurchases, royRuns, skins, wardrobe, wardrobeGifts, worn, wornLook } from "./schema.ts"
+import { greatest, type StoreContext } from "./store-tools.ts"
 
 /** The database may still be starting when the server comes up. */
 const CONNECT_ATTEMPTS = 30
@@ -27,7 +30,7 @@ export interface PostgresStoreOptions extends GameStoreOptions {
 }
 
 /** Creates the tables, asking again while the database refuses the connection. */
-async function createTables(db: NodePgDatabase, attempts: number, delayMs: number) {
+const createTables = async (db: NodePgDatabase, attempts: number, delayMs: number) => {
   for (let attempt = 1; ; attempt++) {
     try {
       // Drizzle leaves the creation of a table to `drizzle-kit`, a migration tool the server does without: `postgres-schema.ts` holds the statements.
@@ -44,7 +47,7 @@ async function createTables(db: NodePgDatabase, attempts: number, delayMs: numbe
   }
 }
 
-export async function openPostgresStore(url: string, options: PostgresStoreOptions = {}): Promise<GameStore> {
+export const openPostgresStore = async (url: string, options: PostgresStoreOptions = {}): Promise<GameStore> => {
   const { now = Date.now, secret = "", schema, connectAttempts = CONNECT_ATTEMPTS, connectDelayMs = CONNECT_DELAY_MS } = options
   const pool = new Pool({ connectionString: url, max: 1, connectionTimeoutMillis: CONNECT_TIMEOUT_MS, ...(schema && { options: `-c search_path=${schema}` }) })
   const db = drizzle({ client: pool })
@@ -61,6 +64,35 @@ export async function openPostgresStore(url: string, options: PostgresStoreOptio
 
   // The file alone does not give the ids that open the games.
   const key = (id: string) => createHmac("sha256", secret).update(id).digest("hex")
+
+  /**
+   * The id of a game sealed for the store, to be told back to the player who
+   * holds it. The ids are drawn at random, so one fixed initial vector is
+   * safe: the same id always seals alike, and the seal opens with the key alone.
+   */
+  const TOKEN_KEY = createHash("sha256").update(`token:${secret}`).digest()
+  const TOKEN_IV = createHash("sha256").update(`iv:${secret}`).digest().subarray(0, 12)
+
+  const seal = (id: string) => {
+    const cipher = createCipheriv("aes-256-gcm", TOKEN_KEY, TOKEN_IV)
+
+    return Buffer.concat([
+      cipher.update(id),
+      cipher.final(),
+      cipher.getAuthTag(),
+    ]).toString("base64url")
+  }
+
+  const unseal = (token: string) => {
+    const sealed = Buffer.from(token, "base64url")
+    const decipher = createDecipheriv("aes-256-gcm", TOKEN_KEY, TOKEN_IV)
+
+    decipher.setAuthTag(sealed.subarray(sealed.length - 16))
+    return Buffer.concat([
+      decipher.update(sealed.subarray(0, -16)),
+      decipher.final(),
+    ]).toString()
+  }
 
   let queue: Promise<unknown> = Promise.resolve()
 
@@ -81,10 +113,35 @@ export async function openPostgresStore(url: string, options: PostgresStoreOptio
   /** The row used least recently, which gives way when the table is full. */
   const leastRecentlyUsed = (table: typeof games | typeof rooms) => db.select({ usedAt: min(table.usedAt) }).from(table)
 
+  /** A game as the browser lists it, from what it saved and the id its player can read it by. */
+  const listed = (token: string | null, data: string) => {
+    const { difficulty, wave, score } = JSON.parse(data) as {
+      difficulty: string
+      wave: number
+      score: number
+    }
+
+    return {
+      id: token ? unseal(token) : "",
+      difficulty,
+      wave,
+      score,
+    }
+  }
+
+  /** A game belongs to `player`, or to nobody when it was saved before the server knew whose it was. */
+  const ofPlayer = (player: string | null | undefined) =>
+    player === undefined ? undefined : player === null ? isNull(games.player) : or(isNull(games.player), eq(games.player, player))
+
   /** The purchase kept first, the one a full table forgets. */
   const oldestPurchase = () => db.select({ transaction: royPurchases.transaction }).from(royPurchases).orderBy(royPurchases.at).limit(1)
 
+  const context: StoreContext = { db, now, key, alone, write, changed }
+
   return {
+    ...counters(context),
+    ...progressionStore(context),
+    ...questStore(context),
     skins: (player, currency) =>
       alone(async () =>
         (
@@ -233,25 +290,42 @@ export async function openPostgresStore(url: string, options: PostgresStoreOptio
       ),
     // The clock is read when the call comes, not when its turn comes: calls
     // made in order are used in order, whoever is late to answer.
-    create: (data) => {
+    create: (data, player = null) => {
       const at = now()
 
       return alone(async () => {
+        // A run is never silently deleted nor replaced: one save per player.
+        if (player && (await db.$count(games, and(eq(games.player, player)))) > 0) return null
+
         if ((await db.$count(games)) >= MAX_GAMES) await db.delete(games).where(eq(games.usedAt, leastRecentlyUsed(games)))
 
         // Unguessable: knowing it is what gives access to the game.
         const id = randomBytes(16).toString("hex")
 
-        await db.insert(games).values({ id: key(id), data, usedAt: at })
+        await db.insert(games).values({ id: key(id), data, usedAt: at, player, token: seal(id) })
         return id
       })
     },
-    read: (id) => {
+    heldGame: (player) =>
+      alone(async () => {
+        const row = (
+          await db.select({ token: games.token, data: games.data }).from(games).where(eq(games.player, player)).orderBy(desc(games.usedAt)).limit(1)
+        )[0]
+
+        // The id on disk is hashed: the browser is told the one it can read.
+        return row?.token ? listed(row.token, row.data) : null
+      }),
+    read: (id, player) => {
       const at = now()
       const stored = key(id)
 
       return alone(async () => {
-        const row = (await db.select({ data: games.data }).from(games).where(eq(games.id, stored)))[0]
+        const row = (
+          await db
+            .select({ data: games.data })
+            .from(games)
+            .where(and(eq(games.id, stored), ofPlayer(player) ?? sql`true`))
+        )[0]
 
         if (row === undefined) return null
 
@@ -259,17 +333,17 @@ export async function openPostgresStore(url: string, options: PostgresStoreOptio
         return row.data
       })
     },
-    update: (id, data) => {
+    update: (id, data, player) => {
       const at = now()
 
       return changed(() =>
         db
           .update(games)
           .set({ data, usedAt: at })
-          .where(eq(games.id, key(id))),
+          .where(and(eq(games.id, key(id)), ofPlayer(player) ?? sql`true`)),
       ).then((rows) => rows > 0)
     },
-    remove: (id) => write(() => db.delete(games).where(eq(games.id, key(id)))),
+    remove: (id, player) => changed(() => db.delete(games).where(and(eq(games.id, key(id)), ofPlayer(player) ?? sql`true`))).then((rows) => rows > 0),
     purge: (days) => {
       const before = now() - days * DAY
 
@@ -359,19 +433,6 @@ export async function openPostgresStore(url: string, options: PostgresStoreOptio
         }),
       ),
     royRewardedAt: (player, at) => write(() => db.update(royRuns).set({ rewardedAt: at }).where(eq(royRuns.player, player))),
-    royOrder: (player) =>
-      alone(
-        async () =>
-          (await db.select({ key: royOrders.key, transaction: royOrders.transaction }).from(royOrders).where(eq(royOrders.player, player)))[0] ?? null,
-      ),
-    royRememberOrder: (player, key, transaction) =>
-      write(() =>
-        db.insert(royOrders).values({ player, key, transaction }).onConflictDoUpdate({
-          target: royOrders.player,
-          set: { key, transaction },
-        }),
-      ),
-    royForgetOrder: (player) => write(() => db.delete(royOrders).where(eq(royOrders.player, player))),
     savePurchase: ({ transaction, player, item, price, wave, at }) =>
       alone(async () => {
         if ((await db.$count(royPurchases)) >= MAX_PURCHASE_ROWS) await db.delete(royPurchases).where(eq(royPurchases.transaction, oldestPurchase()))
@@ -410,7 +471,6 @@ export async function openPostgresStore(url: string, options: PostgresStoreOptio
         await db.insert(meta).values({ name, value }).onConflictDoNothing({ target: meta.name })
         return (await db.select({ value: meta.value }).from(meta).where(eq(meta.name, name)))[0]!.value
       }),
-    ...counters({ db, alone, write, changed, key, now }),
     close: () => pool.end().then(() => undefined),
   }
 }

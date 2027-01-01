@@ -1,0 +1,571 @@
+{
+  "size": [
+    320,
+    147
+  ],
+  "projection": "orthographic",
+  "yaw_deg": 72,
+  "pitch_deg": 11,
+  "brightness": 93,
+  "frame": {
+    "margin_px": 12,
+    "fit_px": [
+      296,
+      123
+    ],
+    "centre_px": [
+      160,
+      73.5
+    ]
+  },
+  "pixels_per_unit_at_zoom_1": 80,
+  "antialias": false,
+  "background": "transparent",
+  "source_model": "Accessoires/<weapon>.bbmodel with its embedded texture",
+  "weapons": {
+    "ak47": {
+      "zoom": 0.33481,
+      "box_px": [
+        29,
+        12,
+        290,
+        133
+      ],
+      "skins_box_px": [
+        29,
+        12,
+        290,
+        134
+      ],
+      "calibration_skin": "ancient-forest",
+      "calibration_iou": 0.9833
+    },
+    "crossbow": {
+      "zoom": 0.39152,
+      "box_px": [
+        12,
+        20,
+        307,
+        125
+      ],
+      "skins_box_px": [
+        12,
+        20,
+        307,
+        126
+      ],
+      "calibration_skin": "construction-site",
+      "calibration_iou": 0.9758
+    },
+    "awp": {
+      "zoom": 0.3385,
+      "box_px": [
+        12,
+        23,
+        307,
+        123
+      ],
+      "skins_box_px": [
+        12,
+        23,
+        307,
+        123
+      ],
+      "calibration_skin": "polar-frost",
+      "calibration_iou": 0.9747
+    },
+    "knife": {
+      "zoom": 0.90154,
+      "box_px": [
+        12,
+        33,
+        307,
+        113
+      ],
+      "skins_box_px": [
+        12,
+        33,
+        307,
+        113
+      ],
+      "calibration_skin": "frosted-steel",
+      "calibration_iou": 0.9868
+    },
+    "deagle": {
+      "zoom": 0.53601,
+      "box_px": [
+        73,
+        12,
+        247,
+        134
+      ],
+      "skins_box_px": [
+        73,
+        12,
+        246,
+        134
+      ],
+      "calibration_skin": "ruby",
+      "calibration_iou": 0.9849
+    },
+    "famas": {
+      "zoom": 0.35535,
+      "box_px": [
+        51,
+        12,
+        267,
+        134
+      ],
+      "skins_box_px": [
+        52,
+        12,
+        267,
+        134
+      ],
+      "calibration_skin": "ancient-forest",
+      "calibration_iou": 0.9857
+    },
+    "glock17": {
+      "zoom": 0.53412,
+      "box_px": [
+        87,
+        12,
+        232,
+        134
+      ],
+      "skins_box_px": [
+        87,
+        12,
+        232,
+        134
+      ],
+      "calibration_skin": "ruby",
+      "calibration_iou": 0.9887
+    },
+    "axe": {
+      "zoom": 0.57393,
+      "box_px": [
+        26,
+        12,
+        292,
+        133
+      ],
+      "skins_box_px": [
+        27,
+        12,
+        292,
+        134
+      ],
+      "calibration_skin": "frosted-steel",
+      "calibration_iou": 0.9791
+    },
+    "impulse": {
+      "zoom": 0.39988,
+      "box_px": [
+        12,
+        21,
+        307,
+        125
+      ],
+      "skins_box_px": [
+        12,
+        21,
+        307,
+        125
+      ],
+      "calibration_skin": "construction-site",
+      "calibration_iou": 0.9833
+    },
+    "katana": {
+      "zoom": 0.42649,
+      "box_px": [
+        12,
+        55,
+        307,
+        91
+      ],
+      "skins_box_px": [
+        12,
+        55,
+        307,
+        91
+      ],
+      "calibration_skin": "frosted-steel",
+      "calibration_iou": 0.9575
+    },
+    "m249": {
+      "zoom": 0.36971,
+      "box_px": [
+        15,
+        12,
+        304,
+        134
+      ],
+      "skins_box_px": [
+        16,
+        12,
+        303,
+        134
+      ],
+      "calibration_skin": "biohazard",
+      "calibration_iou": 0.9746
+    },
+    "m320": {
+      "zoom": 0.44175,
+      "box_px": [
+        12,
+        15,
+        307,
+        132
+      ],
+      "skins_box_px": [
+        12,
+        14,
+        307,
+        132
+      ],
+      "calibration_skin": "construction-site",
+      "calibration_iou": 0.9872
+    },
+    "m4a1": {
+      "zoom": 0.35763,
+      "box_px": [
+        24,
+        12,
+        295,
+        134
+      ],
+      "skins_box_px": [
+        24,
+        12,
+        295,
+        134
+      ],
+      "calibration_skin": "ancient-forest",
+      "calibration_iou": 0.9801
+    },
+    "m82": {
+      "zoom": 0.3328,
+      "box_px": [
+        12,
+        15,
+        307,
+        131
+      ],
+      "skins_box_px": [
+        12,
+        15,
+        307,
+        131
+      ],
+      "calibration_skin": "polar-frost",
+      "calibration_iou": 0.9806
+    },
+    "m95": {
+      "zoom": 0.33708,
+      "box_px": [
+        12,
+        18,
+        307,
+        128
+      ],
+      "skins_box_px": [
+        12,
+        18,
+        307,
+        128
+      ],
+      "calibration_skin": "polar-frost",
+      "calibration_iou": 0.9742
+    },
+    "machette": {
+      "zoom": 0.62086,
+      "box_px": [
+        12,
+        40,
+        307,
+        106
+      ],
+      "skins_box_px": [
+        12,
+        40,
+        307,
+        106
+      ],
+      "calibration_skin": "frosted-steel",
+      "calibration_iou": 0.9862
+    },
+    "mg3": {
+      "zoom": 0.34745,
+      "box_px": [
+        12,
+        16,
+        307,
+        131
+      ],
+      "skins_box_px": [
+        12,
+        15,
+        307,
+        131
+      ],
+      "calibration_skin": "biohazard",
+      "calibration_iou": 0.9831
+    },
+    "mossberg500": {
+      "zoom": 0.39804,
+      "box_px": [
+        12,
+        33,
+        307,
+        113
+      ],
+      "skins_box_px": [
+        12,
+        33,
+        307,
+        113
+      ],
+      "calibration_skin": "royal-guard",
+      "calibration_iou": 0.9793
+    },
+    "mp5": {
+      "zoom": 0.34372,
+      "box_px": [
+        66,
+        12,
+        254,
+        134
+      ],
+      "skins_box_px": [
+        67,
+        12,
+        252,
+        134
+      ],
+      "calibration_skin": "toxicity",
+      "calibration_iou": 0.9625
+    },
+    "p226": {
+      "zoom": 0.53779,
+      "box_px": [
+        85,
+        12,
+        235,
+        134
+      ],
+      "skins_box_px": [
+        85,
+        12,
+        234,
+        134
+      ],
+      "calibration_skin": "ruby",
+      "calibration_iou": 0.9763
+    },
+    "p90": {
+      "zoom": 0.39203,
+      "box_px": [
+        70,
+        12,
+        249,
+        134
+      ],
+      "skins_box_px": [
+        70,
+        12,
+        249,
+        134
+      ],
+      "calibration_skin": "toxicity",
+      "calibration_iou": 0.9867
+    },
+    "pkm": {
+      "zoom": 0.34671,
+      "box_px": [
+        12,
+        17,
+        307,
+        129
+      ],
+      "skins_box_px": [
+        12,
+        17,
+        307,
+        129
+      ],
+      "calibration_skin": "biohazard",
+      "calibration_iou": 0.9796
+    },
+    "remington870": {
+      "zoom": 0.37799,
+      "box_px": [
+        12,
+        29,
+        307,
+        116
+      ],
+      "skins_box_px": [
+        12,
+        29,
+        307,
+        117
+      ],
+      "calibration_skin": "royal-guard",
+      "calibration_iou": 0.9713
+    },
+    "rpg7": {
+      "zoom": 0.35362,
+      "box_px": [
+        12,
+        26,
+        307,
+        120
+      ],
+      "skins_box_px": [
+        12,
+        26,
+        307,
+        120
+      ],
+      "calibration_skin": "construction-site",
+      "calibration_iou": 0.9802
+    },
+    "rpk": {
+      "zoom": 0.28706,
+      "box_px": [
+        38,
+        12,
+        281,
+        134
+      ],
+      "skins_box_px": [
+        38,
+        12,
+        281,
+        134
+      ],
+      "calibration_skin": "biohazard",
+      "calibration_iou": 0.9801
+    },
+    "saiga12": {
+      "zoom": 0.40077,
+      "box_px": [
+        12,
+        13,
+        307,
+        133
+      ],
+      "skins_box_px": [
+        12,
+        13,
+        307,
+        133
+      ],
+      "calibration_skin": "royal-guard",
+      "calibration_iou": 0.982
+    },
+    "scarh": {
+      "zoom": 0.40602,
+      "box_px": [
+        14,
+        12,
+        306,
+        134
+      ],
+      "skins_box_px": [
+        15,
+        12,
+        304,
+        134
+      ],
+      "calibration_skin": "ancient-forest",
+      "calibration_iou": 0.9681
+    },
+    "spas12": {
+      "zoom": 0.43146,
+      "box_px": [
+        12,
+        20,
+        307,
+        126
+      ],
+      "skins_box_px": [
+        12,
+        20,
+        307,
+        126
+      ],
+      "calibration_skin": "royal-guard",
+      "calibration_iou": 0.9732
+    },
+    "svd": {
+      "zoom": 0.30627,
+      "box_px": [
+        28,
+        12,
+        291,
+        134
+      ],
+      "skins_box_px": [
+        28,
+        12,
+        291,
+        134
+      ],
+      "calibration_skin": "polar-frost",
+      "calibration_iou": 0.9785
+    },
+    "ump45": {
+      "zoom": 0.37013,
+      "box_px": [
+        42,
+        12,
+        277,
+        134
+      ],
+      "skins_box_px": [
+        42,
+        12,
+        277,
+        134
+      ],
+      "calibration_skin": "toxicity",
+      "calibration_iou": 0.9872
+    },
+    "usps": {
+      "zoom": 0.53638,
+      "box_px": [
+        53,
+        12,
+        266,
+        134
+      ],
+      "skins_box_px": [
+        54,
+        12,
+        265,
+        134
+      ],
+      "calibration_skin": "ruby",
+      "calibration_iou": 0.9792
+    },
+    "vector": {
+      "zoom": 0.36227,
+      "box_px": [
+        65,
+        12,
+        254,
+        134
+      ],
+      "skins_box_px": [
+        65,
+        12,
+        254,
+        134
+      ],
+      "calibration_skin": "toxicity",
+      "calibration_iou": 0.9794
+    }
+  }
+}

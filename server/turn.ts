@@ -8,8 +8,8 @@
 import { createHash, randomBytes } from "node:crypto"
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { dirname } from "node:path"
-import type { Environment } from "@/ui/voice/ice-servers"
-import type { GameStore } from "./game-store.ts"
+import type { Environment } from "@/shared/voice/ice-servers"
+import type { MetaStore } from "./game-store.ts"
 
 /** The realm of the shipped relay: the key of a user is drawn from it. */
 export const TURN_REALM = "pixel-siege"
@@ -35,7 +35,7 @@ export interface TurnCredentials extends TurnPair {
 }
 
 /** The host of an address: no scheme, no path, no port. */
-export function hostOf(address: string): string {
+export const hostOf = (address: string): string => {
   const host = address
     .trim()
     .replace(/^[a-z][a-z0-9+.-]*:\/\//i, "")
@@ -49,7 +49,7 @@ export function hostOf(address: string): string {
  * one drawn at the first start and kept in the store. Whoever comes first
  * decides, should two servers start together.
  */
-export async function turnCredentials(env: Environment, store: GameStore): Promise<TurnCredentials> {
+export const turnCredentials = async (env: Environment, store: MetaStore): Promise<TurnCredentials> => {
   const [known, knownPassword] = await Promise.all([
     store.meta(USERNAME),
     store.meta(CREDENTIALS),
@@ -77,7 +77,7 @@ const turnConfig = ({ username }: TurnPair, key: string) => `realm=${TURN_REALM}
  * Writes the pair into the configuration of coturn, where the relay reads it
  * at its start. Nothing is written when the file says that already.
  */
-export function writeTurnUsers(path: string, pair: TurnPair): void {
+export const writeTurnUsers = (path: string, pair: TurnPair): void => {
   const config = turnConfig(pair, turnKey(pair))
 
   mkdirSync(dirname(path), { recursive: true })
@@ -96,7 +96,7 @@ export function writeTurnUsers(path: string, pair: TurnPair): void {
  * The environment `GET /api/webrtc` reads: with the shipped relay when no
  * other is named, on `host`, the one the browsers reach the game at.
  */
-export function withShippedRelay(env: Environment, pair: TurnPair, host: string): Environment {
+export const withShippedRelay = (env: Environment, pair: TurnPair, host: string): Environment => {
   if (env.TURN_URLS?.trim() || !host) return env
 
   return {

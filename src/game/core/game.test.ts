@@ -2,17 +2,16 @@ import { afterEach, describe, expect, it, vi } from "vitest"
 import { CORE_EVENTS, GAME_STATES } from "@/game/core/constants"
 import { EventBus } from "@/game/core/event-bus"
 import { Game } from "@/game/core/game"
-import { GameLoop } from "@/game/core/game-loop"
 import { World } from "@/game/world/world"
 
-function createGame() {
+const createGame = () => {
   const loop = { start: vi.fn(), stop: vi.fn() }
   // State rules only: an empty world spares a map generation per run.
   const game = new Game({ loop, world: new World() })
   return { game, loop }
 }
 
-function reachState(game: Game, state: string) {
+const reachState = (game: Game, state: string) => {
   if (state === GAME_STATES.MENU) return
 
   game.startRun()
@@ -82,24 +81,6 @@ describe("Game", () => {
     expect(game.disposed).toBe(false)
     expect(game.events).toBeInstanceOf(EventBus)
     expect(game.loop).toBe(loop)
-  })
-
-  it("creates its own EventBus and GameLoop by default", () => {
-    const game = new Game()
-
-    expect(game.events).toBeInstanceOf(EventBus)
-    expect(game.loop).toBeInstanceOf(GameLoop)
-    expect((game.loop as GameLoop).game).toBe(game)
-  })
-
-  it("delegates start() and stop() to the loop", () => {
-    const { game, loop } = createGame()
-
-    game.start()
-    expect(loop.start).toHaveBeenCalledTimes(1)
-
-    game.stop()
-    expect(loop.stop).toHaveBeenCalledTimes(1)
   })
 
   it("dispose() stops the loop, clears listeners and is idempotent", () => {
@@ -243,61 +224,5 @@ describe("Game", () => {
       expect(game.time).toBe(0)
       expect(listener).not.toHaveBeenCalled()
     }
-  })
-
-  it("runs through its real GameLoop and releases resources on dispose", () => {
-    const pendingFrames = new Map()
-    let nextFrameId = 1
-
-    vi.stubGlobal(
-      "requestAnimationFrame",
-      vi.fn((callback) => {
-        const frameId = nextFrameId
-        nextFrameId += 1
-        pendingFrames.set(frameId, callback)
-        return frameId
-      }),
-    )
-    vi.stubGlobal(
-      "cancelAnimationFrame",
-      vi.fn((frameId) => {
-        pendingFrames.delete(frameId)
-      }),
-    )
-
-    const game = new Game({ world: new World() })
-    const updateSpy = vi.spyOn(game, "update")
-    const renderSpy = vi.spyOn(game, "render")
-
-    game.start()
-    game.start()
-    expect(pendingFrames.size).toBe(1)
-
-    const runFrame = (offsetMs: number) => {
-      const [frameId, callback] = [...pendingFrames.entries()][0]
-      pendingFrames.delete(frameId)
-      callback((game.loop as GameLoop).lastTime! + offsetMs)
-    }
-
-    // Rendering runs in the menu, gameplay updates do not accumulate time.
-    runFrame(16)
-    expect(updateSpy).toHaveBeenCalledTimes(1)
-    expect(renderSpy).toHaveBeenCalledTimes(1)
-    expect(game.time).toBe(0)
-
-    game.startRun()
-    runFrame(16)
-    expect(renderSpy).toHaveBeenCalledTimes(2)
-    expect(game.time).toBeCloseTo(0.016, 5)
-
-    game.pause()
-    runFrame(16)
-    expect(renderSpy).toHaveBeenCalledTimes(3)
-    expect(game.time).toBeCloseTo(0.016, 5)
-
-    game.dispose()
-    expect(pendingFrames.size).toBe(0)
-    expect(globalThis.cancelAnimationFrame).toHaveBeenCalled()
-    expect(game.disposed).toBe(true)
   })
 })

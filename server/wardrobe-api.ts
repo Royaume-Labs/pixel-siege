@@ -7,61 +7,17 @@
  * ownership. What is worn stays in the browser, which only keeps owned or
  * free pieces on the soldier.
  */
-import { randomBytes, randomUUID } from "node:crypto"
 import type { IncomingMessage, ServerResponse } from "node:http"
 import { encodeLook, FREE_PIECES, nameOfPiece, ownedLook, outfitDeal, outfitByKey, outfitOf, outfitPiecePrice, piecePrice, rarityOfPiece, WARDROBE_RARITIES } from "@/game/data/wardrobe"
 import type { WardrobeAccount, WardrobePurchase } from "@/shared/types/wardrobe"
-import type { createDiscordAuth } from "./discord-auth.ts"
-import { readBody } from "./games-api.ts"
+import type { Bank } from "./bank.ts"
+import type { PortraitStore, WardrobeStore } from "./game-store.ts"
 import { log } from "./log.ts"
-import { createRoyBank, type RoyConfig } from "./roy.ts"
-import { anonymousId, PLAYER_COOKIE, PLAYER_SECONDS } from "./stats-api.ts"
 import { GIVEN } from "./wardrobe-gifts.ts"
+import { bodyIn, createBurst, discordKey, freshPlayer, playerOf, replyWith, type Player, type UserOf } from "./route-scaffold.ts"
 
-export interface WardrobeRow {
-  piece: string
-  price: number
-  /** The payment sent to the bank, kept to be sent again if unanswered. */
-  transaction: string
-  owned: boolean
-}
-
-/** What the shop needs from the store. */
-export interface WardrobeStore {
-  /** Bought and pending pieces of a player, never purged. */
-  wardrobe(player: string, currency: string): Promise<WardrobeRow[]>
-  /** @returns False when the store is full. */
-  saveWardrobePiece(player: string, currency: string, row: WardrobeRow): Promise<boolean>
-  /** Forget a payment the bank refused; a bought piece stays. */
-  dropWardrobePiece(player: string, currency: string, piece: string): Promise<void>
-  /** The outfit worn by a player, as the line of `encodeLook`; `null` until it is written. */
-  wornLook(player: string): Promise<string | null>
-  /** Keeps the line of the eight pieces worn: what the profile of the player shows. */
-  wearLook(player: string, look: string): Promise<void>
-  /** The portrait of a player as their browser drew it, `null` until they send one. */
-  portrait(player: string): Promise<{
-    portrait: string
-    at: number
-  } | null>
-  /** Keeps the portrait of a player; one row per player. */
-  savePortrait(player: string, portrait: string): Promise<void>
-  /** Skins given to a player and not taken yet, each as `collection:number`. */
-  wardrobeGifts(player: string, currency: string): Promise<string[]>
-  /** Among those, the ones not said on the home yet. */
-  wardrobeGiftsUnsaid(player: string, currency: string): Promise<string[]>
-  /** A gift is written down, `taken` when the player holds what it gives already; one already there stays as it is. */
-  saveWardrobeGift(player: string, currency: string, gift: string, taken?: boolean): Promise<void>
-  /** The gift taken: kept as taken from then on, so that a restart never offers it again. */
-  takeWardrobeGift(player: string, currency: string, gift: string): Promise<void>
-  /** The gift was said on the home: it is not said again, taken or not. */
-  sayWardrobeGift(player: string, currency: string, gift: string): Promise<void>
-}
-
-interface Player {
-  key: string
-  /** `null` where sign-in is not configured. */
-  discordId: string | null
-}
+/** Wears a player may say within the window: a wear is a write, and a picture to keep. */
+const WORN_BURST = 20
 
 /** The portrait the browser sends: a PNG drawn on a 256-pixel square, as a data URL. */
 const PORTRAIT = /^data:image\/png;base64,([A-Za-z0-9+/=]+)$/
@@ -75,7 +31,7 @@ const PORTRAIT_MAX = 200_000
 const PNG_HEAD = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
 
 /** The portrait as sent, `null` when it is not the picture the game draws, `undefined` when none came. */
-function portraitIn(sent: unknown): string | null | undefined {
+const portraitIn = (sent: unknown): string | null | undefined => {
   if (sent === undefined) return undefined
   if (typeof sent !== "string") return null
 
@@ -86,50 +42,18 @@ function portraitIn(sent: unknown): string | null | undefined {
   return sent
 }
 
-export function createWardrobeApi(
-  store: WardrobeStore,
-  userOf: ReturnType<typeof createDiscordAuth>["userOf"],
-  signInConfigured: boolean,
-  roy: RoyConfig | null,
-  { fetch: send = fetch } = {},
-) {
-  const bank = createRoyBank(send)
-  // Nothing is sold without a ROY key, and past test purchases never count.
-  const currency = roy ? "roy" : "test"
-  /** Players with a purchase under way: one at a time. */
-  const buying = new Set<string>()
+export const createWardrobeApi = (store: WardrobeStore & PortraitStore, userOf: UserOf, signInConfigured: boolean, bank: Bank, { now = Date.now } = {}) => {
+  // Past test purchases never count.
+  const currency = bank.currency
   /** Wears within the window each player may say: a wear is a write, and a picture to keep. */
-  const WORN_WINDOW_MS = 10_000
-  const WORN_BURST = 20
-  const hits = new Map<string, number[]>()
-
-  const tooMany = (player: string) => {
-    const at = Date.now()
-    const recent = (hits.get(player) ?? []).filter((time) => at - time < WORN_WINDOW_MS)
-
-    if (recent.length >= WORN_BURST) return true
-
-    recent.push(at)
-    hits.set(player, recent)
-    return false
-  }
-
-  function playerOf(request: IncomingMessage): Player | null {
-    if (signInConfigured) {
-      const user = userOf(request)
-      return user && { key: `discord:${user.id}`, discordId: user.id }
-    }
-
-    const id = anonymousId(request)
-    return id ? { key: `anonymous:${id}`, discordId: null } : null
-  }
+  const tooMany = createBurst(WORN_BURST, now)
 
   const ownedBy = async (key: string) => (await store.wardrobe(key, currency)).filter((row) => row.owned).map((row) => row.piece)
 
   // The skins the owner gives are written down at each start: a gift is given once, and kept, taken or not.
   const writeGifts = async () => {
     for (const { discord, outfit } of GIVEN) {
-      const key = `discord:${discord}`
+      const key = discordKey(discord)
       const pieces = Object.values(outfitByKey(outfit)?.pieces ?? {}).filter(Boolean)
 
       const owned = new Set(await ownedBy(key))
@@ -140,8 +64,8 @@ export function createWardrobeApi(
   }
   void writeGifts().catch((error: unknown) => console.error("Cannot write the gifts down", error))
 
-  async function account(player: Player): Promise<WardrobeAccount> {
-    const balance = roy && (await bank.balanceOf(roy, player.discordId!).catch(() => null))
+  const account = async (player: Player): Promise<WardrobeAccount> => {
+    const balance = bank.selling ? await bank.balanceOf(player.discordId!) : null
     return {
       currency,
       balance,
@@ -152,45 +76,45 @@ export function createWardrobeApi(
   }
 
   /** `price` is the one this server decided, `whole` the outfit the piece is bought with, if any. */
-  async function buy(roy: RoyConfig, { key, discordId }: Player, piece: string, price: number | null, whole?: string): Promise<WardrobePurchase | null> {
+  const buy = async (player: Player, piece: string, price: number | null, whole?: string): Promise<WardrobePurchase | null> => {
     // A free piece, or one that does not exist, is never sold.
     if (price === null || FREE_PIECES.has(piece)) return null
 
-    const known = (await store.wardrobe(key, currency)).find((row) => row.piece === piece)
+    const known = (await store.wardrobe(player.key, currency)).find((row) => row.piece === piece)
 
     if (known?.owned) return "owned"
-
-    // Written down before the payment: if its answer is lost, the next try
-    // sends the same one, and the bank applies it once.
-    const row = { piece, price: known?.price ?? price, transaction: known?.transaction ?? randomUUID(), owned: false }
-
-    if (!(await store.saveWardrobePiece(key, currency, row))) throw new Error("Store full")
-
     const rarity = WARDROBE_RARITIES[rarityOfPiece(piece)!].name
-    const { result } = await bank.pay(
-      roy,
-      discordId!,
-      row.price,
-      `Pixel Siege : ${nameOfPiece(piece)} (${rarity})${whole ? ` · skin ${whole}` : ""}`,
-      row.transaction,
-    )
 
-    log("wardrobe purchase", { discord: discordId, piece, price: row.price, result })
+    // The pending row is the order of the purchase protocol: written down
+    // before the bank is asked, sent again with its transaction if its answer
+    // is lost, dropped when the bank refuses.
+    const paid = await bank.settle(player, {
+      price: known?.price ?? price,
+      reason: `Pixel Siege : ${nameOfPiece(piece)} (${rarity})${whole ? ` · skin ${whole}` : ""}`,
+      transaction: known?.transaction ?? null,
+      remember: async (transaction) => {
+        if (!(await store.saveWardrobePiece(player.key, currency, { piece, price: known?.price ?? price, transaction, owned: false }))) throw new Error(
+          "Store full",
+        )
+      },
+      forget: () => store.dropWardrobePiece(player.key, currency, piece),
+    })
 
-    if (result === "paid") {
-      await store.saveWardrobePiece(key, currency, { ...row, owned: true })
+    log("wardrobe purchase", { discord: player.discordId, piece, price: known?.price ?? price, result: paid.result })
+
+    if (paid.result === "paid") {
+      await store.saveWardrobePiece(player.key, currency, { piece, price: known?.price ?? price, transaction: paid.transaction, owned: true })
       return "paid"
     }
 
-    await store.dropWardrobePiece(key, currency, piece)
-    return result === "insufficient" ? "insufficient" : "unknown-player"
+    return paid.result === "insufficient" ? "insufficient" : "unknown-player"
   }
 
   /**
    * The pieces still missing, each with its share off. The whole skin or
    * nothing: the balance is read first, so a skin is never left half bought.
    */
-  async function buyOutfit(roy: RoyConfig, player: Player, collection: string, number: unknown): Promise<WardrobePurchase | null> {
+  const buyOutfit = async (player: Player, collection: string, number: unknown): Promise<WardrobePurchase | null> => {
     const outfit = outfitOf(collection, number)
 
     if (!outfit) return null
@@ -199,12 +123,12 @@ export function createWardrobeApi(
 
     if (missing.length === 0) return "owned"
 
-    const balance = await bank.balanceOf(roy, player.discordId!).catch(() => null)
+    const balance = await bank.balanceOf(player.discordId!)
 
     if (balance !== null && balance < price) return "insufficient"
 
     for (const piece of missing) {
-      const result = await buy(roy, player, piece, outfitPiecePrice(piece), outfit.name)
+      const result = await buy(player, piece, outfitPiecePrice(piece), outfit.name)
 
       if (result === "insufficient" || result === "unknown-player") return result
     }
@@ -213,7 +137,7 @@ export function createWardrobeApi(
   }
 
   /** The gift taken: every piece of its skin is the player's from then on, and the gift is kept as taken. */
-  async function takeGift({ key, discordId }: Player, gift: string): Promise<boolean> {
+  const takeGift = async ({ key, discordId }: Player, gift: string): Promise<boolean> => {
     const outfit = outfitByKey(gift)
 
     // Only the player's own gift, still to take, is taken.
@@ -231,30 +155,13 @@ export function createWardrobeApi(
     return true
   }
 
-  /** The fields of the order sent, `null` when it is not a JSON object. */
-  async function orderOf(request: IncomingMessage): Promise<Record<string, unknown> | null> {
-    try {
-      const order: unknown = JSON.parse((await readBody(request)) ?? "")
-
-      return order && typeof order === "object" && !Array.isArray(order) ? (order as Record<string, unknown>) : null
-    } catch {
-      return null
-    }
-  }
-
-  async function answer(request: IncomingMessage, response: ServerResponse, pathname: string) {
-    const headers: Record<string, string> = { "Content-Type": "application/json", "Cache-Control": "no-store" }
-    const reply = (status: number, body?: object) => {
-      response.writeHead(status, headers).end(body && JSON.stringify(body))
-    }
-    let player = playerOf(request)
+  const answer = async (request: IncomingMessage, response: ServerResponse, pathname: string) => {
+    const headers: Record<string, string> = {}
+    const reply = replyWith(response, headers)
+    let player = playerOf(request, userOf, signInConfigured)
 
     if (pathname === "/api/wardrobe" && request.method === "GET") {
-      if (!player && !signInConfigured) {
-        const id = randomBytes(16).toString("hex")
-        headers["Set-Cookie"] = `${PLAYER_COOKIE}=${id}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${PLAYER_SECONDS}`
-        player = { key: `anonymous:${id}`, discordId: null }
-      }
+      if (!player && !signInConfigured) player = freshPlayer(headers)
 
       return player ? reply(200, await account(player)) : reply(401)
     }
@@ -271,10 +178,7 @@ export function createWardrobeApi(
         return reply(415)
       }
 
-      const { look, portrait } = ((await orderOf(request)) ?? {}) as {
-        look?: unknown
-        portrait?: unknown
-      }
+      const { look, portrait } = (await bodyIn(request)) ?? {}
       const pieces =
         look && typeof look === "object" && !Array.isArray(look)
           ? Object.fromEntries(Object.entries(look).filter(([, piece]) => typeof piece === "string"))
@@ -303,7 +207,7 @@ export function createWardrobeApi(
       return reply(204)
     }
 
-    const order = await orderOf(request)
+    const order = await bodyIn(request)
 
     if (!order) return reply(400)
 
@@ -315,18 +219,16 @@ export function createWardrobeApi(
         : typeof piece === "string" && piece !== ""
 
     if (!wellFormed) return reply(400)
-    if (!roy) return reply(403)
-    if (buying.has(player.key)) return reply(409)
-
-    buying.add(player.key)
+    if (!bank.selling) return reply(403)
+    if (!bank.enter(player)) return reply(409)
 
     try {
       if (given) return (await takeGift(player, gift as string)) ? reply(200, { result: "claimed" }) : reply(400)
 
-      const result = whole ? await buyOutfit(roy, player, collection as string, number) : await buy(roy, player, piece as string, piecePrice(piece as string))
+      const result = whole ? await buyOutfit(player, collection as string, number) : await buy(player, piece as string, piecePrice(piece as string))
       return result ? reply(200, { result }) : reply(400)
     } finally {
-      buying.delete(player.key)
+      bank.leave(player)
     }
   }
 

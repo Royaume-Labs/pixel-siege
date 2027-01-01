@@ -42,7 +42,7 @@ describe("WEAPONS", () => {
     })
     expect(byId.machette).toMatchObject({ dmg: 38, cd: 0.7 })
     expect(byId.katana).toMatchObject({ dmg: 55, cd: 0.75 })
-    expect(byId.hache).toMatchObject({ dmg: 70, cd: 1.1 })
+    expect(byId["battle-axe"]).toMatchObject({ dmg: 70, cd: 1.1 })
   })
 
   it("keeps the infinite melee ammunition as Infinity", () => {

@@ -27,7 +27,7 @@ export interface KnockbackPayloadConfig extends CapabilityConfig {
 }
 
 /** What a hit crosses on a body: bullets alone tear bodies, and only those with parts. */
-function woundOf(hit: Pick<HitDescriptor, "target" | "point" | "direction" | "damageType">) {
+const woundOf = (hit: Pick<HitDescriptor, "target" | "point" | "direction" | "damageType">) => {
   const { target, point, direction, damageType } = hit
 
   if (!target?.locateHit || !target.wound || !point || !direction) return null

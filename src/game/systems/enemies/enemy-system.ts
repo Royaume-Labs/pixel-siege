@@ -3,9 +3,10 @@ import { DIFFICULTIES } from "@/game/data/difficulties"
 import { ENEMY_TUNING } from "@/game/data/enemy-tuning"
 import { ACTOR_EVENTS, type ActorKilledEvent } from "@/game/entities/actor"
 import { Enemy } from "@/game/entities/enemy/enemy"
-import { KingZombie, TigerZombie, Zombie } from "@/game/entities/enemy/zombies/index"
+import { Zombie } from "@/game/entities/enemy/zombies/index"
 import { BOSS } from "@/game/data/boss"
 import { WAVES } from "@/game/data/waves"
+import { MOD_EFFECTS } from "@/game/data/mods"
 import { DAMAGE_TYPES, applyDamage, createDamageSource, resolveDamageAttacker } from "@/game/weapons/damage"
 import { modLevel } from "@/game/weapons/weapon-modifiers"
 import { createEnemyBehaviourRegistry, type BehaviourContext, type EnemyBehaviourRegistry } from "@/game/systems/enemies/enemy-behaviours"
@@ -16,10 +17,17 @@ import type { EventBus } from "@/game/core/event-bus"
 import type { Player } from "@/game/entities/player/player"
 import type { Vector3Like } from "@/game/entities/entity"
 import type { World } from "@/game/world/world"
+import type { Point } from "@/game/world/world-constants"
 
 export const ENEMY_EVENTS = Object.freeze({ SPAWNED: "enemy-spawned", KILLED: "enemy-killed", PLAYER_HURT: "enemy-hurt-player" })
 
-export type EnemyWorld = Pick<World, "collideCircle" | "rayWorld" | "heightAt" | "halfExtent" | "spawnManager">
+export type EnemyWorld = Pick<
+  World,
+  "collideCircle" | "rayWorld" | "heightAt" | "halfExtent" | "spawnManager" | "directionAt" | "reaches" | "walkableAt" | "map"
+> & {
+  directionsFrame?: () => void
+  knowsWays?: (target: Readonly<Point>) => boolean
+}
 
 export interface EnemySystemOptions {
   events: EventBus
@@ -32,6 +40,8 @@ export interface EnemySystemOptions {
   difficulty?: DifficultyDefinition
   registry?: EnemyRegistry
   behaviours?: EnemyBehaviourRegistry
+  /** A zombie that walks into a door of the map pushes it open; told where it stands. */
+  pushDoor?: (x: number, z: number) => void
 }
 
 const MAX_COLLISION_RADIUS = 1
@@ -42,12 +52,12 @@ const SUMMON_DISTANCE = 2
 const FIRST_ENEMY_ID = 1000
 
 /** Distance from `from` to a player; the downed ones are out of reach. */
-function range({ alive, position }: Player, from: Vector3Like) {
+const range = ({ alive, position }: Player, from: Vector3Like) => {
   return alive ? Math.hypot(position.x - from.x, position.z - from.z) : Infinity
 }
 
 /** The closest living player, any of them when all are down. */
-function nearest(players: readonly Player[], from: Vector3Like) {
+const nearest = (players: readonly Player[], from: Vector3Like) => {
   let best = players[0]!
 
   for (let i = 1; i < players.length; i++) {
@@ -55,6 +65,21 @@ function nearest(players: readonly Player[], from: Vector3Like) {
   }
 
   return best
+}
+
+/**
+ * A blow reached a player: `applied` is what got through, `damage` what was
+ * meant. A short invulnerability follows, and the player is told on their own
+ * bus: the stand-in of a player on another machine has one of its own, so
+ * what reaches it is told nowhere but there.
+ */
+export const hurtPlayer = (player: Player, applied: number, damage: number) => {
+  if (applied === 0) return false
+
+  player.invuln = ENEMY_TUNING.playerInvulnerability
+  player.hurtT = ENEMY_TUNING.playerHurtTime
+  player.events.emit(ENEMY_EVENTS.PLAYER_HURT, { damage })
+  return true
 }
 
 /**
@@ -75,6 +100,8 @@ export class EnemySystem {
   readonly #context: BehaviourContext
   readonly #away = { x: 0, z: 0 }
   readonly #velocity = { x: 0, z: 0 }
+  /** The way through the map of the enemy of the frame: filled for each of them, never made. */
+  readonly #field = { x: 0, z: 0 }
   /** The player the enemy of the frame goes for. */
   #target: Player | null = null
   readonly registry: EnemyRegistry
@@ -95,13 +122,18 @@ export class EnemySystem {
     this.#difficulty = options.difficulty ?? DIFFICULTIES.normal
     this.registry = options.registry ?? createEnemyRegistry()
     this.#behaviours = options.behaviours ?? createEnemyBehaviourRegistry()
-    this.#relocation = new EnemyRelocation({ world: options.world, random: options.random })
+    this.#relocation = new EnemyRelocation({
+      world: options.world,
+      random: options.random,
+      others: () => this.#enemies,
+    })
     const context = (this.#context = {
       enemy: null as unknown as Enemy,
       others: this.#enemies,
       away: this.#away,
       distance: 0,
       visible: false,
+      field: null,
       move: this.#velocity,
       dt: 0,
       random: options.random,
@@ -109,6 +141,11 @@ export class EnemySystem {
       summon: (kind, count) => this.#summon(context.enemy, kind, count),
     })
     this.#unsubscribe = options.events.on(ACTOR_EVENTS.KILLED, (event: ActorKilledEvent) => this.#onKilled(event))
+  }
+
+  /** The difficulty of the enemies to come; those already standing stay as they were made. */
+  setDifficulty(difficulty: DifficultyDefinition) {
+    this.#difficulty = difficulty
   }
 
   /** Live enemies. Dead ones leave at the end of the next update. */
@@ -159,6 +196,7 @@ export class EnemySystem {
 
     this.#removeDead()
     this.#relocation.tick(dt)
+    this.#options.world.directionsFrame?.()
 
     if (players.length) {
       for (const enemy of this.#enemies) {
@@ -223,9 +261,7 @@ export class EnemySystem {
 
     const player = nearest(players, enemy.position)
 
-    if (enemy instanceof KingZombie || enemy instanceof TigerZombie) {
-      enemy.knock = null
-    }
+    if (enemy.definition.boss) enemy.knock = null
 
     if (enemy.spawnT > 0) {
       enemy.spawnT -= dt
@@ -241,8 +277,12 @@ export class EnemySystem {
     away.x = x / distance
     away.z = z / distance
 
-    // Face the target (models look towards -Z).
-    let turn = Math.atan2(x, z) - enemy.yaw
+    const visible = player.alive && this.#sees(enemy, player)
+    const field =
+      visible && this.#options.world.spawnManager.walks(position.x, position.z, player.position.x, player.position.z) ? null : this.#way(enemy, player)
+
+    // Face the target, or the way when the map leads elsewhere (models look towards -Z).
+    let turn = (field ? Math.atan2(-field.x, -field.z) : Math.atan2(x, z)) - enemy.yaw
     turn = Math.atan2(Math.sin(turn), Math.cos(turn))
     // A boss at rest keeps the pose it was placed in.
     if (enemy instanceof Zombie && enemy.dormant) turn = 0
@@ -265,7 +305,8 @@ export class EnemySystem {
       const context = this.#context
       context.enemy = enemy
       context.distance = distance
-      context.visible = this.#sees(enemy, player)
+      context.visible = visible
+      context.field = field
       context.dt = dt
       this.#target = player
       enemy.state = "moving"
@@ -279,6 +320,23 @@ export class EnemySystem {
 
     const blocked = this.#move(enemy, move, dt, players)
     this.#relocation.watch(enemy, players, player, distance, blocked, dt)
+  }
+
+  /**
+   * The way through the map to a player the enemy cannot walk straight to, as
+   * the map knows one; `null` when it knows none, and the chase stays straight.
+   */
+  #way(
+    enemy: Enemy,
+    player: Player,
+  ): {
+    x: number
+    z: number
+  } | null {
+    const field = this.#field
+    const { position } = enemy
+
+    return this.#options.world.directionAt(position.x, position.z, player.position, field) ? field : null
   }
 
   /** A blow of the enemy of the frame, thrown by `strike`. */
@@ -395,6 +453,9 @@ export class EnemySystem {
     const wanted = Math.hypot(move.x, move.z) * dt
     const got = Math.hypot(position.x - fromX, position.z - fromZ)
 
+    // Only one that walks can push a door: a boss asleep on his seat does not.
+    if (wanted > 0.004 && !(enemy instanceof Zombie && enemy.dormant)) this.#options.pushDoor?.(position.x, position.z)
+
     if (wanted > 0.004 && got < wanted * 0.35) {
       enemy.stuckT += dt
 
@@ -410,7 +471,8 @@ export class EnemySystem {
     const limit = world.halfExtent - ENEMY_TUNING.worldMargin
     position.x = clamp(position.x, -limit, limit)
     position.z = clamp(position.z, -limit, limit)
-    position.y = support ?? world.heightAt(position.x, position.z)
+    // A boss asleep on his seat keeps the height he was set at: the seat stands over the floor.
+    if (!(enemy instanceof Zombie && enemy.dormant)) position.y = support ?? world.heightAt(position.x, position.z)
 
     // Catching on the world: leaning on a box, or sliding along one after a bump.
     return wanted > 0.004 && (hit || enemy.avoidT > 0)
@@ -440,16 +502,8 @@ export class EnemySystem {
 
   /** Hardened mod, then a short invulnerability. */
   #hurt(player: Player, amount: number, enemy: Enemy, damageType: string) {
-    const damage = amount * ENEMY_TUNING.hardenedDamageFactor ** modLevel(player.mods, "hardened")
-    const applied = applyDamage(player, damage, createDamageSource({ attacker: enemy, damageType }))
-
-    if (applied === 0) return false
-
-    player.invuln = ENEMY_TUNING.playerInvulnerability
-    player.hurtT = ENEMY_TUNING.playerHurtTime
-    // The machine of a stand-in tells its own player: the feedback is theirs.
-    if (player === this.#options.getPlayer()) this.#options.events.emit(ENEMY_EVENTS.PLAYER_HURT, { enemy, damage })
-    return true
+    const damage = amount * MOD_EFFECTS.hardened.damage ** modLevel(player.mods, "hardened")
+    return hurtPlayer(player, applyDamage(player, damage, createDamageSource({ attacker: enemy, damageType })), damage)
   }
 
   #onKilled({ actor, source }: { actor: unknown; source: unknown }) {
@@ -460,7 +514,10 @@ export class EnemySystem {
     const player = this.#options.getPlayer()
     const vampire = modLevel(player?.mods ?? [], "vampire")
 
-    if (player && vampire && resolveDamageAttacker(source as object | null) === player) player.heal(ENEMY_TUNING.vampireHeal * vampire)
+    if (player && vampire && resolveDamageAttacker(source) === player) {
+      player.heal(MOD_EFFECTS.vampire.heal * vampire)
+    }
+
     this.#options.events.emit(ENEMY_EVENTS.KILLED, { enemy: actor, score: actor.definition.score, corpseTime: ENEMY_TUNING.corpseTime })
   }
 }

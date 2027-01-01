@@ -10,7 +10,7 @@ import { pressFire, setup, type Context } from "@/game/systems/combat/combat-tes
 import { createEnemyRegistry } from "@/game/systems/enemies/enemy-registry"
 
 /** A zombie of the game standing at `x`, `z` metres ahead, `hp` points of health whole, awake and done with its spawn. */
-function zombie(
+const zombie = (
   kind: string,
   events: EventBus,
   {
@@ -22,7 +22,7 @@ function zombie(
     z?: number
     hp?: number
   } = {},
-) {
+) => {
   const enemy = createEnemyRegistry().create(kind, {
     id: 2,
     position: { x, y: 0, z },
@@ -48,7 +48,7 @@ const HEAD = aimAt(1.64)
 const BODY = aimAt(0.95)
 const LEGS = aimAt(0.5)
 
-function shoot(ctx: Context, times: number, pitch: number) {
+const shoot = (ctx: Context, times: number, pitch: number) => {
   ctx.player.pitch = pitch
 
   for (let shot = 0; shot < times; shot++) {

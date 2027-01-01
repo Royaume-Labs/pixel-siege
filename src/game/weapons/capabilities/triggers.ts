@@ -10,7 +10,7 @@
  * cooldown exactly like the `tryFire()`.
  */
 
-import type { TriggerInput, TriggerState } from "@/game/weapons/types"
+import type { CapabilityDescriptor, TriggerInput, TriggerState } from "@/game/weapons/types"
 
 /** One shot per press. */
 export const tapTrigger = Object.freeze({
@@ -23,6 +23,34 @@ export const tapTrigger = Object.freeze({
 export const automaticTrigger = Object.freeze({
   fire(_state: TriggerState, input: TriggerInput) {
     return input.held ? 1 : 0
+  },
+})
+
+/**
+ * Bursts of `count` shots a press, each asked for at the weapon's cadence:
+ * the burst spends itself as the shots go, counted on the weapon, and ends
+ * as soon as the trigger is let go. Once spent, `reset` seconds pass before
+ * another press starts one.
+ */
+export const burstTrigger = Object.freeze({
+  fire(state: TriggerState, input: TriggerInput, config: CapabilityDescriptor) {
+    const dt = input.dt ?? 0
+    state.rest = Math.max(0, (state.rest ?? 0) - dt)
+
+    // A shot went since the last frame: one less to ask for in the burst under way; spent, the rest begins.
+    if (state.burstLeft && state.burstFired !== state.shots) {
+      state.burstFired = state.shots
+      state.burstLeft -= 1
+      if (!state.burstLeft) state.rest = Number(config.reset ?? 0.2)
+    }
+
+    if (!input.held) state.burstLeft = 0
+    if (state.burstLeft) return 1
+    if (!input.pressed || state.rest > 0) return 0
+
+    state.burstLeft = Number(config.count ?? 3)
+    state.burstFired = state.shots ?? 0
+    return 1
   },
 })
 
@@ -63,4 +91,4 @@ export const knifeTrigger = Object.freeze({
 })
 
 /** Built-in trigger capabilities, keyed by capability id. */
-export const BUILTIN_TRIGGERS = Object.freeze({ tap: tapTrigger, automatic: automaticTrigger, knife: knifeTrigger })
+export const BUILTIN_TRIGGERS = Object.freeze({ tap: tapTrigger, automatic: automaticTrigger, knife: knifeTrigger, burst: burstTrigger })

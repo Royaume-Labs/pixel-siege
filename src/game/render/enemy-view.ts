@@ -3,17 +3,20 @@
  * the model. Read-only over the objects it is given.
  */
 import * as THREE from "three"
-import { clone as cloneSkinned } from "three/examples/jsm/utils/SkeletonUtils.js"
 
 import type { ZombieSpec } from "@/game/data/zombies/index"
+import { filedAssetId } from "@/game/render/asset-registry"
+import { loadFailed, type LoadFailures } from "@/game/render/failed-load"
 import { GoreEffects } from "@/game/render/gore-effects"
 import { HealthBarPaints, HealthBarView } from "@/game/render/health-bar-view"
 import { FlashPaints, HitReaction } from "@/game/render/hit-reaction"
 import { mergeStatic } from "@/game/render/merge-static"
-import type { GltfResource } from "@/game/render/model-loader"
+import { instanceOf } from "@/game/render/model-loader"
+import { drawingCanvas } from "@/game/render/page"
 import { QUALITY, type Quality, type ZombieAnimation } from "@/game/render/quality"
 import { ramp, SpawnEffects } from "@/game/render/spawn-effects"
 import { ZombieAnimator, type WoundSource } from "@/game/render/zombie-animator"
+import type { ModelInstance, ModelSource } from "@/game/render/model-factory"
 
 /** Seconds a dead zombie stays, when its death clip does not tell. */
 const CORPSE_TIME = 1.8
@@ -51,9 +54,6 @@ export interface EnemyViewSource {
   }
 }
 
-/** Model of a kind, as a browser loads it. */
-type ModelLoad = (kind: string) => Promise<GltfResource>
-
 /** Where someone stands on the ground: the player a cadence is measured from, a zombie it is measured to. */
 type Standing = {
   x: number
@@ -61,8 +61,8 @@ type Standing = {
 }
 
 export interface EnemyViewOptions {
-  /** Model of a kind; absent without a browser, boxes stand in. */
-  load?: ModelLoad
+  /** The models of the game; absent without a browser, boxes stand in. */
+  models?: ModelSource
   heightAt: (x: number, z: number) => number
 }
 
@@ -92,7 +92,7 @@ interface View {
 }
 
 /** The stand-in digs its way out, `p` going from 0 to 1. */
-function climb({ box, height }: View, p: number) {
+const climb = ({ box, height }: View, p: number) => {
   if (!box) return
 
   box.position.y = -height * 1.3 * (1 - ramp(p, 0.1, 0.9))
@@ -100,16 +100,19 @@ function climb({ box, height }: View, p: number) {
   box.rotation.z = Math.sin(p * 28) * 0.18 * (1 - p)
 }
 
-export class EnemyView {
+export class EnemyView implements LoadFailures {
   readonly group = new THREE.Group()
   readonly effects = new SpawnEffects()
   readonly gore = new GoreEffects()
+  loadError: unknown = null
   #options: EnemyViewOptions
   #views = new Map<number, View>()
-  /** Models of the kinds asked for: `null` until one is in, for good when it failed. */
-  #models = new Map<string, GltfResource | null>()
+  /** The model of each kind asked for, its cubes joined once: `null` until one is in, for good when it failed. */
+  #models = new Map<string, ModelInstance | null>()
   /** Loads under way, by kind: whoever asks while one runs waits for the same. */
-  #pending = new Map<string, Promise<GltfResource | null>>()
+  #pending = new Map<string, Promise<ModelInstance | null>>()
+  /** What joining the cubes of the models made: the view's to free. */
+  #joined: THREE.BufferGeometry[] = []
   #seen = new Set<number>()
   #box = new THREE.BoxGeometry(1, 1, 1)
   #bars = new HealthBarPaints()
@@ -186,15 +189,15 @@ export class EnemyView {
    * not in the middle of a fight. Resolves once each was tried; one that
    * fails keeps its boxes, as it would have.
    */
-  async preload(kinds: readonly string[]): Promise<void> {
-    const { load } = this.#options
+  async preload(kinds: readonly string[]) {
+    const { models } = this.#options
 
-    if (!load) return
+    if (!models) return
 
     const loads: Promise<unknown>[] = []
 
     for (const kind of kinds) {
-      if (!this.#models.get(kind)) loads.push(this.#fetch(kind, load))
+      if (!this.#models.get(kind)) loads.push(this.#fetch(kind))
     }
 
     await Promise.all(loads)
@@ -214,6 +217,9 @@ export class EnemyView {
     for (const material of this.#materials.values()) material.dispose()
 
     this.#materials.clear()
+
+    for (const model of this.#models.values()) model?.dispose()
+    for (const geometry of this.#joined) geometry.dispose()
   }
 
   #create(enemy: EnemyViewSource) {
@@ -260,19 +266,17 @@ export class EnemyView {
 
   /** Swaps the box for the model, as soon as it is loaded. */
   #dress(view: View, kind: string) {
-    const { load } = this.#options
+    if (!this.#options.models) return
 
-    if (!load) return
+    const model = this.#models.get(kind)
 
-    const loaded = this.#models.get(kind)
-
-    if (loaded) return this.#attach(view, loaded)
+    if (model) return this.#attach(view, model)
     // In flight, or failed for good: the box stays until the model comes, or for the run.
-    if (!this.#models.has(kind)) this.#fetch(kind, load)
+    if (!this.#models.has(kind)) this.#fetch(kind)
   }
 
   /** The model of a kind once it was tried: joined once, and shared by all who ask while it loads. */
-  #fetch(kind: string, load: ModelLoad): Promise<GltfResource | null> {
+  #fetch(kind: string): Promise<ModelInstance | null> {
     const flight = this.#pending.get(kind)
 
     if (flight) return flight
@@ -282,24 +286,29 @@ export class EnemyView {
     // Asked for already: the model is in, or it failed for good.
     if (known !== undefined) return Promise.resolve(known)
 
+    const { models } = this.#options
+
+    if (!models) return Promise.resolve(null)
+
     this.#models.set(kind, null)
-    const promise = load(kind)
-      .then((gltf) => {
+    const promise = models
+      .create(filedAssetId(`enemies/${kind}`))
+      .then((model) => {
         // A zombie comes as a hundred cubes: one draw call each, for each of
         // them in the horde. Its cubes are joined group by group, once.
-        mergeStatic(gltf.scene, gltf.animations ?? [])
-        this.#models.set(kind, gltf)
+        this.#joined.push(...mergeStatic(model.object, model.animations))
+        this.#models.set(kind, model)
 
         for (const other of this.#views.values()) {
           if (other.box && other.group.userData.kind === kind) {
-            this.#attach(other, gltf)
+            this.#attach(other, model)
           }
         }
 
-        return gltf
+        return model
       })
       .catch((error: unknown) => {
-        console.warn(error)
+        loadFailed(this, `the ${kind} zombie`, error)
         return null
       })
       .finally(() => this.#pending.delete(kind))
@@ -308,8 +317,8 @@ export class EnemyView {
     return promise
   }
 
-  #attach(view: View, gltf: GltfResource) {
-    const object = cloneSkinned(gltf.scene)
+  #attach(view: View, model: ModelInstance) {
+    const { object, animations } = instanceOf(model)
     object.traverse((node) => {
       const mesh = node as THREE.Mesh
 
@@ -322,7 +331,7 @@ export class EnemyView {
     if (view.box) view.body.remove(view.box)
     view.box = null
     view.body.add(object)
-    view.zombie = new ZombieAnimator(object, gltf.animations ?? [], view.source.definition as ZombieSpec, view.source)
+    view.zombie = new ZombieAnimator(object, animations, view.source.definition as ZombieSpec, view.source)
   }
 
   #animate(view: View, enemy: EnemyViewSource, dt: number, follow: boolean) {
@@ -411,12 +420,15 @@ export class EnemyView {
       return
     }
 
-    // The texture needs a canvas: without a browser the mark stays off.
-    if (!view.mark && typeof document !== "undefined") {
-      const mark = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.#markTexture(), depthTest: false, depthWrite: false, transparent: true, fog: false }))
-      mark.renderOrder = 30
-      view.group.add(mark)
-      view.mark = mark
+    // The texture needs a canvas: without a page the mark stays off.
+    if (!view.mark) {
+      const paint = this.#markTexture()
+      if (paint) {
+        const mark = new THREE.Sprite(new THREE.SpriteMaterial({ map: paint, depthTest: false, depthWrite: false, transparent: true, fog: false }))
+        mark.renderOrder = 30
+        view.group.add(mark)
+        view.mark = mark
+      }
     }
 
     if (!view.mark) return
@@ -431,10 +443,11 @@ export class EnemyView {
   #markTexture() {
     if (this.#markPaint) return this.#markPaint
 
-    const canvas = document.createElement("canvas")
-    canvas.width = 64
-    canvas.height = 96
-    const context = canvas.getContext("2d")!
+    const drawn = drawingCanvas(64, 96)
+
+    if (!drawn) return null
+
+    const { canvas, context } = drawn
     context.fillStyle = "#ff5a2a"
     context.strokeStyle = "#1a0d0a"
     context.lineWidth = 6

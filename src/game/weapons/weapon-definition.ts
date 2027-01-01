@@ -30,13 +30,13 @@ const NUMBER_FIELDS: readonly Exclude<keyof WeaponStats, "auto" | "sfx" | "color
   "reload",
 ])
 
-function assertNonEmptyString(value: unknown, label: string) {
+const assertNonEmptyString = (value: unknown, label: string) => {
   if (typeof value !== "string" || value.length === 0) {
     throw new TypeError(`${label} must be a non-empty string`)
   }
 }
 
-function assertCapabilityDescriptor(descriptor: CapabilityDescriptor, label: string) {
+const assertCapabilityDescriptor = (descriptor: CapabilityDescriptor, label: string) => {
   if (!descriptor || typeof descriptor !== "object") {
     throw new TypeError(`${label} must be a capability descriptor object`)
   }
@@ -47,7 +47,7 @@ function assertCapabilityDescriptor(descriptor: CapabilityDescriptor, label: str
 /**
  * Normalize the payload configuration to an ordered, non-empty list.
  */
-export function normalizePayloads(payload?: CapabilityDescriptor | readonly CapabilityDescriptor[] | null): readonly CapabilityDescriptor[] {
+export const normalizePayloads = (payload?: CapabilityDescriptor | readonly CapabilityDescriptor[] | null): readonly CapabilityDescriptor[] => {
   if (payload === undefined || payload === null) {
     return [{ type: "damage" }]
   }
@@ -70,7 +70,7 @@ export function normalizePayloads(payload?: CapabilityDescriptor | readonly Capa
  *
  * @returns Frozen weapon definition.
  */
-export function defineWeapon(config: WeaponConfig): WeaponDefinition {
+export const defineWeapon = (config: WeaponConfig): WeaponDefinition => {
   if (!config || typeof config !== "object") {
     throw new TypeError("Weapon definition must be an object")
   }

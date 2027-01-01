@@ -18,7 +18,7 @@ export interface TableDelta {
 
 export type WorldDelta = Partial<Record<TableName, TableDelta>>
 
-export function emptyState(): WorldState {
+export const emptyState = (): WorldState => {
   return {
     players: {},
     enemies: {},
@@ -29,7 +29,7 @@ export function emptyState(): WorldState {
 }
 
 /** A row never loses a field, so changed fields are enough. */
-export function diffState(from: WorldState, to: WorldState): WorldDelta {
+export const diffState = (from: WorldState, to: WorldState): WorldDelta => {
   const delta: WorldDelta = {}
 
   for (const name of TABLES) {
@@ -76,7 +76,7 @@ export function diffState(from: WorldState, to: WorldState): WorldDelta {
   return delta
 }
 
-export function applyDelta(state: WorldState, delta: WorldDelta): WorldState {
+export const applyDelta = (state: WorldState, delta: WorldDelta): WorldState => {
   const next = { ...state }
 
   for (const name of TABLES) {

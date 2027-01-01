@@ -1,7 +1,8 @@
 import type { ZombieAttack, ZombieSpec } from "@/game/data/zombies/index"
 import { MAX_HIT_SHARE } from "@/game/data/zombies/spawn-rules"
 import type { ActorDamageSource } from "@/game/entities/actor"
-import { Enemy, type EnemyOptions } from "@/game/entities/enemy/enemy"
+import { Enemy } from "@/game/entities/enemy/enemy"
+import type { Row } from "@/game/net/world-delta"
 import type { SavedEnemy } from "@/shared/types/saved-run"
 
 /**
@@ -17,19 +18,23 @@ export abstract class Zombie extends Enemy {
   attackName = ""
   #elapsed = 0
 
-  constructor(options: EnemyOptions) {
-    super(options)
+  /** Most of its health one weapon hit takes from a zombie, whoever counts the hit. */
+  maxHit() {
+    return this.maxHp * MAX_HIT_SHARE
   }
 
   /** Nothing a player does drops a zombie in one hit. */
-  override isAttacked(damage: number, source: ActorDamageSource = null) {
-    return super.isAttacked(source ? Math.min(damage, this.maxHp * MAX_HIT_SHARE) : damage, source)
+  protected override takeHit(damage: number, source: ActorDamageSource = null) {
+    return super.takeHit(source ? Math.min(damage, this.maxHit()) : damage, source)
   }
 
   /** Asleep until a player comes near: only bosses are. */
   get dormant() {
     return false
   }
+
+  /** Get up. A boss asleep on its seat rises as its own; a zombie was never asleep. */
+  wake() {}
 
   /** Planted: neither walks nor turns. */
   get rooted() {
@@ -109,5 +114,13 @@ export abstract class Zombie extends Enemy {
   /** The blow named `clip`, among those this zombie plays now; `null` when it is none of theirs. */
   protected blowOf(clip: string): ZombieAttack | null {
     return this.attacks().find(({ clip: name }) => name === clip) ?? null
+  }
+
+  /** Blows started so far, and the one under way by its name: a boss at none is still asleep. */
+  override follow(row: Row) {
+    super.follow(row)
+
+    this.attackSeq = Number(row.attackSeq) || 0
+    this.attackName = String(row.attackName ?? "")
   }
 }

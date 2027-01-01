@@ -1,29 +1,11 @@
 import { describe, expect, it } from "vitest"
-import { EventBus } from "@/game/core/event-bus"
 import { COMBAT_TUNING } from "@/game/data/weapon-profiles"
 import type { WeaponRuntime } from "@/game/weapons/weapon-runtime"
-import { Player } from "@/game/entities/player/player"
 import { PLAYER_LOOK } from "@/game/entities/player/player-state"
 import { INPUT_ACTIONS } from "@/game/systems/input/input-bindings"
-import { createStubInput } from "@/game/systems/player/player-test-world"
-import { CombatSystem } from "@/game/systems/combat/combat-system"
 import { createEnemy, setup, pressFire, holdFire, releaseFire } from "@/game/systems/combat/combat-test-helper"
 
 describe("CombatSystem", () => {
-  it("validates its dependencies", () => {
-    const events = new EventBus()
-    const player = new Player({ id: 1, events })
-    const input = createStubInput()
-
-    expect(() => new CombatSystem()).toThrow(TypeError)
-    // @ts-expect-error invalid dependencies on purpose
-    expect(() => new CombatSystem({ input })).toThrow(/player/)
-    // @ts-expect-error invalid dependencies on purpose
-    expect(() => new CombatSystem({ player })).toThrow(/input/)
-    // @ts-expect-error invalid dependencies on purpose
-    expect(() => new CombatSystem({ player, input })).toThrow(/registry/)
-  })
-
   it("initialises the movement speed multiplier from the equipped weapon", () => {
     const heavy = setup({
       weapons: ["heavy-machine-gun"],
@@ -124,6 +106,106 @@ describe("CombatSystem", () => {
       pressFire(ctx)
 
       expect(ctx.player.weaponry.fireCd).toBeCloseTo(0.068 / 1.18)
+    })
+  })
+
+  describe("fire mods", () => {
+    const mount = (ctx: ReturnType<typeof setup>, fire: string) => {
+      ctx.player.weaponry.current!.attachments = { fire }
+    }
+
+    it("turns an automatic weapon into bursts of three at its cadence, one press a burst, then a rest", () => {
+      const ctx = setup({
+        weapons: ["smg"],
+      })
+      mount(ctx, "burst-selector")
+
+      pressFire(ctx, 0.01)
+      expect(ctx.fired).toHaveLength(1)
+      expect(ctx.player.weaponry.current!.mag).toBe(31)
+
+      holdFire(ctx, 0.01)
+      expect(ctx.fired).toHaveLength(1)
+      holdFire(ctx, 0.06)
+      expect(ctx.fired).toHaveLength(2)
+      holdFire(ctx, 0.07)
+      expect(ctx.fired).toHaveLength(3)
+      expect(ctx.player.weaponry.current!.mag).toBe(29)
+
+      // The burst is spent: held, nothing more comes; a press inside the rest starts nothing.
+      holdFire(ctx, 0.2)
+      expect(ctx.fired).toHaveLength(3)
+      releaseFire(ctx)
+      pressFire(ctx, 0.05)
+      expect(ctx.fired).toHaveLength(3)
+
+      pressFire(ctx, 0.3)
+      expect(ctx.fired).toHaveLength(4)
+      expect(ctx.player.weaponry.current!.mag).toBe(28)
+    })
+
+    it("stops a burst as soon as the trigger is let go", () => {
+      const ctx = setup({
+        weapons: ["smg"],
+      })
+      mount(ctx, "burst-selector")
+
+      pressFire(ctx, 0.01)
+      ctx.system.update(0.1)
+      holdFire(ctx, 0.1)
+      holdFire(ctx, 0.1)
+
+      expect(ctx.fired).toHaveLength(1)
+    })
+
+    it("lets a pressed weapon fire as long as the trigger is held, bucking a quarter more", () => {
+      const ctx = setup({
+        weapons: ["pistol"],
+      })
+      mount(ctx, "trigger-job")
+
+      pressFire(ctx)
+
+      expect(ctx.player.recoil).toBeCloseTo(0.05 * 1.25 * COMBAT_TUNING.recoilVisualFactor)
+      ctx.player.weaponry.fireCd = 0
+      holdFire(ctx, 0.05)
+      expect(ctx.fired).toHaveLength(2)
+      expect(ctx.player.weaponry.current!.mag).toBe(10)
+    })
+
+    it("recoils by half on a rested shot and by a sixth more on the ones that follow within a second", () => {
+      const ctx = setup({
+        weapons: ["pistol"],
+      })
+      mount(ctx, "match-trigger")
+
+      pressFire(ctx)
+      expect(ctx.player.recoil).toBeCloseTo(0.05 * 0.5 * COMBAT_TUNING.recoilVisualFactor)
+
+      ctx.player.weaponry.fireCd = 0
+      pressFire(ctx, 0.1)
+      expect(ctx.player.recoil).toBeCloseTo(0.05 * (0.5 + 1.15) * COMBAT_TUNING.recoilVisualFactor)
+
+      // A second without firing: rested again.
+      ctx.player.weaponry.fireCd = 0
+      pressFire(ctx, 1)
+      expect(ctx.player.recoil).toBeCloseTo(0.05 * (0.5 + 1.15 + 0.5) * COMBAT_TUNING.recoilVisualFactor)
+      releaseFire(ctx)
+    })
+
+    it("leaves the trigger and the recoil of a weapon whole when none is mounted", () => {
+      const ctx = setup({
+        weapons: ["pistol"],
+      })
+      mount(ctx, "nowhere")
+
+      pressFire(ctx)
+      expect(ctx.fired).toHaveLength(1)
+      expect(ctx.player.recoil).toBeCloseTo(0.05 * COMBAT_TUNING.recoilVisualFactor)
+      ctx.player.weaponry.fireCd = 0
+      holdFire(ctx, 0.05)
+      expect(ctx.fired).toHaveLength(1)
+      releaseFire(ctx)
     })
   })
 
@@ -361,20 +443,6 @@ describe("CombatSystem", () => {
 
       enemy.alive = false
       expect(ctx.system.collectEnemyViews()[0].dead).toBe(true)
-    })
-
-    it("accepts plain targets exposing position only", () => {
-      const ctx = setup({
-        enemies: [
-          {
-            position: { x: 4, y: 5, z: 6 },
-          },
-        ],
-      })
-
-      const views = ctx.system.collectEnemyViews()
-
-      expect(views[0]).toMatchObject({ x: 4, y: 5, z: 6, radius: 0.4, height: 1.8 })
     })
 
     it("resets its per-shot state", () => {

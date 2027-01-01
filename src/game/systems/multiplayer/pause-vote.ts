@@ -2,6 +2,7 @@
  * Who sits in their pause menu. As in Black Ops II, the run stops once
  * everybody does: nobody is left to play it.
  */
+import { seatOf } from "@/game/net/seats"
 
 export interface PauseVote {
   /** The local player opens or leaves their pause menu. */
@@ -15,7 +16,7 @@ export interface PauseVote {
   frozen(others: readonly { id: number }[]): boolean
 }
 
-export function createPauseVote(): PauseVote {
+export const createPauseVote = (): PauseVote => {
   const away = new Set<number>()
   let local = false
 
@@ -27,6 +28,6 @@ export function createPauseVote(): PauseVote {
       return local
     },
     // Alone, a pause is a pause: nothing to agree on.
-    frozen: (others) => local && others.length > 0 && others.every(({ id }) => away.has(id - 1)),
+    frozen: (others) => local && others.length > 0 && others.every(({ id }) => away.has(seatOf(id))),
   }
 }

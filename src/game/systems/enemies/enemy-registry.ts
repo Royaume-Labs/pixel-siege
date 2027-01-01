@@ -90,7 +90,7 @@ export class EnemyRegistry {
 }
 
 /** Registry holding every zombie. */
-export function createEnemyRegistry() {
+export const createEnemyRegistry = () => {
   const registry = new EnemyRegistry()
 
   for (const [id, definition] of Object.entries(ZOMBIES)) {

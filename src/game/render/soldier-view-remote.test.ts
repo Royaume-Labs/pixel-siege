@@ -17,7 +17,7 @@ afterAll(() => {
 
 const standIn = () => new Player({ id: 2, events: new EventBus() })
 
-async function remoteView() {
+const remoteView = async () => {
   const view = new SoldierView({ modelFactory: pipeline.modelFactory, remote: true })
   await view.load()
   return view

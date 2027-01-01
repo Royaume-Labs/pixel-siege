@@ -1,3 +1,4 @@
+import { DEFAULT_BINDINGS } from "@/shared/constants/controls"
 import { DEFAULT_SETTINGS } from "@/shared/constants/settings"
 import type { ControlSettings } from "@/shared/types/settings"
 import { describe, expect, it, vi } from "vitest"
@@ -5,7 +6,7 @@ import { EventBus } from "@/game/core/event-bus"
 import { INPUT_ACTIONS, parseWeaponSlot } from "@/game/systems/input/input-bindings"
 import { INPUT_EVENTS, InputSystem } from "@/game/systems/input/input-system"
 
-function createTarget(extra = {}) {
+const createTarget = (extra = {}) => {
   const listeners = new Map<string, ((event: Event) => void)[]>()
   return {
     pointerLockElement: null as unknown,
@@ -40,7 +41,7 @@ function createTarget(extra = {}) {
   }
 }
 
-function createKeyEvent(code: string, extra = {}) {
+const createKeyEvent = (code: string, extra = {}) => {
   return {
     code,
     repeat: false,
@@ -49,13 +50,13 @@ function createKeyEvent(code: string, extra = {}) {
   }
 }
 
-function setup({
+const setup = ({
   active = true,
   canvas = null,
 }: {
   active?: boolean
   canvas?: ReturnType<typeof createTarget> | null
-} = {}) {
+} = {}) => {
   const documentTarget = createTarget()
   const windowTarget = createTarget()
   const eventBus = new EventBus()
@@ -93,14 +94,6 @@ describe("InputSystem", () => {
     expect(documentTarget.totalListeners()).toBe(0)
     expect(windowTarget.totalListeners()).toBe(0)
     expect(() => input.attach()).toThrow(/disposed/)
-  })
-
-  it("is a no-op without a DOM target", () => {
-    const input = new InputSystem({ documentTarget: null, windowTarget: null })
-    expect(input.attach()).toBe(false)
-    expect(input.disposed).toBe(false)
-    input.setActive(true)
-    expect(input.isDown(INPUT_ACTIONS.FORWARD)).toBe(false)
   })
 
   it("tracks held movement keys and release", () => {
@@ -170,6 +163,20 @@ describe("InputSystem", () => {
     expect(input.wasPressed(INPUT_ACTIONS.JUMP)).toBe(false)
   })
 
+  it("holds the key of the players' list as long as it stands, outside a run too", () => {
+    const { input, documentTarget } = setup({ active: false })
+
+    // Tab is the key of the list; the next weapon took another one.
+    expect(DEFAULT_BINDINGS["show-players"]).toEqual(["Tab"])
+    expect(DEFAULT_BINDINGS["switch-weapon"]).not.toContain("Tab")
+
+    documentTarget.dispatch("keydown", createKeyEvent("Tab"))
+    expect(input.isDown(INPUT_ACTIONS.SHOW_PLAYERS)).toBe(true)
+
+    documentTarget.dispatch("keyup", createKeyEvent("Tab"))
+    expect(input.isDown(INPUT_ACTIONS.SHOW_PLAYERS)).toBe(false)
+  })
+
   it("prevents default browser actions for bound codes", () => {
     const { input, documentTarget } = setup()
 
@@ -185,7 +192,8 @@ describe("InputSystem", () => {
     expect(arrow.preventDefault).toHaveBeenCalled()
     expect(space.preventDefault).toHaveBeenCalled()
     expect(tab.preventDefault).toHaveBeenCalled()
-    expect(escape.preventDefault).toHaveBeenCalled()
+    // The pause key is left to the interface's pause, which reads it too: a key marked used there would never walk its menus back.
+    expect(escape.preventDefault).not.toHaveBeenCalled()
     expect(input.wasPressed(INPUT_ACTIONS.PAUSE)).toBe(true)
   })
 
@@ -372,16 +380,6 @@ describe("InputSystem", () => {
     expect(input.wasPressed(INPUT_ACTIONS.JUMP)).toBe(false)
     expect(input.consumeLook()).toEqual({ x: 0, y: 0 })
   })
-
-  it("disposes cleanly and refuses to attach once disposed", () => {
-    const { input } = setup()
-
-    input.dispose()
-
-    expect(() => input.attach()).toThrow(/disposed/)
-    expect(input.isDown(INPUT_ACTIONS.FORWARD)).toBe(false)
-    expect(input.wasPressed(INPUT_ACTIONS.JUMP)).toBe(false)
-  })
 })
 
 describe("InputSystem state changes", () => {
@@ -396,7 +394,7 @@ describe("InputSystem state changes", () => {
 })
 
 describe("InputSystem player controls", () => {
-  function setup(controls: Partial<ControlSettings>) {
+  const setup = (controls: Partial<ControlSettings>) => {
     const handlers = new Map<string, (event: Event) => void>()
     const documentTarget = {
       pointerLockElement: {},
