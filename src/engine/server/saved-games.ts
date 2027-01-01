@@ -2,7 +2,6 @@ import { useSyncExternalStore } from "react"
 import { parseSavedGame, type SavedGame } from "@/shared/types/saved-game"
 
 const KEY = "pixel-siege:saved-games"
-const MAX_LISTED = 8
 const listeners = new Set<() => void>()
 
 /** What this browser remembers of a game; the server keeps the rest. */
@@ -26,29 +25,33 @@ const read = () => {
   }
 }
 
+const isEntry = (value: unknown): value is SaveEntry =>
+  typeof value === "object" && value !== null && "id" in value && typeof value.id === "string" && "savedAt" in value && Number.isFinite(value.savedAt)
+
+/** The save the player holds, alone: a storage of before kept several, the latest first, and its first is the one held. */
 export const parseSaveEntries = (text: string): SaveEntry[] => {
   try {
     const list: unknown = JSON.parse(text)
 
     if (!Array.isArray(list)) return []
 
-    return (list as SaveEntry[]).filter((entry) => typeof entry?.id === "string" && Number.isFinite(entry.savedAt))
+    const entry: unknown = list[0]
+    return isEntry(entry) ? [entry] : []
   } catch {
     return []
   }
 }
 
-const write = (entries: SaveEntry[]) => {
+/** The one entry the browser keeps, or none: what is written takes the place of what was. */
+const write = (entry: SaveEntry | null) => {
   try {
-    window.localStorage.setItem(KEY, JSON.stringify(entries.slice(0, MAX_LISTED)))
+    window.localStorage.setItem(KEY, JSON.stringify(entry ? [entry] : []))
   } catch {
     return
   }
 
   for (const listener of listeners) listener()
 }
-
-const others = (id: string) => parseSaveEntries(read()).filter((entry) => entry.id !== id)
 
 /** The server keeps one save per player: it refuses another and says which one the player holds. */
 export class SaveHeld extends Error {
@@ -73,13 +76,13 @@ const send = async (id: string | null, game: SavedGame) => {
     const response = await fetch("/api/games", { method: "POST", body })
 
     if (response.status === 409) {
-      // The save the player holds is listed here and now: the home offers to resume it.
+      // The save the player holds is the entry from here on: the home offers to resume it.
       const held = ((await response.json()) as { game?: Omit<SaveEntry, "savedAt"> }).game
 
       if (held && typeof held.id === "string") {
         const entry = { ...held, savedAt: Date.now() }
 
-        write([entry, ...others(entry.id)])
+        write(entry)
         throw new SaveHeld(entry)
       }
     }
@@ -92,11 +95,12 @@ const send = async (id: string | null, game: SavedGame) => {
   return saved
 }
 
+/** A player holds one run: the last save written is the entry, in place of the one before it. */
 export const saveGame = async (id: string | null, game: SavedGame) => {
   const saved = await send(id, game)
 
   const { difficulty, wave, score, kills } = game
-  write([{ id: saved, difficulty, wave, score, ...(kills === undefined ? {} : { kills }), savedAt: Date.now() }, ...others(saved)])
+  write({ id: saved, difficulty, wave, score, ...(kills === undefined ? {} : { kills }), savedAt: Date.now() })
   return saved
 }
 
@@ -105,12 +109,12 @@ export const leaveGame = async (id: string, game: SavedGame) => {
   await fetch(`/api/games/${id}`, { method: "PUT", body: JSON.stringify(game), keepalive: true }).catch(() => undefined)
 }
 
-/** @returns `null`, and forgets the entry, when the server has it no more. */
+/** @returns `null`, and empties the entry, when the server has it no more. */
 export const loadGame = async (id: string) => {
   const response = await fetch(`/api/games/${id}`)
 
   if (response.status === 404) {
-    write(others(id))
+    write(null)
     return null
   }
   if (!response.ok) throw new Error(`Load failed: ${response.status}`)
@@ -119,7 +123,7 @@ export const loadGame = async (id: string) => {
 }
 
 export const deleteGame = async (id: string) => {
-  write(others(id))
+  write(null)
   await fetch(`/api/games/${id}`, { method: "DELETE" })
 }
 
@@ -128,7 +132,7 @@ const subscribe = (listener: () => void) => {
   return () => listeners.delete(listener)
 }
 
-/** The games this browser can resume, the latest first. */
+/** The save this browser can resume: the one the player holds, alone in its list. */
 export const useSavedGames = () => {
   return parseSaveEntries(useSyncExternalStore(subscribe, read))
 }
