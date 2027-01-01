@@ -11,11 +11,7 @@ export interface HudPresetDefinition {
 
 /** The dispositions of the HUD offered at the first launch: what each keeps on the scene. */
 export const HUD_PRESETS: Readonly<Record<HudPreset, HudPresetDefinition>> = {
-  minimal: {
-    label: "Minimal",
-    line: "La vie, l'arme, la vague. Rien d'autre, que la scène.",
-    zones: ["wave", "vitals", "weapons"],
-  },
+  minimal: { label: "Minimal", line: "La vie, l'arme, la vague. Rien d'autre, que la scène.", zones: ["wave", "vitals", "weapons"] },
   classic: {
     label: "Classique",
     line: "Ce qu'il faut pour tenir : la boussole, les soins, le boost, la zone.",

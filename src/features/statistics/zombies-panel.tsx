@@ -18,11 +18,7 @@ export const ZombiesPanel = () => {
   const total = met.reduce((sum, entry) => sum + entry.kills, 0)
   const byFamily = FAMILIES.map((family) => {
     const ofFamily = met.filter((entry): entry is DiscoveredZombie => entry.family === family).sort((one, other) => other.kills - one.kills)
-    return {
-      family,
-      ofFamily,
-      kills: ofFamily.reduce((sum, entry) => sum + entry.kills, 0),
-    }
+    return { family, ofFamily, kills: ofFamily.reduce((sum, entry) => sum + entry.kills, 0) }
   }).filter(({ ofFamily }) => ofFamily.length > 0)
 
   if (!met.length) {

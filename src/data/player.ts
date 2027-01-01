@@ -52,10 +52,7 @@ export const PLAYER: PlayerProfile = {
   roy: 4250,
   royCap: 4400,
   xpToday: { earned: 1850, softCap: 5000 },
-  boosts: {
-    stock: [{ id: "xp-30", count: 2 }],
-    running: { id: "xp-60", endsAt: Date.now() + 89 * MINUTE },
-  },
+  boosts: { stock: [{ id: "xp-30", count: 2 }], running: { id: "xp-60", endsAt: Date.now() + 89 * MINUTE } },
   collection: { skins: HELD.length, pieces: OWNED.pieces.length, finishes: OWNED.finishes.length },
 }
 

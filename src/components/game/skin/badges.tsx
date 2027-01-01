@@ -11,12 +11,7 @@ export interface SkinBadgesProps {
   className?: string
 }
 
-const EFFECTS: readonly {
-  flag: "glow" | "anim"
-  label: string
-  tone: ColourTone
-  icon: IconName
-}[] = [
+const EFFECTS: readonly { flag: "glow" | "anim"; label: string; tone: ColourTone; icon: IconName }[] = [
   { flag: "glow", label: "Lumineux", tone: "roy", icon: "star" },
   { flag: "anim", label: "Animé", tone: "info", icon: "play" },
 ]

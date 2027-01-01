@@ -170,20 +170,11 @@ export const createCrateRing = (camera: THREE.PerspectiveCamera): CrateRing => {
   let at = 0
   let from = 0
   let target = -1
-  let turning: {
-    start: number
-    duration: number
-  } | null = null
+  let turning: { start: number; duration: number } | null = null
   let clock = 0
   let revealed = -1
   let landed: (() => void) | null = null
-  let leaving: {
-    mesh: THREE.Mesh
-    from: Pose
-    to: Pose
-    start: number
-    done: () => void
-  } | null = null
+  let leaving: { mesh: THREE.Mesh; from: Pose; to: Pose; start: number; done: () => void } | null = null
   /** The place of the strip each plane shows, and whether in red: to know when it changes. */
   const shown = planes.map(() => ({ place: Number.NaN, won: false }))
 

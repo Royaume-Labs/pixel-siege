@@ -15,12 +15,7 @@ export interface OperatorSlotProps {
 }
 
 /** Where the bolts of an active boost rise from: a share of the width, a size, a pace, a start. */
-const BOLTS: readonly {
-  left: number
-  size: number
-  duration: number
-  delay: number
-}[] = [
+const BOLTS: readonly { left: number; size: number; duration: number; delay: number }[] = [
   { left: 10, size: 10, duration: 4.4, delay: -0.6 },
   { left: 26, size: 14, duration: 3.6, delay: -2.1 },
   { left: 41, size: 10, duration: 5, delay: -3.4 },

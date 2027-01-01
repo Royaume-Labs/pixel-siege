@@ -1,26 +1,11 @@
 import { KitSection } from "@/features/kit/section"
 import { Kicker } from "@/components/ui/kicker"
 
-const GROUPS: {
-  title: string
-  names: string[]
-}[] = [
-  {
-    title: "Marque",
-    names: ["siege", "siege-bright", "siege-deep", "siege-dark", "roy", "roy-bright", "roy-deep", "roy-ink", "steel", "steel-bright"],
-  },
-  {
-    title: "Surfaces",
-    names: ["void", "bg", "bg-raised", "bg-overlay", "bg-hover", "bg-active", "plate", "line", "line-strong"],
-  },
-  {
-    title: "Sens",
-    names: ["text", "text-dim", "text-faint", "text-on-siege", "success", "info", "warning", "danger"],
-  },
-  {
-    title: "Rareté",
-    names: ["rarity-common", "rarity-uncommon", "rarity-rare", "rarity-epic", "rarity-legendary", "rarity-exclusive"],
-  },
+const GROUPS: { title: string; names: string[] }[] = [
+  { title: "Marque", names: ["siege", "siege-bright", "siege-deep", "siege-dark", "roy", "roy-bright", "roy-deep", "roy-ink", "steel", "steel-bright"] },
+  { title: "Surfaces", names: ["void", "bg", "bg-raised", "bg-overlay", "bg-hover", "bg-active", "plate", "line", "line-strong"] },
+  { title: "Sens", names: ["text", "text-dim", "text-faint", "text-on-siege", "success", "info", "warning", "danger"] },
+  { title: "Rareté", names: ["rarity-common", "rarity-uncommon", "rarity-rare", "rarity-epic", "rarity-legendary", "rarity-exclusive"] },
 ]
 
 /** The colours as swatches with their token name: the palette the logo set, in the light of the interface. */

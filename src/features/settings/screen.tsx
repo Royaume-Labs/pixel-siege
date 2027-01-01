@@ -37,10 +37,13 @@ export const SettingsScreen = (_props: ScreenComponentProps) => {
   const wanted = fold(search)
   const category = SETTINGS_CATEGORIES.find((entry) => entry.id === selected) ?? SETTINGS_CATEGORIES[0]!
 
-  const groups = useMemo<readonly SettingsGroup[]>(() =>
-    wanted
-      ? SETTINGS_CATEGORIES.map((entry) => ({ label: entry.label, sections: kept(entry.sections, wanted) }))
-      : [{ label: "", sections: kept(category.sections, "") }], [wanted, category])
+  const groups = useMemo<readonly SettingsGroup[]>(
+    () =>
+      wanted
+        ? SETTINGS_CATEGORIES.map((entry) => ({ label: entry.label, sections: kept(entry.sections, wanted) }))
+        : [{ label: "", sections: kept(category.sections, "") }],
+    [wanted, category],
+  )
   const shown = groups.reduce((total, group) => total + group.sections.reduce((count, section) => count + section.settings.length, 0), 0)
 
   return (

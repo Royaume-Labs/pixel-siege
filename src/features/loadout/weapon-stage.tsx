@@ -22,12 +22,10 @@ const HAND_LABEL: Readonly<Record<Hand, string>> = { main: "Arme principale", si
 
 /** The weapon of the class on its stage, in its skin and its attachments, and what it is as it fights under it. */
 export const WeaponStage = ({ arm, hand, skin, attachments, finish }: WeaponStageProps) => {
-  const subject = useMemo<WeaponSubject>(() => ({
-    model: arm.model,
-    skin: skin ? { id: skin.id, glow: skin.glow, anim: skin.anim } : undefined,
-    attachments,
-    margin: 0.9,
-  }), [arm.model, skin, attachments])
+  const subject = useMemo<WeaponSubject>(
+    () => ({ model: arm.model, skin: skin ? { id: skin.id, glow: skin.glow, anim: skin.anim } : undefined, attachments, margin: 0.9 }),
+    [arm.model, skin, attachments],
+  )
   const base = BASE_STATS[arm.id] ?? {}
   const delta = tunesOf(attachments)
 

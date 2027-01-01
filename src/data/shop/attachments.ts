@@ -254,10 +254,7 @@ export const ATTACHMENTS: readonly Attachment[] = [
     line: "Trois coups par pression, bien tenus : le recul faiblit, le feu s'interrompt entre les rafales.",
     fits: ["smg", "rifle", "machine-gun"],
     effects: {},
-    fire: {
-      trigger: { type: "burst", count: 3, reset: 0.3 },
-      recoil: -0.25,
-    },
+    fire: { trigger: { type: "burst", count: 3, reset: 0.3 }, recoil: -0.25 },
     unlock: { level: 15 },
   },
   {
@@ -267,10 +264,7 @@ export const ATTACHMENTS: readonly Attachment[] = [
     line: "Une détente polie qui laisse partir les coups tant qu'on la tient : l'arme boutte davantage.",
     fits: ["handgun", "shotgun", "sniper"],
     effects: {},
-    fire: {
-      trigger: { type: "automatic" },
-      recoil: 0.25,
-    },
+    fire: { trigger: { type: "automatic" }, recoil: 0.25 },
     unlock: { level: 13 },
   },
   {
@@ -280,9 +274,7 @@ export const ATTACHMENTS: readonly Attachment[] = [
     line: "Le tir posé part sans un sursaut ; les coups à la chaîne reculent davantage.",
     fits: ["handgun", "smg", "rifle", "shotgun", "sniper", "machine-gun"],
     effects: {},
-    fire: {
-      match: { after: 1, rested: -0.5, chained: 0.15 },
-    },
+    fire: { match: { after: 1, rested: -0.5, chained: 0.15 } },
     unlock: { price: 800 },
   },
   {

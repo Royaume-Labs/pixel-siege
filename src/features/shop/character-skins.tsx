@@ -53,13 +53,8 @@ export const CharacterSkins = () => {
 
   const buy = () => {
     setAsking(false)
-    if (player.buyOutfit(outfit)) toast({
-      kicker: "Boutique",
-      title: "Skin acheté",
-      detail: `${outfit.name} · ${collection.name}`,
-      tone: collection.rarity,
-      icon: "shirt",
-    })
+    if (player.buyOutfit(outfit))
+      toast({ kicker: "Boutique", title: "Skin acheté", detail: `${outfit.name} · ${collection.name}`, tone: collection.rarity, icon: "shirt" })
   }
   const choose = (next: WardrobeCollection) => {
     setCollectionId(next.id)

@@ -194,11 +194,7 @@ export const ROOT_ZOMBIE: ZombieSpec = {
       attack_branch_claws: ["Griffes de branches", "Une série de coups rapides."],
     },
   },
-  attacks: [
-    blow("attack_root_lash", 1.9, { reach: 2.2 }),
-    blow("attack_root_burst", 3, { reach: 3 }),
-    blow("attack_branch_claws", 1.8, { damage: 1.1 }),
-  ],
+  attacks: [blow("attack_root_lash", 1.9, { reach: 2.2 }), blow("attack_root_burst", 3, { reach: 3 }), blow("attack_branch_claws", 1.8, { damage: 1.1 })],
 }
 
 export const SLIMY_ZOMBIE: ZombieSpec = {

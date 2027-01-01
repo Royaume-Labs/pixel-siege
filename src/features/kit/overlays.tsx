@@ -35,53 +35,21 @@ export const KitOverlays = () => {
           }
           lines={[
             groupLabel("La classe"),
-            entry({
-              id: "rename",
-              label: "Renommer",
-              icon: "user",
-              onSelect: () => toast({ title: "Renommer", tone: "steel" }),
-            }),
-            entry({
-              id: "duplicate",
-              label: "Dupliquer",
-              icon: "plus",
-              onSelect: () => toast({ title: "Dupliquer", tone: "steel" }),
-            }),
+            entry({ id: "rename", label: "Renommer", icon: "user", onSelect: () => toast({ title: "Renommer", tone: "steel" }) }),
+            entry({ id: "duplicate", label: "Dupliquer", icon: "plus", onSelect: () => toast({ title: "Dupliquer", tone: "steel" }) }),
             entry({ id: "lock", label: "Verrouillé", icon: "lock", disabled: true }),
             separator(),
-            entry({
-              id: "delete",
-              label: "Supprimer",
-              icon: "close",
-              danger: true,
-              onSelect: () => setConfirm(true),
-            }),
+            entry({ id: "delete", label: "Supprimer", icon: "close", danger: true, onSelect: () => setConfirm(true) }),
           ]}
         />
       </KitRow>
       <KitRow label="Menu contextuel">
         <ContextMenu
           lines={[
-            entry({
-              id: "equip",
-              label: "Équiper",
-              icon: "check",
-              onSelect: () => toast({ title: "Équipé", tone: "siege" }),
-            }),
-            entry({
-              id: "preview",
-              label: "Aperçu",
-              icon: "play",
-              onSelect: () => toast({ title: "Aperçu", tone: "steel" }),
-            }),
+            entry({ id: "equip", label: "Équiper", icon: "check", onSelect: () => toast({ title: "Équipé", tone: "siege" }) }),
+            entry({ id: "preview", label: "Aperçu", icon: "play", onSelect: () => toast({ title: "Aperçu", tone: "steel" }) }),
             separator(),
-            entry({
-              id: "sell",
-              label: "Revendre",
-              icon: "coin",
-              danger: true,
-              onSelect: () => setConfirm(true),
-            }),
+            entry({ id: "sell", label: "Revendre", icon: "coin", danger: true, onSelect: () => setConfirm(true) }),
           ]}
         >
           <Chip>Clic droit ici</Chip>

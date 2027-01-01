@@ -30,11 +30,5 @@ export const addXp = (standing: StandingLike, gained: number) => {
     into -= xpForLevel(level + 1)
     level += 1
   }
-  return {
-    level,
-    prestige: standing.prestige,
-    into,
-    needed: levelCost(level),
-    ready: level >= PRESTIGE_LEVELS,
-  }
+  return { level, prestige: standing.prestige, into, needed: levelCost(level), ready: level >= PRESTIGE_LEVELS }
 }

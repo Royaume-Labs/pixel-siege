@@ -26,16 +26,19 @@ export const HomeScreen = (_props: ScreenComponentProps) => {
   const [deploying, setDeploying] = useState(false)
   const [claiming, setClaiming] = useState<string | null>(null)
 
-  const claim = useCallback((id: string) => {
-    const quest = player.quests.slots.find((slot) => slot.id === id)
-    if (!quest || claiming) return
-    setClaiming(id)
-    window.setTimeout(() => {
-      player.claimQuest(id)
-      setClaiming(null)
-      toast({ kicker: "Quête", title: "Récompense récupérée", detail: `+${quest.xp} XP · +${quest.roy} ROY`, tone: "roy", icon: "check" })
-    }, 420)
-  }, [player, claiming, toast])
+  const claim = useCallback(
+    (id: string) => {
+      const quest = player.quests.slots.find((slot) => slot.id === id)
+      if (!quest || claiming) return
+      setClaiming(id)
+      window.setTimeout(() => {
+        player.claimQuest(id)
+        setClaiming(null)
+        toast({ kicker: "Quête", title: "Récompense récupérée", detail: `+${quest.xp} XP · +${quest.roy} ROY`, tone: "roy", icon: "check" })
+      }, 420)
+    },
+    [player, claiming, toast],
+  )
 
   const resume = () => {
     engine.playSound?.("ui-click")

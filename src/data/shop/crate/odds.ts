@@ -28,12 +28,7 @@ const byRarity = (entries: readonly Entry[]): Readonly<Record<SkinRarity, Pool>>
     return seen.has(key) ? false : (seen.add(key), true)
   })
   const of = (rarity: SkinRarity) => unique.filter(([drawn]) => drawn === rarity).map(([, item]) => item)
-  return {
-    common: of("common"),
-    rare: of("rare"),
-    epic: of("epic"),
-    legendary: of("legendary"),
-  }
+  return { common: of("common"), rare: of("rare"), epic: of("epic"), legendary: of("legendary") }
 }
 
 const armOf = (id: string): Arm => ARMS.find((arm) => arm.id === id) as Arm
@@ -189,8 +184,5 @@ export const openCrate = (crate: CrateId, draw: () => number, isOwned: (drop: Cr
 /** The skin a drop names, where it is sold: under its weapon, or under the first one for a universal skin. */
 export const skinOfDrop = (drop: CrateDrop) => {
   const arm = drop.weapon ? armOf(drop.weapon) : (ARMS[0] as Arm)
-  return {
-    arm,
-    skin: skinsOf(arm.model).find((skin) => skin.id === drop.id) as SkinDefinition,
-  }
+  return { arm, skin: skinsOf(arm.model).find((skin) => skin.id === drop.id) as SkinDefinition }
 }

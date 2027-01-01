@@ -1,5 +1,17 @@
 import { describe, expect, it } from "vitest"
-import { ALL_SETTINGS, DEFAULT_SETTINGS, KEY_LAYOUTS, PRESET_FIELDS, QUALITY_PRESETS, SETTINGS_CATEGORIES, categoryOf, follows, settingsOfCategory, valued, valueOf } from "@/data/settings"
+import {
+  ALL_SETTINGS,
+  DEFAULT_SETTINGS,
+  KEY_LAYOUTS,
+  PRESET_FIELDS,
+  QUALITY_PRESETS,
+  SETTINGS_CATEGORIES,
+  categoryOf,
+  follows,
+  settingsOfCategory,
+  valued,
+  valueOf,
+} from "@/data/settings"
 
 describe("the settings of the game", () => {
   it("are named once each", () => {
@@ -12,10 +24,11 @@ describe("the settings of the game", () => {
       if (setting.kind === "reset") continue
       if (setting.kind === "toggle") expect(typeof setting.default, setting.id).toBe("boolean")
       if (setting.kind === "keys") expect(setting.default.length, setting.id).toBeGreaterThan(0)
-      if (setting.kind === "choice") expect(
-        setting.options.map((option) => option.value),
-        setting.id,
-      ).toContain(setting.default)
+      if (setting.kind === "choice")
+        expect(
+          setting.options.map((option) => option.value),
+          setting.id,
+        ).toContain(setting.default)
       if (setting.kind === "range") {
         expect(setting.default, setting.id).toBeGreaterThanOrEqual(setting.min)
         expect(setting.default, setting.id).toBeLessThanOrEqual(setting.max)
@@ -54,10 +67,11 @@ describe("the settings of the game", () => {
           categoryOf("graphics")?.sections.some((section) => section.settings.some((entry) => entry.id === id)),
           id,
         ).toBe(true)
-        if (setting.kind === "choice") expect(
-          setting.options.map((option) => option.value),
-          `${name} ${id}`,
-        ).toContain(value)
+        if (setting.kind === "choice")
+          expect(
+            setting.options.map((option) => option.value),
+            `${name} ${id}`,
+          ).toContain(value)
         if (setting.kind === "toggle") expect(typeof value, `${name} ${id}`).toBe("boolean")
         if (setting.kind === "range") expect(value, `${name} ${id}`).toBeGreaterThanOrEqual(setting.min)
       }

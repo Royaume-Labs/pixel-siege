@@ -33,14 +33,8 @@ export const AppShell = ({ children }: { children?: ReactNode }) => {
       {flagOf(settings, "ui.hints") ? (
         <KeyHintsBar
           hints={[
-            {
-              keys: ["←", "→"],
-              label: "Navigation",
-            },
-            {
-              keys: ["Échap"],
-              label: history.length > 0 ? "Retour" : "Accueil",
-            },
+            { keys: ["←", "→"], label: "Navigation" },
+            { keys: ["Échap"], label: history.length > 0 ? "Retour" : "Accueil" },
           ]}
           right={
             <>

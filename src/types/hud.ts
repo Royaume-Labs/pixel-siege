@@ -108,18 +108,12 @@ export interface HudSnapshot {
   dead?: boolean
   /** The ROY the player holds; `null` while unknown. */
   credits?: number | null
-  supplies?: {
-    grenade: number
-    medkit: number
-  } | null
+  supplies?: { grenade: number; medkit: number } | null
   weapons: HudWeapons
   /** The players of the session, the local one first; `null` outside a run. */
   players: HudPlayer[] | null
   playersShown: boolean
-  crosshair: {
-    spread: number
-    hit?: boolean
-  }
+  crosshair: { spread: number; hit?: boolean }
   interact?: HudInteract | null
   boost?: HudBoost | null
   fps?: number

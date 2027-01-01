@@ -35,18 +35,9 @@ export const crateItemOf = ({ kind, id, weapon }: CrateDrop): CrateItem => {
       layers: { [piece?.slot ?? "helmet"]: id } as SoldierLook,
     }
   }
-  if (kind === "boost") return {
-    name: BOOSTS[id as keyof typeof BOOSTS]?.name ?? id,
-    kind: "Boost d'XP",
-    picture: `/assets/pictures/boosts/${id}.png`,
-  }
+  if (kind === "boost") return { name: BOOSTS[id as keyof typeof BOOSTS]?.name ?? id, kind: "Boost d'XP", picture: `/assets/pictures/boosts/${id}.png` }
   const finish = SHOT_FINISHES.find((entry) => entry.id === id)
-  return {
-    name: finish?.name ?? id,
-    kind: "Finition de tir",
-    picture: `/assets/pictures/finishes/${id}.png`,
-    layers: undefined,
-  }
+  return { name: finish?.name ?? id, kind: "Finition de tir", picture: `/assets/pictures/finishes/${id}.png`, layers: undefined }
 }
 
 /** The picture of a weapon a crate shows a skin on, when the skin has none of its own. */

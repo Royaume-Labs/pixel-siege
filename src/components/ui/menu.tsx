@@ -16,11 +16,12 @@ export const MenuLines = ({ lines, Item }: { lines: readonly MenuLine[]; Item: I
   <>
     {lines.map((line, index) => {
       if (line.type === "separator") return <div key={index} role="separator" className="my-8 h-2 bg-line" />
-      if (line.type === "label") return (
-        <div key={index} className="px-14 py-8 font-pixel text-2xs tracking-[var(--track)] text-text-faint uppercase">
-          {line.label}
-        </div>
-      )
+      if (line.type === "label")
+        return (
+          <div key={index} className="px-14 py-8 font-pixel text-2xs tracking-[var(--track)] text-text-faint uppercase">
+            {line.label}
+          </div>
+        )
       const { entry } = line
       return (
         <Item

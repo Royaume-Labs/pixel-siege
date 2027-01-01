@@ -19,14 +19,17 @@ const ROW =
 
 /** Every collection of the wardrobe by category, with how many of its skins the player holds whole. */
 export const CollectionList = ({ owned, selected, onSelect, className }: CollectionListProps) => {
-  const categories = useMemo(() =>
-    [...new Set(WARDROBE.map((collection) => collection.category))].map((category) => ({
-      category,
-      collections: WARDROBE.filter((collection) => collection.category === category).map((collection) => ({
-        ...collection,
-        held: collection.outfits.filter((outfit) => outfitHeld(outfit, owned)).length,
+  const categories = useMemo(
+    () =>
+      [...new Set(WARDROBE.map((collection) => collection.category))].map((category) => ({
+        category,
+        collections: WARDROBE.filter((collection) => collection.category === category).map((collection) => ({
+          ...collection,
+          held: collection.outfits.filter((outfit) => outfitHeld(outfit, owned)).length,
+        })),
       })),
-    })), [owned])
+    [owned],
+  )
 
   return (
     <ul className={cn("scroll-quiet flex min-h-0 flex-col gap-20 overflow-y-auto pb-12", className)}>

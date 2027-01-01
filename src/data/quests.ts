@@ -3,11 +3,7 @@ import type { QuestDefinition } from "@/types/quests"
 const DAY = 86_400_000
 const WEEK = 7 * DAY
 
-export const QUEST_REWARDS = {
-  easy: { xp: 150, roy: 100 },
-  medium: { xp: 400, roy: 250 },
-  hard: { xp: 800, roy: 500 },
-} as const
+export const QUEST_REWARDS = { easy: { xp: 150, roy: 100 }, medium: { xp: 400, roy: 250 }, hard: { xp: 800, roy: 500 } } as const
 export const WEEKLY_REWARD = { xp: 5000, roy: 3000 } as const
 
 const daily = (id: string, tier: QuestDefinition["tier"], kind: QuestDefinition["kind"], label: string, goal: number, roy = true): QuestDefinition => ({

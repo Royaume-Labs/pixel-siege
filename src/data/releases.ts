@@ -74,27 +74,15 @@ export const RELEASES: readonly Release[] = [
     version: "0.5.1",
     date: "2026-12-18",
     sections: [
-      {
-        kind: "features",
-        title: "Nouveautés",
-        bullets: ["Une pièce de skin s'achète depuis la page du skin.", "Le profil Discord montre la tenue portée."],
-      },
-      {
-        kind: "balance",
-        title: "Équilibrage",
-        bullets: ["Le tricolore du badge des gilets jaunes garde son rouge."],
-      },
+      { kind: "features", title: "Nouveautés", bullets: ["Une pièce de skin s'achète depuis la page du skin.", "Le profil Discord montre la tenue portée."] },
+      { kind: "balance", title: "Équilibrage", bullets: ["Le tricolore du badge des gilets jaunes garde son rouge."] },
     ],
   },
   {
     version: "0.5.0",
     date: "2026-12-12",
     sections: [
-      {
-        kind: "highlights",
-        title: "À retenir",
-        bullets: ["La carte du royaume est refaite : quartiers, cathédrale, zone industrielle."],
-      },
+      { kind: "highlights", title: "À retenir", bullets: ["La carte du royaume est refaite : quartiers, cathédrale, zone industrielle."] },
       {
         kind: "features",
         title: "Nouveautés",
@@ -104,11 +92,7 @@ export const RELEASES: readonly Release[] = [
           "Le HUD se met à l'échelle que vous choisissez.",
         ],
       },
-      {
-        kind: "fixes",
-        title: "Corrections",
-        bullets: ["Les zombies ne traversent plus les remparts.", "Les mains du soldat suivent l'arme portée."],
-      },
+      { kind: "fixes", title: "Corrections", bullets: ["Les zombies ne traversent plus les remparts.", "Les mains du soldat suivent l'arme portée."] },
     ],
   },
 ]

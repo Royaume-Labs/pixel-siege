@@ -8,15 +8,7 @@ export const MODES: Readonly<Record<ModeId, GameMode>> = {
     line: "Le royaume, vague après vague : cinq cents à tenir.",
     text: "Un kilomètre de terrain jouable, cinq cents vagues, un roi à abattre. Seul ou à plusieurs.",
     waves: 500,
-    maps: [
-      {
-        id: "operation-royaume",
-        name: "Le Royaume",
-        playable: "1 km × 1 km",
-        theme: "Le royaume",
-        environment: ["Un kilomètre de terrain jouable"],
-      },
-    ],
+    maps: [{ id: "operation-royaume", name: "Le Royaume", playable: "1 km × 1 km", theme: "Le royaume", environment: ["Un kilomètre de terrain jouable"] }],
     drawn: false,
     solo: true,
     multiplayer: true,

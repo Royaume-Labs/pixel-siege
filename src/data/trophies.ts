@@ -153,16 +153,7 @@ export const OTHER_TROPHIES: readonly Trophy[] = [
     unit: "pièces",
     progress: ({ pieces }) => pieces,
   },
-  {
-    id: "veteran",
-    name: "Vétéran",
-    line: "Atteindre le niveau 20.",
-    icon: "chart",
-    tier: "bronze",
-    goal: 20,
-    unit: "niveau",
-    progress: ({ level }) => level,
-  },
+  { id: "veteran", name: "Vétéran", line: "Atteindre le niveau 20.", icon: "chart", tier: "bronze", goal: 20, unit: "niveau", progress: ({ level }) => level },
   {
     id: "fifty-crates",
     name: "Cinquante caisses",

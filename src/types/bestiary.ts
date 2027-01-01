@@ -103,10 +103,7 @@ export interface DiscoveredZombie {
   behaviour: string
   stats: readonly ZombieStat[]
   /** ROY a kill can pay at the end of the wave, between these two. */
-  loot: {
-    min: number
-    max: number
-  }
+  loot: { min: number; max: number }
   /** Points of the in-game score a kill gives. */
   score: number
   attacks: readonly BestiaryAttack[]

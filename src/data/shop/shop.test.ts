@@ -54,10 +54,6 @@ describe("the outfits", () => {
     expect(deal.missing).toHaveLength(8)
     expect(deal.full).toBe(8 * 700)
     expect(deal.price).toBe(Math.round(8 * 700 * 0.85))
-    expect(outfitDeal(outfit, deal.missing)).toMatchObject({
-      missing: [],
-      full: 0,
-      price: 0,
-    })
+    expect(outfitDeal(outfit, deal.missing)).toMatchObject({ missing: [], full: 0, price: 0 })
   })
 })

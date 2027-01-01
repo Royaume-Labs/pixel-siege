@@ -16,13 +16,7 @@ export const KitGame = () => {
   const now = useNow(1000)
   const quests = QUEST_BANK.slice(0, 4).map((quest, index) => ({
     ...quest,
-    progress:
-      [
-        Math.round(quest.goal * 0.4),
-        quest.goal,
-        0,
-        Math.round(quest.goal * 0.8),
-      ][index] ?? 0,
+    progress: [Math.round(quest.goal * 0.4), quest.goal, 0, Math.round(quest.goal * 0.8)][index] ?? 0,
     claimed: false,
   }))
   return (

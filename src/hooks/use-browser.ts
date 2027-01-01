@@ -47,32 +47,17 @@ export interface AsyncState<T> {
 
 /** Reads a promise into state: what a screen shows while a catalogue loads, and when it fails. */
 export const useAsync = <T>(loader: () => Promise<T>, deps: readonly unknown[]): AsyncState<T> => {
-  const [state, setState] = useState<AsyncState<T>>({
-    status: "loading",
-    data: null,
-    error: null,
-    reload: () => undefined,
-  })
+  const [state, setState] = useState<AsyncState<T>>({ status: "loading", data: null, error: null, reload: () => undefined })
   const [attempt, setAttempt] = useState(0)
   useEffect(() => {
     let alive = true
     setState((current) => ({ ...current, status: "loading", error: null }))
     loader().then(
       (data) => {
-        if (alive) setState({
-          status: "ready",
-          data,
-          error: null,
-          reload: () => setAttempt((n) => n + 1),
-        })
+        if (alive) setState({ status: "ready", data, error: null, reload: () => setAttempt((n) => n + 1) })
       },
       (error: unknown) => {
-        if (alive) setState({
-          status: "failed",
-          data: null,
-          error,
-          reload: () => setAttempt((n) => n + 1),
-        })
+        if (alive) setState({ status: "failed", data: null, error, reload: () => setAttempt((n) => n + 1) })
       },
     )
     return () => {

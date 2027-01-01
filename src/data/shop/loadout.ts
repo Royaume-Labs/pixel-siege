@@ -57,7 +57,4 @@ export const fireLines = (fire: FireMod): readonly string[] => {
 }
 
 /** The weapons of a class as the arms of the game know them: the model they take, and what their skin costs by. */
-export const armsOf = (kit: ClassKit): readonly (Arm | undefined)[] => [
-  ARMS.find((arm) => arm.id === kit.main.id),
-  ARMS.find((arm) => arm.id === kit.side.id),
-]
+export const armsOf = (kit: ClassKit): readonly (Arm | undefined)[] => [ARMS.find((arm) => arm.id === kit.main.id), ARMS.find((arm) => arm.id === kit.side.id)]

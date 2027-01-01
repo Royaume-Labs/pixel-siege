@@ -30,10 +30,5 @@ export const skillOf = (kills: number): SkillStanding => {
   const level = SKILL_LEVELS.reduce((at, figure, index) => (kills >= figure ? index : at), 0) + 1
   const floor = SKILL_LEVELS[level - 1] ?? 0
   const next = SKILL_LEVELS[level] ?? null
-  return {
-    level,
-    kills,
-    next,
-    share: next === null ? 1 : (kills - floor) / (next - floor),
-  }
+  return { level, kills, next, share: next === null ? 1 : (kills - floor) / (next - floor) }
 }

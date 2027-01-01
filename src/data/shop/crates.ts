@@ -32,17 +32,7 @@ export const CRATES: Readonly<Record<CrateId, CrateDefinition>> = {
 }
 
 /** The measures of the chest of each crate, in metres as the game's owner modelled it: where its pivot stands over the ground, its halves, its height. */
-export const CRATE_SHAPES: Readonly<
-  Record<
-    CrateId,
-    {
-      base: number
-      halfX: number
-      halfZ: number
-      height: number
-    }
-  >
-> = {
+export const CRATE_SHAPES: Readonly<Record<CrateId, { base: number; halfX: number; halfZ: number; height: number }>> = {
   kingdom: { base: 0.6125, halfX: 0.7719, halfZ: 0.5875, height: 1.2406 },
   noble: { base: 0.6125, halfX: 0.7719, halfZ: 0.5719, height: 1.2281 },
   royal: { base: 0.6125, halfX: 0.7469, halfZ: 0.625, height: 1.2406 },

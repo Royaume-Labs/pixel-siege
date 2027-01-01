@@ -53,12 +53,7 @@ const skinFile = (model: string, id: string, kind: "" | "-glow" = "") => `/asset
 
 interface Worn {
   materials: THREE.Material[]
-  animated: {
-    map: THREE.Texture
-    shining: THREE.Texture | null
-    frames: number
-    speed: number
-  }[]
+  animated: { map: THREE.Texture; shining: THREE.Texture | null; frames: number; speed: number }[]
 }
 
 /** Unlit faces would be black shapes against the dark: the weapon keeps a share of its own colour. */
@@ -77,17 +72,11 @@ const brighten = (object: THREE.Object3D) => {
 const wearSkin = async (object: THREE.Object3D, model: string, skin: WeaponSubject["skin"]): Promise<Worn> => {
   if (!skin) {
     brighten(object)
-    return {
-      materials: [],
-      animated: [],
-    }
+    return { materials: [], animated: [] }
   }
   const [frames = 1, speed = 0, repeat = 1] = skin.anim ?? []
   const [map, shining] = await Promise.all([texture(skinFile(model, skin.id), repeat), skin.glow ? texture(skinFile(model, skin.id, "-glow"), repeat) : null])
-  const worn: Worn = {
-    materials: [],
-    animated: [],
-  }
+  const worn: Worn = { materials: [], animated: [] }
   object.traverse((node) => {
     const mesh = node as THREE.Mesh
     if (!mesh.isMesh) return
@@ -171,15 +160,9 @@ export const createWeaponPreview = async (canvas: HTMLCanvasElement, signal: Abo
     })
     for (const thing of added) brighten(thing)
     // A skin that cannot load leaves the weapon in its base look.
-    const worn: Worn = {
-      materials: [],
-      animated: [],
-    }
+    const worn: Worn = { materials: [], animated: [] }
     for (const thing of things) {
-      const wornThing = await wearSkin(thing, model, skin).catch(() => ({
-        materials: [] as THREE.Material[],
-        animated: [],
-      }))
+      const wornThing = await wearSkin(thing, model, skin).catch(() => ({ materials: [] as THREE.Material[], animated: [] }))
       worn.materials.push(...wornThing.materials)
       if (!worn.animated.length) worn.animated.push(...wornThing.animated)
     }

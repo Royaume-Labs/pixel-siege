@@ -31,7 +31,4 @@ const previews: PreviewRenderer = {
 }
 
 /** The game's side of the port, as far as this prototype goes: the soldier, the weapons and the models on their canvas, and the room of an opening. */
-export const threePort: EnginePort = {
-  previews,
-  crateRoom: (canvas, crate, signal) => createCrateRoom(canvas, crate as CrateId, signal),
-}
+export const threePort: EnginePort = { previews, crateRoom: (canvas, crate, signal) => createCrateRoom(canvas, crate as CrateId, signal) }

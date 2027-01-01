@@ -37,11 +37,7 @@ describe("the trophies", () => {
     const platinum = TROPHIES.find((trophy) => trophy.tier === "platinum")!
     expect(platinum.goal).toBe(OTHER_TROPHIES.length)
     expect(platinum.progress(figures)).toBe(OTHER_TROPHIES.filter((trophy) => trophy.progress(figures) >= trophy.goal).length)
-    const all: Figures = {
-      ...figures,
-      career: { ...CAREER, bestWave: 500, completed: 1 },
-      skins: 30,
-    }
+    const all: Figures = { ...figures, career: { ...CAREER, bestWave: 500, completed: 1 }, skins: 30 }
     expect(TROPHIES.every((trophy) => trophy.progress(all) >= trophy.goal)).toBe(true)
   })
 

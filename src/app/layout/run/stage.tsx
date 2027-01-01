@@ -147,15 +147,18 @@ export const RunStage = () => {
   }, [state])
 
   const { bindings } = settings.controls
-  const snapshot = useMemo(() =>
-    live
-      ? hudSnapshot(live, {
-          standing,
-          keys: { interact: bindings.interact[0] ?? "", station: bindings["use-station"][0] ?? "", jump: bindings.jump[0] ?? "" },
-          mouse: mouse ? "held" : "free",
-          fps: settings.display.showFps ? live.fps : undefined,
-        })
-      : null, [live, standing, bindings, mouse, settings.display.showFps])
+  const snapshot = useMemo(
+    () =>
+      live
+        ? hudSnapshot(live, {
+            standing,
+            keys: { interact: bindings.interact[0] ?? "", station: bindings["use-station"][0] ?? "", jump: bindings.jump[0] ?? "" },
+            mouse: mouse ? "held" : "free",
+            fps: settings.display.showFps ? live.fps : undefined,
+          })
+        : null,
+    [live, standing, bindings, mouse, settings.display.showFps],
+  )
   const card = useMemo<HudPlayerCard>(() => ({ name: profile.name, level: profile.standing.level, into: profile.standing.into }), [profile])
 
   return (

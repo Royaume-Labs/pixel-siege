@@ -35,17 +35,21 @@ type Section = (typeof SECTIONS)[number]["value"]
 export const StatisticsScreen = (_props: ScreenComponentProps) => {
   const player = usePlayer()
   const [section, setSection] = useState<Section>("career")
-  const figures = useMemo<Figures>(() => ({
-    career: CAREER,
-    level: player.profile.standing.level,
-    prestige: player.profile.standing.prestige,
-    discovered: bestiaryEntries(player.bestiary).filter(isDiscovered).length,
-    skins: player.owned.skins.length,
-    pieces: player.owned.pieces.length,
-  }), [player.profile.standing, player.bestiary, player.owned])
-  const trophies = useMemo<readonly [number, number]>(() => [TROPHIES.filter((trophy) => trophy.progress(figures) >= trophy.goal).length, TROPHIES.length], [
-    figures,
-  ])
+  const figures = useMemo<Figures>(
+    () => ({
+      career: CAREER,
+      level: player.profile.standing.level,
+      prestige: player.profile.standing.prestige,
+      discovered: bestiaryEntries(player.bestiary).filter(isDiscovered).length,
+      skins: player.owned.skins.length,
+      pieces: player.owned.pieces.length,
+    }),
+    [player.profile.standing, player.bestiary, player.owned],
+  )
+  const trophies = useMemo<readonly [number, number]>(
+    () => [TROPHIES.filter((trophy) => trophy.progress(figures) >= trophy.goal).length, TROPHIES.length],
+    [figures],
+  )
   const current = SECTIONS.find((entry) => entry.value === section) ?? SECTIONS[0]!
 
   return (

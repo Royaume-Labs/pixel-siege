@@ -7,12 +7,7 @@ export interface BuyButtonProps {
   label: string
   price: number
   /** The thing is held: the button equips or wears it instead, and says it is worn. */
-  held?: {
-    action: string
-    worn: string
-    wornAlready: boolean
-    onUse: () => void
-  }
+  held?: { action: string; worn: string; wornAlready: boolean; onUse: () => void }
   /** The ROY the player has: not enough, and the button says so instead of the price. */
   roy: number
   /** `lg` on the tiles of the crates, `md` under a stage. */

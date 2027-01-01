@@ -39,10 +39,7 @@ describe("a sheet", () => {
 })
 
 describe("the entries", () => {
-  const entries = bestiaryEntries({
-    kills: { "zombie-putrid": 12, "zombie-standard": 300, "zombie-gold": 1 },
-    bestWave: 10,
-  })
+  const entries = bestiaryEntries({ kills: { "zombie-putrid": 12, "zombie-standard": 300, "zombie-gold": 1 }, bestWave: 10 })
 
   it("lists the zombies met in the order of the roster, then the others by name", () => {
     expect(entries.filter(isDiscovered).map((entry) => entry.id)).toEqual(["zombie-standard", "zombie-putrid", "zombie-gold"])

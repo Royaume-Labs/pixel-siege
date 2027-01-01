@@ -39,10 +39,10 @@ export const LoadoutScreen = (_props: ScreenComponentProps) => {
   }, [arm, player.skinLoadout])
   const attachments = useMemo(() => (arm ? (player.attachmentLoadout[arm.id] ?? {}) : {}), [arm, player.attachmentLoadout])
   const finish = useMemo(() => SHOT_FINISHES.find((entry) => entry.id === (arm ? player.finishLoadout[arm.id] : undefined)), [arm, player.finishLoadout])
-  const mounted = useMemo(() => arms.map((entry) => Object.keys(entry ? (player.attachmentLoadout[entry.id] ?? {}) : {}).length), [
-    arms,
-    player.attachmentLoadout,
-  ])
+  const mounted = useMemo(
+    () => arms.map((entry) => Object.keys(entry ? (player.attachmentLoadout[entry.id] ?? {}) : {}).length),
+    [arms, player.attachmentLoadout],
+  )
 
   return (
     <Screen label="Casier" padding="none" className="px-32 pt-24 pb-16">

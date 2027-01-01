@@ -24,11 +24,7 @@ export interface CharacterPreview extends PreviewHandle {
 /** What a weapon preview is asked: the model of the arm, the skin laid over it when one is worn, the attachments mounted on it, the room left around it. */
 export interface WeaponSubject {
   model: string
-  skin?: {
-    id: string
-    glow?: boolean
-    anim?: readonly number[]
-  }
+  skin?: { id: string; glow?: boolean; anim?: readonly number[] }
   attachments?: AttachmentLoadout
   margin?: number
 }

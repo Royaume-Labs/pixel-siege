@@ -13,21 +13,11 @@ export type Tunes = Readonly<Partial<Record<TuneStat, number>>>
 /** What a fire mod changes on the trigger and the recoil of a weapon. */
 export interface FireMod {
   /** The trigger the weapon fires with while the mod is mounted, in place of its own. */
-  trigger?:
-    | {
-        type: "burst"
-        count: number
-        reset: number
-      }
-    | { type: "automatic" }
+  trigger?: { type: "burst"; count: number; reset: number } | { type: "automatic" }
   /** Share of the recoil taken off, or added, on every shot. */
   recoil?: number
   /** The trigger of a match: a shot `after` seconds or more since the last recoils by `rested`, a shot within by `chained`. */
-  match?: {
-    after: number
-    rested: number
-    chained: number
-  }
+  match?: { after: number; rested: number; chained: number }
 }
 
 /** An attachment of the game: where it goes, what it is made for, what it changes, and what opens it. */

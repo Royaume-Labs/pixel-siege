@@ -49,10 +49,7 @@ export interface CrateDefinition {
   /** Price in ROY, charged by the server. */
   price: number
   /** Share of a second item, and of a third tried only once the second came. */
-  bonus: {
-    second: number
-    third: number
-  }
+  bonus: { second: number; third: number }
   /** Share of an item by rarity; the shares sum to 1. */
   odds: Readonly<Record<SkinRarity, number>>
   /** The boost the crate drops, and what a duplicate becomes. */

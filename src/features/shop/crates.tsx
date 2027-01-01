@@ -17,10 +17,7 @@ export const Crates = () => {
   const player = usePlayer()
   const { toast } = useToast()
   const [asking, setAsking] = useState<CrateId | null>(null)
-  const [opening, setOpening] = useState<{
-    crate: CrateId
-    drops: readonly CrateDrop[]
-  } | null>(null)
+  const [opening, setOpening] = useState<{ crate: CrateId; drops: readonly CrateDrop[] } | null>(null)
 
   // The question closes before anything is asked: it is never on screen under the room, nor after it.
   const open = (crate: CrateId) => {

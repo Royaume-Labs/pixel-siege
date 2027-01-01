@@ -20,16 +20,7 @@ const LIST_LEFT = 32
 const LIST_TOP = 84
 const LIST_GAP = 8
 /** A card of the list by how many the crate gives: the fewer, the bigger. Its width and height repeat the classes, for where a card goes. */
-const LIST_CARD: Readonly<
-  Record<
-    number,
-    {
-      card: string
-      width: number
-      height: number
-    }
-  >
-> = {
+const LIST_CARD: Readonly<Record<number, { card: string; width: number; height: number }>> = {
   1: { card: "h-[calc(273*var(--ui-unit))] w-[calc(208*var(--ui-unit))]", width: 208, height: 273 },
   2: { card: "h-[calc(241*var(--ui-unit))] w-[calc(184*var(--ui-unit))]", width: 184, height: 241 },
   3: { card: "h-[calc(189*var(--ui-unit))] w-[calc(144*var(--ui-unit))]", width: 144, height: 189 },
@@ -120,10 +111,10 @@ export const CrateOpening = ({ crate, drops, onCollect }: CrateOpeningProps) => 
   const definition = CRATES[crate]
   const canvas = useRef<HTMLCanvasElement>(null)
   const room = useRef<CrateRoom | null>(null)
-  const strip = useMemo(() => [
-    ...Array.from<CrateCard | null>({ length: RING_LEAD }).fill(null),
-    ...ribbonOf(crate, drops).map((item) => (item ? cardOf(item) : null)),
-  ], [crate, drops])
+  const strip = useMemo(
+    () => [...Array.from<CrateCard | null>({ length: RING_LEAD }).fill(null), ...ribbonOf(crate, drops).map((item) => (item ? cardOf(item) : null))],
+    [crate, drops],
+  )
   const [phase, setPhase] = useState<Phase>("falling")
   /** The rounds gone: how many drops reached the list. */
   const [round, setRound] = useState(0)

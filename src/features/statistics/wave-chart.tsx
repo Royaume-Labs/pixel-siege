@@ -15,11 +15,7 @@ export const WaveChart = ({ stats, wave, className }: WaveChartProps) => {
   const brackets = Array.from({ length: 500 / WAVES_A_BRACKET }, (_, at) => {
     const from = at * WAVES_A_BRACKET + 1
     const count = stats.waves.reduce((total, [best, players]) => (best >= from && best < from + WAVES_A_BRACKET ? total + players : total), 0)
-    return {
-      from,
-      count,
-      mine: wave >= from && wave < from + WAVES_A_BRACKET,
-    }
+    return { from, count, mine: wave >= from && wave < from + WAVES_A_BRACKET }
   })
   const most = Math.max(1, ...brackets.map(({ count }) => count))
   const share = (count: number) => Math.round(100 * (Math.log(1 + count) / Math.log(1 + most)))

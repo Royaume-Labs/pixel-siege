@@ -48,13 +48,7 @@ const VARIANTS: Record<ButtonVariant, string> = {
   ),
 }
 
-const SIZES: Record<
-  ButtonSize,
-  {
-    button: string
-    inner: string
-  }
-> = {
+const SIZES: Record<ButtonSize, { button: string; inner: string }> = {
   sm: { button: "h-32", inner: "gap-6 px-12 text-sm" },
   md: { button: "h-44", inner: "gap-8 px-16 text-lg" },
   lg: { button: "h-60", inner: "gap-10 px-24 text-2xl" },

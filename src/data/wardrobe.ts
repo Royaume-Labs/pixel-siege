@@ -26,16 +26,7 @@ export const SLOT_ORDER: readonly WardrobeSlot[] = ["helmet", "face", "top", "pa
 export const BASE_SOLDIER: Outfit = WARDROBE[0]?.outfits[0] as Outfit
 
 /** The rarity of a piece: what it says, what it costs alone, and the share off when it comes with its whole outfit. */
-export const RARITIES: Readonly<
-  Record<
-    WardrobeRarity,
-    {
-      label: string
-      price: number
-      whole: number
-    }
-  >
-> = {
+export const RARITIES: Readonly<Record<WardrobeRarity, { label: string; price: number; whole: number }>> = {
   common: { label: "Commune", price: 120, whole: 0.3 },
   rare: { label: "Rare", price: 300, whole: 0.2 },
   epic: { label: "Épique", price: 700, whole: 0.15 },
@@ -69,11 +60,7 @@ export const outfitDeal = (outfit: Outfit, owned: readonly string[]) => {
     const collection = collectionOf(piece)
     return Math.round((piecePrice(piece) ?? 0) * (1 - (collection ? RARITIES[collection.rarity].whole : 0)))
   }
-  return {
-    missing,
-    full: missing.reduce((sum, piece) => sum + (piecePrice(piece) ?? 0), 0),
-    price: missing.reduce((sum, piece) => sum + whole(piece), 0),
-  }
+  return { missing, full: missing.reduce((sum, piece) => sum + (piecePrice(piece) ?? 0), 0), price: missing.reduce((sum, piece) => sum + whole(piece), 0) }
 }
 
 /** Whether a player may wear an outfit whole: every piece of it is free or held. */

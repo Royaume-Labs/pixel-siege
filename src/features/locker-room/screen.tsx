@@ -25,8 +25,10 @@ export const LockerRoomScreen = (_props: ScreenComponentProps) => {
   const [trial, setTrial] = useState<SoldierLook | null>(null)
   const outfit = outfitOf(player.look)
   const bare = SLOT_ORDER.every((slot) => !player.look[slot])
-  const held = useMemo(() =>
-    WARDROBE.reduce((sum, collection) => sum + collection.outfits.filter((whole) => outfitHeld(whole, player.owned.pieces)).length, 0), [player.owned.pieces])
+  const held = useMemo(
+    () => WARDROBE.reduce((sum, collection) => sum + collection.outfits.filter((whole) => outfitHeld(whole, player.owned.pieces)).length, 0),
+    [player.owned.pieces],
+  )
 
   const wear = (piece: string) => {
     if (view === "collections") return

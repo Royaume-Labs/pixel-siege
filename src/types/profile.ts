@@ -37,19 +37,9 @@ export interface PlayerProfile {
   standing: Standing
   roy: number
   royCap: number
-  xpToday: {
-    earned: number
-    softCap: number
-  }
-  boosts: {
-    stock: readonly BoostStock[]
-    running: BoostRunning | null
-  }
-  collection: {
-    skins: number
-    pieces: number
-    finishes: number
-  }
+  xpToday: { earned: number; softCap: number }
+  boosts: { stock: readonly BoostStock[]; running: BoostRunning | null }
+  collection: { skins: number; pieces: number; finishes: number }
 }
 
 /** What the player holds of the shop, as the server writes it down. */

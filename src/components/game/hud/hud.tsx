@@ -73,18 +73,9 @@ interface Drag {
   x: number
   y: number
   /** Where the zone stood when taken, as drawn, and the scene it stands in: its share is reckoned from them. */
-  offset: {
-    x: number
-    y: number
-  }
-  size: {
-    x: number
-    y: number
-  }
-  stage: {
-    x: number
-    y: number
-  }
+  offset: { x: number; y: number }
+  size: { x: number; y: number }
+  stage: { x: number; y: number }
   start: HudPlaced
 }
 

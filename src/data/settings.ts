@@ -1,4 +1,16 @@
-import type { ChoiceSetting, KeysSetting, RangeSetting, ResetSetting, Setting, SettingCategory, SettingOption, Settings, SettingValue, ToggleSetting, ValuedSetting } from "@/types/settings"
+import type {
+  ChoiceSetting,
+  KeysSetting,
+  RangeSetting,
+  ResetSetting,
+  Setting,
+  SettingCategory,
+  SettingOption,
+  Settings,
+  SettingValue,
+  ToggleSetting,
+  ValuedSetting,
+} from "@/types/settings"
 
 /** What a setting says besides its name: its hint alone, or nothing. */
 type More = string | { hint?: string }
@@ -48,12 +60,7 @@ export const SETTINGS_CATEGORIES: readonly SettingCategory[] = [
             "graphics.preset",
             "Qualité graphique",
             "high",
-            [
-              option("custom", "Personnalisée"),
-              option("low", "Basse"),
-              option("medium", "Moyenne"),
-              option("high", "Élevée"),
-            ],
+            [option("custom", "Personnalisée"), option("low", "Basse"), option("medium", "Moyenne"), option("high", "Élevée")],
             "Un préréglage règle d'un coup les lignes du rendu ; touchez à l'une d'elles et il passe en personnalisé.",
           ),
           toggle(
@@ -77,14 +84,7 @@ export const SETTINGS_CATEGORIES: readonly SettingCategory[] = [
             "display.fpsCap",
             "Limite d'images par seconde",
             "144",
-            [
-              option("30", "30"),
-              option("60", "60"),
-              option("120", "120"),
-              option("144", "144"),
-              option("240", "240"),
-              option("0", "Illimitée"),
-            ],
+            [option("30", "30"), option("60", "60"), option("120", "120"), option("144", "144"), option("240", "240"), option("0", "Illimitée")],
             "Au-delà de ce que l'écran affiche, ce sont des images calculées pour rien.",
           ),
         ],
@@ -96,11 +96,7 @@ export const SETTINGS_CATEGORIES: readonly SettingCategory[] = [
             "render.textures",
             "Qualité des textures",
             "high",
-            [
-              option("low", "Basses"),
-              option("medium", "Moyennes"),
-              option("high", "Hautes"),
-            ],
+            [option("low", "Basses"), option("medium", "Moyennes"), option("high", "Hautes")],
             "Les textures hautes sont plus belles et plus lourdes à charger.",
           ),
           range("render.fov", "Champ de vision", 90, 60, 120, 1, degrees),
@@ -110,16 +106,8 @@ export const SETTINGS_CATEGORIES: readonly SettingCategory[] = [
             option("medium", "Moyennes"),
             option("high", "Élevées"),
           ]),
-          choice("render.particles", "Particules", "high", [
-            option("low", "Peu"),
-            option("medium", "Moyen"),
-            option("high", "Beaucoup"),
-          ]),
-          choice("render.lighting", "Éclairage", "high", [
-            option("low", "Simple"),
-            option("medium", "Moyen"),
-            option("high", "Avancé"),
-          ]),
+          choice("render.particles", "Particules", "high", [option("low", "Peu"), option("medium", "Moyen"), option("high", "Beaucoup")]),
+          choice("render.lighting", "Éclairage", "high", [option("low", "Simple"), option("medium", "Moyen"), option("high", "Avancé")]),
           toggle("render.motionBlur", "Flou de mouvement", true),
         ],
       },
@@ -158,18 +146,10 @@ export const SETTINGS_CATEGORIES: readonly SettingCategory[] = [
             "audio.dynamicRange",
             "Compression dynamique",
             "normal",
-            [
-              option("night", "Mode nuit"),
-              option("normal", "Normale"),
-              option("full", "Pleine dynamique"),
-            ],
+            [option("night", "Mode nuit"), option("normal", "Normale"), option("full", "Pleine dynamique")],
             "Le mode nuit rapproche les sons forts des sons faibles : casque sur les oreilles sans réveiller la maison.",
           ),
-          choice("voice.chat", "Chat vocal", "push", [
-            option("off", "Désactivé"),
-            option("push", "Appuyer pour parler"),
-            option("open", "Micro ouvert"),
-          ]),
+          choice("voice.chat", "Chat vocal", "push", [option("off", "Désactivé"), option("push", "Appuyer pour parler"), option("open", "Micro ouvert")]),
         ],
       },
     ],
@@ -196,11 +176,7 @@ export const SETTINGS_CATEGORIES: readonly SettingCategory[] = [
             "keys.layout",
             "Déplacement",
             "azerty",
-            [
-              option("azerty", "ZQSD"),
-              option("qwerty", "WASD"),
-              option("arrows", "Flèches"),
-            ],
+            [option("azerty", "ZQSD"), option("qwerty", "WASD"), option("arrows", "Flèches")],
             "Choisir une disposition replace les quatre touches de déplacement ; les autres restent les vôtres.",
           ),
           keys("keys.forward", "Avancer", ["Z"]),
@@ -224,11 +200,7 @@ export const SETTINGS_CATEGORIES: readonly SettingCategory[] = [
           toggle("gamepad.vibration", "Vibration", true),
           range("gamepad.sensitivity", "Sensibilité du stick", 8, 1, 20, 1, String),
           range("gamepad.deadzone", "Zone morte", 10, 0, 30, 1, percent, "Ce que le stick peut bouger sans que le soldat en tienne compte."),
-          choice("gamepad.aimAssist", "Aide à la visée", "light", [
-            option("off", "Aucune"),
-            option("light", "Légère"),
-            option("strong", "Forte"),
-          ]),
+          choice("gamepad.aimAssist", "Aide à la visée", "light", [option("off", "Aucune"), option("light", "Légère"), option("strong", "Forte")]),
         ],
       },
     ],
@@ -246,12 +218,7 @@ export const SETTINGS_CATEGORIES: readonly SettingCategory[] = [
             "ui.scale",
             "Taille de l'interface",
             "100",
-            [
-              option("90", "90 %"),
-              option("100", "100 %"),
-              option("110", "110 %"),
-              option("120", "120 %"),
-            ],
+            [option("90", "90 %"), option("100", "100 %"), option("110", "110 %"), option("120", "120 %")],
             "Appliquée à ces menus aussitôt.",
           ),
           range(
@@ -271,10 +238,7 @@ export const SETTINGS_CATEGORIES: readonly SettingCategory[] = [
         title: "HUD",
         settings: [
           toggle("ui.subtitles", "Sous-titres", true),
-          choice("ui.subtitleSize", "Taille des sous-titres", "normal", [
-            option("normal", "Normaux"),
-            option("large", "Grands"),
-          ]),
+          choice("ui.subtitleSize", "Taille des sous-titres", "normal", [option("normal", "Normaux"), option("large", "Grands")]),
           toggle("ui.waveInfo", "Informations de vague", true),
           toggle("ui.killFeed", "Journal des éliminations", true),
           toggle("ui.compass", "Boussole", true),
@@ -282,11 +246,7 @@ export const SETTINGS_CATEGORIES: readonly SettingCategory[] = [
             "hud.preset",
             "Disposition du HUD",
             "classic",
-            [
-              option("minimal", "Minimal"),
-              option("classic", "Classique"),
-              option("full", "Complet"),
-            ],
+            [option("minimal", "Minimal"), option("classic", "Classique"), option("full", "Complet")],
             "Ce que le HUD garde sur la scène ; la disposition se règle ensuite bloc par bloc, dans la maquette du HUD.",
           ),
         ],
@@ -348,10 +308,7 @@ export const SETTINGS_CATEGORIES: readonly SettingCategory[] = [
       {
         title: "Jeu",
         settings: [
-          choice("general.onOpen", "À l'ouverture du jeu", "menu", [
-            option("menu", "Le menu principal"),
-            option("resume", "Reprendre la partie en cours"),
-          ]),
+          choice("general.onOpen", "À l'ouverture du jeu", "menu", [option("menu", "Le menu principal"), option("resume", "Reprendre la partie en cours")]),
           toggle(
             "general.pauseHidden",
             "Pause quand l'onglet est caché",
@@ -372,10 +329,7 @@ export const SETTINGS_CATEGORIES: readonly SettingCategory[] = [
             ],
             "Le serveur des parties à venir ; automatique prend le plus proche de vous.",
           ),
-          choice("general.language", "Langue", "fr", [
-            option("fr", "Français"),
-            option("en", "English"),
-          ]),
+          choice("general.language", "Langue", "fr", [option("fr", "Français"), option("en", "English")]),
         ],
       },
       {
@@ -385,11 +339,7 @@ export const SETTINGS_CATEGORIES: readonly SettingCategory[] = [
       {
         title: "Vie privée",
         settings: [
-          choice("account.status", "Statut en ligne", "online", [
-            option("online", "En ligne"),
-            option("away", "Absent"),
-            option("invisible", "Invisible"),
-          ]),
+          choice("account.status", "Statut en ligne", "online", [option("online", "En ligne"), option("away", "Absent"), option("invisible", "Invisible")]),
           choice("account.invites", "Invitations de partie", "everyone", [
             option("everyone", "Tout le monde"),
             option("friends", "Amis seulement"),
@@ -495,24 +445,9 @@ export const QUALITY_PRESETS: Readonly<Record<string, Readonly<Record<string, Se
 
 /** The four keys of movement, as each layout of keyboard places them. */
 export const KEY_LAYOUTS: Readonly<Record<string, Readonly<Record<string, SettingValue>>>> = {
-  azerty: {
-    "keys.forward": ["Z"],
-    "keys.back": ["S"],
-    "keys.left": ["Q"],
-    "keys.right": ["D"],
-  },
-  qwerty: {
-    "keys.forward": ["W"],
-    "keys.back": ["S"],
-    "keys.left": ["A"],
-    "keys.right": ["D"],
-  },
-  arrows: {
-    "keys.forward": ["↑"],
-    "keys.back": ["↓"],
-    "keys.left": ["←"],
-    "keys.right": ["→"],
-  },
+  azerty: { "keys.forward": ["Z"], "keys.back": ["S"], "keys.left": ["Q"], "keys.right": ["D"] },
+  qwerty: { "keys.forward": ["W"], "keys.back": ["S"], "keys.left": ["A"], "keys.right": ["D"] },
+  arrows: { "keys.forward": ["↑"], "keys.back": ["↓"], "keys.left": ["←"], "keys.right": ["→"] },
 }
 
 /** What else a setting sets once it is written: a preset its lines, a layout its keys; `null` for any other setting. */

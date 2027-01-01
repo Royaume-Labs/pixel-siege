@@ -12,13 +12,7 @@ export interface MenuEntry {
   danger?: boolean
 }
 
-export type MenuLine = {
-  type: "entry"
-  entry: MenuEntry
-} | { type: "separator" } | {
-  type: "label"
-  label: ReactNode
-}
+export type MenuLine = { type: "entry"; entry: MenuEntry } | { type: "separator" } | { type: "label"; label: ReactNode }
 
 export const entry = (entry: MenuEntry): MenuLine => ({ type: "entry", entry })
 export const separator = (): MenuLine => ({ type: "separator" })

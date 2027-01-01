@@ -47,16 +47,7 @@ describe("how far the players got in the kingdom", () => {
   })
 
   it("never show somebody as nobody", () => {
-    expect(
-      shareOfPlayers(
-        {
-          players: 48260,
-          completed: 0,
-          waves: [[1, 1]],
-        },
-        1,
-      ),
-    ).toBe(1)
+    expect(shareOfPlayers({ players: 48260, completed: 0, waves: [[1, 1]] }, 1)).toBe(1)
     expect(shareOfPlayers(CHAPTER, 0)).toBe(0)
     expect(shareOfPlayers(CHAPTER, CHAPTER.players)).toBe(100)
   })
@@ -64,26 +55,7 @@ describe("how far the players got in the kingdom", () => {
   it("say where the player stands", () => {
     expect(standingLine(CHAPTER, 312)).toMatch(/^Vous faites partie des [\d\u00a0]+% de joueurs à avoir atteint cette vague$/)
     expect(standingLine(CHAPTER, 312)).not.toMatch(/0\u00a0%/)
-    expect(
-      standingLine(
-        {
-          players: 10,
-          completed: 1,
-          waves: [[5, 1]],
-        },
-        1,
-      ),
-    ).toBe("Vous êtes le seul joueur à avoir atteint cette vague")
-    expect(
-      standingLine(
-        {
-          players: 10,
-          completed: 1,
-          waves: [[5, 1]],
-        },
-        1,
-        true,
-      ),
-    ).toBe("Vous êtes le seul joueur à avoir terminé ce chapitre")
+    expect(standingLine({ players: 10, completed: 1, waves: [[5, 1]] }, 1)).toBe("Vous êtes le seul joueur à avoir atteint cette vague")
+    expect(standingLine({ players: 10, completed: 1, waves: [[5, 1]] }, 1, true)).toBe("Vous êtes le seul joueur à avoir terminé ce chapitre")
   })
 })

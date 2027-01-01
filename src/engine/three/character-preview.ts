@@ -17,56 +17,18 @@ const WHOLE = { center: [0, 1.05, 0] as const, span: 3.8 }
  * Each close: the point looked at in the soldier's frame and the height framed, in metres. The slots were
  * solved by the game over every piece of the catalogue; `tile` frames the whole soldier larger, on the tile of a shop.
  */
-const VIEWS: Readonly<
-  Record<
-    string,
-    {
-      center: readonly [number, number, number]
-      span: number
-      turn?: number
-    }
-  >
-> = {
-  helmet: {
-    center: [-0.069, 1.828, -0.033],
-    span: 1.431,
-  },
-  face: {
-    center: [-0.074, 1.551, -0.036],
-    span: 1.031,
-  },
-  top: {
-    center: [0.032, 0.943, 0.015],
-    span: 1.66,
-  },
-  pants: {
-    center: [0.003, 0.525, 0.002],
-    span: 1.011,
-  },
-  gloves: {
-    center: [-0.032, 0.862, -0.015],
-    span: 1.374,
-  },
-  boots: {
-    center: [-0.085, 0.174, -0.041],
-    span: 1.022,
-  },
+const VIEWS: Readonly<Record<string, { center: readonly [number, number, number]; span: number; turn?: number }>> = {
+  helmet: { center: [-0.069, 1.828, -0.033], span: 1.431 },
+  face: { center: [-0.074, 1.551, -0.036], span: 1.031 },
+  top: { center: [0.032, 0.943, 0.015], span: 1.66 },
+  pants: { center: [0.003, 0.525, 0.002], span: 1.011 },
+  gloves: { center: [-0.032, 0.862, -0.015], span: 1.374 },
+  boots: { center: [-0.085, 0.174, -0.041], span: 1.022 },
   // Seen from behind: what is carried on the back.
-  back: {
-    center: [0.15, 0.98, 0.04],
-    span: 1.66,
-    turn: Math.PI,
-  },
+  back: { center: [0.15, 0.98, 0.04], span: 1.66, turn: Math.PI },
   // The soldier turns its left arm to the camera: the patch is sewn on the arm.
-  patch: {
-    center: [0.32, 1.2, 0.012],
-    span: 1.25,
-    turn: 1.2,
-  },
-  tile: {
-    center: [0, 1.02, 0],
-    span: 2.7,
-  },
+  patch: { center: [0.32, 1.2, 0.012], span: 1.25, turn: 1.2 },
+  tile: { center: [0, 1.02, 0], span: 2.7 },
 }
 
 /** The mouth the export leaves out: a dark voxel on the chin, in the frame of the head bone. */
@@ -153,11 +115,7 @@ export const createCharacterPreview = async (canvas: HTMLCanvasElement, signal: 
     if (!view) return whole()
     // The model faces -Z: the view turns it by what its slot needs, the back from behind, the arm to the camera.
     const yaw = TURNED + (view.turn ?? 0)
-    return {
-      center: new THREE.Vector3(...view.center).applyAxisAngle(UP, yaw),
-      span: view.span,
-      yaw,
-    }
+    return { center: new THREE.Vector3(...view.center).applyAxisAngle(UP, yaw), span: view.span, yaw }
   }
   stage.aim(whole(), true)
 

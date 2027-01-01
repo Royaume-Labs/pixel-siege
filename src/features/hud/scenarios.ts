@@ -5,22 +5,13 @@ const player = (
   name: string | null,
   current: number,
   state: HudSnapshot["players"] extends readonly (infer P)[] | null ? (P extends { state: infer S } ? S : never) : never,
-) => ({
-  seat,
-  name,
-  health: { current, max: 100 },
-  state,
-})
+) => ({ seat, name, health: { current, max: 100 }, state })
 
 /** The snapshot of a run in full swing: the figures the game will give, in its own shape. */
 const FIGHT: HudSnapshot = {
   heading: 137,
   run: { wave: 47, waveCount: 500, score: 12480, kills: 612, ownKills: 388, remaining: 32, difficulty: "Difficile", breakSeconds: null },
-  vitals: {
-    health: { current: 82, max: 100 },
-    guard: 25,
-    stamina: { current: 64, max: 100 },
-  },
+  vitals: { health: { current: 82, max: 100 }, guard: 25, stamina: { current: 64, max: 100 } },
   winds: 2,
   credits: 4250,
   supplies: { grenade: 3, medkit: 1 },
@@ -31,11 +22,7 @@ const FIGHT: HudSnapshot = {
       { id: "pistol", name: "GLOCK 17", model: "glock17", rarity: "common", magazine: 17, reserve: 51, skin: "Classique" },
     ],
   },
-  players: [
-    player(0, "Steellgold", 82, "up"),
-    player(1, "Météore", 46, "up"),
-    player(2, null, 0, "down"),
-  ],
+  players: [player(0, "Steellgold", 82, "up"), player(1, "Météore", 46, "up"), player(2, null, 0, "down")],
   playersShown: true,
   crosshair: { spread: 14 },
   interact: null,
@@ -46,39 +33,19 @@ const FIGHT: HudSnapshot = {
 }
 
 /** The states the mock shows, each built on the fight: what the HUD says when things go wrong, when a boss comes, when a wave starts, when the squad plays. */
-export const SCENARIOS: Readonly<
-  Record<
-    string,
-    {
-      label: string
-      line: string
-      snapshot: HudSnapshot
-    }
-  >
-> = {
+export const SCENARIOS: Readonly<Record<string, { label: string; line: string; snapshot: HudSnapshot }>> = {
   fight: { label: "Combat", line: "Le milieu d'une vague : tout est en place.", snapshot: FIGHT },
   hurt: {
     label: "Blessé",
     line: "Sous les 30 % de santé, chargeur presque vide, plus de grenade : ce qui s'allume.",
     snapshot: {
       ...FIGHT,
-      vitals: {
-        health: { current: 18, max: 100 },
-        guard: 0,
-        stamina: { current: 12, max: 100 },
-      },
+      vitals: { health: { current: 18, max: 100 }, guard: 0, stamina: { current: 12, max: 100 } },
       winds: 1,
       hurt: 3,
       supplies: { grenade: 0, medkit: 1 },
-      weapons: {
-        ...FIGHT.weapons!,
-        items: [{ ...FIGHT.weapons!.items[0]!, magazine: 7 }, FIGHT.weapons!.items[1]!],
-      },
-      players: [
-        player(0, "Steellgold", 18, "up"),
-        player(1, "Météore", 46, "up"),
-        player(2, null, 0, "out"),
-      ],
+      weapons: { ...FIGHT.weapons!, items: [{ ...FIGHT.weapons!.items[0]!, magazine: 7 }, FIGHT.weapons!.items[1]!] },
+      players: [player(0, "Steellgold", 18, "up"), player(1, "Météore", 46, "up"), player(2, null, 0, "out")],
     },
   },
   down: {
@@ -86,10 +53,7 @@ export const SCENARIOS: Readonly<
     line: "Le joueur est tombé : le décompte avant de se relever.",
     snapshot: {
       ...FIGHT,
-      vitals: {
-        health: { current: 0, max: 100 },
-        guard: 0,
-      },
+      vitals: { health: { current: 0, max: 100 }, guard: 0 },
       winds: 1,
       reviveIn: 12,
       players: [player(0, "Steellgold", 0, "down"), ...(FIGHT.players ?? []).slice(1)],
@@ -98,15 +62,7 @@ export const SCENARIOS: Readonly<
   dead: {
     label: "Mort",
     line: "Plus aucun second souffle.",
-    snapshot: {
-      ...FIGHT,
-      vitals: {
-        health: { current: 0, max: 100 },
-        guard: 0,
-      },
-      winds: 0,
-      dead: true,
-    },
+    snapshot: { ...FIGHT, vitals: { health: { current: 0, max: 100 }, guard: 0 }, winds: 0, dead: true },
   },
   boss: {
     label: "Boss",
@@ -137,12 +93,7 @@ export const SCENARIOS: Readonly<
     line: "Quatre joueurs, un boost, une arme à ramasser, une nouvelle.",
     snapshot: {
       ...FIGHT,
-      players: [
-        player(0, "Steellgold", 82, "up"),
-        player(1, "Météore", 46, "up"),
-        player(2, "Chasseur de vague", 100, "up"),
-        player(3, "NovaKid", 0, "out"),
-      ],
+      players: [player(0, "Steellgold", 82, "up"), player(1, "Météore", 46, "up"), player(2, "Chasseur de vague", 100, "up"), player(3, "NovaKid", 0, "out")],
       boost: { multiplier: 2, seconds: 1981 },
       interact: { key: "F", label: "ramasser", detail: "AK-47 · Forêt ancienne" },
       notice: "Météore a relevé Chasseur de vague",

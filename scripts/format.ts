@@ -3,9 +3,10 @@
  *
  *   node scripts/format.ts --write|--check|--dry-run [files...] [--option value...]
  *
- * TypeScript follows `format-style.ts`, everything else plain Prettier. A
- * `--kebab-case value` pair overrides an option of Prettier's, as the CI does
- * with `--end-of-line lf` on its LF checkout.
+ * The TypeScript of the game follows `format-style.ts`; the interface and
+ * everything else plain Prettier. A `--kebab-case value` pair overrides an
+ * option of Prettier's, as the CI does with `--end-of-line lf` on its LF
+ * checkout.
  */
 import { execFileSync } from "node:child_process"
 import { existsSync } from "node:fs"
@@ -61,6 +62,12 @@ const changed: string[] = []
 // `.prettierrc.json` names it from the repository: a file formatted from elsewhere finds it from here too.
 const tailwindStylesheet = fileURLToPath(new URL("../src/styles/tailwind.css", import.meta.url))
 
+/**
+ * The interface came with its own layout: its files follow Prettier alone, as
+ * the prototype wrote them. The game and what wraps it follow `format-style.ts`.
+ */
+const INTERFACE = /^(src\/(app|components|data|features|hooks|lib|types|styles)\/|src\/main\.tsx$|src\/engine\/([^/]+|three\/.*|fallbacks\/.*)$)/
+
 for (const file of files) {
   const { ignored, inferredParser } = await prettier.getFileInfo(file, { ignorePath: ".prettierignore" })
 
@@ -69,7 +76,13 @@ for (const file of files) {
   const source = await readFile(file, "utf8")
 
   // The Tailwind plugin sorts the classes of a JSX file, the project's style lays out the code.
-  const plugins: prettier.Plugin[] = inferredParser === "typescript" ? [createProjectStylePlugin(), tailwind as unknown as prettier.Plugin] : []
+  const project = inferredParser === "typescript" && !INTERFACE.test(file)
+  const plugins: prettier.Plugin[] =
+    inferredParser === "typescript"
+      ? project
+        ? [createProjectStylePlugin(), tailwind as unknown as prettier.Plugin]
+        : [tailwind as unknown as prettier.Plugin]
+      : []
   const formatted = await prettier
     .format(source, { ...projectFormattingOptions, ...overrides, filepath: file, plugins, tailwindStylesheet })
     .catch((error: Error) => {

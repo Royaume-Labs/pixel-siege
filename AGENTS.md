@@ -102,6 +102,9 @@ The catalogues under `src/data/` mirror the data of the game: a row added
 there shows in every screen that lists it; no condition by item in a
 component. The browser never decides a level, a price or a draw: the provider
 under `src/app/providers/` stands on the server.
+The interface keeps the prototype's layout: Prettier alone lays its files
+(`scripts/format.ts` knows them); the game and what wraps it follow
+`format-style.ts`. [review]
 `/kit` and `/hud` are pages of development alone (`import.meta.env.DEV`,
 listed in `src/app/router/screens.ts`): nothing of them reaches the
 production build. [test: architecture; build]
