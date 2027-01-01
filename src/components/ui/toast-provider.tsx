@@ -43,17 +43,23 @@ export const ToastProvider = ({ children }: { children: ReactNode }) => {
     timers.current.push(window.setTimeout(run, ms))
   }, [])
 
-  const dismiss = useCallback((id: number) => {
-    setItems((all) => all.map((item) => (item.id === id ? { ...item, leaving: true } : item)))
-    later(() => setItems((all) => all.filter((item) => item.id !== id)), LEAVE_MS)
-  }, [later])
+  const dismiss = useCallback(
+    (id: number) => {
+      setItems((all) => all.map((item) => (item.id === id ? { ...item, leaving: true } : item)))
+      later(() => setItems((all) => all.filter((item) => item.id !== id)), LEAVE_MS)
+    },
+    [later],
+  )
 
-  const toast = useCallback((options: ToastOptions) => {
-    next.current += 1
-    const id = next.current
-    setItems((all) => [...all.slice(-3), { ...options, id, leaving: false, tone: options.tone ?? "steel" }])
-    later(() => dismiss(id), options.duration ?? DEFAULT_DURATION)
-  }, [dismiss, later])
+  const toast = useCallback(
+    (options: ToastOptions) => {
+      next.current += 1
+      const id = next.current
+      setItems((all) => [...all.slice(-3), { ...options, id, leaving: false, tone: options.tone ?? "steel" }])
+      later(() => dismiss(id), options.duration ?? DEFAULT_DURATION)
+    },
+    [dismiss, later],
+  )
 
   useEffect(() => {
     const pending = timers.current

@@ -109,30 +109,18 @@ const claimQuest = (id: string) =>
     const roy = Math.min(state.profile.royCap * 2, state.profile.roy + quest.roy)
     return {
       ...state,
-      profile: {
-        ...state.profile,
-        standing,
-        roy,
-        xpToday: { ...state.profile.xpToday, earned: state.profile.xpToday.earned + quest.xp },
-      },
+      profile: { ...state.profile, standing, roy, xpToday: { ...state.profile.xpToday, earned: state.profile.xpToday.earned + quest.xp } },
       quests: { ...state.quests, slots: state.quests.slots.map((slot) => (slot.id === id ? { ...slot, claimed: true } : slot)) },
     }
   })
 
 const spendRoy = (amount: number) => {
   if (store.get().profile.roy < amount) return false
-  store.set((state) => ({
-    ...state,
-    profile: { ...state.profile, roy: state.profile.roy - amount },
-  }))
+  store.set((state) => ({ ...state, profile: { ...state.profile, roy: state.profile.roy - amount } }))
   return true
 }
 
-const addRoy = (amount: number) =>
-  store.set((state) => ({
-    ...state,
-    profile: { ...state.profile, roy: state.profile.roy + amount },
-  }))
+const addRoy = (amount: number) => store.set((state) => ({ ...state, profile: { ...state.profile, roy: state.profile.roy + amount } }))
 
 const markAllRead = () => store.set((state) => ({ ...state, notifications: state.notifications.map((n) => ({ ...n, read: true })) }))
 const markRead = (id: string) => store.set((state) => ({ ...state, notifications: state.notifications.map((n) => (n.id === id ? { ...n, read: true } : n)) }))
@@ -155,17 +143,9 @@ const startRun = (difficulty: DifficultyId, mode: ModeId) =>
 
 const abandonRun = () => store.set((state) => ({ ...state, run: null }))
 
-const wear = (slot: WardrobeSlot, piece: string) =>
-  store.set((state) => ({
-    ...state,
-    look: { ...state.look, [slot]: piece },
-  }))
+const wear = (slot: WardrobeSlot, piece: string) => store.set((state) => ({ ...state, look: { ...state.look, [slot]: piece } }))
 const wearOutfit = (outfit: Outfit) => store.set((state) => ({ ...state, look: outfit.pieces }))
-const bareAll = () =>
-  store.set((state) => ({
-    ...state,
-    look: {},
-  }))
+const bareAll = () => store.set((state) => ({ ...state, look: {} }))
 
 /** The price of a skin written as ownership is, `null` when no weapon of the game knows it. */
 const priceOfSkin = (key: SkinKey) => {
@@ -179,53 +159,28 @@ const priceOfSkin = (key: SkinKey) => {
 const pay = (price: number, bought: (state: PlayerState) => Partial<PlayerState>) => {
   const state = store.get()
   if (state.profile.roy < price) return false
-  store.set({
-    ...state,
-    profile: { ...state.profile, roy: state.profile.roy - price },
-    ...bought(state),
-  })
+  store.set({ ...state, profile: { ...state.profile, roy: state.profile.roy - price }, ...bought(state) })
   return true
 }
 
 const buySkin = (key: SkinKey) => {
   if (store.get().owned.skins.includes(key)) return false
   const price = priceOfSkin(key)
-  return price === null
-    ? false
-    : pay(price, (state) => ({
-        owned: {
-          ...state.owned,
-          skins: [...state.owned.skins, key],
-        },
-      }))
+  return price === null ? false : pay(price, (state) => ({ owned: { ...state.owned, skins: [...state.owned.skins, key] } }))
 }
 
-const wearSkin = (weapon: string, skin: string) =>
-  store.set((state) => ({
-    ...state,
-    skinLoadout: { ...state.skinLoadout, [weapon]: skin },
-  }))
+const wearSkin = (weapon: string, skin: string) => store.set((state) => ({ ...state, skinLoadout: { ...state.skinLoadout, [weapon]: skin } }))
 
 const buyOutfit = (outfit: Outfit) => {
   const deal = outfitDeal(outfit, store.get().owned.pieces)
   if (deal.missing.length === 0) return false
-  return pay(deal.price, (state) => ({
-    owned: {
-      ...state.owned,
-      pieces: [...state.owned.pieces, ...deal.missing],
-    },
-  }))
+  return pay(deal.price, (state) => ({ owned: { ...state.owned, pieces: [...state.owned.pieces, ...deal.missing] } }))
 }
 
 const buyPiece = (piece: string) => {
   const price = piecePrice(piece)
   if (price === null || store.get().owned.pieces.includes(piece)) return false
-  return pay(price, (state) => ({
-    owned: {
-      ...state.owned,
-      pieces: [...state.owned.pieces, piece],
-    },
-  }))
+  return pay(price, (state) => ({ owned: { ...state.owned, pieces: [...state.owned.pieces, piece] } }))
 }
 
 /** Whether the player already holds what a drop is. */
@@ -279,18 +234,13 @@ const openAttachment = (id: string) => {
 }
 
 const mountAttachment = (weapon: string, mount: AttachmentMount, id: string | null) => {
-  if (
-    id !== null &&
-    (!openAttachment(id) || attachmentOf(id)?.mount !== mount || !placementOf(ARMS.find((arm) => arm.id === weapon)?.model ?? "", id))
-  ) return false
+  if (id !== null && (!openAttachment(id) || attachmentOf(id)?.mount !== mount || !placementOf(ARMS.find((arm) => arm.id === weapon)?.model ?? "", id)))
+    return false
   store.set((state) => {
     const held = { ...state.attachmentLoadout[weapon] }
     if (id === null) delete held[mount]
     else held[mount] = id
-    return {
-      ...state,
-      attachmentLoadout: { ...state.attachmentLoadout, [weapon]: held },
-    }
+    return { ...state, attachmentLoadout: { ...state.attachmentLoadout, [weapon]: held } }
   })
   return true
 }
@@ -308,12 +258,7 @@ const buyAttachment = (id: string) => {
   const attachment = attachmentOf(id)
   const state = store.get()
   if (!attachment || "level" in attachment.unlock || state.owned.attachments.includes(id)) return false
-  return pay(attachment.unlock.price, (current) => ({
-    owned: {
-      ...current.owned,
-      attachments: [...current.owned.attachments, id],
-    },
-  }))
+  return pay(attachment.unlock.price, (current) => ({ owned: { ...current.owned, attachments: [...current.owned.attachments, id] } }))
 }
 
 const setSetting = (id: string, value: SettingValue) =>
@@ -342,55 +287,45 @@ const placeHud = (zone: HudZone, placed: HudPlaced | null) =>
     return { ...state, hudLayout }
   })
 
-const resetHud = () =>
-  store.set((state) => ({
-    ...state,
-    hudLayout: {},
-  }))
+const resetHud = () => store.set((state) => ({ ...state, hudLayout: {} }))
 
-const chooseHud = (preset: string) =>
-  store.set((state) => ({
-    ...state,
-    hudChosen: true,
-    settings: { ...state.settings, "hud.preset": preset },
-  }))
+const chooseHud = (preset: string) => store.set((state) => ({ ...state, hudChosen: true, settings: { ...state.settings, "hud.preset": preset } }))
 
 const PlayerContext = createContext<PlayerApi | null>(null)
 
 export const PlayerProvider = ({ children }: { children: ReactNode }) => {
   const state = store.use()
-  const api = useMemo<PlayerApi>(() => ({
-    ...state,
-    claimQuest,
-    spendRoy,
-    addRoy,
-    markAllRead,
-    markRead,
-    startRun,
-    abandonRun,
-    wear,
-    wearOutfit,
-    bareAll,
-    buySkin,
-    wearSkin,
-    buyOutfit,
-    buyPiece,
-    mountAttachment,
-    wearFinish,
-    buyAttachment,
-    openCrate,
-    setSetting,
-    resetSettings,
-    resetProgress,
-    placeHud,
-    resetHud,
-    chooseHud,
-  }), [state])
-  return (
-    <PlayerContext.Provider value={api}>
-      {children}
-    </PlayerContext.Provider>
+  const api = useMemo<PlayerApi>(
+    () => ({
+      ...state,
+      claimQuest,
+      spendRoy,
+      addRoy,
+      markAllRead,
+      markRead,
+      startRun,
+      abandonRun,
+      wear,
+      wearOutfit,
+      bareAll,
+      buySkin,
+      wearSkin,
+      buyOutfit,
+      buyPiece,
+      mountAttachment,
+      wearFinish,
+      buyAttachment,
+      openCrate,
+      setSetting,
+      resetSettings,
+      resetProgress,
+      placeHud,
+      resetHud,
+      chooseHud,
+    }),
+    [state],
   )
+  return <PlayerContext.Provider value={api}>{children}</PlayerContext.Provider>
 }
 
 export const usePlayer = () => {
