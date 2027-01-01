@@ -1,14 +1,15 @@
 import { useEffect } from "react"
-import { useFullscreen } from "@/engine/game/use-fullscreen"
 import { GAME_STATES, type GameState } from "@/game/core/constants"
 import type { Game } from "@/game/core/game"
 import type { Settings } from "@/shared/types/settings"
 import type { useTouchScreen } from "@/engine/game/use-touch-screen"
+import { DEFAULT_SETTINGS, flagOf } from "@/data/settings"
+import { useInterfaceSettings } from "@/engine/game/use-settings"
 
 /**
  * The settings and the screen reach the game: the fingers, the upright screen
- * the run waits under, the settings themselves and the full screen; and the
- * mouse given back to a menu over the run.
+ * the run waits under, the settings themselves; and the mouse given back to
+ * a menu over the run.
  */
 export const useGameSettings = (game: Game | null, settings: Settings, screen: ReturnType<typeof useTouchScreen>, state: GameState) => {
   useEffect(() => {
@@ -25,12 +26,27 @@ export const useGameSettings = (game: Game | null, settings: Settings, screen: R
     if (game && !game.disposed) game.applySettings(settings, window.devicePixelRatio)
   }, [game, settings])
 
-  useFullscreen(settings.display.fullscreen)
-
   // A menu over the run needs the mouse back.
   useEffect(() => {
     if (state === GAME_STATES.PAUSED || state === GAME_STATES.MODS || state === GAME_STATES.END) {
       game!.input.exitPointerLock()
     }
   }, [game, state])
+}
+
+/** A tab hidden pauses the run under way, as the settings ask; its menu stands when the player comes back. */
+export const usePauseWhenHidden = (game: Game | null) => {
+  const { values } = useInterfaceSettings()
+  const asked = flagOf({ ...DEFAULT_SETTINGS, ...values }, "general.pauseHidden")
+
+  useEffect(() => {
+    if (!asked) return undefined
+
+    const hidden = () => {
+      if (document.visibilityState === "hidden" && game?.state === GAME_STATES.PLAYING) game.pause()
+    }
+    document.addEventListener("visibilitychange", hidden)
+
+    return () => document.removeEventListener("visibilitychange", hidden)
+  }, [game, asked])
 }

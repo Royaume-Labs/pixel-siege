@@ -4,6 +4,7 @@ import type { Game } from "@/game/core/game"
 import type { HudUpdate } from "@/shared/types/hud"
 import type { Settings } from "@/shared/types/settings"
 import type { LobbyError } from "@/engine/server/lobby"
+import type { SaveEntry } from "@/engine/server/saved-games"
 import type { useRunFlow } from "@/engine/game/run-flow"
 import type { StartRefusal } from "@/engine/game/start"
 
@@ -41,6 +42,9 @@ export interface GameContextValue {
   /** A level passed, then the next once announced. */
   levelUp: number | undefined
   nextLevelUp: () => void
+  /** The save the player holds on the server, which a new run gave way to; said once. */
+  heldSave: SaveEntry | null
+  acknowledgeHeld: () => void
 }
 
 export const GameContext = createContext<GameContextValue | null>(null)

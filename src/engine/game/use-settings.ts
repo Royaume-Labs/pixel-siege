@@ -1,8 +1,9 @@
-import { useSyncExternalStore } from "react"
-import { DEFAULT_BINDINGS } from "@/shared/constants/controls"
-import type { BindableAction, Bindings } from "@/shared/constants/controls"
+import { useMemo, useSyncExternalStore } from "react"
+import { DEFAULT_BINDINGS, type BindableAction, type Bindings } from "@/shared/constants/controls"
 import { DEFAULT_SETTINGS, SETTING_CHOICES, SETTING_RANGES, type SettingRange } from "@/shared/constants/settings"
 import type { Settings } from "@/shared/types/settings"
+import type { HudLayout, HudPlaced } from "@/types/hud"
+import type { SettingValue } from "@/types/settings"
 
 const KEY = "pixel-siege:settings"
 /** The shape of the settings saved, as a number: a save born before a change in it is read as of then. */
@@ -92,11 +93,52 @@ export const parseSettings = (source: string): Settings => {
   return settings as unknown as Settings
 }
 
+/** What the interface keeps in the record beside the game's settings: what its catalogue names and the game holds no part of, and where the player left the zones of their HUD. */
+export interface InterfaceSettings {
+  /** By id of the catalogue's settings; a setting left out holds the catalogue's default, or what the game holds. */
+  values: Readonly<Record<string, SettingValue>>
+  hudLayout: HudLayout
+  /** Whether the player chose a disposition of the HUD: asked once, at the first launch. */
+  hudChosen: boolean
+}
+
+const isValue = (value: unknown): value is SettingValue =>
+  typeof value === "string" ||
+  typeof value === "number" ||
+  typeof value === "boolean" ||
+  (Array.isArray(value) && value.every((key) => typeof key === "string"))
+
+const isPlaced = (value: unknown): value is HudPlaced => {
+  if (!value || typeof value !== "object") return false
+  const { x, y, scale, bare, hidden } = value as Partial<HudPlaced>
+
+  return [x, y, scale].every((figure) => Number.isFinite(figure)) && typeof bare === "boolean" && typeof hidden === "boolean"
+}
+
+/** The interface's part of the record; a part left out, or unreadable, is as never set. */
+export const parseInterface = (source: string): InterfaceSettings => {
+  let saved: unknown = {}
+
+  try {
+    saved = (JSON.parse(source) as Record<string, unknown> | null)?.ui
+  } catch {
+    // Unreadable: as never set.
+  }
+
+  const kept = (saved && typeof saved === "object" ? saved : {}) as Partial<InterfaceSettings>
+
+  return {
+    values: Object.fromEntries(Object.entries(kept.values ?? {}).filter(([, value]) => isValue(value))),
+    hudLayout: Object.fromEntries(Object.entries(kept.hudLayout ?? {}).filter(([, placed]) => isPlaced(placed))) as HudLayout,
+    hudChosen: kept.hudChosen === true,
+  }
+}
+
 /** The version told in this page, when the storage refuses to keep it. */
 let told = 1
 
 /** The version of the settings saved in this browser, 1 for a save born before any was told. */
-const version = (): number => {
+const version = () => {
   try {
     return Math.max(told, Number(window.localStorage.getItem(VERSION_KEY)) || 1)
   } catch {
@@ -127,8 +169,9 @@ const snapshot = () => {
   return cache.settings
 }
 
-export const saveSettings = (settings: Readonly<Settings>) => {
-  text = JSON.stringify(settings)
+/** Writes the whole record: the game's settings and the interface's part, in one place. */
+const write = (settings: Readonly<Settings>, ui: InterfaceSettings) => {
+  text = JSON.stringify({ ...settings, ui })
   told = VERSION
 
   try {
@@ -141,6 +184,14 @@ export const saveSettings = (settings: Readonly<Settings>) => {
   for (const listener of listeners) listener()
 }
 
+export const saveSettings = (settings: Readonly<Settings>) => write(settings, parseInterface(read()))
+
+/** Keeps the interface's part; the game's settings stay as they are. */
+export const saveInterface = (ui: InterfaceSettings) => write(snapshot(), ui)
+
+/** The interface's part as it stands, for callbacks outside React rendering. */
+export const currentInterface = (): InterfaceSettings => parseInterface(read())
+
 /** The latest settings, for callbacks outside React rendering. */
 export const currentSettings = snapshot
 
@@ -152,4 +203,10 @@ const subscribe = (listener: () => void) => {
 /** Settings of the player, kept in this browser. */
 export const useSettings = () => {
   return [useSyncExternalStore(subscribe, snapshot), saveSettings] as const
+}
+
+/** The interface's part of the settings, kept in the same record as the game's. */
+export const useInterfaceSettings = () => {
+  const source = useSyncExternalStore(subscribe, read)
+  return useMemo(() => parseInterface(source), [source])
 }

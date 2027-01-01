@@ -6,7 +6,7 @@
 import { SIDEARMS } from "@/game/data/sidearms"
 import { weaponsAt } from "@/game/data/progression"
 import type { SavedGame } from "@/shared/types/saved-game"
-import { loadGame, type SaveEntry } from "@/engine/game/saved-games"
+import { loadGame, type SaveEntry } from "@/engine/server/saved-games"
 import type { AdoptedClass, Profile, ProfileAnswer } from "@/engine/server/profile"
 
 const ADOPTED = "pixel-siege:class-adopted"

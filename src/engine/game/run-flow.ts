@@ -12,7 +12,7 @@ import type { AttachmentLoadout } from "@/game/weapons/attachments"
 import type { SavedGame } from "@/shared/types/saved-game"
 import { loadDropTrack } from "@/engine/game/use-drop-music"
 import { useLobby } from "@/engine/game/use-lobby"
-import { loadGame } from "@/engine/game/saved-games"
+import { loadGame, type SaveEntry } from "@/engine/server/saved-games"
 import type { useSkins } from "@/engine/server/use-skins"
 import type { WardrobeOwnership } from "@/engine/server/use-wardrobe-account"
 import type { useProfile } from "@/engine/server/use-profile"
@@ -69,10 +69,14 @@ export const useRunFlow = ({ game, state, map, saves, wallet, screen, player, wo
   }, [state, saves, wallet])
 
   // One save per player: a run the server refuses to keep gives way to it, and the home offers to resume that one.
+  /** The save the player holds, which the run under way gave way to; said once by the interface. */
+  const [heldSave, setHeldSave] = useState<SaveEntry | null>(null)
+
   useEffect(() => {
-    saves.whenHeld(() => {
+    saves.whenHeld((held) => {
       game?.pause()
       game?.abandonRun()
+      setHeldSave(held)
     })
     return () => {
       saves.whenHeld(null)
@@ -90,6 +94,7 @@ export const useRunFlow = ({ game, state, map, saves, wallet, screen, player, wo
     setDifficulty(chosen)
     setMapError(false)
     setLostGame(false)
+    setHeldSave(null)
     setLoading(true)
     if (player.failed) void player.refresh()
     // Asked now: the browser only grants it right after the click.
@@ -236,6 +241,9 @@ export const useRunFlow = ({ game, state, map, saves, wallet, screen, player, wo
     loading,
     mapError,
     lostGame,
+    heldSave,
+    /** The interface said the save that gave way. */
+    acknowledgeHeld: () => setHeldSave(null),
     play,
     playDev,
     resumeGame,

@@ -11,6 +11,8 @@ export interface SaveEntry {
   difficulty: string
   wave: number
   score: number
+  /** Zombies killed in the run; absent from an entry of before, or one the server listed. */
+  kills?: number
   savedAt: number
 }
 
@@ -93,8 +95,8 @@ const send = async (id: string | null, game: SavedGame) => {
 export const saveGame = async (id: string | null, game: SavedGame) => {
   const saved = await send(id, game)
 
-  const { difficulty, wave, score } = game
-  write([{ id: saved, difficulty, wave, score, savedAt: Date.now() }, ...others(saved)])
+  const { difficulty, wave, score, kills } = game
+  write([{ id: saved, difficulty, wave, score, ...(kills === undefined ? {} : { kills }), savedAt: Date.now() }, ...others(saved)])
   return saved
 }
 

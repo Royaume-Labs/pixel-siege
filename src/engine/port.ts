@@ -97,6 +97,8 @@ export interface EnginePort {
   /** The game starts a run in a mode of the catalogue, at a difficulty; absent where the game draws nothing. */
   startRun?: (difficulty: string, mode: string) => void
   resumeRun?: (id: string) => void
+  /** Leaves the run under way, or waiting at its pause: back to the menu, its save forgotten. */
+  abandonRun?: () => void
   openCrate?: (crate: string, drops: readonly unknown[]) => Promise<void>
 }
 

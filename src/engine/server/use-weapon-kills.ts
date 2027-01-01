@@ -47,3 +47,14 @@ const subscribe = (listener: () => void) => {
 export const useWeaponKills = () => {
   return parseWeaponKills(useSyncExternalStore(subscribe, read))
 }
+
+/** Forgets the kills made: this browser's progression is erased. */
+export const forgetWeaponKills = () => {
+  try {
+    window.localStorage.removeItem(KEY)
+  } catch {
+    return
+  }
+
+  for (const listener of listeners) listener()
+}

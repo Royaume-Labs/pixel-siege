@@ -39,3 +39,12 @@ export const saveChapterProgress = (wave: number, completed = false) => {
     window.localStorage.setItem(KEY, JSON.stringify(next))
   } catch {}
 }
+
+/** Forgets how far the chapter was taken: this browser's progression is erased. */
+export const forgetChapterProgress = () => {
+  try {
+    window.localStorage.removeItem(KEY)
+  } catch {
+    // Storage refused: nothing was kept anyway.
+  }
+}

@@ -54,3 +54,14 @@ const subscribe = (listener: () => void) => {
 export const useBestScores = () => {
   return parseBestScores(useSyncExternalStore(subscribe, read))
 }
+
+/** Forgets the best scores: this browser's progression is erased. */
+export const forgetBestScores = () => {
+  try {
+    window.localStorage.removeItem(KEY)
+  } catch {
+    return
+  }
+
+  for (const listener of listeners) listener()
+}

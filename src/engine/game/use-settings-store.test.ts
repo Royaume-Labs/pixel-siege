@@ -62,4 +62,59 @@ describe("the settings kept in the browser", () => {
     // Kept in the page even where the storage would refuse it.
     expect(currentSettings().display.quality).toBe("high")
   })
+
+  it("keeps the interface's part beside the game's settings, whichever side is saved", async () => {
+    vi.resetModules()
+    const store = await import("@/engine/game/use-settings")
+    const wave = { x: 10, y: 20, scale: 1, bare: true, hidden: false }
+
+    store.saveInterface({
+      values: { "hud.preset": "full", "ui.plateOpacity": 50 },
+      hudLayout: { wave },
+      hudChosen: true,
+    })
+    // The game changes a setting of its own: a mute in a run.
+    store.saveSettings({
+      ...store.currentSettings(),
+      audio: { ...store.currentSettings().audio, muted: true },
+    })
+
+    expect((await read()).audio.muted).toBe(true)
+    vi.resetModules()
+    expect((await import("@/engine/game/use-settings")).currentInterface()).toEqual({
+      values: { "hud.preset": "full", "ui.plateOpacity": 50 },
+      hudLayout: { wave },
+      hudChosen: true,
+    })
+  })
+
+  it("reads a save born before the interface's part as never set, and keeps of a broken part only what makes sense", async () => {
+    window.localStorage.setItem(KEY, JSON.stringify(DEFAULT_SETTINGS))
+    vi.resetModules()
+    expect((await import("@/engine/game/use-settings")).currentInterface()).toEqual({
+      values: {},
+      hudLayout: {},
+      hudChosen: false,
+    })
+
+    window.localStorage.setItem(
+      KEY,
+      JSON.stringify({
+        ...DEFAULT_SETTINGS,
+        ui: {
+          values: { "hud.preset": "full" },
+          hudLayout: {
+            wave: { x: "a" },
+          },
+          hudChosen: "yes",
+        },
+      }),
+    )
+    vi.resetModules()
+    expect((await import("@/engine/game/use-settings")).currentInterface()).toEqual({
+      values: { "hud.preset": "full" },
+      hudLayout: {},
+      hudChosen: false,
+    })
+  })
 })

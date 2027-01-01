@@ -1,5 +1,5 @@
 import type { SavedGame } from "@/shared/types/saved-game"
-import { deleteGame, leaveGame, SaveHeld, saveGame, type SaveEntry } from "@/engine/game/saved-games"
+import { deleteGame, leaveGame, SaveHeld, saveGame, type SaveEntry } from "@/engine/server/saved-games"
 
 export const reportSaveError = (error: unknown) => {
   console.error("Cannot reach the saved games", error)

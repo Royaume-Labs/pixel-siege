@@ -16,7 +16,7 @@ const { loadGame, loadDropTrack, sockets } = vi.hoisted(() => ({
   sockets: { join: vi.fn<(code: string) => Promise<void>>() },
 }))
 
-vi.mock("@/engine/game/saved-games", () => ({ loadGame }))
+vi.mock("@/engine/server/saved-games", () => ({ loadGame }))
 vi.mock("@/engine/game/use-drop-music", () => ({ loadDropTrack }))
 
 /** The room of the server, as the browser reaches it: what joining answers is decided by the test. */

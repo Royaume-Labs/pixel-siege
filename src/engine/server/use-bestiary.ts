@@ -72,3 +72,10 @@ const subscribe = (listener: () => void) => {
 export const useBestiary = () => {
   return parseBestiary(useSyncExternalStore(subscribe, read))
 }
+
+/** Forgets the zombies met: this browser's progression is erased. */
+export const forgetBestiary = () =>
+  write({
+    kills: {},
+    bestWave: 1,
+  })
