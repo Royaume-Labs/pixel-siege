@@ -399,8 +399,8 @@ test("says a save the server has no more, and starts nothing", async () => {
   unmount()
 })
 
-test("leaves a session's run from wherever it stands", () => {
-  const { game, unmount } = mount()
+test("leaves a session's run from wherever it stands, its save forgotten each time", () => {
+  const { p, game, unmount } = mount()
 
   game.state = GAME_STATES.MODS
   flow().quitRun()
@@ -421,6 +421,9 @@ test("leaves a session's run from wherever it stands", () => {
   game.state = GAME_STATES.END
   flow().quitRun()
   expect(game.returnToMenu).toHaveBeenCalledOnce()
+
+  // At a station or at the gate no end comes to forget the save: leaving it does.
+  expect(p.saves.forget).toHaveBeenCalledTimes(5)
 
   unmount()
 })

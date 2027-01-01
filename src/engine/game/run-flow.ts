@@ -55,6 +55,8 @@ export const useRunFlow = ({ game, state, map, saves, wallet, screen, player, wo
   } | null>(null)
   /** The difficulty of the run under way. */
   const [difficulty, setDifficulty] = useState("normal")
+  /** When the run under way started, in milliseconds: 0 before the first one. */
+  const startedAt = useRef(0)
   /** The map of the next run is loading: the first wave waits for it. */
   const [loading, setLoading] = useState(false)
   /** The last run could not draw its map. */
@@ -71,6 +73,8 @@ export const useRunFlow = ({ game, state, map, saves, wallet, screen, player, wo
   // One save per player: a run the server refuses to keep gives way to it, and the home offers to resume that one.
   /** The save the player holds, which the run under way gave way to; said once by the interface. */
   const [heldSave, setHeldSave] = useState<SaveEntry | null>(null)
+  /** The wave the run under way starts from: its save's when it was taken up again, the first one otherwise. */
+  const [startingWave, setStartingWave] = useState(1)
 
   useEffect(() => {
     saves.whenHeld((held) => {
@@ -95,6 +99,7 @@ export const useRunFlow = ({ game, state, map, saves, wallet, screen, player, wo
     setMapError(false)
     setLostGame(false)
     setHeldSave(null)
+    startedAt.current = Date.now()
     setLoading(true)
     if (player.failed) void player.refresh()
     // Asked now: the browser only grants it right after the click.
@@ -110,6 +115,8 @@ export const useRunFlow = ({ game, state, map, saves, wallet, screen, player, wo
       const save = resumed.current
       const flown = !onFoot.current && !save
       onFoot.current = false
+      // A run taken from its save starts from its wave; the gate may still hold the first one.
+      setStartingWave(save ? save.game.wave : 1)
       // Only a run taken from the plane waits for its track.
       if (flown) await loadDropTrack()
       // A run of the tools of development writes no save and tells the server nothing: said before it starts, for its first state is kept as any run's.
@@ -192,6 +199,8 @@ export const useRunFlow = ({ game, state, map, saves, wallet, screen, player, wo
     if (game!.state === GAME_STATES.PLAYING) game!.pause()
     if (game!.state === GAME_STATES.PAUSED) game!.abandonRun()
     if (game!.state === GAME_STATES.END) game!.returnToMenu()
+    // Left before its end, at the gate or at a station, a run's save is forgotten as at its end.
+    saves.forget()
   }
 
   /** Goes on with the run; the mouse is asked back unless `lock` says not to, for a caller that asks on another moment. */
@@ -242,6 +251,8 @@ export const useRunFlow = ({ game, state, map, saves, wallet, screen, player, wo
     mapError,
     lostGame,
     heldSave,
+    startingWave,
+    startedAt: startedAt.current,
     /** The interface said the save that gave way. */
     acknowledgeHeld: () => setHeldSave(null),
     play,

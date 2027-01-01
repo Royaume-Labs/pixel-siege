@@ -16,13 +16,14 @@ import { saveWardrobe } from "@/engine/server/use-wardrobe"
 import { useEngine } from "@/engine/port"
 import { useToast } from "@/components/ui/toast-provider"
 import { fromServer } from "@/app/providers/from-server"
+import { runLiveOf, useLiveRun } from "@/app/providers/live-run"
 import { notificationsOf, type EndedBoost } from "@/app/providers/notifications"
 import { useCatalogueSettings } from "@/app/providers/catalogue-settings"
 import { refusal, usePurchases } from "@/app/providers/purchases"
 
 export interface PlayerState {
   profile: PlayerProfile
-  /** The save the player holds on the server, as a run left where it was; the server keeps one per player. */
+  /** The save the player holds on the server, or the run the game holds from its first second; the server keeps one save per player. */
   run: RunInProgress | null
   quests: QuestSeries
   notifications: readonly Notification[]
@@ -103,6 +104,8 @@ export const PlayerProvider = ({ children }: { children: ReactNode }) => {
   const bestiary = useBestiary()
   const catalogue = useCatalogueSettings()
   const purchases = usePurchases(server)
+  // The run the game holds, read twice a second while one stands; a run just started has no save yet.
+  const live = useLiveRun(engine.runInProgress)
 
   const { account, savedGames, wardrobe, skins, quests, profile, balance } = server
   const from = useMemo(
@@ -138,9 +141,13 @@ export const PlayerProvider = ({ children }: { children: ReactNode }) => {
     [gifts, done, quests.quests?.drawnAt, notices, ended],
   )
 
+  /** The run in progress: the one the game holds, else the save the player holds. */
+  const run = useMemo(() => (live ? runLiveOf(live, from.run?.id ?? "", from.profile) : from.run), [live, from.run, from.profile])
+
   const state = useMemo<PlayerState>(
     () => ({
       ...from,
+      run,
       notifications,
       look: server.savedWardrobe.look,
       bestiary,
@@ -148,7 +155,7 @@ export const PlayerProvider = ({ children }: { children: ReactNode }) => {
       hudLayout: catalogue.hudLayout,
       hudChosen: catalogue.hudChosen,
     }),
-    [from, notifications, server.savedWardrobe.look, bestiary, catalogue.settings, catalogue.hudLayout, catalogue.hudChosen],
+    [from, run, notifications, server.savedWardrobe.look, bestiary, catalogue.settings, catalogue.hudLayout, catalogue.hudChosen],
   )
 
   /** What the actions read at each call: the last of the server and of the page. */

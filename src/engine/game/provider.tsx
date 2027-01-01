@@ -15,9 +15,10 @@ import { gamePort } from "@/engine/game/port"
 import { classKitOf, runProfileOf } from "@/engine/game/profile-run"
 import { useRunRecords } from "@/engine/game/records"
 import { useRunFlow } from "@/engine/game/run-flow"
-import { RunSaves } from "@/engine/game/saves"
+import { RunSaves, reportSaveError } from "@/engine/game/saves"
+import { deleteGame } from "@/engine/server/saved-games"
 import { MAP_SEED } from "@/engine/game/seed"
-import { isPlayed, startRefusal, type StartRefusal } from "@/engine/game/start"
+import { isPlayed, saveGivenWay, startRefusal, type StartRefusal } from "@/engine/game/start"
 import { useGameSettings, usePauseWhenHidden } from "@/engine/game/settings"
 import { useGameState } from "@/engine/game/use-game-state"
 import { useSettings } from "@/engine/game/use-settings"
@@ -109,6 +110,9 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
 
     // A run left waiting gives way to the one asked for.
     if (game && game.state !== GAME_STATES.MENU) flow.quitRun()
+    // A save held gives way too: the player confirmed losing it.
+    const givenWay = saveGivenWay(game?.state ?? null, savedGames)
+    if (givenWay) void deleteGame(givenWay.id).catch(reportSaveError)
     void flow.play(MAP_SEED, difficulty)
   }
 
@@ -122,11 +126,13 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
     void flow.resumeGame(id)
   }
 
-  // The port is made once: its methods read the game and the ways of the run at each call.
+  // The port is made once: its methods read the game, what it publishes and the ways of the run at each call.
   const abandonRun = flow.quitRun
-  const parts = useRef({ game, startRun, resumeRun, abandonRun, crates })
+  const startedAt = flow.startedAt
+  const startingWave = flow.startingWave
+  const parts = useRef({ game, live, startedAt, startingWave, startRun, resumeRun, abandonRun, crates })
   useEffect(() => {
-    parts.current = { game, startRun, resumeRun, abandonRun, crates }
+    parts.current = { game, live, startedAt, startingWave, startRun, resumeRun, abandonRun, crates }
   })
   const port = useMemo<EnginePort>(() => gamePort(() => parts.current), [])
 

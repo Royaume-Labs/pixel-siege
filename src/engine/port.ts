@@ -99,7 +99,22 @@ export interface EnginePort {
   resumeRun?: (id: string) => void
   /** Leaves the run under way, or waiting at its pause: back to the menu, its save forgotten. */
   abandonRun?: () => void
+  /** The run under way as the game holds it, from its first second and before any save; `null` out of a run. */
+  runInProgress?: () => LiveRun | null
   openCrate?: (crate: string, drops: readonly unknown[]) => Promise<void>
+}
+
+/** A run under way, as the game holds it: what the screens outside the run say of it before its first save. */
+export interface LiveRun {
+  wave: number
+  waveCount: number
+  score: number
+  /** Zombies the whole squad killed. */
+  kills: number
+  difficulty: string
+  startedAt: number
+  /** The players of the session, the local one first. */
+  players: readonly { seat: number; name: string | null }[]
 }
 
 export const EngineContext = createContext<EnginePort>({})
