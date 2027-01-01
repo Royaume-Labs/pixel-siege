@@ -2,9 +2,11 @@
  * The owner's voxel explosion, played once wherever something blows up.
  */
 import * as THREE from "three"
-import { GLTFLoader, type GLTF } from "three/addons/loaders/GLTFLoader.js"
 
-const MODEL = "/assets/models/effects/grenade_explosion.gltf"
+import { ASSET_IDS } from "@/game/render/asset-registry"
+import { loadFailed, type LoadFailures } from "@/game/render/failed-load"
+import type { ModelInstance, ModelSource } from "@/game/render/model-factory"
+
 /** Metres from the middle of the model to its shock ring, unscaled. */
 const MODEL_RADIUS = 2
 /** Smaller blasts, such as explosive rounds, keep their sparks only. */
@@ -16,28 +18,34 @@ interface Blast {
   left: number
 }
 
-export class ExplosionView {
+export class ExplosionView implements LoadFailures {
   readonly group = new THREE.Group()
+  loadError: unknown = null
   readonly #blasts: Blast[] = []
-  #model: GLTF | null = null
+  #model: ModelInstance | null = null
+  #disposed = false
 
-  constructor() {
-    if (typeof document === "undefined") return
+  /** @param models The models of the game; without them nothing blows up but the sparks. */
+  constructor(models: ModelSource | null | undefined) {
+    if (!models) return
 
-    new GLTFLoader().loadAsync(MODEL).then(
+    models.create(ASSET_IDS.EXPLOSION).then(
       (model) => {
-        this.#model = model
+        // Taken away while its model was on its way.
+        if (this.#disposed) model.dispose()
+        else this.#model = model
       },
-      (error: unknown) => console.error("Cannot load the explosion", error),
+      (error: unknown) => loadFailed(this, "the explosion", error),
     )
   }
 
   boom(x: number, y: number, z: number, radius: number) {
+    const source = this.#model?.object
     const clip = this.#model?.animations[0]
 
-    if (!clip || radius <= SMALLEST) return
+    if (!source || !clip || radius <= SMALLEST) return
 
-    const root = this.#model!.scene.clone(true)
+    const root = source.clone(true)
     root.position.set(x, y, z)
     root.scale.setScalar(radius / MODEL_RADIUS)
     const mixer = new THREE.AnimationMixer(root)
@@ -52,7 +60,7 @@ export class ExplosionView {
 
   update(dt: number) {
     for (let i = this.#blasts.length - 1; i >= 0; i--) {
-      const blast = this.#blasts[i]!
+      const blast = this.#blasts[i]
       blast.left -= dt
       if (blast.left > 0) blast.mixer.update(dt)
       else {
@@ -63,16 +71,11 @@ export class ExplosionView {
   }
 
   dispose() {
+    this.#disposed = true
     this.group.removeFromParent()
     this.group.clear()
     this.#blasts.length = 0
-    this.#model?.scene.traverse((node) => {
-      if (!(node instanceof THREE.Mesh)) return
-
-      node.geometry.dispose()
-      const material = node.material as THREE.MeshStandardMaterial
-      material.map?.dispose()
-      material.dispose()
-    })
+    this.#model?.dispose()
+    this.#model = null
   }
 }

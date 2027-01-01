@@ -139,17 +139,17 @@ describe("unlocks", () => {
   })
 
   it("takes the mods in the order of MODS by rarity", () => {
-    expect(MODS).toHaveLength(17)
-    expect(RARITIES.map((rarity) => modsOf(rarity).length)).toEqual([6, 7, 2, 2])
+    expect(MODS).toHaveLength(16)
+    expect(RARITIES.map((rarity) => modsOf(rarity).length)).toEqual([6, 6, 2, 2])
 
     for (const id of modsOf("common")) expect(openingLevel("mods", id)).toBe(0)
 
-    expect(modsOf("rare").map((id) => openingLevel("mods", id))).toEqual([8, 10, 11, 12, 13, 14, 15])
+    expect(modsOf("rare").map((id) => openingLevel("mods", id))).toEqual([8, 10, 11, 12, 14, 15])
     expect(modsOf("epic").map((id) => openingLevel("mods", id))).toEqual([16, 17])
     expect(modsOf("legendary").map((id) => openingLevel("mods", id))).toEqual([18, 19])
   })
 
-  it("has all 17 mods open at 19, in the order of MODS", () => {
+  it("has all 16 mods open at 19, in the order of MODS", () => {
     expect(modsAt(7)).toEqual(modsOf("common"))
     expect(modsAt(18)).toEqual(MODS.map(({ id }) => id).slice(0, -1))
     expect(modsAt(19)).toEqual(MODS.map(({ id }) => id))

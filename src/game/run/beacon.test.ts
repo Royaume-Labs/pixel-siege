@@ -5,21 +5,11 @@ import { Game } from "@/game/core/game"
 import { INPUT_ACTIONS } from "@/game/systems/input/input-bindings"
 import { createStubInput } from "@/game/systems/player/player-test-world"
 import type { CameraController } from "@/game/systems/camera/camera-controller"
-import type { KingdomScene } from "@/game/world/royaume/plan"
+import { bareMap } from "@/game/world/map-test-helper"
 import { World } from "@/game/world/world"
 import { WAVES } from "@/game/data/waves"
 import { STATION, STATIONS } from "@/game/data/stations"
 import { PROGRESSION_EVENTS, type Storm } from "@/game/systems/progression/progression-system"
-
-/** The kingdom with nothing built in it: the run has its stations and its chests, and builds in no time. */
-const EMPTY_KINGDOM: KingdomScene = {
-  props: [],
-  roads: [],
-  patches: [],
-  glows: [],
-  pools: [],
-  trees: [],
-}
 
 const createGame = () => {
   const input = createStubInput()
@@ -27,16 +17,7 @@ const createGame = () => {
   input.consumeWheelSteps = () => 0
   // Partial stub: only the members the game calls.
   const cameraController = { reset: vi.fn(), setWorld: vi.fn(), setPlayer: vi.fn(), setZoom: vi.fn(), update: vi.fn(), addShake: vi.fn(), dispose: vi.fn() }
-  const world = new World({
-    generator: {
-      generate: () => ({
-        seedStr: "TEST",
-        colliders: [],
-        spawn: { x: 0, z: 0 },
-        kingdom: EMPTY_KINGDOM,
-      }),
-    },
-  }).regenerate("TEST")
+  const world = new World({ generator: bareMap() }).regenerate("TEST")
   const game = new Game({
     loop: { start: vi.fn(), stop: vi.fn() },
     input,

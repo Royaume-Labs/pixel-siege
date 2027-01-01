@@ -41,21 +41,30 @@ export class WeaponRuntime {
    */
   tags: Record<string, number | string> = {}
   /**
+   * A weapon is born whole: its magazine is sized once by its rarity, the mods
+   * of its carrier, the levels bought for it and what is mounted on it.
+   *
    * @param options.definition Frozen weapon definition.
    * @param options.rarityIdx Index in `data/rarities.ts`.
    * @param options.ammoFactor Difficulty starting ammo multiplier.
    * @param options.mods Mods applied at creation.
+   * @param options.tunes Levels bought at the workbench.
+   * @param options.attachments What is mounted on it.
    */
   constructor({
     definition,
     rarityIdx = 0,
     ammoFactor = 1,
     mods = [],
+    tunes,
+    attachments,
   }: {
     definition?: WeaponDefinition
     rarityIdx?: number
     ammoFactor?: number
     mods?: readonly string[]
+    tunes?: Tunes
+    attachments?: AttachmentLoadout
   }) {
     if (!definition || typeof definition !== "object") {
       throw new TypeError("WeaponRuntime requires a definition")
@@ -77,9 +86,11 @@ export class WeaponRuntime {
     /** Damage factor of the rarity. */
     this.damageMul = rarity.mul
     this.level = 0
+    this.#tunes = { ...tunes }
+    this.#attachments = { ...attachments }
     const baseAmmoMax = definition.stats.ammoMax ?? Infinity
     this.ammoMax = reserveSize(baseAmmoMax, mods)
-    this.magSize = magazineSize(definition.stats.mag ?? Infinity, rarity, mods)
+    this.magSize = this.magazine(mods)
     this.mag = this.magSize
     this.ammo = startingAmmo(baseAmmoMax, ammoFactor, mods)
     this.initialAmmo = this.ammo
@@ -198,13 +209,23 @@ export class WeaponRuntime {
     return (this.definition.stats.reload || 1) * reloadMultiplier(mods) * tuneFactor(this.effective, "reload")
   }
 
-  /** Magazine of this weapon with its rarity, the mods and what it fights with; `tunes` says what another set of levels would give. */
+  /** Magazine of this weapon with its rarity, the mods and what it fights with; `tunes` says what another set of levels would give. A weapon without a magazine has none, whatever is mounted. */
   magazine(mods: readonly string[], tunes: Tunes = this.effective) {
     const base = this.definition.stats.mag
 
-    if (base === undefined) return this.magSize
+    if (base === undefined) return Infinity
 
     return Math.round(magazineSize(base, this.rarity, mods) * tuneFactor(tunes, "magazine"))
+  }
+
+  /**
+   * What is mounted on the weapon changed: its magazine takes the size the
+   * mount gives, and the rounds in it stay, within that size.
+   */
+  refit(mods: readonly string[]) {
+    this.magSize = this.magazine(mods)
+    if (this.mag > this.magSize) this.mag = this.magSize
+    return this
   }
 
   /**

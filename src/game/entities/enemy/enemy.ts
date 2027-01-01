@@ -5,6 +5,7 @@ import { createWounds, damageFactor, inflict, isTorn, locateHit, type Wounds, ty
 import { Actor, type ActorDamageSource } from "@/game/entities/actor"
 import type { EventEmitter } from "@/game/core/event-bus"
 import type { Vector3Like } from "@/game/entities/entity"
+import type { Row } from "@/game/net/world-delta"
 import type { SavedEnemy } from "@/shared/types/saved-run"
 
 export type EnemyState = "spawning" | "moving" | "holding" | "dead"
@@ -24,6 +25,18 @@ export interface EnemyOptions {
   attackCd: number
   yaw: number
   avoidDir: number
+}
+
+/**
+ * How what reaches a zombie is taken when another machine decides of it, as
+ * the host of a session does of the zombies a guest mirrors: everything is
+ * told to it, and it alone says what was taken.
+ */
+export interface EnemyLine {
+  /** A hit of `damage` with `source`: what it took, as the other machine will say. */
+  hit(damage: number, source: ActorDamageSource): number
+  /** What a shot tore off, with the damage it dealt. */
+  tear(hit: WoundHit, damage: number, shot: unknown): void
 }
 
 /** Parts torn off so far. */
@@ -54,6 +67,8 @@ export class Enemy extends Actor {
   /** Id of the boss that called this enemy, `null` for the others. */
   declare summonedBy: number | null
   declare wounds: Wounds
+  /** Set on a zombie another machine decides of; `null` where this one does. */
+  line: EnemyLine | null = null
 
   constructor(options: EnemyOptions) {
     const { id, position, maxHp, events, definition } = options
@@ -90,7 +105,7 @@ export class Enemy extends Actor {
 
   /** Records what a shot that dealt `damage` tears off. */
   wound(hit: WoundHit, damage: number, shot: unknown) {
-    if (!(damage > 0)) return
+    if (this.line) return this.line.tear(hit, damage, shot)
 
     const killed = !this.alive
     const before = lost(this.wounds)
@@ -106,8 +121,13 @@ export class Enemy extends Actor {
     }
   }
 
-  /** A hit always removes at least one health point: a zombie coming out of the ground is shot like any other. */
+  /** A hit always removes at least one health point: a zombie coming out of the ground is shot like any other. Told to `line` when another machine decides of it. */
   override isAttacked(damage: number, source: ActorDamageSource = null) {
+    return this.line ? this.line.hit(damage, source) : this.takeHit(damage, source)
+  }
+
+  /** What a hit takes, by the rules of this machine; a subclass adds its own and calls this one. */
+  protected takeHit(damage: number, source: ActorDamageSource = null) {
     return super.isAttacked(damage > 0 ? Math.max(1, damage) : damage, source)
   }
 
@@ -182,5 +202,25 @@ export class Enemy extends Actor {
     this.wounds = wounds ? { ...createWounds(), ...wounds, holes: wounds.holes.map((hole) => ({ ...hole })), taken: { ...wounds.taken } } : createWounds()
     this.alive = true
     this.state = this.spawnT > 0 ? "spawning" : "moving"
+  }
+
+  /** Stand as a row of the host says, as a snapshot or a checkpoint carries it: whole numbers, wounds as text. A subclass adds its own and calls this one. */
+  follow(row: Row) {
+    const number = (name: string) => Number(row[name]) || 0
+
+    this.position.x = number("x")
+    this.position.y = number("y")
+    this.position.z = number("z")
+    this.yaw = number("yaw")
+    this.maxHp = number("maxHp")
+    this.hp = number("hp")
+    this.height = number("height")
+    this.spawnT = number("spawnT")
+    this.spawnDuration = number("spawnDuration")
+    this.attackCd = number("attackCd")
+    this.state = this.spawnT > 0 ? "spawning" : "moving"
+
+    // A row comes from another machine or from the server: what is not a body's wounds is none.
+    if (row.wounds) Object.assign(this.wounds, JSON.parse(row.wounds as string))
   }
 }

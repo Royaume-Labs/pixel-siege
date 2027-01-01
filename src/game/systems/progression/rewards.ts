@@ -1,4 +1,5 @@
 import { LOOT } from "@/game/data/loot"
+import { MOD_EFFECTS } from "@/game/data/mods"
 import type { Player } from "@/game/entities/player/player"
 import type { WeaponRegistry } from "@/game/weapons/weapon-registry"
 import type { WeaponRuntime } from "@/game/weapons/weapon-runtime"
@@ -17,18 +18,18 @@ export interface RewardContext {
 
 export type Reward = (context: RewardContext, content: ChestContent) => void
 
-/** `value` at the first level of a mod; a level adds half of it again. */
+/** `value` at the first level of a mod; a level adds as much again. */
 const factor = (player: Player, mod: string, value: number) => 1 + (value - 1) * modLevel(player.mods, mod)
 
 const heal = (player: Player, amount: number) => {
-  player.heal(Math.round(amount * factor(player, "siphon", LOOT.siphonFactor)))
+  player.heal(Math.round(amount * factor(player, "siphon", MOD_EFFECTS.siphon.heal)))
 }
 
 const addAmmo = (player: Player, ratio: number, min = 0) => {
   for (const weapon of player.weaponry.weapons) {
     if (!weapon || weapon.ammoMax === Infinity) continue
 
-    weapon.addAmmo(Math.round(Math.max(min, weapon.ammoMax * ratio) * factor(player, "scavenger", LOOT.scavengerFactor)))
+    weapon.addAmmo(Math.round(Math.max(min, weapon.ammoMax * ratio) * factor(player, "scavenger", MOD_EFFECTS.scavenger.ammo)))
   }
 }
 

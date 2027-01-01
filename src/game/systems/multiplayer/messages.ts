@@ -104,6 +104,8 @@ export type GuestMessage =
       type: "drop"
       action: "stand" | "jump" | "skip"
     }
+  /** The door or the lever within the player's reach: the host decides of it. */
+  | { type: "use" }
   | SceneAction
 
 /** Host to players, sent with the snapshots. */

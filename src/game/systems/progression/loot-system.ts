@@ -3,7 +3,6 @@ import type { ChestStyle } from "@/game/data/loot-models"
 import { isFacing } from "@/shared/utils/is-facing"
 import { LootContainer } from "@/game/systems/progression/loot-container"
 import { HEAVY_DROPS, LOOT, PLACE_LOOT, type PickupKind } from "@/game/data/loot"
-import { chestStyleAt } from "@/game/world/royaume/chests"
 import { rollChestContent, rollEnemyDrop } from "@/game/systems/progression/loot-rolls"
 import { CHEST_REWARDS, PICKUP_REWARDS, type Reward, type RewardContext } from "@/game/systems/progression/rewards"
 import { ENEMY_EVENTS } from "@/game/systems/enemies/enemy-system"
@@ -53,7 +52,7 @@ export interface LootRequests {
   take(pickup: Pickup): void
 }
 
-export type LootWorld = Pick<World, "heightAt" | "spawnManager" | "halfExtent" | "spawn">
+export type LootWorld = Pick<World, "heightAt" | "spawnManager" | "halfExtent" | "spawn" | "chestStyleAt">
 
 export interface LootSystemOptions {
   events: EventBus
@@ -66,7 +65,7 @@ export interface LootSystemOptions {
   wave: () => number
   /** The weapons a chest may hold; every one in play by default. */
   unlockedWeapons?: readonly string[]
-  /** Whether the chest model has a clip; none has one by default. */
+  /** How a chest opens: `true` when its model has the clip (animated), `false` at once; none has one by default. */
   hasAnimation?: (name: string) => boolean
 }
 
@@ -80,7 +79,6 @@ export class LootSystem {
   /** Set on a player who follows the host. */
   requests: LootRequests | null = null
   #nextId = 1
-  #reportedAnimation = false
   #unsubscribe: () => void
 
   constructor(options: LootSystemOptions) {
@@ -161,7 +159,7 @@ export class LootSystem {
     let weapons = 0
 
     for (const spot of spots) {
-      const style = chestStyleAt(spot.x, spot.z)
+      const style = world.chestStyleAt(spot.x, spot.z)
       // The nearest chests that hold weapons, how many the start needs.
       const weapon = weapons < guaranteedWeapons && PLACE_LOOT[style].weapon !== undefined
       if (weapon) weapons++
@@ -230,14 +228,8 @@ export class LootSystem {
     }
 
     const { openAnimation } = container.definition
-    const animated = this.#options.hasAnimation?.(openAnimation) ?? false
 
-    if (!animated && !this.#reportedAnimation) {
-      this.#reportedAnimation = true
-      console.warn(`No "${openAnimation}" clip: chests open at once`)
-    }
-
-    container.open(animated)
+    container.open(this.#options.hasAnimation?.(openAnimation) ?? false)
     this.#grant(chest)
     return true
   }

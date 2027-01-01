@@ -19,4 +19,6 @@ export interface EnemyDefinition {
   eye: number
   /** Heavy archetype flag. */
   heavy?: boolean
+  /** A boss of the king's wave: asleep on its seat until a player comes near, knocked by nothing and brought nowhere. */
+  boss?: boolean
 }

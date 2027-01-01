@@ -7,6 +7,9 @@ export interface StagedBoss extends Enemy {
   guardT: number
 }
 
+/** Whether a zombie is a boss in stages, by what it carries: the king alone is. */
+export const isStagedBoss = (enemy: Enemy): enemy is StagedBoss => "stage" in enemy && "guardT" in enemy
+
 /** Payload of `boss-stage-changed`. */
 export interface BossStageEvent {
   boss: StagedBoss

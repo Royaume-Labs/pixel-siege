@@ -10,16 +10,17 @@ import { PLAYER_POSTURES } from "@/game/core/constants"
 import { PLAYER_DIMENSIONS } from "@/game/entities/player/player-state"
 import { ASSET_IDS } from "@/game/render/asset-registry"
 import { ArmAnimator, ArmLayer, clipsByName, type ArmPose } from "@/game/render/arm-clips"
-import { heldWeapon, type HeldModel } from "@/game/render/arm-weapon"
-import { partNode } from "@/game/render/attachment-view"
-import { attachmentsKey, type AttachmentLoadout } from "@/game/weapons/attachments"
-import { selectCharacterClip, slideTurn } from "@/game/render/soldier-clips"
+import { weaponBone, type HeldModel } from "@/game/render/arm-weapon"
+import { loadFailed, type LoadFailures } from "@/game/render/failed-load"
+import { SOLDIER_CLIPS, selectCharacterClip, slideTurn } from "@/game/render/soldier-clips"
 import { dressSoldier } from "@/game/render/soldier-look"
 import { RemotePose } from "@/game/render/remote-pose"
-import type { SkinLoadout } from "@/game/data/skins"
+import { WeaponCache, wornKey } from "@/game/render/weapon-cache"
 import type { SoldierLook } from "@/game/data/wardrobe"
 import type { Player } from "@/game/entities/player/player"
 import type { ModelSource } from "@/game/render/model-factory"
+import type { AttachmentLoadout } from "@/game/weapons/attachments"
+import type { SkinLoadout } from "@/shared/types/skins"
 
 /** Height of the model as exported, in metres. */
 const MODEL_HEIGHT = 2.05
@@ -31,35 +32,6 @@ const FADE = 0.15
 const UPPER = /^(torso|head|arm_|forearm_|hand_|fingers|fingertips|thumb)/
 /** Ending of the clips that leave the upper body to the weapon. */
 const LEGS = "#legs"
-
-/** Soldier clip standing for each state clip of the game. */
-export const SOLDIER_CLIPS: Readonly<Record<string, string>> = Object.freeze({
-  "anim-idle-breathing": "idle",
-  "anim-idle-crouched": "crouch_idle",
-  "anim-idle-prone": "downed",
-  "anim-turn-in-place": "walk",
-  "anim-run-forward": "run",
-  "anim-sprint": "sprint",
-  "anim-walk-backward": "walk_backward",
-  "anim-run-strafe-left": "strafe_left",
-  "anim-run-strafe-right": "strafe_right",
-  "anim-crouch-walk": "crouch_walk",
-  "anim-crouch-strafe-left": "crouch_walk",
-  "anim-crouch-strafe-right": "crouch_walk",
-  "anim-crawl-forward": "crawl",
-  "anim-crawl-backward": "crawl",
-  "anim-crawl-strafe": "crawl",
-  "anim-jump-airborne": "jump",
-  "anim-jump-descent": "fall",
-  "anim-jump-landing": "land",
-  "anim-roll-forward": "roll",
-  "anim-roll-backward": "roll",
-  "anim-slide-glide": "slide",
-  "anim-impact-reaction": "hit_front",
-  "anim-fall-backward": "death_backward",
-  "anim-gesture-fist-bump": "salute",
-  "anim-gesture-middle-finger": "dance",
-})
 
 interface Body {
   root: THREE.Object3D
@@ -86,33 +58,30 @@ const play = (body: Body, name: string, loop: boolean) => {
   return next
 }
 
-export class SoldierView {
+export class SoldierView implements LoadFailures {
   readonly group = new THREE.Group()
   firstPerson: Body | null = null
   thirdPerson: Body | null = null
   loaded = false
+  disposed = false
+  loadError: unknown = null
   /** Read by the run between two waves: the soldier has no such pose. */
   relaxed = false
   /** The look its models were last dressed with. */
   #worn: SoldierLook
-  disposed = false
   /** What the upper body does with the weapon in hand. */
   readonly arms = new ArmAnimator()
   held: HeldModel | null = null
   /** Skins of whoever this soldier stands for. */
   skins: SkinLoadout = {}
-  #weaponId: string | null = null
-  #carried = new Map<string, Promise<HeldModel | null>>()
-  #modelFactory: ModelSource
+  /** The key of the weapon asked for; a newer ask drops the one on its way. */
+  #heldKey: string | null = null
+  readonly #carried: WeaponCache
+  #models: ModelSource
   /** A soldier of another machine: drawn whole, gliding between its snapshots. */
   #remote: boolean
   #remotePose: RemotePose | null = null
-  #where: {
-    x: number
-    y: number
-    z: number
-    yaw: number
-  } = { x: 0, y: 0, z: 0, yaw: 0 }
+  #where = { x: 0, y: 0, z: 0, yaw: 0 }
   #loading: Promise<this> | null = null
   #last: {
     x: number
@@ -121,7 +90,8 @@ export class SoldierView {
 
   constructor({ modelFactory, look = {}, remote = false }: { modelFactory: ModelSource; look?: SoldierLook; remote?: boolean }) {
     this.#worn = look
-    this.#modelFactory = modelFactory
+    this.#models = modelFactory
+    this.#carried = new WeaponCache(modelFactory)
     this.#remote = remote
     this.group.name = "player-character"
   }
@@ -153,12 +123,12 @@ export class SoldierView {
   }
 
   async #body(): Promise<Body> {
-    const instance = await this.#modelFactory.create(ASSET_IDS.PLAYER_SOLDIER, { castShadow: true })
+    const instance = await this.#models.create(ASSET_IDS.PLAYER_SOLDIER, { castShadow: true })
 
     const root = instance.object
     root.scale.setScalar(SCALE)
-    await dressSoldier(root, this.#worn, this.#modelFactory, { castShadow: true })
-    const weapons = await this.#modelFactory.create(ASSET_IDS.ARMS_SOLDIER_CLIPS)
+    await dressSoldier(root, this.#worn, this.#models, { castShadow: true })
+    const weapons = await this.#models.create(ASSET_IDS.ARMS_SOLDIER_CLIPS)
 
     const mixer = new THREE.AnimationMixer(root)
     const clips = instance.animations ?? []
@@ -186,22 +156,21 @@ export class SoldierView {
   }
 
   update(dt: number, player: Player) {
-    if (!this.loaded || !player) return
-
-    const fps = this.firstPerson!
-    const tps = this.thirdPerson!
+    const fps = this.firstPerson
+    const tps = this.thirdPerson
+    if (!this.loaded || !player || !fps || !tps) return
 
     if (player.look !== this.#worn) {
       this.#worn = player.look
 
       for (const body of [fps, tps]) {
-        dressSoldier(body.root, player.look, this.#modelFactory, { castShadow: true }).catch((error: unknown) => console.warn("Cannot dress", error))
+        dressSoldier(body.root, player.look, this.#models, { castShadow: true }).catch((error: unknown) => loadFailed(this, "the look of the soldier", error))
       }
     }
 
-    // A soldier of another machine is seen whole, even downed: its player's
+    // The first person is the player's own rule. A soldier of another machine is seen whole, even downed: its player's
     // own death would otherwise hide the body that falls.
-    const firstPerson = this.#remote ? false : player.isFirstPersonView()
+    const firstPerson = !this.#remote && player.isFirstPersonView()
     fps.root.visible = firstPerson && player.posture !== PLAYER_POSTURES.PRONE
     tps.root.visible = !firstPerson
 
@@ -222,22 +191,21 @@ export class SoldierView {
     // A roll puts the weapon away.
     const rolling = evade?.kind.startsWith("roll") ?? false
     this.#hold(player.weaponry.current)
-    const armed = !!this.held && !rolling && player.alive && player.posture !== PLAYER_POSTURES.PRONE
+    const held = this.held
+    const armed = !!held && !rolling && player.alive && player.posture !== PLAYER_POSTURES.PRONE
     this.arms.stance = player.handling.aiming ? "aim" : player.movement.sprinting ? "sprint" : "hold"
     const pose = this.arms.update(dt)
-    this.#showWeapon(tps, armed ? pose : null)
+    this.#showWeapon(tps, held, armed ? pose : null)
 
     for (const body of [fps, tps]) {
       const action = play(body, armed ? name + LEGS : name, state.loop)
       // A roll lasts as long as the game says.
-      if (action && rolling) {
-        action.timeScale = action.getClip().duration / evade!.duration
-      }
+      if (action && evade && rolling) action.timeScale = action.getClip().duration / evade.duration
 
       const torso = body.root.getObjectByName("torso")
       torso?.rotateX(-body.bend)
       body.mixer.update(dt)
-      if (body === tps && armed) this.held!.mixer.update(dt)
+      if (body === tps && armed && held) held.mixer.update(dt)
       body.bend = armed && body === tps ? player.pitch : 0
       torso?.rotateX(body.bend)
     }
@@ -258,65 +226,50 @@ export class SoldierView {
     return (this.#remotePose ??= new RemotePose()).update(dt, player, where)
   }
 
-  /** Put the weapon in the right hand, loading it the first time; `weapon` is what the player carries, its attachments with it. */
+  /** Put in the right hand the weapon the player carries, as it is worn; `null` empties the hand. */
   #hold(
     weapon: {
       id: string
       attachments: AttachmentLoadout
     } | null,
   ) {
-    const id = weapon?.id ?? null
-    const mounted = weapon?.attachments ?? {}
-    const skin = id === null ? undefined : this.skins[id]
-    const key = id === null ? null : `${id}:${skin ?? ""}:${attachmentsKey(mounted)}`
+    const worn = weapon && { id: weapon.id, skin: this.skins[weapon.id], mounted: weapon.attachments }
+    const key = worn ? wornKey(worn) : null
 
-    if (key === this.#weaponId) return
+    if (key === this.#heldKey) return
 
-    this.#weaponId = key
+    this.#heldKey = key
     this.held?.object.removeFromParent()
     this.held = null
     this.arms.stop()
 
-    if (id === null) return
+    if (!worn) return
 
-    let carried = this.#carried.get(key!)
-
-    if (!carried) {
-      carried = heldWeapon(id, this.#modelFactory, skin, mounted)
-      this.#carried.set(key!, carried)
-    }
-
-    carried
+    void this.#carried
+      .take(worn)
       .then((held) => {
-        if (!held || this.disposed || this.#weaponId !== key) return
+        const root = this.thirdPerson?.root
+        if (!held || !root || this.disposed || key !== this.#heldKey) return
 
         this.held = held
-        const root = this.thirdPerson!.root
-        ;(root.getObjectByName("weapon_right") ?? root).add(held.object)
+        weaponBone(root).add(held.object)
         this.arms.draw()
       })
-      .catch((error: unknown) => console.error("Cannot show a weapon", error))
+      .catch((error: unknown) => loadFailed(this, `the weapon ${worn.id}`, error))
   }
 
-  #showWeapon(body: Body, pose: ArmPose | null) {
-    const held = this.held
+  #showWeapon(body: Body, held: HeldModel | null, pose: ArmPose | null) {
     if (held) held.object.visible = pose !== null
-    body.upper.show(pose && `${held!.arm.model}__${pose.action}`, pose ?? undefined)
-    if (pose) held!.layer.show(pose.action, pose)
+    body.upper.show(pose && held ? `${held.arm.model}__${pose.action}` : null, pose ?? undefined)
+    if (pose && held) held.layer.show(pose.action, pose)
   }
 
-  /** World position of the muzzle or bolt of the weapon seen in third person, or of its laser or its lamp. */
+  /** World position of the muzzle or bolt of the weapon seen in third person, or of its laser or its lamp; `null` when it is not on screen. */
   locate(part: string, out: THREE.Vector3): THREE.Vector3 | null {
     const held = this.held
-
     if (!held?.object.visible || !this.thirdPerson?.root.visible) return null
 
-    const node = partNode(held.object, held.arm.model, part)
-
-    if (!node) return null
-
-    node.updateWorldMatrix(true, false)
-    return node.getWorldPosition(out)
+    return held.locate(part, out)
   }
 
   dispose() {
@@ -325,11 +278,7 @@ export class SoldierView {
     this.disposed = true
     this.loaded = false
 
-    for (const carried of this.#carried.values()) {
-      void carried.then((held) => held?.dispose()).catch(() => {})
-    }
-
-    this.#carried.clear()
+    this.#carried.dispose()
     this.held = null
     this.firstPerson?.dispose()
     this.thirdPerson?.dispose()

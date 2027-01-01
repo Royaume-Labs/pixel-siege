@@ -3,7 +3,8 @@ import * as THREE from "three"
 import { describe, expect, it } from "vitest"
 import { LOOT_CONTAINERS } from "@/game/data/loot-containers"
 import { CHEST_SHAPE, CHEST_STYLES, chestModel, chestStyle, ITEM_MODELS, type ChestStyle } from "@/game/data/loot-models"
-import { glow, GLOW, LootView } from "@/game/render/loot-view"
+import { createStubModelSource } from "@/game/render/model-test-helper"
+import { LootView } from "@/game/render/loot-view"
 
 const FOLDER = "public/assets/models/loot/"
 const SOURCES = "art/loot/chests"
@@ -46,15 +47,8 @@ const loadedChest = () => {
 /** The crates the shop sells, the light of the seam under their lid. */
 const CRATES: ChestStyle[] = ["kingdom", "noble", "royal"]
 
-/** A chest of the owner with the glow of a crate under its body, as the importer writes it: a material that glows. */
-const loadedCrate = () => {
-  const chest = loadedChest()
-  const glow = new THREE.Mesh(new THREE.BoxGeometry(1, 0.1, 1), new THREE.MeshStandardMaterial({ emissive: 0xffffff, emissiveIntensity: 3 }))
-
-  glow.name = "glow"
-  chest.scene.getObjectByName("body")!.add(glow)
-  return chest
-}
+/** The models of the view, each chest the one a test made. */
+const chestSource = () => createStubModelSource(() => Promise.resolve(loadedChest()))
 
 /** The view once the model it asked for is in. */
 const settled = () => new Promise((resolve) => setTimeout(resolve, 0))
@@ -131,7 +125,7 @@ describe("loot models", () => {
           extensions?: Record<string, { emissiveStrength?: number }>
         }[]
       }
-      const glow = json.nodes.find(({ name }) => name === GLOW)
+      const glow = json.nodes.find(({ name }) => name === "glow")
 
       // A chest of the map has none, and the materials of the pieces alone.
       if (!CRATES.includes(style)) {
@@ -242,7 +236,7 @@ describe("LootView", () => {
   it("plays the opening on the lid, then holds it open", async () => {
     const view = new LootView({
       heightAt: () => 0,
-      load: () => Promise.resolve(loadedChest()),
+      models: chestSource(),
     })
     view.update(
       0,
@@ -297,7 +291,7 @@ describe("LootView", () => {
   it("poses a chest already open, as a session mirrors it, and never culls one", async () => {
     const view = new LootView({
       heightAt: () => 0,
-      load: () => Promise.resolve(loadedChest()),
+      models: chestSource(),
     })
     view.update(
       0,
@@ -321,55 +315,5 @@ describe("LootView", () => {
     const mesh = view.group.getObjectByName("body")!.children[0]!
     expect(mesh.frustumCulled).toBe(false)
     expect(mesh.castShadow).toBe(true)
-  })
-
-  it("lights the glow of a crate under any node of it, its own to each clone", async () => {
-    const crate = loadedCrate()
-    const view = new LootView({
-      heightAt: () => 0,
-      load: () => Promise.resolve(crate),
-    })
-    const chests = [
-      chest("closed"),
-      { ...chest("closed"), id: 3 },
-    ]
-    view.update(
-      0,
-      {
-        pickups: [],
-        chests,
-      },
-      viewer,
-    )
-    await settled()
-    view.update(
-      0,
-      {
-        pickups: [],
-        chests,
-      },
-      viewer,
-    )
-
-    const light = (shown: THREE.Object3D) => (shown.getObjectByName(GLOW) as THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>).material
-    const [first, second] = view.group.children
-    // Both clones hold the material of the model, at the light it keeps.
-    expect(light(first!).emissiveIntensity).toBe(3)
-    expect(light(second!)).toBe(light(first!))
-
-    // Lit through the body of the second: its clone gets a material of its own, the first and the model keep theirs.
-    glow(second!.getObjectByName("body")!, 1.5)
-    expect(light(second!).emissiveIntensity).toBe(1.5)
-    expect(light(second!)).not.toBe(light(first!))
-    expect(light(first!).emissiveIntensity).toBe(3)
-    expect(light(crate.scene).emissiveIntensity).toBe(3)
-
-    // Lit again, the material stays; a node with no glow under it is left alone.
-    const own = light(second!)
-    glow(second!, 0)
-    expect(light(second!)).toBe(own)
-    expect(light(second!).emissiveIntensity).toBe(0)
-    glow(first!.getObjectByName("lid")!, 4)
-    expect(light(first!).emissiveIntensity).toBe(3)
   })
 })

@@ -2,25 +2,23 @@
  * A guest moves and shoots on its own machine, and mirrors everything the host
  * decides: enemies, waves, loot.
  */
-import { MAX_HIT_SHARE } from "@/game/data/zombies/spawn-rules"
 import { CORE_EVENTS } from "@/game/core/constants"
-import type { DamageSource } from "@/game/weapons/damage"
+import { killBy, reportPlayerKill } from "@/game/core/player-kill"
 import { replicationClient } from "@/game/net/replication"
 import type { Row } from "@/game/net/world-delta"
 import { createDamageSource, DAMAGE_TYPES } from "@/game/weapons/damage"
-import { ENEMY_TUNING } from "@/game/data/enemy-tuning"
 import { LOOT_CONTAINERS } from "@/game/data/loot-containers"
 import { chestStyle } from "@/game/data/loot-models"
-import { ENEMY_EVENTS } from "@/game/systems/enemies/enemy-system"
+import { Zombie } from "@/game/entities/enemy/zombies/index"
+import { hurtPlayer } from "@/game/systems/enemies/enemy-system"
 import { LootContainer } from "@/game/systems/progression/loot-container"
 import type { Chest, Pickup } from "@/game/systems/progression/loot-system"
 import { PROGRESSION_EVENTS, type MirroredRun } from "@/game/systems/progression/progression-system"
-import { zoneAt } from "@/game/world/royaume/zones"
 import type { Enemy } from "@/game/entities/enemy/enemy"
-import type { Player } from "@/game/entities/player/player"
+import type { StandInPlayer } from "@/game/entities/player/stand-in"
 import type { Link, LinkContext } from "@/game/systems/multiplayer/context"
 import type { GuestMessage, HostEvent, SceneAction } from "@/game/systems/multiplayer/messages"
-import { applyEnemyRow, applyRow, playerRow, remotePlayer } from "@/game/systems/multiplayer/rows"
+import { playerRow, remotePlayer } from "@/game/systems/multiplayer/rows"
 import { createPauseVote } from "@/game/systems/multiplayer/pause-vote"
 import { createScene } from "@/game/systems/multiplayer/scene"
 
@@ -29,8 +27,8 @@ const POSE_INTERVAL = 1 / 20
 
 export const createGuestLink = (context: LinkContext): Link => {
   const { session, events, player } = context
-  const remotes = new Map<number, Player>()
-  let others: Player[] = []
+  const remotes = new Map<number, StandInPlayer>()
+  let others: StandInPlayer[] = []
   const enemies = new Map<number, Enemy>()
   const requested = new Set<number>()
   let timer = 0
@@ -79,61 +77,44 @@ export const createGuestLink = (context: LinkContext): Link => {
       if (event.type === "restore") context.restore(event)
       else if (event.type === "reward") context.loot().receive(event.source, event.content)
       else if (event.type === "shove") player.shove(event.x, event.z, event.launch)
-      else if (player.isAttacked(event.damage, createDamageSource({ damageType: DAMAGE_TYPES.MELEE })) > 0) {
-        player.invuln = ENEMY_TUNING.playerInvulnerability
-        player.hurtT = ENEMY_TUNING.playerHurtTime
-        events.emit(ENEMY_EVENTS.PLAYER_HURT, { damage: event.damage })
-      }
+      // The host decided of the blow: the player feels it here.
+      else hurtPlayer(player, player.isAttacked(event.damage, createDamageSource({ damageType: DAMAGE_TYPES.MELEE })), event.damage)
     }
   }
 
   /** The host owns the death: a hit that should kill counts for trophies. */
   const killed = new Set<number>()
-  const reportKill = (
-    enemy: {
-      id: number
-      hp: number
-      maxHp: number
-      kind: string
-      position: {
-        x: number
-        z: number
-      }
-    },
-    hit: number,
-    source: unknown,
-  ) => {
-    // The host caps what one hit takes from a zombie.
-    const damage = Math.min(hit, enemy.maxHp * MAX_HIT_SHARE)
-    const weapon = (source as DamageSource | null)?.weaponId
+  const reportKill = (enemy: Zombie, hit: number, source: unknown) => {
+    // Capped as the host caps it.
+    const damage = Math.min(hit, enemy.maxHit())
 
-    if (!weapon || damage < enemy.hp || killed.has(enemy.id)) return
+    if (damage < enemy.hp || killed.has(enemy.id)) return
 
     killed.add(enemy.id)
-    events.emit(CORE_EVENTS.WEAPON_KILL, { weaponId: weapon })
-    events.emit(CORE_EVENTS.PLAYER_KILL, {
-      kind: enemy.kind,
-      weapon,
-      critical: (source as DamageSource).critical,
-      zone: zoneAt(enemy.position.x, enemy.position.z).kind,
-    })
+    reportPlayerKill(events, killBy(enemy, source, context.world))
     events.emit(CORE_EVENTS.ZOMBIE_KILLED, { kind: enemy.kind, wave: context.progression().wave || 1 })
   }
 
-  /** Damage dealt here is reported: the host owns the health of enemies. */
+  /** Damage dealt here is reported: the host owns the health of its zombies, and says what they took. */
   const adopt = (id: number, row: Row) => {
-    const enemy = context.enemies().adopt(id, row.kind as string, { x: Number(row.x), y: Number(row.y), z: Number(row.z) }, context.progression().wave || 1)
-    enemy.isAttacked = (damage, source) => {
-      if (damage > 0) send({ type: "hit", enemy: id, damage })
-      reportKill(enemy, damage, source)
-      return damage
-    }
-    enemy.wound = (hit, damage, source) => {
-      if (source !== lastShot) shot++
-      lastShot = source
-      // What the host would have taken off: no blow of a zombie takes more than its share.
-      send({ type: "wound", enemy: id, hit, damage: Math.min(damage, enemy.maxHp * MAX_HIT_SHARE), shot })
-      reportKill(enemy, damage, source)
+    const enemy = context.enemies().adopt(id, String(row.kind), { x: Number(row.x), y: Number(row.y), z: Number(row.z) }, context.progression().wave || 1)
+
+    // Every enemy of a run is a zombie: the registry knows no other kind.
+    if (!(enemy instanceof Zombie)) return enemy
+
+    enemy.line = {
+      hit: (damage, source) => {
+        if (damage > 0) send({ type: "hit", enemy: id, damage })
+        reportKill(enemy, damage, source)
+        return damage
+      },
+      tear: (hit, damage, source) => {
+        if (source !== lastShot) shot++
+        lastShot = source
+        // What the host would have taken off: no blow of a zombie takes more than its share.
+        send({ type: "wound", enemy: id, hit, damage: Math.min(damage, enemy.maxHit()), shot })
+        reportKill(enemy, damage, source)
+      },
     }
     enemies.set(id, enemy)
     return enemy
@@ -154,8 +135,7 @@ export const createGuestLink = (context: LinkContext): Link => {
     }
 
     for (const [key, row] of Object.entries(rows)) {
-      const enemy = enemies.get(Number(key)) ?? adopt(Number(key), row)
-      applyEnemyRow(enemy, row)
+      ;(enemies.get(Number(key)) ?? adopt(Number(key), row)).follow(row)
     }
   }
 
@@ -198,7 +178,7 @@ export const createGuestLink = (context: LinkContext): Link => {
       if (id === session.id) continue
 
       const remote = remotes.get(id)
-      if (remote) applyRow(remote, row, context.weapons)
+      if (remote) remote.follow(row, context.weapons)
       else remotes.set(id, remotePlayer(id, row, context.weapons))
     }
 
@@ -215,6 +195,8 @@ export const createGuestLink = (context: LinkContext): Link => {
     mirrorPlayers()
     context.enemies().kills = Number(run.kills)
     context.progression().mirror(run as unknown as MirroredRun)
+    context.gateSecondsOf?.(Number(run.gate))
+    context.replay?.(run.fixtures)
   }
 
   return {
@@ -224,6 +206,9 @@ export const createGuestLink = (context: LinkContext): Link => {
     },
     ask(action: "stand" | "jump" | "skip") {
       send({ type: "drop", action })
+    },
+    use() {
+      send({ type: "use" })
     },
     act(action: SceneAction) {
       send(action)

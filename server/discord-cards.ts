@@ -208,7 +208,7 @@ export const helpCard = (publicUrl: string | undefined, command: CommandRef = pl
       ? [
           row([
             link("Jouer", publicUrl, "🎮"),
-            link("Mises à jour", `${publicUrl}/?updates`, "🆕"),
+            link("Mises à jour", `${publicUrl}/updates`, "🆕"),
           ]),
         ]
       : []),

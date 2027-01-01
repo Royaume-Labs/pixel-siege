@@ -12,11 +12,16 @@ export const kitOf = (player: Player): SavedKit => {
   }
 }
 
-/** The kit of a stand-in, when its machine sent a sound one. */
+/**
+ * The kit of a stand-in, as its machine sent it; `null` when it sent none this
+ * game reads. The line is another machine's word, read at the door: what is
+ * not a kit there is no kit here, and the stand-in then holds what its row shows.
+ */
 export const sentKit = (player: Player): SavedKit | null => {
   try {
     return parseSavedKit(JSON.parse(player.kit ?? "null"))
   } catch {
+    // Not JSON, or not a kit: refused, as a message of another shape is.
     return null
   }
 }

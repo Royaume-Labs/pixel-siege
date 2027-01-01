@@ -57,26 +57,30 @@ const DEFAULT_BEAM = Object.freeze({ color: 0xffe9a8, life: 0.06, thickness: 0.0
 const aimScratch = { x: 0, y: 0, z: -1 }
 const TAU_DIVISOR = 0.5 // `(random() - 0.5) * 2 * spread`
 
-/**
- * Forward direction with a random offset inside the spread cone.
- *
- * @param spread Radians; `0` gives the exact forward direction.
- * @param random Gameplay RNG draw in `[0, 1)`.
- */
-export const aimDirection = (yaw: number, pitch: number, spread: number, random: () => number, out: Vec3 = aimScratch) => {
-  const offsetYaw = spread > 0 ? (random() - TAU_DIVISOR) * 2 * spread : 0
-  const offsetPitch = spread > 0 ? (random() - TAU_DIVISOR) * 2 * spread : 0
-  const y = yaw + offsetYaw
-  const p = pitch + offsetPitch
-  const cp = Math.cos(p)
-  const dx = -Math.sin(y) * cp
-  const dy = Math.sin(p)
-  const dz = -Math.cos(y) * cp
+/** The unit vector an aim points along: forward is `(-sin yaw, -cos yaw)` on the ground, raised by the pitch. */
+export const aimVector = (yaw: number, pitch: number, out: Vec3 = aimScratch) => {
+  const cp = Math.cos(pitch)
+  const dx = -Math.sin(yaw) * cp
+  const dy = Math.sin(pitch)
+  const dz = -Math.cos(yaw) * cp
   const length = Math.hypot(dx, dy, dz) || 1
   out.x = dx / length
   out.y = dy / length
   out.z = dz / length
   return out
+}
+
+/**
+ * Forward direction with a random offset inside the spread cone: two draws of
+ * `random`, and none without a spread.
+ *
+ * @param spread Radians; `0` gives the exact forward direction (`aimVector`).
+ * @param random Gameplay RNG draw in `[0, 1)`.
+ */
+export const aimDirection = (yaw: number, pitch: number, spread: number, random: () => number, out: Vec3 = aimScratch) => {
+  const offsetYaw = spread > 0 ? (random() - TAU_DIVISOR) * 2 * spread : 0
+  const offsetPitch = spread > 0 ? (random() - TAU_DIVISOR) * 2 * spread : 0
+  return aimVector(yaw + offsetYaw, pitch + offsetPitch, out)
 }
 
 const beamFor = (shot: Pick<Shot, "beam" | "pierce">) => {
@@ -357,7 +361,7 @@ export const chainLightningDelivery = Object.freeze({
     const chainRange = config.chainRange ?? COMBAT_TUNING.teslaChainRange
     const chainFalloff = config.chainFalloff ?? COMBAT_TUNING.teslaChainFalloff
     const origin = shot.rayOrigin
-    const direction = aimDirection(shot.yaw, shot.pitch, 0, context.random, { x: 0, y: 0, z: -1 })
+    const direction = aimVector(shot.yaw, shot.pitch, { x: 0, y: 0, z: -1 })
 
     let primary = null
     let bestScore = -1

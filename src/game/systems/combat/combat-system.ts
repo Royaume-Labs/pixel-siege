@@ -1,25 +1,23 @@
 import { clamp } from "@/shared/utils/math"
 import { grenadeArc } from "@/game/systems/combat/grenade-arc"
-import { aimDirection } from "@/game/weapons/capabilities/deliveries"
+import { aimVector } from "@/game/weapons/capabilities/deliveries"
 import { PLAYER_LOOK } from "@/game/entities/player/player-state"
 import { COMBAT_TUNING } from "@/game/data/weapon-profiles"
 import { CRITICAL_MULTIPLIER, critChance } from "@/game/data/stations"
 import { explosiveRound, modLevel, recoilMultiplier, weaponDamage } from "@/game/weapons/weapon-modifiers"
 import { recoilShare, triggerFor } from "@/game/weapons/attachment-fire"
-import { DAMAGE_TYPES, applyDamage, createDamageSource } from "@/game/weapons/damage"
-import { CAPABILITY_KINDS } from "@/game/weapons/capability-registry"
+import { DAMAGE_TYPES, applyDamage, createDamageSource, type DamageSource, type DamageTarget } from "@/game/weapons/damage"
+import { CAPABILITY_KINDS, type CapabilityRegistry } from "@/game/weapons/capability-registry"
 import { DELIVERY_DAMAGE_TYPES, WeaponExecutor } from "@/game/weapons/weapon-executor"
 import { WEAPON_EVENTS } from "@/game/weapons/weapon-events"
 import { INPUT_ACTIONS } from "@/game/systems/input/input-bindings"
 import type { EventEmitter } from "@/game/core/event-bus"
+import type { GameInput } from "@/game/core/game-input"
 import type { Player } from "@/game/entities/player/player"
 import type { Weaponry } from "@/game/components/player/weaponry"
-import type { CapabilityRegistry } from "@/game/weapons/capability-registry"
 import type { WeaponRegistry } from "@/game/weapons/weapon-registry"
 import type { WeaponRuntime } from "@/game/weapons/weapon-runtime"
-import type { DamageSource, DamageTarget } from "@/game/weapons/damage"
-import type { BeamFx, CapabilityDescriptor, CombatContext, EnemyView, HitDescriptor, HitTarget, ParticleFx, PayloadSummary, TriggerInput, Vec3, WorldQueries } from "@/game/weapons/types"
-import type { InputSystem } from "@/game/systems/input/input-system"
+import type { BeamFx, CapabilityDescriptor, CombatContext, EnemyView, HitDescriptor, HitTarget, ParticleFx, PayloadSummary, TriggerInput, Vec3, WeaponDefinition, WorldQueries } from "@/game/weapons/types"
 import type { ExplosionSystem } from "@/game/systems/combat/explosion-system"
 import type { ProjectileSystem } from "@/game/systems/combat/projectile-system"
 import { ShotOrigin } from "@/game/systems/combat/shot-origin"
@@ -29,6 +27,9 @@ const EMPTY_LIST: readonly never[] = Object.freeze([])
 
 /** How far the aim of a throw looks for what is under the crosshair: no grenade flies further. */
 const THROW_AIM_RANGE = 120
+
+/** How far a shot of a weapon reaches: a blade its range, a bullet or a throw anything. */
+const reachOf = (definition: WeaponDefinition) => definition.stats.melee?.range ?? Infinity
 
 /** An enemy actor, or a flat stand-in carrying its own coordinates. */
 export type CombatEnemy = HitTarget &
@@ -40,7 +41,7 @@ export type CombatEnemy = HitTarget &
 
 export interface CombatSystemOptions {
   player: Player
-  input: InputSystem
+  input: GameInput
   world?: WorldQueries | null
   registry: WeaponRegistry
   events?: EventEmitter | null
@@ -49,8 +50,8 @@ export interface CombatSystemOptions {
   projectiles?: ProjectileSystem | null
   /** Enemies of the run. */
   getEnemies?: () => Iterable<CombatEnemy | null | undefined>
-  /** Gameplay RNG draw in `[0, 1)`. */
-  random?: () => number
+  /** Gameplay RNG draw in `[0, 1)`: the run's own stream, never the clock's. */
+  random: () => number
 }
 
 /** Projectile fields read when resolving an impact. */
@@ -79,7 +80,7 @@ export class CombatSystem {
   declare capabilities: CapabilityRegistry | null
   declare registry: WeaponRegistry | null
   declare world: WorldQueries | null
-  declare input: InputSystem | null
+  declare input: GameInput | null
   declare player: Player | null
   declare dynamicModifiers: CapabilityDescriptor[]
   declare fx: {
@@ -106,19 +107,18 @@ export class CombatSystem {
       explosions = null,
       projectiles = null,
       getEnemies = () => EMPTY_LIST,
-      random = Math.random,
-      // Required fields are checked below: the empty default only serves that.
+      random,
     }: CombatSystemOptions = {} as CombatSystemOptions,
   ) {
-    if (!player) {
-      throw new TypeError("CombatSystem requires a player")
-    }
-    if (!input) {
-      throw new TypeError("CombatSystem requires an input system")
-    }
-    if (!registry) {
-      throw new TypeError("CombatSystem requires a weapon registry")
-    }
+    // All are required: the empty default only serves the check.
+    const missing = [
+      [player, "a player"],
+      [input, "an input system"],
+      [registry, "a weapon registry"],
+      [random, "a draw"],
+    ].find(([value]) => !value)
+
+    if (missing) throw new TypeError(`CombatSystem requires ${missing[1]}`)
 
     this.player = player
     this.input = input
@@ -160,12 +160,13 @@ export class CombatSystem {
   /** Something else is in the hands: the weapon neither fires nor reloads. */
   handsBusy = false
 
-  /**
-   * Advance the weapon state by one frame.
-   *
-   * @param dt Clamped frame delta in seconds.
-   */
+  /** How far what the player fired this frame reaches, for the sound of where it lands: a blade's range, `Infinity` for a bullet or a throw, `null` without a shot. */
+  shotReach: number | null = null
+
+  /** Advances the weapon state by one frame. */
   update(dt: number) {
+    this.shotReach = null
+
     if (this.disposed) return
 
     const player = this.player
@@ -188,7 +189,7 @@ export class CombatSystem {
       return
     }
 
-    if (this.input!.wasPressed?.(INPUT_ACTIONS.RELOAD)) {
+    if (this.input!.wasPressed(INPUT_ACTIONS.RELOAD)) {
       this.#beginReload(mods)
     }
 
@@ -198,9 +199,9 @@ export class CombatSystem {
       const fired = triggerFor(weapon.definition.trigger, weapon.attachments)
       const trigger = this.capabilities!.require(CAPABILITY_KINDS.TRIGGER, fired.type)
       const triggerInput = this.triggerInput
-      triggerInput.pressed = Boolean(this.input!.wasPressed?.(INPUT_ACTIONS.FIRE))
-      triggerInput.held = Boolean(this.input!.isDown?.(INPUT_ACTIONS.FIRE))
-      triggerInput.altPressed = Boolean(this.input!.wasPressed?.(INPUT_ACTIONS.AIM))
+      triggerInput.pressed = Boolean(this.input!.wasPressed(INPUT_ACTIONS.FIRE))
+      triggerInput.held = Boolean(this.input!.isDown(INPUT_ACTIONS.FIRE))
+      triggerInput.altPressed = Boolean(this.input!.wasPressed(INPUT_ACTIONS.AIM))
       triggerInput.dt = dt
       // The last shot ages for the trigger of a match, which recoils by how long the weapon rested.
       const { triggerState } = weapon
@@ -215,11 +216,7 @@ export class CombatSystem {
     this.syncSpeedScale()
   }
 
-  /**
-   * Fill and return the enemy views of the current frame.
-   *
-   * @returns `{ actor, x, y, z, radius, height, dead }` views.
-   */
+  /** The enemies of the frame as the shots see them. */
   collectEnemyViews(): EnemyView[] {
     return collectEnemyViews(this.enemyViews, this.getEnemies() ?? EMPTY_LIST)
   }
@@ -263,6 +260,7 @@ export class CombatSystem {
     const context = this.#prepareShot(player, weapon, player.mods)
     context.damageScale = weapon.triggerState.damageScale
     this.executor!.execute(weapon, context)
+    this.shotReach = reachOf(weapon.definition)
     this.events?.emit(WEAPON_EVENTS.FIRED, {
       player,
       weaponId: weapon.id,
@@ -290,7 +288,7 @@ export class CombatSystem {
     this.origin.place(player)
     this.collectEnemyViews()
     const aim = this.origin.heading(player, this.world, this.enemyViews, THROW_AIM_RANGE)
-    const { x, y, z } = aimDirection(aim.yaw, aim.pitch, 0, Math.random)
+    const { x, y, z } = aimVector(aim.yaw, aim.pitch)
     const speed = config.speed!
     const points = grenadeArc(
       {
@@ -369,45 +367,28 @@ export class CombatSystem {
   }
 
   #handleSelection(weaponry: Weaponry) {
-    const slot = this.input!.consumeWeaponSlot?.()
+    const slot = this.input!.consumeWeaponSlot()
 
-    if (slot !== null && slot !== undefined) {
-      this.#select(weaponry, slot - 1)
-    }
+    if (slot !== null) this.#select(weaponry, slot - 1)
 
-    if (this.input!.wasPressed?.(INPUT_ACTIONS.SWITCH_WEAPON)) {
-      this.#cycle(weaponry, 1)
-    }
+    if (this.input!.wasPressed(INPUT_ACTIONS.SWITCH_WEAPON)) this.#cycle(weaponry, 1)
 
-    const steps = this.input!.consumeWheelSteps?.() ?? 0
+    const steps = this.input!.consumeWheelSteps()
 
-    if (steps !== 0) {
-      const direction = steps > 0 ? 1 : -1
-      const count = Math.abs(steps)
-
-      for (let i = 0; i < count; i++) {
-        this.#cycle(weaponry, direction)
-      }
-    }
+    for (let i = 0; i < Math.abs(steps); i++) this.#cycle(weaponry, steps > 0 ? 1 : -1)
   }
 
   #select(weaponry: Weaponry, index: number, { silent = false } = {}) {
-    const changed = weaponry.select(index, { silent })
-
-    if (changed) {
-      this.events?.emit(WEAPON_EVENTS.SWITCHED, { player: this.player, weaponId: weaponry.current?.id ?? null, index: weaponry.curW, silent })
-    }
-
-    return changed
+    return this.#switched(weaponry, weaponry.select(index, { silent }), silent)
   }
 
   #cycle(weaponry: Weaponry, direction: number) {
-    const changed = weaponry.cycle(direction)
+    return this.#switched(weaponry, weaponry.cycle(direction))
+  }
 
-    if (changed) {
-      this.events?.emit(WEAPON_EVENTS.SWITCHED, { player: this.player, weaponId: weaponry.current?.id ?? null, index: weaponry.curW, silent: false })
-    }
-
+  /** Tells the run the weapon in hand changed, when it did. */
+  #switched(weaponry: Weaponry, changed: boolean, silent = false) {
+    if (changed) this.events?.emit(WEAPON_EVENTS.SWITCHED, { player: this.player, weaponId: weaponry.current?.id ?? null, index: weaponry.curW, silent })
     return changed
   }
 
@@ -501,6 +482,7 @@ export class CombatSystem {
       this.events?.emit(WEAPON_EVENTS.EMPTY, { player, weaponId: weapon.id, outOfAmmo: false })
     }
 
+    this.shotReach = reachOf(definition)
     this.events?.emit(WEAPON_EVENTS.FIRED, {
       player,
       weaponId: weapon.id,

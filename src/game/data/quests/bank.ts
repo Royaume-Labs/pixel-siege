@@ -7,11 +7,12 @@
 
 import { DIFFICULTIES, type DifficultyId } from "@/game/data/difficulties"
 import { KINGDOM_ARMS } from "@/game/data/kingdom-arms"
-import { BOSS } from "@/game/data/boss"
-import { GILDED, QUEST_SHARES, type Quest, type QuestKind, type QuestTier, type WeaponFamily, tuneTier } from "@/game/data/quests/quests"
+import { isBoss } from "@/game/data/boss"
+import { QUEST_SHARES, type Quest, type QuestKind, type QuestTier, type WeaponFamily, tuneTier } from "@/game/data/quests/quests"
 import { TUNES, TUNE_LEVELS, type TuneStat } from "@/game/data/stations"
 import { ZONE_KINDS, type ZoneKind } from "@/shared/types/telemetry"
 import { ZOMBIES } from "@/game/data/zombies/index"
+import { GOLD_ZOMBIE_KIND } from "@/game/data/zombies/gold"
 import { BASE_ZOMBIE } from "@/game/data/zombies/spawn-rules"
 
 /** The bank never passes under this: a model taken out of the game is seen here. */
@@ -71,8 +72,8 @@ export const FAMILIES: Readonly<Record<WeaponFamily, readonly string[]>> = {
   melee: family("melee"),
 }
 
-/** The kinds of zombies the quests count: every one but the king and his tiger, a whole wave on their own. */
-export const QUEST_ZOMBIES: readonly string[] = Object.keys(ZOMBIES).filter((kind) => kind !== BOSS.king && kind !== BOSS.tiger)
+/** The kinds of zombies the quests count: every one but the bosses of the king's wave, a whole wave on their own. */
+export const QUEST_ZOMBIES: readonly string[] = Object.keys(ZOMBIES).filter((kind) => !isBoss(kind))
 
 /** The difficulties the quests of waves name, from the easiest to the hardest. */
 const DIFFICULTIES_NAMED: readonly DifficultyId[] = Object.keys(DIFFICULTIES) as DifficultyId[]
@@ -81,6 +82,7 @@ const DIFFICULTIES_NAMED: readonly DifficultyId[] = Object.keys(DIFFICULTIES) as
 const kindShare = (kind: string | undefined): number => (kind === undefined ? 1 : kind === BASE_ZOMBIE ? QUEST_SHARES.baseKind : QUEST_SHARES.variantKind)
 
 const zoneShare = (zone: ZoneKind | undefined): number => (zone === undefined ? 1 : QUEST_SHARES.zone)
+
 const weaponShare = (weapon: string | undefined): number => (weapon === undefined ? 1 : QUEST_SHARES.weapon)
 
 const ALL_TIERS: readonly QuestTier[] = ["easy", "medium", "hard"]
@@ -134,10 +136,11 @@ const tuneLevel = (stat: TuneStat, level: number): Quest => ({
 })
 
 const MODELS: Readonly<Record<string, readonly Quest[]>> = {
-  "kills-zombie-weapon-zone": QUEST_ZOMBIES.filter((kind) => kind !== GILDED).flatMap((zombie) =>
+  // A wave holds one gilded body: a quest naming it with more would ask for the impossible.
+  "kills-zombie-weapon-zone": QUEST_ZOMBIES.filter((kind) => kind !== GOLD_ZOMBIE_KIND).flatMap((zombie) =>
     QUEST_WEAPONS.flatMap((weapon) => ZONE_KINDS.map((zone) => kills([zombie, weapon, zone], kindShare(zombie) * weaponShare(weapon) * zoneShare(zone)))),
   ),
-  "kills-zombie-weapon": QUEST_ZOMBIES.filter((kind) => kind !== GILDED).flatMap((zombie) =>
+  "kills-zombie-weapon": QUEST_ZOMBIES.filter((kind) => kind !== GOLD_ZOMBIE_KIND).flatMap((zombie) =>
     QUEST_WEAPONS.map((weapon) => kills([zombie, weapon], kindShare(zombie) * weaponShare(weapon))),
   ),
   "kills-zombie": QUEST_ZOMBIES.map((zombie) => kills([zombie], kindShare(zombie))),

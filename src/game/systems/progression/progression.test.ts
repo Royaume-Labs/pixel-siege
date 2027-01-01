@@ -1,14 +1,13 @@
 import { BOSS } from "@/game/data/boss"
-import { MODS, modOf } from "@/game/data/mods"
+import { MOD_EFFECTS, MODS, modOf } from "@/game/data/mods"
 import { WAVES } from "@/game/data/waves"
-import { MOD_TIMERS } from "@/game/data/loot"
 import { describe, expect, it } from "vitest"
 import { EventBus } from "@/game/core/event-bus"
 import { hashSeed, SeededRandom } from "@/game/core/rng"
 import { DIFFICULTIES } from "@/game/data/difficulties"
 import { Player } from "@/game/entities/player/player"
 import { createWeaponRegistry } from "@/game/weapons/weapon-arsenal"
-import { bigMagMultiplier, damageMultiplier, fireRateMultiplier, hasMod, modEntry, modLevel, recoilMultiplier } from "@/game/weapons/weapon-modifiers"
+import { bigMagMultiplier, damageMultiplier, dashCooldownOf, fireRateMultiplier, hasMod, modEntry, modLevel, recoilMultiplier } from "@/game/weapons/weapon-modifiers"
 import { EnemySystem } from "@/game/systems/enemies/enemy-system"
 import { createBoxWorld } from "@/game/systems/player/player-test-world"
 import { pickWeaponId, rollChestContent, rollEnemyDrop, rollRarity } from "@/game/systems/progression/loot-rolls"
@@ -261,6 +260,7 @@ describe("waves", () => {
     progression.chooseMod(progression.offer[0].id)
 
     for (let i = 0; i <= WAVES.breakTime / DT; i++) progression.update(DT)
+
     for (let i = 0; i < 2 / DT; i++) progression.update(DT)
 
     expect(progression.wave).toBe(2)
@@ -390,10 +390,15 @@ describe("mods and shield", () => {
     expect(fireRateMultiplier(["rapidfire:2", "overdrive"])).toBeCloseTo(1 / (1.18 ** 2 * 1.1))
   })
 
-  it("shortens the dash cooldown", () => {
+  it("shortens the dash cooldown, and keeps it short through a second wind", () => {
     const { progression, player } = setup()
     progression.applyMod("dashplus")
-    expect(player.movement.dashCooldown).toBe(1.4)
+    expect(dashCooldownOf(player.mods)).toBe(1.4)
+
+    // Standing again from a second wind resets the body, not the mods: the dash stays short.
+    player.winds = 1
+    player.revive()
+    expect(dashCooldownOf(player.mods)).toBe(1.4)
   })
 
   it("shortens the shield cooldown by the level of shieldplus", () => {
@@ -403,7 +408,7 @@ describe("mods and shield", () => {
     expect(player.mods).toEqual(["shieldplus:2"])
     player.shieldT = DT
     progression.update(DT)
-    expect(player.shieldCd).toBeCloseTo(12 * MOD_TIMERS.shieldCooldownFactor ** 2)
+    expect(player.shieldCd).toBeCloseTo(12 * MOD_EFFECTS.shieldplus.recharge ** 2)
   })
 
   it("heals a point a second per level of regen", () => {

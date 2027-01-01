@@ -1,4 +1,5 @@
-import type { SkinLoadout } from "@/game/data/skins"
+/** Skin worn on each weapon, by weapon id; the common one is left out. */
+export type SkinLoadout = Readonly<Record<string, string>>
 
 /** What `GET /api/skins` tells the signed-in player. */
 export interface SkinAccount {

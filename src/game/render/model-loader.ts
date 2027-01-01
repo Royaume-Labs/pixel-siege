@@ -21,6 +21,16 @@ export interface ModelLoaderOptions {
 }
 
 /**
+ * An independent copy of a model, given its object and its clips: geometry
+ * and materials stay shared with the model, the graph, bones and transforms
+ * are the copy's own. What every view makes its shown copies with.
+ */
+export const instanceOf = ({ object, animations = [] }: { object: THREE.Object3D; animations?: THREE.AnimationClip[] }) => ({
+  object: cloneSkinned(object),
+  animations,
+})
+
+/**
  * Loads GLB/GLTF models and creates independent instances of them.
  *
  * The loader returns the raw glTF resource (`scene` plus `animations`) which
@@ -49,8 +59,11 @@ export class ModelLoader {
         return await this.loader.loadAsync(url)
       }
 
+      const { load } = this.loader
+      if (!load) throw new TypeError("The loader of the models can load nothing")
+
       return await new Promise((resolve, reject) => {
-        this.loader.load!(url, resolve, undefined, reject)
+        load(url, resolve, undefined, reject)
       })
     } catch (cause) {
       const detail = (cause as Error | undefined)?.message ?? String(cause)
@@ -74,9 +87,6 @@ export class ModelLoader {
       throw new TypeError("Cannot instantiate a model without a scene")
     }
 
-    return {
-      object: cloneSkinned(gltf.scene),
-      animations: gltf.animations ?? [],
-    }
+    return instanceOf({ object: gltf.scene, animations: gltf.animations })
   }
 }

@@ -1,6 +1,9 @@
 import * as THREE from "three"
-import { describe, expect, it } from "vitest"
+import { describe, expect, it, vi } from "vitest"
 
+import { STATION_SCALE } from "@/game/data/stations"
+import { ASSET_PATHS } from "@/game/render/asset-registry"
+import { createTestModelFactory } from "@/game/render/model-test-helper"
 import { QUALITY } from "@/game/render/quality"
 import { StationView } from "@/game/render/station-view"
 import type { Station } from "@/game/systems/progression/station-system"
@@ -19,7 +22,7 @@ const strengths = (view: StationView) => lamps(view).map((lamp) => lamp.intensit
 
 describe("StationView", () => {
   it("hangs a lamp in its colour over each station, ahead of its front", () => {
-    const view = new StationView(QUALITY.high)
+    const view = new StationView(QUALITY.high, null)
     view.update(0, STATIONS)
 
     const lit = lamps(view)
@@ -39,7 +42,7 @@ describe("StationView", () => {
   })
 
   it("keeps every lamp in the scene, dark, between the breaks", () => {
-    const view = new StationView(QUALITY.high)
+    const view = new StationView(QUALITY.high, null)
     expect(strengths(view)).toEqual([0, 0, 0, 0])
 
     view.update(0, STATIONS)
@@ -50,7 +53,7 @@ describe("StationView", () => {
   })
 
   it("stands no lamp at all without the point lights of the quality, and follows a change", () => {
-    const view = new StationView(QUALITY.medium)
+    const view = new StationView(QUALITY.medium, null)
     view.update(0, STATIONS)
     expect(lamps(view)).toHaveLength(0)
 
@@ -64,5 +67,39 @@ describe("StationView", () => {
     view.setQuality(QUALITY.medium)
     expect(lamps(view)).toHaveLength(0)
     view.dispose()
+  })
+
+  it("stands the model of each station where its station is, as the registry knows its file", async () => {
+    const { modelFactory, assetManager } = await createTestModelFactory()
+    const view = new StationView(QUALITY.medium, modelFactory)
+    view.update(0, STATIONS)
+
+    await vi.waitFor(() => {
+      for (const root of view.group.children) expect(root.children.length, String(root.rotation.y)).toBeGreaterThan(0)
+    })
+
+    for (const [index, station] of STATIONS.entries()) {
+      const kind = STATIONS[index]!.kind
+      const root = view.group.children[index]!
+      const model = root.children[0]!
+      let meshes = 0
+      model.traverse((node) => {
+        if ((node as THREE.Mesh).isMesh) meshes++
+      })
+
+      // The pivot of the model at the station, turned as its front looks, in metres of the game.
+      expect(root.position.toArray()).toEqual([station.x, station.y, station.z])
+      expect(root.rotation.y).toBe(station.yaw + Math.PI)
+      expect(model.scale.x).toBeCloseTo(STATION_SCALE)
+      expect(meshes, kind).toBeGreaterThan(0)
+      expect(ASSET_PATHS[`STATION_${kind.toUpperCase()}`]).toBe(`models/stations/${kind}.gltf`)
+    }
+
+    // The models go with their stations: nothing of them is left standing.
+    view.update(0, [])
+    expect(view.group.children).toHaveLength(0)
+    expect(view.loadError).toBeNull()
+    view.dispose()
+    assetManager.dispose()
   })
 })

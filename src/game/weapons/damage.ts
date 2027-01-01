@@ -40,15 +40,25 @@ export const createDamageSource = ({
 
 /**
  * Extract the actor behind a damage source, whether it is a structured source
- * or a bare actor / `null`.
+ * or a bare actor / `null`. The bus hands `unknown`: anything else hurt nobody.
  */
-export const resolveDamageAttacker = (source: object | null | undefined): object | null => {
-  if (!source) return null
+export const resolveDamageAttacker = (source: unknown): object | null => {
+  if (typeof source !== "object" || source === null) return null
   if (Object.prototype.hasOwnProperty.call(source, "attacker")) {
     return (source as DamageSource).attacker ?? null
   }
 
   return source
+}
+
+/**
+ * The weapon behind what hurt an actor, as the combat layer said it; `null`
+ * when a bare actor or nothing did, for the bus carries either.
+ */
+export const damageSourceOf = (source: unknown): DamageSource | null => {
+  if (typeof source !== "object" || source === null || !Object.prototype.hasOwnProperty.call(source, "weaponId")) return null
+
+  return source as DamageSource
 }
 
 /**

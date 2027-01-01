@@ -8,13 +8,11 @@
 import type { DifficultyId } from "@/game/data/difficulties"
 import type { TuneStat } from "@/game/data/stations"
 import { zombiesInWave } from "@/game/data/waves"
+import { GOLD_ZOMBIE_KIND } from "@/game/data/zombies/gold"
 import type { QuestKind, QuestTier } from "@/shared/types/quests"
 import type { ZoneKind } from "@/shared/types/telemetry"
 
 export { QUEST_TIERS, type QuestKind, type QuestTier } from "@/shared/types/quests"
-
-/** The gilded body of the treasury: one every ten waves, so its goal is a number of waves, not a share of one. */
-export const GILDED = "zombie-gold"
 
 /** Families of weapons, as the quests name them: the type of a weapon, in English. */
 export type WeaponFamily = "pistol" | "smg" | "shotgun" | "rifle" | "sniper" | "heavy" | "launcher" | "melee"
@@ -128,7 +126,8 @@ export const questRoy = (quest: Pick<Quest, "id" | "kind">, tier: QuestTier): nu
  */
 export const questGoal = (quest: Quest, tier: QuestTier, wave: number): number => {
   if (quest.kind === "tune-level") return quest.level ?? 1
-  if (quest.kind === "wave-family" || quest.kind === "wave-tuned" || quest.zombie === GILDED) return WAVES_BY_TIER[tier]
+  // A wave of the gilded body carries one only: its goal is a number of waves, not a share of one.
+  if (quest.kind === "wave-family" || quest.kind === "wave-tuned" || quest.zombie === GOLD_ZOMBIE_KIND) return WAVES_BY_TIER[tier]
 
   return Math.max(GOAL_STEP, Math.round((WAVES_BY_TIER[tier] * zombiesInWave(wave) * quest.share) / GOAL_STEP) * GOAL_STEP)
 }

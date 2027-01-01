@@ -475,3 +475,6 @@ export const LOOPS = deepFreeze({
 } satisfies Record<string, LoopDefinition>)
 
 export type LoopId = keyof typeof LOOPS
+
+/** How far along the aim the landing of a bullet or of a throw is listened for, in metres: nothing further is heard of it. */
+export const SHOT_HEARD_TO = 120

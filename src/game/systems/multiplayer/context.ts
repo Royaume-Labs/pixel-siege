@@ -42,6 +42,16 @@ export interface LinkContext {
   drop?(): DropSystem | null
   /** A player asks to stand, jump or skip. */
   dropAction?(from: number, action: "stand" | "jump" | "skip"): void
+  /** The door or the lever within the reach of a player of the session: only the host decides of it. */
+  use?(who: Player): void
+  /** The state of the doors, gates and panes as the host keeps it with the run. */
+  fixturesState?(): string
+  /** The state the host published, replayed as it changes. */
+  replay?(state: unknown): void
+  /** The seconds before a player outside the gate is set inside, as the host counts them; `-1` while none runs. */
+  gateSeconds?(): number
+  /** What the host said of them, on a guest. */
+  gateSecondsOf?(seconds: number): void
   /** The run is over for everyone. */
   end(): void
 }
@@ -56,6 +66,8 @@ export interface Link {
   checkpoint?(): void
   /** A guest asks the host for a part of the arrival. */
   ask?(action: "stand" | "jump" | "skip"): void
+  /** A guest asks the host for the door or the lever within their reach. */
+  use?(): void
   /** A scenery change made by the local player. */
   act(action: SceneAction): void
   /** The local player opens or leaves their pause menu. */
@@ -66,5 +78,13 @@ export interface Link {
   vote(mod: string): void
   /** Call the next wave from the beacon at `at`; the host alone decides of it. */
   call(at: Point): void
+  /** The host sets the player of seat `id` down at `at`, as one who takes their seat again is. */
+  setDown?(
+    id: number,
+    at: Readonly<{
+      x: number
+      z: number
+    }>,
+  ): void
   dispose(): void
 }

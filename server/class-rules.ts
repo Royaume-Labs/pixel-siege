@@ -11,11 +11,10 @@ import { SIDEARMS } from "@/game/data/sidearms"
 import { TUNE_LEVELS, tunesOf, type Tunes, type TuneStat } from "@/game/data/stations"
 import { ATTACHMENT_MOUNTS, attachmentsFor, attachmentOf, type AttachmentMount } from "@/game/weapons/attachments"
 import { buildWeaponDefinitions } from "@/game/weapons/weapon-arsenal"
+import { SLOT_LEVELS } from "@/shared/constants/classes"
 import type { ClassRow, ClassWeapon } from "./game-store.ts"
 
 export const SLOTS = 3
-/** The level at which each slot of class opens: the second at 10, the third at 20. */
-export const SLOT_LEVELS: readonly number[] = [0, 10, 20]
 /** A class is named with a player, at most this long. */
 export const NAME_MAX = 24
 

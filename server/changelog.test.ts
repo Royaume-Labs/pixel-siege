@@ -154,7 +154,7 @@ describe("the announcement of a release", () => {
   })
 
   it("adds a button to the full changelog when the game has an address", () => {
-    const [message] = messagesOfRelease(latestRelease(FILE)!, "https://play.example/?updates")
+    const [message] = messagesOfRelease(latestRelease(FILE)!, "https://play.example/updates")
     const [container] = message!.components as { components: object[] }[]
 
     expect(container!.components.at(-1)).toEqual({
@@ -164,7 +164,7 @@ describe("the announcement of a release", () => {
           type: 2,
           style: 5,
           label: "Voir le changelog complet",
-          url: "https://play.example/?updates",
+          url: "https://play.example/updates",
           emoji: { name: "🧾" },
         },
       ],

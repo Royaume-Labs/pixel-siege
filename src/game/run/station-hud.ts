@@ -6,18 +6,15 @@ import { rerollPrice, supplyPrice, tunePrice, upgradePrice, weaponPrice } from "
 import { RARITIES } from "@/game/data/rarities"
 import { hasFeature } from "@/game/data/unlocks"
 import { critChance, pierceChance, SUPPLIES, TUNE_LEVELS, tuneCap, tuneFactor, TUNES, tunesOf, type SupplyKind, type Tunes, type TuneStat } from "@/game/data/stations"
-import { WEAPONS } from "@/game/data/weapons"
+import { KNIFE_ID, weaponName } from "@/game/data/weapons"
 import type { Player } from "@/game/entities/player/player"
 import type { WeaponRuntime } from "@/game/weapons/weapon-runtime"
 import { SUPPLY_FEATURE } from "@/game/run/station-shop"
-import { KNIFE_ID } from "@/game/run/kit"
 
 const weaponIcon = (id: string) => {
   const model = KINGDOM_ARMS[id]?.model ?? id
   return armIcon(model)
 }
-
-const weaponName = (id: string) => Object.values(WEAPONS).find((weapon) => weapon.id === id)?.name ?? id
 
 const decimal = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 1 })
 
@@ -74,7 +71,8 @@ export const stationHud = (game: Game, player: Player): HudStation | null => {
     next: game.progression!.wave + 1,
   }
 
-  const { unlocks } = game
+  // What the run started with, as the shop sells by: a change of profile goes to the next run.
+  const unlocks = game.runUnlocks
   // The knife is never worked on, nor a weapon that is not open.
   const carried = player.weaponry.weapons.map((weapon) => (weapon?.id === KNIFE_ID || (weapon && !unlocks.weapons.includes(weapon.id)) ? null : weapon))
 
@@ -124,7 +122,7 @@ export const stationHud = (game: Game, player: Player): HudStation | null => {
       resale: carried.flatMap((weapon, slot) => {
         const price = weapon ? game.shop.resalePrice(weapon, wave) : null
 
-        return price === null ? [] : [{ slot, name: weaponName(weapon!.id), price }]
+        return weapon && price !== null ? [{ slot, name: weaponName(weapon.id), price }] : []
       }),
     }
   }

@@ -2,12 +2,12 @@ import * as THREE from "three"
 import { describe, expect, it, vi } from "vitest"
 import { EventBus } from "@/game/core/event-bus"
 import { PLAYER_DIMENSIONS, PLAYER_VIEWS } from "@/game/entities/player/player-state"
-import { CAMERA_DEFAULTS, CAMERA_VIEWS, CameraManager } from "@/game/render/camera-manager"
 import { Player } from "@/game/entities/player/player"
+import { CameraManager } from "@/game/render/camera-manager"
 import { CAMERA, CameraController } from "@/game/systems/camera/camera-controller"
 import type { CameraControllerOptions } from "@/game/systems/camera/camera-controller"
 import { CAMERA_COLLISION } from "@/game/systems/camera/camera-collision"
-import { THIRD_PERSON_CAMERA } from "@/game/core/constants"
+import { CAMERA_DEFAULTS, THIRD_PERSON_CAMERA } from "@/game/core/constants"
 
 const createController = (options: CameraControllerOptions = {}) => {
   const events = new EventBus()
@@ -49,10 +49,7 @@ describe("CameraController", () => {
     expect(camera.rotation.y).toBeCloseTo(0.5)
     expect(camera.rotation.z).toBeCloseTo(0)
     expect(camera.fov).toBe(CAMERA.fov)
-    expect(cameraManager.viewMode).toBe(CAMERA_VIEWS.FIRST_PERSON)
-    expect(controller.view).toBe(PLAYER_VIEWS.FIRST_PERSON)
     expect(pose).toBe(controller.pose)
-    expect(pose.view).toBe(PLAYER_VIEWS.FIRST_PERSON)
     expect(pose.mode).toBe("rotation")
     expect(pose.fov).toBe(CAMERA.fov)
     expect(pose.rotation.order).toBe("YXZ")
@@ -83,8 +80,6 @@ describe("CameraController", () => {
     expect(camera.position.x).toBeCloseTo(1 + CAMERA_COLLISION.shoulderOffset)
     expect(camera.position.y).toBeCloseTo(2 + THIRD_PERSON_CAMERA.PIVOT_HEIGHT)
     expect(camera.position.z).toBeCloseTo(-3 + CAMERA_COLLISION.maxDistance)
-    expect(cameraManager.viewMode).toBe(CAMERA_VIEWS.THIRD_PERSON)
-    expect(controller.view).toBe(PLAYER_VIEWS.THIRD_PERSON)
     expect(pose.mode).toBe("lookAt")
     // Parallel to the aim: no turn towards the character.
     expect(pose.lookAt.x).toBeCloseTo(1 + CAMERA_COLLISION.shoulderOffset)
@@ -150,19 +145,16 @@ describe("CameraController", () => {
     })
 
     controller.update(0.016)
-    expect(cameraManager.viewMode).toBe(CAMERA_VIEWS.THIRD_PERSON)
     expect(cameraManager.camera.position.z).toBeGreaterThan(2)
 
     player.toggleView()
     controller.update(0.016)
-    expect(cameraManager.viewMode).toBe(CAMERA_VIEWS.FIRST_PERSON)
     expect(cameraManager.camera.position.x).toBeCloseTo(4)
     expect(cameraManager.camera.position.y).toBeCloseTo(1 + PLAYER_DIMENSIONS.eyeHeight)
     expect(cameraManager.camera.position.z).toBeCloseTo(2)
 
     player.toggleView()
     controller.update(0.016)
-    expect(cameraManager.viewMode).toBe(CAMERA_VIEWS.THIRD_PERSON)
     expect(cameraManager.camera.position.z).toBeGreaterThan(2)
     expect(views).toEqual([PLAYER_VIEWS.FIRST_PERSON, PLAYER_VIEWS.THIRD_PERSON])
     expect(player.position).toEqual(before)
@@ -183,8 +175,6 @@ describe("CameraController", () => {
     player.die()
     controller.update(0.016)
 
-    expect(cameraManager.viewMode).toBe(CAMERA_VIEWS.FIRST_PERSON)
-    expect(controller.view).toBe(PLAYER_VIEWS.FIRST_PERSON)
     expect(cameraManager.camera.position.x).toBeCloseTo(4)
     expect(cameraManager.camera.position.y).toBeCloseTo(1 + PLAYER_DIMENSIONS.eyeHeight)
     expect(cameraManager.camera.position.z).toBeCloseTo(2)

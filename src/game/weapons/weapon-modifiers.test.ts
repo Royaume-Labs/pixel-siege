@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest"
 import { RARITIES } from "@/game/data/rarities"
 import { TUNES } from "@/game/data/stations"
 import { withAttachments } from "@/game/weapons/attachments"
-import { MOD_EFFECTS, damageMultiplier, fireRateMultiplier, magazineSize, reloadMultiplier, reserveSize, spreadMultiplier, startingAmmo, weaponDamage } from "@/game/weapons/weapon-modifiers"
+import { MOD_EFFECTS } from "@/game/data/mods"
+import { damageMultiplier, dashCooldownOf, fireRateMultiplier, magazineSize, reloadMultiplier, reserveSize, spreadMultiplier, startingAmmo, weaponDamage } from "@/game/weapons/weapon-modifiers"
 
 describe("weapon modifiers", () => {
   it("computes the reload, fire rate, damage and spread multipliers", () => {
@@ -15,9 +16,18 @@ describe("weapon modifiers", () => {
     expect(spreadMultiplier([])).toBe(1)
     expect(spreadMultiplier(["hawk"])).toBe(0.7)
 
-    for (const value of Object.values(MOD_EFFECTS)) {
-      expect(Number.isFinite(value)).toBe(true)
+    for (const effect of Object.values(MOD_EFFECTS)) {
+      for (const value of Object.values(effect)) {
+        expect(Number.isFinite(value)).toBe(true)
+      }
     }
+  })
+
+  it("shortens the dash cooldown by half a level, never under the least of the mod", () => {
+    expect(dashCooldownOf([])).toBe(2.8)
+    expect(dashCooldownOf(["dashplus"])).toBe(1.4)
+    expect(dashCooldownOf(["dashplus:2"])).toBe(1.4)
+    expect(dashCooldownOf(["dashplus"], 4)).toBe(2)
   })
 
   it("scales the magazine with bigmag and rarity, never below the base size", () => {

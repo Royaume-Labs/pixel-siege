@@ -2,7 +2,8 @@ import { BOSS } from "@/game/data/boss"
 import { blow, type ZombieAttack } from "@/game/data/zombies/zombie-spec"
 import type { ActorDamageSource } from "@/game/entities/actor"
 import { BOSS_STAGE_CHANGED, type BossStageEvent, type StagedBoss } from "@/game/entities/enemy/staged-boss"
-import { Zombie } from "@/game/entities/enemy/zombies/zombie"
+import { SleepingBoss } from "@/game/entities/enemy/zombies/sleeping-boss"
+import type { Row } from "@/game/net/world-delta"
 import type { SavedEnemy } from "@/shared/types/saved-run"
 
 /** A moment of the fight which is not a blow: no damage, no interruption. */
@@ -24,22 +25,14 @@ const SUMMON = blow("summon_horde", 4, 3.1, {
  * The zombified king. His health is split in three stages, each harder to
  * empty than the one before; he learns more blows as he weakens.
  */
-export class KingZombie extends Zombie implements StagedBoss {
+export class KingZombie extends SleepingBoss implements StagedBoss {
   stage = 0
   /** Remaining invulnerability of a rise or a stage change, in seconds. */
   guardT = 0
   #next: ZombieAttack | null = null
   #since = 0
 
-  override get dormant() {
-    return this.attackSeq === 0
-  }
-
-  override get rooted() {
-    return this.dormant || super.rooted
-  }
-
-  wake() {
+  override wake() {
     if (!this.dormant) return
 
     this.guardT = RISE.duration
@@ -50,12 +43,12 @@ export class KingZombie extends Zombie implements StagedBoss {
     return this.dormant || this.guardT > 0 || super.isImmune()
   }
 
-  override isAttacked(damage: number, source: ActorDamageSource = null) {
+  protected override takeHit(damage: number, source: ActorDamageSource = null) {
     const { stages, kneelShare } = BOSS
     const last = stages.length - 1
     const floor = (this.maxHp * (last - this.stage)) / stages.length
     const scaled = damage * stages[this.stage]!.damageTaken
-    const applied = super.isAttacked(floor > 0 ? Math.min(scaled, this.hp - floor) : scaled, source)
+    const applied = super.takeHit(floor > 0 ? Math.min(scaled, this.hp - floor) : scaled, source)
     this.#since += applied
 
     if (applied > 0 && this.stage < last && this.hp <= floor + 1e-6) {
@@ -70,10 +63,6 @@ export class KingZombie extends Zombie implements StagedBoss {
 
   protected override attacks() {
     return this.definition.attacks.slice(0, BOSS.stages[this.stage]!.blows)
-  }
-
-  override attacksAt(gap: number) {
-    return this.dormant ? [] : super.attacksAt(gap)
   }
 
   override advanceAttack(dt: number) {
@@ -110,6 +99,14 @@ export class KingZombie extends Zombie implements StagedBoss {
 
   protected override blowOf(clip: string) {
     return this.#scene(clip) ?? super.blowOf(clip)
+  }
+
+  /** His stage, and the guard a checkpoint kept: a snapshot of the host says nothing of it, the last one stands. */
+  override follow(row: Row) {
+    super.follow(row)
+
+    this.stage = Number(row.stage) || 0
+    if (row.guardT !== undefined) this.guardT = Number(row.guardT) || 0
   }
 
   /** A moment of the fight which is not a blow, by the clip that plays it. */

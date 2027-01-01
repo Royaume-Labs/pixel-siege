@@ -7,8 +7,7 @@ import { SceneManager } from "@/game/render/scene-manager"
 import { createTestModelFactory } from "@/game/render/model-test-helper"
 import { WEAPON_EVENTS } from "@/game/weapons/weapon-events"
 import { unlocksAt } from "@/game/data/progression"
-import type { InputSystem } from "@/game/systems/input/input-system"
-import { createBoxWorld } from "@/game/systems/player/player-test-world"
+import { createBoxWorld, createStubInput } from "@/game/systems/player/player-test-world"
 
 let pipeline: Awaited<ReturnType<typeof createTestModelFactory>>
 
@@ -46,17 +45,7 @@ const started = () => {
     assetManager: pipeline.assetManager,
     modelFactory: pipeline.modelFactory,
     world: createBoxWorld(),
-    input: {
-      isDown: () => false,
-      consumeWheelSteps: () => 0,
-      consumeWeaponSlot: () => null,
-      wasPressed: () => false,
-      consumeLook: (out = { x: 0, y: 0 }) => out,
-      endFrame: vi.fn(),
-      attach: vi.fn(),
-      setActive: vi.fn(),
-      dispose: vi.fn(),
-    } as unknown as InputSystem,
+    input: createStubInput(),
     profile: { unlocks: unlocksAt(27) },
     classKit: {
       main: {
@@ -90,6 +79,7 @@ const settled = async (game: Game, rounds = 6) => {
     game.views.updatePlayer(1 / 60)
     await new Promise((resolve) => setTimeout(resolve, 150))
   }
+
   return {
     first: shownOf(game.views.weapon!.group),
     third: shownOf(game.views.character!.group),
@@ -106,6 +96,7 @@ describe("what a run shows of the weapons of its class", () => {
     expect(game.player!.weaponry.weapons[MAIN_SLOT]!.attachments).toEqual(EVERY_MOUNT)
 
     const main = await settled(game)
+
     const mounted = Object.values(EVERY_MOUNT).map(AK).sort()
     // Every part of the base gives way to the attachment mounted in its place: none stays.
     for (const names of [main.first, main.third]) {
@@ -117,6 +108,7 @@ describe("what a run shows of the weapons of its class", () => {
     game.player!.weaponry.select(SIDE_SLOT)
     game.events.emit(WEAPON_EVENTS.SWITCHED, { player: game.player, weaponId: "pistol", index: SIDE_SLOT, silent: false })
     const side = await settled(game)
+
     for (const names of [side.first, side.third]) {
       expect(names.filter((name) => name.startsWith("ATTACHMENT_"))).toEqual(["ATTACHMENT_GLOCK17_COMPENSATOR", "ATTACHMENT_GLOCK17_EXTENDED_MAGAZINE"])
       expect(names.filter((name) => name.startsWith("PART_"))).toEqual(["PART_GLOCK17_GRIP", "PART_GLOCK17_SIGHTS", "PART_GLOCK17_TRIGGER"])

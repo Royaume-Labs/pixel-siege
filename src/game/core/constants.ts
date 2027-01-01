@@ -13,6 +13,9 @@ export const GAME_STATES = Object.freeze({ MENU: "menu", PLAYING: "playing", PAU
 
 export type GameState = (typeof GAME_STATES)[keyof typeof GAME_STATES]
 
+/** The states in which a menu covers the run: alone the run waits, in a session it goes on behind. */
+export const MENU_STATES: readonly GameState[] = Object.freeze([GAME_STATES.PAUSED, GAME_STATES.MODS, GAME_STATES.SHOP])
+
 /**
  * Event names emitted by the core infrastructure.
  */
@@ -27,6 +30,8 @@ export const CORE_EVENTS = Object.freeze({
   /** A zombie has come into the run: `{ kind, wave }`. */
   ZOMBIE_SEEN: "zombie-seen",
   ZOMBIE_KILLED: "zombie-killed",
+  /** The run is over, `{ victory }`: won by the fall of the king, or lost. A run is counted from here, and nowhere else. */
+  RUN_ENDED: "run-ended",
   /** The player asked to type a chat line. */
   CHAT_REQUESTED: "chat-requested",
   VOICE_TOGGLE_REQUESTED: "voice-toggle-requested",
@@ -57,6 +62,9 @@ export const PLAYER_CONSTANTS = Object.freeze({
 
 /** Camera views of the player. */
 export const PLAYER_VIEWS = Object.freeze({ FIRST_PERSON: "first-person", THIRD_PERSON: "third-person" })
+
+/** Perspective of the game camera. */
+export const CAMERA_DEFAULTS = Object.freeze({ fov: 78, aspect: 1, near: 0.06, far: 500 })
 
 /** Postures of the player, drawn by the character layer. */
 export const PLAYER_POSTURES = Object.freeze({ STANDING: "standing", CROUCHED: "crouched", PRONE: "prone", SLIDING: "sliding", ROLLING: "rolling" })

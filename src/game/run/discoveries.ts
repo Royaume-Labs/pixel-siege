@@ -8,6 +8,7 @@ import type { Game } from "@/game/core/game"
 import { ENEMY_TUNING } from "@/game/data/enemy-tuning"
 import { ZOMBIES } from "@/game/data/zombies/index"
 import type { Enemy } from "@/game/entities/enemy/enemy"
+import { PLAYER_DIMENSIONS } from "@/game/entities/player/player-state"
 import type { Player } from "@/game/entities/player/player"
 
 /** Seconds between two looks. */
@@ -57,9 +58,9 @@ export class Discoveries {
     }
   }
 
-  /** In front of the player, near enough, and nothing solid in between. */
+  /** In front of the player, near enough, and nothing solid in between: seen from their eye. */
   #sees(player: Player, enemy: Enemy) {
-    const eye = player.position.y + 1.6
+    const eye = player.position.y + PLAYER_DIMENSIONS.eyeHeight
     const targetY = enemy.position.y + enemy.height * 0.6
     const x = enemy.position.x - player.position.x
     const y = targetY - eye

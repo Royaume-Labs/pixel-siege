@@ -3,16 +3,17 @@ import { DIFFICULTIES } from "@/game/data/difficulties"
 import { KINGDOM_ARMS } from "@/game/data/kingdom-arms"
 import { PRESTIGE_LEVELS, difficultiesAt, tunesAt } from "@/game/data/progression"
 import { FAMILIES, QUESTS_BY_ID, QUEST_BANK, QUEST_BANK_FLOOR, QUEST_MODELS, QUEST_WEAPONS, QUEST_ZOMBIES, WEAPON_FAMILY } from "@/game/data/quests/bank"
-import { GILDED, QUEST_TIERS, questGoal, questPaysRoy, questReward, questRoy } from "@/game/data/quests/quests"
+import { QUEST_TIERS, questGoal, questPaysRoy, questReward, questRoy } from "@/game/data/quests/quests"
 import { questLabel } from "@/game/data/quests/wording"
 import { TUNE_LEVELS, TUNES, tuneCap } from "@/game/data/stations"
 import { WAVES, zombiesInWave } from "@/game/data/waves"
-import { BOSS } from "@/game/data/boss"
+import { isBoss } from "@/game/data/boss"
 import { ZOMBIES } from "@/game/data/zombies/index"
+import { GOLD_ZOMBIE_KIND } from "@/game/data/zombies/gold"
 import { ZOMBIE_ROSTER } from "@/game/data/zombies/roster"
-import { ZONE_KINDS } from "@/shared/types/telemetry"
+import { ZONE_KINDS, type ZoneKind } from "@/shared/types/telemetry"
+import { PLAY } from "@/game/world/royaume/config"
 import { zoneAt } from "@/game/world/royaume/zones"
-import { ZONES } from "@/game/data/kingdom-map"
 
 const WAVES_TRIED = [1, 2, 10, 30, 100, 250, 499]
 
@@ -49,26 +50,37 @@ describe("the bank of the quests", () => {
     const ids = QUEST_BANK.map(({ id }) => id)
 
     expect(new Set(ids).size).toBe(ids.length)
+
     for (const id of ids) expect(id).toMatch(/^[a-z0-9:-]+$/)
   })
 
   it("asks only for what the game holds", { timeout: 60_000 }, () => {
-    const quarters = new Set(ZONES.map(({ rect }) => zoneAt((rect[0]! + rect[2]!) / 2, (rect[1]! + rect[3]!) / 2).kind))
+    // Every quarter of the map, read every ten metres over the whole playable square.
+    const quarters = new Set<ZoneKind>()
+
+    for (let x = -PLAY; x < PLAY; x += 10) for (let z = -PLAY; z < PLAY; z += 10) quarters.add(zoneAt(x, z).kind)
 
     for (const kind of ZONE_KINDS) expect(quarters.has(kind) || kind === "town" || kind === "forest", kind).toBe(true)
+
     for (const weapon of Object.keys(KINGDOM_ARMS)) expect(WEAPON_FAMILY[weapon], weapon).toBeDefined()
+
     for (const family of Object.values(FAMILIES)) expect(family.length, "a family with no weapon").toBeGreaterThan(0)
+
     for (const kind of QUEST_ZOMBIES) {
       expect(Object.hasOwn(ZOMBIES, kind), kind).toBe(true)
       expect(ZOMBIE_ROSTER.find(({ id }) => id === kind)?.unlockWave ?? WAVES.total + 1, kind).toBeLessThanOrEqual(WAVES.total)
     }
-    expect(QUEST_ZOMBIES).not.toContain(BOSS.king)
-    expect(QUEST_ZOMBIES).not.toContain(BOSS.tiger)
+
+    expect(QUEST_ZOMBIES.some(isBoss)).toBe(false)
+    expect(QUEST_ZOMBIES).toContain(GOLD_ZOMBIE_KIND)
 
     const openEverything = PRESTIGE_LEVELS
+
     for (const { id, zombie, weapon, zone, difficulty, stat, level, tiers } of QUEST_BANK) {
       expect(tiers.length, id).toBeGreaterThan(0)
+
       for (const tier of tiers) expect(QUEST_TIERS, id).toContain(tier)
+
       if (zombie) expect(QUEST_ZOMBIES, id).toContain(zombie)
       if (weapon) expect(KINGDOM_ARMS, id).toHaveProperty(weapon)
       if (zone) expect(ZONE_KINDS, id).toContain(zone)
@@ -90,7 +102,7 @@ describe("the goal and the reward of a quest", () => {
           expect(Number.isInteger(goal), quest.id).toBe(true)
           expect(goal, `${quest.id} at wave ${wave}`).toBeGreaterThanOrEqual(1)
           if (quest.kind === "tune-level") expect(goal, quest.id).toBe(quest.level)
-          else if (quest.kind === "wave-family" || quest.kind === "wave-tuned" || quest.zombie === GILDED) expect(goal, quest.id).toBe(waves)
+          else if (quest.kind === "wave-family" || quest.kind === "wave-tuned" || quest.zombie === GOLD_ZOMBIE_KIND) expect(goal, quest.id).toBe(waves)
           else {
             expect(goal, quest.id).toBeLessThanOrEqual(waves * zombiesInWave(wave))
             expect(goal % 5 === 0, quest.id).toBe(true)
@@ -112,6 +124,7 @@ describe("the goal and the reward of a quest", () => {
   it("give ROY to about three of every ten quests, by a rule that never moves", { timeout: 120_000 }, () => {
     const atTiers = QUEST_BANK.flatMap((quest) => quest.tiers.map((tier) => ({ quest, tier })))
     const paying = atTiers.filter(({ quest, tier }) => questPaysRoy(quest, tier))
+
     const share = paying.length / atTiers.length
     const byTier = (tier: "easy" | "medium" | "hard") =>
       atTiers.filter(({ tier: at }) => at === tier).filter(({ quest, tier: at }) => questPaysRoy(quest, at)).length
@@ -120,9 +133,11 @@ describe("the goal and the reward of a quest", () => {
     expect(share).toBeLessThan(0.31)
     // No tier pays alone, nor kind: the rule spreads over the whole bank.
     for (const tier of ["easy", "medium", "hard"] as const) expect(byTier(tier) / atTiers.length, tier).toBeGreaterThan(0.09)
+
     for (const kind of new Set(QUEST_BANK.map(({ kind }) => kind))) {
       expect(atTiers.filter(({ quest }) => quest.kind === kind && questPaysRoy(quest, "hard")).length, kind).toBeGreaterThan(0)
     }
+
     for (const { quest, tier } of atTiers) {
       expect(questPaysRoy(quest, tier), `${quest.id}:${tier}`).toBe(questPaysRoy(quest, tier))
       expect(questRoy(quest, tier) > 0, `${quest.id}:${tier}`).toBe(questPaysRoy(quest, tier))

@@ -1,8 +1,9 @@
 import type { SkyTarget } from "@/game/render/sky-view"
 import * as THREE from "three"
 import { readGpu } from "@/game/render/gpu-tier"
+import { screenPixelRatio } from "@/game/render/page"
+import { PostProcessing } from "@/game/render/post-processing"
 import { QUALITY, type Quality } from "@/game/render/quality"
-import type { RendererTheme } from "@/game/render/theme"
 import { SceneManager } from "@/game/render/scene-manager"
 
 const WEBGL_OPTIONS = Object.freeze({ antialias: false, powerPreference: "high-performance" as const })
@@ -36,10 +37,6 @@ export const clampPixelRatio = (pixelRatio: number) => {
   return Math.min(value, QUALITY.high.pixelRatio)
 }
 
-const defaultPixelRatio = () => {
-  return typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1
-}
-
 const defaultCreateWebGLRenderer = (options: THREE.WebGLRendererParameters) => {
   return new THREE.WebGLRenderer(options)
 }
@@ -48,13 +45,27 @@ const defaultCreateWebGLRenderer = (options: THREE.WebGLRendererParameters) => {
 export interface WebGLRendererLike extends NonNullable<SkyTarget["webgl"]> {
   outputColorSpace?: string
   getContext?(): WebGLRenderingContext | WebGL2RenderingContext | null
+  getPixelRatio?(): number
   setPixelRatio(pixelRatio: number): void
   setSize(width: number, height: number, updateStyle?: boolean): void
   render(scene: THREE.Scene, camera: THREE.Camera): void
+  /** What the last images drew; `autoReset` false keeps the passes of one image together. */
+  info?: {
+    autoReset: boolean
+    reset(): void
+  }
   /** Compiles the programs of a scene before its first frame, over a few frames. */
   compileAsync?(scene: THREE.Scene, camera: THREE.Camera): Promise<unknown>
   dispose?(): void
   forceContextLoss?(): void
+}
+
+/** What a test stands in for, Node having no GPU: the device that draws and the clock the frames are read on. */
+export interface RendererSeams {
+  /** Clock in milliseconds; the performance clock without it. */
+  now?: () => number
+  /** Makes what draws on the canvas; the renderer of Three.js without it. */
+  createWebGLRenderer?: (options: THREE.WebGLRendererParameters) => WebGLRendererLike
 }
 
 export interface RendererOptions {
@@ -62,12 +73,10 @@ export interface RendererOptions {
   width?: number
   height?: number
   pixelRatio?: number
-  /** Clock in milliseconds, overridden by tests. */
-  now?: () => number
   /** External scene manager; when omitted the renderer creates and owns its own. */
   sceneManager?: SceneManager
-  /** Factory override used by tests, since WebGL is unavailable in Node. */
-  createWebGLRenderer?: (options: THREE.WebGLRendererParameters) => WebGLRendererLike
+  /** For a test alone: what it stands in for. */
+  test?: RendererSeams
 }
 
 /** A renderer of the page that Three.js draws with, as its release needs it. */
@@ -77,11 +86,7 @@ export interface PageRendererLike {
   getContext?(): { isContextLost(): boolean } | null
 }
 
-/**
- * The renderer that draws on each canvas. React runs each effect twice in
- * development, so one canvas is given to two renderers: the first one out
- * must not lose the context under the second.
- */
+/** Which renderer draws on each canvas: React runs each effect twice in development, so one canvas is given to two renderers, and the first one out must not lose the context under the second. */
 const drawing = new WeakMap<HTMLCanvasElement, object>()
 
 /** A canvas that left the page before a preview was asked for: said to the caller, not thrown by Three.js. */
@@ -117,15 +122,14 @@ export const releaseRenderer = (canvas: HTMLCanvasElement, renderer: PageRendere
   releaseContext(canvas, renderer)
 }
 
-/** Theme values the renderer applies (from `data/themes.ts`). */
 /**
- * Three.js rendering infrastructure.
- *
- * Owns the WebGL renderer, the root scene link, the fog and the lights. It
- * exposes an explicit `render(camera)` call and never runs gameplay logic,
- * never updates entities and never reads input. The quality it is given says
- * the resolution and the shadows; in the auto quality, the resolution also
- * follows the frames the machine really draws.
+ * Three.js rendering infrastructure: the WebGL renderer, the root scene, the
+ * fog and two lights for a sky that goes by the hours. It draws on an
+ * explicit `render(camera)` and never runs gameplay logic, never updates
+ * entities and never reads input. The quality it is given says the
+ * resolution, the shadows, the bloom and the samples of the image; in the
+ * auto quality, the resolution also follows the frames the machine really
+ * draws.
  */
 export class Renderer {
   declare ownsSceneManager: boolean
@@ -146,6 +150,9 @@ export class Renderer {
   declare devicePixelRatio: number
   /** Whether the resolution follows the frames: the auto quality, with no cap on the frames. */
   adaptive = false
+  /** Whether the image goes through the composer, with the bloom and the samples the quality asks: a run on a map that keeps its own light asks for it. */
+  post = false
+  #composed: PostProcessing | null = null
   #scale = SCALE_MAX
   #lastFrame: number | null = null
   #window = { from: 0, frames: 0, total: 0, fast: 0 }
@@ -154,10 +161,9 @@ export class Renderer {
     canvas = null,
     width = 1,
     height = 1,
-    pixelRatio = defaultPixelRatio(),
+    pixelRatio = screenPixelRatio(),
     sceneManager,
-    createWebGLRenderer = defaultCreateWebGLRenderer,
-    now = () => performance.now(),
+    test: { now = () => performance.now(), createWebGLRenderer = defaultCreateWebGLRenderer } = {},
   }: RendererOptions = {}) {
     this.ownsSceneManager = !sceneManager
     this.sceneManager = sceneManager ?? new SceneManager()
@@ -224,6 +230,7 @@ export class Renderer {
    */
   render(camera: THREE.Camera | { camera: THREE.Camera }) {
     this.#assertNotDisposed()
+    // A camera or a manager holding one: the union is told apart at run time, as a caller hands either.
     const target = (camera as { camera?: THREE.Camera })?.camera ?? (camera as THREE.Camera)
 
     if (!target) {
@@ -233,10 +240,41 @@ export class Renderer {
     if (!this.shadows) this.sunLight.castShadow = false
     this.#scheduleShadows()
     if (this.adaptive) this.#followFrames()
-    this.webgl.render(this.scene, target)
+
+    const composed = this.#composed
+    if (!composed) {
+      // The passes leave the count of an image to `render`: without them the renderer counts each image by itself again.
+      if (this.webgl.info) this.webgl.info.autoReset = true
+      this.webgl.render(this.scene, target)
+      return
+    }
+    // The passes of one image are counted together.
+    if (this.webgl.info) {
+      this.webgl.info.autoReset = false
+      this.webgl.info.reset()
+    }
+    composed.render(target)
   }
 
-  /** Apply a quality: what it asks of the resolution and of the shadows. */
+  /**
+   * Whether the two lights of the renderer stand in the scene: a sky that
+   * goes by the hours is drawn through them; a map that keeps its own light
+   * has them step aside for the time it stands. Asked between two runs, when
+   * nothing is drawn: a light coming or going builds every program again.
+   */
+  showOwnLights(shown: boolean) {
+    this.#assertNotDisposed()
+
+    if (shown) {
+      this.sceneManager.add(this.hemisphereLight)
+      this.sceneManager.add(this.sunLight)
+      return
+    }
+    this.sceneManager.remove(this.hemisphereLight)
+    this.sceneManager.remove(this.sunLight)
+  }
+
+  /** Apply a quality: what it asks of the resolution, of the shadows and of the image. */
   setQuality(quality: Quality, pixelRatio = this.devicePixelRatio) {
     this.#assertNotDisposed()
     this.quality = quality
@@ -244,6 +282,7 @@ export class Renderer {
     // The frames have their word again from the start.
     this.#scale = SCALE_MAX
     this.#applyPixelRatio()
+    this.#compose()
     if (!this.shadows) this.sunLight.castShadow = false
     else if (this.sunLight.shadow.map) {
       // The map of another size is worth nothing: the sky sizes the next one.
@@ -254,10 +293,6 @@ export class Renderer {
 
   /**
    * Apply a viewport resize. The pixel ratio is only updated when provided.
-   *
-   * @param width Positive viewport width.
-   * @param height Positive viewport height.
-   * @param [pixelRatio]
    */
   resize(width: number, height: number, pixelRatio?: number) {
     this.#assertNotDisposed()
@@ -269,24 +304,7 @@ export class Renderer {
     if (pixelRatio !== undefined) this.devicePixelRatio = pixelRatio
     this.#applyPixelRatio()
     this.webgl.setSize(width, height, false)
-  }
-
-  /** Apply a theme to the background, the fog and the lights. */
-  applyTheme(theme: RendererTheme) {
-    this.#assertNotDisposed()
-
-    if (!theme) {
-      throw new TypeError("Renderer.applyTheme requires a theme definition")
-    }
-
-    this.scene.background = new THREE.Color(theme.sky)
-    this.fog.color.setHex(theme.fog)
-    this.fog.density = theme.fogD
-    this.sunLight.color.setHex(theme.sun)
-    this.sunLight.intensity = theme.sunI
-    this.hemisphereLight.intensity = theme.hemi
-    this.hemisphereLight.color.setHex(theme.sky)
-    this.hemisphereLight.groundColor.setHex(theme.fog).multiplyScalar(0.5)
+    this.#composed?.setSize(width, height)
   }
 
   /**
@@ -305,6 +323,8 @@ export class Renderer {
   dispose() {
     if (this.disposed) return
 
+    this.#composed?.dispose()
+    this.#composed = null
     this.sceneManager.remove(this.hemisphereLight)
     this.sceneManager.remove(this.sunLight)
     this.scene.fog = null
@@ -320,6 +340,19 @@ export class Renderer {
 
   #applyPixelRatio() {
     this.webgl.setPixelRatio(this.pixelRatio)
+    // The composer draws into targets of that ratio too.
+    this.#composed?.setPixelRatio(this.pixelRatio)
+  }
+
+  /** Stands the composer up as the quality and `post` ask, or takes it down: only a real renderer goes through it. */
+  #compose() {
+    this.#composed?.dispose()
+    this.#composed = null
+
+    if (!this.post || !(this.webgl instanceof THREE.WebGLRenderer)) return
+    if (!this.quality.bloom && !this.quality.samples) return
+
+    this.#composed = new PostProcessing(this.webgl, this.scene, { bloom: this.quality.bloom, samples: this.quality.samples })
   }
 
   /**

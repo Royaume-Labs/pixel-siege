@@ -5,19 +5,17 @@
 import * as THREE from "three"
 import type { Point } from "@/game/systems/drop/drop-system"
 import { SOLDIER_SCALE } from "@/game/render/drop-rigs"
+import { drawingCanvas } from "@/game/render/page"
 
 const SMOKE = 36
 
 /** A round soft puff: a bare sprite is a square. */
 const puffMap = (): THREE.Texture | null => {
-  if (typeof document === "undefined") return null
+  const drawn = drawingCanvas(64, 64)
 
-  const canvas = document.createElement("canvas")
-  canvas.width = canvas.height = 64
-  const context = canvas.getContext("2d")
+  if (!drawn) return null
 
-  if (!context) return null
-
+  const { canvas, context } = drawn
   const fade = context.createRadialGradient(32, 32, 0, 32, 32, 32)
   fade.addColorStop(0.35, "#fff")
   fade.addColorStop(1, "rgba(255,255,255,0)")
@@ -54,7 +52,7 @@ export class DropFlare {
     const zone = this.#zone
 
     for (let i = 0; i < SMOKE; i++) {
-      const puff = this.#smoke[i]!
+      const puff = this.#smoke[i]
       puff.visible = lit
       const age = (clock * 0.18 + i / SMOKE) % 1
       const size = 1 + age * 7

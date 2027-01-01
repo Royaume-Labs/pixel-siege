@@ -278,7 +278,7 @@ export const createDiscordBot = (
 
     if (!release || changelogChannels.length === 0) return
 
-    const changelogUrl = gameUrl ? `${gameUrl}/?updates` : undefined
+    const changelogUrl = gameUrl ? `${gameUrl}/updates` : undefined
     // A release said while the bot was given one channel was said on the first of them.
     const saidBefore = (await store.meta(announcedKey(release.version))) !== null
     let sent = 0

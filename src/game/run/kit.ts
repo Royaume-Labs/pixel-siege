@@ -13,9 +13,6 @@ import { WEAPON_EVENTS } from "@/game/weapons/weapon-events"
 import { weaponBack } from "@/game/weapons/weapon-save"
 import type { WeaponRuntime } from "@/game/weapons/weapon-runtime"
 
-/** The knife of the arrival, carried where the big weapon will go. */
-export const KNIFE_ID = "axe"
-
 /** What the main weapon of the class is, as the server keeps it. */
 export type ClassMain = {
   id: string
@@ -50,20 +47,10 @@ export const classWeapons = (kit: ClassKit, unlocks: Unlocks): [Carried, Carried
   carried(kit.side, true, unlocks),
 ]
 
-/** A weapon of the class, with the levels bought for it, its attachments and its magazines full. */
+/** A weapon of the class, born with the levels bought for it, its attachments and its magazines full. */
 const classWeapon = (game: Game, { id, rarity, tunes, attachments }: Carried) => {
   const player = game.player!
-  const weapon = game.weaponRegistry.createInstance(id, { rarityIdx: rarity, ammoFactor: game.difficulty.startAmmo, mods: player.mods })
-
-  weapon.tunes = { ...tunes }
-  weapon.attachments = { ...attachments }
-
-  if (weapon.magSize !== Infinity) {
-    weapon.magSize = weapon.magazine(player.mods)
-    weapon.mag = weapon.magSize
-  }
-
-  return weapon
+  return game.weaponRegistry.createInstance(id, { rarityIdx: rarity, ammoFactor: game.difficulty.startAmmo, mods: player.mods, tunes, attachments })
 }
 
 /** Give the starting weapons of the run, or the ones of a saved game. */
@@ -77,7 +64,7 @@ export const giveStartingWeapons = (game: Game) => {
 
     weaponry.pushStartingWeapon(classWeapon(game, main), MAIN_SLOT)
     weaponry.pushStartingWeapon(classWeapon(game, side), SIDE_SLOT)
-    if (game.world?.kingdom) weaponry.select(MAIN_SLOT, { silent: true })
+    if (game.onMap) weaponry.select(MAIN_SLOT, { silent: true })
     return
   }
 
@@ -85,7 +72,7 @@ export const giveStartingWeapons = (game: Game) => {
     weaponry.pushStartingWeapon(game.weaponRegistry.createInstance(id, { rarityIdx: 0, ammoFactor: difficulty.startAmmo, mods: player.mods }))
   }
   // The deployment weapons of the difficulty: the big one is in hand first.
-  if (game.world?.kingdom && game.runWeapons.length === 2) weaponry.select(MAIN_SLOT, { silent: true })
+  if (game.onMap && game.runWeapons.length === 2) weaponry.select(MAIN_SLOT, { silent: true })
 }
 
 /** The weapon in hand changed outside the combat system. */
@@ -124,6 +111,7 @@ export const keepClassMain = (game: Game) => {
   if (main) endedMain.set(game, { id: main.id, rarityIdx: main.rarityIdx })
   else endedMain.delete(game)
 }
+
 /**
  * A weapon of a run taken up again wears what the class wears that day, as
  * the skin it shows is the one worn that day: the attachments of the class's
@@ -136,9 +124,7 @@ const wearsThatDay = (game: Game, weapon: WeaponRuntime, mods: readonly string[]
   const mine = kit?.main.id === weapon.id ? kit.main : kit?.side.id === weapon.id ? kit.side : undefined
 
   weapon.attachments = { ...(mine?.attachments ?? {}) }
-  weapon.magSize = weapon.magazine(mods)
-  if (weapon.mag > weapon.magSize) weapon.mag = weapon.magSize
-  return weapon
+  return weapon.refit(mods)
 }
 
 /** Give back to the local player what a save says they carried, `held` being the slot of the weapon they had in hand; the attachments are the class's of that day. */

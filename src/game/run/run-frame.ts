@@ -2,7 +2,6 @@ import type { Game } from "@/game/core/game"
 import { SHOT_EFFECTS } from "@/game/data/shot-effects"
 import { AIM_ZOOM } from "@/game/data/weapon-models"
 import type { Player } from "@/game/entities/player/player"
-import { INPUT_ACTIONS } from "@/game/systems/input/input-bindings"
 import { announceWeapon } from "@/game/run/kit"
 import { updateRespawn, watchedPlayer } from "@/game/run/revival"
 
@@ -12,10 +11,9 @@ import { updateRespawn, watchedPlayer } from "@/game/run/revival"
  */
 export const updateRun = (game: Game, dt: number) => {
   const player = game.player!
-  const pressed = (action: string) => game.input?.wasPressed?.(action)
-  game.sound.shotReach = null
+  const { asks } = game
 
-  if (pressed(INPUT_ACTIONS.DROP) && player.alive && game.groundWeapons?.drop(player)) {
+  if (asks.drop && player.alive && game.groundWeapons?.drop(player)) {
     game.events.emit("weapon-dropped", {})
     announceWeapon(game)
   }
@@ -25,11 +23,13 @@ export const updateRun = (game: Game, dt: number) => {
   game.supplies.update(player, dt)
   game.shop.update(player)
   game.shop.rewardWave()
-  game.interaction?.update?.(dt, player)
+  game.interaction.update(dt, player)
   game.projectileSystem?.update(dt)
   game.ghostRounds?.update(dt)
   // A guest mirrors the enemies of the host instead of running them.
   if (game.link?.role !== "guest") game.enemySystem?.update(dt)
+  game.fixtures?.update(dt)
+  game.gateHold.update(dt)
   game.loot?.update(dt)
   game.link?.update(dt)
   // The session may have ended the run.
@@ -45,9 +45,9 @@ export const updateRun = (game: Game, dt: number) => {
   if (!game.player) return false
 
   if (!game.overview && game.cameraController) {
-    if (player.out && pressed(INPUT_ACTIONS.FIRE)) game.watching++
-    game.cameraController.update?.(dt, watchedPlayer(game))
-    game.sound.strike()
+    if (player.out && asks.fire) game.watching++
+    game.cameraController.update(dt, watchedPlayer(game))
+    game.sound.strike(game.combatSystem?.shotReach ?? null)
   }
 
   game.views.updatePlayer(dt)
@@ -65,11 +65,11 @@ const updateAim = (game: Game, player: Player) => {
   const weapon = player.weaponry.current
   const stats = weapon?.definition.stats
   const canAim = weapon && stats && !stats.melee && !stats.thrown && SHOT_EFFECTS[weapon.id]?.aim !== null
-  const aiming = Boolean(canAim && !game.supplies.hand.phase && player.alive && game.input?.isDown?.(INPUT_ACTIONS.AIM))
+  const aiming = Boolean(canAim && !game.supplies.hand.phase && player.alive && game.asks.aiming)
   const zoom = stats?.zoom ?? 1
   const { weaponState } = game.views
   weaponState.aiming = aiming
   weaponState.sprinting = player.movement.sprinting
   player.handling.aiming = aiming
-  game.cameraController?.setZoom?.(aiming ? (zoom > 1 ? zoom : AIM_ZOOM) : 1)
+  game.cameraController?.setZoom(aiming ? (zoom > 1 ? zoom : AIM_ZOOM) : 1)
 }

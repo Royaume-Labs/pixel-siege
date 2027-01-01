@@ -1,5 +1,5 @@
 import { CHEST_RARITY_BOUNDS, ENEMY_DROPS, LOOT, PLACE_FAVOUR, PLACE_LOOT, PLACE_QUALITY, PLACE_WEAPONS, type ChestRewardType, type PickupKind } from "@/game/data/loot"
-import { WEAPONS } from "@/game/data/weapons"
+import { KNIFE_ID, WEAPONS } from "@/game/data/weapons"
 import { isInPlay, KINGDOM_ARMS } from "@/game/data/kingdom-arms"
 import type { ChestStyle } from "@/game/data/loot-models"
 
@@ -33,7 +33,7 @@ export const pickWeaponId = (draw: Draw, wave: number, style?: ChestStyle, unloc
   const cap = style ? tierCap(wave) : Infinity
   const pool = Object.values(WEAPONS)
     .filter(({ id }) => isInPlay(id) && unlocked.includes(id))
-    .filter((row) => (row.tier ?? 0) <= cap && !(style && row.id === "axe"))
+    .filter((row) => (row.tier ?? 0) <= cap && !(style && row.id === KNIFE_ID))
     .map(({ id, type, tier = 0 }) => {
       if (id === LOOT.starterWeapon.id) return LOOT.starterWeapon
 

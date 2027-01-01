@@ -89,6 +89,16 @@ describe("a station and the unlocks of the player", () => {
     expect(game.shop.deal(player, { type: "tune", slot: MAIN_SLOT, stat: "damage" })?.item).toBe("tune-damage")
   })
 
+  it("goes on selling by the unlocks the run started with when the profile changes meanwhile: the new ones are for the next run", () => {
+    const { game, player, at } = setup(14)
+
+    game.setProgression({ unlocks: unlocksAt(0) })
+
+    expect(at("supply").offers.map(({ id }) => id)).toEqual(["ammo", "medkit", "grenade"])
+    expect(at("workbench").tunes[MAIN_SLOT]!.map(({ stat }) => stat)).toContain("damage")
+    expect(game.shop.deal(player, { type: "medkit" })).not.toBeNull()
+  })
+
   it("sells everything to a player without a profile", () => {
     const { game, player, at } = setup()
 

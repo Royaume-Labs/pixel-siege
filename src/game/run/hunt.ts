@@ -3,7 +3,7 @@
  * they are shown through the walls, more and more, until the wave is over.
  */
 import type { Game } from "@/game/core/game"
-import { WAVES } from "@/game/data/waves"
+import { isKingWave } from "@/game/data/boss"
 import type { Enemy } from "@/game/entities/enemy/enemy"
 
 /** Zombies left, at most, for the hunt to show them. */
@@ -34,7 +34,7 @@ export class Hunt {
     if (!progression || !enemySystem) return
 
     // Everything came up, a handful is left, and it is not the king: the hunt begins.
-    const hunting = progression.phase === "fighting" && progression.wave < WAVES.total && progression.pending === 0 && this.#handful(enemySystem.enemies)
+    const hunting = progression.phase === "fighting" && !isKingWave(progression.wave) && progression.pending === 0 && this.#handful(enemySystem.enemies)
 
     if (!hunting) {
       if (this.glow > 0 || this.#left > 0) this.reset()

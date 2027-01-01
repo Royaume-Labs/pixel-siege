@@ -1,4 +1,5 @@
 import { ARSENAL } from "@/game/data/arsenal"
+import { KNIFE_ID } from "@/game/data/weapons"
 import { deepFreeze } from "@/shared/utils/deep-freeze"
 
 /** A catalogue weapon fires as its base does. */
@@ -6,7 +7,7 @@ const withArsenal = (profiles: Record<string, WeaponProfile>) => {
   for (const { id, base } of ARSENAL) {
     const profile = profiles[base]!
     // The knife has attacks of its own: another blade just swings.
-    profiles[id] = base === "axe" ? { ...profile, trigger: { type: "automatic" } } : profile
+    profiles[id] = base === KNIFE_ID ? { ...profile, trigger: { type: "automatic" } } : profile
   }
 
   return profiles

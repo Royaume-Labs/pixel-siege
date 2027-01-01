@@ -13,6 +13,7 @@ import * as THREE from "three"
 import { KINGDOM_ARMS } from "@/game/data/kingdom-arms"
 import { attachmentAssetId, partAssetId } from "@/game/render/asset-registry"
 import type { ModelInstance, ModelSource } from "@/game/render/model-factory"
+import { drawingCanvas } from "@/game/render/page"
 import { ATTACHMENT_PALETTE, attachmentOf, BONE_OF, styleOfWeapon, type AttachmentLoadout, type AttachmentMount, type Placed } from "@/game/weapons/attachments"
 
 /** What a weapon holds besides its base: the models hung, freed together. */
@@ -57,8 +58,8 @@ export const tableFromPixels = (base: Uint8ClampedArray | Uint8Array, worn: Uint
   for (let at = 0; at + 3 < length; at += 4) {
     if (base[at + 3] === 0 || worn[at + 3] === 0) continue
 
-    const from = hex(base[at]!, base[at + 1]!, base[at + 2]!)
-    const to = hex(worn[at]!, worn[at + 1]!, worn[at + 2]!)
+    const from = hex(base[at], base[at + 1], base[at + 2])
+    const to = hex(worn[at], worn[at + 1], worn[at + 2])
     let seen = counts.get(from)
 
     if (!seen) counts.set(from, (seen = new Map()))
@@ -67,16 +68,19 @@ export const tableFromPixels = (base: Uint8ClampedArray | Uint8Array, worn: Uint
 
   const table = new Map<string, string>()
 
-  for (const [from, seen] of counts) table.set(from, [...seen].sort((a, b) => b[1] - a[1])[0]![0])
+  for (const [from, seen] of counts) table.set(from, [...seen].sort((a, b) => b[1] - a[1])[0][0])
 
   // A colour of the palette the base never shows takes the lot of the nearest colour it shows.
   const shown = [...table.keys()]
-  const distance = (a: string, b: string) => Math.hypot(...rgb(a).map((channel, axis) => channel - rgb(b)[axis]!))
+  const distance = (a: string, b: string) => Math.hypot(...rgb(a).map((channel, axis) => channel - rgb(b)[axis]))
 
   for (const colour of palette) {
     if (table.has(colour) || !shown.length) continue
 
-    table.set(colour, table.get(shown.reduce((near, candidate) => (distance(candidate, colour) < distance(near, colour) ? candidate : near)))!)
+    const nearest = shown.reduce((near, candidate) => (distance(candidate, colour) < distance(near, colour) ? candidate : near))
+    const lot = table.get(nearest)
+
+    if (lot) table.set(colour, lot)
   }
 
   return table
@@ -89,32 +93,27 @@ export const tinted = (data: Uint8ClampedArray | Uint8Array, table: Table): Uint
   for (let at = 0; at < out.length; at += 4) {
     if (out[at + 3] === 0) continue
 
-    const colour = table.get(hex(out[at]!, out[at + 1]!, out[at + 2]!))
+    const colour = table.get(hex(out[at], out[at + 1], out[at + 2]))
 
     if (!colour) continue
 
     const [red, green, blue] = rgb(colour)
-    out[at] = red!
-    out[at + 1] = green!
-    out[at + 2] = blue!
+    out[at] = red
+    out[at + 1] = green
+    out[at + 2] = blue
   }
 
   return out
 }
 
-/** The pixels of an image, where a canvas can be drawn on; `null` in Node. */
+/** The pixels of an image, where a canvas can be drawn on; `null` without one. */
 const pixelsOf = (image: ImageSource): Uint8ClampedArray | null => {
-  if (typeof document === "undefined") return null
+  const drawn = drawingCanvas(image.width, image.height)
 
-  const canvas = document.createElement("canvas")
-  canvas.width = image.width
-  canvas.height = image.height
-  const context = canvas.getContext("2d")
+  if (!drawn) return null
 
-  if (!context) return null
-
-  context.drawImage(image as CanvasImageSource, 0, 0)
-  return context.getImageData(0, 0, image.width, image.height).data
+  drawn.context.drawImage(image as CanvasImageSource, 0, 0)
+  return drawn.context.getImageData(0, 0, image.width, image.height).data
 }
 
 /** The table a theme makes, read once; `null` where no canvas can read it, or where the skin has no texture. */
@@ -132,29 +131,23 @@ const painted = new Map<THREE.Texture, THREE.Texture>()
 /** The map of an attachment in the colours of the skin's table, drawn once for a texture and a table. */
 const recoloured = async (map: THREE.Texture, table: Table): Promise<THREE.Texture | null> => {
   const known = painted.get(map)
-  const pixels = pixelsOf(map.image as ImageSource)
+  // What a loaded texture holds is the loader's: an image, as a canvas reads it.
+  const image = map.image as ImageSource
+  const pixels = pixelsOf(image)
 
   if (!pixels) return known ?? null
 
   if (known) return known
-  if (typeof document === "undefined") return null
 
-  const { width, height } = map.image as {
-    width: number
-    height: number
-  }
-  const canvas = document.createElement("canvas")
-  canvas.width = width
-  canvas.height = height
-  const context = canvas.getContext("2d")
+  const drawn = drawingCanvas(image.width, image.height)
 
-  if (!context) return null
+  if (!drawn) return null
 
-  const picture = context.createImageData(width, height)
+  const picture = drawn.context.createImageData(image.width, image.height)
   picture.data.set(tinted(pixels, table))
-  context.putImageData(picture, 0, 0)
+  drawn.context.putImageData(picture, 0, 0)
 
-  const texture = new THREE.CanvasTexture(canvas)
+  const texture = new THREE.CanvasTexture(drawn.canvas)
   texture.flipY = map.flipY
   texture.colorSpace = map.colorSpace
   texture.magFilter = map.magFilter
@@ -214,6 +207,9 @@ const hang = async (
 /** The name of the node a device looks out of, under the attachment hung on a weapon. */
 const DEVICE = "device"
 
+/** The node of the base of every redone weapon the shots leave from, on its bone, at the muzzle of the barrel it was drawn with. */
+const MUZZLE_POINT = "muzzle_point"
+
 /**
  * Where the device of an attachment stands on a weapon drawn by
  * `composeWeapon`, by the name of the weapon's model: the node a beam or a
@@ -223,21 +219,16 @@ export const deviceOf = (object: THREE.Object3D, model: string, id: string): THR
   return object.getObjectByName(attachmentAssetId(model, id))?.getObjectByName(DEVICE) ?? null
 }
 
-/** The names a view gives the devices of a weapon: its laser, its lamp. */
-export type DevicePart = "laser" | "lamp"
-
-/** The node of a weapon the shots leave from: in the base of every redone weapon, on its bone, at the muzzle of the barrel it was drawn with. */
-const MUZZLE_POINT = "muzzle_point"
+/** The node a weapon's model names for a view: `muzzle` its muzzle point, `bolt` its ejector; `undefined` on a model that has none. */
+export const weaponNode = (object: THREE.Object3D, part: string): THREE.Object3D | undefined => object.getObjectByName(part === "muzzle" ? MUZZLE_POINT : part)
 
 /**
  * The node of a weapon drawn by `heldWeapon` that a view names: its muzzle
  * point, its bolt, or the device of its laser or of its lamp; `undefined`
  * without one.
  */
-export const partNode = (object: THREE.Object3D, model: string, part: string): THREE.Object3D | undefined => {
-  if (part === "laser" || part === "lamp") return deviceOf(object, model, part === "lamp" ? "tactical-light" : "laser") ?? undefined
-  return object.getObjectByName(part === "muzzle" ? MUZZLE_POINT : part)
-}
+export const partNode = (object: THREE.Object3D, model: string, part: string): THREE.Object3D | undefined =>
+  part === "laser" || part === "lamp" ? (deviceOf(object, model, part === "lamp" ? "tactical-light" : "laser") ?? undefined) : weaponNode(object, part)
 
 /** What the weapon wears: the parts of its base dressed as the base is, and the attachments recoloured by the table of its skin. */
 export interface Worn {
@@ -278,8 +269,12 @@ export const composeWeapon = async (
     point.position.set(point.position.x + muzzle[0] - face[0], point.position.y + muzzle[1] - face[1], point.position.z + muzzle[2] - face[2])
   }
 
+  // What an attachment stands in the place of is not shown.
   const hidden = new Set(
-    Object.entries(mounted).flatMap(([mount, id]) => (attachmentOf(id)?.mount === mount && style.attachments[id] ? style.attachments[id]!.hides : [])),
+    Object.entries(mounted).flatMap(([mount, id]) => {
+      const placed = style.attachments[id]
+      return placed && attachmentOf(id)?.mount === mount ? placed.hides : []
+    }),
   )
   const instances: ModelInstance[] = []
   const worn: THREE.Material[] = []

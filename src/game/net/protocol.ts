@@ -33,11 +33,13 @@ export type Welcome = {
   reason: string
 }
 
+/** The object a line of the socket says, `null` for anything else: the relay forwards text, and a text that is not a message is refused like one of another shape. */
 const parseObject = (text: string): Record<string, unknown> | null => {
   try {
     const value: unknown = JSON.parse(text)
     return value !== null && typeof value === "object" ? (value as Record<string, unknown>) : null
   } catch {
+    // Not JSON.
     return null
   }
 }

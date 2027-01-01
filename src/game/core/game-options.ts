@@ -3,7 +3,7 @@ import type { DifficultyId } from "@/game/data/difficulties"
 import type { Session } from "@/game/net/session"
 import type { SoundOutput } from "@/game/systems/audio/synth"
 import type { CameraController, ControllableCamera } from "@/game/systems/camera/camera-controller"
-import type { InputSystem } from "@/game/systems/input/input-system"
+import type { GameInput } from "@/game/core/game-input"
 import type { PlayerInteractionSystem } from "@/game/systems/player/player-interaction-system"
 import type { PlayerPhysicsSystem } from "@/game/systems/player/player-physics-system"
 import type { WeaponRegistry } from "@/game/weapons/weapon-registry"
@@ -14,6 +14,7 @@ import type { RenderingDependencies } from "@/game/core/rendering-stack"
 import type { Unlocks } from "@/game/data/progression"
 import type { Tunes } from "@/game/data/stations"
 import type { AttachmentLoadout } from "@/game/weapons/attachments"
+import type { MapDraw } from "@/game/run/run-views"
 
 /** What the server says of the player; absent, everything is open and the run starts as today. */
 export interface RunProfile {
@@ -35,33 +36,64 @@ export interface ClassKit {
   side: ClassWeapon
 }
 
-/** Optional overrides of the game collaborators, used by tests. */
-export interface GameOptions extends Partial<RenderingDependencies> {
-  eventBus?: EventBus
+/** The loop that drives the frames; the game loops on its own without one. */
+export interface LoopOptions {
   loop?: Pick<GameLoop, "start" | "stop"> & Partial<Pick<GameLoop, "maxFps" | "fps">>
+}
+
+/** The bus the game and its systems speak on; its own without one. */
+export interface BusOptions {
+  eventBus?: EventBus
+}
+
+/** The page the game draws on: a game without a canvas draws nothing and runs in Node. */
+export interface ScreenOptions {
   canvas?: HTMLCanvasElement | null
   width?: number
   height?: number
   pixelRatio?: number
-  seed?: string
-  loadout?: readonly string[]
-  profile?: RunProfile
-  classKit?: ClassKit | null
+}
+
+/** What draws, to override in a test; built from the screen otherwise. */
+export interface DrawingOptions extends Partial<RenderingDependencies> {}
+
+/** The world, and what reads the player and moves them: built by the game unless given. */
+export interface PlayOptions {
   world?: World
-  overview?: boolean
-  /** Hour the sky stays at, for development. */
-  hour?: number
-  input?: InputSystem
+  input?: GameInput
   physics?: PlayerPhysicsSystem
   interaction?: PlayerInteractionSystem
   cameraController?: CameraController
   camera?: ControllableCamera | null
   weaponRegistry?: WeaponRegistry | null
+}
+
+/** The runs to come: the world of `seed`, what the player starts with, how the map is drawn. */
+export interface RunSetupOptions {
+  seed?: string
+  loadout?: readonly string[]
+  overview?: boolean
+  /** Hour the sky stays at, for development. */
+  hour?: number
+  /** How the map of a run is drawn: the drawings of the game, unless a test hands one of its own. */
+  mapDraw?: MapDraw
+}
+
+/** The player at the keyboard, as the server knows them. */
+export interface PlayerOptions {
+  profile?: RunProfile
+  classKit?: ClassKit | null
   /** ROY of the player; without it the stations cannot be used. */
   wallet?: Wallet
   /** Sound output; the browser synth with a canvas, silence without. */
   sound?: SoundOutput | null
 }
+
+/**
+ * Everything a game is given at birth, by what it concerns. All of it is
+ * optional: a game built with nothing runs headless, on an empty world.
+ */
+export interface GameOptions extends LoopOptions, BusOptions, ScreenOptions, DrawingOptions, PlayOptions, RunSetupOptions, PlayerOptions {}
 
 /** Which collaborators the game built itself, and therefore disposes. */
 export type Owned = Record<keyof RenderingDependencies | "world" | "weaponRegistry", boolean>

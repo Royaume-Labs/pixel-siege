@@ -80,18 +80,12 @@ export const LOOT = deepFreeze({
   /** `pickWeaponId`: weight by tier, then adjusted by the wave. */
   tierWeights: [0.9, 1.0, 0.85, 0.5, 0.25],
   starterWeapon: { id: "pistol", weight: 0.35 },
-  scavengerFactor: 1.5,
-  siphonFactor: 1.5,
+  /** Share of its reserve a duplicate of a carried weapon hands over. */
+  duplicateRefill: 0.35,
 })
 
-/** Shield timers and dash mod. */
-export const MOD_TIMERS = deepFreeze({
-  shieldCooldownBase: 12,
-  shieldCooldownPerWave: 0.25,
-  shieldCooldownMin: 4.5,
-  shieldCooldownFactor: 0.7,
-  dashCooldown: 1.4,
-})
+/** Seconds the shield takes to come back once broken: shorter as the waves go by, never under `least`; `MOD_EFFECTS.shieldplus` shortens it. */
+export const SHIELD_RECHARGE = deepFreeze({ base: 12, perWave: 0.25, least: 4.5 })
 
 /**
  * What the chest of a place holds: the weight of each content. The chests of

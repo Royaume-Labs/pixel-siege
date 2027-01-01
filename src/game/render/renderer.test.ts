@@ -1,6 +1,6 @@
 import * as THREE from "three"
 import { describe, expect, it, vi } from "vitest"
-import { Renderer, claimCanvas, clampPixelRatio, releaseRenderer } from "@/game/render/renderer"
+import { Renderer, claimCanvas, clampPixelRatio, releaseRenderer, type RendererOptions, type RendererSeams } from "@/game/render/renderer"
 import { QUALITY } from "@/game/render/quality"
 import { SceneManager } from "@/game/render/scene-manager"
 
@@ -14,10 +14,13 @@ const createFakeWebGL = () => {
   }
 }
 
-const createRenderer = (overrides = {}) => {
+const createRenderer = (options: RendererOptions = {}, test: RendererSeams = {}) => {
   const webgl = createFakeWebGL()
   const createWebGLRenderer = vi.fn((_options: THREE.WebGLRendererParameters) => webgl)
-  const renderer = new Renderer({ createWebGLRenderer, ...overrides })
+  const renderer = new Renderer({
+    ...options,
+    test: { createWebGLRenderer, ...test },
+  })
   return { renderer, webgl, createWebGLRenderer }
 }
 
@@ -36,7 +39,8 @@ describe("Renderer", () => {
     renderer.setQuality(QUALITY.medium, 2)
     expect(renderer.pixelRatio).toBe(1)
     expect(renderer.shadows).toBe(true)
-    expect(renderer.shadowMapSize).toBe(1024)
+    // The shadow map of the map covers the whole of it: 2048 at the middle tier, 4096 at the highest.
+    expect(renderer.shadowMapSize).toBe(2048)
     expect(renderer.shadowInterval).toBe(1000 / 30)
 
     renderer.setQuality(QUALITY.low, 2)
@@ -52,10 +56,12 @@ describe("Renderer", () => {
 
   it("lets the resolution follow the frames in the auto quality: down when slow, up when fast", () => {
     let time = 0
-    const { renderer } = createRenderer({
-      pixelRatio: 1,
-      now: () => time,
-    })
+    const { renderer } = createRenderer(
+      { pixelRatio: 1 },
+      {
+        now: () => time,
+      },
+    )
     const draw = (frames: number, frameMs: number) => {
       for (let i = 0; i < frames; i++) {
         time += frameMs
@@ -82,10 +88,12 @@ describe("Renderer", () => {
 
   it("leaves the resolution alone where the frames are capped, or the quality chosen", () => {
     let time = 0
-    const { renderer } = createRenderer({
-      pixelRatio: 1,
-      now: () => time,
-    })
+    const { renderer } = createRenderer(
+      { pixelRatio: 1 },
+      {
+        now: () => time,
+      },
+    )
     renderer.setQuality(QUALITY.high, 1)
 
     for (let i = 0; i < 400; i++) {
@@ -108,6 +116,53 @@ describe("Renderer", () => {
     expect(renderer.sunLight.position.toArray()).toEqual([40, 80, 25])
     expect(renderer.scene.children).toContain(renderer.hemisphereLight)
     expect(renderer.scene.children).toContain(renderer.sunLight)
+  })
+
+  it("lets its two lights step aside for a map that keeps its own, and come back for the next sky", () => {
+    const { renderer } = createRenderer()
+
+    renderer.showOwnLights(false)
+    expect(renderer.scene.children).not.toContain(renderer.sunLight)
+    expect(renderer.scene.children).not.toContain(renderer.hemisphereLight)
+
+    renderer.showOwnLights(true)
+    expect(renderer.scene.children).toContain(renderer.sunLight)
+    expect(renderer.scene.children).toContain(renderer.hemisphereLight)
+    // Nothing asked twice stands twice.
+    renderer.showOwnLights(true)
+    expect(renderer.scene.children.filter((child) => child === renderer.sunLight)).toHaveLength(1)
+  })
+
+  it("draws straight to the screen unless a run asks for the composer, and only a real renderer goes through it", () => {
+    const webgl = createFakeWebGL()
+    const renderer = new Renderer({
+      test: { createWebGLRenderer: vi.fn(() => webgl) },
+    })
+
+    expect(renderer.post).toBe(false)
+    // Without a device that draws it, the composer is never built.
+    renderer.post = true
+    renderer.setQuality(QUALITY.high, 1)
+    expect(webgl.render).not.toHaveBeenCalled()
+    renderer.render({ isCamera: true } as never)
+    expect(webgl.render).toHaveBeenCalledWith(renderer.scene, { isCamera: true })
+  })
+
+  it("counts each image by itself again once a quality took the passes away", () => {
+    const info = { autoReset: true, reset: vi.fn() }
+    const webgl = { ...createFakeWebGL(), info }
+    const renderer = new Renderer({
+      test: { createWebGLRenderer: vi.fn(() => webgl) },
+    })
+    renderer.post = true
+
+    // The passes have the count accumulate until `render` resets it; the lowest quality brings none.
+    info.autoReset = false
+    renderer.setQuality(QUALITY.low, 1)
+    renderer.render({ isCamera: true } as never)
+
+    expect(info.autoReset).toBe(true)
+    expect(webgl.render).toHaveBeenCalledWith(renderer.scene, { isCamera: true })
   })
 
   it("disposes WebGL resources, lights and its own scene manager", () => {
@@ -168,7 +223,10 @@ describe("Renderer", () => {
   it("gives the game's context back when asked, unless a later renderer took its canvas", () => {
     const canvas = { isConnected: false } as unknown as HTMLCanvasElement
     const webgl = { ...createFakeWebGL(), forceContextLoss: vi.fn() }
-    const renderer = new Renderer({ canvas, createWebGLRenderer: vi.fn(() => webgl) })
+    const renderer = new Renderer({
+      canvas,
+      test: { createWebGLRenderer: vi.fn(() => webgl) },
+    })
 
     renderer.loseContext()
     expect(webgl.forceContextLoss).toHaveBeenCalledTimes(1)
@@ -195,17 +253,20 @@ describe("Renderer", () => {
     let time = 0
     const webgl = {
       ...createFakeWebGL(),
-      shadowMap: { enabled: true, autoUpdate: true, needsUpdate: false },
+      shadowMap: { enabled: true, autoUpdate: true, needsUpdate: false, type: THREE.PCFShadowMap },
     }
     let redraws = 0
     webgl.render = vi.fn(() => {
       if (webgl.shadowMap.needsUpdate) redraws++
       webgl.shadowMap.needsUpdate = false
     })
-    const { renderer } = createRenderer({
-      createWebGLRenderer: () => webgl,
-      now: () => time,
-    })
+    const { renderer } = createRenderer(
+      {},
+      {
+        createWebGLRenderer: () => webgl,
+        now: () => time,
+      },
+    )
 
     for (let i = 0; i < 144; i++) {
       time = (i * 1000) / 144

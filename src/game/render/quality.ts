@@ -18,9 +18,12 @@ export interface ZombieAnimation {
 export interface Quality {
   /** Highest device pixel ratio drawn. */
   pixelRatio: number
-  /** Half side of the shadow map in pixels, 0 for no shadow at all. */
+  /**
+   * Side of the shadow map in pixels, 0 for no shadow at all. A map that
+   * bakes its shadows once covers the whole of itself with this one map.
+   */
   shadowMapSize: number
-  /** Shortest time between two redraws of the sun shadows, in milliseconds. */
+  /** Shortest time between two redraws of the sun shadows, in milliseconds: none for a map that bakes them once. */
   shadowInterval: number
   /** Whether the zombies cast a shadow: the share of the shadow pass they make. */
   zombieShadows: boolean
@@ -30,12 +33,16 @@ export interface Quality {
   zombieAnimation: ZombieAnimation
   /** Whether the point lights of the shots and the stations stand in the scene: every light costs every pixel. */
   pointLights: boolean
+  /** Whether a light bloom spreads over what shines: the image then goes through the composer. */
+  bloom: boolean
+  /** Samples of the multisampled image is drawn to before it reaches the screen; 0 for none. */
+  samples: number
 }
 
 export const QUALITY: Readonly<Record<QualityTier, Quality>> = deepFreeze({
   high: {
     pixelRatio: 1.5,
-    shadowMapSize: 2048,
+    shadowMapSize: 4096,
     shadowInterval: 1000 / 75,
     zombieShadows: true,
     drawDistance: 1,
@@ -45,10 +52,12 @@ export const QUALITY: Readonly<Record<QualityTier, Quality>> = deepFreeze({
       steps: [1, 2, 4],
     },
     pointLights: true,
+    bloom: true,
+    samples: 4,
   },
   medium: {
     pixelRatio: 1,
-    shadowMapSize: 1024,
+    shadowMapSize: 2048,
     shadowInterval: 1000 / 30,
     zombieShadows: false,
     drawDistance: 0.6,
@@ -58,6 +67,8 @@ export const QUALITY: Readonly<Record<QualityTier, Quality>> = deepFreeze({
       steps: [1, 2, 4],
     },
     pointLights: false,
+    bloom: true,
+    samples: 2,
   },
   low: {
     pixelRatio: 0.6,
@@ -71,5 +82,7 @@ export const QUALITY: Readonly<Record<QualityTier, Quality>> = deepFreeze({
       steps: [1, 2, 6],
     },
     pointLights: false,
+    bloom: false,
+    samples: 0,
   },
 })

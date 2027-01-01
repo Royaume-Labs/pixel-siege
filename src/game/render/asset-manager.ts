@@ -213,9 +213,9 @@ export class AssetManager {
     if (this.cache.has(id)) {
       return Promise.resolve(this.cache.get(id))
     }
-    if (this.pending.has(id)) {
-      return this.pending.get(id)!
-    }
+    const flight = this.pending.get(id)
+
+    if (flight) return flight
 
     const pending = this.#loadEntry(entry).then(
       (asset) => {

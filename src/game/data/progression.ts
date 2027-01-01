@@ -177,7 +177,6 @@ export const LEVEL_UNLOCKS: readonly Unlocks[] = deepFreeze([
   }),
   opens(13, {
     weapons: ["burst-rifle"],
-    mods: ["lucky"],
   }),
   opens(14, {
     weapons: ["heavy-assault-rifle"],

@@ -1,9 +1,8 @@
+import { isKingWave, KING_WAVE } from "@/game/data/boss"
 import { ZOMBIE_FAMILIES, ZOMBIE_ROSTER, type RosterEntry } from "@/game/data/zombies/roster"
-import { BASE_ZOMBIE, SPAWN_RULES } from "@/game/data/zombies/spawn-rules"
+import { BASE_ZOMBIE, gildedWave, SPAWN_RULES } from "@/game/data/zombies/spawn-rules"
 import { GOLD_ZOMBIE_KIND } from "@/game/data/zombies/gold"
 import { ZOMBIES } from "@/game/data/zombies/index"
-import { BOSS } from "@/game/data/boss"
-import { WAVES } from "@/game/data/waves"
 import type { Draw } from "@/game/systems/progression/loot-rolls"
 
 const isModelled = (id: string) => Object.hasOwn(ZOMBIES, id)
@@ -17,8 +16,8 @@ export const unlockedVariants = (wave: number): RosterEntry[] => {
 export const kindsOfWave = (wave: number): string[] => {
   const kinds = [BASE_ZOMBIE, ...unlockedVariants(wave).map(({ id }) => id)]
 
-  if (wave < WAVES.total && wave % SPAWN_RULES.goldEvery === 0) kinds.push(GOLD_ZOMBIE_KIND)
-  if (wave >= WAVES.total) kinds.push(BOSS.king, BOSS.tiger)
+  if (gildedWave(wave)) kinds.push(GOLD_ZOMBIE_KIND)
+  if (isKingWave(wave)) kinds.push(...KING_WAVE)
   return kinds
 }
 
@@ -50,9 +49,9 @@ export const pickVariants = (wave: number, random: Draw, previous: ReadonlySet<s
   return picked
 }
 
-/** One gilded body every `goldEvery` waves, taking the place of a variant. */
+/** One gilded body in a wave that carries one, taking the place of a variant. */
 const gild = (wave: number, queue: string[], random: Draw) => {
-  if (wave >= WAVES.total || wave % SPAWN_RULES.goldEvery !== 0) return
+  if (!gildedWave(wave)) return
 
   const others: number[] = []
   queue.forEach((kind, index) => {

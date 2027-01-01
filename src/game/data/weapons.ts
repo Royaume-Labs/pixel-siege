@@ -2,6 +2,12 @@ import { ARSENAL, type ArsenalEntry } from "@/game/data/arsenal"
 import { KINGDOM_ARMS } from "@/game/data/kingdom-arms"
 import { deepFreeze } from "@/shared/utils/deep-freeze"
 
+/** The knife of the arrival: a start, not a weapon to stay with, and never one to work on or to sell. */
+export const KNIFE_ID = "axe"
+
+/** What the player throws by hand: no weapon to unlock, bought at the station and never found in a run. */
+export const GRENADE_ID = "grenade"
+
 /** One row of the weapon table. */
 export interface WeaponDefinition {
   /** Stable identifier. */
@@ -205,10 +211,9 @@ const BASE_WEAPONS: readonly WeaponDefinition[] = [
     tier: 4,
   },
   {
-    id: "axe",
+    id: KNIFE_ID,
     name: "COUTEAU",
     type: "MÊLÉE",
-    // The knife of the arrival: a start, not a weapon to stay with.
     dmg: 35,
     cd: 0.65,
     auto: true,
@@ -224,7 +229,7 @@ const BASE_WEAPONS: readonly WeaponDefinition[] = [
     tier: 2,
   },
   {
-    id: "grenade",
+    id: GRENADE_ID,
     name: "PIGNE-44",
     type: "ARME DE JET",
     dmg: 140,
@@ -280,3 +285,11 @@ const inKingdomColours = (row: WeaponDefinition): WeaponDefinition => {
 }
 
 export const WEAPONS: readonly WeaponDefinition[] = deepFreeze([...BASE_WEAPONS, ...ARSENAL.map(fromArsenal)].map(inKingdomColours))
+
+const BY_ID: ReadonlyMap<string, WeaponDefinition> = new Map(WEAPONS.map((row) => [row.id, row]))
+
+/** The row of a weapon of the table; `undefined` for one it does not hold. */
+export const weaponOf = (id: string): WeaponDefinition | undefined => BY_ID.get(id)
+
+/** What a weapon is called on the screens: its name, or its id when the game has none. */
+export const weaponName = (id: string): string => weaponOf(id)?.name ?? id

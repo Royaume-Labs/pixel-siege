@@ -3,6 +3,7 @@ import { expect, it, vi } from "vitest"
 import { ZOMBIES } from "@/game/data/zombies/index"
 import { EnemyView, type EnemyViewSource } from "@/game/render/enemy-view"
 import type { GltfResource } from "@/game/render/model-loader"
+import { createStubModelSource } from "@/game/render/model-test-helper"
 import { QUALITY } from "@/game/render/quality"
 
 const DT = 0.05
@@ -57,6 +58,13 @@ const settled = () => new Promise((resolve) => setTimeout(resolve, 0))
 
 /** The zombies shown, in the order they came. */
 const shown = (view: EnemyView) => view.group.children.slice(2)
+
+/** The kind of a zombie from the id its model is filed under by the view. */
+const kindOf = (id: string) =>
+  id
+    .replace(/^ENEMIES_/, "")
+    .toLowerCase()
+    .replaceAll("_", "-")
 
 const meshesOf = (group: THREE.Object3D) => {
   const meshes: THREE.Mesh[] = []
@@ -164,10 +172,10 @@ it("casts a shadow as the quality says, the zombies shown and those to come", as
   const slow = new Promise<GltfResource>((resolve) => {
     release = resolve
   })
-  const load = vi.fn((kind: string) => (kind === "zombie-slow" ? slow : Promise.resolve(model())))
+  const models = createStubModelSource((id) => (kindOf(id) === "zombie-slow" ? slow : Promise.resolve(model())))
   const view = new EnemyView({
     heightAt: () => 0,
-    load,
+    models,
   })
   const squad = [
     spawned(0, NEAR),
@@ -207,7 +215,7 @@ it("casts a shadow as the quality says, the zombies shown and those to come", as
 it("lets the clips of the zombies follow less often far from the player, each on its own frames", async () => {
   const view = new EnemyView({
     heightAt: () => 0,
-    load: () => Promise.resolve(model()),
+    models: createStubModelSource(() => Promise.resolve(model())),
   })
   const squad = [0, 1, 2, 3].map((id) => spawned(id, FAR))
   view.update(DT, squad, 0, viewer)
@@ -250,7 +258,7 @@ it("lets the clips of the zombies follow less often far from the player, each on
 it("follows the animation the quality sets, as soon as it is told", async () => {
   const view = new EnemyView({
     heightAt: () => 0,
-    load: () => Promise.resolve(model()),
+    models: createStubModelSource(() => Promise.resolve(model())),
   })
   const squad = [0, 1, 2, 3].map((id) => spawned(id, PAST_LOW))
   view.update(DT, squad, 0, viewer)
@@ -270,35 +278,34 @@ it("follows the animation the quality sets, as soon as it is told", async () => 
 
 it("loads and joins the kinds of the next wave before any of them shows up", async () => {
   const warned = vi.spyOn(console, "warn").mockImplementation(() => {})
-  const models = new Map<string, GltfResource>()
   let release: (gltf: GltfResource) => void = () => {}
   const slow = new Promise<GltfResource>((resolve) => {
     release = resolve
   })
-  const load = vi.fn((kind: string) => {
+  const load = vi.fn((id: string) => {
+    const kind = kindOf(id)
+
     if (kind === "zombie-lost") return Promise.reject(new Error("404"))
     if (kind === "zombie-slow") return slow
 
-    models.set(kind, models.get(kind) ?? model())
-    return Promise.resolve(models.get(kind)!)
+    return Promise.resolve(model())
   })
   const view = new EnemyView({
     heightAt: () => 0,
-    load,
+    models: createStubModelSource(load),
   })
-  const asked = () => load.mock.calls.map(([kind]) => kind)
+  const asked = () => load.mock.calls.map(([id]) => kindOf(id))
 
   await view.preload(["zombie-a", "zombie-b", "zombie-a"])
   expect(asked()).toEqual(["zombie-a", "zombie-b"])
-  // Joined already: the two cubes of the body are one mesh, the head the clip moves stays.
-  expect(meshesOf(models.get("zombie-a")!.scene)).toHaveLength(2)
   expect(shown(view)).toHaveLength(0)
 
-  // The first of a kind to show up finds its model, and asks for nothing.
+  // The first of a kind to show up finds its model, joined already: the two cubes of its body are one mesh, the head the clip moves stays; and asks for nothing.
   const quick = spawned(0, NEAR, "zombie-a")
   view.update(DT, [quick], 0, viewer)
   await settled()
   expect(heads(view)).toHaveLength(1)
+  expect(meshesOf(shown(view)[0]!)).toHaveLength(2)
   expect(asked()).toEqual(["zombie-a", "zombie-b"])
   await view.preload(["zombie-a", "zombie-b"])
   expect(asked()).toEqual(["zombie-a", "zombie-b"])
@@ -308,7 +315,7 @@ it("loads and joins the kinds of the next wave before any of them shows up", asy
   view.update(DT, [quick, waiting], 0, viewer)
   const preloading = view.preload(["zombie-slow"])
   expect(asked()).toEqual(["zombie-a", "zombie-b", "zombie-slow"])
-  release(models.get("zombie-a")!)
+  release(model())
   await preloading
   view.update(DT, [quick, waiting], 0, viewer)
   expect(heads(view)).toHaveLength(2)

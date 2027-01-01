@@ -1,6 +1,6 @@
 import { PLAYER_DIMENSIONS } from "@/game/entities/player/player-state"
 import type { Player } from "@/game/entities/player/player"
-import { aimDirection } from "@/game/weapons/capabilities/deliveries"
+import { aimVector } from "@/game/weapons/capabilities/deliveries"
 import type { EnemyView, Vec3, WorldQueries } from "@/game/weapons/types"
 import { shoulderPivot } from "@/game/systems/camera/third-person-framing"
 
@@ -90,7 +90,7 @@ export class ShotOrigin {
     if (player.isFirstPersonView() || !world) return { yaw, pitch }
 
     const { x, y, z } = shoulderPivot(world, player.position, yaw, player.handling.aiming ? 1 : 0, 0, this.#pivot)
-    const forward = aimDirection(yaw, pitch, 0, Math.random)
+    const forward = aimVector(yaw, pitch)
     const { x: dx, y: dy, z: dz } = forward
     const wall = world.rayWorld(x, y, z, dx, dy, dz, range, null)
     const wallAt = wall ? wall.t : range

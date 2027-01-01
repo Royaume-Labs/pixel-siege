@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest"
-import { MOD_RARITIES, MODS, modRarityWeight } from "@/game/data/mods"
+import { MOD_EFFECTS, MOD_RARITIES, MODS, modOf, modRarityWeight } from "@/game/data/mods"
 import { expectDeeplyFrozen } from "@/game/data/frozen.test-helper"
 
 describe("MODS", () => {
-  it("contains the seventeen mods in order", () => {
+  it("contains the sixteen mods in order", () => {
     expect(MODS.map((mod) => mod.id)).toEqual([
       "fastreload",
       "rapidfire",
@@ -15,7 +15,6 @@ describe("MODS", () => {
       "shieldplus",
       "dashplus",
       "vampire",
-      "lucky",
       "regen",
       "laststand",
       "hardened",
@@ -27,6 +26,16 @@ describe("MODS", () => {
 
   it("keeps the definitions unchanged", () => {
     expect(MODS).toMatchSnapshot()
+  })
+
+  it("gives every mod its numbers once, and a line made of them", () => {
+    expect(Object.keys(MOD_EFFECTS)).toEqual(MODS.map(({ id }) => id))
+    expectDeeplyFrozen(MOD_EFFECTS)
+    // The line of the first level is the number of the first level: the snapshot above pins its every word.
+    expect(MODS.find(({ id }) => id === "fastreload")?.desc).toContain(`${Math.round(MOD_EFFECTS.fastreload.share * 100)}%`)
+    expect(MODS.find(({ id }) => id === "vampire")?.desc).toContain(`+${MOD_EFFECTS.vampire.heal} PV`)
+    // Lucky, which nothing read, is offered no more.
+    expect(modOf("lucky")).toBeUndefined()
   })
 
   it("gives every mod a rarity and a level count", () => {

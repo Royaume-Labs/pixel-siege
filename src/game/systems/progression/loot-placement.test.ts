@@ -6,7 +6,7 @@ import { LOOT, PLACE_LOOT } from "@/game/data/loot"
 import { CHEST_STYLES, type ChestStyle } from "@/game/data/loot-models"
 import { supplyPrice, weaponPrice } from "@/game/data/pricing"
 import { WEAPONS } from "@/game/data/weapons"
-import { PLAY } from "@/game/world/royaume/ground"
+import { PLAY } from "@/game/world/royaume/config"
 import { chestStyleAt } from "@/game/world/royaume/chests"
 import { SpawnManager } from "@/game/world/spawn-manager"
 import { pickWeaponId, rollChestContent, tierCap, type ChestContent } from "@/game/systems/progression/loot-rolls"
@@ -22,6 +22,7 @@ const place = (players: number) => {
       spawnManager: new SpawnManager({ halfExtent: 320 }),
       halfExtent: 320,
       spawn: { x: 0, z: 0 },
+      chestStyleAt: () => "ordinary",
     },
     context: () => null,
     difficulty: DIFFICULTIES.normal,

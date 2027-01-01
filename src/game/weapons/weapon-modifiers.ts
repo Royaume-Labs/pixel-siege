@@ -1,29 +1,9 @@
-/** Effects of the mods on the weapons. */
+/** Effects of the mods on the weapons; their numbers are `MOD_EFFECTS`, in `data/mods.ts`. */
 
+import { LOOT } from "@/game/data/loot"
 import { tuneFactor, type Tunes } from "@/game/data/stations"
-
-export const MOD_EFFECTS = Object.freeze({
-  /** `reloadMul()`: fast reload takes this share off the reload duration. */
-  FAST_RELOAD_MULTIPLIER: 0.35,
-  /** `fireRateMul()`: rapid fire multiplies the rate by this, once a level. */
-  RAPID_FIRE_FACTOR: 1.18,
-  /** `dmgMul()`: hawk multiplies the damage by this, once a level. */
-  HAWK_DAMAGE_MULTIPLIER: 1.15,
-  /** `spreadMul()`: hawk multiplies the spread by this, once a level. */
-  HAWK_SPREAD_MULTIPLIER: 0.7,
-  /** `bigmag`: the magazine and the reserve gain this share of their size a level. */
-  BIG_MAG_MULTIPLIER: 0.4,
-  /** Blast radius of an explosive round, and what a level adds. */
-  EXPLOSIVE_ROUND_RADIUS: 2.4,
-  /** Share of the damage dealt by its blast, and what a level adds. */
-  EXPLOSIVE_ROUND_DAMAGE_FACTOR: 0.45,
-  /** `giveWeapon()` duplicate refill: 35% of the reserve capacity. */
-  DUPLICATE_AMMO_REFILL_FACTOR: 0.35,
-  /** `recoilMul()`: steady takes this share off the kick of a weapon, once a level. */
-  STEADY_RECOIL: 0.25,
-  /** `dmgMul()`, `fireRateMul()`: overdrive multiplies both by this, once a level. */
-  OVERDRIVE_FACTOR: 1.1,
-})
+import { MOD_EFFECTS } from "@/game/data/mods"
+import { PLAYER_MOVEMENT } from "@/game/entities/player/player-state"
 
 /**
  * A mod list holds `id` at its first level and `id:2`, `id:3`… beyond: it
@@ -45,34 +25,44 @@ export const modLevel = (mods: readonly string[], id: string): number => {
 
 export const hasMod = (mods: readonly string[], id: string): boolean => modLevel(mods, id) > 0
 
-/** What a mod gives at `level` from what it gives at the first: a level adds half of it. */
+/** What a mod gives at `level` from what it gives at the first: a level adds half of it again. */
 const grown = (level: number, base: number) => (level > 0 ? base * (1 + 0.5 * (level - 1)) : 0)
 
+/** A share a level takes off, up to `most` altogether. */
+const takenOff = (
+  level: number,
+  {
+    share,
+    most,
+  }: {
+    share: number
+    most: number
+  },
+) => Math.min(most, grown(level, share))
+
 /** Factor on the reload time. */
-export const reloadMultiplier = (mods: readonly string[]): number => {
-  return 1 - Math.min(0.85, grown(modLevel(mods, "fastreload"), MOD_EFFECTS.FAST_RELOAD_MULTIPLIER))
-}
+export const reloadMultiplier = (mods: readonly string[]): number => 1 - takenOff(modLevel(mods, "fastreload"), MOD_EFFECTS.fastreload)
 
 /** Factor on the time between two shots. */
-export const fireRateMultiplier = (mods: readonly string[]): number => {
-  return 1 / (Math.pow(MOD_EFFECTS.RAPID_FIRE_FACTOR, modLevel(mods, "rapidfire")) * Math.pow(MOD_EFFECTS.OVERDRIVE_FACTOR, modLevel(mods, "overdrive")))
-}
+export const fireRateMultiplier = (mods: readonly string[]): number =>
+  1 / (Math.pow(MOD_EFFECTS.rapidfire.rate, modLevel(mods, "rapidfire")) * Math.pow(MOD_EFFECTS.overdrive.rate, modLevel(mods, "overdrive")))
 
 /** Factor on the damage. */
-export const damageMultiplier = (mods: readonly string[]): number => {
-  return Math.pow(MOD_EFFECTS.HAWK_DAMAGE_MULTIPLIER, modLevel(mods, "hawk")) * Math.pow(MOD_EFFECTS.OVERDRIVE_FACTOR, modLevel(mods, "overdrive"))
-}
+export const damageMultiplier = (mods: readonly string[]): number =>
+  Math.pow(MOD_EFFECTS.hawk.damage, modLevel(mods, "hawk")) * Math.pow(MOD_EFFECTS.overdrive.damage, modLevel(mods, "overdrive"))
 
 /** Factor on the spread. */
-export const spreadMultiplier = (mods: readonly string[]): number => {
-  return Math.pow(MOD_EFFECTS.HAWK_SPREAD_MULTIPLIER, modLevel(mods, "hawk"))
-}
+export const spreadMultiplier = (mods: readonly string[]): number => Math.pow(MOD_EFFECTS.hawk.spread, modLevel(mods, "hawk"))
 
 /** Factor on the kick of a weapon. */
-export const recoilMultiplier = (mods: readonly string[]): number => 1 - Math.min(0.8, grown(modLevel(mods, "steady"), MOD_EFFECTS.STEADY_RECOIL))
+export const recoilMultiplier = (mods: readonly string[]): number => 1 - takenOff(modLevel(mods, "steady"), MOD_EFFECTS.steady)
 
 /** Magazine and reserve of a weapon, as a multiple of their size. */
-export const bigMagMultiplier = (mods: readonly string[]) => 1 + MOD_EFFECTS.BIG_MAG_MULTIPLIER * modLevel(mods, "bigmag")
+export const bigMagMultiplier = (mods: readonly string[]) => 1 + MOD_EFFECTS.bigmag.share * modLevel(mods, "bigmag")
+
+/** Seconds before the next dash: the one of the body, `base`, as the boost mod shortens it. */
+export const dashCooldownOf = (mods: readonly string[], base: number = PLAYER_MOVEMENT.dashCooldown) =>
+  Math.max(MOD_EFFECTS.dashplus.least, base / MOD_EFFECTS.dashplus.faster ** modLevel(mods, "dashplus"))
 
 /** Reserve capacity of a weapon, with the bigmag mod. `Infinity` for melee. */
 export const reserveSize = (baseAmmoMax: number, mods: readonly string[]) =>
@@ -81,10 +71,11 @@ export const reserveSize = (baseAmmoMax: number, mods: readonly string[]) =>
 /** Blast of an explosive round at its level. */
 export const explosiveRound = (mods: readonly string[]) => {
   const level = modLevel(mods, "explosive")
+  const { radius, damage, most } = MOD_EFFECTS.explosive
 
   return {
-    radius: grown(level, MOD_EFFECTS.EXPLOSIVE_ROUND_RADIUS),
-    damageFactor: Math.min(0.9, grown(level, MOD_EFFECTS.EXPLOSIVE_ROUND_DAMAGE_FACTOR)),
+    radius: grown(level, radius),
+    damageFactor: Math.min(most, grown(level, damage)),
   }
 }
 
@@ -123,9 +114,9 @@ export const weaponDamage = (
   return runtime.definition.stats.damage * runtime.damageMul * damageMultiplier(mods) * tuneFactor(runtime.effective, "damage")
 }
 
-/** Ammunition a duplicate of a carried weapon gives. */
+/** Ammunition a duplicate of a carried weapon gives: a share of its reserve, whatever the mods. */
 export const duplicateAmmoRefill = (ammoMax: number): number => {
   if (ammoMax === Infinity) return Infinity
 
-  return Math.round(ammoMax * MOD_EFFECTS.DUPLICATE_AMMO_REFILL_FACTOR)
+  return Math.round(ammoMax * LOOT.duplicateRefill)
 }

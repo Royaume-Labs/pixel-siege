@@ -10,7 +10,7 @@ import { STATION, STATIONS, SUPPLIES, tuneCap, tunesOf, type StationKind, type S
 import { hasFeature, isUnlocked } from "@/game/data/unlocks"
 import { WAVES } from "@/game/data/waves"
 import { GOLD_ZOMBIE_KIND } from "@/game/data/zombies/gold"
-import { SPAWN_RULES } from "@/game/data/zombies/spawn-rules"
+import { gildedInWave } from "@/game/data/zombies/spawn-rules"
 import { ZOMBIES } from "@/game/data/zombies/index"
 import type { Player } from "@/game/entities/player/player"
 import { PROGRESSION_EVENTS } from "@/game/systems/progression/progression-system"
@@ -19,7 +19,8 @@ import { Collider } from "@/game/world/collision/collider"
 import type { WeaponRuntime } from "@/game/weapons/weapon-runtime"
 import type { SavedRun, SavedStation } from "@/shared/types/saved-run"
 import type { FeatureId } from "@/game/data/progression"
-import { announceWeapon, KNIFE_ID } from "@/game/run/kit"
+import { KNIFE_ID } from "@/game/data/weapons"
+import { announceWeapon } from "@/game/run/kit"
 
 /** What a supply needs to be open before it is sold. */
 export const SUPPLY_FEATURE: Readonly<Partial<Record<SupplyKind, FeatureId>>> = { medkit: "medkits", grenade: "grenades" }
@@ -111,7 +112,7 @@ export class StationShop {
 
   /** Stand the stations up for the break, take them away for the wave. */
   update(player: Player) {
-    const open = Boolean(this.#game.world.kingdom) && this.#game.progression?.phase === "break"
+    const open = this.#game.onMap && this.#game.progression?.phase === "break"
     const standing = this.stations.stations.length > 0
 
     if (open && !standing && player.alive) {
@@ -159,7 +160,7 @@ export class StationShop {
   }
 
   close() {
-    if (this.#game.state === GAME_STATES.SHOP && this.#game.world.kingdom) this.#game.closeShop()
+    if (this.#game.state === GAME_STATES.SHOP && this.#game.onMap) this.#game.closeShop()
 
     for (const wall of this.#walls) this.#game.world.removeCollider(wall)
 
@@ -173,7 +174,7 @@ export class StationShop {
     const cleared = this.#lastPhase === "fighting" && (phase === "break" || phase === "choosing")
     this.#lastPhase = phase
 
-    if (!cleared || !this.#game.world.kingdom) return
+    if (!cleared || !this.#game.onMap) return
 
     const wallet = this.wallet
 
@@ -188,15 +189,15 @@ export class StationShop {
     })
   }
 
-  /** What the player killed in `wave`, as the server pays it: nothing but real kills. */
+  /** What the player killed in `wave`, as the server pays it: real kills, and of a kind the wave holds a number of, exactly that many. */
   lootOf(wave: number) {
     const report: Record<string, number> = {}
-    const gilded = wave % SPAWN_RULES.goldEvery === 0 && wave < WAVES.total
+    const held: Readonly<Record<string, number>> = { [GOLD_ZOMBIE_KIND]: gildedInWave(wave) }
 
     for (const [kind, count] of this.#killed) {
-      if (kind === GOLD_ZOMBIE_KIND) {
-        if (gilded && count === 1) report[kind] = 1
-      } else if (Object.hasOwn(ZOMBIES, kind)) report[kind] = count
+      if (!Object.hasOwn(ZOMBIES, kind)) continue
+      // More fell than the wave holds: no count of kills, and nothing to pay.
+      if (held[kind] === undefined || held[kind] === count) report[kind] = count
     }
 
     return report

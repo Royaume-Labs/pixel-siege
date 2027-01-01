@@ -4,6 +4,7 @@
  */
 import type { VoiceScene } from "@/shared/types/voice"
 import type { Game } from "@/game/core/game"
+import { seatOf } from "@/game/net/seats"
 
 /** Where the local player hears from, and where the others speak from. */
 export const voiceSceneOf = (game: Game): VoiceScene => {
@@ -18,7 +19,7 @@ export const voiceSceneOf = (game: Game): VoiceScene => {
 
   return {
     listener: { ...player.position, yaw: player.yaw },
-    // A remote player is numbered after its place in the session, from 1.
-    speakers: link.others.map((other) => ({ id: other.id - 1, ...other.position })),
+    // A voice is seated as its player is.
+    speakers: link.others.map((other) => ({ id: seatOf(other.id), ...other.position })),
   }
 }

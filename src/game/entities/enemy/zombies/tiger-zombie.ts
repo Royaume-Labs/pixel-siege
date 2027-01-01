@@ -1,6 +1,6 @@
 import { BOSS } from "@/game/data/boss"
 import { blow } from "@/game/data/zombies/zombie-spec"
-import { Zombie } from "@/game/entities/enemy/zombies/zombie"
+import { SleepingBoss } from "@/game/entities/enemy/zombies/sleeping-boss"
 import type { SavedEnemy } from "@/shared/types/saved-run"
 
 const RISE = blow("intro_rise", 5, 5, {
@@ -9,28 +9,16 @@ const RISE = blow("intro_rise", 5, 5, {
 })
 
 /** The pet of the king: it gets up a moment after its master. */
-export class TigerZombie extends Zombie {
+export class TigerZombie extends SleepingBoss {
   /** Seconds left before it gets up, once woken. */
   #delay: number | null = null
 
-  override get dormant() {
-    return this.attackSeq === 0
-  }
-
-  override get rooted() {
-    return this.dormant || super.rooted
-  }
-
-  wake() {
+  override wake() {
     if (this.dormant) this.#delay ??= BOSS.tigerDelay
   }
 
   override isImmune() {
     return this.dormant || this.attack === RISE || super.isImmune()
-  }
-
-  override attacksAt(gap: number) {
-    return this.dormant ? [] : super.attacksAt(gap)
   }
 
   override advanceAttack(dt: number) {

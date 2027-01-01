@@ -4,7 +4,7 @@ import { EventBus } from "@/game/core/event-bus"
 import { Player } from "@/game/entities/player/player"
 import { createWeaponRegistry } from "@/game/weapons/weapon-arsenal"
 import { attachmentsBack, attachmentsKey } from "@/game/weapons/attachments"
-import { applyRow, playerRow, remotePlayer } from "@/game/systems/multiplayer/rows"
+import { playerRow, remotePlayer } from "@/game/systems/multiplayer/rows"
 
 const MOUNTED = { muzzle: "suppressor", side: "laser" }
 
@@ -35,15 +35,15 @@ describe("the attachments of the weapon in hand, sent to the others", () => {
     expect(standIn.weaponry.current!.effective).toMatchObject({ accuracy: 1, damage: -2, rate: 1 })
 
     // The same weapon, another attachment: the stand-in wears it.
-    applyRow(standIn, { ...row, attachments: "muzzle:suppressor" }, registry)
+    standIn.follow({ ...row, attachments: "muzzle:suppressor" }, registry)
     expect(standIn.weaponry.current!.attachments).toEqual({ muzzle: "suppressor" })
 
     // A line that is not one mounts nothing: what another machine sends is not trusted.
-    applyRow(standIn, { ...row, attachments: "muzzle:gone" }, registry)
+    standIn.follow({ ...row, attachments: "muzzle:gone" }, registry)
     expect(standIn.weaponry.current!.attachments).toEqual({})
 
     standIn.weaponry.current!.attachments = MOUNTED
-    applyRow(standIn, { ...row, attachments: "" }, registry)
+    standIn.follow({ ...row, attachments: "" }, registry)
     expect(standIn.weaponry.current!.attachments).toEqual({})
     registry.dispose()
   })

@@ -1,6 +1,8 @@
 import * as THREE from "three"
-import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js"
 import type { ProjectileRecord } from "@/game/systems/combat/projectile-system"
+import { ASSET_IDS } from "@/game/render/asset-registry"
+import { loadFailed, type LoadFailures } from "@/game/render/failed-load"
+import type { ModelInstance, ModelSource } from "@/game/render/model-factory"
 
 /** Edge of the cube standing for a round in flight, in metres. */
 const SIZE = 0.22
@@ -10,36 +12,41 @@ const JOIN_SECONDS = 0.15
 /** A round born farther than this did not come out of the held weapon. */
 const JOIN_REACH = 2
 /** The owner's grenade, a little larger than in the hand to be followed. */
-const GRENADE_MODEL = "/assets/models/items/grenade.gltf"
 const GRENADE_SCALE = 0.22
 const GRENADE_SPIN = 9
 
 /** Grenades and rockets in flight. */
-export class ProjectileView {
+export class ProjectileView implements LoadFailures {
   readonly group = new THREE.Group()
+  loadError: unknown = null
   readonly #geometry = new THREE.BoxGeometry(SIZE, SIZE, SIZE)
   readonly #material = new THREE.MeshLambertMaterial({ color: COLOUR })
   readonly #cubes: THREE.Mesh[] = []
   #time = 0
   readonly #grenades: THREE.Object3D[] = []
-  #grenade: THREE.Object3D | null = null
+  /** The owner's grenade, the model every one in flight is copied from; a cube until it comes. */
+  #grenade: ModelInstance | null = null
   /** Filled by the game with the end of the held barrel. */
   readonly muzzle = new THREE.Vector3()
   readonly #offsets = new WeakMap<ProjectileRecord, THREE.Vector3 | null>()
+  #disposed = false
 
-  constructor() {
-    if (typeof document === "undefined") return
+  /** @param models The models of the game; without them every round is a cube. */
+  constructor(models: ModelSource | null | undefined) {
+    if (!models) return
 
-    new GLTFLoader().loadAsync(GRENADE_MODEL).then(
-      ({ scene }) => {
-        this.#grenade = scene
+    models.create(ASSET_IDS.GRENADE).then(
+      (model) => {
+        // Taken away while its model was on its way.
+        if (this.#disposed) model.dispose()
+        else this.#grenade = model
       },
-      (error: unknown) => console.error("Cannot load the grenade", error),
+      (error: unknown) => loadFailed(this, "the grenade in flight", error),
     )
   }
 
   #updateGrenades(rounds: readonly ProjectileRecord[], muzzle: THREE.Vector3 | null) {
-    const model = this.#grenade
+    const model = this.#grenade?.object
 
     if (!model) return
 
@@ -109,16 +116,11 @@ export class ProjectileView {
   }
 
   dispose() {
+    this.#disposed = true
     this.group.removeFromParent()
     this.#geometry.dispose()
     this.#material.dispose()
-    this.#grenade?.traverse((node) => {
-      if (!(node instanceof THREE.Mesh)) return
-
-      node.geometry.dispose()
-      const material = node.material as THREE.MeshStandardMaterial
-      material.map?.dispose()
-      material.dispose()
-    })
+    this.#grenade?.dispose()
+    this.#grenade = null
   }
 }

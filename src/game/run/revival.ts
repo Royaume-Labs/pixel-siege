@@ -1,12 +1,8 @@
 /* A fallen player: the second winds, the second chance bought, the end. */
 import { RESPAWN_SECONDS } from "@/game/core/constants"
 import type { Game } from "@/game/core/game"
-import { REVIVE_GRACE } from "@/game/entities/player/player"
-import { modLevel } from "@/game/weapons/weapon-modifiers"
 import { announceWeapon, giveStartingWeapons } from "@/game/run/kit"
-
-/** Immunity a level of Dernier souffle adds to the one of every second wind. */
-const LASTSTAND_GRACE = 2
+import { safeStandOf } from "@/game/run/run-snapshot"
 
 export const updateRespawn = (game: Game, dt: number) => {
   const player = game.player!
@@ -33,7 +29,6 @@ export const updateRespawn = (game: Game, dt: number) => {
 
     if (!player.out) return
   } else if ((waves || game.link) && player.revive()) {
-    player.invuln = REVIVE_GRACE + LASTSTAND_GRACE * Math.max(0, modLevel(player.mods, "laststand") - 1)
     game.deadTimer = 0
     game.notify("SECOND SOUFFLE")
     return
@@ -45,9 +40,10 @@ export const updateRespawn = (game: Game, dt: number) => {
     return
   }
 
-  const { x = 0, z = 0 } = game.world.spawn ?? {}
+  // A death before the waves ends nothing: the player stands again at the arrival, inside the walls once the gate is shut.
+  const at = safeStandOf(game, game.progression?.phase ?? "idle")
   player.reset({
-    position: { x, y: game.world.heightAt(x, z), z },
+    position: { x: at.x, y: game.world.heightAt(at.x, at.z), z: at.z },
   })
   // The reset empties the inventory.
   giveStartingWeapons(game)

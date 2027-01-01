@@ -3,14 +3,27 @@
  * `idle` and plays `interact` once when used.
  */
 import * as THREE from "three"
-import { GLTFLoader, type GLTF } from "three/addons/loaders/GLTFLoader.js"
 
 import { STATION_SCALE, type StationKind } from "@/game/data/stations"
+import { ASSET_IDS } from "@/game/render/asset-registry"
+import { loadFailed, type LoadFailures } from "@/game/render/failed-load"
 import type { Quality } from "@/game/render/quality"
+import type { ModelInstance, ModelSource } from "@/game/render/model-factory"
 import type { Station } from "@/game/systems/progression/station-system"
 
-const ROOT = "/assets/models/stations"
-const LIGHTS: Record<StationKind, number> = { supply: 0x7dff5a, workbench: 0x4aa8ff, armory: 0xff4a3a, beacon: 0xbfefff }
+/** The model of each station, and the colour of the lamp hung over it. */
+const LOOKS: Record<
+  StationKind,
+  {
+    model: string
+    light: number
+  }
+> = {
+  supply: { model: ASSET_IDS.STATION_SUPPLY, light: 0x7dff5a },
+  workbench: { model: ASSET_IDS.STATION_WORKBENCH, light: 0x4aa8ff },
+  armory: { model: ASSET_IDS.STATION_ARMORY, light: 0xff4a3a },
+  beacon: { model: ASSET_IDS.STATION_BEACON, light: 0xbfefff },
+}
 /** Reach and strength of the lamp of a station. */
 const LAMP_RANGE = 9
 const LAMP = 12
@@ -19,11 +32,14 @@ interface Standing {
   root: THREE.Group
   mixer: THREE.AnimationMixer | null
   use: THREE.AnimationAction | null
+  /** The model of the station, once it came. */
+  model: ModelInstance | null
 }
 
-export class StationView {
+export class StationView implements LoadFailures {
   readonly group = new THREE.Group()
-  readonly #models = new Map<StationKind, Promise<GLTF>>()
+  loadError: unknown = null
+  readonly #models: ModelSource | null
   readonly #standing = new Map<StationKind, Standing>()
   #shown: readonly Station[] = []
   /**
@@ -36,7 +52,9 @@ export class StationView {
   /** Where a station stands, to hang its lamp before its model came. */
   readonly #matrix = new THREE.Matrix4()
 
-  constructor(quality: Quality) {
+  /** @param models The models of the game; without them the lamps stand alone. */
+  constructor(quality: Quality, models: ModelSource | null | undefined) {
+    this.#models = models ?? null
     this.setQuality(quality)
   }
 
@@ -54,7 +72,7 @@ export class StationView {
       lamp.dispose()
     }
 
-    this.#lamps = this.#lit ? Object.keys(LIGHTS).map(() => new THREE.PointLight(0xffffff, 0, LAMP_RANGE)) : []
+    this.#lamps = this.#lit ? Object.keys(LOOKS).map(() => new THREE.PointLight(0xffffff, 0, LAMP_RANGE)) : []
     this.group.add(...this.#lamps)
     this.#hang(this.#shown)
   }
@@ -74,30 +92,20 @@ export class StationView {
     this.group.removeFromParent()
 
     for (const lamp of this.#lamps) lamp.dispose()
-
-    for (const model of this.#models.values()) {
-      void model.then(({ scene }) =>
-        scene.traverse((node) => {
-          if (!(node instanceof THREE.Mesh)) return
-
-          node.geometry.dispose()
-          const material = node.material as THREE.MeshStandardMaterial
-          material.map?.dispose()
-          material.dispose()
-        }),
-      )
-    }
   }
 
   #stand(stations: readonly Station[]) {
     this.#shown = stations
 
-    for (const { root } of this.#standing.values()) root.removeFromParent()
+    for (const { root, model } of this.#standing.values()) {
+      root.removeFromParent()
+      model?.dispose()
+    }
 
     this.#standing.clear()
     this.#hang(stations)
 
-    if (typeof document === "undefined") return
+    if (!this.#models) return
 
     for (const station of stations) {
       const { kind, x, y, z, yaw } = station
@@ -106,28 +114,33 @@ export class StationView {
       // The models face -Z, the station yaw is where their front looks.
       root.rotation.y = yaw + Math.PI
       this.group.add(root)
-      const standing: Standing = { root, mixer: null, use: null }
+      const standing: Standing = { root, mixer: null, use: null, model: null }
       this.#standing.set(kind, standing)
-      this.#model(kind).then(
-        ({ scene, animations }) => {
+      this.#models.create(LOOKS[kind].model).then(
+        (model) => {
           // Taken away, or replaced, while the model was on its way.
-          if (this.#standing.get(kind) !== standing) return
-
-          scene.scale.setScalar(STATION_SCALE)
-          root.add(scene)
-          standing.mixer = new THREE.AnimationMixer(scene)
-          const clip = (name: string) => THREE.AnimationClip.findByName(animations, name)
-          const idle = clip("idle")
-          if (idle) standing.mixer.clipAction(idle).play()
-          const interact = clip("interact")
-
-          if (interact) {
-            standing.use = standing.mixer.clipAction(interact)
-            standing.use.setLoop(THREE.LoopOnce, 1)
-          }
+          if (this.#standing.get(kind) !== standing) model.dispose()
+          else this.#dress(standing, model)
         },
-        (error: unknown) => console.error("Cannot load a station", error),
+        (error: unknown) => loadFailed(this, `the ${kind} station`, error),
       )
+    }
+  }
+
+  #dress(standing: Standing, model: ModelInstance) {
+    model.object.scale.setScalar(STATION_SCALE)
+    standing.root.add(model.object)
+    standing.model = model
+    const mixer = new THREE.AnimationMixer(model.object)
+    standing.mixer = mixer
+    const clip = (name: string) => THREE.AnimationClip.findByName(model.animations, name)
+    const idle = clip("idle")
+    if (idle) mixer.clipAction(idle).play()
+    const interact = clip("interact")
+
+    if (interact) {
+      standing.use = mixer.clipAction(interact)
+      standing.use.setLoop(THREE.LoopOnce, 1)
     }
   }
 
@@ -136,23 +149,12 @@ export class StationView {
     for (const lamp of this.#lamps) lamp.intensity = 0
 
     for (let i = 0; i < stations.length && i < this.#lamps.length; i++) {
-      const { kind, x, y, z, yaw } = stations[i]!
-      const lamp = this.#lamps[i]!
-      lamp.color.setHex(LIGHTS[kind])
+      const { kind, x, y, z, yaw } = stations[i]
+      const lamp = this.#lamps[i]
+      lamp.color.setHex(LOOKS[kind].light)
       lamp.intensity = LAMP
       // As if a child of the station, turned like it: above it, ahead of its front.
       lamp.position.set(0, 2, -1.6).applyMatrix4(this.#matrix.makeRotationY(yaw + Math.PI).setPosition(x, y, z))
     }
-  }
-
-  #model(kind: StationKind) {
-    let model = this.#models.get(kind)
-
-    if (!model) {
-      model = new GLTFLoader().loadAsync(`${ROOT}/${kind}.gltf`)
-      this.#models.set(kind, model)
-    }
-
-    return model
   }
 }

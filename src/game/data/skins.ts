@@ -4,6 +4,7 @@
  * The base look of every weapon is a common skin owned by everyone.
  */
 import { deepFreeze } from "@/shared/utils/deep-freeze"
+import type { SkinLoadout } from "@/shared/types/skins"
 import { KINGDOM_ARMS } from "@/game/data/kingdom-arms"
 import catalogue from "@/game/data/skin-catalogue.json" with { type: "json" }
 import { TYPE_FACTORS } from "@/game/data/pricing"
@@ -40,8 +41,8 @@ export interface SkinDefinition {
   anim?: readonly number[]
 }
 
-/** Skin worn on each weapon, by weapon id; the common one is left out. */
-export type SkinLoadout = Readonly<Record<string, string>>
+// The type has its home under `shared/`: the server reads it too.
+export type { SkinLoadout }
 
 export const COMMON_SKIN = "base"
 /** Stands for every weapon, in what is owned and where a skin is put on. */

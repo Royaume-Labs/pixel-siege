@@ -16,7 +16,7 @@ export const applySettings = (game: Game, { controls, display, audio }: Readonly
   game.display = display
   game.audio?.setMix(audio)
   game.menuMusicOff = audio.menuMuted
-  game.input.setControls?.(controls)
+  game.input.setControls(controls)
   game.loop.maxFps = display.maxFps
   // The resolution follows the frames only where nobody capped them: a cap makes them long on purpose.
   const quality = QUALITY[qualityTier(game, display.quality)]

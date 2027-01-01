@@ -18,7 +18,7 @@ import * as THREE from "three"
 import { DROP } from "@/game/data/drop"
 import { MAIN_SLOT } from "@/game/components/player/weaponry"
 import { COMMON_SKIN, skinFile, skinsOf } from "@/game/data/skins"
-import { KingdomMap } from "@/game/world/royaume/kingdom-map"
+import { DEFAULT_MODE, mapForMode } from "@/game/world/maps"
 import { World } from "@/game/world/world"
 import { Game } from "@/game/core/game"
 import { PLAYER_EVENTS } from "@/game/entities/player/player-state"
@@ -28,6 +28,7 @@ import { SceneManager } from "@/game/render/scene-manager"
 import { createTestModelFactory } from "@/game/render/model-test-helper"
 import type { PlayerWeaponView } from "@/game/render/weapon-view"
 import { createBoxWorld, createStubInput } from "@/game/systems/player/player-test-world"
+import { hudReport } from "@/game/run/hud-report"
 import type { InputSystem } from "@/game/systems/input/input-system"
 import { INPUT_ACTIONS } from "@/game/systems/input/input-bindings"
 
@@ -42,7 +43,7 @@ afterAll(() => {
 })
 
 const kingdomRun = (skippable: boolean, extra: Partial<ConstructorParameters<typeof Game>[0]> = {}) => {
-  const game = new Game({ world: new World({ generator: new KingdomMap() }), ...extra })
+  const game = new Game({ world: new World({ generator: mapForMode(DEFAULT_MODE) }), ...extra })
   game.startRun("kingdom", {
     drop: { skippable },
   })
@@ -68,15 +69,23 @@ describe("arrival in a run", { timeout: 30_000 }, () => {
     expect(weaponry.curW).toBe(MAIN_SLOT)
   })
 
-  it("holds the first wave until the player has landed", () => {
+  it("holds the first wave until the player has landed and passed the gate", () => {
     const game = kingdomRun(false)
     advance(game, DROP.opening.first + DROP.solo.autoJump)
     expect(game.progression!.phase).toBe("idle")
     expect(game.player!.position.y).toBeGreaterThan(50)
     advance(game, DROP.freefall + DROP.canopy + DROP.wavesAfter + DROP.standUp + 4)
-    expect(game.progression!.phase).not.toBe("idle")
+    // On the ground, outside the gate: the wave waits there for the squad.
+    expect(game.progression!.phase).toBe("idle")
     expect(game.player!.position.y).toBeLessThan(5)
     expect(game.player!.isFirstPersonView()).toBe(true)
+    expect(hudReport(game).gate).toEqual({ seconds: null })
+
+    const { resumeInside } = mapForMode(DEFAULT_MODE)
+    Object.assign(game.player!.position, { x: resumeInside.x, z: resumeInside.z })
+    advance(game, 0.2)
+    expect(game.progression!.phase).toBe("fighting")
+    expect(game.world.map!.fixtures!.entranceOpen).toBe(false)
   })
 
   it("cannot be skipped the first time", () => {
@@ -86,12 +95,18 @@ describe("arrival in a run", { timeout: 30_000 }, () => {
     expect(game.progression!.phase).toBe("idle")
   })
 
-  it("starts the waves at once when skipped", () => {
+  it("lands the player at once when skipped, the wave waiting at the gate", () => {
     const game = kingdomRun(true)
     game.arrival.skip()
     advance(game, 0.2)
-    expect(game.progression!.phase).not.toBe("idle")
     expect(game.player!.position.y).toBeLessThan(5)
+    expect(game.arrival.underway).toBe(false)
+    expect(game.progression!.phase).toBe("idle")
+
+    const { resumeInside } = mapForMode(DEFAULT_MODE)
+    Object.assign(game.player!.position, { x: resumeInside.x, z: resumeInside.z })
+    advance(game, 0.2)
+    expect(game.progression!.phase).toBe("fighting")
   })
 
   it("switches the view with its key under the canopy, and only there", () => {

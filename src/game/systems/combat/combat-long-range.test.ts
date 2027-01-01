@@ -7,8 +7,7 @@ import { PLAYER_DIMENSIONS } from "@/game/entities/player/player-state"
 import { StandardZombie } from "@/game/entities/enemy/zombies/standard-zombie"
 import { aimDirection } from "@/game/weapons/capabilities/deliveries"
 import { World } from "@/game/world/world"
-import { KingdomMap } from "@/game/world/royaume/kingdom-map"
-import { groundHeight } from "@/game/world/royaume/ground"
+import { DEFAULT_MODE, mapForMode } from "@/game/world/maps"
 import { shoulderPivot } from "@/game/systems/camera/third-person-framing"
 import { createBox, createBoxWorld } from "@/game/systems/player/player-test-world"
 import { pressFire, setup, type Context } from "@/game/systems/combat/combat-test-helper"
@@ -163,14 +162,15 @@ describe("CombatSystem at long range", () => {
     })
   })
 
-  describe("on the relief of the kingdom", () => {
-    const kingdom = new World({ generator: new KingdomMap() }).regenerate("A")
-    const ramp = { x: 0, foot: -270 }
+  describe("on the relief of Operation Royaume", () => {
+    const kingdom = new World({ generator: mapForMode(DEFAULT_MODE) }).regenerate("A")
+    /** The first flight, from the market road up to the garrison: it climbs north. */
+    const flight = { x: -282, foot: 170 }
 
-    /** Fire from the foot of the ramp at the torso of a zombie on the ground `ahead` metres up its axis. */
-    const upTheRamp = (ahead: number) => {
-      const feet = { x: ramp.x, y: kingdom.heightAt(ramp.x, ramp.foot - 2), z: ramp.foot - 2 }
-      const enemy = standingZombie(2, ramp.x, kingdom.heightAt(ramp.x, feet.z - ahead), feet.z - ahead)
+    /** Fire from the foot of the flight at the torso of a zombie on the ground `ahead` metres up its axis. */
+    const upTheFlight = (ahead: number) => {
+      const feet = { x: flight.x, y: kingdom.heightAt(flight.x, flight.foot), z: flight.foot }
+      const enemy = standingZombie(2, flight.x, kingdom.heightAt(flight.x, feet.z - ahead), feet.z - ahead)
       const pitch = Math.atan2(enemy.position.y + AIMED_AT.torso * SPEC.height - (feet.y + PLAYER_DIMENSIONS.eyeHeight), ahead)
       return {
         enemy,
@@ -178,19 +178,23 @@ describe("CombatSystem at long range", () => {
       }
     }
 
-    it("hits a zombie up the slope of the ramp", () => {
-      const shot = upTheRamp(73)
+    it("hits a zombie up the slope of the flight", () => {
+      const shot = upTheFlight(40)
 
       expect(landed(shot.ctx, shot.enemy)).toBe("torso")
     })
 
-    it("leaves the shot on the ramp when its surface hides the zombie", () => {
-      const shot = upTheRamp(93)
-      const end = shot.ctx.fired[0]!.fx.beams[0]!.to
+    it("leaves the shot on the ground when its surface hides the zombie", () => {
+      // The crossroads road flattens then climbs again: from the flat, its break hides what stands on the flat beyond.
+      const feet = { x: -18, y: kingdom.heightAt(-18, 4), z: 4 }
+      const enemy = standingZombie(2, -18, kingdom.heightAt(-18, -89), -89)
+      const pitch = Math.atan2(enemy.position.y + AIMED_AT.torso * SPEC.height - (feet.y + PLAYER_DIMENSIONS.eyeHeight), feet.z + 89)
+      const ctx = fire("sniper", FIRST_PERSON, pitch, [enemy], kingdom, feet, 0)
+      const end = ctx.fired[0]!.fx.beams[0]!.to
 
-      expect(shot.ctx.fired[0]!.hit).toBe(false)
-      expect(shot.enemy.hp).toBe(SPEC.hp)
-      expect(end.y).toBeCloseTo(groundHeight(end.x, end.z), 1)
+      expect(ctx.fired[0]!.hit).toBe(false)
+      expect(enemy.hp).toBe(SPEC.hp)
+      expect(end.y).toBeCloseTo(kingdom.heightAt(end.x, end.z), 1)
     })
   })
 })

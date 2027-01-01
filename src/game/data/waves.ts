@@ -40,9 +40,14 @@ export const WAVES = deepFreeze({
   callStrikeDelay: 1.2,
 })
 
-/** Zombies of a solo wave before the difficulty, never past `maxCount`. */
-export const zombiesInWave = (wave: number): number =>
+/** Zombies of a solo wave before the difficulty, as the waves add up; never past `maxCount`. */
+export const waveSize = (wave: number, factor: number): number =>
   Math.min(
     WAVES.maxCount,
-    WAVES.countBase + (Math.min(wave, WAVES.earlyWaves) - 1) * WAVES.countPerWave + Math.max(0, wave - WAVES.earlyWaves) * WAVES.lateCountPerWave,
+    Math.round(
+      (WAVES.countBase + (Math.min(wave, WAVES.earlyWaves) - 1) * WAVES.countPerWave + Math.max(0, wave - WAVES.earlyWaves) * WAVES.lateCountPerWave) * factor,
+    ),
   )
+
+/** Zombies of a solo wave before the difficulty. */
+export const zombiesInWave = (wave: number): number => waveSize(wave, 1)
