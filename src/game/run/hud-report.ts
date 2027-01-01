@@ -1,5 +1,6 @@
 /* What the interface is told of the run, a few times a second. */
 import type { HudBoss, HudPlayer, HudProgress, HudUpdate } from "@/shared/types/hud"
+import { seatOf } from "@/game/net/seats"
 import { MAIN_SLOT, SIDE_SLOT } from "@/game/components/player/weaponry"
 import { GAME_STATES, RESPAWN_SECONDS } from "@/game/core/constants"
 import type { Game } from "@/game/core/game"
@@ -10,7 +11,7 @@ import { SIDEARMS } from "@/game/data/sidearms"
 import { COMMON_SKIN } from "@/game/data/skins"
 import { tuneCap } from "@/game/data/stations"
 import { WAVES } from "@/game/data/waves"
-import { WEAPONS } from "@/game/data/weapons"
+import { weaponName, weaponOf } from "@/game/data/weapons"
 import type { Enemy } from "@/game/entities/enemy/enemy"
 import type { Player } from "@/game/entities/player/player"
 import { hasMod, modLevel } from "@/game/weapons/weapon-modifiers"
@@ -20,9 +21,8 @@ import { watchedPlayer } from "@/game/run/revival"
 import { stationHud } from "@/game/run/station-hud"
 import { INPUT_ACTIONS } from "@/game/systems/input/input-bindings"
 
-const isBoss = (enemy: Enemy): enemy is KingZombie =>
-  // Nothing is shown of the king before he stands up.
-  enemy instanceof KingZombie && !enemy.dormant
+/** The king once he stands: nothing is shown of him before. */
+const risen = (enemy: Enemy): enemy is KingZombie => enemy instanceof KingZombie && !enemy.dormant
 
 /** A player as the list of the players says them: their health and where they stand. */
 const playerOf = (seat: number, player: Player, session: Game["session"]): HudPlayer => ({
@@ -38,8 +38,8 @@ const playersOf = (game: Game): HudPlayer[] | null => {
 
   if (!player || !progression || progression.phase === "idle") return null
 
-  // The others are seated one above their id as entities.
-  return [playerOf(session?.id ?? 0, player, session), ...(link?.others ?? []).map((other) => playerOf(other.id! - 1, other, session))]
+  // The others are seated one below their number as entities.
+  return [playerOf(session?.id ?? 0, player, session), ...(link?.others ?? []).map((other) => playerOf(seatOf(other.id), other, session))]
 }
 
 const describeBoss = (boss: KingZombie | undefined): HudBoss | null => {
@@ -61,17 +61,21 @@ export const hudReport = (game: Game): HudUpdate => {
   const { x, z } = player.position
   const degrees = (-player.yaw * 180) / Math.PI
   const pickup = game.groundWeapons?.nearest(player.position, player.yaw)
+  const reach = game.fixtures?.prompt(player)
   return {
     scope: game.views.scope,
     drop: game.arrival.hud(),
     nightVision: game.nightVision,
-    pickup: pickup ? WEAPONS.find(({ id }) => id === pickup.runtime.id)!.name : null,
+    pickup: pickup ? weaponName(pickup.runtime.id) : null,
     dashCooldown: player.movement.dashCd,
     fps: game.loop.fps ?? 0,
     run: runHud(game),
     chestInReach: Boolean(game.loot?.chestNear(player.position, player.yaw)),
+    fixture: reach ? { kind: reach.kind, open: reach.open } : null,
+    range: game.views.rangePrompt(player),
+    gate: game.gateHold.hud(),
     credits: game.shop.balance,
-    supplies: game.world.kingdom ? { ...player.supplies } : null,
+    supplies: game.onMap ? { ...player.supplies } : null,
     station: stationHud(game, player),
     life: {
       winds: player.winds,
@@ -100,6 +104,7 @@ export const hudReport = (game: Game): HudUpdate => {
         )
       : null,
     position: { x: Math.round(x), z: Math.round(z) },
+    zone: game.world.zoneAt(x, z),
     heading: ((degrees % 360) + 360) % 360,
     health: { current: Math.ceil(player.hp), max: player.maxHp },
     guard: Math.ceil(player.guard),
@@ -109,15 +114,15 @@ export const hudReport = (game: Game): HudUpdate => {
     weapons: {
       activeSlot: player.weaponry.curW,
       items: player.weaponry.weapons.map((weapon) => {
+        // The melee weapon has no ammunition counter.
         if (!weapon) return null
 
-        const { name, type } = WEAPONS.find(({ id }) => id === weapon.id)!
-        // The melee weapon has no ammunition counter.
+        const row = weaponOf(weapon.id)
         const counted = weapon.mag !== Infinity
         return {
           id: weapon.id,
-          name,
-          type,
+          name: row?.name ?? weapon.id,
+          type: row?.type ?? "",
           model: KINGDOM_ARMS[weapon.id]?.model ?? weapon.id,
           rarity: { name: weapon.rarity.name, color: weapon.rarity.css },
           magazine: counted ? weapon.mag : undefined,
@@ -178,7 +183,7 @@ const runHud = (game: Game): HudProgress | null => {
     notice: game.notice?.text ?? null,
     announcement: game.announcement && { wave: game.announcement.wave, total: game.announcement.total, headline: game.announcement.headline },
     breakSeconds: progression.phase === "break" ? Math.ceil(progression.breakLeft) : null,
-    boss: describeBoss(enemies.find(isBoss)),
+    boss: describeBoss(enemies.find(risen)),
     chests: [
       ...minimapPoints(
         loot!.chests.filter((chest) => chest.container.state === "closed"),

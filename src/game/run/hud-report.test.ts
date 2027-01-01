@@ -9,7 +9,7 @@ import { INPUT_ACTIONS } from "@/game/systems/input/input-bindings"
 import { createBoxWorld } from "@/game/systems/player/player-test-world"
 import type { Session } from "@/game/net/session"
 import { hudReport } from "@/game/run/hud-report"
-import { KNIFE_ID } from "@/game/run/kit"
+import { KNIFE_ID } from "@/game/data/weapons"
 
 /** A run under way, a rifle in hand and the knife beside it; alone, or through the given session. */
 const startedRun = (session: Session | null = null) => {
@@ -73,6 +73,7 @@ describe("the players of the HUD report", () => {
       player.hp = 0
       player.die()
     }
+
     return player
   }
 

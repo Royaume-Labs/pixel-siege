@@ -2,9 +2,11 @@ import { createServer } from "node:http"
 import type { AddressInfo } from "node:net"
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest"
 import { Game } from "@/game/core/game"
+import { GATE_HOLD } from "@/game/data/gate"
+import { hudReport } from "@/game/run/hud-report"
 import { SESSION_ENDPOINT } from "@/game/net/protocol"
 import { SocketSession } from "@/game/net/socket-session"
-import { KingdomMap } from "@/game/world/royaume/kingdom-map"
+import { DEFAULT_MODE, mapForMode } from "@/game/world/maps"
 import { World } from "@/game/world/world"
 import { attachSessionRelay } from "./session-relay.ts"
 
@@ -33,11 +35,14 @@ const enter = async (key: string, code?: string) => {
   else await session.host()
   const game = new Game({
     loop: { start: vi.fn(), stop: vi.fn() },
-    world: new World({ generator: new KingdomMap() }),
+    world: new World({ generator: mapForMode(DEFAULT_MODE) }),
   })
   games.push(game)
   game.startRun("SEED", { session })
   game.startWaves()
+  // The squad passes the gate at once: the wave starts, and the run is under way for whoever joins.
+  const { resumeInside } = mapForMode(DEFAULT_MODE)
+  Object.assign(game.player!.position, { x: resumeInside.x, z: resumeInside.z })
   return { game, session }
 }
 
@@ -119,7 +124,7 @@ describe("an online run people leave", { timeout: 120_000 }, () => {
       else await session.host()
       const game = new Game({
         loop: { start: vi.fn(), stop: vi.fn() },
-        world: new World({ generator: new KingdomMap() }),
+        world: new World({ generator: mapForMode(DEFAULT_MODE) }),
       })
       game.startRun("kingdom", {
         session,
@@ -140,8 +145,45 @@ describe("an online run people leave", { timeout: 120_000 }, () => {
     expect(guest.game.progression!.phase).toBe("idle")
     guest.game.arrival.skip()
     await play(1, [guest.game])
+    // On the ground outside the gate: the wave waits there until the squad has passed.
+    expect(guest.game.progression!.phase).toBe("idle")
+    Object.assign(guest.game.player!.position, { x: mapForMode(DEFAULT_MODE).resumeInside.x, z: mapForMode(DEFAULT_MODE).resumeInside.z })
+    await play(1, [guest.game])
     expect(guest.game.progression!.phase).toBe("fighting")
     guest.session.leave()
     guest.game.dispose()
+  })
+
+  it("waits at the gate for a guest outside, tells them the seconds, and sets them inside past the grace", async () => {
+    const host = await enter("e")
+    const code = host.session.code!
+    const guest = await enter("f", code)
+    // Both outside, as the arrival leaves them: the wave waits at the gate.
+    for (const { game } of [host, guest]) Object.assign(game.player!.position, { x: game.world.spawn.x, z: game.world.spawn.z })
+    await play(2, [host.game, guest.game])
+    expect(host.game.progression!.phase).toBe("idle")
+    expect(guest.game.progression!.phase).toBe("idle")
+    expect(hudReport(guest.game).gate).toEqual({ seconds: null })
+
+    // The host passes the gate: it waits for the guest, who is told for how long.
+    const { resumeInside } = mapForMode(DEFAULT_MODE)
+    Object.assign(host.game.player!.position, { x: resumeInside.x, z: resumeInside.z })
+    await play(3, [host.game, guest.game])
+    expect(host.game.progression!.phase).toBe("idle")
+    expect(host.game.world.map!.fixtures!.entranceOpen).toBe(true)
+    const told = hudReport(guest.game).gate!
+    expect(told.seconds).not.toBeNull()
+    expect(told.seconds!).toBeLessThan(GATE_HOLD.grace)
+    expect(told.seconds!).toBeGreaterThan(GATE_HOLD.grace - 10)
+
+    // Past the grace the guest stands inside: the gate shuts, and the wave starts.
+    await play(GATE_HOLD.grace, [host.game, guest.game])
+    expect(guest.game.player!.position.z).toBeLessThan(mapForMode(DEFAULT_MODE).fixtures!.gateZ)
+    expect(host.game.progression!.phase).toBe("fighting")
+    expect(guest.game.progression!.phase).toBe("fighting")
+    expect(guest.game.world.map!.fixtures!.entranceOpen).toBe(false)
+
+    host.session.leave()
+    guest.session.leave()
   })
 })

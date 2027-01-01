@@ -31,14 +31,14 @@ export const prepareRun = (game: Game, seed: string) => {
   player.look = game.look
   game.player = player
   giveStartingWeapons(game)
-  if (game.world.kingdom) game.groundWeapons = new GroundWeaponSystem(game.world)
+  if (game.onMap) game.groundWeapons = new GroundWeaponSystem(game.world)
   createRunSystems(game, seed)
-  game.cameraController?.reset?.()
-  game.cameraController?.setWorld?.(game.world)
-  game.cameraController?.setPlayer?.(player)
+  game.cameraController?.reset()
+  game.cameraController?.setWorld(game.world)
+  game.cameraController?.setPlayer(player)
   game.views.create()
   game.squad.join()
-  game.hudTimer = 0
+  game.republishNow()
   game.deadTimer = 0
 }
 
@@ -50,9 +50,9 @@ export const teardownRun = (game: Game) => {
   game.discoveries.reset()
   game.hunt.reset()
   game.arrival.reset()
+  game.gateHold.reset()
   game.nightVision = false
   game.teammates.clear()
-  game.pendingMods = false
   game.sound.reset()
   game.shop.reset()
   game.supplies.hand.stow()
@@ -63,7 +63,7 @@ export const teardownRun = (game: Game) => {
   game.streams = null
   game.player?.dispose()
   game.player = null
-  game.cameraController?.reset?.()
+  game.cameraController?.reset()
 }
 
 /**
@@ -92,8 +92,8 @@ export const enterRun = (game: Game, seed: string, { weapons, difficulty = "norm
 
 /** Starts the waves of the run, at the one of `save` when there is one. */
 export const startWavesOf = (game: Game, save?: SavedGame) => {
-  // The waves of a guest are those of its host.
-  if (game.link?.role === "guest") return
+  // The waves of a guest are those of its host: the first one waits at the gate as long as the host says so.
+  if (game.link?.role === "guest") return game.gateHold.arm()
   if (!game.progression || game.progression.phase !== "idle") return
   // A run everybody had left is taken up where it stood.
   const checkpoint = game.link && game.session?.takeCheckpoint()
@@ -104,10 +104,17 @@ export const startWavesOf = (game: Game, save?: SavedGame) => {
     game.arrival.wavesDue = { save }
     return
   }
-  // A run saved whole goes on from where it was left.
-  if (save?.state) return game.squad.takeUp(save)
+  // A run saved whole goes on from where it was left: its gate is as it was shut. One left before its gate shut waits there again.
+  if (save?.state) {
+    game.squad.takeUp(save)
+    if (game.progression.phase === "idle") game.gateHold.arm(save)
+    return
+  }
 
   game.loot!.placeChests(1 + (game.link?.others.length ?? 0))
   if (save) game.squad.restore(save)
-  game.progression.start(save?.wave)
+  // A map without a gate has nothing to hold the wave: it starts as it did.
+  if (!game.fixtures) return game.progression.start(save?.wave)
+  // The first wave waits at the gate of the kingdom: it starts once every living player has passed it.
+  game.gateHold.arm(save)
 }

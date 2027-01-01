@@ -6,10 +6,13 @@ import { ENEMY_TUNING } from "@/game/data/enemy-tuning"
 import { PLAYER_DIMENSIONS } from "@/game/entities/player/player-state"
 import { Player } from "@/game/entities/player/player"
 import { createBox, createBoxWorld } from "@/game/systems/player/player-test-world"
-import { applyEnemyRow, enemyRow } from "@/game/systems/multiplayer/rows"
+import { enemyRow } from "@/game/systems/multiplayer/rows"
 import { ENEMY_EVENTS, EnemySystem } from "@/game/systems/enemies/enemy-system"
 import type { Enemy } from "@/game/entities/enemy/enemy"
-import type { World } from "@/game/world/world"
+import { DEFAULT_MODE, mapForMode } from "@/game/world/maps"
+import { bareMap } from "@/game/world/map-test-helper"
+import type { MapDefinition } from "@/game/world/map-definition"
+import { World } from "@/game/world/world"
 
 const DT = 0.05
 /** A wall 3 m high across the north, 20 m from the player. */
@@ -58,12 +61,15 @@ const expectBroughtBack = (enemy: Enemy, player: Player, world: World) => {
   expect(world.spawnManager.isFreeSpot(position.x, position.z)).toBe(true)
   expect(world.collideCircle(position, enemy.radius, position.y, enemy.height).hit).toBe(false)
 
-  // Nothing between the eye of the player and the body coming up.
+  // Out of the player's sight: behind their back, or hidden by the world, so that nobody sees it pop.
   const x = position.x - player.position.x
-  const y = position.y + 1.2 - PLAYER_DIMENSIONS.eyeHeight
   const z = position.z - player.position.z
-  const length = Math.hypot(x, y, z)
-  expect(world.rayWorld(player.position.x, PLAYER_DIMENSIONS.eyeHeight, player.position.z, x / length, y / length, z / length, length)).toBeNull()
+  const behind = x * Math.sin(player.yaw) + z * Math.cos(player.yaw) > 0
+  const fromY = position.y + 1.2
+  const length = Math.hypot(x, PLAYER_DIMENSIONS.eyeHeight - fromY, z) || 1
+  const hidden = world.rayWorld(position.x, fromY, position.z, -x / length, (PLAYER_DIMENSIONS.eyeHeight - fromY) / length, -z / length, length) !== null
+
+  expect(behind || hidden, `behind ${behind}, hidden ${hidden}`).toBe(true)
 
   // Out of the ground again, as at its spawn: it does not attack meanwhile, but can be shot.
   expect(enemy.state).toBe("spawning")
@@ -93,7 +99,7 @@ const parked = (system: EnemySystem, x: number, z: number) => {
 }
 
 describe("EnemyRelocation", () => {
-  it("brings back a zombie caught behind a wall, within sight of the player", () => {
+  it("brings back a zombie caught behind a wall, out of sight of the player", () => {
     const { events, player, world, system, step, run } = setup({ box: WALL })
     const spawned: unknown[] = []
     events.on(ENEMY_EVENTS.SPAWNED, (event) => spawned.push(event))
@@ -129,6 +135,94 @@ describe("EnemyRelocation", () => {
     // `farRelocate` seconds to the frame, then the same checks as behind a wall.
     expect(untilBroughtBack(zombie, step, 1)).toBeLessThanOrEqual(0.25)
     expectBroughtBack(zombie, player, world)
+  })
+
+  it("brings back a zombie that stopped where the player does not come, without waiting for it to push on anything", () => {
+    const { player, world, system, step, run } = setup()
+    // Its walk frozen near the player, in the open: nothing pushes, nothing hides it, only the rule of the still ones frees it.
+    const zombie = parked(system, 0, 30)
+
+    run(ENEMY_TUNING.stillRelocate - 0.2)
+    expect(zombie.position.z).toBe(30)
+
+    expect(untilBroughtBack(zombie, step, 1)).toBeLessThanOrEqual(0.25)
+    expectBroughtBack(zombie, player, world)
+  })
+
+  it("leaves a zombie still within the reach of a player alone", () => {
+    const { player, system, run } = setup()
+    const zombie = parked(system, 0, 1)
+
+    // It never swings, so the player is never thrown out of its reach.
+    zombie.attackCd = Infinity
+    run(ENEMY_TUNING.stillRelocate * 2)
+
+    expect(zombie.position.z).toBe(1.26)
+    expect(zombie.spawnT).toBe(0)
+    expect(away(zombie, player)).toBeLessThan(zombie.radius + ENEMY_TUNING.meleeReach)
+  })
+
+  it("brings back a zombie pressed at the wall of a place the map knows no way out of, crowd or no crowd", () => {
+    const pressed = (knows: boolean) => {
+      const events = new EventBus()
+      const player = new Player({
+        events,
+        position: { x: 0, y: 0, z: 0 },
+      })
+      const rng = new SeededRandom(hashSeed("relocation:blind"))
+      // The map knows ways, and whether it knows any out of the player's place is knows.
+      const map: MapDefinition = {
+        ...bareMap(),
+        reaches: () => true,
+        knowsWays: () => knows,
+      }
+      const world = new World({ generator: map }).regenerate("BLIND")
+
+      // A wall 6 m north of the player, with the zombie walking at it from beyond.
+      world.addCollider(createBox({ minx: -4, maxx: 4, miny: 0, maxy: 3, minz: 5, maxz: 6 }))
+      const system = new EnemySystem({
+        events,
+        world,
+        getPlayer: () => player,
+        random: () => rng.next(),
+      })
+      const zombie = system.spawn("zombie-standard", { x: 0, z: 8 })
+
+      zombie.spawnT = 0
+      // Two others beside it: a crowd, which waits its turn where the ways are known.
+      for (const side of [-1, 1]) parked(system, side, 8.8)
+
+      return {
+        player,
+        world,
+        zombie,
+        step: () => system.update(DT),
+      }
+    }
+
+    const known = pressed(true)
+
+    for (let t = 0; t < 10; t += DT) known.step()
+
+    expect(known.zombie.spawnT).toBe(0)
+
+    const unknown = pressed(false)
+
+    expect(untilBroughtBack(unknown.zombie, unknown.step, ENEMY_TUNING.lostRelocate + 3)).toBeGreaterThan(ENEMY_TUNING.lostRelocate - 0.3)
+    expectBroughtBack(unknown.zombie, unknown.player, unknown.world)
+  })
+
+  it("brings back a zombie set over a roof, where the ground under it is the floor", () => {
+    const { player, world, system, step, run } = setup({ box: createBox({ minx: 20, maxx: 24, miny: 0, maxy: 2, minz: -2, maxz: 2 }) })
+    const zombie = parked(system, 22, 0)
+
+    zombie.position.y = 2
+    run(ENEMY_TUNING.lostRelocate - 0.2)
+    expect(zombie.position.y).toBe(2)
+
+    expect(untilBroughtBack(zombie, step, 1)).toBeLessThanOrEqual(0.25)
+    expectBroughtBack(zombie, player, world)
+    expect(zombie.position.y).toBe(world.heightAt(zombie.position.x, zombie.position.z))
   })
 
   it("leaves a zombie that keeps coming alone", () => {
@@ -265,9 +359,9 @@ describe("EnemyRelocation", () => {
     expect(bringBack()).toEqual(bringBack())
   })
 
-  it("keeps the spot clear of every player and of what stands on the map", () => {
-    // Three draws at the spawn, then a spot by the other player, one on a kerb, one in the clear.
-    const draws = [0.5, 0.5, 0.5, 0, 0.5, 0.5, 0.5, 0.25, 0.5]
+  it("keeps the spot clear of every player and of what stands on the map, behind the player's back when the map has one", () => {
+    // Three draws at the spawn, then a spot by the other player, one on a kerb, one in the clear ahead, one behind the player.
+    const draws = [0.5, 0.5, 0.5, 0, 0.5, 0.5, 0.5, 0.25, 0.5, 0.75, 0.5]
     let next = 0
     const other = new Player({
       events: new EventBus(),
@@ -285,8 +379,9 @@ describe("EnemyRelocation", () => {
     untilBroughtBack(zombie, step, 1)
     expectBroughtBack(zombie, player, world)
     expect(away(zombie, other)).toBeGreaterThanOrEqual(ENEMY_TUNING.relocateKeepOff)
+    // The player faces +z: the spot is behind them, at the distance the draws asked.
     expect(zombie.position.x).toBeCloseTo(0)
-    expect(zombie.position.z).toBeCloseTo(RING.min + (RING.max - RING.min) * Math.sqrt(0.5))
+    expect(zombie.position.z).toBeCloseTo(-(RING.min + (RING.max - RING.min) * Math.sqrt(0.5)))
   })
 
   it("tells a guest from its row to dig out again", () => {
@@ -306,12 +401,54 @@ describe("EnemyRelocation", () => {
     })
     const mirrored = guest.adopt(zombie.id, zombie.kind, { x: 0, y: 0, z: 70 }, 1)
     mirrored.spawnT = 0
-    applyEnemyRow(mirrored, row)
+    mirrored.follow(row)
 
     expect(mirrored.position.x).toBe(row.x)
     expect(mirrored.position.z).toBe(row.z)
     expect(mirrored.spawnT).toBe(ENEMY_TUNING.spawnTime)
     expect(mirrored.spawnDuration).toBe(zombie.spawnDuration)
     expect(mirrored.state).toBe("spawning")
+  })
+})
+
+describe("EnemyRelocation on Operation Royaume", () => {
+  const setupOnMap = () => {
+    const events = new EventBus()
+    const map = mapForMode(DEFAULT_MODE)
+    const world = new World({ generator: map }).regenerate("GATE")
+    const player = new Player({
+      events,
+      position: { x: map.resumeInside.x, y: world.heightAt(map.resumeInside.x, map.resumeInside.z), z: map.resumeInside.z },
+    })
+    const rng = new SeededRandom(hashSeed("relocation:gate"))
+    const system = new EnemySystem({
+      events,
+      world,
+      getPlayer: () => player,
+      random: () => rng.next(),
+    })
+
+    return {
+      map,
+      world,
+      player,
+      system,
+      step: () => system.update(DT),
+    }
+  }
+
+  it("brings back a zombie caught outside the shut gate, inside the walls and out of sight", () => {
+    const { map, world, player, system, step } = setupOnMap()
+    // The squad is in, the wave is on: the gate is shut, and no way leads through it.
+    map.fixtures!.setEntrance(false)
+    map.fixtures!.update(10)
+    const zombie = system.spawn("zombie-standard", { x: map.resumeInside.x, z: 340 })
+
+    zombie.spawnT = 0
+    // Still on the bridge, walking at the gate: `lostRelocate` seconds of having no way, and it is brought back.
+    expect(untilBroughtBack(zombie, step, ENEMY_TUNING.lostRelocate + 1)).toBeGreaterThan(ENEMY_TUNING.lostRelocate - 0.3)
+    expectBroughtBack(zombie, player, world)
+    expect(zombie.position.z).toBeLessThan(map.fixtures!.gateZ)
+    expect(world.walkableAt(zombie.position.x, zombie.position.z)).toBe(true)
   })
 })

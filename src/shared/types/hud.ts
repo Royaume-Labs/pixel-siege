@@ -1,4 +1,5 @@
 // The HUD payload the game publishes and the UI reads.
+import type { Zone } from "@/shared/types/telemetry"
 
 export interface WeaponRarity {
   name: string
@@ -278,6 +279,8 @@ export interface HudUpdate {
   drop?: DropHud | null
   nightVision?: boolean
   position: MapPosition
+  /** The place of the map the player stands in. */
+  zone: Zone
   heading: number
   health: {
     current: number
@@ -337,4 +340,21 @@ export interface HudUpdate {
   swaps: boolean
   /** A chest is within reach. */
   chestInReach: boolean
+  /** A door or the lever of a gate is within reach of the action key; `null` by none. */
+  fixture: {
+    kind: "door" | "gate"
+    /** Whether it stands open now. */
+    open: boolean
+  } | null
+  /** The lever of the shooting range is within reach of the action key: whether its targets stand, and the points of the player there; `null` by none. */
+  range: {
+    raised: boolean
+    score: number
+  } | null
+  /**
+   * The first wave waits at the gate of the kingdom and the local player
+   * stands outside it: with the seconds before they are set inside, `null`
+   * while nobody inside waits for them. Absent otherwise.
+   */
+  gate?: { seconds: number | null } | null
 }

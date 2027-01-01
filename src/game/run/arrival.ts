@@ -8,11 +8,12 @@ import { clamp } from "@/shared/utils/math"
 import type { RunOptions } from "@/game/core/game-options"
 import type { Game } from "@/game/core/game"
 import { BRIEFING, DROP } from "@/game/data/drop"
-import { BASE_ZOMBIE } from "@/game/data/zombies/spawn-rules"
 import { PLAYER_LOOK, PLAYER_VIEWS } from "@/game/entities/player/player-state"
 import { DropView } from "@/game/render/drop-view"
+import { seatOf } from "@/game/net/seats"
 import { ASK_GRACE, DropSystem } from "@/game/systems/drop/drop-system"
 import { INPUT_ACTIONS } from "@/game/systems/input/input-bindings"
+import { standInside } from "@/game/run/run-snapshot"
 
 export class Arrival {
   /** Under way, then kept until the run ends. */
@@ -72,11 +73,11 @@ export class Arrival {
   }
 
   arm(seed: string, drop: RunOptions["drop"]) {
-    if (!drop || !this.#game.world?.kingdom || !this.#game.player) return
+    if (!drop || !this.#game.onMap || !this.#game.player) return
 
     const session = this.#game.session
-    // Who joins a run already under way starts on the ground.
-    if (session?.takeUnderway()) return
+    // Who joins a run already under way starts on the ground, inside the walls: the gate is shut behind the squad.
+    if (session?.takeUnderway()) return standInside(this.#game, this.#game.player)
 
     const online = Boolean(session?.code && session.code !== "LOCAL")
     const { x, z } = this.#game.player.position
@@ -94,11 +95,9 @@ export class Arrival {
     if (!this.#game.modelFactory || !this.#game.sceneManager) return
 
     const world = this.#game.world
-    const zombies = this.#game.views.modelsOf("enemies")
     const view = new DropView({
       modelFactory: this.#game.modelFactory,
       quality: this.#game.quality,
-      zombie: zombies && (() => zombies(BASE_ZOMBIE)),
       system: this.drop,
       heightAt: (ax, az) => world.heightAt(ax, az),
       freeAt: (x, z) => !world.collideCircle({ x, z }, 0.6, world.heightAt(x, z), 2).hit,
@@ -138,20 +137,20 @@ export class Arrival {
   update(dt: number) {
     const drop = this.drop!
     const player = this.#game.player!
-    // The clock waits for the models, or the first scene would be missed; the
-    // session does not: the others follow this clock, or the host's.
-    if (this.view && !this.view.loaded) {
+    const views = this.#game.views
+    // The clock waits for the models and for the map, or the first scene would be missed; the session does not: the others follow this clock, or the host's.
+    if ((this.view && !this.view.loaded) || (views.worldReady && !views.worldShown)) {
       this.#game.link?.update(dt)
       return
     }
 
     const others = this.#game.link?.others ?? []
 
-    for (const other of others) drop.add(other.id - 1)
+    for (const other of others) drop.add(seatOf(other.id))
 
     if (drop.authoritative && this.#game.link) {
       for (const id of drop.jumpers.keys()) {
-        if (id !== drop.localId && !others.some((o) => o.id - 1 === id)) {
+        if (id !== drop.localId && !others.some((o) => seatOf(o.id) === id)) {
           drop.remove(id)
           this.#asks.delete(id)
         }
@@ -165,7 +164,7 @@ export class Arrival {
     const was = drop.grounded
 
     if (!was) {
-      const delta = input?.consumeLook?.(this.#lookDelta)
+      const delta = input.consumeLook(this.#lookDelta)
 
       if (delta) {
         const look = this.#look
@@ -173,9 +172,9 @@ export class Arrival {
         look.pitch = clamp(look.pitch - delta.y * PLAYER_LOOK.sensitivity, -1.2, 1.2)
       }
 
-      if (input?.wasPressed?.(INPUT_ACTIONS.JUMP)) {
+      if (input.wasPressed(INPUT_ACTIONS.JUMP)) {
         this.act()
-      } else if (input?.wasPressed?.(INPUT_ACTIONS.INTERACT)) {
+      } else if (input.wasPressed(INPUT_ACTIONS.INTERACT)) {
         this.skip()
       }
     }
@@ -183,10 +182,10 @@ export class Arrival {
     const { stage } = drop.stage(drop.localId)
 
     // Under the canopy the view is the player's, switched by its key as on the ground.
-    if ((stage === "canopy" || stage === "landing") && input?.wasPressed?.(INPUT_ACTIONS.TOGGLE_VIEW)) this.#game.toggleView()
+    if ((stage === "canopy" || stage === "landing") && input.wasPressed(INPUT_ACTIONS.TOGGLE_VIEW)) this.#game.toggleView()
 
     if (stage === "canopy" && input) {
-      const held = (action: string) => (input.isDown?.(action) ? 1 : 0)
+      const held = (action: string) => (input.isDown(action) ? 1 : 0)
       const side = held(INPUT_ACTIONS.RIGHT) - held(INPUT_ACTIONS.LEFT)
       const ahead = held(INPUT_ACTIONS.FORWARD) - held(INPUT_ACTIONS.BACKWARD)
       // The canopy flies one way, north: looking around does not turn it. The
@@ -208,7 +207,7 @@ export class Arrival {
       dt,
       [
         { id: drop.localId, position: player.position, look: player.look, skins },
-        ...others.map((o) => ({ id: o.id - 1, position: o.position, look: o.look, skins: this.#game.session?.skinsOf(o.id - 1) })),
+        ...others.map((o) => ({ id: seatOf(o.id), position: o.position, look: o.look, skins: this.#game.session?.skinsOf(seatOf(o.id)) })),
       ],
       this.#look,
       this.#game.cameraManager!.camera,
@@ -276,7 +275,7 @@ export class Arrival {
     }
 
     this.#game.movementSystem?.update(dt)
-    this.#game.cameraController?.update?.(dt, player)
+    this.#game.cameraController?.update(dt, player)
     this.#game.views.character?.update?.(dt, player)
     this.#game.views.weapon?.update(dt, player, this.#game.views.weaponState, this.#game.cameraManager?.camera)
   }
@@ -324,7 +323,7 @@ export class Arrival {
     // Whoever joins from now on starts on the ground.
     drop.skip()
     this.view?.clear()
-    this.#game.cameraController?.reset?.()
+    this.#game.cameraController?.reset()
     const due = this.wavesDue
     this.wavesDue = null
 

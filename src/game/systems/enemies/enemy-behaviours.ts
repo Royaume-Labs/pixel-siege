@@ -1,7 +1,7 @@
 import { ENEMY_TUNING } from "@/game/data/enemy-tuning"
-import type { Enemy } from "@/game/entities/enemy/enemy"
-import { KingZombie, TigerZombie, Zombie } from "@/game/entities/enemy/zombies/index"
 import { BOSS } from "@/game/data/boss"
+import type { Enemy } from "@/game/entities/enemy/enemy"
+import { Zombie } from "@/game/entities/enemy/zombies/index"
 
 /** What one enemy perceives during one frame. */
 export interface BehaviourContext {
@@ -16,6 +16,14 @@ export interface BehaviourContext {
   distance: number
   /** Whether nothing stands between the eyes of the enemy and the target. */
   visible: boolean
+  /**
+   * The way to the target through the map, as a unit vector, when the enemy
+   * cannot walk straight to them and the map knows a way; `null` otherwise.
+   */
+  field: {
+    x: number
+    z: number
+  } | null
   /** Velocity of the frame, accumulated by the behaviours. */
   move: {
     x: number
@@ -34,10 +42,15 @@ export interface EnemyBehaviour {
   update(context: BehaviourContext): void
 }
 
-/** Walk straight at the target until in melee reach. */
+/** Walk at the target until in melee reach: straight when the way is clear, by the way the map knows otherwise. */
 const chase: EnemyBehaviour = {
   id: "chase",
-  update({ enemy, away, distance, move }) {
+  update({ enemy, away, field, distance, move }) {
+    // The rush of a blow goes at the target whatever the way.
+    const rush = enemy instanceof Zombie && enemy.attack !== null
+    const ux = !rush && field ? field.x : -away.x
+    const uz = !rush && field ? field.z : -away.z
+
     if (enemy instanceof Zombie && enemy.rooted) {
       // Planted on its feet for the whole swing, unless the blow rushes.
       enemy.state = "holding"
@@ -47,12 +60,12 @@ const chase: EnemyBehaviour = {
       if (distance <= enemy.radius + ENEMY_TUNING.meleeReach) return
 
       const speed = enemy.speed * DASH_SPEED
-      move.x -= away.x * speed
-      move.z -= away.z * speed
+      move.x += ux * speed
+      move.z += uz * speed
     } else if (distance > enemy.radius + ENEMY_TUNING.meleeReach) {
       const speed = enemy.speed
-      move.x -= away.x * speed
-      move.z -= away.z * speed
+      move.x += ux * speed
+      move.z += uz * speed
     } else {
       enemy.state = "holding"
     }
@@ -72,9 +85,7 @@ const zombieAttack: EnemyBehaviour = {
 
     const reach = enemy.radius + ENEMY_TUNING.meleeReach
 
-    if ((enemy instanceof KingZombie || enemy instanceof TigerZombie) && distance <= BOSS.wakeDistance) {
-      enemy.wake()
-    }
+    if (enemy.definition.boss && distance <= BOSS.wakeDistance) enemy.wake()
 
     const landed = enemy.advanceAttack(dt)
 
